@@ -72,11 +72,14 @@ jobs:
           server:   ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
+          dangerous-clean-slate: false
           local-dir: ./publish/
           server-dir: /
           exclude: |
+            **/Files/**
+            **/Stimulsoft/**
             **/logs/**
-            **/Bin/roslyn/**
+            **/bin/roslyn/**
             **/Extention.dll
             **/Kavenegar.dll
             **/Microsoft.AspNet.FriendlyUrls.dll
@@ -120,10 +123,10 @@ jobs:
           $shortSha = $env:GITHUB_SHA.Substring(0, 7)
           $text = @"
           🏗️ [frontend.Studio](https://github.com/SajaDKhajeH/Front.ManageStudio)
-          🎉 Deploy موفق روی `${{ github.ref_name }}`
+          🎉 Deploy success on `${{ github.ref_name }}`
           ✅ [Pipeline ${{ github.run_id }}](https://github.com/SajaDKhajeH/Front.ManageStudio/actions/runs/${{ github.run_id }})
-          👨🏻‍💻 Commit: [$shortSha](https://github.com/SajaDKhajeH/Front.ManageStudio/commit/$env:GITHUB_SHA) توسط `${{ github.actor }}
-          ✍️ پیام:
+          👨🏻‍💻 Commit: [$shortSha](https://github.com/SajaDKhajeH/Front.ManageStudio/commit/$env:GITHUB_SHA) by `${{ github.actor }}
+          ✍️ message:
           ${{ github.event.head_commit.message }}
           #Frontend
           "@
@@ -142,9 +145,9 @@ jobs:
           $shortSha = $env:GITHUB_SHA.Substring(0, 7)
           $text = @"
           😭 [frontend.Studio](https://github.com/SajaDKhajeH/Front.ManageStudio)
-          ❌ شکست Deploy روی `${{ github.ref_name }}`
-          👨🏻‍💻 Commit: [$shortSha](https://github.com/SajaDKhajeH/Front.ManageStudio/commit/$env:GITHUB_SHA) توسط `${{ github.actor }}
-          ✍️ پیام:
+          ❌ Deploy failed on `${{ github.ref_name }}`
+          👨🏻‍💻 Commit: [$shortSha](https://github.com/SajaDKhajeH/Front.ManageStudio/commit/$env:GITHUB_SHA) by `${{ github.actor }}
+          ✍️ message:
           ${{ github.event.head_commit.message }}
           #Frontend
           "@
