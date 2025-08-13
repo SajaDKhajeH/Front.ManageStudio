@@ -13,3 +13,5 @@
 /Bin/System.Threading.Channels.dll.refresh
 /Bin/System.Threading.Channels.xml
 /logs
+/Bin/Debug
+*.user
