@@ -20,7 +20,7 @@ public class SmsSender
         public string ResultId { get; set; }
         public string ErrorText { get; set; }
     }
-    Timer timer;
+    //Timer timer;
 
     public void BeginSend()
     {

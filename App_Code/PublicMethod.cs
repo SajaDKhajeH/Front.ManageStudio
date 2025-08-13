@@ -268,7 +268,6 @@ public class PublicMethod
     public static string GetCustomer(bool allowNull = true)
     {
         string htmls = allowNull ? "<option>انتخاب خانواده</option>" : "";
-        int? outcount = 0;
         var family = AdakDB.Db.usp_Family_Select_All()?.ToList();
         family = family ?? new List<Bank.usp_Family_Select_AllResult>();
         foreach (var item in family)
