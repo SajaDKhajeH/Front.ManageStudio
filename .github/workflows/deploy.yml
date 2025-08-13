@@ -74,6 +74,8 @@ jobs:
             vwd.webinfo
             website.publishproj
             README.md
+            packages.config
+            Front.ManageStudio.sln
             logs/**
             assets/**
             Files/**
