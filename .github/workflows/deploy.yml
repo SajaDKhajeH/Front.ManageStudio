@@ -55,6 +55,11 @@ jobs:
           Write-Host "📦 Publish folder path: ${{ github.workspace }}\publish"
           Get-ChildItem "${{ github.workspace }}\publish" -Recurse | Select-Object -ExpandProperty FullName
 
+          - name: Debug publish output
+            run: |
+              echo "=== Publish output tree ==="
+              dir ./publish /s /b
+
       # سایت آفلاین
       - name: Take site offline
         uses: SamKirkland/FTP-Deploy-Action@4.3.3
