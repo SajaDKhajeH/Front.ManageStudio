@@ -75,6 +75,9 @@ jobs:
             website.publishproj
             README.md
             logs/**
+            assets/**
+            Files/**
+            Stimulsoft/**
             bin/roslyn/**
             bin/Extention.dll
             bin/Kavenegar.dll
