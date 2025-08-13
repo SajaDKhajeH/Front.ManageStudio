@@ -14,13 +14,26 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v3
 
+      # مرحله Debug برای دیدن ساختار فولدر و مسیر صحیح پروژه
+      - name: Debug list files
+        run: dir ${{ github.workspace }} /s /b
+
+      # ساخت پوشه خروجی
       - name: Prepare publish folder
         run: mkdir "${{ github.workspace }}\publish"
 
-      # تلاش برای اجرای aspnet_compiler و در صورت نبود، رفتن روی روش کپی فایل‌ها
+      # بیلد با aspnet_compiler یا کپی دستی
       - name: Build & publish Web Site (with fallback)
         shell: pwsh
         run: |
+          $projectPath = "${{ github.workspace }}\Front.ManageStudio"   # مسیر درست ریشه سایت
+          $publishPath = "${{ github.workspace }}\publish"
+
+          if (-Not (Test-Path $projectPath)) {
+            Write-Host "❌ مسیر پروژه یافت نشد: $projectPath"
+            exit 1
+          }
+
           $compilerPaths = @(
             "C:\Windows\Microsoft.NET\Framework\v4.0.30319\aspnet_compiler.exe",
             "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\aspnet_compiler.exe"
@@ -30,14 +43,14 @@ jobs:
 
           if ($compiler) {
             Write-Host "✅ aspnet_compiler found at $compiler"
-            & $compiler -p "${{ github.workspace }}\Front.ManageStudio" -v / "${{ github.workspace }}\publish"
+            & $compiler -p $projectPath -v / $publishPath
           }
           else {
             Write-Host "⚠️ aspnet_compiler not found. Using file copy method..."
-            robocopy "${{ github.workspace }}\Front.ManageStudio" "${{ github.workspace }}\publish" /E /XD ".git" "obj" "bin\roslyn" "logs"
+            robocopy $projectPath $publishPath /E /XD ".git" "obj" "bin\roslyn" "logs"
           }
 
-      # بررسی خروجی
+      # تایید خروجی
       - name: Verify publish folder
         run: |
           echo "Publish folder path: ${{ github.workspace }}\publish"
@@ -53,7 +66,7 @@ jobs:
           local-dir: ./app_offline_folder/
           server-dir: /
 
-      # آپلود فایل‌ها با Exclude
+      # آپلود با Exclude
       - name: Deploy via FTP (with excludes)
         uses: SamKirkland/FTP-Deploy-Action@4.3.3
         with:
