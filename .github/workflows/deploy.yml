@@ -69,6 +69,11 @@ jobs:
           local-dir: ./publish/
           server-dir: /
           exclude: |
+            .github/**
+            .gitignore
+            vwd.webinfo
+            website.publishproj
+            README.md
             assets/**
             Files/**
             Stimulsoft/**
