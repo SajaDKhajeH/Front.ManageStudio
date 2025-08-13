@@ -75,6 +75,31 @@ jobs:
             website.publishproj
             README.md
             logs/**
+            Files/**
+            Stimulsoft/**
+            bin/roslyn/**
+            bin/Extention.dll
+            bin/Kavenegar.dll
+            bin/Microsoft.AspNet.FriendlyUrls.dll
+            bin/Microsoft.CodeDom.Providers.DotNetCompilerPlatform.dll
+            bin/Newtonsoft.Json.Bson.*
+            bin/Newtonsoft.Json.*
+            bin/Owin.dll
+            bin/Stimulsoft.Base.dll
+            bin/Stimulsoft.Data.dll
+            bin/Stimulsoft.Report.dll
+            bin/System.Buffers.*
+            bin/System.Diagnostics.DiagnosticSource.*
+            bin/System.Memory.*
+            bin/System.Net.Http.dll
+            bin/System.Net.Http.Formatting.*
+            bin/System.Numerics.Vectors.*
+            bin/System.Runtime.CompilerServices.Unsafe.*
+            bin/System.Threading.Channels.*
+            bin/System.Threading.Tasks.Extensions.*
+            bin/System.Web.Http.*
+            bin/System.Web.Http.WebHost.dll
+            bin/WebGrease.dll
       # سایت آنلاین
       - name: Bring site back online
         uses: SamKirkland/FTP-Deploy-Action@4.3.3
