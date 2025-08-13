@@ -76,6 +76,7 @@ jobs:
             README.md
             packages.config
             Front.ManageStudio.sln
+            web.config
             logs/**
             assets/**
             Files/**
