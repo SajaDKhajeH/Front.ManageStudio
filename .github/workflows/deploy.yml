@@ -1,4 +1,4 @@
-name: ASP.NET WebForms Build and FTP Deploy (Frontend)
+name: ASP.NET WebForms (Web Site) Build and FTP Deploy (Frontend)
 
 on:
   push:
@@ -14,19 +14,16 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v3
 
-      - name: Setup MSBuild
-        uses: microsoft/setup-msbuild@v2
+      # 1. ساخت پوشه خروجی پابلیش
+      - name: Create publish folder
+        run: mkdir "${{ github.workspace }}\publish"
 
-      # 1. Restore NuGet packages
-      - name: Restore NuGet packages
-        run: nuget restore Front.ManageStudio.sln
+      # 2. بیلد و پابلیش با aspnet_compiler
+      - name: Build & publish Web Site
+        run: |
+          aspnet_compiler -p "${{ github.workspace }}\Front.ManageStudio" -v / "${{ github.workspace }}\publish"
 
-      # 2. Build and publish project
-      # اگر Release نداری، Debug رو بزن
-      - name: Build project
-        run: msbuild Front.ManageStudio.sln /p:Configuration=Debug /p:Platform="Any CPU" /p:WebPublishMethod=FileSystem /p:DeleteExistingFiles=True /p:publishUrl="${{ github.workspace }}\publish"
-
-      # 3. Check publish folder before FTP
+      # 3. بررسی پوشه خروجی
       - name: Verify publish folder
         run: |
           echo "Publish folder path: ${{ github.workspace }}\publish"
@@ -42,7 +39,7 @@ jobs:
           local-dir: ./app_offline_folder/
           server-dir: /
 
-      # 5. Deploy via FTP with excludes
+      # 5. Deploy via FTP (with excludes)
       - name: Deploy via FTP (with excludes)
         uses: SamKirkland/FTP-Deploy-Action@4.3.3
         with:
