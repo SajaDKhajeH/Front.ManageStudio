@@ -14,13 +14,6 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v3
 
-      # مرحله Debug
-      - name: Debug list files
-        shell: pwsh
-        run: |
-          Write-Host "📂 Listing workspace structure..."
-          Get-ChildItem "${{ github.workspace }}" -Recurse | Select-Object -ExpandProperty FullName
-
       # ساخت پوشه خروجی پابلیش
       - name: Prepare publish folder
         run: mkdir "${{ github.workspace }}\publish"
@@ -55,10 +48,10 @@ jobs:
           Write-Host "📦 Publish folder path: ${{ github.workspace }}\publish"
           Get-ChildItem "${{ github.workspace }}\publish" -Recurse | Select-Object -ExpandProperty FullName
 
-          - name: Debug publish output
-            run: |
-              echo "=== Publish output tree ==="
-              dir ./publish /s /b
+      - name: Debug publish output
+        run: |
+          echo "=== Publish output tree ==="
+          dir ./publish /s /b
 
       # سایت آفلاین
       - name: Take site offline
