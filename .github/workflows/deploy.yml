@@ -1,0 +1,128 @@
+name: ASP.NET WebForms Build and FTP Deploy (Frontend)
+
+on:
+  push:
+    branches:
+      - main
+      - stage
+
+jobs:
+  build-and-deploy:
+    runs-on: windows-latest
+    steps:
+
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Restore NuGet packages
+        run: nuget restore Front.ManageStudio.sln
+
+      - name: Build project
+        run: msbuild Front.ManageStudio/Front.ManageStudio.csproj /p:Configuration=Release /p:Platform="Any CPU" /p:WebPublishMethod=FileSystem /p:DeleteExistingFiles=True /p:publishUrl=./publish
+
+      # قرار دادن سایت آفلاین
+      - name: Take site offline
+        uses: SamKirkland/FTP-Deploy-Action@4.3.3
+        with:
+          server:    ${{ secrets.FTP_SERVER }}
+          username:  ${{ secrets.FTP_USERNAME }}
+          password:  ${{ secrets.FTP_PASSWORD }}
+          local-dir: ./app_offline_folder/
+          remote-dir: /
+
+      # آپلود فایل‌ها با Exclude
+      - name: Deploy via FTP (with excludes)
+        uses: SamKirkland/FTP-Deploy-Action@4.3.3
+        with:
+          server:   ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: ./publish/
+          remote-dir: /
+          exclude: |
+            **/logs/**
+            **/Bin/roslyn/**
+            **/Extention.dll
+            **/Kavenegar.dll
+            **/Microsoft.AspNet.FriendlyUrls.dll
+            **/Microsoft.CodeDom.Providers.DotNetCompilerPlatform.dll
+            **/Newtonsoft.Json.Bson.*
+            **/Newtonsoft.Json.*
+            **/Owin.dll
+            **/Stimulsoft.Base.dll
+            **/Stimulsoft.Data.dll
+            **/Stimulsoft.Report.dll
+            **/System.Buffers.*
+            **/System.Diagnostics.DiagnosticSource.*
+            **/System.Memory.*
+            **/System.Net.Http.dll
+            **/System.Net.Http.Formatting.*
+            **/System.Numerics.Vectors.*
+            **/System.Runtime.CompilerServices.Unsafe.*
+            **/System.Threading.Channels.*
+            **/System.Threading.Tasks.Extensions.*
+            **/System.Web.Http.*
+            **/System.Web.Http.WebHost.dll
+            **/WebGrease.dll
+
+      # فعال کردن مجدد سایت
+      - name: Bring site back online
+        uses: SamKirkland/FTP-Deploy-Action@4.3.3
+        with:
+          server:     ${{ secrets.FTP_SERVER }}
+          username:   ${{ secrets.FTP_USERNAME }}
+          password:   ${{ secrets.FTP_PASSWORD }}
+          local-dir:  ./empty/
+          server-dir: /
+          exclude: "**/*"
+          delete: true
+
+      # اعلان تلگرام موفق
+      - name: Notify via Telegram (success)
+        if: success()
+        shell: pwsh
+        run: |
+          $shortSha = $env:GITHUB_SHA.Substring(0, 7)
+          $text = @"
+          🏗️ [frontend.Studio](https://github.com/SajaDKhajeH/Front.ManageStudio)
+          🎉 Deploy موفق روی `${{ github.ref_name }}`
+
+          ✅ [Pipeline ${{ github.run_id }}](https://github.com/SajaDKhajeH/Front.ManageStudio/actions/runs/${{ github.run_id }})
+          👨🏻‍💻 Commit: [$shortSha](https://github.com/SajaDKhajeH/Front.ManageStudio/commit/$env:GITHUB_SHA) توسط `${{ github.actor }}
+          ✍️ پیام:
+          ${{ github.event.head_commit.message }}
+
+          #Frontend
+          "@
+          $body = @{
+            chat_id    = "${{ secrets.TELEGRAM_CHAT_ID }}"
+            text       = $text
+            parse_mode = "Markdown"
+          }
+          Invoke-RestMethod -Uri "https://api.telegram.org/bot${{ secrets.TELEGRAM_BOT_TOKEN }}/sendMessage" -Method Post -Body $body
+
+      # اعلان تلگرام در خطا
+      - name: Notify via Telegram (failure)
+        if: failure()
+        shell: pwsh
+        run: |
+          $shortSha = $env:GITHUB_SHA.Substring(0, 7)
+          $text = @"
+          😭 [frontend.Studio](https://github.com/SajaDKhajeH/Front.ManageStudio)
+          ❌ شکست Deploy روی `${{ github.ref_name }}`
+
+          👨🏻‍💻 Commit: [$shortSha](https://github.com/SajaDKhajeH/Front.ManageStudio/commit/$env:GITHUB_SHA) توسط `${{ github.actor }}
+          ✍️ پیام:
+          ${{ github.event.head_commit.message }}
+
+          #Frontend
+          "@
+          $body = @{
+            chat_id    = "${{ secrets.TELEGRAM_CHAT_ID }}"
+            text       = $text
+            parse_mode = "Markdown"
+          }
+          Invoke-RestMethod -Uri "https://api.telegram.org/bot${{ secrets.TELEGRAM_BOT_TOKEN }}/sendMessage" -Method Post -Body $body
