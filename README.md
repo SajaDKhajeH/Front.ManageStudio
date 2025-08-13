@@ -1,1 +1,1 @@
-# Front.ManageStudio
+"# NextAdakStudio" 
