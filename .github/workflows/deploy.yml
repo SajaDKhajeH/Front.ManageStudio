@@ -14,14 +14,14 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v3
 
-      # مرحله Debug برای دیدن ساختار فولدر
+      # مرحله Debug
       - name: Debug list files
         shell: pwsh
         run: |
           Write-Host "📂 Listing workspace structure..."
           Get-ChildItem "${{ github.workspace }}" -Recurse | Select-Object -ExpandProperty FullName
 
-      # ساخت پوشه خروجی
+      # ساخت پوشه خروجی پابلیش
       - name: Prepare publish folder
         run: mkdir "${{ github.workspace }}\publish"
 
@@ -29,7 +29,7 @@ jobs:
       - name: Build & publish Web Site (with fallback)
         shell: pwsh
         run: |
-          $projectPath = "${{ github.workspace }}"   # چون فایل‌ها در ریشه هستند
+          $projectPath = "${{ github.workspace }}"   # ریشه ریپو
           $publishPath = "${{ github.workspace }}\publish"
 
           $compilerPaths = @(
@@ -72,7 +72,7 @@ jobs:
           server:   ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
-          local-dir: ${{ github.workspace }}\publish
+          local-dir: ./publish/
           server-dir: /
           exclude: |
             **/logs/**
