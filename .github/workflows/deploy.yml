@@ -69,32 +69,7 @@ jobs:
           local-dir: ./publish/
           server-dir: /
           exclude: |
-            **/Files/**
-            **/Stimulsoft/**
-            **/logs/**
-            **/bin/roslyn/**
-            **/Extention.dll
-            **/Kavenegar.dll
-            **/Microsoft.AspNet.FriendlyUrls.dll
-            **/Microsoft.CodeDom.Providers.DotNetCompilerPlatform.dll
-            **/Newtonsoft.Json.Bson.*
-            **/Newtonsoft.Json.*
-            **/Owin.dll
-            **/Stimulsoft.Base.dll
-            **/Stimulsoft.Data.dll
-            **/Stimulsoft.Report.dll
-            **/System.Buffers.*
-            **/System.Diagnostics.DiagnosticSource.*
-            **/System.Memory.*
-            **/System.Net.Http.dll
-            **/System.Net.Http.Formatting.*
-            **/System.Numerics.Vectors.*
-            **/System.Runtime.CompilerServices.Unsafe.*
-            **/System.Threading.Channels.*
-            **/System.Threading.Tasks.Extensions.*
-            **/System.Web.Http.*
-            **/System.Web.Http.WebHost.dll
-            **/WebGrease.dll
+            assets/**
 
       # سایت آنلاین
       - name: Bring site back online
