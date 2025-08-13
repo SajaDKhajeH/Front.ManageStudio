@@ -67,6 +67,7 @@ public class Captcha
     }
     public static AuthKey CreateAuthKey(decimal? ID = null)
     {
+        return new AuthKey();
         AuthKey result = new AuthKey();
         var dc = AdakDB.Db;
         Tbl_AuthKey ak = new Tbl_AuthKey();

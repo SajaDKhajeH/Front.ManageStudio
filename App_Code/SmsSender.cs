@@ -30,28 +30,28 @@ public class SmsSender
         //timer.Start();
     }
 
-    private void Timer_Elapsed(object sender, ElapsedEventArgs e)
-    {
-        if (isSending)
-            return;
-        isSending = true;
-        var css = AdakDB.ConnectionStrings;
-        foreach (var cs in css)
-        {
-            using (var db = AdakDB.GetDb(cs))
-            {
-                string SenderKavenegar = db.usp_Setting_Select_By_Key(DefaultDataIDs.Setting_SenderKavenegar).SingleOrDefault().Se_Value;
-                string ApiKeyKavenegar = db.usp_Setting_Select_By_Key(DefaultDataIDs.Setting_ApiKeyKavenegar).SingleOrDefault().Se_Value;
-                if (SenderKavenegar.IsNullOrEmpty() || ApiKeyKavenegar.IsNullOrEmpty())
-                {
-                    continue;
-                }
-                SendSMS(db, SenderKavenegar, ApiKeyKavenegar);
-            }
-        }
-        isSending = false;
-    }
-    bool isSending = false;
+    //private void Timer_Elapsed(object sender, ElapsedEventArgs e)
+    //{
+    //    if (isSending)
+    //        return;
+    //    isSending = true;
+    //    var css = AdakDB.ConnectionStrings;
+    //    foreach (var cs in css)
+    //    {
+    //        using (var db = AdakDB.GetDb(cs))
+    //        {
+    //            string SenderKavenegar = db.usp_Setting_Select_By_Key(DefaultDataIDs.Setting_SenderKavenegar).SingleOrDefault().Se_Value;
+    //            string ApiKeyKavenegar = db.usp_Setting_Select_By_Key(DefaultDataIDs.Setting_ApiKeyKavenegar).SingleOrDefault().Se_Value;
+    //            if (SenderKavenegar.IsNullOrEmpty() || ApiKeyKavenegar.IsNullOrEmpty())
+    //            {
+    //                continue;
+    //            }
+    //            SendSMS(db, SenderKavenegar, ApiKeyKavenegar);
+    //        }
+    //    }
+    //    isSending = false;
+    //}
+    //bool isSending = false;
     private void SendSMS(Bank.AdakBankDataContext db, string SenderKavenegar, string ApiKeyKavenegar)
     {
         var smss = db.usp_Sms_Select_For_Send().ToList();
