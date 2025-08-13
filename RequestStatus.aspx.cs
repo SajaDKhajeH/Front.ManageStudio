@@ -224,7 +224,6 @@ namespace AdakStudio
         public static dynamic FactorLogs(long FactorId)
         {
             string html = "";
-            int? haserror = 0;
             var LogList = AdakDB.Db.usp_FactorLog_Select(FactorId);
             foreach (var item in LogList)
             {
@@ -280,8 +279,6 @@ namespace AdakStudio
                     Message = "شناسه فاکتور مشخص نیست"
                 };
             }
-            string mes = "";
-            int? haserror = 0;
             AdakDB.Db.usp_Factor_Set_Delivered(FactorId, true, LoginedUser.Id);
             return new
             {

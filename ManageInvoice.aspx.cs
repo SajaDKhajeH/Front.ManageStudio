@@ -414,7 +414,6 @@ namespace AdakStudio
             }
             var FactorDetails = db.usp_FactorDetail_By_FactorId(id).ToList();
             FactorDetails = FactorDetails ?? new List<usp_FactorDetail_By_FactorIdResult>();
-            string childsInnerHtml = "";
             List<ProductDetails> proDetails = new List<ProductDetails>();
             foreach (var p in FactorDetails)
             {

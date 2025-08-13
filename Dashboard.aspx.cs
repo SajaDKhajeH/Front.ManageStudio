@@ -68,7 +68,6 @@ namespace AdakStudio
                 }
                 int? hasError = 0;
                 string mes = "";
-                bool IsEdit = false;
                 long CauserId = LoginedUser.Id;
                 long? FamilyId = selectedFamily.ToLong();
                 long? RequestResultId = null;
@@ -78,7 +77,6 @@ namespace AdakStudio
                 }
                 else
                 {
-                    IsEdit = true;
                     //اصلا اطلاعات خانواده تغییر نمیکنه
                     db.usp_RequestTurn_Edit(requestId, FamilyId, turn_Date, (turn_Time.IsNullOrEmpty() ? new TimeSpan() : TimeSpan.Parse(turn_Time)), Photographer.ToLong(), desc, CauserId, ref mes, ref hasError, turnType.ToLong(), Location.ToLong(), Duration, 0);
                 }

@@ -44,6 +44,7 @@ namespace AdakStudio
             }
             catch (Exception ex)
             {
+                Console.WriteLine(ex.Message);
                 return new
                 {
                     Result = false,
@@ -92,6 +93,7 @@ namespace AdakStudio
             }
             catch (Exception ex)
             {
+                Console.WriteLine(ex.Message);
                 return new
                 {
                     Result = false,
@@ -131,6 +133,7 @@ namespace AdakStudio
             }
             catch (Exception ex)
             {
+                Console.WriteLine(ex.Message);
                 return new
                 {
                     Result = false,
@@ -259,6 +262,7 @@ namespace AdakStudio
             }
             catch (Exception ex)
             {
+                Console.WriteLine(ex.Message);
                 return new { Result = false, Message = "error" };
             }
 

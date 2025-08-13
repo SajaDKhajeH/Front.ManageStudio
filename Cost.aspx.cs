@@ -80,6 +80,7 @@ public partial class Cost : System.Web.UI.Page
         }
         catch (Exception ex)
         {
+            Console.WriteLine(ex.Message);
             return new { Result = false, Message = "error" };
         }
 
@@ -117,6 +118,7 @@ public partial class Cost : System.Web.UI.Page
         }
         catch (Exception ex)
         {
+            Console.WriteLine(ex.Message);
             return new
             {
                 Result = false,
