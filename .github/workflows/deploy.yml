@@ -14,19 +14,22 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v3
 
-      # مرحله Debug برای دیدن ساختار فولدر و مسیر صحیح پروژه
+      # مرحله Debug برای دیدن ساختار فولدر با PowerShell
       - name: Debug list files
-        run: dir ${{ github.workspace }} /s /b
+        shell: pwsh
+        run: |
+          Write-Host "📂 Listing workspace structure..."
+          Get-ChildItem "${{ github.workspace }}" -Recurse | Select-Object -ExpandProperty FullName
 
-      # ساخت پوشه خروجی
+      # ساخت پوشه خروجی پابلیش
       - name: Prepare publish folder
         run: mkdir "${{ github.workspace }}\publish"
 
-      # بیلد با aspnet_compiler یا کپی دستی
+      # بیلد با aspnet_compiler یا کپی دستی (Fallback)
       - name: Build & publish Web Site (with fallback)
         shell: pwsh
         run: |
-          $projectPath = "${{ github.workspace }}\Front.ManageStudio"   # مسیر درست ریشه سایت
+          $projectPath = "${{ github.workspace }}\Front.ManageStudio"   # مسیر درست پروژه
           $publishPath = "${{ github.workspace }}\publish"
 
           if (-Not (Test-Path $projectPath)) {
@@ -50,11 +53,12 @@ jobs:
             robocopy $projectPath $publishPath /E /XD ".git" "obj" "bin\roslyn" "logs"
           }
 
-      # تایید خروجی
+      # تایید محتویات خروجی
       - name: Verify publish folder
+        shell: pwsh
         run: |
-          echo "Publish folder path: ${{ github.workspace }}\publish"
-          dir "${{ github.workspace }}\publish"
+          Write-Host "📦 Publish folder path: ${{ github.workspace }}\publish"
+          Get-ChildItem "${{ github.workspace }}\publish" -Recurse | Select-Object -ExpandProperty FullName
 
       # خاموش کردن سایت
       - name: Take site offline
