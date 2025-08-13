@@ -48,15 +48,15 @@ jobs:
           Write-Host "📦 Publish folder path: ${{ github.workspace }}\publish"
           Get-ChildItem "${{ github.workspace }}\publish" -Recurse | Select-Object -ExpandProperty FullName
 
-      # سایت آفلاین
-      - name: Take site offline
-        uses: SamKirkland/FTP-Deploy-Action@4.3.3
-        with:
-          server:    ${{ secrets.FTP_SERVER }}
-          username:  ${{ secrets.FTP_USERNAME }}
-          password:  ${{ secrets.FTP_PASSWORD }}
-          local-dir: ./app_offline_folder/
-          server-dir: /
+      # # سایت آفلاین
+      # - name: Take site offline
+      #   uses: SamKirkland/FTP-Deploy-Action@4.3.3
+      #   with:
+      #     server:    ${{ secrets.FTP_SERVER }}
+      #     username:  ${{ secrets.FTP_USERNAME }}
+      #     password:  ${{ secrets.FTP_PASSWORD }}
+      #     local-dir: ./app_offline_folder/
+      #     server-dir: /
 
       # آپلود با Exclude
       - name: Deploy via FTP (with excludes)
@@ -75,7 +75,6 @@ jobs:
             website.publishproj
             README.md
             logs/**
-            assets/**
             bin/roslyn/**
             bin/Extention.dll
             bin/Kavenegar.dll
@@ -99,17 +98,18 @@ jobs:
             bin/System.Web.Http.*
             bin/System.Web.Http.WebHost.dll
             bin/WebGrease.dll
-      # سایت آنلاین
-      - name: Bring site back online
-        uses: SamKirkland/FTP-Deploy-Action@4.3.3
-        with:
-          server:     ${{ secrets.FTP_SERVER }}
-          username:   ${{ secrets.FTP_USERNAME }}
-          password:   ${{ secrets.FTP_PASSWORD }}
-          local-dir:  ./empty/
-          server-dir: /
-          exclude: "**/*"
-          delete: true
+
+      # # سایت آنلاین
+      # - name: Bring site back online
+      #   uses: SamKirkland/FTP-Deploy-Action@4.3.3
+      #   with:
+      #     server:     ${{ secrets.FTP_SERVER }}
+      #     username:   ${{ secrets.FTP_USERNAME }}
+      #     password:   ${{ secrets.FTP_PASSWORD }}
+      #     local-dir:  ./empty/
+      #     server-dir: /
+      #     exclude: "**/*"
+      #     delete: true
 
       # اعلان موفق
       - name: Notify via Telegram (success)
