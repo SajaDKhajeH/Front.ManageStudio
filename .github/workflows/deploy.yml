@@ -17,14 +17,22 @@ jobs:
       - name: Setup MSBuild
         uses: microsoft/setup-msbuild@v2
 
+      # 1. Restore NuGet packages
       - name: Restore NuGet packages
         run: nuget restore Front.ManageStudio.sln
 
+      # 2. Build and publish project
+      # اگر Release نداری، Debug رو بزن
       - name: Build project
-        run: msbuild Front.ManageStudio.sln /p:Configuration=Release /p:Platform="Any CPU" /p:WebPublishMethod=FileSystem /p:DeleteExistingFiles=True /p:publishUrl=${{ github.workspace }}\publish
+        run: msbuild Front.ManageStudio.sln /p:Configuration=Debug /p:Platform="Any CPU" /p:WebPublishMethod=FileSystem /p:DeleteExistingFiles=True /p:publishUrl="${{ github.workspace }}\publish"
 
+      # 3. Check publish folder before FTP
+      - name: Verify publish folder
+        run: |
+          echo "Publish folder path: ${{ github.workspace }}\publish"
+          dir "${{ github.workspace }}\publish"
 
-      # قرار دادن سایت آفلاین
+      # 4. Take site offline
       - name: Take site offline
         uses: SamKirkland/FTP-Deploy-Action@4.3.3
         with:
@@ -32,17 +40,17 @@ jobs:
           username:  ${{ secrets.FTP_USERNAME }}
           password:  ${{ secrets.FTP_PASSWORD }}
           local-dir: ./app_offline_folder/
-          remote-dir: /
+          server-dir: /
 
-      # آپلود فایل‌ها با Exclude
+      # 5. Deploy via FTP with excludes
       - name: Deploy via FTP (with excludes)
         uses: SamKirkland/FTP-Deploy-Action@4.3.3
         with:
           server:   ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
-          local-dir: ./publish/
-          remote-dir: /
+          local-dir: ${{ github.workspace }}\publish
+          server-dir: /
           exclude: |
             **/logs/**
             **/Bin/roslyn/**
@@ -69,7 +77,7 @@ jobs:
             **/System.Web.Http.WebHost.dll
             **/WebGrease.dll
 
-      # فعال کردن مجدد سایت
+      # 6. Bring site back online
       - name: Bring site back online
         uses: SamKirkland/FTP-Deploy-Action@4.3.3
         with:
@@ -81,7 +89,7 @@ jobs:
           exclude: "**/*"
           delete: true
 
-      # اعلان تلگرام موفق
+      # 7. Telegram notification (success)
       - name: Notify via Telegram (success)
         if: success()
         shell: pwsh
@@ -90,12 +98,10 @@ jobs:
           $text = @"
           🏗️ [frontend.Studio](https://github.com/SajaDKhajeH/Front.ManageStudio)
           🎉 Deploy موفق روی `${{ github.ref_name }}`
-
           ✅ [Pipeline ${{ github.run_id }}](https://github.com/SajaDKhajeH/Front.ManageStudio/actions/runs/${{ github.run_id }})
           👨🏻‍💻 Commit: [$shortSha](https://github.com/SajaDKhajeH/Front.ManageStudio/commit/$env:GITHUB_SHA) توسط `${{ github.actor }}
           ✍️ پیام:
           ${{ github.event.head_commit.message }}
-
           #Frontend
           "@
           $body = @{
@@ -105,7 +111,7 @@ jobs:
           }
           Invoke-RestMethod -Uri "https://api.telegram.org/bot${{ secrets.TELEGRAM_BOT_TOKEN }}/sendMessage" -Method Post -Body $body
 
-      # اعلان تلگرام در خطا
+      # 8. Telegram notification (failure)
       - name: Notify via Telegram (failure)
         if: failure()
         shell: pwsh
@@ -114,11 +120,9 @@ jobs:
           $text = @"
           😭 [frontend.Studio](https://github.com/SajaDKhajeH/Front.ManageStudio)
           ❌ شکست Deploy روی `${{ github.ref_name }}`
-
           👨🏻‍💻 Commit: [$shortSha](https://github.com/SajaDKhajeH/Front.ManageStudio/commit/$env:GITHUB_SHA) توسط `${{ github.actor }}
           ✍️ پیام:
           ${{ github.event.head_commit.message }}
-
           #Frontend
           "@
           $body = @{
