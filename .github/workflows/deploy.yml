@@ -21,7 +21,8 @@ jobs:
         run: nuget restore Front.ManageStudio.sln
 
       - name: Build project
-        run: msbuild Front.ManageStudio.sln /p:Configuration=Release /p:Platform="Any CPU" /p:WebPublishMethod=FileSystem /p:DeleteExistingFiles=True /p:publishUrl=./publish
+        run: msbuild Front.ManageStudio.sln /p:Configuration=Release /p:Platform="Any CPU" /p:WebPublishMethod=FileSystem /p:DeleteExistingFiles=True /p:publishUrl=${{ github.workspace }}\Bin\Release\publish
+
 
       # قرار دادن سایت آفلاین
       - name: Take site offline
