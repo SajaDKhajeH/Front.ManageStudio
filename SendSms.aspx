@@ -289,7 +289,7 @@
                                 </div>
                                 <div class="row">
                                     <div class="col-md-4">
-                                        <span>تعداد کل رکوردها: <span id="countAllTable" class="fw-bold">1</span></span>
+                                        <span>تعداد کل رکوردها: <span id="lblCountAllTable" class="fw-bold">1</span></span>
                                     </div>
                                     <div class="col-md-4">
                                         <span>تعداد انتخاب شده: <span id="countSelectd" class="fw-bold">0</span></span>
@@ -311,6 +311,17 @@
                                     <tbody id="FamilyList">
                                     </tbody>
                                 </table>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <button id="prevPageBtn" class="btn btn-secondary">صفحه قبل</button>
+                                    <span>صفحه فعلی: <span id="pageIndex" class="fw-bold">1</span></span>
+                                    <span>تعداد کل رکوردها: <span id="countAllTable" class="fw-bold">0</span></span>
+                                    <span>
+                                        <select data-control="select" class="form-select" id="s_pageSize" onchange="loadTableDataFacotrs()">
+                                            <%Response.Write(PublicMethod.Pagination()); %>
+                                        </select>
+                                    </span>
+                                    <button id="nextPageBtn" class="btn btn-secondary">صفحه بعد</button>
+                                </div>
                             </div>
                         </div>
 
@@ -338,8 +349,8 @@
                                     </label>
                                 </div>
                                 <div class="col-md-5">
-                                <button class="submit-btn btn-primary" onclick="sendSMS()">ارسال پیام</button>
-                                 </div>
+                                    <button class="submit-btn btn-primary" onclick="sendSMS()">ارسال پیام</button>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -435,45 +446,97 @@
             $("#countSelectd").text(selectedFamily_SMS);
         }
 
+        //function loadTableDataFamily() {
+        //    var filter_From_Date = $("#filter_From_Date").val();
+        //    var filter_To_Date = $("#filter_To_Date").val();
+        //    var filter_hospital = $("#filter_Hospital").val();
+        //    var filter_FamilyBed = $("#filter_BedFamily").prop("checked");
+        //    $.ajax({
+        //        type: "POST",
+        //        url: "SendSms.aspx/ForGrid",
+        //        data: JSON.stringify({
+        //            Fromdate: filter_From_Date, Todate: filter_To_Date, Hospital: filter_hospital, BedFamily: filter_FamilyBed
+        //        }),
+        //        contentType: "application/json; charset=utf-8",
+        //        dataType: "json",
+        //        success: function (response) {
+        //            const data = response.d.Data.data;
+        //            totalRecordsSMS = response.d.Data.recordsTotal;
+        //            const tbody = $("#FamilyList");
+
+        //            tbody.empty(); // پاک کردن داده‌های قدیمی
+        //            // اضافه کردن داده‌های جدید
+        //            data.forEach(row => {
+        //                tbody.append(`
+        //                <tr>
+        //                    <td>${row.Actions}</td>
+        //                    <td>${row.FamilyTitle}</td>
+        //                </tr>
+        //            `);
+        //            });
+        //            $("#lblCountAllTable").text(totalRecordsSMS);
+        //        },
+        //        error: function () {
+        //            alert("خطا در دریافت داده‌ها");
+        //        }
+        //    });
+        //}
+        let pageIndex = 0;
+        let pageSize = 5;
+
         function loadTableDataFamily() {
+            //var filter = $("#filterInput").val();
+            pageSize = parseInt($("#s_pageSize").val());
             var filter_From_Date = $("#filter_From_Date").val();
             var filter_To_Date = $("#filter_To_Date").val();
-            var filter_hospital = $("#filter_Hospital").val();
-            var filter_FamilyBed = $("#filter_BedFamily").prop("checked");
-            $.ajax({
-                type: "POST",
-                url: "SendSms.aspx/ForGrid",
-                data: JSON.stringify({
-                    Fromdate: filter_From_Date, Todate: filter_To_Date, Hospital: filter_hospital, BedFamily: filter_FamilyBed
-                }),
-                contentType: "application/json; charset=utf-8",
-                dataType: "json",
-                success: function (response) {
-                    const data = response.d.Data.data;
-                    totalRecordsSMS = response.d.Data.recordsTotal;
-                    const tbody = $("#FamilyList");
+            var Hospital = null;// $("#filter_Hospital").val();
+            var filter_FamilyBed = $("#filter_BedFamily").is(":checked");
 
-                    tbody.empty(); // پاک کردن داده‌های قدیمی
-                    // اضافه کردن داده‌های جدید
-                    data.forEach(row => {
-                        tbody.append(`
-                        <tr>
-                            <td>${row.Actions}</td>
-                            <td>${row.FamilyTitle}</td>
-                        </tr>
+            let query = `?pageIndex=${pageIndex}&pageSize=${pageSize}`;//&searchText=${filter}
+            query += `&fromDate=${filter_From_Date}&todate=${filter_To_Date}`;
+            query += `&active=${true}`;
+            if (Hospital)
+                query += `&hospitalId=${Hospital}`;
+
+            const tbody = $("#FamilyList");
+            tbody.empty(); // پاک کردن داده‌های قدیمی
+            ajaxGet('/Family/GetFamilies' + query, function (res) {
+                const data = res.items;
+                const totalRecords = res.totalCount;
+
+
+                // اضافه کردن داده‌های جدید
+                data.forEach(row => {
+                    let actions =
+                        `
+                            <input id='ch_${row.id}' onclick='selectOneCustomer(this)' type='checkbox' class='customer-checkbox' />
+                        `;
+                    
+                    tbody.append(`
+                         <tr>
+                              <td>${actions}</td>
+                              <td>${row.title}</td>
+                         </tr>
                     `);
-                    });
-                    $("#countAllTable").text(totalRecordsSMS);
-                },
-                error: function () {
-                    alert("خطا در دریافت داده‌ها");
-                }
-            });
+                });
+
+                // بروزرسانی صفحه فعلی
+                $("#pageIndex").text(pageIndex + 1);
+                $("#countAllTable").text(totalRecords);
+                // غیرفعال کردن دکمه‌های صفحه‌بندی در صورت نیاز
+                $("#prevPageBtn").prop("disabled", pageIndex === 0);
+                $("#nextPageBtn").prop("disabled", (pageIndex + 1) * pageSize >= totalRecords);
+
+                $("#lblCountAllTable").text(totalRecords);
+            },
+                function () {
+                    toastr.error("خطا در دریافت داده‌ها", "خطا");
+                });
         }
 
         $(document).ready(function () {
             $("#master_PageTitle").text("ارسال پیامک");
-            fillHospitalsCMBAsync('filter_Hospital', false);
+            //fillHospitalsCMBAsync('filter_Hospital', false);
             loadTableDataFamily();
             selectedFamily_SMS = 0;
             document.getElementById("messageText").value = "";

@@ -106,12 +106,10 @@
                             </div>
                             <div class="col-md-2">
                                 <select id="filter_Family" data-dropdown-parent="#kt_post" data-control="select2" class="form-select form-select-solid select2-hidden-accessible" data-placeholder="انتخاب مشتری">
-                                    <%Response.Write(PublicMethod.GetCustomer()); %>
                                 </select>
                             </div>
                             <div class="col-md-2">
                                 <select id="filter_Causer">
-                                    <%Response.Write(PublicMethod.GetAdmin_A_Monshi()); %>
                                 </select>
                             </div>
                             <div class="col-md-2">
@@ -121,7 +119,6 @@
                         <div class="row mb-3">
                             <div class="col-md-2">
                                 <select id="filter_typeId">
-                                    <%Response.Write(PublicMethod.GetSMSType()); %>
                                 </select>
                             </div>
                             <div class="col-md-2">
@@ -175,6 +172,8 @@
     </div>
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="End" runat="Server">
+    <script src="assets/js/users/forcmb.js"></script>
+
     <script>
         let pageIndex = 0;
         let pageSize = 5;
@@ -237,6 +236,15 @@
             pageIndex = 1;
             loadTableDataSMS();
         });
+        async function fillFamiliesAsync() {
+            const defaultOption = '<option value="0">انتخاب مشتری</option>';
+            await ajaxGet('/Family/GetAllFamilies', function (families) {
+                const options = families.map(family =>
+                    `<option value="${family.id}">${family.title}</option>`
+                ).join('');
+                $('#filter_Family').html(defaultOption + options);
+            });
+        }
         function loadTableDataSMS() {
             var filter_From_Date = $("#filter_From_Date").val();
             var filter_To_Date = $("#filter_To_Date").val();
@@ -256,12 +264,12 @@
 
                 data.forEach(row => {
                     let actions = '';
-            //            `
-            //<div class='action-buttons'>
-            //        <button class='btnDataTable btnDataTable-edit' data-bs-toggle='modal' data-bs-target='#addEditProducts' onclick='GetInfoForEditProduct("${row.id}")' title='ویرایش'>✎</button>
-            //        <button class='btnDataTable btnDataTable-delete' onclick='ProductDelete("${row.id}")' title='حذف'>🗑</button>
-            //</div>
-            //        `;
+                    //            `
+                    //<div class='action-buttons'>
+                    //        <button class='btnDataTable btnDataTable-edit' data-bs-toggle='modal' data-bs-target='#addEditProducts' onclick='GetInfoForEditProduct("${row.id}")' title='ویرایش'>✎</button>
+                    //        <button class='btnDataTable btnDataTable-delete' onclick='ProductDelete("${row.id}")' title='حذف'>🗑</button>
+                    //</div>
+                    //        `;
                     //let status = '';
                     //if (row.active) {
                     //    status = `<div class='badge badge-light-success'>فعال</div>`;
@@ -330,6 +338,8 @@
         $(document).ready(function () {
             $("#master_PageTitle").text("صف پیامک");
             $("#s_pageSize").val("5");
+            fillInvoiceCreatorsCMBAsync('filter_Causer', false);
+            fillFamiliesAsync();
             loadTableDataSMS();
             $('#filter_From_Date').persianDatepicker({
                 format: 'YYYY/MM/DD',

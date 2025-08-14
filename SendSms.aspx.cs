@@ -19,6 +19,7 @@ namespace AdakStudio
                string Fromdate, string Todate, string Hospital, bool BedFamily
                )
         {
+            return null;
             Fromdate = Fromdate.ToEnglishNumber();
             Todate = Todate.ToEnglishNumber();
             Hospital = Hospital.ToDecodeNumber();
