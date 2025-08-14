@@ -231,6 +231,7 @@ public class PublicMethod
     }
     public static string GetFactorStatusAll(bool allowNull = false)
     {
+        return null;
         string htmls = allowNull ? "<option>وضعیت فاکتور</option>" : "";
         var paidType = AdakDB.Db.usp_Data_Select_By_TypeId(DefaultDataIDs.DataType_FactorStatus)?.ToList().OrderBy(a => a.D_Priority)?.ToList();
         paidType = paidType ?? new List<Bank.usp_Data_Select_By_TypeIdResult>();
