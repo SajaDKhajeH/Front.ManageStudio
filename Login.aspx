@@ -71,33 +71,14 @@
                 <a class="mb-15">
                     <img id="logo" alt="Logo" class="h-150px" />
                 </a>
+                <div class="text-center mb-10">
+                    <h1 id="studioName" class="text-dark mb-3"></h1>
+                </div>
                 <div class="w-lg-500px bg-body rounded shadow-sm p-10 p-lg-15 mx-auto">
                     <div class="text-center mb-10">
-                        <h1 id="studioName" class="text-dark mb-3"></h1>
+                        <h1 class="text-dark mb-3">سامانه پرسنل آتلیه</h1>
                     </div>
 
-                    <!-- انتخاب نوع کاربر -->
-                    <div class="fv-row mb-10">
-
-                        <div class="row g-9 mb-7">
-                            <div class="col-md-6 fv-row">
-                                <div class="d-flex flex-stack" style="margin: 3px">
-                                    <label class="form-check form-switch form-check-custom form-check-solid">
-                                        <input id="ra_staff" class="form-check-input" name="userType" type="radio" checked />
-                                        <span class="form-check-label fw-bold text-dark">کادر آتلیه</span>
-                                    </label>
-                                </div>
-                            </div>
-                            <div class="col-md-6 fv-row">
-                                <div class="d-flex flex-stack" style="margin: 3px">
-                                    <label class="form-check form-switch form-check-custom form-check-solid">
-                                        <input id="ra_customer" class="form-check-input" name="userType" type="radio" />
-                                        <span class="form-check-label fw-bold text-dark">خانواده</span>
-                                    </label>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
 
                     <!-- فرم ورود پرسنل -->
                     <div id="staff-login" class="user-login">
@@ -118,38 +99,6 @@
                             </button>
                         </div>
                     </div>
-
-                    <!-- فرم ورود مشتری -->
-                    <div id="customer-login" class="user-login" style="display: none;">
-                        <div class="fv-row mb-12">
-                            <label class="form-label fs-6 fw-bolder text-dark">شماره موبایل</label>
-                            <input class="form-control form-control-lg form-control-solid" type="text" id="phone" autocomplete="off" />
-                        </div>
-                        <div class="fv-row mb-12 CaptchaDiv">
-                            <div class="col-lg-5 col-md-10 col-sm-5 col-10 p-3 form-group m-0">
-                                <input type="number" name="capchaCode" pattern="[0-9]*" inputmode="numeric" class="dir-ltr form-control change-align" id="capchaCode" autocomplete="off" placeholder="کد را وارد کنید">
-                            </div>
-                            <div class="col-lg-5 col-md-10 col-sm-5 col-10 p-3">
-                                <%Response.Write(CaptchaImage());%>
-                                <i id="reGenerate" onclick="RegenerateCaptchaImage();" class="fa fa-sync mr-2 align-middle text-dark"></i>
-                            </div>
-                        </div>
-                        <div class="text-center CaptchaDiv">
-                            <button id="btn_SendOTP" class="btn btn-lg btn-primary w-100 mb-5">ارسال کد تأیید</button>
-                        </div>
-                        <div class="fv-row mb-10" id="otp-section" style="display: none;">
-                            <%--<label class="form-label fs-6 fw-bolder text-dark">کد تأیید</label>--%>
-                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                <label class="form-label fs-6 fw-bolder text-dark">کد تأیید</label>
-                                <a href="javascript:void(0);" onclick="ChangePhoneNumber();" class="text-primary fw-bold small">تغییر شماره موبایل؟</a>
-                            </div>
-                            <input id="otp_code" class="form-control form-control-lg form-control-solid" type="text" autocomplete="off" />
-                            <br />
-                            <div class="text-center">
-                                <button id="btn_VerifyOTP" onclick="LoginToPortal()" class="btn btn-lg btn-primary w-100 mb-5">ورود</button>
-                            </div>
-                        </div>
-                    </div>
                 </div>
             </div>
             <div class="d-flex flex-center flex-column-auto p-10">
@@ -159,29 +108,29 @@
         </div>
     </div>
 
-     <div class="modal fade" id="roleSelectorModal" tabindex="-1" aria-hidden="true">
-     <div class="modal-dialog modal-sm modal-dialog-scrollable">
-         <div class="modal-content">
-             <div class="modal-header">
-                 <h5 class="modal-title">نقش های کاربر</h5>
-                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button>
-             </div>
-             <div class="modal-body">
+    <div class="modal fade" id="roleSelectorModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-sm modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">نقش های کاربر</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button>
+                </div>
+                <div class="modal-body">
 
-                 <div class="card shadow-lg border-0 rounded-lg">
-                     <div class="card-header bg-success text-white text-center py-3">
-                         <h5 class="mb-0">نقش مورد نظر را انتخاب نمایید</h5>
-                     </div>
-                     <div class="card-body" id="table-roles">
-                     </div>
-                 </div>
-             </div>
-             <div class="modal-footer">
-                 <button class="btn btn-secondary" data-bs-dismiss="modal">انصراف</button>
-             </div>
-         </div>
-     </div>
- </div>
+                    <div class="card shadow-lg border-0 rounded-lg">
+                        <div class="card-header bg-success text-white text-center py-3">
+                            <h5 class="mb-0">نقش مورد نظر را انتخاب نمایید</h5>
+                        </div>
+                        <div class="card-body" id="table-roles">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" data-bs-dismiss="modal">انصراف</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <script>var hostUrl = "assets/";</script>
     <script src="assets/plugins/global/plugins.bundle.js"></script>
@@ -192,98 +141,19 @@
 <script type="text/javascript">
     let baseUrl = '<%=Constants.BaseApiUrl%>';
 
-    //====دریافت مجدد کپچا====\\
-    function RegenerateCaptchaImage() {
-        $.ajax({
-            type: "POST",
-            url: "Login.aspx/RegenerateCaptchaImage",
-            data: "",
-            contentType: "application/json; charset=utf-8",
-            dataType: "json",
-            success: function (msg) {
-                var model = msg.d;
-                $("#captcha59").attr("ak_ID", model.ak_ID);
-                $("#captcha59").attr("src", model.src);
-            },
-            error: function (xhr) {
-                checkError(xhr.responseText);
-            }
-        });
-    }
-    function ChangePhoneNumber() {
-        document.getElementById("otp-section").style.display = "none";
-        var elements = document.getElementsByClassName("CaptchaDiv");
-        for (var i = 0; i < elements.length; i++) {
-            elements[i].style.display = 'block';
-        }
-        RegenerateCaptchaImage();
-        $("#capchaCode").val("");
-        $("#phone").focus();
-    }
-    // بررسی CAPTCHA کاربر
-    document.getElementById('btn_SendOTP').addEventListener('click', function () {
-        var phoneNumber = $("#phone").val();
-        var captchaId = $("#captcha59").attr("ak_ID");
-        let capcha = $("#capchaCode").val();
-
-        $.ajax({
-            type: "POST",
-            url: "Login.aspx/MobileValidation",
-            data: "{captchaID:'" + captchaId + "',mobile:'" + phoneNumber + "',captchaCode:'" + capcha + "'}",
-            contentType: "application/json; charset=utf-8",
-            dataType: "json",
-            success: function (msg) {
-                var res = msg.d;
-                if (res.Success) {
-                    document.getElementById('otp-section').style.display = 'block';
-                    toastr.success("کد تایید ارسال شد");
-                    //$("#otp_code").val(res.acceptCode);
-                    var elements = document.getElementsByClassName("CaptchaDiv");
-                    for (var i = 0; i < elements.length; i++) {
-                        elements[i].style.display = 'none';
-                    }
-                }
-                else {
-                    toastr.error(res.ErrorMessage);
-
-                }
-            },
-            error: function (xhr) {
-                ShowError(xhr.responseText);
-
-            }
-        });
-    });
-    document.querySelectorAll('input[name="userType"]').forEach((input) => {
-        input.addEventListener('change', function () {
-            var staffSelect = $("#ra_staff").prop("checked");
-            var customerSelect = $("#ra_customer").prop("checked");
-            document.getElementById('staff-login').style.display = staffSelect ? 'block' : 'none';
-            document.getElementById('customer-login').style.display = customerSelect ? 'block' : 'none';
-        });
-    });
     function LoginToPortal() {
-        var staffSelect = $("#ra_staff").prop("checked");
-        if (staffSelect) {
-            var username = $("#username").val();
-            var password = $("#password").val();
-            if (!username) {
-                toastr.warning('لطفاً نام کاربری را وارد نمایید', 'نام کاربری');
-            }
-            else if (!password) {
-                toastr.warning('لطفاً کلمه عبور را وارد نمایید', 'کلمه عبور');
-            } else {
-                loginStaffAsync(username, password);
-            }
+        var username = $("#username").val();
+        var password = $("#password").val();
+        if (!username) {
+            toastr.warning('لطفاً نام کاربری را وارد نمایید', 'نام کاربری');
+        }
+        else if (!password) {
+            toastr.warning('لطفاً کلمه عبور را وارد نمایید', 'کلمه عبور');
         } else {
-            var phoneNumber = $("#phone").val();
-            loginFamilyAsync(phoneNumber);
+            loginStaffAsync(username, password);
         }
     };
-    function loginFamilyAsync(phoneNumber) {
-        alert(phoneNumber);
-        //CustomerOrders.aspx
-    }
+
     async function loginStaffAsync(username, password) {
 
         const loginButton = document.getElementById('btn_Login');
@@ -356,7 +226,7 @@
                             resolve(res);
                             return;
                         }
-                        
+
                         redirectPageByRole(role);
 
                     } else {
@@ -433,7 +303,7 @@
         if (!name) {
             ajaxGet('/Setting/StudioName', function (res) {
                 name = res;
-                saveLocalStorage('studioName', name, 5);
+                saveLocalStorage('studioName', name, 1);
                 $('#studioName').html(name);
             });
             return;
@@ -454,12 +324,7 @@
     }
     $(document).ready(function () {
         getStudioName();
-        $("#ra_staff").prop("checked", true);
         $("#username").val("");
         $("#password").val("");
-        var elements = document.getElementsByClassName("CaptchaDiv");
-        for (var i = 0; i < elements.length; i++) {
-            elements[i].style.display = 'block';
-        }
     });
 </script>

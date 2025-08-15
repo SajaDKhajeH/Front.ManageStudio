@@ -2092,10 +2092,10 @@
             localStorage.removeItem('login');
             location.href = 'Logout.aspx';
         }
-        function getSetting() {
+        async function getSettingAsync() {
             let settingJson = getLocalStorage('setting');
             if (settingJson == null) {
-                ajaxGet('/Setting/IsToman', function (res) {
+                await ajaxGet('/Setting/IsToman', function (res) {
                     settingJson = JSON.stringify({
                         isToman: res
                     });
@@ -2138,13 +2138,13 @@
         let currency = '';
         let isToman = false;
         let studioName = '';
-        $(document).ready(function () {
+        $(document).ready(async () => {
             let loginJson = getLocalStorage('login');
             let login = JSON.parse(loginJson);
             if (login == null || login.token == '') {
                 logout();
             } else {
-                getSetting();
+                await getSettingAsync();
                 //getStudioName();
                 setViewByRole(login.role);
                 showMenusAsync();
