@@ -133,7 +133,7 @@
                                 </div>
                                 <div class="col-md-3">
                                     <select id="filter_bank">
-                                    <%Response.Write(PublicMethod.GetBank()); %>
+                             <%--       <%Response.Write(PublicMethod.GetBank()); %>--%>
                                     </select>
                                 </div>
                             </div>
@@ -250,7 +250,7 @@
                             <div class="col-md-6 fv-row">
                                 <label>بانک ها</label>
                                 <select id="c_bank">
-                                    <%Response.Write(PublicMethod.GetBank()); %>
+                                    <%--<%Response.Write(PublicMethod.GetBank()); %>--%>
                                 </select>
                             </div>
                             <div class="col-md-6 fv-row">

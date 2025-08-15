@@ -26,7 +26,7 @@
                                 <div class="col-md-2">
                                     <label class="fs-6 fw-bold mb-2">وضعیت فاکتور</label>
                                     <select id="Reports_factorStatus">
-                                        <%Response.Write(PublicMethod.GetFactorStatusAll(true)); %>
+                                        <%//Response.Write(PublicMethod.GetFactorStatusAll(true)); %>
                                     </select>
                                 </div>
                                 <div class="col-md-2">

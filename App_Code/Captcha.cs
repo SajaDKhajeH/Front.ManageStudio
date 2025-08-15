@@ -1,5 +1,4 @@
-﻿using Bank;
-using System;
+﻿using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
@@ -68,50 +67,50 @@ public class Captcha
     public static AuthKey CreateAuthKey(decimal? ID = null)
     {
         return new AuthKey();
-        AuthKey result = new AuthKey();
-        var dc = AdakDB.Db;
-        Tbl_AuthKey ak = new Tbl_AuthKey();
-        if (ID > 0)
-        {
-            ak = dc.Tbl_AuthKeys.Where(q => q.AK_ID == ID.Value).SingleOrDefault();
-            if (ak != null)
-            {
-                result.ID = ak.AK_ID;
-                result.CaptchaImage = CreateCaptcha(ak.AK_Key);
-            }
-        }
-        else
-        {
-            ak.AK_CreationTime = DateTime.Now;
-            ak.AK_Authenticated = false;
-            ak.AK_Key = r.Next(100159, 999999).ToString();
-            dc.Tbl_AuthKeys.InsertOnSubmit(ak);
-            dc.SubmitChanges();
-            result.ID = ak.AK_ID;
-            result.CaptchaImage = CreateCaptcha(ak.AK_Key);
-        }
-        return result;
+        //AuthKey result = new AuthKey();
+        //var dc = AdakDB.Db;
+        //Tbl_AuthKey ak = new Tbl_AuthKey();
+        //if (ID > 0)
+        //{
+        //    ak = dc.Tbl_AuthKeys.Where(q => q.AK_ID == ID.Value).SingleOrDefault();
+        //    if (ak != null)
+        //    {
+        //        result.ID = ak.AK_ID;
+        //        result.CaptchaImage = CreateCaptcha(ak.AK_Key);
+        //    }
+        //}
+        //else
+        //{
+        //    ak.AK_CreationTime = DateTime.Now;
+        //    ak.AK_Authenticated = false;
+        //    ak.AK_Key = r.Next(100159, 999999).ToString();
+        //    dc.Tbl_AuthKeys.InsertOnSubmit(ak);
+        //    dc.SubmitChanges();
+        //    result.ID = ak.AK_ID;
+        //    result.CaptchaImage = CreateCaptcha(ak.AK_Key);
+        //}
+        //return result;
     }
     public static bool CheckAuthKey(string ak_ID, string Key)
     {
         bool result = false;
 
-        var dc = AdakDB.Db;
-        try
-        {
-            Tbl_AuthKey ak = dc.Tbl_AuthKeys.Where(q => q.AK_ID == decimal.Parse(ak_ID)).SingleOrDefault();
-            if (ak.AK_Key == Key)
-            {
-                result = true;
-                if (ak.AK_Authenticated == false)
-                {
-                    ak.AK_Authenticated = true;
-                    dc.SubmitChanges();
-                }
-            }
-        }
-        catch
-        { }
+        //var dc = AdakDB.Db;
+        //try
+        //{
+        //    Tbl_AuthKey ak = dc.Tbl_AuthKeys.Where(q => q.AK_ID == decimal.Parse(ak_ID)).SingleOrDefault();
+        //    if (ak.AK_Key == Key)
+        //    {
+        //        result = true;
+        //        if (ak.AK_Authenticated == false)
+        //        {
+        //            ak.AK_Authenticated = true;
+        //            dc.SubmitChanges();
+        //        }
+        //    }
+        //}
+        //catch
+        //{ }
 
         return result;
     }
@@ -119,29 +118,29 @@ public class Captcha
     {
         bool result = false;
 
-        var dc = AdakDB.Db;
-        try
-        {
-            Tbl_AuthKey ak = dc.Tbl_AuthKeys.Where(q => q.AK_ID == decimal.Parse(ak_ID)).SingleOrDefault();
-            if (ak.AK_Authenticated == true)
-            {
-                result = true;
-            }
-        }
-        catch
-        { }
+        //var dc = AdakDB.Db;
+        //try
+        //{
+        //    Tbl_AuthKey ak = dc.Tbl_AuthKeys.Where(q => q.AK_ID == decimal.Parse(ak_ID)).SingleOrDefault();
+        //    if (ak.AK_Authenticated == true)
+        //    {
+        //        result = true;
+        //    }
+        //}
+        //catch
+        //{ }
 
         return result;
     }
     public static string GetAuthKey(decimal? ID)
     {
-        var dc = AdakDB.Db;
-        Tbl_AuthKey ak = new Tbl_AuthKey();
-        ak = dc.Tbl_AuthKeys.Where(q => q.AK_ID == ID.Value).SingleOrDefault();
-        if (ak != null)
-        {
-            return ak.AK_Key;
-        }
+        //var dc = AdakDB.Db;
+        //Tbl_AuthKey ak = new Tbl_AuthKey();
+        //ak = dc.Tbl_AuthKeys.Where(q => q.AK_ID == ID.Value).SingleOrDefault();
+        //if (ak != null)
+        //{
+        //    return ak.AK_Key;
+        //}
         return "";
     }
 

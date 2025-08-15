@@ -259,7 +259,6 @@
     <script src="assets/js/users/forcmb.js"></script>
     <script type="text/javascript">
         var c_Id = "";
-        var loginedUser = "";
         $("#btn_submitdata").click(function (e) {
             var co_PaidFrom = $("#co_PaidFrom").val();
             var co_PaidPrice = $("#co_PaidPrice").val();
@@ -345,7 +344,6 @@
             $("#co_RefNumber").val("");
             $("#co_desc").val("");
             $("#co_PaidTo").val("");
-            $("#co_PaidFrom").val(loginedUser);
             c_Id = "";
         };
         function DeleteCost(id) {
@@ -443,19 +441,6 @@
             fillInfo();
             $("#master_PageTitle").text("هزینه ها");
             $("#s_pageSize").val("5");
-            $.ajax({
-                type: "POST",
-                url: "Cost.aspx/GetLoginedUserIdCoded",
-                data: "{}",
-                contentType: "application/json; charset=utf-8",
-                dataType: "json",
-                success: function (res) {
-                    loginedUser = res.d;
-                },
-                error: function () {
-                    toastr.error("خطا در حذف اطلاعات", "خطا");
-                }
-            });
             loadTableDataCost();
             $('#co_PaidDate').persianDatepicker({
                 format: 'YYYY/MM/DD',

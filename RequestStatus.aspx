@@ -244,7 +244,7 @@
                             </div>
                             <div class="col-md-3">
                                 <select id="filter_Causer">
-                                    <%Response.Write(PublicMethod.GetAdmin_A_Monshi(true, "ثبت کننده فاکتور")); %>
+                                    <%//Response.Write(PublicMethod.GetAdmin_A_Monshi(true, "ثبت کننده فاکتور")); %>
                                 </select>
                             </div>
                             <div class="col-md-2">

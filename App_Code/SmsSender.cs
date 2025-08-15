@@ -52,56 +52,56 @@ public class SmsSender
     //    isSending = false;
     //}
     //bool isSending = false;
-    private void SendSMS(Bank.AdakBankDataContext db, string SenderKavenegar, string ApiKeyKavenegar)
-    {
-        var smss = db.usp_Sms_Select_For_Send().ToList();
+    //private void SendSMS(Bank.AdakBankDataContext db, string SenderKavenegar, string ApiKeyKavenegar)
+    //{
+    //    var smss = db.usp_Sms_Select_For_Send().ToList();
 
-        var list = smss.Select(item => new SmsModel()
-        {
-            Mobile = item.Mobile,
-            Text = item.Textt,
-            SMSId = item.Id ?? 0
-        }).ToList();
+    //    var list = smss.Select(item => new SmsModel()
+    //    {
+    //        Mobile = item.Mobile,
+    //        Text = item.Textt,
+    //        SMSId = item.Id ?? 0
+    //    }).ToList();
 
-        Parallel.ForEach(list, (service) =>
-        {
-            SendAllSms(service, SenderKavenegar, ApiKeyKavenegar);
-        });
+    //    Parallel.ForEach(list, (service) =>
+    //    {
+    //        SendAllSms(service, SenderKavenegar, ApiKeyKavenegar);
+    //    });
 
-        string ids = string.Join(",", list.Where(a => a.Success).Select(x => x.SMSId));
+    //    string ids = string.Join(",", list.Where(a => a.Success).Select(x => x.SMSId));
 
-        if (!ids.IsNullOrEmpty())
-        {
-            int? hasError = 0;
-            string mes = "";
-            db.usp_SMS_SetSended(ids, ref hasError, ref mes);
-        }
-        foreach (var er in list.Where(x => !x.Success))
-        {
-            db.usp_ErrorAdd("SendSMS", er.ErrorText);
-        }
-    }
-    private static void SendAllSms(SmsModel service, string SenderKavenegar, string ApiKeyKavenegar)
-    {
-        try
-        {
-            var api = new Kavenegar.KavenegarApi(ApiKeyKavenegar);
-            var res = api.Send(SenderKavenegar, service.Mobile, HttpUtility.HtmlEncode(service.Text));
+    //    if (!ids.IsNullOrEmpty())
+    //    {
+    //        int? hasError = 0;
+    //        string mes = "";
+    //        db.usp_SMS_SetSended(ids, ref hasError, ref mes);
+    //    }
+    //    foreach (var er in list.Where(x => !x.Success))
+    //    {
+    //        db.usp_ErrorAdd("SendSMS", er.ErrorText);
+    //    }
+    //}
+    //private static void SendAllSms(SmsModel service, string SenderKavenegar, string ApiKeyKavenegar)
+    //{
+    //    try
+    //    {
+    //        var api = new Kavenegar.KavenegarApi(ApiKeyKavenegar);
+    //        var res = api.Send(SenderKavenegar, service.Mobile, HttpUtility.HtmlEncode(service.Text));
 
-            if (res.Messageid > 0)
-            {
-                service.Success = true;
-                service.ResultId = res.Messageid.ToString();
-            }
-            else
-            {
-                service.Success = false;
-                service.ErrorText = res.StatusText;
-            }
-        }
-        catch (Exception ex)
-        {
-            service.ErrorText = ex.Message;
-        }
-    }
+    //        if (res.Messageid > 0)
+    //        {
+    //            service.Success = true;
+    //            service.ResultId = res.Messageid.ToString();
+    //        }
+    //        else
+    //        {
+    //            service.Success = false;
+    //            service.ErrorText = res.StatusText;
+    //        }
+    //    }
+    //    catch (Exception ex)
+    //    {
+    //        service.ErrorText = ex.Message;
+    //    }
+    //}
 }
