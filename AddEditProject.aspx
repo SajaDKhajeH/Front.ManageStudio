@@ -113,9 +113,6 @@
                                     <label for="cmb-designer" class="form-label">انتخاب طراح:</label>
                                     <select id="cmb-designer" class="form-select">
                                         <option value="">انتخاب طراح</option>
-                                        <option value="علی رضایی">علی رضایی</option>
-                                        <option value="سارا احمدی">سارا احمدی</option>
-                                        <option value="محمد کرمی">محمد کرمی</option>
                                     </select>
                                 </div>
 
@@ -585,20 +582,20 @@
         //        if (fam && typ) $('#projectTitle').val(`${fam} – ${typ}`);
         //    });
 
-            $('#projectStatus').on('change', function () {
-                if ($(this).val() === 'ناموفق') {
-                    $('#failureReasonSection').show();
-                    $('#failureReason').prop('required', true);
-                } else {
-                    $('#failureReasonSection').hide();
-                    $('#failureReason').prop('required', false).val('');
-                }
-            });
+        $('#projectStatus').on('change', function () {
+            if ($(this).val() === 'ناموفق') {
+                $('#failureReasonSection').show();
+                $('#failureReason').prop('required', true);
+            } else {
+                $('#failureReasonSection').hide();
+                $('#failureReason').prop('required', false).val('');
+            }
+        });
 
-            $('#projectForm').on('submit', function (e) {
-                e.preventDefault();
-                // ارسال داده‌ها از طریق AJAX و جلوگیری از ویرایش بعدی پس از اولین ثبت
-            });
+        $('#projectForm').on('submit', function (e) {
+            e.preventDefault();
+            // ارسال داده‌ها از طریق AJAX و جلوگیری از ویرایش بعدی پس از اولین ثبت
+        });
         });
     </script>
 
@@ -905,11 +902,12 @@
             }
         }
         async function fillEditorsAsync() {
+            const defaultOption = '<option value="">انتخاب تدوینگر</option>';
             await ajaxGet('/User/GetAllEditors', function (items) {
                 let options = items.map(item =>
                     `<option value='${item.id}'>${item.title}</option>`
                 ).join('');
-                $('#cmb-editor').html(options);
+                $('#cmb-editor').html(defaultOption + options);
             });
         }
     </script>
@@ -1024,10 +1022,11 @@
         }
         async function fillDesignersAsync() {
             await ajaxGet('/User/GetAllDesigners', function (items) {
+                const defaultOption = '<option value="">انتخاب طراح</option>';
                 let options = items.map(item =>
                     `<option value='${item.id}'>${item.title}</option>`
                 ).join('');
-                $('#cmb-designer').html(options);
+                $('#cmb-designer').html(defaultOption + options);
             });
         }
     </script>
@@ -1315,7 +1314,7 @@
             });
         }
         function generatePaymentRow(item) {
-           
+
             return `
                    <tr>
                        <td>${PersianCurrencyFormatted(item.price)}</td>
@@ -1448,13 +1447,6 @@
 
 
 
-            //materials = [];//id,desc,expense,material
-            //locations = [];//id,desc,expense,location
-            //photos = [];//id,desc,code,grapher
-            //videos = [];//id,desc,code,grapher
-
-
-
             let createProjectCommand = {
                 id: projectId || null,
                 familyId,
@@ -1489,7 +1481,7 @@
                         location.href = 'ManageProject.aspx';
                     }
                     else {
-                        location.href = 'AddEditProject.aspx';
+                        location.href = 'AddEditProject.aspx?id=' + res.data;
                     }
                 }
                 else {

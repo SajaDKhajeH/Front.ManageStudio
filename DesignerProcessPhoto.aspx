@@ -293,6 +293,7 @@
     </div>
     <%--<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>--%>
     <script src="assets/js/cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+    <script src="assets/js/users/forcmb.js"></script>
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="End" runat="Server">
     <script>
@@ -349,7 +350,7 @@
             //card.setAttribute('data-id', item.id || Math.random());
             card.setAttribute('data-id', item.id);
             card.innerHTML = `
-        <div class="project-days">+15</div>
+        <div class="project-days">${(item.remindDays > 0 ? '+' : item.remindDays < 0 ? '-' : '')}${item.remindDays}</div>
         <h6>${item.title}</h6>
         <p>خانواده ${item.family}</p>
         <p>تاریخ شروع: ${item.date}</p>
@@ -357,10 +358,10 @@
         <div class="project-footer d-flex flex-column gap-2">
             <div>ثبت توسط: ${item.creator} - ${item.creationDate} ساعت ${item.creationTime}</div>
             <div class="d-flex flex-wrap gap-2">
-                <button class="btn btn-sm btn-light-primary" onclick="showPhotos('${item.title}')">
+                <button class="btn btn-sm btn-light-primary" onclick="showPhotos('${item.id}')">
                     <i class="bi bi-images"></i> مشاهده عکس‌ها
                 </button>
-                <button class="btn btn-sm btn-light-info" onclick="openLogsModal('${item.title}')">
+                <button class="btn btn-sm btn-light-info" onclick="openLogsModal('${item.id}')">
                     <i class="bi bi-info-circle"></i> توضیحات
                 </button>
             </div>
@@ -537,7 +538,7 @@
 
     </script>
     <script>
-        function showPhotos(projectTitle) {
+        function showPhotos(projectId) {
             const samplePhotos = [
                 { code: 'IMG001', description: 'عکس اول' },
                 { code: 'IMG002', description: 'عکس دسته‌جمعی' },
@@ -695,12 +696,72 @@
             });
 
             checklistSubmit.addEventListener('click', () => {
-                if (draggedCard && toColumn) {
-                    toColumn.appendChild(draggedCard); // کارت اصلی رو اضافه کن
+
+                let projectId = $('#checklistForm').attr('projectId');
+                if (!projectId) {
+                    toastr.error('شناسه پروژه سمت کلاینت یافت نشد!');
+                    return;
                 }
-                onCardDrop(draggedCard, fromColumn, toColumn);
-                cleanupChecklistState();
+                let data = [];
+                $('#checklistForm input').each(function () {
+
+                    data.push({
+                        id: this.id,
+                        isDone: $(this).is(':checked')
+                    });
+                });
+
+                let currentStep = $('#checklistForm').attr('currentStep');
+                let targetStep = $('#checklistForm').attr('targetStep');
+
+                let checkListDoneCommand =
+                {
+                    items: data,
+                    projectId: projectId,
+                    currentStep: currentStep,
+                    targetStep: targetStep
+                };
+
+                let btn = $(checklistSubmit);
+                let defaultText = btn.html();
+                function setDisable() {
+                    btn.attr('disabled', 'disabed');
+                    btn.html('لطفاً منتظر بمانید ...');
+                }
+                function setEnable(success) {
+                    btn.removeAttr('disabled');
+                    btn.html(defaultText);
+                    if (success) {
+                        if (draggedCard && toColumn) {
+                            toColumn.appendChild(draggedCard); // کارت اصلی رو اضافه کن
+                        }
+                        onCardDrop(draggedCard, fromColumn, toColumn);
+                        cleanupChecklistState();
+                    } else {
+                        $(checklistCancel).trigger('click');
+                    }
+                }
+                setDisable();
+
+                let method = 'PUT';
+                let route = '/ProjectWorker/DesignerSetCheckListDone';
+
+                ajaxAuthCall(method, route, checkListDoneCommand, function (res) {
+                    if (res.success) {
+                        setEnable(true);
+                        $('#checklistModal').modal('hide');
+                        toastr.success("ذخیره چک لیست با موفقیت انجام شد");
+                    } else {
+                        ShowError(res.message);
+                        setEnable(false);
+                    }
+                }, function (err) {
+                    console.log(err);
+                    setEnable(false);
+                });
+
             });
+
             checklistCancel.addEventListener('click', () => {
                 if (clonedCard && fromColumn) {
                     fromColumn.appendChild(clonedCard); // کپی کارت رو برگردون
@@ -723,52 +784,14 @@
             toColumn = null;
             clonedCard = null;
         }
-        window.addEventListener('DOMContentLoaded', () => {
-            setupChecklistModal();
 
-            // فرض بر اینه که sortable ها توی تابع createColumn ساخته شدن و گروه shared دارند.
-            // اینجا به همه sortable ها اضافه می‌کنیم که هنگام انتقال کارت، مودال باز بشه.
-
-            const allProjectLists = document.querySelectorAll('.project-list');
-
-            allProjectLists.forEach(list => {
-                new Sortable(list, {
-                    group: 'shared',
-                    animation: 150,
-                    onStart: evt => {
-
-                        draggedCard = evt.item;
-                        fromColumn = evt.from;
-                    },
-                    onAdd: evt => {
-                        draggedCard = evt.item;
-                        toColumn = evt.to;
-                        fromColumn = evt.from;
-
-                        // حذف کارت از ستون جدید (تا وقتی چک لیست تایید نشده)
-                        toColumn.removeChild(draggedCard);
-
-                        // ذخیره نسخه کپی کارت (در صورت نیاز به برگردوندن)
-                        clonedCard = draggedCard.cloneNode(true); // نسخه کپی برای برگردوندن
-
-                        // ریست چک‌لیست
-                        const checklistForm = document.getElementById('checklistForm');
-                        checklistForm.reset();
-                        document.getElementById('checklistSubmit').disabled = true;
-
-                        const checklistModal = new bootstrap.Modal(document.getElementById('checklistModal'));
-                        checklistModal.show();
-                    }
-                });
-            });
-        });
 
     </script>
 
     <script>
 
 
-       
+
         async function fillDesignersAsync() {
             const defaultOption = '<option value="">انتخاب طراح</option>';
             await ajaxGet('/User/GetAllDesigners', function (items) {
@@ -788,7 +811,7 @@
             });
         }
         async function getWorkerStepsAsync() {
-            let route = '/User/GetDesignerStepsWithDetail';
+            let route = '/ProjectWorker/GetDesignerStepsWithDetail';
             await ajaxGet(route, function (res) {
                 if (!res.success) {
                     ShowError(res.message);
@@ -801,6 +824,7 @@
                         key: item.id,
                         label: item.title,
                         color: item.color,
+                        sort: item.priority,
                         canGoNext: item.canGoNext,
                         canGoPre: item.canGoPre
                     });
@@ -808,21 +832,14 @@
 
             });
         }
-        async function fillAllFiltersAsync() {
-            let today = getToday();
-            $('#filter_From_Date').val(convertEnglishToPersianNumbers(today));
-            $('#filter_To_Date').val(convertEnglishToPersianNumbers(today));
 
-            await Promise.all([
-                fillFamiliesAsync(),
-                fillDesignersAsync()
-            ]);
-        }
         window.addEventListener('DOMContentLoaded', async () => {
             showProgress();
 
-            fillFamiliesAsync(),
-            fillDesignersAsync()
+            fillInvoiceCreatorsCMBAsync('filter_Causer', false);
+            fillFamiliesAsync();
+            fillDesignersAsync();
+
             await getWorkerStepsAsync();
 
             statuses.forEach((status) => {
@@ -832,7 +849,7 @@
             });
 
             let query = '?a=1';
-            let route = '/Project/GetAllProjectsWithDetailForDesigner';
+            let route = '/ProjectWorker/GetAllProjectsWithDetailForDesigner';
             await ajaxGet(route + query, function (res) {
 
                 if (!res.success) {
@@ -857,6 +874,133 @@
                     const label = statusObj?.label || statusKey;
                     container.appendChild(createColumn(statusKey, label, items));
                 }
+            });
+            async function fillAllFiltersAsync() {
+                let today = getToday();
+                $('#filter_From_Date').val(convertEnglishToPersianNumbers(today));
+                $('#filter_To_Date').val(convertEnglishToPersianNumbers(today));
+
+                fillInvoiceCreatorsCMBAsync('filter_Causer', false);
+                await Promise.all([
+                    fillFamiliesAsync(),
+                    fillDesignersAsync()
+                ]);
+            }
+
+
+
+
+
+
+            setupChecklistModal();
+
+            // فرض بر اینه که sortable ها توی تابع createColumn ساخته شدن و گروه shared دارند.
+            // اینجا به همه sortable ها اضافه می‌کنیم که هنگام انتقال کارت، مودال باز بشه.
+
+            const allProjectLists = document.querySelectorAll('.project-list');
+
+            allProjectLists.forEach(list => {
+                new Sortable(list, {
+                    group: 'shared',
+                    animation: 150,
+                    onStart: evt => {
+
+                        draggedCard = evt.item;
+                        fromColumn = evt.from;
+                    },
+                    onAdd: evt => {
+                        draggedCard = evt.item;
+                        toColumn = evt.to;
+                        fromColumn = evt.from;
+
+                        const targetCoolumn = evt.item.closest('.kanban-column');
+                        const sourceColumn = fromColumn.closest('.kanban-column');
+
+                        const sourceInfo = statuses.find(s => s.key === sourceColumn.dataset.status);
+
+                        const targetInfo = statuses.find(s => s.key === targetCoolumn.dataset.status);
+
+                        let projectId = $(draggedCard).attr('data-id');
+                        let sourceId = sourceColumn.dataset.status;
+                        let targetId = targetCoolumn.dataset.status;
+
+
+                        // حذف کارت از ستون جدید (تا وقتی چک لیست تایید نشده)
+                        toColumn.removeChild(draggedCard);
+
+                        // ذخیره نسخه کپی کارت (در صورت نیاز به برگردوندن)
+                        clonedCard = draggedCard.cloneNode(true); // نسخه کپی برای برگردوندن
+                        //اگر ستون چک لیست داشت نمایش بده در غیر اینصوررت جابجا بشه
+
+                        let isGoingNext = targetInfo.sort > sourceInfo.sort;
+                        let isGoingPre = !isGoingNext;
+
+                        if (isGoingNext && !sourceInfo.canGoNext) {
+                            toastr.warning('شما مجوز این تغییر را ندارید!');
+                            $(checklistCancel).trigger('click');
+                            return;
+                        }
+
+                        if (isGoingPre && !sourceInfo.canGoPre) {
+                            toastr.warning('شما مجوز این تغییر را ندارید!');
+                            $(checklistCancel).trigger('click');
+                            return;
+                        }
+
+                        let failedAction = function () {
+                            $(checklistCancel).trigger('click');
+                        };
+
+                        let changeDesignerStepCommand =
+                        {
+                            id: projectId,
+                            targetStepId: targetId
+                        };
+
+
+                        let route = '/ProjectWorker/ChangeDesignerStep';
+                        ajaxAuthCall('PATCH', route, changeDesignerStepCommand, function (res) {
+                            if (!res.success) {
+                                ShowError(res.message);
+                                failedAction();
+                                return;
+                            }
+
+                            let data = res.data;
+
+                            if (data.hasUnDoneCheckList && isGoingNext) {
+                                // ریست چک‌لیست
+                                let htmlCheckList = data.checkList.map(item =>
+                                    `
+                                        <div class="d-flex align-items-center mb-2" style="font-size: 14px;">
+                                            <input type="checkbox" id="${item.itemId}" ${(item.isDone ? "checked" : "")} class="form-check-input me-2" style="width: 16px; height: 16px;">
+                                            <label for="${item.itemId}" class="form-check-label">${item.title}</label>
+                                        </div>
+                                    `
+                                ).join('');
+
+                                $('#checklistForm').attr('projectId', projectId);
+                                $('#checklistForm').attr('currentStep', sourceId);
+                                $('#checklistForm').attr('targetStep', targetId);
+                                $('#checklistForm').html(htmlCheckList);
+
+                                const checklistForm = document.getElementById('checklistForm');
+                                checklistForm.reset();
+                                document.getElementById('checklistSubmit').disabled = true;
+
+                                const checklistModal = new bootstrap.Modal(document.getElementById('checklistModal'));
+                                checklistModal.show();
+                            } else {
+                                toColumn.appendChild(draggedCard); // کارت اصلی رو اضافه کن
+                                onCardDrop(draggedCard, fromColumn, toColumn);
+                            }
+                        }, function (err) {
+                            console.log(err);
+                            toastr.error('خطایی در ارسال درخواست رخ داده!');
+                            failedAction();
+                        });
+                    }
+                });
             });
 
             hideProgress();
