@@ -30,6 +30,8 @@
             font-weight: bold; /* Make the number bold */
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2); /* Adds a subtle shadow for effect */
         }
+
+
     </style>
 </asp:Content>
 <asp:Content ID="Content1" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
@@ -175,11 +177,6 @@
                             <label class="fs-6 fw-bold mb-2">توضیحات برای کاربر</label>
                             <textarea id="d_DescForUser" class="form-control form-control-solid" placeholder="" name="description" disabled></textarea>
                         </div>
-                        <%-- <div class="fv-row mb-15" id="div_state">
-                            <select id="d_stateid" data-placeholder="انتخاب استان" data-allow-clear="true" data-kt-customer-table-filter="state" data-dropdown-parent="#kt-toolbar-filter">
-                                <%Response.Write(PublicMethod.GetState()); %>
-                            </select>
-                        </div>--%>
                     </div>
                 </div>
                 <div class="modal-footer flex-center">
@@ -211,7 +208,6 @@
                     <!--end::Close-->
                 </div>
                 <div class="modal-body py-10 px-lg-17">
-
                     <h3>افزودن موارد چک‌لیست</h3>
                     <div id="checklistItemsContainer">
                         <div class="row">
@@ -238,7 +234,7 @@
         <div class="modal-dialog modal-dialog-centered mw-650px">
             <div class="modal-content">
                 <div class="modal-header" id="kt_modal_message_header">
-                    <h2 class="fw-bolder" id="modal_message_data_header"></h2>
+                    <h2 class="fw-bolder" id="modal_message_data_header">ارسال پیامک به خانواده</h2>
                     <div onclick="closeModalMessage();" class="btn btn-icon btn-sm btn-active-icon-primary">
                         <span class="svg-icon svg-icon-1">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
@@ -255,13 +251,13 @@
                         <div class="d-flex flex-stack">
                             <label class="form-check form-switch form-check-custom form-check-solid">
                                 <input id="message_active" class="form-check-input" type="checkbox" />
-                                <span class="form-check-label fw-bold text-muted">وضعیت</span>
+                                <span class="form-check-label fw-bold text-muted">ارسال پیامک فعال شود؟</span>
                             </label>
                         </div>
                         <label class="fs-6 fw-bold mb-2">متن پیش فرض</label>
                         <textarea type="text" id="txt_message" class="form-control form-control-solid" placeholder="" name="description"></textarea>
                         <label class="fs-6 fw-bold mb-2" id="lbl_message_keyword"></label>
-                        <select id="cmb_select_personel"></select>
+                        <select id="cmb_select_personel" style="display:none"></select>
                     </div>
                 </div>
                 <div class="modal-footer flex-center">
@@ -277,7 +273,6 @@
 </asp:Content>
 <asp:Content ID="Content7" ContentPlaceHolderID="End" runat="Server">
     <script type="text/javascript">
-
 
         const ExpenseType = '50';
         const ProjectType = '80';
@@ -435,9 +430,11 @@
             cmbProjectStatusSteps.classList.add('d-none');
             $(divColorPicker).attr('hidden', 'hidden');
 
-            div_Show_SendFor_Men_Or_Women.style.visibility = 'hidden';
-            defaultsms.style.visibility = 'hidden';
-            document.getElementById('d_defaultsms').style.visibility = 'hidden';
+            //div_Show_SendFor_Men_Or_Women.style.visibility = 'hidden';
+            document.getElementById('d_defaultsms').classList.add('d-none');
+            defaultsms.classList.add('d-none');
+            //defaultsms.style.visibility = 'hidden';
+            //document.getElementById('d_defaultsms').style.visibility = 'hidden';
             if (typeId == ProjectStatus || typeId == DesignerSteps || typeId == EditorSteps) {
                 if (typeId == ProjectStatus) {
                     cmbProjectStatusSteps.classList.remove('d-none');
@@ -449,12 +446,13 @@
                 $("#d_KeywordSMS").text("-");
                 $("#d_defaultsms").val(``);
             }
-
             if (typeId == ExpenseType) {
                 //نوع هزینه
-                div_priority.style.visibility = 'hidden';
+                div_priority.classList.add('d-none');
+                //div_priority.style.visibility = 'hidden';
             } else {
-                div_priority.style.visibility = 'visible';
+                //div_priority.style.visibility = 'visible';
+                div_priority.classList.remove('d-none');
             }
         });
         function ResetFeilds() {
@@ -467,9 +465,12 @@
             $("#model_basicDataHeader").text("ثبت اطلاعات پایه ");
             $("#d_defaultsms").val("");
             $("#d_DurationForSend").val("");
-            div_DurationForSend.style.visibility = 'hidden';
-            div_DescForUser.style.visibility = 'hidden';
-            div_Show_SendFor_Men_Or_Women.style.visibility = 'hidden';
+            div_DurationForSend.classList.add('d-none');
+            //div_DurationForSend.style.visibility = 'hidden';
+            //div_DescForUser.style.visibility = 'hidden';
+            div_DescForUser.classList.add('d-none');
+            div_Show_SendFor_Men_Or_Women.classList.add('d-none');
+            //div_Show_SendFor_Men_Or_Women.style.visibility = 'hidden';
             document.getElementById("div_typeData").style.display = "block";
             document.getElementById("div_priority").style.display = 'block';
             $("#d_pariority").val("0");
@@ -504,8 +505,10 @@
 
         function EditBasicData(id, filterTypeId) {
 
-            document.getElementById('d_defaultsms').style.visibility = 'hidden';
-            cmbProjectStatusSteps.style.visibility = 'hidden';
+            //document.getElementById('d_defaultsms').style.visibility = 'hidden';
+            document.getElementById('d_defaultsms').classList.add('d-none');
+            cmbProjectStatusSteps.classList.add('d-none');
+            //cmbProjectStatusSteps.style.visibility = 'hidden';
             $(divColorPicker).attr('hidden', 'hidden');
 
 
@@ -529,20 +532,21 @@
                     $("#d_active").prop("checked", result.active);
 
                     if (filterTypeId == NotificationTemplate) {
-
                         $("#d_defaultsms").val(result.templateText);
                         $("#d_KeywordSMS").text("کلید واژه ها: " + result.keywords);
                         $("#d_SendForMen").prop("checked", result.sendToFather);
                         $("#d_SendForWomen").prop("checked", result.sendToMother);
-
-                        document.getElementById('d_defaultsms').style.visibility = 'visible';
+                        //document.getElementById('d_defaultsms').style.visibility = 'visible';
+                        document.getElementById('d_defaultsms').classList.remove('d-none');
 
                     } else if (result.color) {
 
                         $("#d_defaultsms").val(result.desc);
-                        cmbProjectStatusSteps.style.visibility = 'visible';
+                        cmbProjectStatusSteps.classList.remove('d-none');
+                        //cmbProjectStatusSteps.style.visibility = 'visible';
                         $(divColorPicker).removeAttr('hidden');
-                        document.getElementById('d_defaultsms').style.visibility = 'visible';
+                        document.getElementById('d_defaultsms').classList.remove('d-none');
+                        //document.getElementById('d_defaultsms').style.visibility = 'visible';
 
                         cmbProjectStatusSteps.value = result.step;
                         $('#colorPicker').val(result.color);
@@ -556,6 +560,7 @@
                     $("#d_lbl_DusrationForSend").text('روز مانده به ' + result.title);
                     $("#model_basicDataHeader").text("ویرایش اطلاعات پایه " + result.title);
 
+                    
                     document.getElementById("div_typeData").style.display = 'none';
                     if (result.systematic) {
                         document.getElementById("div_priority").style.display = 'none';
@@ -564,26 +569,31 @@
                     //نمایش مدت زمان ارسال پیام
                     ShowDurationForSend = filterTypeId == NotificationTemplate;
                     if (ShowDurationForSend) {
-                        div_DurationForSend.style.visibility = 'visible';
+                        div_DurationForSend.classList.remove('d-none');
+                        //div_DurationForSend.style.visibility = 'visible';
                     }
                     else {
-                        div_DurationForSend.style.visibility = 'hidden';
+                        div_DurationForSend.classList.add('d-none');
+                        //div_DurationForSend.style.visibility = 'hidden';
                     }
 
                     ////توضیحات برای کاربر
                     if (result.descForUser) {
-                        div_DescForUser.style.visibility = 'visible';
+                        div_DescForUser.classList.remove('d-none');
+                        //div_DescForUser.style.visibility = 'visible';
                     }
                     else {
-                        div_DescForUser.style.visibility = 'hidden';
+                        div_DescForUser.classList.add('d-none');
+                        //div_DescForUser.style.visibility = 'hidden';
                     }
-
                     //ارسال پیام به آقا یا خانم
                     if (filterTypeId == NotificationTemplate) {
-                        div_Show_SendFor_Men_Or_Women.style.visibility = 'visible';
+                        div_Show_SendFor_Men_Or_Women.classList.remove('d-none');
+                        //div_Show_SendFor_Men_Or_Women.style.visibility = 'visible';
                     }
                     else {
-                        div_Show_SendFor_Men_Or_Women.style.visibility = 'hidden';
+                        div_Show_SendFor_Men_Or_Women.classList.add('d-none');
+                        //div_Show_SendFor_Men_Or_Women.style.visibility = 'hidden';
                     }
                     $("#d_Typeid").change();
                 } else {
@@ -676,8 +686,8 @@
                     }
                     if (row.notificationTemplateId) {
                         if (row.preStepNotificationTemplateId) {
-                            otherActions += `<button class='btnDataTable btnDataTable-message' data-bs-toggle='modal' data-bs-target='#kt_modal_message' onclick='showMessageModal("${row.preStepNotificationTemplateId}")' title='ارسال پیام به مدیر'>✉️</button>`;
-                            otherActions += `<button class='btnDataTable btnDataTable-success' data-bs-toggle='modal' data-bs-target='#kt_modal_message' onclick='showMessageModal("${row.notificationTemplateId}")' title='ارسال پیام به خانواده'>✉️</button>`;
+                            //otherActions += `<button class='btnDataTable btnDataTable-message' data-bs-toggle='modal' data-bs-target='#kt_modal_message' onclick='showMessageModal("${row.preStepNotificationTemplateId}")' title='ارسال پیامک به مدیر'>✉️</button>`;
+                            otherActions += `<button class='btnDataTable btnDataTable-success' data-bs-toggle='modal' data-bs-target='#kt_modal_message' onclick='showMessageModal("${row.notificationTemplateId}")' title='ارسال پیامک به خانواده'>✉️</button>`;
                         } else {
                             otherActions += `<button class='btnDataTable btnDataTable-message' data-bs-toggle='modal' data-bs-target='#kt_modal_message' onclick='showMessageModal("${row.notificationTemplateId}")' title='ارسال پیام'>✉️</button>`;
                         }

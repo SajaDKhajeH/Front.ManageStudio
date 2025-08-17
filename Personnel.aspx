@@ -106,6 +106,16 @@
             cursor: pointer;
             margin-left: 10px;
         }
+
+        .warning-text {
+    color: red; /* رنگ قرمز */
+    background-color: #ffe5e5; /* پس‌زمینه ملایم قرمز برای برجسته کردن متن */
+    padding: 10px; /* فاصله داخلی */
+    border-radius: 5px; /* گوشه‌های گرد */
+    font-weight: bold; /* بولد کردن متن */
+    border: 1px solid #ff0000; /* یک خط دور قرمز */
+    display: inline-block; /* تنظیم نوع نمایش برای کنترل بهتر فضای اطراف */
+}
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
@@ -273,7 +283,7 @@
                     <div class="tab-content">
                         <!-- تب منوها -->
                         <div class="tab-pane fade" id="tab-menus-content">
-                            <h6 class="mb-3">دسترسی به منوها</h6>
+                            <h6 class="mb-3 warning-text">⚠️ در این تب شما میتوانید دسترسی به منوی های سامانه برای کاربر مشخص کنید</h6>
                             <div class="table-responsive">
                                 <table class="table table-bordered align-middle text-center">
                                     <thead class="table-light">
@@ -290,15 +300,15 @@
 
                         <!-- تب وضعیت پروژه -->
                         <div class="tab-pane fade" id="tab-project-status-content">
-                            <h6 class="mb-3">مدیریت وضعیت‌های پروژه</h6>
+                            <h6 class="mb-3 warning-text">⚠️ در این تب شما میتوانید برای کاربر مشخص کنید که به کدام از وضعیت پروژه ها دسترسی داشته باشند</h6>
                             <div class="table-responsive">
                                 <table class="table table-bordered align-middle text-center">
                                     <thead class="table-light">
                                         <tr>
                                             <th>مرحله</th>
                                             <th>مشاهده</th>
-                                            <th>تغییر به جلو</th>
-                                            <th>تغییر به عقب</th>
+                                            <th>جابجایی به ستون جلوتر</th>
+                                            <th>جابجایی به ستون عقب تر</th>
                                         </tr>
                                     </thead>
                                     <tbody id="table-tab-project-status">
@@ -316,8 +326,8 @@
                                         <tr>
                                             <th>مرحله</th>
                                             <th>مشاهده</th>
-                                            <th>تغییر به جلو</th>
-                                            <th>تغییر به عقب</th>
+                                            <th>جابجایی به ستون جلوتر</th>
+                                            <th>جابجایی به ستون عقب تر</th>
                                         </tr>
                                     </thead>
                                     <tbody id="table-tab-photo-steps">
@@ -335,8 +345,8 @@
                                         <tr>
                                             <th>مرحله</th>
                                             <th>مشاهده</th>
-                                            <th>تغییر به جلو</th>
-                                            <th>تغییر به عقب</th>
+                                            <th>جابجایی به ستون جلوتر</th>
+                                            <th>جابجایی به ستون عقب تر</th>
                                         </tr>
                                     </thead>
                                     <tbody id="table-tab-video-steps">
@@ -651,12 +661,12 @@
                     let actions = ` <div class='action-buttons'>`;
 
                     if (roleId !== AdminRole) {
-                        actions += `<button class='btnDataTable btnDataTable-edit' onclick='personAccessSetting("${row.id}",${hasRole},${isMultiRole},${roleId},"${userRoleId}")' title='تنظیمات دسترسی'>⚙️</button>`;
+                        actions += `<button class='btnDataTable btnDataTable-edit' onclick='personAccessSetting("${row.id}",${hasRole},${isMultiRole},${roleId},"${userRoleId}")' title='دسترسی ها'>⚙️</button>`;
                     }
 
                     actions +=
                         `
-                       <button class='btnDataTable btnDataTable-edit' onclick='personRoles("${row.id}")' title='نقش های کاربر'>⚙️</button>
+                       <button class='btnDataTable btnDataTable-edit' onclick='personRoles("${row.id}")' title='نقش های کاربر'>🧑</button>
                        <button class='btnDataTable btnDataTable-edit' data-bs-toggle='modal' data-bs-target='#kt_modal_add_personnel' onclick='EditPerseonnel("${row.id}")' title='ویرایش'>✎</button>
                        <button class='btnDataTable btnDataTable-delete' onclick='DeletePersonnel("${row.id}")' title='حذف'>🗑</button>
                        `;
