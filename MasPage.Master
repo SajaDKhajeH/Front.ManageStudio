@@ -2396,6 +2396,12 @@
         }
 
     </script>
+    <script>
+        function ajaxCallErrorLog(err) {
+            console.log(err.responseText);
+            toastr.error('خطایی در ارسال درخواست رخ داده. لحظاتی دیگر تلاش کنید');
+        }
+    </script>
     <asp:ContentPlaceHolder ID="End" runat="server"></asp:ContentPlaceHolder>
 </body>
 </html>

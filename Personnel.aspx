@@ -108,14 +108,14 @@
         }
 
         .warning-text {
-    color: red; /* رنگ قرمز */
-    background-color: #ffe5e5; /* پس‌زمینه ملایم قرمز برای برجسته کردن متن */
-    padding: 10px; /* فاصله داخلی */
-    border-radius: 5px; /* گوشه‌های گرد */
-    font-weight: bold; /* بولد کردن متن */
-    border: 1px solid #ff0000; /* یک خط دور قرمز */
-    display: inline-block; /* تنظیم نوع نمایش برای کنترل بهتر فضای اطراف */
-}
+            color: red; /* رنگ قرمز */
+            background-color: #ffe5e5; /* پس‌زمینه ملایم قرمز برای برجسته کردن متن */
+            padding: 10px; /* فاصله داخلی */
+            border-radius: 5px; /* گوشه‌های گرد */
+            font-weight: bold; /* بولد کردن متن */
+            border: 1px solid #ff0000; /* یک خط دور قرمز */
+            display: inline-block; /* تنظیم نوع نمایش برای کنترل بهتر فضای اطراف */
+        }
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
@@ -399,7 +399,7 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button onclick="btnSaveUserRoles();" class="btn btn-success">ذخیره تغییرات</button>
+                    <button id="btnSubmitRoles" onclick="btnSaveUserRoles(this);" class="btn btn-success">ذخیره تغییرات</button>
                     <button class="btn btn-secondary" data-bs-dismiss="modal">بستن</button>
                 </div>
             </div>
@@ -625,8 +625,15 @@
         let pageSize = 5;
         let personel = [];
         let gettingData = false;
-        const SecretaryRole = 5;
+
         const AdminRole = 1;
+        const DesignSupervisorRole = 2;
+        const DesignerRole = 3;
+        const SecretaryRole = 5;
+        const EditorRole = 7;
+        const EditorSupervisorRole = 9;
+
+
         function loadTableDataPersonnel() {
             var filter = $("#filterInput").val();
             pageSize = parseInt($("#s_pageSize").val());
@@ -660,7 +667,8 @@
 
                     let actions = ` <div class='action-buttons'>`;
 
-                    if (roleId !== AdminRole) {
+                    const canEdit = row.roles.some(x => roleCanEditAccess(x.roleId));
+                    if (hasRole && canEdit) {
                         actions += `<button class='btnDataTable btnDataTable-edit' onclick='personAccessSetting("${row.id}",${hasRole},${isMultiRole},${roleId},"${userRoleId}")' title='دسترسی ها'>⚙️</button>`;
                     }
 
@@ -713,6 +721,7 @@
                 $('#personnelRolesModal-title').html(`نقش های کاربر`);//وقتی کاربر جدید ثبت میشه و پاپ آپ را باز میکنیم کاربر ممکنه هنوز تو لیست پرسنل نیومده باشه
             }
             $('#personnelRolesModal').modal('show');
+            $('#btnSubmitRoles').attr('hidden', 'hidden');
             ajaxGet("/Role/GetAllRoles" + query, function (roles) {
                 const permissionsHtml = roles.map(role =>
                     `
@@ -723,10 +732,18 @@
                     `
                 ).join('');
                 $("#table-personel-roles").html(permissionsHtml);
+                $('#btnSubmitRoles').removeAttr('hidden');
             });
         }
         let selectedUserRoleId = '';
         let selectedPersonIdForSettingAccess = '';
+        function roleCanEditAccess(roleId) {
+            if (roleId === SecretaryRole || roleId === DesignerRole || roleId === DesignSupervisorRole || roleId === EditorRole || roleId === EditorSupervisorRole) {
+                return true;
+            } else {
+                return false;
+            }
+        }
         function personAccessSetting(personId, hasRole, isMultiRole, roleId, userRoleId) {
             if (gettingData) {
                 toastr.warning('لطفاً شکیبا باشید');
@@ -748,8 +765,10 @@
                 $('#roleSelectorModal').modal('show');
                 return;
             }
-            if (roleId === AdminRole) {
-                toastr.warning('امکان تعیین سطح دسترسی برای نقش مدیر وجود ندارد');
+            if (roleCanEditAccess(roleId)) {
+                
+            } else {
+                toastr.warning('امکان تعیین سطح دسترسی برای این نقش وجود ندارد');
                 return;
             }
             selectedUserRoleId = userRoleId;
@@ -764,8 +783,13 @@
             $('#personnelAccessModal-title').html(`تنظیمات دسترسی ${person.fullName}`);
             $('#personnelAccessModal').modal('show');
 
+            $('#tab-video-steps').attr('hidden', 'hidden');
+            $('#tab-photo-steps').attr('hidden', 'hidden');
+
             setTimeout(function () {
                 if (roleId === SecretaryRole) {
+                    $('#tab-video-steps').removeAttr('hidden');
+                    $('#tab-photo-steps').removeAttr('hidden');
                     $('#tab-menus').removeAttr('hidden');
                     const tab = document.querySelector('#tab-menus a');
                     if (tab) {
@@ -773,9 +797,16 @@
                         tabTrigger.show();
                         $('#tab-menus').trigger('click');
                     }
-                    
+
                 } else {
                     $('#tab-menus').attr('hidden', 'hidden');
+
+                    if (roleId === DesignerRole || roleId === DesignSupervisorRole) {
+                        $('#tab-photo-steps').removeAttr('hidden');
+                    } else if (roleId === EditorRole || roleId === EditorSupervisorRole) {
+                        $('#tab-video-steps').removeAttr('hidden');
+                    }
+
                     const tab = document.querySelector('#tab-project-status a');
                     if (tab) {
                         const tabTrigger = new bootstrap.Tab(tab);
@@ -850,7 +881,7 @@
     </script>
 
     <script>
-        function btnSaveUserRoles() {
+        function btnSaveUserRoles(button) {
             var roles = document.getElementsByName("PersonRoleChk");
 
             const roleIds = new Set(
@@ -862,6 +893,21 @@
                 toastr.warning("حداقل یک نقش انتخاب کنید");
                 return;
             }
+
+            let btn = $(button);
+            let defaultText = btn.html();
+            function setDisable() {
+                btn.attr('disabled', 'disabed');
+                btn.html('لطفاً منتظر بمانید ...');
+            }
+            function setEnable() {
+                setTimeout(function () {
+                    btn.removeAttr('disabled');
+                    btn.html(defaultText);
+                }, 256);
+            }
+            setDisable();
+
             let assignRoleCommand =
             {
                 roleIds: Array.from(roleIds),
@@ -875,7 +921,12 @@
                 } else {
                     ShowError(res.message);
                 }
+                setEnable();
+            }, (err) => {
+                ajaxCallErrorLog(err.responseText);
+                setEnable();
             });
+
         }
     </script>
 
