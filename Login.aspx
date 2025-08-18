@@ -235,12 +235,17 @@
                     resolve(res);
                 },
                 error: function (err) {
-                    console.log(err);
-                    resolve(err);
+                    ajaxCallErrorLog(err);
+                    resolve(err.responseText);
                 }
             });
         });
     }
+    function ajaxCallErrorLog(err) {
+        console.log(err.responseText);
+        toastr.error('خطایی در ارسال درخواست رخ داده. لحظاتی دیگر تلاش کنید');
+    }
+
     let selectedRole = '';
     function redirectPageByRole(role) {
         if (!jwtToken) {
@@ -317,8 +322,7 @@
             url: baseUrl + route,
             success: success,
             error: function (err) {
-                console.log(err);
-                alert('err');
+                ajaxCallErrorLog(err);
             }
         });
     }
