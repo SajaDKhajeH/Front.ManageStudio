@@ -909,6 +909,7 @@
                         fromColumn = evt.from;
                     },
                     onAdd: evt => {
+                        showProgress();
                         draggedCard = evt.item;
                         toColumn = evt.to;
                         fromColumn = evt.from;
@@ -949,6 +950,7 @@
 
                         let failedAction = function () {
                             $(checklistCancel).trigger('click');
+                            hideProgress();
                         };
 
                         let changeDesignerStepCommand =
@@ -994,6 +996,7 @@
                                 toColumn.appendChild(draggedCard); // کارت اصلی رو اضافه کن
                                 onCardDrop(draggedCard, fromColumn, toColumn);
                             }
+                            hideProgress();
                         }, function (err) {
                             console.log(err);
                             toastr.error('خطایی در ارسال درخواست رخ داده!');
