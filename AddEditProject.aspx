@@ -47,7 +47,36 @@
                                 <input class="form-control datepicker selectedDateWithoutInitialValue" id="endDate" placeholder="تاریخ پایان" required />
                             </div>
                         </div>
-                        <div id="failureReasonSection" class="mb-4" style="display: none">
+                        
+                        <div class="row align-items-center mb-4">
+  <!-- چک‌باکس آیا پروژه قرارداد دارد -->
+  <div class="col-md-2 d-flex align-items-center">
+    <div class="form-check">
+      <input id="contractCheckbox" type="checkbox" class="form-check-input" onchange="toggleContractFields();" />
+      <label class="form-check-label ms-2">پروژه قرارداد دارد؟</label>
+    </div>
+  </div>
+  
+  <!-- فیلدهای مربوط به قرارداد -->
+  <div id="contractFields" class="col-md-10" style="display: none;">
+    <div class="row align-items-center">
+      <!-- تاریخ قرارداد -->
+      <div class="col-md-4">
+        <input class="form-control datepicker selectedDateWithoutInitialValue" id="contractDate" placeholder="تاریخ قرارداد" />
+      </div>
+
+      <!-- آپلود فایل -->
+      <div class="col-md-6 d-flex align-items-center">
+        <input id="contractImage" type="file" class="form-control" accept="image/*" />
+        <button type="button" class="btn btn-danger ms-2" id="btnDeleteImage" style="display: none;" onclick="deleteUploadedImage();">
+          حذف فایل
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+                         <div id="failureReasonSection" class="mb-4" style="display: none">
                             <label class="form-label required">دلیل عدم موفقیت</label>
                             <textarea id="failureReason" class="form-control" rows="2"></textarea>
                         </div>
@@ -58,6 +87,10 @@
                     <ul class="nav nav-tabs mt-4" id="projectTabs" role="tablist">
                         <li class="nav-item">
                             <a class="nav-link active" onclick="showCheckList();" data-bs-toggle="tab" href="#tab-checklist">📋 چک‌لیست <span class="badge bg-secondary ms-1" id="count-checklist">0</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-bs-toggle="tab" href="#tab-Beneficiary">ذی نفعان<span class="badge bg-secondary ms-1" id="Beneficiary">0</span>
                             </a>
                         </li>
                         <li class="nav-item">
@@ -204,6 +237,29 @@
                                         <td>احمد</td>
                                         <td>1403/01/10</td>
                                     </tr>--%>
+                                </tbody>
+                            </table>
+                        </div>
+
+
+                          <!-- تب ذی نفعان -->
+                        <div class="tab-pane fade" id="tab-Beneficiary">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5 class="mb-0">لوکیشن‌ها</h5>
+                                <button class="btn btn-primary" data-bs-toggle="modal" onclick="btnOpenModalBeneficiaryClicked()" data-bs-target="#modalAddBeneficiary">➕ افزودن ذی نفع</button>
+                            </div>
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>اسم ذی نفع</th>
+                                        <th>مسئولیت</th>
+                                        <th>توضیحات</th>
+                                        <th>ثبت‌کننده</th>
+                                        <th>تاریخ و ساعت ثبت</th>
+                                        <th>عملیات</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="table-Beneficiary">
                                 </tbody>
                             </table>
                         </div>
@@ -395,8 +451,6 @@
                     </div>
                 </div>
             </div>
-
-
         </div>
     </div>
     <!-- مدال افزودن/ویرایش عکس -->
@@ -456,6 +510,37 @@
                         </div>
                         <div class="text-end">
                             <button type="button" onclick="btnSubmitModalVideoClicked()" class="btn btn-success">ذخیره</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+     <div class="modal fade" id="modalAddBeneficiary" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">ثبت / ویرایش ذی نفع</h5>
+                    <button class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form>
+                        <div class="mb-3">
+                            <label class="form-label">ذی نفع *</label>
+                            <select name="status" id="cmb-Beneficiary" class="form-select">
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">میزان حقوق</label>
+                            <input id="txt-Beneficiary-expense" type="number" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">توضیحات تکمیلی</label>
+                            <textarea id="txt-Beneficiary-desc" class="form-control"></textarea>
+                        </div>
+                        <div class="text-end">
+                            <button type="button" onclick="btnSubmitModalBeneficiaryClicked()" class="btn btn-success">ذخیره</button>
                         </div>
                     </form>
                 </div>
@@ -569,12 +654,44 @@
             </form>
         </div>
     </div>
-
-
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="End" runat="Server">
+    
     <script>
+        ////مربوط به قرارداد
+        function toggleContractFields() {
+            const isContractChecked = document.getElementById("contractCheckbox").checked;
+            const contractFields = document.getElementById("contractFields");
+            const contractDate = document.getElementById("contractDate");
+            const contractImage = document.getElementById("contractImage");
 
+            if (isContractChecked) {
+                contractFields.style.display = 'block'; // نمایش فیلدهای قرارداد
+                contractDate.required = true; // فیلد تاریخ قرارداد الزامی باشد
+                contractImage.required = true; // فیلد آپلود فایل الزامی باشد
+            } else {
+                contractFields.style.display = 'none'; // مخفی کردن فیلدها
+                contractDate.required = false; // فیلد تاریخ قرارداد غیرالزامی شود
+                contractImage.required = false; // فیلد آپلود فایل غیرالزامی شود
+            }
+        }
+
+        // مدیریت حذف فایل قرارداد با کلیک روی دکمه حذف
+        function deleteUploadedImage() {
+            const contractImage = document.getElementById("contractImage");
+            contractImage.value = ""; // پاک کردن مقدار فیلد فایل
+            document.getElementById("btnDeleteImage").style.display = 'none'; // مخفی کردن دکمه حذف
+        }
+
+        document.getElementById("contractImage").addEventListener("change", function () {
+            const btnDeleteImage = document.getElementById("btnDeleteImage");
+            if (this.files.length > 0) {
+                btnDeleteImage.style.display = 'inline-block';
+            } else {
+                btnDeleteImage.style.display = 'none';
+            }
+        });
+        ////مربوط به قرارداد
         //$(function () {
         //    $('#familySelect, #projectTypeSelect').on('change', function () {
         //        const fam = $('#familySelect option:selected').text();
@@ -595,7 +712,6 @@
         $('#projectForm').on('submit', function (e) {
             e.preventDefault();
             // ارسال داده‌ها از طریق AJAX و جلوگیری از ویرایش بعدی پس از اولین ثبت
-        });
         });
     </script>
 
