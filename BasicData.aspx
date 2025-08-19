@@ -348,7 +348,7 @@
                     method = 'PUT';
                     let updateTemplateCommand =
                     {
-                        id: parseInt(d_id),
+                        id: d_id,
                         title: title,
                         active: active,
                         notificationTemplate: defulatsms,
@@ -703,10 +703,8 @@
                         otherActions += `<button class='btnDataTable btnDataTable-edit' data-bs-toggle='modal' data-bs-target='#kt_modal_check_list' onclick='showCheckList("${row.id}")' title='چک لیست'>📋</button>`;
                     }
                     if (row.notificationTemplateId) {
-                        if (row.preStepNotificationTemplateId) {
-                            otherActions += `<button class='btnDataTable btnDataTable-${(row.notificationActive ? 'success' : '-')}' data-bs-toggle='modal' data-bs-target='#kt_modal_message' onclick='showMessageModal("${row.notificationTemplateId}")' title='ارسال پیامک به خانواده'>✉️</button>`;
-                        }
-                        //else {
+                        otherActions += `<button class='btnDataTable btnDataTable-${(row.notificationActive ? 'success' : '-')}' data-bs-toggle='modal' data-bs-target='#kt_modal_message' onclick='showMessageModal("${row.notificationTemplateId}")' title='ارسال پیامک به خانواده'>✉️</button>`;
+                        //if (row.preStepNotificationTemplateId) {
                         //    otherActions += `<button class='btnDataTable btnDataTable-message' data-bs-toggle='modal' data-bs-target='#kt_modal_message' onclick='showMessageModal("${row.notificationTemplateId}")' title='ارسال پیام'>✉️</button>`;
                         //}
                     }
