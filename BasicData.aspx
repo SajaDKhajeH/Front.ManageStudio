@@ -257,7 +257,25 @@
                         <label class="fs-6 fw-bold mb-2">متن پیش فرض</label>
                         <textarea type="text" id="txt_message" class="form-control form-control-solid" placeholder="" name="description"></textarea>
                         <label class="fs-6 fw-bold mb-2" id="lbl_message_keyword"></label>
-                        <select id="cmb_select_personel" style="display:none"></select>
+                        <%--<select id="cmb_select_personel"></select>--%>
+                        <div class="fv-row mb-7">
+                            <div class="col-md-6 fv-row">
+                                <div class="d-flex flex-stack" style="margin: 3px">
+                                    <label class="form-check form-switch form-check-custom form-check-solid">
+                                        <input id="chkFather" class="form-check-input" type="checkbox" />
+                                        <span class="form-check-label fw-bold text-dark">ارسال به آقا</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-6 fv-row">
+                                <div class="d-flex flex-stack" style="margin: 3px">
+                                    <label class="form-check form-switch form-check-custom form-check-solid">
+                                        <input id="chkMother" class="form-check-input" type="checkbox" />
+                                        <span class="form-check-label fw-bold text-dark">ارسال به خانم</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
                 <div class="modal-footer flex-center">
@@ -686,11 +704,11 @@
                     }
                     if (row.notificationTemplateId) {
                         if (row.preStepNotificationTemplateId) {
-                            //otherActions += `<button class='btnDataTable btnDataTable-message' data-bs-toggle='modal' data-bs-target='#kt_modal_message' onclick='showMessageModal("${row.preStepNotificationTemplateId}")' title='ارسال پیامک به مدیر'>✉️</button>`;
-                            otherActions += `<button class='btnDataTable btnDataTable-success' data-bs-toggle='modal' data-bs-target='#kt_modal_message' onclick='showMessageModal("${row.notificationTemplateId}")' title='ارسال پیامک به خانواده'>✉️</button>`;
-                        } else {
-                            otherActions += `<button class='btnDataTable btnDataTable-message' data-bs-toggle='modal' data-bs-target='#kt_modal_message' onclick='showMessageModal("${row.notificationTemplateId}")' title='ارسال پیام'>✉️</button>`;
+                            otherActions += `<button class='btnDataTable btnDataTable-${(row.notificationActive ? 'success' : '-')}' data-bs-toggle='modal' data-bs-target='#kt_modal_message' onclick='showMessageModal("${row.notificationTemplateId}")' title='ارسال پیامک به خانواده'>✉️</button>`;
                         }
+                        //else {
+                        //    otherActions += `<button class='btnDataTable btnDataTable-message' data-bs-toggle='modal' data-bs-target='#kt_modal_message' onclick='showMessageModal("${row.notificationTemplateId}")' title='ارسال پیام'>✉️</button>`;
+                        //}
                     }
 
                     let actions =
@@ -753,11 +771,13 @@
                     return;
                 }
                 var result = res.data;
-                let userId = '';
-                if (result.users && result.users.length > 0) {
-                    userId = result.users[0];
-                }
-                fillAllUsers(userId);
+                //let userId = '';
+                //if (result.users && result.users.length > 0) {
+                //    userId = result.users[0];
+                //}
+                //fillAllUsers(userId);
+                $('#chkFather').prop('checked', result.sendToFather);
+                $('#chkMother').prop('checked', result.sendToMother);
                 edittingNotificationTemplateId = id;
                 //$("#d_title").val(result.title);
                 $("#message_active").prop("checked", result.active);
@@ -769,25 +789,28 @@
         }
         function saveNotificationTemplate() {
             const notificationTemplate = $('#txt_message').val();
-            const userId = $('#cmb_select_personel').val();
+            //const userId = $('#cmb_select_personel').val();
             const active = $("#message_active").prop("checked");
+            const sendFather = $('#chkFather').is(':checked');
+            const sendMother = $('#chkMother').is(':checked');
+
 
             const route = '/NotificationTemplate/Update';
-            if (!userId) {
-                toastr.warning('لطفاً شخص دریافت کننده پیام را انتخاب کنید', 'انتخاب پرسنل');
-                return;
-            }
+            //if (!userId) {
+            //    toastr.warning('لطفاً شخص دریافت کننده پیام را انتخاب کنید', 'انتخاب پرسنل');
+            //    return;
+            //}
             let updateTemplateCommand =
             {
                 id: edittingNotificationTemplateId,
                 active: active,
                 notificationTemplate: notificationTemplate,
                 priority: 0,
-                sendToFather: false,
-                sendToMother: false,
+                sendToFather: sendFather,
+                sendToMother: sendMother,
                 isRemovable: true,
-                isEditable: true,
-                users: [userId]
+                isEditable: true
+                //,users: [userId]
             };
             ajaxAuthCall('PUT', route, updateTemplateCommand, function (res) {
                 if (!res.success) {
@@ -803,16 +826,16 @@
 
             });
         }
-        function fillAllUsers(userId) {
-            let defaultOption = '<option value="">انتخاب پرسنل</option>';
-            ajaxGet('/User/GetAllUsers', function (items) {
-                const options = items.map(item =>
-                    `<option ${(userId && userId === item.id) ? 'selected' : ''} value="${item.id}">${item.title}</option>`
-                ).join('');
+        //function fillAllUsers(userId) {
+        //    let defaultOption = '<option value="">انتخاب پرسنل</option>';
+        //    ajaxGet('/User/GetAllUsers', function (items) {
+        //        const options = items.map(item =>
+        //            `<option ${(userId && userId === item.id) ? 'selected' : ''} value="${item.id}">${item.title}</option>`
+        //        ).join('');
 
-                $('#cmb_select_personel').html(defaultOption + options);
-            });
-        }
+        //        $('#cmb_select_personel').html(defaultOption + options);
+        //    });
+        //}
     </script>
 
     <%--check-list--%>
