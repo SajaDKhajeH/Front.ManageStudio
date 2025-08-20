@@ -253,6 +253,7 @@
                                     <tr>
                                         <th>اسم ذی نفع</th>
                                         <th>مسئولیت</th>
+                                        <th>حق‌الزحمه</th>
                                         <th>توضیحات</th>
                                         <th>ثبت‌کننده</th>
                                         <th>تاریخ و ساعت ثبت</th>
@@ -532,7 +533,7 @@
                             </select>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">میزان حقوق</label>
+                            <label class="form-label">حق‌الزحمه</label>
                             <input id="txt-Beneficiary-expense" type="number" class="form-control" required>
                         </div>
                         <div class="mb-3">
