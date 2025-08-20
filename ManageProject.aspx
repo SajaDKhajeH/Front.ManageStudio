@@ -102,25 +102,24 @@
             justify-content: center;
         }
 
-         .project-card.debtor::before {
-                content: 'بدهکار';
-                position: absolute;
-                top: 0;
-                right: 0;
-                background-color: #dc3545;
-                color: white;
-                padding: 0.2rem 0.5rem;
-                border-bottom-left-radius: 8px;
-                font-size: 0.75rem;
-            }
+        .project-card.debtor::before {
+            content: 'بدهکار';
+            position: absolute;
+            top: 0;
+            right: 0;
+            background-color: #dc3545;
+            color: white;
+            padding: 0.2rem 0.5rem;
+            border-bottom-left-radius: 8px;
+            font-size: 0.75rem;
+        }
 
-         .labels-wrapper {
+        .labels-wrapper {
             position: absolute;
             top: 0;
             right: 22px;
             display: flex;
             flex-wrap: wrap;
-
             gap: 4px; /* فاصله بین لیبل‌ها */
             z-index: 10;
         }
@@ -242,11 +241,11 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button>
                 </div>
                 <div class="modal-body">
-                    <textarea class="form-control" rows="4" placeholder="متن پیامک را وارد کنید..."></textarea>
+                    <textarea id="txtMessageText" class="form-control" rows="4" placeholder="متن پیامک را وارد کنید..."></textarea>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">بستن</button>
-                    <button type="button" class="btn btn-primary">ارسال</button>
+                    <button type="button" onclick="btnSendMessageClicked(this);" class="btn btn-primary">ارسال</button>
                 </div>
             </div>
         </div>
@@ -336,9 +335,68 @@
             $("#master_PageTitle").text("مدیریت پروژه");
         });
 
-        function openSMSModal() {
+        let stepIdForSendMessage = '';
+        function openSMSModal(stepId) {
+            stepIdForSendMessage = stepId;
+            const cards = document.querySelectorAll('.project-card');
+            const ids = Array.from(cards).filter(card => card.getAttribute('status-id') === stepIdForSendMessage).map(card => card.getAttribute('data-id'));
+            if (ids.length === 0) {
+                toastr.warning('هیچ خانواده ای در این مرحله برای ارسال پیامک وجود ندارد!', 'ارسال پیامک');
+                return;
+            }
             const modal = new bootstrap.Modal(document.getElementById('smsModal'));
             modal.show();
+        }
+        function btnSendMessageClicked(button) {
+            const cards = document.querySelectorAll('.project-card');
+            const ids = Array.from(cards).filter(card => card.getAttribute('status-id') === stepIdForSendMessage).map(card => card.getAttribute('data-id'));
+            let message = $('#txtMessageText').val();
+            if (!message) {
+                toastr.warning('لطفاً متن پیام را وارد کنید', 'متن پیام');
+                return;
+            }
+
+            let projectSendMessageCommand =
+            {
+                projectIds: ids,
+                projectStatusId: stepIdForSendMessage,
+                message: message
+            };
+
+            let btn = $(button);
+            let defaultText = btn.html();
+            function setDisable() {
+                btn.attr('disabled', 'disabed');
+                btn.html('لطفاً منتظر بمانید ...');
+            }
+            function setEnable() {
+                btn.removeAttr('disabled');
+                btn.html(defaultText);
+            }
+            setDisable();
+
+            let route = '/Project/SendSms';
+
+            ajaxPost(route, projectSendMessageCommand, function (res) {
+                if (res.success) {
+                    let errors = res.data;
+                    if (errors.length === 0) {
+                        $('#smsModal').modal('hide');
+                        toastr.success("پیام ها با موفقیت ارسال شدند");
+                    } else {
+                        let errMessage = errors.map(error =>
+                            error.message
+                        ).join('\r\n');
+                        toastr.error(errMessage, 'برخی پیام ها ارسال نشدند');
+                    }
+                } else {
+                    ShowError(res.message);
+                }
+                setEnable();
+            }, function (err) {
+                ajaxCallErrorLog(err);
+                setEnable();
+            });
         }
 
         function toggleMonth(header) {
@@ -352,6 +410,7 @@
             if (item.debt) card.classList.add('debtor');
             card.draggable = true;
             card.setAttribute('data-id', item.id);
+            card.setAttribute('status-id', item.statusId);
             card.innerHTML = `
 
         ${item.urgent ? '<div class="labels-wrapper"><span class="badge-label urgent-label">فوری</span></div>' : ''}
@@ -376,7 +435,7 @@
           ثبت توسط: ${item.creator} - ${item.creationDate} ساعت ${item.creationTime}
          ${item.debt ? `<span class="badge bg-danger" data-amount="${item.debtAmount}">${`بدهی: ${Number(item.debtAmount).toLocaleString()} تومان`}</span>` : ''}
             <div class="d-flex align-items-center gap-2 flex-nowrap">
-                <button onclick="btnChecklistClicked('${item.id}');" class="btn btn-sm btn-light-info" data-bs-toggle="modal" data-bs-target="#checklistModal">
+                <button onclick="btnChecklistClicked('${item.id}');" class="btn btn-sm btn-light-info">
                     <i class="bi bi-check2"></i> چک لیست
                 </button>
                 <button class="btn btn-sm btn-light-primary" onclick="modalBeianeClicked('${item.id}');">
@@ -396,7 +455,7 @@
             let query = `?ProjectId=${projectId}`;
             let route = '/Project/GetCheckList';
 
-            ajaxGet(route + query, function (items) {
+            let success = function (items) {
 
                 let html = items.map(item =>
                     `
@@ -406,11 +465,20 @@
                         </div>
                     `
                 ).join('');
-
                 $('#checklistForm').html(html);
-            }, function (err) {
+                if (items.length === 0) {
+                    toastr.warning('موردی برای نمایش وجود ندارد!');
+                } else {
+                    $('#checklistModal').model('show');
+                }
+                hideProgress();
+            };
+            let error = function (err) {
                 ShowError("خطا در دریافت اطلاعات");
-            });
+                hideProgress();
+            };
+            showProgress();
+            ajaxGet(route + query, success, error);
         }
 
         function modalBeianeClicked(projectId) {
@@ -441,7 +509,7 @@
             col.innerHTML = `
         <div class="kanban-header" style="background-color: ${status.color};">
             <h5>${label} (${items.length})</h5>
-            <button class="btn btn-sm btn-light w-100 mt-2" onclick="openSMSModal()">ارسال پیامک</button>
+            <button class="btn btn-sm btn-light w-100 mt-2" onclick="openSMSModal('${statusKey}')">ارسال پیامک</button>
             <button class="refreshColumn"  style="display: none">رفرش ستون</button>
             <select class="form-select form-select-sm mt-2 sort-select">
                 <option value="">مرتب‌سازی</option>

@@ -768,7 +768,7 @@
                 $("#prevPageBtn").prop("disabled", !res.hasPreviousPage);
                 $("#nextPageBtn").prop("disabled", !res.hasNextPage);
             }, function (err) {
-
+                ajaxCallErrorLog(err);
             });
         }
     </script>
