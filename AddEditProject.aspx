@@ -534,7 +534,7 @@
                         </div>
                         <div class="mb-3">
                             <label class="form-label">حق‌الزحمه</label>
-                            <input id="txt-Beneficiary-expense" type="number" class="form-control" required>
+                            <input id="txt-Beneficiary-expense" type="text" onkeyup="TextFormatPrice(this)" class="form-control" required>
                         </div>
                         <div class="mb-3">
                             <label class="form-label">توضیحات تکمیلی</label>
@@ -566,7 +566,7 @@
                         </div>
                         <div class="mb-3">
                             <label class="form-label">هزینه</label>
-                            <input id="txt-location-expense" type="number" class="form-control" required>
+                            <input id="txt-location-expense" onkeyup="TextFormatPrice(this)" type="text" class="form-control">
                         </div>
                         <div class="mb-3">
                             <label class="form-label">توضیحات تکمیلی</label>
@@ -597,7 +597,7 @@
                         </div>
                         <div class="mb-3">
                             <label class="form-label">هزینه</label>
-                            <input id="txt-material-expense" type="number" class="form-control" required>
+                            <input id="txt-material-expense" type="text" onkeyup="TextFormatPrice(this)" class="form-control">
                         </div>
                         <div class="mb-3">
                             <label class="form-label">توضیحات تکمیلی</label>
