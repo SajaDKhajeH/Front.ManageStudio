@@ -314,6 +314,20 @@
         var currentTypeId = "";
         var editData = false;
         $("#btn_submitdata").click(function (e) {
+
+            let btn = $(this);
+            let defaultText = btn.html();
+            function setDisable() {
+                btn.attr('disabled', 'disabed');
+                btn.html('لطفاً منتظر بمانید ...');
+            }
+            function setEnable() {
+                setTimeout(function () {
+                    btn.removeAttr('disabled');
+                    btn.html(defaultText);
+                }, 256);
+            }
+
             var typeId = $("#d_Typeid").val();
             if (editData) {
                 typeId = currentTypeId;
@@ -333,8 +347,11 @@
                 else {
                     ShowError(res.message);
                 }
+                setEnable();
             }
             var error = function (err) {
+                ajaxCallErrorLog(err);
+                setEnable();
             }
             if (typeId == NotificationTemplate || typeId == ProjectStatus) {
                 var defulatsms = $("#d_defaultsms").val();
@@ -358,6 +375,7 @@
                         isRemovable: true,
                         isEditable: true
                     };
+                    setDisable();
                     ajaxAuthCall(method, route, updateTemplateCommand, success, error);
                 } else if (typeId == ProjectStatus) {
 
@@ -391,6 +409,7 @@
                         step: cmbProjectStatusSteps.value,
                         color: color
                     };
+                    setDisable();
                     ajaxAuthCall(method, route, createProjectStatusCommand, success, error);
                 }
             } else {
@@ -419,7 +438,7 @@
                     method = 'PUT';
                     route = '/BasicData/Update';
                 }
-
+                setDisable();
                 ajaxAuthCall(method, route, createItemCommand, success, error);
             }
         });
@@ -749,7 +768,7 @@
                 $("#prevPageBtn").prop("disabled", !res.hasPreviousPage);
                 $("#nextPageBtn").prop("disabled", !res.hasNextPage);
             }, function (err) {
-
+                ajaxCallErrorLog(err);
             });
         }
     </script>
