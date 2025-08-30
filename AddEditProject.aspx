@@ -49,32 +49,32 @@
                         </div>
                         
                         <div class="row align-items-center mb-4">
-  <!-- چک‌باکس آیا پروژه قرارداد دارد -->
-  <div class="col-md-2 d-flex align-items-center">
-    <div class="form-check">
-      <input id="contractCheckbox" type="checkbox" class="form-check-input" onchange="toggleContractFields();" />
-      <label class="form-check-label ms-2">پروژه قرارداد دارد؟</label>
-    </div>
-  </div>
+                          <!-- چک‌باکس آیا پروژه قرارداد دارد -->
+                          <div class="col-md-2 d-flex align-items-center">
+                            <div class="form-check">
+                              <input id="contractCheckbox" type="checkbox" class="form-check-input" onchange="toggleContractFields();" />
+                              <label class="form-check-label ms-2">پروژه قرارداد دارد؟</label>
+                            </div>
+                          </div>
   
-  <!-- فیلدهای مربوط به قرارداد -->
-  <div id="contractFields" class="col-md-10" style="display: none;">
-    <div class="row align-items-center">
-      <!-- تاریخ قرارداد -->
-      <div class="col-md-4">
-        <input class="form-control datepicker selectedDateWithoutInitialValue" id="contractDate" placeholder="تاریخ قرارداد" />
-      </div>
+                          <!-- فیلدهای مربوط به قرارداد -->
+                          <div id="contractFields" class="col-md-10" style="display: none;">
+                            <div class="row align-items-center">
+                              <!-- تاریخ قرارداد -->
+                              <div class="col-md-4">
+                                <input class="form-control datepicker selectedDateWithoutInitialValue" id="contractDate" placeholder="تاریخ قرارداد" />
+                              </div>
 
-      <!-- آپلود فایل -->
-      <div class="col-md-6 d-flex align-items-center">
-        <input id="contractImage" type="file" class="form-control" accept="image/*" />
-        <button type="button" class="btn btn-danger ms-2" id="btnDeleteImage" style="display: none;" onclick="deleteUploadedImage();">
-          حذف فایل
-        </button>
-      </div>
-    </div>
-  </div>
-</div>
+                              <!-- آپلود فایل -->
+                              <div class="col-md-6 d-flex align-items-center">
+                                <input id="contractImage" type="file" class="form-control" accept="image/*" />
+                                <button type="button" class="btn btn-danger ms-2" id="btnDeleteImage" style="display: none;" onclick="deleteUploadedImage();">
+                                  حذف فایل
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
 
                          <div id="failureReasonSection" class="mb-4" style="display: none">
                             <label class="form-label required">دلیل عدم موفقیت</label>
@@ -456,7 +456,7 @@
     </div>
     <!-- مدال افزودن/ویرایش عکس -->
     <div class="modal fade" id="modalAddPhoto" tabindex="-1">
-        <div class="modal-dialog modal-lg">
+        <div class="modal-dialog modal-dialog-centered mw-450px">
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title">ثبت / ویرایش عکس</h5>
@@ -488,7 +488,7 @@
 
     <!-- مدال افزودن/ویرایش فیلم -->
     <div class="modal fade" id="modalAddVideo" tabindex="-1">
-        <div class="modal-dialog modal-lg">
+        <div class="modal-dialog modal-dialog-centered mw-450px">
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title">ثبت / ویرایش فیلم</h5>
@@ -519,7 +519,7 @@
     </div>
 
      <div class="modal fade" id="modalAddBeneficiary" tabindex="-1">
-        <div class="modal-dialog modal-lg">
+        <div class="modal-dialog modal-dialog-centered mw-450px">
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title">ثبت / ویرایش ذی نفع</h5>
@@ -551,7 +551,7 @@
 
     <!-- مدال افزودن/ویرایش لوکیشن -->
     <div class="modal fade" id="modalAddLocation" tabindex="-1">
-        <div class="modal-dialog modal-lg">
+        <div class="modal-dialog modal-dialog-centered mw-450px">
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title">ثبت / ویرایش لوکیشن</h5>
@@ -582,7 +582,7 @@
     </div>
 
     <div class="modal fade" id="modalAddMaterial" tabindex="-1">
-        <div class="modal-dialog modal-lg">
+        <div class="modal-dialog modal-dialog-centered mw-450px">
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title">ثبت / ویرایش تجهیزات</h5>
