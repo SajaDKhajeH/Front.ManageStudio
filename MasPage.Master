@@ -1432,12 +1432,11 @@
             }
 
             btnAddEdit_ChangeDisable(btn_AddEditRequeest, true);
-
             let createScheduleCommand =
             {
                 id: requestIdForEditTurnDate_A_Time,
                 date: turn_Date,
-                time: turn_Time,
+                time: turn_Time || null,
                 duration: parseInt(turn_Duration),
                 desc: turn_desc,
                 familyId: selectedFamily,
