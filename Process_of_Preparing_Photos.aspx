@@ -439,6 +439,10 @@
                     return;
                 }
 
+
+                const projectList = document.createElement('div');
+                projectList.className = 'project-list';
+                projectList.dataset.status = statusKey;
                 // در غیر اینصورت برای هر ماه:
                 for (const [key, monthItems] of Object.entries(monthGroups)) {
                     const [year, month] = key.split('/');
@@ -450,9 +454,9 @@
                     monthHeader.textContent = `${monthName(month)} ${year} (${monthItems.length})`;
                     monthHeader.onclick = () => toggleMonth(monthHeader);
 
-                    const projectList = document.createElement('div');
-                    projectList.className = 'project-list';
-                    projectList.dataset.status = statusKey;
+                    //const projectList = document.createElement('div');
+                    //projectList.className = 'project-list';
+                    //projectList.dataset.status = statusKey;
 
                     monthItems.forEach(item => {
                         const card = createCard(item); // فرض بر اینه که این تابع موجوده
@@ -461,7 +465,8 @@
 
                     monthDiv.appendChild(monthHeader);
                     monthDiv.appendChild(projectList);
-                    container.appendChild(monthDiv);
+                    //container.appendChild(monthDiv);
+                    container.appendChild(projectList);
 
                     attachSortable(projectList);
                 }
@@ -553,7 +558,7 @@
 
             }
         });
-  </script>
+    </script>
     <script>
         function showPhotos(projectTitle) {
             const samplePhotos = [
