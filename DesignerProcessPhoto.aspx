@@ -395,7 +395,6 @@
             col.innerHTML = `
         <div class="kanban-header" style="background-color: ${status.color};">
             <h5>${label} (${items.length})</h5>
-            <button class="btn btn-sm btn-light w-100 mt-2" onclick="openSMSModal()">ارسال پیامک</button>
             <select class="form-select form-select-sm mt-2 sort-select">
                 <option value="">مرتب‌سازی</option>
                 <option value="asc">قدیمی‌ترین</option>
@@ -431,6 +430,9 @@
                     attachSortable(emptyList);
                     return;
                 }
+                const projectList = document.createElement('div');
+                projectList.className = 'project-list';
+                projectList.dataset.status = statusKey;
 
                 // در غیر اینصورت برای هر ماه:
                 for (const [key, monthItems] of Object.entries(monthGroups)) {
@@ -443,9 +445,9 @@
                     monthHeader.textContent = `${monthName(month)} ${year} (${monthItems.length})`;
                     monthHeader.onclick = () => toggleMonth(monthHeader);
 
-                    const projectList = document.createElement('div');
-                    projectList.className = 'project-list';
-                    projectList.dataset.status = statusKey;
+                    //const projectList = document.createElement('div');
+                    //projectList.className = 'project-list';
+                    //projectList.dataset.status = statusKey;
 
                     monthItems.forEach(item => {
                         const card = createCard(item); // فرض بر اینه که این تابع موجوده
@@ -454,7 +456,8 @@
 
                     monthDiv.appendChild(monthHeader);
                     monthDiv.appendChild(projectList);
-                    container.appendChild(monthDiv);
+                    //container.appendChild(monthDiv);
+                    container.appendChild(projectList);
 
                     attachSortable(projectList);
                 }
