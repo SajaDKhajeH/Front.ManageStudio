@@ -500,7 +500,20 @@
                 return;
             }
 
-            btnAddEdit_ChangeDisable(btn_SetFactor, true);
+            let btn = $('#' + btn_SetFactor);
+            let defaultText = btn.html();
+            function setDisable() {
+                btn.attr('disabled', 'disabed');
+                btn.html('لطفاً منتظر بمانید ...');
+            }
+            function setEnable() {
+                setTimeout(function () {
+                    btn.removeAttr('disabled');
+                    btn.html(defaultText);
+                }, 256);
+            }
+
+            setDisable();
 
             let createInvoiceCommand =
             {
@@ -523,11 +536,11 @@
                 route = '/Invoice/Update';
             }
             ajaxAuthCall(method, route, createInvoiceCommand, function (res) {
-                btnAddEdit_ChangeDisable(btn_SetFactor, false);
+                setEnable();
                 if (res.success) {
                     toastr.success('ثبت اطلاعات با موفقیت انجام شد', "موفق");
                     if (factorId == 0) {
-                        PrintFactor(res.data);
+                        //PrintFactor(res.data);
                     }
                     location.href = document.referrer;
                 }
@@ -535,7 +548,8 @@
                     ShowError(res.message);
                 }
             }, function (err) {
-                btnAddEdit_ChangeDisable(btn_SetFactor, false);
+                setEnable();
+                ajaxCallErrorLog(err);
             });
         };
     </script>
