@@ -584,6 +584,13 @@
                     return;
                 }
 
+                //از داخل فور برداشتیم که ماه رو فعلا نمایش نده
+                //Tips
+                const projectList = document.createElement('div');
+                projectList.className = 'project-list';
+                projectList.dataset.status = statusKey;
+                projectList.dataset.failed = isFailed;
+
                 for (const [key, monthItems] of Object.entries(monthGroups)) {
                     const [year, month] = key.split('/');
                     const monthDiv = document.createElement('div');
@@ -593,17 +600,19 @@
                     monthHeader.className = 'month-header';
                     monthHeader.textContent = `${monthName(month)} ${year} (${monthItems.length})`;
                     monthHeader.onclick = () => toggleMonth(monthHeader);
-
-                    const projectList = document.createElement('div');
-                    projectList.className = 'project-list';
-                    projectList.dataset.status = statusKey;
-                    projectList.dataset.failed = isFailed;
+                    //Tips
+                    //const projectList = document.createElement('div');
+                    //projectList.className = 'project-list';
+                    //projectList.dataset.status = statusKey;
+                    //projectList.dataset.failed = isFailed;
 
                     monthItems.forEach(item => projectList.appendChild(createCard(item)));
 
                     monthDiv.appendChild(monthHeader);
                     monthDiv.appendChild(projectList);
-                    container.appendChild(monthDiv);
+                    //Tips
+                    //container.appendChild(monthDiv);
+                    container.appendChild(projectList);
 
                     new Sortable(projectList, {
                         group: 'shared',
