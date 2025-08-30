@@ -242,6 +242,25 @@
                 </div>
                 <div class="modal-body">
                     <textarea id="txtMessageText" class="form-control" rows="4" placeholder="متن پیامک را وارد کنید..."></textarea>
+                    <label class="fs-6 fw-bold mb-2" id="lbl_message_keyword">{{عنوان خانواده}}-{{مبلغ بدهی}}-{{لینک پرداخت}}</label>
+                    <div class="fv-row mb-7">
+                        <div class="col-md-6 fv-row">
+                            <div class="d-flex flex-stack" style="margin: 3px">
+                                <label class="form-check form-switch form-check-custom form-check-solid">
+                                    <input id="chkFather" class="form-check-input" type="checkbox" />
+                                    <span class="form-check-label fw-bold text-dark">ارسال به آقا</span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-6 fv-row">
+                            <div class="d-flex flex-stack" style="margin: 3px">
+                                <label class="form-check form-switch form-check-custom form-check-solid">
+                                    <input id="chkMother" class="form-check-input" type="checkbox" />
+                                    <span class="form-check-label fw-bold text-dark">ارسال به خانم</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">بستن</button>
@@ -426,10 +445,10 @@
         <div class="project-days">${(item.remindDays > 0 ? '+' : item.remindDays < 0 ? '-' : '')}${item.remindDays}</div>
         <h6>${item.title}</h6>
         <p>خانواده ${item.family} - شروع: ${item.date}</p>
-        <p>آماده‌سازی عکس: ${item.designerStep}</p>
-        <p>آماده‌سازی فیلم: ${item.editorStep}</p>
         <p>طراح: ${item.designer}</p>
         <p>تدوینگر: ${item.editor}</p>
+        ${item.designer != "---" ? `<p>آماده‌سازی عکس: ${item.designerStep}</p>` : ""}
+        ${item.editor != "---" ? `<p>آماده‌سازی فیلم: ${item.editorStep}</p>` : ""}
        
         <div class="project-footer">
           ثبت توسط: ${item.creator} - ${item.creationDate} ساعت ${item.creationTime}
@@ -438,8 +457,8 @@
                 <button onclick="btnChecklistClicked('${item.id}');" class="btn btn-sm btn-light-info">
                     <i class="bi bi-check2"></i> چک لیست
                 </button>
-                <button class="btn btn-sm btn-light-primary" onclick="modalBeianeClicked('${item.id}');">
-                    <i class="bi bi-currency-dollar"></i> بیعانه
+                <button class="btn btn-sm btn-light-primary" onclick="modalBeianeClicked('${item.id}','${item.debtAmount}');">
+                    <i class="bi bi-currency-dollar"></i> ${item.debt ? `پرداختی بدهی` : `بیعانه`}
                 </button>
                 <button class="btn btn-sm btn-light-primary" onclick="window.open('AddEditFactor.aspx?projectId=${item.id}', '_blank');">
                     <i class="bi bi-list"></i> ثبت فاکتور
@@ -481,8 +500,8 @@
             ajaxGet(route + query, success, error);
         }
 
-        function modalBeianeClicked(projectId) {
-            showModalBeiane('', projectId);
+        function modalBeianeClicked(projectId, PaidPrice = 0) {
+            showModalBeiane('', projectId, PaidPrice);
         }
 
         function groupByMonth(items) {

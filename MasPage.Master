@@ -576,7 +576,7 @@
                             </div>
                             <div class="d-flex align-items-center flex-shrink-0">
                                 <div id="divAdminActions" hidden="hidden" class="d-flex align-items-center flex-shrink-0">
-                                    <button class="btn btn-primary me-2" onclick="GoToAddEditFactor()" id="gotoFactor">ثبت فاکتور</button>
+                                    <button class="btn btn-primary me-2" onclick="GoToAddEditProject()" id="gotoFactor">ثبت پروژه</button>
                                     <button class="btn btn-primary open-modal-btn" onclick="ResetFeildsFamily()" data-bs-toggle="modal" data-bs-target="#modal_addedit_family" id="Btn_AddRequest">
                                         ثبت مشتری
                                     </button>
@@ -1842,8 +1842,8 @@
         });
     </script>
     <script type="text/javascript">
-        function GoToAddEditFactor() {
-            window.open("AddEditFactor.aspx?id=0", '_blank');
+        function GoToAddEditProject() {
+            window.open("AddEditProject.aspx", '_blank');
         }
         // تابع خروج از سیستم
         function logout() {
@@ -2374,10 +2374,10 @@
         };
     </script>
     <script>
-        function showModalBeiane(familyId = '', projectId = '') {
+        function showModalBeiane(familyId = '', projectId = '', PaidPrice = 0) {
             $('#m_SetPaidPrice').attr('familyId', familyId);
             $('#m_SetPaidPrice').attr('projectId', projectId);
-            $('#pay_PaidPrice').val(0);
+            $('#pay_PaidPrice').val(PaidPrice);
             $('#m_SetPaidPrice').modal('show');
             $('.lbl-beiane-price').each(function () {
                 this.innerHTML = `مبلغ پرداختی (${currency})`;
