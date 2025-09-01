@@ -186,11 +186,11 @@
             </div>
         </div>
     </div>
-    <div class="modal fade" id="photoModal" tabindex="-1" aria-hidden="true">
+    <div class="modal fade" id="videoModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-xl">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">مدیریت عکس‌های پروژه</h5>
+                    <h5 class="modal-title">مدیریت فیلم های پروژه</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button>
                 </div>
                 <div class="modal-body">
@@ -204,7 +204,7 @@
                                 <th>عملیات</th>
                             </tr>
                         </thead>
-                        <tbody id="photoTableBody">
+                        <tbody id="videoTableBody">
                             <!-- Rows go here dynamically -->
                         </tbody>
                     </table>
@@ -358,8 +358,8 @@
         <div class="project-footer d-flex flex-column gap-2">
             <div>ثبت توسط: ${item.creator} - ${item.creationDate} ساعت ${item.creationTime}</div>
             <div class="d-flex flex-wrap gap-2">
-                <button class="btn btn-sm btn-light-primary" onclick="showPhotos('${item.id}')">
-                    <i class="bi bi-images"></i> مشاهده عکس‌ها
+                <button class="btn btn-sm btn-light-primary" onclick="showVideos('${item.id}')">
+                    <i class="bi bi-images"></i> مشاهده فیلم ها
                 </button>
                 <button class="btn btn-sm btn-light-info" onclick="openLogsModal('${item.id}')">
                     <i class="bi bi-info-circle"></i> توضیحات
@@ -541,22 +541,20 @@
 
     </script>
     <script>
-        function showPhotos(projectId) {
-            const samplePhotos = [
-                { code: 'IMG001', description: 'عکس اول' },
-                { code: 'IMG002', description: 'عکس دسته‌جمعی' },
-                { code: 'IMG003', description: 'پشت‌صحنه' }
+        function showVideos(projectId) {
+            const sampleVideos = [
+                { code: 'VID001', description: 'فیلم اول' }
             ];
 
-            const tbody = document.getElementById('photoTableBody');
+            const tbody = document.getElementById('videoTableBody');
             tbody.innerHTML = '';
 
-            samplePhotos.forEach((photo, index) => {
+            sampleVideos.forEach((video, index) => {
                 const tr = document.createElement('tr');
 
                 tr.innerHTML = `
-            <td>${photo.code}</td>
-            <td>${photo.description}</td>
+            <td>${video.code}</td>
+            <td>${video.description}</td>
             <td>
                 <input type="file" class="form-control form-control-sm" accept="image/*" 
                     onchange="handleImageUpload(this, ${index})">
@@ -572,7 +570,7 @@
                 tbody.appendChild(tr);
             });
 
-            new bootstrap.Modal(document.getElementById('photoModal')).show();
+            new bootstrap.Modal(document.getElementById('videoModal')).show();
         }
 
         function escapeHtml(text) {
