@@ -438,6 +438,21 @@
         var d_showCall_A_discount = document.getElementById('div_showCall_A_discount');
         var p_Pass = document.getElementById('p_pass');
         $("#btn_submitdata").click(function (e) {
+
+            let btn = $(this);
+            let defaultText = btn.html();
+            function setDisable() {
+                btn.attr('disabled', 'disabed');
+                btn.html('لطفاً منتظر بمانید ...');
+            }
+            function setEnable() {
+                setTimeout(function () {
+                    btn.removeAttr('disabled');
+                    btn.html(defaultText);
+                }, 256);
+            }
+
+
             var firstname = $("#p_firstname").val();
             var lastname = $("#p_lastname").val();
             var mobile = $("#p_mobile").val();
@@ -492,7 +507,9 @@
                 route = '/User/Update';
             }
 
+            setDisable();
             ajaxAuthCall(method, route, createUserCommand, function (res) {
+                setEnable();
                 if (res.success) {
                     toastr.success('اطلاعات ذخیره شد', "موفق");
                     closeModal();
@@ -507,6 +524,8 @@
                     ShowError(res.message);
                 }
             }, function (err) {
+                setEnable();
+                ajaxCallErrorLog(err);
             });
         });
         $('#btn_close').click(function () {
