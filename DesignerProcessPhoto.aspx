@@ -912,7 +912,6 @@
                         fromColumn = evt.from;
                     },
                     onAdd: evt => {
-                        showProgress();
                         draggedCard = evt.item;
                         toColumn = evt.to;
                         fromColumn = evt.from;
@@ -962,7 +961,7 @@
                             targetStepId: targetId
                         };
 
-
+                        showProgress();
                         let route = '/ProjectWorker/ChangeDesignerStep';
                         ajaxAuthCall('PATCH', route, changeDesignerStepCommand, function (res) {
                             if (!res.success) {
