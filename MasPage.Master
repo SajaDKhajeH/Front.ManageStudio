@@ -590,15 +590,8 @@
                                         <button class="btn btn-secondary dropdown-toggle" type="button" id="userMenuButton" data-bs-toggle="dropdown" aria-expanded="false">
                                             <i class="fas fa-user-cog"></i>
                                         </button>
-                                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userMenuButton">
-                                            <%  if (LoginedUser.Role == DefaultDataIDs.Role_Admin || LoginedUser.Role == DefaultDataIDs.Role_Secretary)
-                                                { %>
-                                            <li>
-                                                <a class="dropdown-item d-flex align-items-center" href="#" data-bs-toggle="modal" data-bs-target="#changePasswordModal">
-                                                    <i class="fas fa-key me-2"></i>ویرایش رمز
-                                                </a>
-                                            </li>
-                                            <%} %>
+                                        <ul id="menuProfile" class="dropdown-menu dropdown-menu-end" aria-labelledby="userMenuButton">
+
                                             <li>
                                                 <a class="dropdown-item d-flex align-items-center text-danger" href="#" onclick="logout()">
                                                     <i class="fas fa-power-off me-2"></i>خروج
@@ -890,7 +883,7 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">لغو</button>
-                    <button type="button" class="btn btn-primary" onclick="changePassword()">ذخیره تغییرات</button>
+                    <button type="button" class="btn btn-primary" onclick="changePassword(this)">ذخیره تغییرات</button>
                 </div>
             </div>
         </div>
@@ -1114,7 +1107,7 @@
             var menu = document.getElementById("accountMenu");
             menu.style.display = menu.style.display === "block" ? "none" : "block";
         }
-        function changePassword() {
+        function changePassword(button) {
             var newPassword = document.getElementById("newPassword").value;
             var confirmPassword = document.getElementById("confirmPassword").value;
 
@@ -1127,30 +1120,39 @@
                 ShowError("رمز عبور با تاییدیه آن مطابقت ندارد!");
                 return;
             }
-            $.ajax({
-                type: "POST",
-                url: "Personnel.aspx/ChangePass",
-                data: JSON.stringify({
-                    newPassword,
-                    confirmPassword
-                }),
-                contentType: "application/json; charset=utf-8",
-                dataType: "json",
-                success: function (msg) {
-                    var res = msg.d;
-                    if (res.Result == false) {//خطا داریم
-                        ShowError(res.Message);
-                    }
-                    else {
-                        toastr.success(res.Message, "موفق");
-                        $("#btnClose_changePassModal").click();
-                    }
-                },
-                error: function () {
-                    alert("error");
-                }
-            });
 
+            let btn = $(button);
+            let defaultText = btn.html();
+            function setDisable() {
+                btn.attr('disabled', 'disabed');
+                btn.html('لطفاً منتظر بمانید ...');
+            }
+            function setEnable() {
+                setTimeout(function () {
+                    btn.removeAttr('disabled');
+                    btn.html(defaultText);
+                }, 256);
+            }
+            setDisable();
+
+            let changePasswordCommand =
+            {
+                password: newPassword
+            };
+
+            let route = '/Authentication/ChangePassword';
+            ajaxAuthCall('PATCH', route, changePasswordCommand, function (res) {
+                if (res.success) {
+                    toastr.success('کلمه عبور با موفقیت تغییر کرد', "موفق");
+                    $("#btnClose_changePassModal").click();
+                } else {
+                    ShowError(res.message);
+                }
+                setEnable();
+            }, function (err) {
+                setEnable();
+                ajaxCallErrorLog(err);
+            });
         }
     </script>
 
@@ -2201,6 +2203,24 @@
                 //    $(child).removeAttr('hidden');
                 //});
             }
+
+            if (isDesignTeam(role) || isEditTeam(role) || isStaffTeam(role)) {
+                $('#menuProfile').prepend(
+                    `
+                        <li>
+                            <a class="dropdown-item d-flex align-items-center" href="#" data-bs-toggle="modal" data-bs-target="#changePasswordModal">
+                                <i class="fas fa-key me-2"></i>ویرایش رمز
+                            </a>
+                        </li>
+                    `);
+            }
+        }
+        function isDesignTeam(role) {
+            return (role == 'Designer' || role == "DesignSupervisor");
+        } function isEditTeam(role) {
+            return (role == 'Editor' || role == "EditorSupervisor");
+        } function isStaffTeam(role) {
+            return (role == 'Admin' || role == "Secretary");
         }
     </script>
     <script>
