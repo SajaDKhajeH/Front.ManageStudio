@@ -785,12 +785,14 @@
 
             $('#tab-video-steps').attr('hidden', 'hidden');
             $('#tab-photo-steps').attr('hidden', 'hidden');
+            $('#tab-project-status').attr('hidden', 'hidden');
 
             setTimeout(function () {
                 if (roleId === SecretaryRole) {
                     $('#tab-video-steps').removeAttr('hidden');
                     $('#tab-photo-steps').removeAttr('hidden');
                     $('#tab-menus').removeAttr('hidden');
+                    $('#tab-project-status').removeAttr('hidden');
                     const tab = document.querySelector('#tab-menus a');
                     if (tab) {
                         const tabTrigger = new bootstrap.Tab(tab);
@@ -802,19 +804,23 @@
                     $('#tab-menus').attr('hidden', 'hidden');
 
                     if (roleId === DesignerRole || roleId === DesignSupervisorRole) {
-                        $('#tab-photo-steps').removeAttr('hidden');
+                        showTab('#tab-photo-steps');
                     } else if (roleId === EditorRole || roleId === EditorSupervisorRole) {
-                        $('#tab-video-steps').removeAttr('hidden');
-                    }
-
-                    const tab = document.querySelector('#tab-project-status a');
-                    if (tab) {
-                        const tabTrigger = new bootstrap.Tab(tab);
-                        tabTrigger.show();
-                        $('#tab-project-status').trigger('click');
+                        showTab('#tab-video-steps');
                     }
                 }
             }, 256);
+        }
+
+        function showTab(tabId) {
+            $(tabId).removeAttr('hidden');
+
+            const tab = document.querySelector(tabId + ' a');
+            if (tab) {
+                const tabTrigger = new bootstrap.Tab(tab);
+                tabTrigger.show();
+                $(tabId).trigger('click');
+            }
         }
         $('#accessTabs').on('click', '.nav-item', function () {
             const tableId = '#table-' + $(this).attr('id');
