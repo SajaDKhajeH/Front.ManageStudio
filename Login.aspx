@@ -265,10 +265,19 @@
             //GoToPage = AdakDB.Db.usp_Page_Select(LoginId).ToList().Where(x => (x.P_ShowOnMenu ?? false) && x.HasPermission == 1).ToList().OrderBy(b => b.P_Sort).FirstOrDefault().P_Url;
         } else if (role == 'Photographer') {
             redirectPage = 'AddFamilyFromHospital.aspx';
-        } else if (role == 'DesignSupervisor' || role == 'Designer') {
+        } else if (isDesignTeam(role)) {
             redirectPage = 'DesignerProcessPhoto.aspx';
+        } else if (isEditTeam(role)) {
+            redirectPage = 'EditorProcessVideo.aspx';
         }
         location.href = redirectPage;
+    }
+    function isDesignTeam(role) {
+        return (role == 'Designer' || role == "DesignSupervisor");
+    } function isEditTeam(role) {
+        return (role == 'Editor' || role == "EditorSupervisor");
+    } function isStaffTeam(role) {
+        return (role == 'Admin' || role == "Secretary");
     }
     let cachePreKey = '';
     function saveLocalStorage(key, data, expireAfterSec) {
