@@ -81,7 +81,7 @@
                             <textarea id="failureReason" class="form-control" rows="2"></textarea>
                         </div>
                         <div class="text-end">
-                            <button type="button" id="btn-submit-project" onclick="btnSubmitClicked();" class="btn btn-primary">ثبت پروژه</button>
+                            <button type="button" id="btn-submit-project" onclick="btnSubmitClicked(this);" class="btn btn-primary">ثبت پروژه</button>
                         </div>
                     </form>
                     <ul class="nav nav-tabs mt-4" id="projectTabs" role="tablist">
@@ -1528,7 +1528,7 @@
     </script>
 
     <script>
-        function btnSubmitClicked() {
+        function btnSubmitClicked(button) {
             let familyId = $('#familySelect').val();
             if (!familyId) {
                 toastr.warning('لطفاً خانواده را انتخاب کنید', 'خانواده');
@@ -1589,8 +1589,23 @@
                 method = 'PUT';
                 route = '/Project/Update';
             }
+
+            let btn = $(button);
+            let defaultText = btn.html();
+            function setDisable() {
+                btn.attr('disabled', 'disabed');
+                btn.html('لطفاً منتظر بمانید ...');
+            }
+            function setEnable() {
+                setTimeout(function () {
+                    btn.removeAttr('disabled');
+                    btn.html(defaultText);
+                }, 256);
+            }
+
+            setDisable();
             ajaxAuthCall(method, route, createProjectCommand, function (res) {
-                btnAddEdit_ChangeDisable('btn-submit-project', false);
+                setEnable();
                 if (res.success) {
                     isFormDirty = false;
                     toastr.success('ثبت اطلاعات با موفقیت انجام شد', "موفق");
@@ -1605,7 +1620,8 @@
                     ShowError(res.message);
                 }
             }, function (err) {
-                btnAddEdit_ChangeDisable('btn-submit-project', false);
+                setEnable();
+                ajaxCallErrorLog(err);
             });
         }
     </script>
@@ -1784,7 +1800,7 @@
                     ShowError(res.message);
                 }
             }, function (err) {
-                alert("error1");
+                ajaxCallErrorLog(err);
             });
         }
     </script>
