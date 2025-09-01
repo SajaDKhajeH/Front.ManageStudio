@@ -575,9 +575,9 @@
 
                             </div>
                             <div class="d-flex align-items-center flex-shrink-0">
-                                <div id="divAdminActions" hidden="hidden" class="d-flex align-items-center flex-shrink-0">
-                                    <button class="btn btn-primary me-2" onclick="GoToAddEditProject()" id="gotoFactor">ثبت پروژه</button>
-                                    <button class="btn btn-primary open-modal-btn" onclick="ResetFeildsFamily()" data-bs-toggle="modal" data-bs-target="#modal_addedit_family" id="Btn_AddRequest">
+                                <div id="divAdminActions" class="d-flex align-items-center flex-shrink-0">
+                                    <button hidden="hidden" class="btn btn-primary me-2" onclick="GoToAddEditProject()" id="gotoFactor">ثبت پروژه</button>
+                                    <button hidden="hidden" class="btn btn-primary open-modal-btn" onclick="ResetFeildsFamily()" data-bs-toggle="modal" data-bs-target="#modal_addedit_family" id="Btn_AddRequest">
                                         ثبت مشتری
                                     </button>
                                     <button class="btn btn-primary open-modal-btn" id="btnEditRequestModal" data-bs-toggle="modal" data-bs-target="#appointmentModal" style="display: none">
@@ -2146,8 +2146,6 @@
                 await getSettingAsync();
                 //getStudioName();
                 setViewByRole(login.role);
-                showMenusAsync();
-
 
                 //const modalFamily = document.getElementById('modal_addedit_family');
                 //modalFamily.addEventListener('shown.bs.modal', () => {
@@ -2190,9 +2188,18 @@
 
         function setViewByRole(role) {
             if (role == 'Admin' || role == "Secretary") {
-                $('#divAdminActions').removeAttr('hidden');
+                //$('#divAdminActions').removeAttr('hidden');
+                const parent = document.getElementById('divAdminActions');
+                Array.from(parent.children).forEach(child => {
+                    $(child).removeAttr('hidden');
+                });
+                showMenusAsync();
             } else {
-                $('#divAdminActions').attr('hidden', 'hidden');
+                /*$('#divAdminActions').attr('hidden', 'hidden');*/
+                //const parent = document.getElementById('divAdminActions');
+                //Array.from(parent.children).forEach(child => {
+                //    $(child).removeAttr('hidden');
+                //});
             }
         }
     </script>
