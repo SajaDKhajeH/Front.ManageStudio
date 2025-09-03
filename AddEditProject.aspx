@@ -44,7 +44,7 @@
                             <div class="col-md-3">
                                 <label class="form-label required">تاریخ پایان</label>
                                 <%--<input id="endDate" type="date" class="form-control" required />--%>
-                                <input class="form-control datepicker selectedDateWithoutInitialValue" id="endDate" placeholder="تاریخ پایان" required />
+                                <input class="form-control datepicker selectedDateWithoutInitialValue" id="endDate" placeholder="تاریخ پایان"/>
                             </div>
                         </div>
                         
@@ -66,12 +66,26 @@
                               </div>
 
                               <!-- آپلود فایل -->
-                              <div class="col-md-6 d-flex align-items-center">
+                                <div class="col-md-6 d-flex align-items-center">
+                                  <!-- فیلد آپلود عکس -->
+                                  <input id="contractImage" type="file" class="form-control" accept="image/*" onchange="handleFileUpload();" />
+
+                                  <!-- دکمه حذف فایل -->
+                                  <button type="button" class="btn btn-danger ms-2" id="btnDeleteImage" style="display: none;" onclick="deleteUploadedImage();">
+                                    <i class="fas fa-trash"></i> حذف
+                                  </button>
+
+                                  <!-- دکمه نمایش عکس -->
+                                  <button type="button" class="btn btn-primary ms-2" id="btnViewImage" style="display: none;" onclick="viewUploadedImage();">
+                                    <i class="fas fa-eye"></i> نمایش
+                                  </button>
+                                </div>
+                              <%--<div class="col-md-6 d-flex align-items-center">
                                 <input id="contractImage" type="file" class="form-control" accept="image/*" />
                                 <button type="button" class="btn btn-danger ms-2" id="btnDeleteImage" style="display: none;" onclick="deleteUploadedImage();">
                                   حذف فایل
                                 </button>
-                              </div>
+                              </div>--%>
                             </div>
                           </div>
                         </div>
@@ -681,7 +695,35 @@
         function deleteUploadedImage() {
             const contractImage = document.getElementById("contractImage");
             contractImage.value = ""; // پاک کردن مقدار فیلد فایل
-            document.getElementById("btnDeleteImage").style.display = 'none'; // مخفی کردن دکمه حذف
+            document.getElementById("btnDeleteImage").style.display = "none"; // مخفی کردن دکمه حذف
+            document.getElementById("btnViewImage").style.display = "none"; // مخفی کردن دکمه نمایش
+        }
+        function viewUploadedImage() {
+            const contractImage = document.getElementById("contractImage");
+
+            if (contractImage.files && contractImage.files[0]) {
+                // ساخت URL برای نمایش تصویر
+                const fileURL = URL.createObjectURL(contractImage.files[0]);
+
+                // باز کردن تصویر در یک پنجره جدید
+                window.open(fileURL, "_blank");
+            } else {
+                alert("لطفاً ابتدا یک فایل انتخاب کنید.");
+            }
+        }
+        function handleFileUpload() {
+            const contractImage = document.getElementById("contractImage");
+            const btnDeleteImage = document.getElementById("btnDeleteImage");
+            const btnViewImage = document.getElementById("btnViewImage");
+
+            if (contractImage.files && contractImage.files[0]) {
+                // اگر فایل آپلود شده باشد، دکمه‌ها نمایش داده شوند
+                btnDeleteImage.style.display = "inline-block";
+                btnViewImage.style.display = "inline-block";
+            } else {
+                btnDeleteImage.style.display = "none";
+                btnViewImage.style.display = "none";
+            }
         }
 
         document.getElementById("contractImage").addEventListener("change", function () {
@@ -1549,11 +1591,11 @@
                 toastr.warning('لطفاً تاریخ شروع را وارد کنید', 'تاریخ شروع');
                 return;
             }
-            let endDate = $('#endDate').val();
-            if (!endDate) {
-                toastr.warning('لطفاً تاریخ پایان را وارد کنید', 'تاریخ پایان');
-                return;
-            }
+            //let endDate = $('#endDate').val();
+            //if (!endDate) {
+            //    toastr.warning('لطفاً تاریخ پایان را وارد کنید', 'تاریخ پایان');
+            //    return;
+            //}
             let isForce = $('#urgentCheckbox').is(':checked');
 
             let designerId = $('#cmb-designer').val() || null;
