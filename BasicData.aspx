@@ -466,22 +466,19 @@
 
             cmbProjectStatusSteps.classList.add('d-none');
             $(divColorPicker).attr('hidden', 'hidden');
-
-            //div_Show_SendFor_Men_Or_Women.style.visibility = 'hidden';
-            document.getElementById('d_defaultsms').classList.add('d-none');
             defaultsms.classList.add('d-none');
-            //defaultsms.style.visibility = 'hidden';
-            //document.getElementById('d_defaultsms').style.visibility = 'hidden';
             if (typeId == ProjectStatus || typeId == DesignerSteps || typeId == EditorSteps) {
+                defaultsms.classList.remove('d-none');
                 if (typeId == ProjectStatus) {
                     cmbProjectStatusSteps.classList.remove('d-none');
                 }
                 $(divColorPicker).removeAttr('hidden');
-                defaultsms.style.visibility = 'visible';
-                document.getElementById('d_defaultsms').style.visibility = 'visible';
                 $("#descTitle").html('توضیحات');
                 $("#d_KeywordSMS").text("-");
                 $("#d_defaultsms").val(``);
+            }
+            else if (typeId == NotificationTemplate) {
+                defaultsms.classList.remove('d-none');
             }
             if (typeId == ExpenseType) {
                 //نوع هزینه
@@ -542,10 +539,8 @@
 
         function EditBasicData(id, filterTypeId) {
 
-            //document.getElementById('d_defaultsms').style.visibility = 'hidden';
-            document.getElementById('d_defaultsms').classList.add('d-none');
+            defaultsms.classList.add('d-none');
             cmbProjectStatusSteps.classList.add('d-none');
-            //cmbProjectStatusSteps.style.visibility = 'hidden';
             $(divColorPicker).attr('hidden', 'hidden');
 
 
@@ -569,21 +564,17 @@
                     $("#d_active").prop("checked", result.active);
 
                     if (filterTypeId == NotificationTemplate) {
+                        defaultsms.classList.remove('d-none');
                         $("#d_defaultsms").val(result.templateText);
                         $("#d_KeywordSMS").text("کلید واژه ها: " + result.keywords);
                         $("#d_SendForMen").prop("checked", result.sendToFather);
                         $("#d_SendForWomen").prop("checked", result.sendToMother);
-                        //document.getElementById('d_defaultsms').style.visibility = 'visible';
-                        document.getElementById('d_defaultsms').classList.remove('d-none');
 
                     } else if (result.color) {
 
                         $("#d_defaultsms").val(result.desc);
                         cmbProjectStatusSteps.classList.remove('d-none');
-                        //cmbProjectStatusSteps.style.visibility = 'visible';
                         $(divColorPicker).removeAttr('hidden');
-                        document.getElementById('d_defaultsms').classList.remove('d-none');
-                        //document.getElementById('d_defaultsms').style.visibility = 'visible';
 
                         cmbProjectStatusSteps.value = result.step;
                         $('#colorPicker').val(result.color);
