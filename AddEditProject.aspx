@@ -1591,7 +1591,7 @@
                 toastr.warning('لطفاً تاریخ شروع را وارد کنید', 'تاریخ شروع');
                 return;
             }
-            //let endDate = $('#endDate').val();
+            let endDate = $('#endDate').val();
             //if (!endDate) {
             //    toastr.warning('لطفاً تاریخ پایان را وارد کنید', 'تاریخ پایان');
             //    return;
