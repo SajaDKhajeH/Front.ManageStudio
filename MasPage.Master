@@ -20,6 +20,7 @@
     <link href="assets/plugins/custom/datatables/datatables.bundle.css" rel="stylesheet" type="text/css" />
     <link href="assets/plugins/global/plugins.bundle.rtl.css" rel="stylesheet" type="text/css" />
     <link href="assets/css/style.bundle.rtl.css" rel="stylesheet" type="text/css" />
+    <link href="assets/css/all.min.css" rel="stylesheet" type="text/css" />
 
     <link href="assets/css/progress.threedot.css" rel="stylesheet" />
     <style>

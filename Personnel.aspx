@@ -116,6 +116,29 @@
             border: 1px solid #ff0000; /* یک خط دور قرمز */
             display: inline-block; /* تنظیم نوع نمایش برای کنترل بهتر فضای اطراف */
         }
+
+        .input-group {
+  position: relative;
+}
+
+#togglePassword i {
+  color: #6c757d; /* رنگ آیکون */
+}
+
+#togglePassword:hover i {
+  color: #343a40; /* رنگ آیکون هنگام هاور */
+}
+
+.input-group {
+  border: 1px solid #dee2e6;
+  background-color: #f8f9fa; /* پس‌زمینه فیلد ورودی */
+}
+
+.input-group .form-control {
+  border: none;
+  box-shadow: none; /* حذف افکت focus */
+}
+
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
@@ -226,21 +249,24 @@
                         </div>
                         <div class="row g-9 mb-7">
                             <div class="col-md-6 fv-row">
-                                <input id="p_username" maxlength="10" class="form-control form-control-solid" placeholder="نام کاربری فقط اعداد و حروف انگلیسی" name="firstname" value="" />
+                                <input id="p_username" maxlength="10" class="form-control form-control-solid" title="نام کاربری فقط اعداد و حروف انگلیسی" placeholder="نام کاربری"  value="" />
                             </div>
-                            <div class="col-md-6 fv-row">
-                                <input id="p_pass" maxlength="10" class="form-control form-control-solid" placeholder="رمز عبور" name="lastname" value="" />
-                            </div>
+                          <div class="col-md-6 fv-row">
+                          <div class="d-flex align-items-center border rounded">
+                            <input type="password" id="p_pass" maxlength="10" class="form-control form-control-solid border-0 flex-grow-1" placeholder="رمز عبور" name="lastname" />
+                            <span class="p-2" id="togglePassword" style="cursor: pointer;">
+                              <i class="fas fa-eye"></i>
+                            </span>
+                          </div>
+                        </div>
+                           <%-- <div class="col-md-6 fv-row">
+                                <input type="password" id="p_pass" maxlength="10" class="form-control form-control-solid" placeholder="رمز عبور" name="lastname" value="" />
+                                <span class="input-group-text" id="togglePassword" style="cursor: pointer;">
+                                    <i class="fas fa-eye"></i>
+                                  </span>
+                            </div>--%>
                         </div>
                         <div class="row g-9 mb-7" id="div_showCall_A_discount">
-                            <%--<div class="col-md-6 fv-row">
-                                <div class="d-flex flex-stack">
-                                    <label class="form-check form-switch form-check-custom form-check-solid">
-                                        <input id="p_showpopup" class="form-check-input" type="checkbox" checked="checked" />
-                                        <span class="form-check-label fw-bold text-muted" for="kt_modal_add_customer_billing">نمایش فرم تماس</span>
-                                    </label>
-                                </div>
-                            </div>--%>
                             <div class="col-md-6 fv-row">
                                 <input id="p_maxdiscount" maxlength="15" class="form-control form-control-solid" placeholder="حداکثر اعمال تخفیف" value="" />
                             </div>
@@ -433,6 +459,19 @@
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="End" runat="server">
     <script type="text/javascript">
+        document.getElementById('togglePassword').addEventListener('click', function () {
+            const passwordInput = document.getElementById('p_pass');
+            // تغییر نوع ورودی بین "text" و "password"
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                this.innerHTML = '<i class="fas fa-eye-slash"></i>'; // تغییر آیکون به چشم بسته
+            } else {
+                passwordInput.type = 'password';
+                this.innerHTML = '<i class="fas fa-eye"></i>'; // تغییر آیکون به چشم باز
+            }
+        });
+
+
         var personId = '';
         var regex = new RegExp('^(\\+98|0)?9\\d{9}$');
         var d_showCall_A_discount = document.getElementById('div_showCall_A_discount');
