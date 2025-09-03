@@ -483,14 +483,11 @@
             if (typeId == ExpenseType) {
                 //نوع هزینه
                 div_priority.classList.add('d-none');
-                //div_priority.style.visibility = 'hidden';
             } else {
-                //div_priority.style.visibility = 'visible';
                 div_priority.classList.remove('d-none');
             }
         });
         function ResetFeilds() {
-            defaultsms.style.visibility = 'hidden';
             $("#d_title").val("");
             d_id = "";
             editData = false;
