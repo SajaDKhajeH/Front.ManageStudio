@@ -30,8 +30,6 @@
             font-weight: bold; /* Make the number bold */
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2); /* Adds a subtle shadow for effect */
         }
-
-
     </style>
 </asp:Content>
 <asp:Content ID="Content1" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
@@ -585,7 +583,7 @@
                     $("#d_lbl_DusrationForSend").text('روز مانده به ' + result.title);
                     $("#model_basicDataHeader").text("ویرایش اطلاعات پایه " + result.title);
 
-                    
+
                     document.getElementById("div_typeData").style.display = 'none';
                     if (result.systematic) {
                         document.getElementById("div_priority").style.display = 'none';
@@ -707,7 +705,7 @@
 
                     let otherActions = '';
                     if (filter_typeId == ProjectType || filter_typeId == DesignerSteps || filter_typeId == EditorSteps) {
-                        otherActions += `<button class='btnDataTable btnDataTable-edit' data-bs-toggle='modal' data-bs-target='#kt_modal_check_list' onclick='showCheckList("${row.id}")' title='چک لیست'>📋</button>`;
+                        otherActions += `<button class='btnDataTable btnDataTable-edit' data-bs-toggle='modal' data-bs-target='#kt_modal_check_list' onclick='showCheckList(${row.id})' title='چک لیست'>📋</button>`;
                     }
                     if (row.notificationTemplateId) {
                         otherActions += `<button class='btnDataTable btnDataTable-${(row.notificationActive ? 'success' : '-')}' data-bs-toggle='modal' data-bs-target='#kt_modal_message' onclick='showMessageModal("${row.notificationTemplateId}")' title='ارسال پیامک به خانواده'>✉️</button>`;
@@ -933,16 +931,20 @@
                 return;
             }
             let route = '/BasicData/CreateSubItems';
-            let projectCheckList =
+            let createSubItemsCommand =
             {
                 id: currentProjectTypeId,
                 subItems: checklistItems
             };
-            ajaxAuthCall('POST', route, projectCheckList, closeModalCheckList, function () {
-                //err
+            ajaxAuthCall('POST', route, createSubItemsCommand, function (res) {
+                if (res.success) {
+                    closeModalCheckList();
+                } else {
+                    toastr.error(res.message, 'خطا');
+                }
             });
         }
-        let currentProjectTypeId = '';
+        let currentProjectTypeId = 0;
         function showCheckList(id) {
             let row = dataTableRows.find(r => r.id === id);
             currentProjectTypeId = row.id;

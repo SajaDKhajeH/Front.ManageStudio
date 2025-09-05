@@ -557,7 +557,7 @@
 
     <script>
         function fillProductGroupsAsync(callback) {
-            ajaxGet('/ProductGroup/GetGroups', function (items) {
+            ajaxGet('/BasicData/ProductGroups', function (items) {
                 const options = items.map(item =>
                     `<button class='button' onclick='toggleChildButtons(this,"${item.id}")'>${item.title}</button>
                     <div id='product-group-${item.id}' class='child-buttons'>

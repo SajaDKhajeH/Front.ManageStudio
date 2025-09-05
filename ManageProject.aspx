@@ -374,11 +374,20 @@
                 toastr.warning('لطفاً متن پیام را وارد کنید', 'متن پیام');
                 return;
             }
+            let sendToFather = $('#chkFather').is(':checked');
+            let sendToMother = $('#chkMother').is(':checked');
+
+            if (!sendToFather && !sendToMother) {
+                toastr.warning('شخصی برای ارسال پیام انتخاب نشده!');
+                return;
+            }
 
             let projectSendMessageCommand =
             {
                 projectIds: ids,
                 projectStatusId: stepIdForSendMessage,
+                sendToFather: sendToFather,
+                sendToMother: sendToMother,
                 message: message
             };
 
@@ -757,7 +766,7 @@
                 for (var i = 0; i < items.length; i++) {
                     var item = items[i];
                     statuses.push({
-                        key: item.id,
+                        key: item.id.toString(),
                         label: item.title,
                         color: item.color,
                         isFailed: item.failed

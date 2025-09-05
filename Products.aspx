@@ -453,7 +453,7 @@
     <script>
         function fillProductGroupsAsync() {
             let defaultOption = '<option value="0">انتخاب گروه کالا</option>';
-            ajaxGet('/ProductGroup/GetGroups', function (items) {
+            ajaxGet('/BasicData/ProductGroups', function (items) {
                 const options = items.map(item =>
                     `<option value="${item.id}">${item.title}</option>`
                 ).join('');

@@ -824,7 +824,7 @@
                 for (var i = 0; i < items.length; i++) {
                     var item = items[i];
                     statuses.push({
-                        key: item.id,
+                        key: item.id.toString(),
                         label: item.title,
                         color: item.color,
                         sort: item.priority,
