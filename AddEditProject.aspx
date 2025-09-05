@@ -104,7 +104,7 @@
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" data-bs-toggle="tab" href="#tab-Beneficiary">ذی نفعان<span class="badge bg-secondary ms-1" id="Beneficiary">0</span>
+                            <a class="nav-link" data-bs-toggle="tab" href="#tab-Beneficiary">ذی نفعان<span class="badge bg-secondary ms-1" id="count-beneficiaries">0</span>
                             </a>
                         </li>
                         <li class="nav-item">
@@ -274,7 +274,7 @@
                                         <th>عملیات</th>
                                     </tr>
                                 </thead>
-                                <tbody id="table-Beneficiary">
+                                <tbody id="table-beneficiaries">
                                 </tbody>
                             </table>
                         </div>
@@ -543,7 +543,7 @@
                     <form>
                         <div class="mb-3">
                             <label class="form-label">ذی نفع *</label>
-                            <select name="status" id="cmb-Beneficiary" class="form-select">
+                            <select name="status" id="cmb-beneficiary" class="form-select">
                             </select>
                         </div>
                         <div class="mb-3">
@@ -1190,6 +1190,97 @@
         }
     </script>
 
+    <%--beneficiaries--%>
+    <script>
+        let beneficiaryEdittingId = '';
+        var beneficiaries = [];//id,desc,expense,beneficiary
+        function btnOpenModalBeneficiaryClicked(localId) {
+            let selectedBeneficiary = '';
+            if (localId) {
+                beneficiaryEdittingId = localId;
+                $('#modalAddBeneficiary').modal('show');
+                const index = beneficiaries.findIndex(x => x.localId === localId);
+                const selectedItem = beneficiaries[index];
+                $('#txt-beneficiary-expense').val(selectedItem.expense);
+                $('#txt-beneficiary-desc').val(selectedItem.desc);
+                selectedBeneficiary = selectedItem.beneficiary.id;
+            } else {
+                beneficiaryEdittingId = '';
+                $('#txt-beneficiary-expense').val('');
+                $('#txt-beneficiary-desc').val('');
+            }
+
+            ajaxGet('/BasicData/Beneficiaries', function (items) {
+                let options = items.map(item =>
+                    `<option ${(selectedBeneficiary && selectedBeneficiary === item.id) ? 'selected' : ''} value='${item.id}'>${item.title}</option>`
+                ).join('');
+                $('#cmb-beneficiary').html(options);
+            });
+        }
+        function btnSubmitModalBeneficiaryClicked() {
+            let beneficiaryId = $('#cmb-beneficiary').val();
+            if (!beneficiaryId) {
+                toastr.warning('لطفاً ابتدا لوکیشن را انتخاب کنید', 'لوکیشن')
+                return;
+            }
+            let localId = generateGUID();
+            let beneficiaryTitle = $('#cmb-beneficiary option:selected').text();
+            let expense = parseFloat($('#txt-beneficiary-expense').val() || '0');
+            let desc = $('#txt-beneficiary-desc').val();
+            if (beneficiaryEdittingId) {
+                const index = beneficiaries.findIndex(x => x.localId === beneficiaryEdittingId);
+                beneficiaries[index].beneficiary = { id: beneficiaryId, title: beneficiaryTitle };
+                beneficiaries[index].expense = expense;
+                beneficiaries[index].desc = desc;
+
+            } else {
+                beneficiaries.push({
+                    id: null,
+                    localId: localId,
+                    beneficiary: { id: beneficiaryId, title: beneficiaryTitle },
+                    expense: expense,
+                    desc: desc
+                });
+            }
+            isFormDirty = true;
+            $('#modalAddBeneficiary').modal('hide');
+            showBeneficiaries();
+        }
+        function showBeneficiaries() {
+            let html = '';
+            $('#table-beneficiaries').html(html);
+            html = beneficiaries.map(item =>
+                `
+                                     <tr>
+                                        <td>${item.beneficiary.title}</td>
+                                        <td>${item.expense}</td>
+                                        <td>${item.desc}</td>
+                                        <td>-</td>
+                                        <td>-</td>
+                                        <td>
+                                            <button onclick='btnOpenModalBeneficiaryClicked("${item.localId}")' class="btn btn-sm btn-outline-primary me-1">ویرایش</button>
+                                            <button onclick='btnDeleteBeneficiaryClicked("${item.localId}")' class="btn btn-sm btn-outline-danger">حذف</button>
+                                        </td>
+                                    </tr>
+                    `
+            ).join('');
+
+            $('#table-beneficiaries').html(html);
+            $('#count-beneficiaries').html(beneficiaries.length);
+        }
+        function btnDeleteBeneficiaryClicked(localId) {
+            if (confirm('از حذف لوکیشن اطمینان دارید ؟')) {
+                const index = beneficiaries.findIndex(x => x.localId === localId);
+                if (index !== -1) {
+                    beneficiaries.splice(index, 1);
+                }
+
+                isFormDirty = true;
+                showBeneficiaries();
+            }
+        }
+    </script>
+
     <%--locations--%>
     <script>
         let locationEdittingId = '';
@@ -1623,7 +1714,8 @@
                 videos,
                 materials,
                 locations,
-                checkList
+                checkList,
+                beneficiaries
             };
             let method = 'POST';
             let route = '/Project/Create';
@@ -1785,6 +1877,20 @@
                         $('#cmb-editor').val(data.editorId);
                     $('#videoBaseDir').val(data.videoBaseDir);
 
+                    if (data.beneficiaries) {
+                        data.beneficiaries.forEach(x => {
+                            let localId = generateGUID();
+                            beneficiaries.push({
+                                id: x.id,
+                                localId: localId,
+                                beneficiary: x.beneficiary,
+                                expense: x.expense,
+                                desc: x.desc
+                            });
+                        });
+                        showBeneficiaries();
+                    }
+
                     if (data.locations) {
                         data.locations.forEach(x => {
                             let localId = generateGUID();
@@ -1798,6 +1904,7 @@
                         });
                         showLocations();
                     }
+
                     if (data.materials) {
                         data.materials.forEach(x => {
                             let localId = generateGUID();
@@ -1811,6 +1918,7 @@
                         });
                         showMaterials();
                     }
+
                     if (data.photos) {
                         data.photos.forEach(x => {
                             let localId = generateGUID();
@@ -1824,6 +1932,7 @@
                         });
                         showPhotos();
                     }
+
                     if (data.videos) {
                         data.videos.forEach(x => {
                             let localId = generateGUID();

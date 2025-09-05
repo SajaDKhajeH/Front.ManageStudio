@@ -170,7 +170,7 @@
                                 </select>
                             </div>
                             <div class="col-md-2">
-                                <button onclick="reloadPage();" id="filterBtn" class="btn btn-bg-warning w-100">اعمال فیلتر</button>
+                                <button onclick="reloadPageAsync();" id="filterBtn" class="btn btn-bg-warning w-100">اعمال فیلتر</button>
                             </div>
                         </div>
                         <div class="row mb-3">
@@ -782,7 +782,12 @@
 
             await fillAllFiltersAsync();
             await getStatusesAsync();
+            await loadPageAsync();
 
+            hideProgress();
+        });
+
+        async function loadPageAsync() {
             const kanbanData = {};
             statuses.forEach((status) => {
                 if (!kanbanData[status.key]) {
@@ -815,9 +820,7 @@
                     container.appendChild(createColumn(statusKey, label, items, statusObj.isFailed));
                 }
             });
-
-            hideProgress();
-        });
+        }
     </script>
     <script>
         document.getElementById('confirmFailureReason').addEventListener('click', function () {
@@ -912,7 +915,7 @@
                 let query = `?id=${projectId}`;
                 ajaxDelete('/Project/Delete' + query, function (res) {
                     if (res.success) {
-                        reloadPage();
+                        reloadPageAsync();
                     }
                     else {
                         ShowError(res.message);
@@ -925,8 +928,13 @@
         }
     </script>
     <script>
-        function reloadPage() {
-            window.location = window.location.pathname + getPageQuery();
+        async function reloadPageAsync() {
+            //window.location = window.location.pathname + getPageQuery();
+            const container = document.getElementById('kanban-container');
+            container.innerHTML = '';
+            showProgress();
+            loadPageAsync();
+            hideProgress();
         }
         function getPageQuery() {
             let query = '?a=1';
@@ -986,6 +994,11 @@
                 query += `&creatorId=${creatorId}`;
             }
 
+            let onlyIndeptedFamilies = $('#filter_Bedehkar').is(':checked');
+            if (onlyIndeptedFamilies) {
+                query += `&onlyIndeptedFamilies=${true}`;
+            }
+
             return query;
         }
         function setPageQuery() {
@@ -1034,6 +1047,11 @@
             let creatorId = params.get("creatorId");
             if (creatorId) {
                 $('#filter_Causer').val(creatorId);
+            }
+
+            let onlyIndeptedFamilies = params.get("onlyIndeptedFamilies");
+            if (onlyIndeptedFamilies) {
+                $('#filter_Bedehkar').attr('checked', 'checked');
             }
         }
     </script>
