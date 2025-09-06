@@ -266,7 +266,6 @@
                                 <thead>
                                     <tr>
                                         <th>اسم ذی نفع</th>
-                                        <th>مسئولیت</th>
                                         <th>حق‌الزحمه</th>
                                         <th>توضیحات</th>
                                         <th>ثبت‌کننده</th>
@@ -548,11 +547,11 @@
                         </div>
                         <div class="mb-3">
                             <label class="form-label">حق‌الزحمه</label>
-                            <input id="txt-Beneficiary-expense" type="text" onkeyup="TextFormatPrice(this)" class="form-control" required>
+                            <input id="txt-beneficiary-expense" type="text" onkeyup="TextFormatPrice(this)" class="form-control" required>
                         </div>
                         <div class="mb-3">
                             <label class="form-label">توضیحات تکمیلی</label>
-                            <textarea id="txt-Beneficiary-desc" class="form-control"></textarea>
+                            <textarea id="txt-beneficiary-desc" class="form-control"></textarea>
                         </div>
                         <div class="text-end">
                             <button type="button" onclick="btnSubmitModalBeneficiaryClicked()" class="btn btn-success">ذخیره</button>
@@ -1210,7 +1209,7 @@
                 $('#txt-beneficiary-desc').val('');
             }
 
-            ajaxGet('/BasicData/Beneficiaries', function (items) {
+            ajaxGet('/User/GetBeneficiaries', function (items) {
                 let options = items.map(item =>
                     `<option ${(selectedBeneficiary && selectedBeneficiary === item.id) ? 'selected' : ''} value='${item.id}'>${item.title}</option>`
                 ).join('');
@@ -1225,7 +1224,7 @@
             }
             let localId = generateGUID();
             let beneficiaryTitle = $('#cmb-beneficiary option:selected').text();
-            let expense = parseFloat($('#txt-beneficiary-expense').val() || '0');
+            let expense = parseFloat($('#txt-beneficiary-expense').val().replace(/[\s,]/g, '') || '0');
             let desc = $('#txt-beneficiary-desc').val();
             if (beneficiaryEdittingId) {
                 const index = beneficiaries.findIndex(x => x.localId === beneficiaryEdittingId);
@@ -1253,7 +1252,7 @@
                 `
                                      <tr>
                                         <td>${item.beneficiary.title}</td>
-                                        <td>${item.expense}</td>
+                                        <td>${PersianCurrencyFormatted(item.expense)}</td>
                                         <td>${item.desc}</td>
                                         <td>-</td>
                                         <td>-</td>
@@ -1316,7 +1315,7 @@
             }
             let localId = generateGUID();
             let locationTitle = $('#cmb-location option:selected').text();
-            let expense = parseFloat($('#txt-location-expense').val() || '0');
+            let expense = parseFloat($('#txt-location-expense').val().replace(/[\s,]/g, '') || '0');
             let desc = $('#txt-location-desc').val();
             if (locationEdittingId) {
                 const index = locations.findIndex(x => x.localId === locationEdittingId);
@@ -1344,7 +1343,7 @@
                 `
                                      <tr>
                                         <td>${item.location.title}</td>
-                                        <td>${item.expense}</td>
+                                        <td>${PersianCurrencyFormatted(item.expense)}</td>
                                         <td>${item.desc}</td>
                                         <td>-</td>
                                         <td>-</td>
@@ -1407,7 +1406,7 @@
             }
             let localId = generateGUID();
             let materialTitle = $('#cmb-material option:selected').text();
-            let expense = parseFloat($('#txt-material-expense').val() || '0');
+            let expense = parseFloat($('#txt-material-expense').val().replace(/[\s,]/g, '') || '0');
             let desc = $('#txt-material-desc').val();
             if (materialEdittingId) {
                 const index = materials.findIndex(x => x.localId === materialEdittingId);
@@ -1436,7 +1435,7 @@
                 `
                           <tr>
                               <td>${item.material.title}</td>
-                              <td>${item.expense}</td>
+                              <td>${PersianCurrencyFormatted(item.expense)}</td>
                               <td>${item.desc}</td>
                               <td>-</td>
                               <td>-</td>
