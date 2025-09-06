@@ -126,6 +126,7 @@
                                     <th class="min-w-80px">تاریخ ثبت</th>
                                     <th class="min-w-100px">مجموع فاکتور</th>
                                     <th class="min-w-100px">مجموع تخفیف</th>
+                                    <th class="min-w-100px">مبلغ قابل پرداخت</th>
                                     <th class="min-w-150px">وضعیت مالی</th>
                                     <th class="min-w-130px">عملیات</th>
                                 </tr>
@@ -300,6 +301,7 @@
                     <td>${convertEnglishToPersianNumbers(row.date)}</td>
                     <td>${PersianCurrencyFormatted(row.sumPrice)}</td>
                     <td>${PersianCurrencyFormatted(row.sumDiscount)}</td>
+                    <td>${PersianCurrencyFormatted(row.finalPrice)}</td>
                     <td>${row.finanStatus}</td>
                     <td>${actions}</td>
                 </tr>
