@@ -137,7 +137,7 @@
                                 </select>
                             </div>
                             <div class="col-md-2">
-                                <button id="filterBtn" class="btn btn-bg-warning w-100">اعمال فیلتر</button>
+                                <button id="filterBtn" onclick="reloadPageAsync();" class="btn btn-bg-warning w-100">اعمال فیلتر</button>
                             </div>
                         </div>
                         <div class="row mb-3">
@@ -146,7 +146,7 @@
                                 </select>
                             </div>
                             <div class="col-md-2">
-                                <input type="text" id="filter_DayPastFromLastStep" class="form-control" placeholder="روز گذشته از آخرین مرحله">
+                                <input type="text" hidden="hidden" id="filter_DayPastFromLastStep" class="form-control" placeholder="روز گذشته از آخرین مرحله">
                             </div>
                             <div class="col-md-2">
                                 <div class="d-flex flex-stack" style="margin: 3px">
@@ -835,64 +835,140 @@
 
             });
         }
+        async function fillAllFiltersAsync() {
+
+            fillInvoiceCreatorsCMBAsync('filter_Causer', false);
+            await Promise.all([
+                fillFamiliesAsync(),
+                fillDesignersAsync()
+            ]);
+        }
 
         window.addEventListener('DOMContentLoaded', async () => {
             showProgress();
 
-            fillInvoiceCreatorsCMBAsync('filter_Causer', false);
-            fillFamiliesAsync();
-            fillDesignersAsync();
+            await fillAllFiltersAsync();
 
             await getWorkerStepsAsync();
 
-            statuses.forEach((status) => {
-                if (!kanbanData[status.key]) {
-                    kanbanData[status.key] = [];
-                }
-            });
-
-            let query = '?a=1';
-            let route = '/ProjectWorker/GetAllProjectsWithDetailForDesigner';
-            await ajaxGet(route + query, function (res) {
-
-                if (!res.success) {
-                    ShowError(res.message);
-                    return;
-                }
-                const data = res.data;
-
-                data.forEach((item) => {
-                    try {
-                        kanbanData[item.statusId].push(item);
-                    } catch (err) {
-                        console.log(item.statusId);
-                        console.log(err);
-                    }
-                });
+            await loadPageAsync();
 
 
-                const container = document.getElementById('kanban-container');
-                for (const [statusKey, items] of Object.entries(kanbanData)) {
-                    const statusObj = statuses.find(s => s.key === statusKey);
-                    const label = statusObj?.label || statusKey;
-                    container.appendChild(createColumn(statusKey, label, items));
-                }
-            });
-            async function fillAllFiltersAsync() {
-                let today = getToday();
-                $('#filter_From_Date').val(convertEnglishToPersianNumbers(today));
-                $('#filter_To_Date').val(convertEnglishToPersianNumbers(today));
+            hideProgress();
+        });
+    </script>
 
-                fillInvoiceCreatorsCMBAsync('filter_Causer', false);
-                await Promise.all([
-                    fillFamiliesAsync(),
-                    fillDesignersAsync()
-                ]);
+
+    <script>
+        function setPageQuery() {
+            let params = new URLSearchParams(document.location.search);
+
+
+            let searchText = params.get("searchText");
+            if (searchText) {
+                $('#filterInput').val(searchText);
+            }
+
+            let familyId = params.get("familyId");
+            if (familyId) {
+                $('#filter_Family').val(familyId);
+            }
+
+            let designerId = params.get("designerId");
+            if (designerId) {
+                $('#filter_Designer').val(designerId);
             }
 
 
+            let creatorId = params.get("creatorId");
+            if (creatorId) {
+                $('#filter_Causer').val(creatorId);
+            }
+
+            let onlyForce = params.get("onlyForce");
+            if (onlyForce) {
+                $('#filter_ProjectForce').attr('checked', 'checked');
+            }
+        }
+
+        function getPageQuery() {
+            let query = '?a=1';
+
+            let searchText = $('#filterInput').val();
+            if (searchText) {
+                query += `&searchText=${searchText}`;
+            }
+
+            let familyId = $('#filter_Family').val();
+            if (familyId && familyId != '0') {
+                query += `&familyId=${familyId}`;
+            }
+
+            let designerId = $('#filter_Designer').val();
+            if (designerId) {
+                query += `&designerId=${designerId}`;
+            }
 
 
+            let creatorId = $('#filter_Causer').val();
+            if (creatorId) {
+                query += `&creatorId=${creatorId}`;
+            }
+
+            let onlyForce = $('#filter_ProjectForce').is(':checked');
+            if (onlyForce) {
+                query += `&onlyForce=${true}`;
+            }
+
+            return query;
+        }
+    </script>
+    <script>
+        async function loadPageAsync() {
+            // Initialize kanbanData keys
+            statuses.forEach(status => {
+                if (!kanbanData[status.key]) {
+                    kanbanData[status.key] = [];
+                } else {
+                    kanbanData[status.key].length = 0; // Clear previous items
+                }
+            });
+
+            setPageQuery();
+            const query = getPageQuery();
+            const route = '/ProjectWorker/GetAllProjectsWithDetailForDesigner';
+
+
+            await ajaxGet(route + query, (res) => {
+                try {
+                    if (!res.success) {
+                        ShowError(res.message || 'Unknown error occurred.');
+                        return;
+                    }
+
+                    const data = res.data;
+
+                    data.forEach(item => {
+                        if (kanbanData.hasOwnProperty(item.statusId)) {
+                            kanbanData[item.statusId].push(item);
+                        } else {
+                            console.warn(`Unrecognized statusId: ${item.statusId}`, item);
+                        }
+                    });
+
+                    const container = document.getElementById('kanban-container');
+                    container.innerHTML = ''; // Clear previous columns
+
+                    for (const [statusKey, items] of Object.entries(kanbanData)) {
+                        const statusObj = statuses.find(s => s.key === statusKey);
+                        const label = statusObj?.label || statusKey;
+                        container.appendChild(createColumn(statusKey, label, items));
+                    }
+                } catch (error) {
+                    console.error('Failed to load Kanban data:', error);
+                    ShowError('Failed to load data. Please try again later.');
+                }
+            });
 
 
             setupChecklistModal();
@@ -1007,9 +1083,16 @@
                     }
                 });
             });
+        }
 
+
+        async function reloadPageAsync() {
+            const container = document.getElementById('kanban-container');
+            container.innerHTML = '';
+            showProgress();
+            await loadPageAsync();
             hideProgress();
-        });
+        }
     </script>
 </asp:Content>
 

@@ -2003,7 +2003,10 @@
         };
     </script>
     <script>
-
+       
+        async function ajaxGet(route, success, error) {
+            await ajaxAuthCall('GET', route, null, success, error);
+        }
         async function ajaxGet(route, success, error) {
             await ajaxAuthCall('GET', route, null, success, error);
         }

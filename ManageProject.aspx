@@ -933,7 +933,7 @@
             const container = document.getElementById('kanban-container');
             container.innerHTML = '';
             showProgress();
-            loadPageAsync();
+            await loadPageAsync();
             hideProgress();
         }
         function getPageQuery() {
