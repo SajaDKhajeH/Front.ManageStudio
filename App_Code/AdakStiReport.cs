@@ -35,7 +35,7 @@ public class AdakStiReportBuilder
         }
         return this;
     }
-    public bool SaveImage(string path)
+    public string SaveImage(string path)
     {
         path = GetSpecialPath(path);
         Report.RegReportDataSources();
@@ -48,10 +48,16 @@ public class AdakStiReportBuilder
             {
                 File.Delete(HttpContext.Current.Server.MapPath(path));
             }
+            string fullPath = HttpContext.Current.Server.MapPath(path);
+            string directory = Path.GetDirectoryName(fullPath);
+            if (!Directory.Exists(directory))
+            {
+                Directory.CreateDirectory(directory);
+            }
             File.WriteAllBytes(HttpContext.Current.Server.MapPath(path), ms.ToArray());
         }
         Report.Dispose();
-        return true;
+        return path;
     }
     public bool SavePNG(string path)
     {

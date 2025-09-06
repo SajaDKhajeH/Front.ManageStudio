@@ -4,36 +4,47 @@ using System.Threading.Tasks;
 
 public class MyHttpClient
 {
-    HttpClient httpClient;
-    public MyHttpClient()
+    string _token;
+    string _origin;
+    private MyHttpClient() { }
+    public static MyHttpClient WithOrigin(string origin)
     {
-        httpClient = new HttpClient()
+        return new MyHttpClient()
         {
-            BaseAddress = new System.Uri(Constants.BaseApiUrl)
+            _origin = origin
         };
     }
-    public static MyHttpClient Instance { get; private set; }
-    public static void Init()
+    public MyHttpClient WithToken(string jwtToken)
     {
-        Instance = new MyHttpClient();
+        _token = jwtToken;
+        return this;
     }
     public async Task<OperationResult<T>> GetAsync<T>(string route)
     {
+        var httpClient = new HttpClient();
+
+        httpClient.BaseAddress = new System.Uri(Constants.BaseApiUrl);
+        
+        httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {_token}");
+        httpClient.DefaultRequestHeaders.Add("Origin", _origin);
+
         var response = await httpClient.GetAsync(route);
+        string content = await response.Content.ReadAsStringAsync();
+
+        httpClient.Dispose();
+        httpClient = null;
+
         if (response.IsSuccessStatusCode)
         {
-            string content = await response.Content.ReadAsStringAsync();
-            var model = JsonConvert.DeserializeObject<T>(content);
-            return new OperationResult<T>
-            {
-                Success = true,
-                Data = model
-            };
+            var model = JsonConvert.DeserializeObject<OperationResult<T>>(content);
+            return model;
         }
         return new OperationResult<T>
         {
             Success = false,
             Message = response.StatusCode.ToString()
         };
+
+
     }
 }

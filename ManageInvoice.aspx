@@ -198,12 +198,18 @@
         }
 
         function PrintFactor(id) {
+            let loginJson = getLocalStorage('login');
+            let login = JSON.parse(loginJson);
+            showProgress();
             $.ajax({
                 type: "POST",
-                url: "ManageInvoice.aspx/PrintFactor",
+                url: "ManageInvoice.aspx/PrintInvoice",
                 data: JSON.stringify({
                     id: id
                 }),
+                headers: {
+                    'X-CSRF-Token': login.token
+                },
                 contentType: "application/json; charset=utf-8",
                 dataType: "json",
                 success: function (msg) {
@@ -211,11 +217,15 @@
                     if (res.Result) {
                         setTimeout(function () {
                             window.open(res.Url, '_blank').focus();
+                            hideProgress();
                         }, 110);
+                    } else {
+                        toastr.error(res.Message, "خطا");
                     }
                 },
                 error: function () {
                     toastr.error("خطا در دریافت اطلاعات", "خطا");
+                    hideProgress();
                 }
             });
         };

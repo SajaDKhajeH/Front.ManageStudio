@@ -5,7 +5,6 @@
     void Application_Start(object sender, EventArgs e)
     {
         RouteConfig.RegisterRoutes(System.Web.Routing.RouteTable.Routes);
-        MyHttpClient.Init();
     }
     void Application_End(object sender, EventArgs e)
     {
