@@ -236,7 +236,7 @@
                     <div class="mt-4">
                         <label for="newLogText" class="form-label">افزودن توضیح جدید:</label>
                         <textarea id="newLogText" rows="3" class="form-control" placeholder="توضیح جدید را وارد کنید..."></textarea>
-                        <button onclick="addLogEntry()" class="btn btn-primary mt-2">افزودن</button>
+                        <button onclick="addLogEntry(this);" class="btn btn-primary mt-2">افزودن</button>
                     </div>
                 </div>
             </div>
@@ -631,53 +631,7 @@
             if (input) input.value = '';
         }
     </script>
-    <%--اسکریپت لاگ ها--%>
-    <script>
-        const projectLogs = []; // این‌جا لاگ‌ها رو نگه می‌داریم
-
-        function openLogsModal() {
-            renderLogs();
-            new bootstrap.Modal(document.getElementById('logsModal')).show();
-        }
-
-        function renderLogs() {
-            const tbody = document.getElementById('logsTableBody');
-            tbody.innerHTML = '';
-            projectLogs.forEach(log => {
-                const tr = document.createElement('tr');
-                tr.innerHTML = `
-            <td>${log.user}</td>
-            <td>${log.datetime}</td>
-            <td>
-              <div style="max-height: 2.8em; overflow: hidden; text-overflow: ellipsis;">
-                ${escapeHtml(log.text)}
-              </div>
-              ${log.text.length > 50 ? `<button class="btn btn-link p-0" onclick="showFullDescription('${escapeHtml(log.text)}')">مشاهده کامل</button>` : ''}
-            </td>
-        `;
-                tbody.appendChild(tr);
-            });
-        }
-
-        function addLogEntry() {
-            const text = document.getElementById('newLogText').value.trim();
-            if (!text) return alert("لطفاً توضیح را وارد کنید");
-
-            const now = new Date();
-            const date = now.toLocaleDateString('fa-IR');
-            const time = now.toLocaleTimeString('fa-IR');
-
-            projectLogs.unshift({
-                user: 'کاربر فعلی', // یا مقدار واقعی مثل: currentUser.name
-                datetime: `${date} ${time}`,
-                text: text
-            });
-
-            document.getElementById('newLogText').value = '';
-            renderLogs();
-        }
-
-    </script>
+  
 
     <%--اسکریپت چک لیست--%>
     <script>
@@ -1094,5 +1048,105 @@
             hideProgress();
         }
     </script>
+
+
+
+  <%--اسکریپت لاگ ها--%>
+  <script>
+
+      function openLogsModal(projectId) {
+          $('#logsModal').attr('projectId', projectId);
+
+          renderLogs();
+          new bootstrap.Modal(document.getElementById('logsModal')).show();
+      }
+
+      function renderLogs() {
+          const tbody = document.getElementById('logsTableBody');
+          tbody.innerHTML = '';
+
+          let projectId = $('#logsModal').attr('projectId');
+          if (!projectId) {
+              toastr.error('شناسه پروژه سمت کلاینت یافت نشد!');
+              return;
+          }
+
+          let query = `?ProjectId=${projectId}`
+          ajaxGet('/ProjectWorker/GetAllWorkerDesc' + query, function (res) {
+              if (!res.success) {
+                  toastr.error(res.message);
+                  return;
+              }
+              let projectLogs = res.data;
+              projectLogs.forEach(log => {
+                  const tr = document.createElement('tr');
+                  tr.innerHTML = `
+    <td>${log.creator}</td>
+    <td>${convertEnglishToPersianNumbers(log.createTime)}</td>
+    <td>
+      <div style="max-height: 2.8em; overflow: hidden; text-overflow: ellipsis;">
+        ${escapeHtml(log.desc)}
+      </div>
+      ${log.desc.length > 50 ? `<button class="btn btn-link p-0" onclick="showFullDescription('${escapeHtml(log.desc)}')">مشاهده کامل</button>` : ''}
+    </td>
+`;
+                  tbody.appendChild(tr);
+              });
+
+          }, function (err) {
+              ajaxCallErrorLog(err);
+          });
+         
+      }
+
+      function addLogEntry(button) {
+          const text = document.getElementById('newLogText').value.trim();
+          if (!text) return toastr.warning("لطفاً توضیح را وارد کنید");
+
+          let projectId = $('#logsModal').attr('projectId');
+          if (!projectId) {
+              toastr.error('شناسه پروژه سمت کلاینت یافت نشد!');
+              return;
+          }
+         
+
+         
+          let btn = $(button);
+          let defaultText = btn.html();
+          function setDisable() {
+              btn.attr('disabled', 'disabed');
+              btn.html('لطفاً منتظر بمانید ...');
+          }
+          function setEnable(success) {
+              btn.removeAttr('disabled');
+              btn.html(defaultText);
+          }
+          setDisable();
+
+          let method = 'POST';
+          let route = '/ProjectWorker/CreateWorkerDesc';
+
+          let createWorkerDesc =
+          {
+              projectId: projectId,
+              desc: text
+          };
+
+          ajaxAuthCall(method, route, createWorkerDesc, function (res) {
+              if (res.success) {
+                  setEnable();
+                  document.getElementById('newLogText').value = '';
+                  renderLogs();
+              } else {
+                  ShowError(res.message);
+                  setEnable();
+              }
+          }, function (err) {
+              console.log(err);
+              setEnable();
+          });
+      }
+
+  </script>
 </asp:Content>
 
