@@ -363,7 +363,7 @@
                     $("#master_PageTitle").text("جزئیات فاکتور " + data.invoiceNumber);
                     $("#factor_Family").val(data.familyId);
                     $("#factor_Date").val(data.date);
-                    $("#factor_discountPercent").val(data.discountPercent);
+                    $("#factor_discountPercent").val(data.sumDiscount);
                     document.getElementById('factor_Family').style.display = 'none';
                     $("#factor_Family").change();
                     Productitems = data.invoiceDetails;
