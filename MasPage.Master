@@ -732,7 +732,7 @@
                             <label class="btn btn-outline-success w-50" for="pay_sendToMan">آقا</label>
                         </div>
 
-                        <button class="btn btn-primary w-100" onclick="SendSMSPay()">ارسال پیامک</button>
+                        <button class="btn btn-primary w-100" onclick="SendSMSPay(this);">ارسال پیامک</button>
                     </div>
 
                 </div>
@@ -1173,40 +1173,7 @@
                 document.getElementById('payOnlineFields').style.display = 'block';
             }
         }
-        function SendSMSPay() {
-            var pay_PaidPrice = $("#pay_PaidPriceOnline").val();
-            pay_PaidPrice = convertPersianToEnglishNumbers(pay_PaidPrice);
-            pay_PaidPrice = pay_PaidPrice.replaceAll(",", "");
-            var smsText = $("#pay_smsMessage").val();
-            var sendToMother = $("#pay_sendToWoman").prop("checked");
-            var sendToFather = $("#pay_sendToMan").prop("checked");
-            $.ajax({
-                type: "POST",
-                url: "Dashboard.aspx/SendSMS_PayLink",
-                data: JSON.stringify({
-                    familyId: familyId_ForPay,
-                    Price: parseInt(pay_PaidPrice),
-                    SMSText: smsText,
-                    SendToFather: sendToFather,
-                    SendToMother: sendToMother
-                }),
-                contentType: "application/json; charset=utf-8",
-                dataType: "json",
-                success: function (msg) {
-                    var res = msg.d;
-                    if (res.Result == false) {//خطا داریم
-                        ShowError(res.Message);
-                    }
-                    else {
-                        toastr.success(res.Message, "موفق");
-                        CloseModalPayFactor();
-                    }
-                },
-                error: function () {
-                    alert("error");
-                }
-            });
-        }
+      
         function CloseModalPayFactor() {
             modalSetPay.style.display = 'none';
             $('#m_SetPaidPrice').modal('hide');
@@ -1275,6 +1242,7 @@
 
             let familyId = $('#m_SetPaidPrice').attr('familyId') || null;
             let projectId = $('#m_SetPaidPrice').attr('projectId') || null;
+            let invoiceId = $('#m_SetPaidPrice').attr('invoiceId') || null;
 
             let price = 0;
 
@@ -1302,6 +1270,7 @@
             {
                 familyId: familyId,
                 projectId: projectId,
+                invoiceId: invoiceId,
                 cashBankId: pay_Cash_A_Bank,
                 price: price,
                 payTypeId: pay_PaidType,
@@ -2402,13 +2371,107 @@
         };
     </script>
     <script>
-        function showModalBeiane(familyId = '', projectId = '', PaidPrice = 0) {
+        function showModalBeiane(familyId = 0, projectId = 0, invoiceId = 0, price = 0, title = '') {
             $('#m_SetPaidPrice').attr('familyId', familyId);
+            $('#m_SetPaidPrice').attr('invoiceId', invoiceId);
             $('#m_SetPaidPrice').attr('projectId', projectId);
-            $('#pay_PaidPrice').val(PaidPrice);
+
+            $('#pay_PaidPrice').val(price);
+            $("#pay_PaidPrice").change();
+            $("#pay_PaidPriceOnline").val(price);
+            $("#pay_PaidPriceOnline").change();
+
+            $("#header_modalSetPay").text(title);
+
             $('#m_SetPaidPrice').modal('show');
             $('.lbl-beiane-price').each(function () {
                 this.innerHTML = `مبلغ پرداختی (${currency})`;
+            });
+
+            let query = '?id=' + familyId;
+            ajaxGet('/Family/GetFamilyNotification' + query, function (res) {
+                if (!res.success) {
+                    alert(res.message);
+                    return;
+                }
+                let data = res.data;
+                $("#pay_smsMessage").val(data.notificationText);
+                if (data.fatherHasMobile == false || data.motherHasMobile == false) {
+                    document.getElementById('pay_sendSMSToDiv').style.display = 'none';
+                    if (data.fatherHasMobile) {
+                        $("#pay_sendSMSToLabel").text("ارسال پیام به " + data.fatherName);
+                        $("#pay_sendToMan").prop("checked", true);
+                        $("#pay_sendToWoman").prop("checked", false);
+                    }
+                    else if (data.motherHasMobile) {
+                        $("#pay_sendSMSToLabel").text("ارسال پیام به" + data.motherName);
+                        $("#pay_sendToWoman").prop("checked", true);
+                        $("#pay_sendToMan").prop("checked", false);
+                    }
+                }
+                else {
+                    $("#pay_sendSMSToLabel").text("ارسال به:");
+                }
+            }, function (err) {
+
+            });
+
+        }
+
+        function SendSMSPay(button) {
+
+            var pay_PaidPrice = $("#pay_PaidPriceOnline").val();
+            pay_PaidPrice = convertPersianToEnglishNumbers(pay_PaidPrice);
+            pay_PaidPrice = pay_PaidPrice.replaceAll(",", "");
+            var smsText = $("#pay_smsMessage").val();
+            var sendToMother = $("#pay_sendToWoman").prop("checked");
+            var sendToFather = $("#pay_sendToMan").prop("checked");
+
+            let familyId = $('#m_SetPaidPrice').attr('familyId') || null;
+            let invoiceId = $('#m_SetPaidPrice').attr('invoiceId') || null;
+            let projectId = $('#m_SetPaidPrice').attr('projectId') || null;
+
+            let method = 'POST';
+            let route = '/Notification/Create';
+
+            let createInvoiceCommand =
+            {
+                familyId: familyId,
+                invoiceId: invoiceId,
+                projectId: projectId,
+                price: parseInt(pay_PaidPrice),
+                text: smsText,
+                sendToFather: sendToFather,
+                sendToMother: sendToMother
+            };
+
+            let btn = $(button);
+            let defaultText = btn.html();
+            function setDisable() {
+                btn.attr('disabled', 'disabed');
+                btn.html('لطفاً منتظر بمانید ...');
+            }
+            function setEnable() {
+                setTimeout(function () {
+                    btn.removeAttr('disabled');
+                    btn.html(defaultText);
+                }, 256);
+            }
+
+            setDisable();
+
+            ajaxAuthCall(method, route, createInvoiceCommand, function (res) {
+                setEnable();
+                if (res.success) {
+                    toastr.success(res.message, "موفق");
+                    CloseModalPayFactor();
+                }
+                else {
+                    ShowError(res.message);
+                }
+            }, function (err) {
+                setEnable();
+                ajaxCallErrorLog(err);
             });
         }
     </script>

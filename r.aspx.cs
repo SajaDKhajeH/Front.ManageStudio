@@ -2,7 +2,7 @@
 
 namespace AdakStudio
 {
-    public partial class Redirect : System.Web.UI.Page
+    public partial class r : System.Web.UI.Page
     {
         protected void Page_Load(object sender, EventArgs e)
         {

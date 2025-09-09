@@ -270,7 +270,7 @@
             var filter_Family = $("#filter_Family").val();
             var filter_Causer = $("#filter_Causer").val();
             var searchText = $("#filterInput").val();
-            
+
             const tbody = $("#dt_Invoice");
             tbody.empty();
 
@@ -280,14 +280,18 @@
             ajaxGet('/Invoice/GetInvoices' + query, function (res) {
                 const data = res.items;
                 const totalRecords = res.totalCount;
-         
+
 
                 // اضافه کردن داده‌های جدید
                 data.forEach(row => {
+
+                    let payTitle = `${(row.debitPrice > 0 ? 'دریافت بدهی از ' : 'دریافت بیعانه از ')}${row.familyTitle}`;
+                    let payOnClick = `showModalBeiane(${row.familyId},0,${row.id},${row.debitPrice},"${payTitle}")`;
+
                     let actions =
                         `
                 <div class='action-buttons'>
-                        <button class='btnDataTable btnDataTable-print' data-bs-toggle='modal' data-bs-target='#m_SetPaidPrice' onclick='PayDeposit("${row.familyId}",""" + (x.BedPrice > 0 ? "دریافت بدهی از " + x.FamilyTitle : "دریافت بیعانه از " + x.FamilyTitle) + @"""," + (x.BedPrice ?? 0) + @")' title='پرداخت'>💰</button>
+                        <button class='btnDataTable btnDataTable-print' data-bs-toggle='modal' data-bs-target='#m_SetPaidPrice' onclick='${payOnClick}' title='پرداخت'>💰</button>
                         <button class='btnDataTable btnDataTable-print' onclick='PrintFactor("${row.id}")' title='چاپ'>🖨</button>
                         <button class='btnDataTable btnDataTable-edit' onclick='GoToAddEditFactor("${row.id}")' title='ویرایش'>✎</button>
                         <button class='btnDataTable btnDataTable-delete' onclick='FactorDelete("${row.id}")' title='حذف'>🗑</button>
@@ -324,7 +328,9 @@
         function fillInfo() {
             fillFamiliesAsync();
             fillInvoiceCreatorsCMBAsync('filter_Causer', false);
+            //getNotificationTemplateAsync();
         }
+
         function fillFamiliesAsync() {
             const defaultOption = '<option value="0">انتخاب خانواده</option>';
             ajaxGet('/Family/GetAllFamilies', function (families) {
@@ -334,6 +340,15 @@
                 $('#filter_Family').html(defaultOption + options);
             });
         }
+
+        //let tempText = '';
+        //function getNotificationTemplateAsync() {
+        //    ajaxGet('/NotificationTemplate/GetPaymentLinkTemp', function (res) {
+        //        if (res.success) {
+        //            tempText = res.data;
+        //        }
+        //    });
+        //}
 
     </script>
 </asp:Content>

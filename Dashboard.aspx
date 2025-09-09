@@ -415,7 +415,7 @@
                         appointmentBtnPay.setAttribute('data-bs-toggle', 'modal');
                         appointmentBtnPay.setAttribute('data-bs-target', '#m_SetPaidPrice');
                         appointmentBtnPay.onclick = () => {
-                            showModalBeiane(app.familyId, '');
+                            showModalBeiane(app.familyId);
                             PayDeposit(app.familyId, "دریافت بیعانه از " + app.baseFamilyTitle, app.bedPrice);
                         };
                         appointmentsCell.appendChild(appointmentBtnPay);
@@ -482,7 +482,7 @@
                 appointmentBtnPay.setAttribute('data-bs-toggle', 'modal');
                 appointmentBtnPay.setAttribute('data-bs-target', '#m_SetPaidPrice');
                 appointmentBtnPay.onclick = () => {
-                    showModalBeiane(app.familyId, '');
+                    showModalBeiane(app.familyId);
                     PayDeposit(app.familyId, "دریافت بیعانه از " + app.baseFamilyTitle, app.bedPrice);
                 };
                 appointmentsCellRezerv.appendChild(appointmentBtnPay);

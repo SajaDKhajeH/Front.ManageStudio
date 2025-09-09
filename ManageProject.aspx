@@ -510,7 +510,7 @@
         }
 
         function modalBeianeClicked(projectId, PaidPrice = 0) {
-            showModalBeiane('', projectId, PaidPrice);
+            showModalBeiane(0, projectId,0, PaidPrice);
         }
 
         function groupByMonth(items) {
