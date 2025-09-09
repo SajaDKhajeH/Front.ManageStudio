@@ -970,7 +970,7 @@
                             <select id="turn_Location">
                             </select>
                         </div>
-                         <div class="col-md-6">
+                        <div class="col-md-6">
                             <label for="turn_project">پروژه</label>
                             <select id="turn_project">
                             </select>
@@ -1173,7 +1173,7 @@
                 document.getElementById('payOnlineFields').style.display = 'block';
             }
         }
-      
+
         function CloseModalPayFactor() {
             modalSetPay.style.display = 'none';
             $('#m_SetPaidPrice').modal('hide');
@@ -1241,8 +1241,16 @@
             pay_PaidPrice = pay_PaidPrice.replaceAll(",", "");
 
             let familyId = $('#m_SetPaidPrice').attr('familyId') || null;
+            if (familyId == 0)
+                familyId = null;
+
             let projectId = $('#m_SetPaidPrice').attr('projectId') || null;
+            if (projectId == 0)
+                projectId = null;
+
             let invoiceId = $('#m_SetPaidPrice').attr('invoiceId') || null;
+            if (invoiceId == 0)
+                invoiceId = null;
 
             let price = 0;
 
@@ -1972,7 +1980,7 @@
         };
     </script>
     <script>
-       
+
         async function ajaxGet(route, success, error) {
             await ajaxAuthCall('GET', route, null, success, error);
         }
@@ -2428,13 +2436,21 @@
             var sendToFather = $("#pay_sendToMan").prop("checked");
 
             let familyId = $('#m_SetPaidPrice').attr('familyId') || null;
+            if (familyId == 0)
+                familyId = null;
+
             let invoiceId = $('#m_SetPaidPrice').attr('invoiceId') || null;
+            if (invoiceId == 0)
+                invoiceId = null;
+
             let projectId = $('#m_SetPaidPrice').attr('projectId') || null;
+            if (projectId == 0)
+                projectId = null;
 
             let method = 'POST';
             let route = '/Notification/Create';
 
-            let createInvoiceCommand =
+            let createNotifCommand =
             {
                 familyId: familyId,
                 invoiceId: invoiceId,
@@ -2460,10 +2476,10 @@
 
             setDisable();
 
-            ajaxAuthCall(method, route, createInvoiceCommand, function (res) {
+            ajaxAuthCall(method, route, createNotifCommand, function (res) {
                 setEnable();
                 if (res.success) {
-                    toastr.success(res.message, "موفق");
+                    toastr.success('پیامک با موفقیت ارسال شد', "موفق");
                     CloseModalPayFactor();
                 }
                 else {

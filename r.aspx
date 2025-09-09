@@ -1,12 +1,30 @@
 ﻿<%@ Page Title="" Language="C#" AutoEventWireup="true" CodeFile="r.aspx.cs" Inherits="AdakStudio.r" %>
 
-<div class="overlay" style="display: none" id="loader">
-    <div class="dot-progress">
-        <span class="dot"></span>
-        <span class="dot"></span>
-        <span class="dot"></span>
+<!DOCTYPE html>
+<html id="html" xmlns="http://www.w3.org/1999/xhtml">
+<head runat="server">
+    <title>پرداخت آنلاین</title>
+</head>
+<body>
+    <div>
+        <label id="lblTitle"></label>
+        <hr />
+        <br />
+        <label id="lblPrice"></label>
+        <hr />
+        <br />
+        <button onclick="btnGoToPGClicked(this);" id="btnPay">پرداخت</button>
     </div>
-</div>
+    <div class="overlay" style="display: none" id="loader">
+        <div class="dot-progress">
+            <span class="dot"></span>
+            <span class="dot"></span>
+            <span class="dot"></span>
+        </div>
+    </div>
+</body>
+</html>
+
 
 <script src="assets/js/jquery-3.6.0.min.js"></script>
 
@@ -24,22 +42,33 @@
 </script>
 
 <script>
-
+    let baseUrl = '<%=Constants.BaseApiUrl%>';
+    let token;
     showProgress();
 
     $(document).ready(function () {
         let params = new URLSearchParams(document.location.search);
-        let token = params.get('r');
+        token = params.get('r');
         if (token) {
-            //let query = `?token=${token}`;
-            let baseUrl = '<%=Constants.BaseApiUrl%>';
-            let route = baseUrl + `/ShortUrl/Click`;//${query}
-            sendRequest(route, token);
+            let route = baseUrl + `/ShortUrl/Click`;
+            sendRequest(route, token, function (res) {
+                if (res.success) {
+                    let data = res.data;
+                    $('#lblTitle').html(data.title);
+                    $('#lblPrice').html(data.price);
+                } else {
+                    alert(res.message);
+                }
+                hideProgress();
+            }, function (err) {
+                alert(err.responseText);
+                hideProgress();
+            });
         } else {
             redirectToLoginOrLogoutPage();
+            hideProgress();
         }
 
-        hideProgress();
     });
 
 </script>
@@ -96,7 +125,7 @@
 </script>
 
 <script>
-    function sendRequest(route, token) {
+    function sendRequest(route, token, success, error) {
         $.ajax({
             type: 'POST',
             url: route,
@@ -104,12 +133,56 @@
             data: JSON.stringify({ token: token }),
             contentType: "application/json; charset=utf-8",
             dataType: "json",
-            success: function (res) {
-                alert('ok');
-            },
-            error: function (err) {
-                alert(err.responseText);
+            success: success,
+            error: error
+        });
+    }
+</script>
+
+
+<script>
+
+    function getLocalStorage(key) {
+        let cache = localStorage.getItem(key);
+        if (cache == null)
+            return null;
+        let data = JSON.parse(cache);
+        return data.data;
+    }
+</script>
+
+
+<script>
+    function btnGoToPGClicked(button) {
+
+        let btn = $(button);
+        let defaultText = btn.html();
+        function setDisable() {
+            btn.attr('disabled', 'disabed');
+            btn.html('لطفاً منتظر بمانید ...');
+        }
+        function setEnable() {
+            setTimeout(function () {
+                btn.removeAttr('disabled');
+                btn.html(defaultText);
+            }, 256);
+        }
+
+        setDisable();
+
+        let route = baseUrl + `/PaymentGateway/Create`;
+        sendRequest(route, token, function (res) {
+            if (res.success) {
+                setTimeout(function () {
+                    window.location.href = res.data;
+                }, 256);
+            } else {
+                alert(res.message);
             }
+            setEnable();
+        }, function (err) {
+            setEnable();
+            alert(err.responseText);
         });
     }
 </script>
