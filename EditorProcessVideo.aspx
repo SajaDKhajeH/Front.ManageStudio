@@ -903,12 +903,10 @@
                     });
 
 
-                    const container = document.getElementById('kanban-container');
-                    for (const [statusKey, items] of Object.entries(kanbanData)) {
-                        const statusObj = statuses.find(s => s.key === statusKey);
-                        const label = statusObj?.label || statusKey;
-                        container.appendChild(createColumn(statusKey, label, items));
-                    }
+                    statuses.forEach(statusObj => {
+                        const label = statusObj?.label || statusObj.key;
+                        container.appendChild(createColumn(statusObj.key, label, kanbanData[statusObj.key]));
+                    });
                 });
 
 

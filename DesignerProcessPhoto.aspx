@@ -786,7 +786,6 @@
                         canGoPre: item.canGoPre
                     });
                 }
-
             });
         }
         async function fillAllFiltersAsync() {
@@ -887,7 +886,6 @@
                     kanbanData[status.key].length = 0; // Clear previous items
                 }
             });
-
             setPageQuery();
             const query = getPageQuery();
             const route = '/ProjectWorker/GetAllProjectsWithDetailForDesigner';
@@ -913,11 +911,11 @@
                     const container = document.getElementById('kanban-container');
                     container.innerHTML = ''; // Clear previous columns
 
-                    for (const [statusKey, items] of Object.entries(kanbanData)) {
-                        const statusObj = statuses.find(s => s.key === statusKey);
-                        const label = statusObj?.label || statusKey;
-                        container.appendChild(createColumn(statusKey, label, items));
-                    }
+                    statuses.forEach(statusObj => {
+                        const label = statusObj?.label || statusObj.key;
+                        container.appendChild(createColumn(statusObj.key, label, kanbanData[statusObj.key]));
+                    });
+
                 } catch (error) {
                     console.error('Failed to load Kanban data:', error);
                     ShowError('Failed to load data. Please try again later.');

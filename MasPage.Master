@@ -1313,7 +1313,7 @@
         var requestIdForEditTurnDate_A_Time = 0;
         var btn_AddEditRequeest = "btn_AddEditRequeest";
         // باز کردن مدال
-        async function openModalRequest(id = 0, time = "", date = "", turnType = "", desc = "", photographerId = "", duration = 0, locationId = "", projectId = "", familyId = "") {
+        async function openModalRequest(id = 0, time = "", date = "", turnType = "", desc = "", photographerId = 0, duration = 0, locationId = 0, projectId = 0, familyId = 0) {
             await fillScheduleCmbs();
             requestIdForEditTurnDate_A_Time = id;
             btnAddEdit_ChangeDisable(btn_AddEditRequeest, false);
@@ -1496,7 +1496,7 @@
     <script src="assets/plugins/global/persian-datepicker.min.js"></script>
     <%-- اسکریپت های مربوط به خانواده --%>
     <script>
-        let familyId = "";
+        let selectedFamilyIdForEdit = 0;
         const childrenTableBody = document.getElementById('childrenTableBody');
         const addRowButtonChild = document.getElementById('addRowButtonChild');
         let childHospitalsHtml = '';
@@ -1557,7 +1557,7 @@
             }
         });
         function ResetFeildsFamily() {
-            familyId = "";
+            selectedFamilyIdForEdit = 0;
             btnAddEdit_ChangeDisable("btn_submitdataFamily", false);
             $("#m_name").val("");
             $("#m_lastname").val("");
@@ -1601,7 +1601,7 @@
             closeModalFamily();
         });
         async function GetInfoForEditFamily(id) {
-            familyId = id;
+            selectedFamilyIdForEdit = id;
             let query = '?id=' + id;
             await fillFamilyDiscoveryMethodsMaster();
             ajaxGet('/Family/GetFamily' + query, function (res) {
@@ -1761,11 +1761,11 @@
 
 
             btnAddEdit_ChangeDisable("btn_submitdataFamily", true);
-            var isEdit = familyId != null && familyId.length > 1;
+            var isEdit = selectedFamilyIdForEdit > 0;
 
             let createFamilyCommand =
             {
-                id: isEdit ? familyId : null,
+                id: isEdit ? selectedFamilyIdForEdit : null,
                 title: title,
                 desc: desc,
                 marriageDate: f_MarriageDate,
@@ -1799,7 +1799,7 @@
             };
             let method = 'POST';
             let route = '/Family/CreateFamilyWithDetails';
-            if (familyId != '') {
+            if (selectedFamilyIdForEdit > 0) {
                 method = 'PUT';
                 route = '/Family/UpdateFamilyWithDetails';
             }
