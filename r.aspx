@@ -6,7 +6,7 @@
     <title>پرداخت آنلاین</title>
 </head>
 <body>
-    <div>
+    <div id="divMain" hidden="hidden">
         <label id="lblTitle"></label>
         <hr />
         <br />
@@ -38,6 +38,7 @@
         const loader = document.getElementById("loader");
         loader.style.display = "none";
         document.body.classList.remove("disable-scroll");
+        $('#divMain').removeAttr('hidden');
     }
 </script>
 
@@ -66,9 +67,11 @@
             });
         } else {
             redirectToLoginOrLogoutPage();
-            hideProgress();
-        }
+            setTimeout(function () {
+                hideProgress();
+            }, 110);
 
+        }
     });
 
 </script>
