@@ -122,6 +122,11 @@
     function isStaffTeam(role) {
         return (role == 'Admin' || role == "Secretary");
     }
+
+
+    function logout() {
+        window.location.href = "Logout.aspx";
+    };
 </script>
 
 <script>
