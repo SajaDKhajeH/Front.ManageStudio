@@ -897,11 +897,13 @@
                         try {
                             kanbanData[item.statusId].push(item);
                         } catch (err) {
-                            console.log(item.statusId);
                             console.log(err);
                         }
                     });
 
+
+                    const container = document.getElementById('kanban-container');
+                    container.innerHTML = ''; // Clear previous columns
 
                     statuses.forEach(statusObj => {
                         const label = statusObj?.label || statusObj.key;
