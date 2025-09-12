@@ -3,10 +3,11 @@
 <!DOCTYPE html>
 <html id="html" xmlns="http://www.w3.org/1999/xhtml">
 <head runat="server">
-    <title>پرداخت آنلاین</title>
+    <link href="assets/css/progress.threedot.css" rel="stylesheet" />
+    <title>مدیریت آتلیه</title>
 </head>
 <body>
-    <div id="divMain" hidden="hidden">
+    <div id="divMain" style="display:none">
         <label id="lblTitle"></label>
         <hr />
         <br />
@@ -15,7 +16,7 @@
         <br />
         <button onclick="btnGoToPGClicked(this);" id="btnPay">پرداخت</button>
     </div>
-    <div class="overlay" style="display: none" id="loader">
+    <div class="overlay" id="loader">
         <div class="dot-progress">
             <span class="dot"></span>
             <span class="dot"></span>
@@ -38,7 +39,9 @@
         const loader = document.getElementById("loader");
         loader.style.display = "none";
         document.body.classList.remove("disable-scroll");
-        $('#divMain').removeAttr('hidden');
+
+        const divMain = document.getElementById("divMain");
+        divMain.style.display = "flex";
     }
 </script>
 
@@ -66,11 +69,9 @@
                 hideProgress();
             });
         } else {
-            redirectToLoginOrLogoutPage();
             setTimeout(function () {
-                hideProgress();
-            }, 110);
-
+                redirectToLoginOrLogoutPage();
+            }, 256);
         }
     });
 
