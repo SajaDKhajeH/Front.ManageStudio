@@ -42,55 +42,55 @@
                                 <input class="form-control datepicker selectedDateWithoutInitialValue" id="startDate" placeholder="تاریخ شروع" required />
                             </div>
                             <div class="col-md-3">
-                                <label class="form-label required">تاریخ پایان</label>
+                                <label class="form-label">تاریخ پایان</label>
                                 <%--<input id="endDate" type="date" class="form-control" required />--%>
-                                <input class="form-control datepicker selectedDateWithoutInitialValue" id="endDate" placeholder="تاریخ پایان"/>
+                                <input class="form-control datepicker selectedDateWithoutInitialValue" id="endDate" placeholder="تاریخ پایان" />
                             </div>
                         </div>
-                        
+
                         <div class="row align-items-center mb-4">
-                          <!-- چک‌باکس آیا پروژه قرارداد دارد -->
-                          <div class="col-md-2 d-flex align-items-center">
-                            <div class="form-check">
-                              <input id="contractCheckbox" type="checkbox" class="form-check-input" onchange="toggleContractFields();" />
-                              <label class="form-check-label ms-2">پروژه قرارداد دارد؟</label>
-                            </div>
-                          </div>
-  
-                          <!-- فیلدهای مربوط به قرارداد -->
-                          <div id="contractFields" class="col-md-10" style="display: none;">
-                            <div class="row align-items-center">
-                              <!-- تاریخ قرارداد -->
-                              <div class="col-md-4">
-                                <input class="form-control datepicker selectedDateWithoutInitialValue" id="contractDate" placeholder="تاریخ قرارداد" />
-                              </div>
-
-                              <!-- آپلود فایل -->
-                                <div class="col-md-6 d-flex align-items-center">
-                                  <!-- فیلد آپلود عکس -->
-                                  <input id="contractImage" type="file" class="form-control" accept="image/*" onchange="handleFileUpload();" />
-
-                                  <!-- دکمه حذف فایل -->
-                                  <button type="button" class="btn btn-danger ms-2" id="btnDeleteImage" style="display: none;" onclick="deleteUploadedImage();">
-                                    <i class="fas fa-trash"></i> حذف
-                                  </button>
-
-                                  <!-- دکمه نمایش عکس -->
-                                  <button type="button" class="btn btn-primary ms-2" id="btnViewImage" style="display: none;" onclick="viewUploadedImage();">
-                                    <i class="fas fa-eye"></i> نمایش
-                                  </button>
+                            <!-- چک‌باکس آیا پروژه قرارداد دارد -->
+                            <div class="col-md-2 d-flex align-items-center">
+                                <div class="form-check">
+                                    <input id="contractCheckbox" type="checkbox" class="form-check-input" onchange="toggleContractFields();" />
+                                    <label class="form-check-label ms-2">پروژه قرارداد دارد؟</label>
                                 </div>
-                              <%--<div class="col-md-6 d-flex align-items-center">
+                            </div>
+
+                            <!-- فیلدهای مربوط به قرارداد -->
+                            <div id="contractFields" class="col-md-10" style="display: none;">
+                                <div class="row align-items-center">
+                                    <!-- تاریخ قرارداد -->
+                                    <div class="col-md-4">
+                                        <input class="form-control datepicker selectedDateWithoutInitialValue" id="contractDate" placeholder="تاریخ قرارداد" />
+                                    </div>
+
+                                    <!-- آپلود فایل -->
+                                    <div class="col-md-6 d-flex align-items-center">
+                                        <!-- فیلد آپلود عکس -->
+                                        <input id="contractImage" type="file" class="form-control" accept="image/*" onchange="handleFileUpload();" />
+
+                                        <!-- دکمه حذف فایل -->
+                                        <button type="button" class="btn btn-danger ms-2" id="btnDeleteImage" style="display: none;" onclick="deleteUploadedImage();">
+                                            <i class="fas fa-trash"></i>حذف
+                                        </button>
+
+                                        <!-- دکمه نمایش عکس -->
+                                        <button type="button" class="btn btn-primary ms-2" id="btnViewImage" style="display: none;" onclick="viewUploadedImage();">
+                                            <i class="fas fa-eye"></i>نمایش
+                                        </button>
+                                    </div>
+                                    <%--<div class="col-md-6 d-flex align-items-center">
                                 <input id="contractImage" type="file" class="form-control" accept="image/*" />
                                 <button type="button" class="btn btn-danger ms-2" id="btnDeleteImage" style="display: none;" onclick="deleteUploadedImage();">
                                   حذف فایل
                                 </button>
                               </div>--%>
+                                </div>
                             </div>
-                          </div>
                         </div>
 
-                         <div id="failureReasonSection" class="mb-4" style="display: none">
+                        <div id="failureReasonSection" class="mb-4" style="display: none">
                             <label class="form-label required">دلیل عدم موفقیت</label>
                             <textarea id="failureReason" class="form-control" rows="2"></textarea>
                         </div>
@@ -256,7 +256,7 @@
                         </div>
 
 
-                          <!-- تب ذی نفعان -->
+                        <!-- تب ذی نفعان -->
                         <div class="tab-pane fade" id="tab-Beneficiary">
                             <div class="d-flex justify-content-between align-items-center mb-3">
                                 <h5 class="mb-0">لوکیشن‌ها</h5>
@@ -490,6 +490,13 @@
                             <select id="cmb-photographer" class="form-select">
                             </select>
                         </div>
+                        <%--       <div class="mb-3">
+                            <input hidden="hidden" type="file" id="photo_selector" accept="image/*" />
+                            <button type="button" onclick="btnSelectPhotoClicked();" class="btn btn-info">انتخاب عکس</button>
+                            <button id="btnDeletePhoto" hidden="hidden" type="button" onclick="btnDeletePhotoFileClicked();" class="btn btn-danger">حذف عکس</button>
+                            <img id="preview_img" src="assets/img/placeholder.png" oldphoto="" style="max-width: 200px; max-height: 200px" />
+                            <p id="photo-info"></p>
+                        </div>--%>
                         <div class="text-end">
                             <button type="button" onclick="btnSubmitModalPhotoClicked()" class="btn btn-success">ذخیره</button>
                         </div>
@@ -531,7 +538,7 @@
         </div>
     </div>
 
-     <div class="modal fade" id="modalAddBeneficiary" tabindex="-1">
+    <div class="modal fade" id="modalAddBeneficiary" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered mw-450px">
             <div class="modal-content">
                 <div class="modal-header">
@@ -670,7 +677,7 @@
     </div>
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="End" runat="Server">
-    
+
     <script>
         ////مربوط به قرارداد
         function toggleContractFields() {
@@ -696,6 +703,7 @@
             contractImage.value = ""; // پاک کردن مقدار فیلد فایل
             document.getElementById("btnDeleteImage").style.display = "none"; // مخفی کردن دکمه حذف
             document.getElementById("btnViewImage").style.display = "none"; // مخفی کردن دکمه نمایش
+            $('#contractImage').attr('oldFile', '');
         }
         function viewUploadedImage() {
             const contractImage = document.getElementById("contractImage");
@@ -707,13 +715,20 @@
                 // باز کردن تصویر در یک پنجره جدید
                 window.open(fileURL, "_blank");
             } else {
-                alert("لطفاً ابتدا یک فایل انتخاب کنید.");
+                let oldFile = $('#contractImage').attr('oldFile');
+                if (oldFile) {
+                    window.open(oldFile, "_blank");
+                } else {
+                    alert("لطفاً ابتدا یک فایل انتخاب کنید.");
+                }
             }
         }
         function handleFileUpload() {
             const contractImage = document.getElementById("contractImage");
             const btnDeleteImage = document.getElementById("btnDeleteImage");
             const btnViewImage = document.getElementById("btnViewImage");
+
+            $('#contractImage').attr('oldFile', '');
 
             if (contractImage.files && contractImage.files[0]) {
                 // اگر فایل آپلود شده باشد، دکمه‌ها نمایش داده شوند
@@ -1073,7 +1088,7 @@
     <%--photos--%>
     <script>
         let photoEdittingId = '';
-        var photos = [];//id,desc,code,photographer
+        var photos = [];//id,desc,code,worker
         function btnOpenModalPhotoClicked(localId) {
             let selectedPhotographer = '';
             if (localId) {
@@ -1084,10 +1099,34 @@
                 $('#txt-photo-code').val(selectedItem.code);
                 $('#txt-photo-desc').val(selectedItem.desc);
                 selectedPhotographer = selectedItem.worker.id;
+
+                //$('#preview_img').attr('oldPhoto', selectedItem.photo);
+
+                if (selectedItem.photo == null) {
+                    $('#preview_img').attr('oldPhoto', '');
+                    $('#preview_img').attr('src', 'assets/img/placeholder.png');
+                    $('#photo-info').text('');
+                    $('#btnDeletePhoto').attr('hidden', 'hidden');
+                } else {
+                    const reader = new FileReader();
+                    reader.onload = function (e) {
+                        $('#preview_img').attr('src', e.target.result);
+                    };
+                    reader.readAsDataURL(selectedItem.photo);
+
+                    $('#btnDeletePhoto').removeAttr('hidden');
+                    $('#photo-info').text(selectedItem.photoName);
+                }
+
             } else {
                 photoEdittingId = '';
                 $('#txt-photo-code').val('');
                 $('#txt-photo-desc').val('');
+
+                $('#preview_img').attr('oldPhoto', '');
+                $('#preview_img').attr('src', 'assets/img/placeholder.png');
+                $('#photo-info').text('');
+                $('#btnDeletePhoto').attr('hidden', 'hidden');
             }
 
             ajaxGet('/User/GetAllPhotographers', function (items) {
@@ -1098,6 +1137,7 @@
             });
         }
         function btnSubmitModalPhotoClicked() {
+
             let code = $('#txt-photo-code').val();
             if (!code) {
                 toastr.warning('لطفاً کد عکس را وارد کنید!', 'کد عکس');
@@ -1111,11 +1151,22 @@
             let localId = generateGUID();
             let photographerTitle = $('#cmb-photographer option:selected').text();
             let desc = $('#txt-photo-desc').val();
+            let photoName = $('#photo-info').html();
+            let photoId = $('#photo-info').attr('photo-id');
             if (photoEdittingId) {
                 const index = photos.findIndex(x => x.localId === photoEdittingId);
                 photos[index].worker = { id: photographerId, title: photographerTitle };
                 photos[index].code = code;
                 photos[index].desc = desc;
+
+
+                if (photos[index].photoId === photoId) {
+                    photos[index].photoChanged = false;
+                } else {
+                    photos[index].photoChanged = true;
+                    photos[index].photo = uploadedFile;
+                    photos[index].photoName = photoName;
+                }
 
             } else {
                 photos.push({
@@ -1123,7 +1174,10 @@
                     localId: localId,
                     worker: { id: photographerId, title: photographerTitle },
                     code: code,
-                    desc: desc
+                    desc: desc,
+                    photo: uploadedFile,
+                    photoName: photoName,
+                    photoChanged: true
                 });
             }
 
@@ -1661,31 +1715,33 @@
 
     <script>
         function btnSubmitClicked(button) {
+
             let familyId = $('#familySelect').val();
             if (!familyId) {
                 toastr.warning('لطفاً خانواده را انتخاب کنید', 'خانواده');
                 return;
             }
+
             let projectTypeId = $('#projectTypeSelect').val();
             if (!projectTypeId) {
                 toastr.warning('لطفاً نوع پروژه را انتخاب کنید', 'نوع پروژه');
                 return;
             }
+
             let projectTitle = $('#projectTitle').val();
             if (!projectTitle) {
                 toastr.warning('لطفاً عنوان پروژه را وارد کنید', 'عنوان پروژه');
                 return;
             }
+
             let startDate = $('#startDate').val();
             if (!startDate) {
                 toastr.warning('لطفاً تاریخ شروع را وارد کنید', 'تاریخ شروع');
                 return;
             }
+
             let endDate = $('#endDate').val();
-            //if (!endDate) {
-            //    toastr.warning('لطفاً تاریخ پایان را وارد کنید', 'تاریخ پایان');
-            //    return;
-            //}
+
             let isForce = $('#urgentCheckbox').is(':checked');
 
             let designerId = $('#cmb-designer').val() || null;
@@ -1694,68 +1750,155 @@
             let editorId = $('#cmb-editor').val() || null;
             let videoBaseDir = $('#videoBaseDir').val();
 
+            let photosForSubmit = [];
+            photos.forEach(x => {
+                photosForSubmit.push({
+                    id: x.id,
+                    worker: x.worker,
+                    code: x.code,
+                    desc: x.desc,
+                    deleteFile: x.photo == null
+                });
+            });
 
-
-            let createProjectCommand = {
-                id: projectId || null,
-                familyId,
-                projectTypeId,
-                projectTitle,
-                scheduleId: scheduleId || null,
-                isForce,
-                startDate,
-                endDate,
-                designerId,
-                photoBaseDir,
-                editorId,
-                videoBaseDir,
-                photos,
-                videos,
-                materials,
-                locations,
-                checkList,
-                beneficiaries
-            };
-            let method = 'POST';
-            let route = '/Project/Create';
-            if (projectId != '') {
-                method = 'PUT';
-                route = '/Project/Update';
+            let hasContract = $('#contractCheckbox').is(':checked');
+            let contractDate = null;
+            if (hasContract) {
+                contractDate = $('#contractDate').val();
             }
 
-            let btn = $(button);
-            let defaultText = btn.html();
-            function setDisable() {
-                btn.attr('disabled', 'disabed');
-                btn.html('لطفاً منتظر بمانید ...');
-            }
-            function setEnable() {
-                setTimeout(function () {
-                    btn.removeAttr('disabled');
-                    btn.html(defaultText);
-                }, 256);
-            }
+            let submitAction = function (contractUrl) {
+                let createProjectCommand = {
+                    id: projectId || null,
+                    familyId,
+                    projectTypeId,
+                    projectTitle,
+                    scheduleId: scheduleId || null,
+                    isForce,
+                    startDate,
+                    endDate,
+                    designerId,
+                    photoBaseDir,
+                    editorId,
+                    videoBaseDir,
+                    photos,
+                    videos,
+                    materials,
+                    locations,
+                    checkList,
+                    beneficiaries,
+                    hasContract: hasContract,
+                    contractDate: contractDate,
+                    contractUrl: contractUrl
+                };
+                let method = 'POST';
+                let route = '/Project/Create';
+                if (projectId != '') {
+                    method = 'PUT';
+                    route = '/Project/Update';
+                }
 
-            setDisable();
-            ajaxAuthCall(method, route, createProjectCommand, function (res) {
-                setEnable();
-                if (res.success) {
-                    isFormDirty = false;
-                    toastr.success('ثبت اطلاعات با موفقیت انجام شد', "موفق");
-                    if (projectId) {
-                        location.href = 'ManageProject.aspx';
+                let btn = $(button);
+                let defaultText = btn.html();
+                function setDisable() {
+                    btn.attr('disabled', 'disabed');
+                    btn.html('لطفاً منتظر بمانید ...');
+                }
+                function setEnable() {
+                    setTimeout(function () {
+                        btn.removeAttr('disabled');
+                        btn.html(defaultText);
+                    }, 256);
+                }
+
+                setDisable();
+                ajaxAuthCall(method, route, createProjectCommand, function (res) {
+                    setEnable();
+                    if (res.success) {
+                        isFormDirty = false;
+                        toastr.success('ثبت اطلاعات با موفقیت انجام شد', "موفق");
+                        if (projectId) {
+                            location.href = 'ManageProject.aspx';
+                        }
+                        else {
+                            projectId = res.data;
+                            if (photos.some(x => x.photoChanged === true)) {
+
+                            }
+                            location.href = 'AddEditProject.aspx?id=' + projectId;
+                        }
                     }
                     else {
-                        location.href = 'AddEditProject.aspx?id=' + res.data;
+                        ShowError(res.message);
                     }
+                }, function (err) {
+                    setEnable();
+                    ajaxCallErrorLog(err);
+                });
+            };
+
+
+            if (hasContract) {
+
+                let oldContractFile = $('#contractImage').attr('oldFile');
+                if (oldContractFile) {
+                    submitAction(oldContractFile);
+                    return;
                 }
-                else {
-                    ShowError(res.message);
+
+                const contractImage = document.getElementById("contractImage");
+                if (contractImage.files && contractImage.files[0]) {
+
+                    let file = contractImage.files[0];
+                    if (file == null) {
+                        alert('فایلی برای آپلود یافت نشد!');
+                        return;
+                    }
+
+                    let formData = new FormData();
+                    formData.append("file", file);
+                    formData.append("isContract", "1");
+
+                    $.ajax({
+                        type: 'post',
+                        url: '/handler.ashx',
+                        data: formData,
+                        contentType: false,
+                        processData: false,
+                        cache: false,
+                        success: function (res) {
+                            if (res.success) {
+                                submitAction(res.relativeUrl);
+                            } else {
+                                toastr.error(res.message);
+                            }
+                        },
+                        xhr: function () {
+                            var myXhr = $.ajaxSettings.xhr();
+                            if (myXhr.upload) {
+                                //myXhr.upload.addEventListener('progress', function (e) {
+                                //    if (e.lengthComputable) {
+                                //        var max = e.total;
+                                //        var current = e.loaded;
+                                //        var Percentage = (current * 100) / max;
+                                //        loaderUpdate(Percentage.toFixed(0), loaderId);
+                                //        if (Percentage >= 100) {
+                                //            hideLoader($(voiceBtn).closest(conTag).find('.voice'), loaderId);
+                                //        }
+                                //    }
+                                //}, false);
+                            }
+                            return myXhr;
+                        },
+                        error: function (err) {
+                            console.warn('هنگام آپلود خطایی رخ داد');
+                        }
+                    });
+                    return;
                 }
-            }, function (err) {
-                setEnable();
-                ajaxCallErrorLog(err);
-            });
+            }
+
+            submitAction(null);
         }
     </script>
 
@@ -1819,8 +1962,12 @@
             return val;
         }
 
+
+
         $(document).ready(async function () {
             showProgress();
+
+            $('#photo_selector').on('change', onPhotoSelectorChanged);
 
             let params = new URLSearchParams(document.location.search);
             projectId = getParamVal(params, "id");
@@ -1863,6 +2010,20 @@
                     $('#projectTitle').val(data.projectTitle);
                     $('#startDate').val(data.startDate);
                     $('#endDate').val(data.endDate);
+                    $('#contractDate').val(data.contractDate);
+                    if (data.hasContract) {
+                        $('#contractCheckbox').attr('checked', 'checked');
+                    } else {
+                        $('#contractCheckbox').removeAttr('checked');
+                    }
+                    if (data.contractUrl) {
+                        $('#contractImage').attr('oldFile', data.contractUrl);
+                        btnDeleteImage.style.display = "inline-block";
+                        btnViewImage.style.display = "inline-block";
+                    } else {
+                        $('#contractImage').attr('oldFile', '');
+                    }
+                    $('#contractCheckbox').trigger('onchange');
                     if (data.isForce) {
                         $('#urgentCheckbox').attr('checked', 'checked');
                     } else {
@@ -1953,6 +2114,114 @@
                 ajaxCallErrorLog(err);
             });
         }
+    </script>
+
+
+
+    <script>
+
+        let uploadedFile = null;
+
+        function onPhotoSelectorChanged() {
+            uploadedFile = null;
+            $('#preview_img').attr('oldPhoto', '');
+            $('#preview_img').attr('src', 'assets/img/placeholder.png');
+            $('#photo-info').text('');
+            $('#photo-info').attr('photo-id', '');
+            var fileName = $(this)[0].files[0]?.name || '';
+            if (!fileName) {
+                alert('فایلی انتخاب نشده است');
+                return;
+            }
+            uploadedFile = $(this)[0].files[0];
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                $('#preview_img').attr('src', e.target.result);
+            };
+            reader.readAsDataURL(uploadedFile);
+
+
+            $('#photo-info').text(fileName);
+            $('#photo-info').attr('photo-id', generateGUID());
+            $('#btnDeletePhoto').removeAttr('hidden', 'hidden');
+        }
+
+
+        function btnSelectPhotoClicked() {
+            $('#photo_selector').trigger('click');
+        }
+
+        function btnDeletePhotoFileClicked() {
+            uploadedFile = null;
+            $('#preview_img').attr('oldPhoto', '');
+            $('#preview_img').attr('src', 'assets/img/placeholder.png');
+            $('#photo-info').text('');
+            $('#photo-info').attr('photo-id', '');
+            $('#btnDeletePhoto').attr('hidden', 'hidden');
+        }
+
+
+        function uploadFile() {
+
+            let file = uploadedFile;
+            if (file == null) {
+                alert('فایلی برای آپلود یافت نشد!');
+                return;
+            }
+
+
+            let formData = new FormData();
+            formData.append("file", file);
+
+            let loginJson = getLocalStorage('login');
+            let login = JSON.parse(loginJson);
+
+            let baseUrl = '<%=Constants.BaseApiUrl%>';
+            let route = '/Upload/Create';
+
+            $.ajax({
+                type: 'post',
+                url: baseUrl + route,
+                beforeSend: function (request) {
+                    request.setRequestHeader("Authorization", "Bearer " + login.token);
+                },
+                data: formData,
+                contentType: false,
+                processData: false,
+                cache: false,
+                success: function (res) {
+                    if (res.success) {
+                        alert('این نشونش میده ' + res.relativeUrl);
+                        alert('اینو سیو کن' + res.fileSrc);
+                        toastr.success('msgText', "موفق");
+                    } else {
+                        toastr.error(res.message);
+                    }
+                },
+                xhr: function () {
+                    var myXhr = $.ajaxSettings.xhr();
+                    if (myXhr.upload) {
+                        //myXhr.upload.addEventListener('progress', function (e) {
+                        //    if (e.lengthComputable) {
+                        //        var max = e.total;
+                        //        var current = e.loaded;
+                        //        var Percentage = (current * 100) / max;
+                        //        loaderUpdate(Percentage.toFixed(0), loaderId);
+                        //        if (Percentage >= 100) {
+                        //            hideLoader($(voiceBtn).closest(conTag).find('.voice'), loaderId);
+                        //        }
+                        //    }
+                        //}, false);
+                    }
+                    return myXhr;
+                },
+                error: function (err) {
+                    console.warn('هنگام آپلود خطایی رخ داد');
+                }
+            });
+        }
+
     </script>
 </asp:Content>
 
