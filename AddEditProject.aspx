@@ -1767,6 +1767,20 @@
                 contractDate = $('#contractDate').val();
             }
 
+            let btn = $(button);
+            let defaultText = btn.html();
+            function setDisable(waitText) {
+                btn.attr('disabled', 'disabed');
+                btn.html(waitText);
+            }
+            function setEnable() {
+                setTimeout(function () {
+                    btn.removeAttr('disabled');
+                    btn.html(defaultText);
+                }, 256);
+            }
+
+
             let submitAction = function (contractUrl) {
                 let createProjectCommand = {
                     id: projectId || null,
@@ -1796,19 +1810,6 @@
                 if (projectId != '') {
                     method = 'PUT';
                     route = '/Project/Update';
-                }
-
-                let btn = $(button);
-                let defaultText = btn.html();
-                function setDisable(waitText) {
-                    btn.attr('disabled', 'disabed');
-                    btn.html(waitText);
-                }
-                function setEnable() {
-                    setTimeout(function () {
-                        btn.removeAttr('disabled');
-                        btn.html(defaultText);
-                    }, 256);
                 }
 
                 setDisable('لطفاً منتظر بمانید ...');
