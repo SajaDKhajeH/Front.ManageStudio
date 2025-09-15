@@ -1800,9 +1800,9 @@
 
                 let btn = $(button);
                 let defaultText = btn.html();
-                function setDisable() {
+                function setDisable(waitText) {
                     btn.attr('disabled', 'disabed');
-                    btn.html('لطفاً منتظر بمانید ...');
+                    btn.html(waitText);
                 }
                 function setEnable() {
                     setTimeout(function () {
@@ -1811,7 +1811,7 @@
                     }, 256);
                 }
 
-                setDisable();
+                setDisable('لطفاً منتظر بمانید ...');
                 ajaxAuthCall(method, route, createProjectCommand, function (res) {
                     setEnable();
                     if (res.success) {
@@ -1854,7 +1854,7 @@
                         alert('فایلی برای آپلود یافت نشد!');
                         return;
                     }
-
+                    setDisable('درحال آپلود فایل ...');
                     let formData = new FormData();
                     formData.append("file", file);
                     formData.append("isContract", "1");
@@ -1870,6 +1870,7 @@
                             if (res.success) {
                                 submitAction(res.relativeUrl);
                             } else {
+                                setEnable();
                                 toastr.error(res.message);
                             }
                         },
@@ -1891,6 +1892,7 @@
                             return myXhr;
                         },
                         error: function (err) {
+                            setEnable();
                             console.warn('هنگام آپلود خطایی رخ داد');
                         }
                     });
