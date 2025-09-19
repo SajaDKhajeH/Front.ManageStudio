@@ -121,8 +121,8 @@
                                                 <div id="div_Pay_A_Discount">
                                                     <div class="row">
                                                         <div class="col-lg-3">
-                                                            <label class="fs-6 fw-bold mb-2">مبلغ تخفیف</label>
-                                                            <input type="text" class="form-control" style="margin: 3px" id="factor_discountPercent" onkeyup="TextFormatPrice(this)" onchange="updateTable()" placeholder="مبلغ تخفیف">
+                                                            <label class="fs-6 fw-bold mb-2">درصد تخفیف %</label>
+                                                            <input type="number" id="factor_discountPercent" min="0" max="100" placeholder="درصد تخفیف" onchange="updateTable()" />
                                                         </div>
                                                         <%--<div class="col-lg-3">
                                                             <label class="fs-6 fw-bold mb-2">مبلغ پرداختی</label>
@@ -363,7 +363,7 @@
                     $("#master_PageTitle").text("جزئیات فاکتور " + data.invoiceNumber);
                     $("#factor_Family").val(data.familyId);
                     $("#factor_Date").val(data.date);
-                    $("#factor_discountPercent").val(data.sumDiscount);
+                    $("#factor_discountPercent").val(data.discountPercent);
                     document.getElementById('factor_Family').style.display = 'none';
                     $("#factor_Family").change();
                     Productitems = data.invoiceDetails;
@@ -440,13 +440,16 @@
                 tbody.appendChild(row);
             });
 
-            var discount = document.getElementById("factor_discountPercent").value;
-            discount = convertPersianToEnglishNumbers(discount);
-            discount = discount.replaceAll(",", "");
-            const payable = total - parseInt(discount);
+            let factor_discountPercent = 0.0;
+            if ($("#factor_discountPercent").val()) {
+                factor_discountPercent = parseFloat($("#factor_discountPercent").val());
+            }
+
+            let discountPrice = total * factor_discountPercent / 100;
+            const payable = total - discountPrice;
 
             document.getElementById("totalAmount").textContent = CurrencyFormatted(total);
-            document.getElementById("discountAmount").textContent = CurrencyFormatted(discount);
+            document.getElementById("discountAmount").textContent = CurrencyFormatted(discountPrice);
             document.getElementById("payableAmount").textContent = CurrencyFormatted(payable);
 
             if (taxPercent === 0) {
@@ -486,9 +489,16 @@
         function SetFactor() {
             var factor_Family = $("#factor_Family").val();
             var factor_Date = $("#factor_Date").val();
-            var factor_discountPrice = $("#factor_discountPercent").val();
-            factor_discountPrice = convertPersianToEnglishNumbers(factor_discountPrice);
-            factor_discountPrice = factor_discountPrice.replaceAll(",", "");
+
+            let factor_discountPercent = 0.0;
+            if ($("#factor_discountPercent").val()) {
+                factor_discountPercent = parseFloat($("#factor_discountPercent").val());
+            }
+
+            if (factor_discountPercent < 0) {
+                toastr.warning('درصد تخفیف باید بیشتر از صفر باشد', 'تخفیف فاکتور');
+                return;
+            }
 
             if (!factor_Date) {
                 toastr.warning('لطفاً تاریخ فاکتور را مشخص کنید', 'تاریخ فاکتور');
@@ -521,7 +531,7 @@
                 projectId: projectId || null,
                 familyId: factor_Family,
                 date: factor_Date,
-                sumDiscount: factor_discountPrice,
+                discountPercent: factor_discountPercent,
                 invoiceDetails: Productitems.map(item => ({
                     productId: item.productId,
                     price: item.price,
