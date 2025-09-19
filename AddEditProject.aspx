@@ -1662,8 +1662,8 @@
                         ShowError(res.message);
                         return;
                     }
-                    projectId = res.data;
 
+                    let localProjectId = res.data;
 
                     let hasPhoto = photos.some(x => x.needUpload === true);
                     try {
@@ -1676,7 +1676,7 @@
                             if (!photo.needUpload) {
                                 continue;
                             }
-                            let uploadRes = await uploadFileAsync(projectId, photo);
+                            let uploadRes = await uploadFileAsync(localProjectId, photo);
                             if (!uploadRes.success) {
                                 setEnable();
                                 return;
@@ -1692,7 +1692,7 @@
 
                     if (hasPhoto) {
                         method = 'PATCH';
-                        route = `/Project/SetProjectSubmitStatus?id=${projectId}`;
+                        route = `/Project/SetProjectSubmitStatus?id=${localProjectId}`;
                         let finalRes = await ajaxAuthCall(method, route, {});
                         if (!finalRes.success) {
                             toastr.error(finalRes.message);
@@ -1702,6 +1702,7 @@
                         }
                     }
 
+                    projectId = localProjectId;
 
                     setTimeout(setEnable, 1001);
 
