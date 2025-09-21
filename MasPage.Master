@@ -1855,9 +1855,9 @@
 
             return formattedValue;
         };
-        function CurrencyFormatted(amount) {
-            return new Intl.NumberFormat().format(amount)
-        };
+        //function CurrencyFormatted(amount) {
+        //    return new Intl.NumberFormat().format(amount)
+        //};
         function PersianCurrencyFormatted(amount) {
             return convertEnglishToPersianNumbers((new Intl.NumberFormat().format(amount)).toString())
         };
@@ -1899,14 +1899,44 @@
             btnnnn.disabled = disable;
             btnnnn.style.opacity = disable ? 0.5 : 1;
         };
+        //function TextFormatPrice(e) {
+        //    var vall = convertPersianToEnglishNumbers($(e).val());
+        //    if (vall == '' || vall == null) {
+        //        vall = "0";
+        //    }
+        //    vall = vall.replaceAll(",", "");
+        //    $(e).val(CurrencyFormatted(parseInt(vall)));
+        //};
         function TextFormatPrice(e) {
-            var vall = convertPersianToEnglishNumbers($(e).val());
-            if (vall == '' || vall == null) {
-                vall = "0";
+            try {
+                // گرفتن مقدار ورودی و حذف فاصله‌های اضافی
+                let inputValue = $(e).val().trim();
+
+                // تبدیل اعداد فارسی به انگلیسی
+                inputValue = convertPersianToEnglishNumbers(inputValue);
+
+                // بررسی مقدار ورودی برای اطمینان از اینکه عدد معتبر باشد
+                if (!inputValue || isNaN(inputValue.replace(/,/g, ""))) {
+                    inputValue = "0"; // مقدار پیش‌فرض برای حالت نامعتبر
+                }
+
+                // حذف کاماهای موجود و تبدیل به عدد صحیح
+                const numericValue = parseInt(inputValue.replace(/,/g, "")) || 0;
+
+                // تبدیل عدد به فرمت سه رقم سه رقم جدا شده (با کاما)
+                const formattedValue = CurrencyFormatted(numericValue);
+
+                // تنظیم مقدار جدید در input
+                $(e).val(formattedValue);
+            } catch (error) {
+                console.error("خطا در فرمت کردن مقدار:", error);
             }
-            vall = vall.replaceAll(",", "");
-            $(e).val(CurrencyFormatted(parseInt(vall)));
-        };
+        }
+
+        function CurrencyFormatted(number) {
+            // تبدیل عدد به فرمت 3 رقم 3 رقم جداشده با کاما
+            return number.toLocaleString("en-US");
+        }
         function addFamily_FromHospital_Setting(GotoPage) {
             if (GotoPage) {
                 document.getElementById("gotoFactor").style.display = "none";
