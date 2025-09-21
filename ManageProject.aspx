@@ -357,12 +357,12 @@
         let stepIdForSendMessage = '';
         function openSMSModal(stepId) {
             stepIdForSendMessage = stepId;
-            const cards = document.querySelectorAll('.project-card');
-            const ids = Array.from(cards).filter(card => card.getAttribute('status-id') === stepIdForSendMessage).map(card => card.getAttribute('data-id'));
-            if (ids.length === 0) {
-                toastr.warning('هیچ خانواده ای در این مرحله برای ارسال پیامک وجود ندارد!', 'ارسال پیامک');
-                return;
-            }
+            //const cards = document.querySelectorAll('.project-card');
+            //const ids = Array.from(cards).filter(card => card.getAttribute('status-id') === stepIdForSendMessage).map(card => card.getAttribute('data-id'));
+            //if (ids.length === 0) {
+            //    toastr.warning('هیچ خانواده ای در این مرحله برای ارسال پیامک وجود ندارد!', 'ارسال پیامک');
+            //    return;
+            //}
             const modal = new bootstrap.Modal(document.getElementById('smsModal'));
             modal.show();
         }
