@@ -65,6 +65,9 @@
         <h5 class="text-danger">مبلغ قابل پرداخت: <span class="fw-bold" id="payPrice"></span></h5>
          <hr>
         <button onclick="GoToPayment()" class="btn btn-primary payment-btn">پرداخت</button>
+         <div id="enemadBox" class="text-center border rounded p-3 shadow-sm" style="max-width: 300px; background-color: #f9f9f9;">
+                    
+                </div>
     </div>
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 </body>  

@@ -3,6 +3,14 @@
 <asp:Content ID="Content1" ContentPlaceHolderID="Head" runat="server">
 
     <style>
+        .discount-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 4px; /* فاصله بین input و % */
+}
+
+    </style>
+    <style> 
         .filter-bar {
             display: flex;
             justify-content: space-between;
@@ -390,6 +398,7 @@
                                         <tr>
                                             <th>نوع</th>
                                             <th>مشاهده</th>
+                                            <th>حداکثر درصد مجاز برای تخفیف</th>
                                         </tr>
                                     </thead>
                                     <tbody id="table-tab-project-types">
@@ -904,10 +913,16 @@
                     if (tableId === '#table-tab-project-types') {
                         html +=
                             `
-                              <tr id='${(item.id ? item.id : '')}' row-id='${item.rowId}'>
-                                 <td>${item.title}</td>
-                                 <td><input type="checkbox" ${item.canView ? 'checked' : ''} class="can-view" /></td>
-                             </tr>
+                                <tr id='${(item.id ? item.id : '')}' row-id='${item.rowId}'>
+                                    <td>${item.title}</td>
+                                    <td><input type="checkbox" ${item.canView ? 'checked' : ''} class="can-view" /></td>
+                                    <td>
+                                        <div class="discount-wrapper">
+                                            <input type="number" class="discount-input" min="0" max="100" placeholder="درصد تخفیف" value="${item.discountPercent || ''}" />
+                                            <span>%</span>
+                                        </div>
+                                    </td>
+                                </tr>
                         `;
                     } else {
                         html +=
@@ -1089,12 +1104,22 @@
                 let chkView = row.querySelector('input[type="checkbox"].can-view');
                 let chkNext = row.querySelector('input[type="checkbox"].go-next');
                 let chkPre = row.querySelector('input[type="checkbox"].go-pre');
+                const txtDiscount = row.querySelector('.discount-input');
+
+                let discountPercent = null;
+                if (txtDiscount != undefined) {
+                    if (parseFloat(txtDiscount.value) > 0) {
+                        discountPercent = parseFloat(txtDiscount.value);
+                    }
+                }
+
                 const entry = {
                     id: $(row).attr('id') || null,
                     rowId: $(row).attr('row-id'),
                     canView: chkView.checked,
                     canGoNext: chkNext === undefined || chkNext == null ? false : chkNext.checked,
                     canGoPre: chkPre === undefined || chkPre == null ? false : chkPre.checked,
+                    discountPercent: discountPercent
                 };
                 data.push(entry);
             });

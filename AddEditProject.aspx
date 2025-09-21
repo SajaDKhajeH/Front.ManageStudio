@@ -490,13 +490,13 @@
                             <select id="cmb-photographer" class="form-select">
                             </select>
                         </div>
-                        <%--       <div class="mb-3">
+                        <div class="mb-3">
                             <input hidden="hidden" type="file" id="photo_selector" accept="image/*" />
                             <button type="button" onclick="btnSelectPhotoClicked();" class="btn btn-info">انتخاب عکس</button>
                             <button id="btnDeletePhoto" hidden="hidden" type="button" onclick="btnDeletePhotoFileClicked();" class="btn btn-danger">حذف عکس</button>
-                            <img id="preview_img" src="assets/img/placeholder.png" oldphoto="" style="max-width: 200px; max-height: 200px" />
+                            <img id="preview_img" src="assets/img/placeholder.png" style="max-width: 200px; max-height: 200px" />
                             <p id="photo-info"></p>
-                        </div>--%>
+                        </div>
                         <div class="text-end">
                             <button type="button" onclick="btnSubmitModalPhotoClicked()" class="btn btn-success">ذخیره</button>
                         </div>
@@ -687,32 +687,31 @@
             const contractImage = document.getElementById("contractImage");
 
             if (isContractChecked) {
-                contractFields.style.display = 'block'; // نمایش فیلدهای قرارداد
-                contractDate.required = true; // فیلد تاریخ قرارداد الزامی باشد
-                contractImage.required = true; // فیلد آپلود فایل الزامی باشد
+                contractFields.style.display = 'block';
+                contractDate.required = true;
+                contractImage.required = true;
             } else {
-                contractFields.style.display = 'none'; // مخفی کردن فیلدها
-                contractDate.required = false; // فیلد تاریخ قرارداد غیرالزامی شود
-                contractImage.required = false; // فیلد آپلود فایل غیرالزامی شود
+                contractFields.style.display = 'none';
+                contractDate.required = false;
+                contractImage.required = false;
             }
         }
 
-        // مدیریت حذف فایل قرارداد با کلیک روی دکمه حذف
+
         function deleteUploadedImage() {
             const contractImage = document.getElementById("contractImage");
-            contractImage.value = ""; // پاک کردن مقدار فیلد فایل
-            document.getElementById("btnDeleteImage").style.display = "none"; // مخفی کردن دکمه حذف
-            document.getElementById("btnViewImage").style.display = "none"; // مخفی کردن دکمه نمایش
+            contractImage.value = "";
+            document.getElementById("btnDeleteImage").style.display = "none";
+            document.getElementById("btnViewImage").style.display = "none";
             $('#contractImage').attr('oldFile', '');
         }
         function viewUploadedImage() {
             const contractImage = document.getElementById("contractImage");
 
             if (contractImage.files && contractImage.files[0]) {
-                // ساخت URL برای نمایش تصویر
+
                 const fileURL = URL.createObjectURL(contractImage.files[0]);
 
-                // باز کردن تصویر در یک پنجره جدید
                 window.open(fileURL, "_blank");
             } else {
                 let oldFile = $('#contractImage').attr('oldFile');
@@ -731,7 +730,6 @@
             $('#contractImage').attr('oldFile', '');
 
             if (contractImage.files && contractImage.files[0]) {
-                // اگر فایل آپلود شده باشد، دکمه‌ها نمایش داده شوند
                 btnDeleteImage.style.display = "inline-block";
                 btnViewImage.style.display = "inline-block";
             } else {
@@ -1085,163 +1083,7 @@
         }
     </script>
 
-    <%--photos--%>
-    <script>
-        let photoEdittingId = '';
-        var photos = [];//id,desc,code,worker
-        function btnOpenModalPhotoClicked(localId) {
-            let selectedPhotographer = '';
-            if (localId) {
-                photoEdittingId = localId;
-                $('#modalAddPhoto').modal('show');
-                const index = photos.findIndex(x => x.localId === localId);
-                const selectedItem = photos[index];
-                $('#txt-photo-code').val(selectedItem.code);
-                $('#txt-photo-desc').val(selectedItem.desc);
-                selectedPhotographer = selectedItem.worker.id;
 
-                //$('#preview_img').attr('oldPhoto', selectedItem.photo);
-
-                if (selectedItem.photo == null) {
-                    $('#preview_img').attr('oldPhoto', '');
-                    $('#preview_img').attr('src', 'assets/img/placeholder.png');
-                    $('#photo-info').text('');
-                    $('#btnDeletePhoto').attr('hidden', 'hidden');
-                } else {
-                    const reader = new FileReader();
-                    reader.onload = function (e) {
-                        $('#preview_img').attr('src', e.target.result);
-                    };
-                    reader.readAsDataURL(selectedItem.photo);
-
-                    $('#btnDeletePhoto').removeAttr('hidden');
-                    $('#photo-info').text(selectedItem.photoName);
-                }
-
-            } else {
-                photoEdittingId = '';
-                $('#txt-photo-code').val('');
-                $('#txt-photo-desc').val('');
-
-                $('#preview_img').attr('oldPhoto', '');
-                $('#preview_img').attr('src', 'assets/img/placeholder.png');
-                $('#photo-info').text('');
-                $('#btnDeletePhoto').attr('hidden', 'hidden');
-            }
-
-            ajaxGet('/User/GetAllPhotographers', function (items) {
-                let options = items.map(item =>
-                    `<option ${(selectedPhotographer && selectedPhotographer === item.id) ? 'selected' : ''} value='${item.id}'>${item.title}</option>`
-                ).join('');
-                $('#cmb-photographer').html(options);
-            });
-        }
-        function btnSubmitModalPhotoClicked() {
-
-            let code = $('#txt-photo-code').val();
-            if (!code) {
-                toastr.warning('لطفاً کد عکس را وارد کنید!', 'کد عکس');
-                return;
-            }
-            let photographerId = $('#cmb-photographer').val();
-            if (!photographerId) {
-                toastr.warning('انتخاب عکاس اجباری است!', 'عکاس');
-                return;
-            }
-            let localId = generateGUID();
-            let photographerTitle = $('#cmb-photographer option:selected').text();
-            let desc = $('#txt-photo-desc').val();
-            let photoName = $('#photo-info').html();
-            let photoId = $('#photo-info').attr('photo-id');
-            if (photoEdittingId) {
-                const index = photos.findIndex(x => x.localId === photoEdittingId);
-                photos[index].worker = { id: photographerId, title: photographerTitle };
-                photos[index].code = code;
-                photos[index].desc = desc;
-
-
-                if (photos[index].photoId === photoId) {
-                    photos[index].photoChanged = false;
-                } else {
-                    photos[index].photoChanged = true;
-                    photos[index].photo = uploadedFile;
-                    photos[index].photoName = photoName;
-                }
-
-            } else {
-                photos.push({
-                    id: null,
-                    localId: localId,
-                    worker: { id: photographerId, title: photographerTitle },
-                    code: code,
-                    desc: desc,
-                    photo: uploadedFile,
-                    photoName: photoName,
-                    photoChanged: true
-                });
-            }
-
-            isFormDirty = true;
-            $('#modalAddPhoto').modal('hide');
-            showPhotos();
-        }
-        function showPhotos() {
-            let html = '';
-            $('#table-photos').html(html);
-
-            html = photos.map(item =>
-                `
-                            <tr>
-                                <td>${item.code}</td>
-                                <td>
-                                    <button
-                                        class="btn btn-link p-0"
-                                        type="button"
-                                        data-bs-toggle="popover"
-                                        data-bs-placement="top"
-                                        data-bs-trigger="focus"
-                                        title="توضیحات عکس"
-                                        data-bs-content="${item.desc}">
-                                        مشاهده
-                                    </button>
-                                </td>
-                                <td>${item.worker.title}</td>
-                                <td>-</td>
-                                <td>-</td>
-                                <td>-</td>
-                                <td><span class="badge bg-success">طراحی انجام شده</span> <span class="badge bg-danger">در انتظار طراحی</span></td>
-                                <td>
-                                    <button onclick='btnOpenModalPhotoClicked("${item.localId}")' class="btn btn-sm btn-outline-primary me-1">ویرایش</button>
-                                    <button onclick='btnDeletePhotoClicked("${item.localId}")' class="btn btn-sm btn-outline-danger">حذف</button>
-                                </td>
-                            </tr>
-                    `
-            ).join('');
-
-            $('#table-photos').html(html);
-            $('#count-photos').html(photos.length);
-        }
-        function btnDeletePhotoClicked(localId) {
-            if (confirm('از حذف عکس اطمینان دارید ؟')) {
-                const index = photos.findIndex(x => x.localId === localId);
-                if (index !== -1) {
-                    photos.splice(index, 1);
-                }
-
-                isFormDirty = true;
-                showPhotos();
-            }
-        }
-        async function fillDesignersAsync() {
-            await ajaxGet('/User/GetAllDesigners', function (items) {
-                const defaultOption = '<option value="">انتخاب طراح</option>';
-                let options = items.map(item =>
-                    `<option value='${item.id}'>${item.title}</option>`
-                ).join('');
-                $('#cmb-designer').html(defaultOption + options);
-            });
-        }
-    </script>
 
     <%--beneficiaries--%>
     <script>
@@ -1757,7 +1599,8 @@
                     worker: x.worker,
                     code: x.code,
                     desc: x.desc,
-                    deleteFile: x.photo == null
+                    needUpload: x.needUpload,
+                    fileId: x.fileId
                 });
             });
 
@@ -1774,12 +1617,9 @@
                 btn.html(waitText);
             }
             function setEnable() {
-                setTimeout(function () {
-                    btn.removeAttr('disabled');
-                    btn.html(defaultText);
-                }, 256);
+                btn.removeAttr('disabled');
+                btn.html(defaultText);
             }
-
 
             let submitAction = function (contractUrl) {
                 let createProjectCommand = {
@@ -1795,7 +1635,7 @@
                     photoBaseDir,
                     editorId,
                     videoBaseDir,
-                    photos,
+                    photos: photosForSubmit,
                     videos,
                     materials,
                     locations,
@@ -1805,32 +1645,74 @@
                     contractDate: contractDate,
                     contractUrl: contractUrl
                 };
+                let isInsert = true;
                 let method = 'POST';
                 let route = '/Project/Create';
                 if (projectId != '') {
                     method = 'PUT';
                     route = '/Project/Update';
+                    isInsert = false;
                 }
 
                 setDisable('لطفاً منتظر بمانید ...');
-                ajaxAuthCall(method, route, createProjectCommand, function (res) {
+                ajaxAuthCall(method, route, createProjectCommand, async function (res) {
                     setEnable();
-                    if (res.success) {
-                        isFormDirty = false;
-                        toastr.success('ثبت اطلاعات با موفقیت انجام شد', "موفق");
-                        if (projectId) {
-                            location.href = 'ManageProject.aspx';
-                        }
-                        else {
-                            projectId = res.data;
-                            if (photos.some(x => x.photoChanged === true)) {
 
+                    if (!res.success) {
+                        ShowError(res.message);
+                        return;
+                    }
+
+                    let localProjectId = res.data;
+
+                    let hasPhoto = photos.some(x => x.needUpload === true);
+                    try {
+                        if (hasPhoto) {
+                            setDisable('درحال آپلود تصاویر...');
+                        }
+
+                        for (var i = 0; i < photos.length; i++) {
+                            let photo = photos[i];
+                            if (!photo.needUpload) {
+                                continue;
                             }
-                            location.href = 'AddEditProject.aspx?id=' + projectId;
+                            let uploadRes = await uploadFileAsync(localProjectId, photo);
+                            if (!uploadRes.success) {
+                                setEnable();
+                                return;
+                            }
+                        }
+
+                    } catch (e) {
+                        console.log(e);
+                        toastr.error('خطا در آپلود تصاویر.');
+                        setEnable();
+                        return;
+                    }
+
+                    if (hasPhoto) {
+                        method = 'PATCH';
+                        route = `/Project/SetProjectSubmitStatus?id=${localProjectId}`;
+                        let finalRes = await ajaxAuthCall(method, route, {});
+                        if (!finalRes.success) {
+                            toastr.error(finalRes.message);
+                            setEnable();
+                            return;
+
                         }
                     }
+
+                    projectId = localProjectId;
+
+                    setTimeout(setEnable, 1001);
+
+                    isFormDirty = false;
+                    toastr.success('ثبت اطلاعات با موفقیت انجام شد', "موفق");
+                    if (isInsert) {
+                        location.href = 'AddEditProject.aspx?id=' + projectId;
+                    }
                     else {
-                        ShowError(res.message);
+                        location.href = 'ManageProject.aspx';
                     }
                 }, function (err) {
                     setEnable();
@@ -1855,7 +1737,7 @@
                         alert('فایلی برای آپلود یافت نشد!');
                         return;
                     }
-                    setDisable('درحال آپلود فایل ...');
+                    setDisable('درحال آپلود فایل قرارداد ...');
                     let formData = new FormData();
                     formData.append("file", file);
                     formData.append("isContract", "1");
@@ -1905,6 +1787,298 @@
         }
     </script>
 
+
+
+    
+    <%--photos--%>
+    <script>
+        let photoEdittingId = '';
+        var photos = [];//id,desc,code,worker
+        function btnOpenModalPhotoClicked(localId) {
+            let selectedPhotographer = '';
+            if (localId) {
+                photoEdittingId = localId;
+                $('#modalAddPhoto').modal('show');
+                const index = photos.findIndex(x => x.localId === localId);
+                const selectedItem = photos[index];
+                $('#txt-photo-code').val(selectedItem.code);
+                $('#txt-photo-desc').val(selectedItem.desc);
+                selectedPhotographer = selectedItem.worker.id;
+                if (selectedItem.photo == null && !selectedItem.url) {
+                    $('#photo_selector').attr('oldFile', '');
+                    $('#photo_selector').val('');
+                    $('#preview_img').attr('src', 'assets/img/placeholder.png');
+                    $('#photo-info').text('');
+                    $('#btnDeletePhoto').attr('hidden', 'hidden');
+                } else {
+                    if (selectedItem.url) {
+                        $('#photo_selector').attr('oldFile', selectedItem.url);
+                        $('#preview_img').attr('src', selectedItem.url);
+                    } else {
+                        $('#photo_selector').attr('oldFile', '');
+
+                        const reader = new FileReader();
+                        reader.onload = function (e) {
+                            $('#preview_img').attr('src', e.target.result);
+                        };
+                        reader.readAsDataURL(selectedItem.photo);
+                    }
+                   
+
+                    $('#btnDeletePhoto').removeAttr('hidden');
+                    $('#photo-info').text(selectedItem.photoName);
+                }
+
+            } else {
+                photoEdittingId = '';
+                $('#txt-photo-code').val('');
+                $('#txt-photo-desc').val('');
+
+                $('#photo_selector').attr('oldFile', '');
+                $('#photo_selector').val('');
+                
+                $('#preview_img').attr('src', 'assets/img/placeholder.png');
+                $('#photo-info').text('');
+                $('#btnDeletePhoto').attr('hidden', 'hidden');
+            }
+
+            ajaxGet('/User/GetAllPhotographers', function (items) {
+                let options = items.map(item =>
+                    `<option ${(selectedPhotographer && selectedPhotographer === item.id) ? 'selected' : ''} value='${item.id}'>${item.title}</option>`
+                ).join('');
+                $('#cmb-photographer').html(options);
+            });
+        }
+        function btnSubmitModalPhotoClicked() {
+
+            let code = $('#txt-photo-code').val();
+            if (!code) {
+                toastr.warning('لطفاً کد عکس را وارد کنید!', 'کد عکس');
+                return;
+            }
+            let photographerId = $('#cmb-photographer').val();
+            if (!photographerId) {
+                toastr.warning('انتخاب عکاس اجباری است!', 'عکاس');
+                return;
+            }
+            let localId = generateGUID();
+            let photographerTitle = $('#cmb-photographer option:selected').text();
+            let desc = $('#txt-photo-desc').val();
+            let photoName = $('#photo-info').html();
+            let photoId = $('#photo-info').attr('photo-id');
+            let currentPhotoFile = null;
+            if (photoEdittingId) {
+                const index = photos.findIndex(x => x.localId === photoEdittingId);
+                photos[index].worker = { id: photographerId, title: photographerTitle };
+                photos[index].code = code;
+                photos[index].desc = desc;
+
+                let oldFile = $('#photo_selector').attr('oldFile');
+
+                if (photos[index].url && !oldFile) {
+                    photos[index].fileId = null;
+                    photos[index].url = null;
+                }
+
+                const currentPhoto = document.getElementById("photo_selector");
+                if (currentPhoto.files && currentPhoto.files[0]) {
+                    
+                    if (!oldFile) {
+                        currentPhotoFile = currentPhoto.files[0];
+                        photos[index].photo = currentPhotoFile;
+                        photos[index].photoName = photoName;
+                        photos[index].needUpload = true;
+                        photos[index].fileId = null;
+                        photos[index].url = null;
+                    }
+                }
+
+            } else {
+                const currentPhoto = document.getElementById("photo_selector");
+                if (currentPhoto.files && currentPhoto.files[0]) {
+                    currentPhotoFile = currentPhoto.files[0];
+                }
+                photos.push({
+                    id: null,
+                    localId: localId,
+                    worker: { id: photographerId, title: photographerTitle },
+                    code: code,
+                    desc: desc,
+                    photo: currentPhotoFile,
+                    photoName: photoName,
+                    needUpload: currentPhotoFile != null,
+                    fileId: null,
+                    url: null
+                });
+            }
+
+            isFormDirty = true;
+            $('#modalAddPhoto').modal('hide');
+            showPhotos();
+        }
+        function showPhotos() {
+            let html = '';
+            $('#table-photos').html(html);
+
+            html = photos.map(item =>
+                `
+                            <tr>
+                                <td>${item.code}</td>
+                                <td>
+                                    <button
+                                        class="btn btn-link p-0"
+                                        type="button"
+                                        data-bs-toggle="popover"
+                                        data-bs-placement="top"
+                                        data-bs-trigger="focus"
+                                        title="توضیحات عکس"
+                                        data-bs-content="${item.desc}">
+                                        مشاهده
+                                    </button>
+                                </td>
+                                <td>${item.worker.title}</td>
+                                <td>-</td>
+                                <td>-</td>
+                                <td>-</td>
+                                <td><span class="badge bg-success">طراحی انجام شده</span> <span class="badge bg-danger">در انتظار طراحی</span></td>
+                                <td>
+                                    <button onclick='btnOpenModalPhotoClicked("${item.localId}")' class="btn btn-sm btn-outline-primary me-1">ویرایش</button>
+                                    <button onclick='btnDeletePhotoClicked("${item.localId}")' class="btn btn-sm btn-outline-danger">حذف</button>
+                                </td>
+                            </tr>
+                    `
+            ).join('');
+
+            $('#table-photos').html(html);
+            $('#count-photos').html(photos.length);
+        }
+        function btnDeletePhotoClicked(localId) {
+            if (confirm('از حذف عکس اطمینان دارید ؟')) {
+                const index = photos.findIndex(x => x.localId === localId);
+                if (index !== -1) {
+                    photos.splice(index, 1);
+                }
+
+                isFormDirty = true;
+                showPhotos();
+            }
+        }
+        async function fillDesignersAsync() {
+            await ajaxGet('/User/GetAllDesigners', function (items) {
+                const defaultOption = '<option value="">انتخاب طراح</option>';
+                let options = items.map(item =>
+                    `<option value='${item.id}'>${item.title}</option>`
+                ).join('');
+                $('#cmb-designer').html(defaultOption + options);
+            });
+        }
+    </script>
+    <%--photos-upload--%>
+    <script>
+
+        function onPhotoSelectorChanged() {
+            $('#photo_selector').attr('oldFile', '');
+
+            $('#preview_img').attr('src', 'assets/img/placeholder.png');
+            $('#photo-info').text('');
+            $('#photo-info').attr('photo-id', '');
+            var fileName = $(this)[0].files[0]?.name || '';
+            if (!fileName) {
+                alert('فایلی انتخاب نشده است');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                $('#preview_img').attr('src', e.target.result);
+            };
+            reader.readAsDataURL($(this)[0].files[0]);
+
+
+            $('#photo-info').text(fileName);
+            $('#photo-info').attr('photo-id', generateGUID());
+            $('#btnDeletePhoto').removeAttr('hidden', 'hidden');
+        }
+
+
+        function btnSelectPhotoClicked() {
+            $('#photo_selector').trigger('click');
+        }
+
+        function btnDeletePhotoFileClicked() {
+            const currentPhoto = document.getElementById("photo_selector");
+            currentPhoto.value = '';
+            $('#photo_selector').attr('oldFile', '');
+
+            $('#preview_img').attr('src', 'assets/img/placeholder.png');
+            $('#photo-info').text('');
+            $('#photo-info').attr('photo-id', '');
+            $('#btnDeletePhoto').attr('hidden', 'hidden');
+        }
+
+
+        function uploadFileAsync(projectId, photo) {
+           
+            let formData = new FormData();
+            formData.append("file", photo.photo);
+
+            formData.append("workerId", photo.worker.id);
+            formData.append("code", photo.code);
+            formData.append("desc", photo.desc);
+
+            let loginJson = getLocalStorage('login');
+            let login = JSON.parse(loginJson);
+
+            let baseUrl = '<%=Constants.BaseApiUrl%>';
+            let route = `/Upload/CreateForProject?projectId=${projectId}`;
+
+            return new Promise((resolve, reject) => {
+                $.ajax({
+                    type: 'post',
+                    url: baseUrl + route,
+                    beforeSend: function (request) {
+                        request.setRequestHeader("Authorization", "Bearer " + login.token);
+                    },
+                    data: formData,
+                    contentType: false,
+                    processData: false,
+                    cache: false,
+                    success: function (res) {
+                        resolve(res);
+                        if (res.success) {
+                            //alert('این نشونش میده ' + res.relativeUrl);
+                            //alert('اینو سیو کن' + res.fileSrc);
+                            //toastr.success('آپلود تصاویر انجام شد.', "موفق");
+                        } else {
+                            toastr.error(res.message);
+                        }
+                    },
+                    xhr: function () {
+                        var myXhr = $.ajaxSettings.xhr();
+                        if (myXhr.upload) {
+                            //myXhr.upload.addEventListener('progress', function (e) {
+                            //    if (e.lengthComputable) {
+                            //        var max = e.total;
+                            //        var current = e.loaded;
+                            //        var Percentage = (current * 100) / max;
+                            //        loaderUpdate(Percentage.toFixed(0), loaderId);
+                            //        if (Percentage >= 100) {
+                            //            hideLoader($(voiceBtn).closest(conTag).find('.voice'), loaderId);
+                            //        }
+                            //    }
+                            //}, false);
+                        }
+                        return myXhr;
+                    },
+                    error: function (err) {
+                        console.warn('هنگام آپلود خطایی رخ داد');
+                        reject(err);
+                    }
+                });
+            });
+        }
+
+    </script>
 
 
     <%--load--%>
@@ -2090,7 +2264,11 @@
                                 localId: localId,
                                 worker: x.worker,
                                 code: x.code,
-                                desc: x.desc
+                                desc: x.desc,
+                                needUpload: false,
+                                fileId: x.fileId,
+                                url: x.url,
+                                photoName: x.fileTitle
                             });
                         });
                         showPhotos();
@@ -2121,110 +2299,7 @@
 
 
 
-    <script>
-
-        let uploadedFile = null;
-
-        function onPhotoSelectorChanged() {
-            uploadedFile = null;
-            $('#preview_img').attr('oldPhoto', '');
-            $('#preview_img').attr('src', 'assets/img/placeholder.png');
-            $('#photo-info').text('');
-            $('#photo-info').attr('photo-id', '');
-            var fileName = $(this)[0].files[0]?.name || '';
-            if (!fileName) {
-                alert('فایلی انتخاب نشده است');
-                return;
-            }
-            uploadedFile = $(this)[0].files[0];
-
-            const reader = new FileReader();
-            reader.onload = function (e) {
-                $('#preview_img').attr('src', e.target.result);
-            };
-            reader.readAsDataURL(uploadedFile);
 
 
-            $('#photo-info').text(fileName);
-            $('#photo-info').attr('photo-id', generateGUID());
-            $('#btnDeletePhoto').removeAttr('hidden', 'hidden');
-        }
-
-
-        function btnSelectPhotoClicked() {
-            $('#photo_selector').trigger('click');
-        }
-
-        function btnDeletePhotoFileClicked() {
-            uploadedFile = null;
-            $('#preview_img').attr('oldPhoto', '');
-            $('#preview_img').attr('src', 'assets/img/placeholder.png');
-            $('#photo-info').text('');
-            $('#photo-info').attr('photo-id', '');
-            $('#btnDeletePhoto').attr('hidden', 'hidden');
-        }
-
-
-        function uploadFile() {
-
-            let file = uploadedFile;
-            if (file == null) {
-                alert('فایلی برای آپلود یافت نشد!');
-                return;
-            }
-
-
-            let formData = new FormData();
-            formData.append("file", file);
-
-            let loginJson = getLocalStorage('login');
-            let login = JSON.parse(loginJson);
-
-            let baseUrl = '<%=Constants.BaseApiUrl%>';
-            let route = '/Upload/Create';
-
-            $.ajax({
-                type: 'post',
-                url: baseUrl + route,
-                beforeSend: function (request) {
-                    request.setRequestHeader("Authorization", "Bearer " + login.token);
-                },
-                data: formData,
-                contentType: false,
-                processData: false,
-                cache: false,
-                success: function (res) {
-                    if (res.success) {
-                        alert('این نشونش میده ' + res.relativeUrl);
-                        alert('اینو سیو کن' + res.fileSrc);
-                        toastr.success('msgText', "موفق");
-                    } else {
-                        toastr.error(res.message);
-                    }
-                },
-                xhr: function () {
-                    var myXhr = $.ajaxSettings.xhr();
-                    if (myXhr.upload) {
-                        //myXhr.upload.addEventListener('progress', function (e) {
-                        //    if (e.lengthComputable) {
-                        //        var max = e.total;
-                        //        var current = e.loaded;
-                        //        var Percentage = (current * 100) / max;
-                        //        loaderUpdate(Percentage.toFixed(0), loaderId);
-                        //        if (Percentage >= 100) {
-                        //            hideLoader($(voiceBtn).closest(conTag).find('.voice'), loaderId);
-                        //        }
-                        //    }
-                        //}, false);
-                    }
-                    return myXhr;
-                },
-                error: function (err) {
-                    console.warn('هنگام آپلود خطایی رخ داد');
-                }
-            });
-        }
-
-    </script>
 </asp:Content>
 
