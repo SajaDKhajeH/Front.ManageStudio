@@ -10,7 +10,7 @@
 }
 
     </style>
-    <style>
+    <style> 
         .filter-bar {
             display: flex;
             justify-content: space-between;
