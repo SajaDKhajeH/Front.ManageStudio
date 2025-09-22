@@ -199,9 +199,7 @@
                             <tr>
                                 <th>کد عکس</th>
                                 <th>توضیحات</th>
-                                <th>آپلود</th>
                                 <th>پیش‌نمایش</th>
-                                <th>عملیات</th>
                             </tr>
                         </thead>
                         <tbody id="photoTableBody">
@@ -542,37 +540,46 @@
     </script>
     <script>
         function showPhotos(projectId) {
-            const samplePhotos = [
-                { code: 'IMG001', description: 'عکس اول' },
-                { code: 'IMG002', description: 'عکس دسته‌جمعی' },
-                { code: 'IMG003', description: 'پشت‌صحنه' }
-            ];
+            //const samplePhotos = [
+            //    { code: 'IMG001', description: 'عکس اول' },
+            //    { code: 'IMG002', description: 'عکس دسته‌جمعی' },
+            //    { code: 'IMG003', description: 'پشت‌صحنه' }
+            //];
 
             const tbody = document.getElementById('photoTableBody');
             tbody.innerHTML = '';
 
-            samplePhotos.forEach((photo, index) => {
-                const tr = document.createElement('tr');
 
-                tr.innerHTML = `
-            <td>${photo.code}</td>
-            <td>${photo.description}</td>
-            <td>
-                <input type="file" class="form-control form-control-sm" accept="image/*" 
-                    onchange="handleImageUpload(this, ${index})">
-            </td>
-            <td id="preview-${index}">—</td>
-            <td>
-                <button class="btn btn-danger btn-sm d-none" id="deleteBtn-${index}" onclick="deletePreview(${index})">
-                    <i class="bi bi-trash"></i> حذف
-                </button>
-            </td>
-        `;
+            let query = `?ProjectId=${projectId}`
+            ajaxGet(`/Project/GetPhotos${query}`, function (res) {
+                if (!res.success) {
+                    toastr.error(res.message);
+                    return;
+                }
+                res.data.forEach((photo, index) => {
+                    const tr = document.createElement('tr');
 
-                tbody.appendChild(tr);
+                    tr.innerHTML = `
+                                <td>${photo.title}</td>
+                                <td>${photo.desc}</td>
+                                <td><a href="${photo.url}" target="_blank">
+                                        <img src="${photo.url}" 
+                                         alt="${photo.fileTitle}" 
+                                         title="${photo.fileTitle}" 
+                                         class="img-thumbnail" 
+                                         style="max-width: 100px;">
+                                    </a>
+                                </td>
+                            `;
+
+                    tbody.appendChild(tr);
+                });
+                new bootstrap.Modal(document.getElementById('photoModal')).show();
+
+            }, function (err) {
+                ajaxCallErrorLog(err);
             });
 
-            new bootstrap.Modal(document.getElementById('photoModal')).show();
         }
 
         function escapeHtml(text) {
