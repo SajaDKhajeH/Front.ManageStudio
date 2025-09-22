@@ -100,6 +100,9 @@
                         </div>
                     </div>
                 </div>
+                <div id="enemadBox" class="text-center border rounded p-3 shadow-sm" style="max-width: 300px; background-color: #f9f9f9;">
+                    
+                </div>
             </div>
             <div class="d-flex flex-center flex-column-auto p-10">
                 <div class="d-flex align-items-center fw-bold fs-6">
