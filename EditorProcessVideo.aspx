@@ -197,11 +197,8 @@
                     <table class="table table-bordered align-middle">
                         <thead>
                             <tr>
-                                <th>کد عکس</th>
+                                <th>کد فیلم</th>
                                 <th>توضیحات</th>
-                                <th>آپلود</th>
-                                <th>پیش‌نمایش</th>
-                                <th>عملیات</th>
                             </tr>
                         </thead>
                         <tbody id="videoTableBody">
@@ -542,35 +539,56 @@
     </script>
     <script>
         function showVideos(projectId) {
-            const sampleVideos = [
-                { code: 'VID001', description: 'فیلم اول' }
-            ];
+            //const sampleVideos = [
+            //    { code: 'VID001', description: 'فیلم اول' }
+            //];
 
             const tbody = document.getElementById('videoTableBody');
             tbody.innerHTML = '';
 
-            sampleVideos.forEach((video, index) => {
-                const tr = document.createElement('tr');
+        //    sampleVideos.forEach((video, index) => {
+        //        const tr = document.createElement('tr');
 
-                tr.innerHTML = `
-            <td>${video.code}</td>
-            <td>${video.description}</td>
-            <td>
-                <input type="file" class="form-control form-control-sm" accept="image/*" 
-                    onchange="handleImageUpload(this, ${index})">
-            </td>
-            <td id="preview-${index}">—</td>
-            <td>
-                <button class="btn btn-danger btn-sm d-none" id="deleteBtn-${index}" onclick="deletePreview(${index})">
-                    <i class="bi bi-trash"></i> حذف
-                </button>
-            </td>
-        `;
+        //        tr.innerHTML = `
+        //    <td>${video.code}</td>
+        //    <td>${video.description}</td>
+        //    <td>
+        //        <input type="file" class="form-control form-control-sm" accept="image/*"
+        //            onchange="handleImageUpload(this, ${index})">
+        //    </td>
+        //    <td id="preview-${index}">—</td>
+        //    <td>
+        //        <button class="btn btn-danger btn-sm d-none" id="deleteBtn-${index}" onclick="deletePreview(${index})">
+        //            <i class="bi bi-trash"></i> حذف
+        //        </button>
+        //    </td>
+        //`;
+        //    tbody.appendChild(tr);
+            //});
 
-                tbody.appendChild(tr);
+
+
+            let query = `?ProjectId=${projectId}`
+            ajaxGet(`/Project/GetVideos${query}`, function (res) {
+                if (!res.success) {
+                    toastr.error(res.message);
+                    return;
+                }
+                res.data.forEach((video, index) => {
+                    const tr = document.createElement('tr');
+
+                    tr.innerHTML = `
+                                <td>${video.title}</td>
+                                <td>${video.desc}</td>
+                            `;
+
+                    tbody.appendChild(tr);
+                });
+                new bootstrap.Modal(document.getElementById('videoModal')).show();
+
+            }, function (err) {
+                ajaxCallErrorLog(err);
             });
-
-            new bootstrap.Modal(document.getElementById('videoModal')).show();
         }
 
         function escapeHtml(text) {

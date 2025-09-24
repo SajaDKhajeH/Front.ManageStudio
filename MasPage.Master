@@ -908,7 +908,7 @@
                 <div class="modal-body py-10 px-lg-20">
                     <div id="div_Family_For_Request" style="margin: 3px">
                         <label>خانواده</label>
-                        <select id="turn_family" data-dropdown-parent="#appointmentModal" data-control="select2" class="form-select form-select-solid select2-hidden-accessible">
+                        <select id="turn_family" onchange="fillTurnProjects();" data-dropdown-parent="#appointmentModal" data-control="select2" class="form-select form-select-solid select2-hidden-accessible">
                         </select>
                     </div>
                     <div class="row mb-3">
@@ -1362,13 +1362,17 @@
         }
         async function fillTurnProjects() {
             $('#turn_project').html('');
-            const defaultOption = '<option value="">انتخاب پروژه</option>';
-            await ajaxGet('/Project/GetAllProjects', function (items) {
-                let options = items.map(item =>
-                    `<option value='${item.id}'>${item.title}</option>`
-                ).join('');
-                $('#turn_project').html(defaultOption + options);
-            });
+
+            let familyId = $('#turn_family').val() || null; 
+            if (familyId != null) {
+                const defaultOption = '<option value="">انتخاب پروژه</option>';
+                await ajaxGet(`/Project/GetAllProjects?familyId=${familyId}`, function (items) {
+                    let options = items.map(item =>
+                        `<option value='${item.id}'>${item.title}</option>`
+                    ).join('');
+                    $('#turn_project').html(defaultOption + options);
+                });
+            }
         }
         async function fillScheduleCmbs() {
             try {
