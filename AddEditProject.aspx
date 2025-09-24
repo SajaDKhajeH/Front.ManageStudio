@@ -14,7 +14,7 @@
                         <div class="row mb-4">
                             <div class="col-md-4">
                                 <label class="form-label required">خانواده</label>
-                                <select id="familySelect" onchange="fillProjectTitle();" class="form-select" required>
+                                <select id="familySelect" onchange="fillProjectTitle();" data-dropdown-parent="#kt_post" data-control="select2" class="form-select form-select-solid select2-hidden-accessible" required>
                                     <!-- آپشن‌های خانواده -->
                                 </select>
                             </div>
