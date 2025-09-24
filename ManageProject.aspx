@@ -469,7 +469,7 @@
                 <button class="btn btn-sm btn-light-primary" onclick="modalBeianeClicked('${item.id}','${item.debtAmount}');">
                     <i class="bi bi-currency-dollar"></i> ${item.debt ? `پرداختی بدهی` : `بیعانه`}
                 </button>
-                <button class="btn btn-sm btn-light-primary" onclick="window.open('AddEditFactor.aspx?projectId=${item.id}', '_blank');">
+                <button class="btn btn-sm btn-light-primary" onclick="window.open('AddEditFactor.aspx?projectId=${item.id}&familyId=${item.familyId}', '_blank');">
                     <i class="bi bi-list"></i> ثبت فاکتور
                 </button>
                 

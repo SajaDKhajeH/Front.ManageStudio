@@ -80,7 +80,7 @@
                         <div class="col-lg-3">
                             <br />
                             <label>انتخاب خانواده</label>
-                            <select onchange="GetPhotographerByFamily()" id="factor_Family" data-control="select2" class="form-select form-select-solid select2-hidden-accessible" style="margin: 3px" data-placeholder="انتخاب مشتری">
+                            <select id="factor_Family" data-control="select2" class="form-select form-select-solid select2-hidden-accessible" style="margin: 3px" data-placeholder="انتخاب مشتری">
                             </select>
                             <br />
                             <div class="row">
@@ -250,17 +250,27 @@
                 }
             });
         });
-        let projectId = '';
+        let projectId = 0;
+        let familyId = 0;
         function documentReady() {
             let params = new URLSearchParams(document.location.search);
             FirstLoad();
             factorId = params.get("id");
             if (factorId == undefined || factorId == '0' || factorId == 0 || factorId == 'undefined')
-                factorId = '';
+                factorId = 0;
 
             projectId = params.get("projectId");
             if (projectId == undefined || projectId == '0' || projectId == 0 || projectId == 'undefined')
-                projectId = '';
+                projectId = 0;
+
+            familyId = params.get("familyId");
+            if (familyId == undefined || familyId == '0' || familyId == 0 || familyId == 'undefined')
+                familyId = 0;
+
+            if (familyId > 0) {
+                $("#factor_Family").val(familyId);
+                $("#factor_Family").change();
+            }
 
             turnId = parseInt(params.get("turnid"));
             if (isNaN(turnId)) {
@@ -271,26 +281,26 @@
                 GetInfoForEditFactor(factorId);
             }
             else {
-                factorId = '';
-                $("#master_PageTitle").text("ثبت فاکتور جدید");
-                if (turnId > 0) {
-                    $.ajax({
-                        type: "POST",
-                        url: "Dashboard.aspx/GetInfoBy_TurnId",
-                        data: JSON.stringify({
-                            TurnId: turnId
-                        }),
-                        contentType: "application/json; charset=utf-8",
-                        dataType: "json",
-                        success: function (msg) {
-                            $("#factor_Family").val(msg.d.FamilyId);
-                            $("#factor_Family").change();
-                        },
-                        error: function () {
-                            alert("error");
-                        }
-                    });
-                }
+                //factorId = '';
+                //$("#master_PageTitle").text("ثبت فاکتور جدید");
+                //if (turnId > 0) {
+                //    $.ajax({
+                //        type: "POST",
+                //        url: "Dashboard.aspx/GetInfoBy_TurnId",
+                //        data: JSON.stringify({
+                //            TurnId: turnId
+                //        }),
+                //        contentType: "application/json; charset=utf-8",
+                //        dataType: "json",
+                //        success: function (msg) {
+                //            $("#factor_Family").val(msg.d.FamilyId);
+                //            $("#factor_Family").change();
+                //        },
+                //        error: function () {
+                //            alert("error");
+                //        }
+                //    });
+                //}
             }
             document.getElementById("gotoFactor").style.visibility = "hidden";
             document.getElementById("Btn_AddRequest").style.visibility = "hidden";
@@ -375,26 +385,6 @@
             }, function (err) {
                 alert("error1");
             });
-        };
-        function GetPhotographerByFamily() {
-            if ((factorId == null || factorId == undefined || factorId == 0) && (turnId == 0 || turnId == undefined || turnId == null)) {
-                var familyId = $("#factor_Family").val();
-                $.ajax({
-                    type: "POST",
-                    url: "Dashboard.aspx/GetPhotographerByFamily",
-                    data: JSON.stringify({
-                        familyId: familyId
-                    }),
-                    contentType: "application/json; charset=utf-8",
-                    dataType: "json",
-                    success: function (msg) {
-                    },
-                    error: function () {
-                        alert("error2");
-                    }
-                });
-            }
-
         };
     </script>
     <%--اسکریپت مربوط به جدول اقلام--%>

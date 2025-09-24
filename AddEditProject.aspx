@@ -2177,12 +2177,13 @@
             hideProgress();
         });
 
-        function fillInfoAsync() {
+        async function fillInfoAsync() {
             let query = `?id=${projectId}`;
-            ajaxGet('/Project/Get' + query, function (res) {
+            await ajaxGet('/Project/Get' + query, function (res) {
                 if (res.success) {
                     let data = res.data;
                     $('#familySelect').val(data.familyId);
+                    $('#familySelect').change();
                     $('#projectTypeSelect').val(data.projectTypeId);
                     $('#projectTitle').val(data.projectTitle);
                     $('#startDate').val(data.startDate);
