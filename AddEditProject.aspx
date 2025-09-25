@@ -2086,6 +2086,7 @@
         let projectId = '';
         let scheduleId = '';
         let projectTypeId = '';
+        let familyId = '';
 
         function generateScheduleRow(item) {
             const isCancelled = item.isCancel;
@@ -2150,6 +2151,7 @@
             projectId = getParamVal(params, "id");
             scheduleId = getParamVal(params, "scheduleId");
             projectTypeId = getParamVal(params, "projectTypeId");
+            familyId = getParamVal(params, "familyId");
 
             await Promise.all([
                 fillProjectTypesAsync(),
@@ -2161,6 +2163,11 @@
                 showPaymentsAsync(),
                 showLogsAsync()
             ]);
+
+            if (familyId) {
+                $('#familySelect').val(familyId);
+                $('#familySelect').change();
+            }
 
             if (projectTypeId) {
                 $('#projectTypeSelect').val(projectTypeId);

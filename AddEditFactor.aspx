@@ -214,13 +214,6 @@
             $('#discountAmount').parent().append(getCurrency());
             $('#payableAmount').parent().append(getCurrency());
         }
-        $(document).ready(async () => {
-            fillControls();
-            Promise.all([
-                fillFamiliesAsync(),
-                showTaxPercentAsync()
-            ]);
-        });
     </script>
     <script type="text/javascript">
         var getLogs = false;
@@ -305,8 +298,15 @@
             document.getElementById("gotoFactor").style.visibility = "hidden";
             document.getElementById("Btn_AddRequest").style.visibility = "hidden";
         }
-        $(document).ready(function () {
+        $(document).ready(async function () {
             showProgress();
+
+            fillControls();
+            await Promise.all([
+                fillFamiliesAsync(),
+                showTaxPercentAsync()
+            ]);
+
             fillProductGroupsAsync(function () {
                 documentReady();
                 hideProgress();
