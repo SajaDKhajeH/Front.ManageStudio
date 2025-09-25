@@ -432,7 +432,7 @@
                         appointmentBtnSetFactor.id = "btnSetFactorTurn-" + app.projectId;
                         appointmentBtnSetFactor.onclick = () => {
                             setTimeout(function () {
-                                let url = `AddEditProject.aspx?scheduleId=${app.id}&projectTypeId=${app.turnId}`;
+                                let url = `AddEditProject.aspx?scheduleId=${app.id}&projectTypeId=${app.turnId}&familyId=${app.familyId}`;
                                 if (app.projectId)
                                     url += `&id=${app.projectId}`;
                                 window.open(url, '_blank');
@@ -500,8 +500,13 @@
                 appointmentBtnSetFactor.onclick = () => {
                     setTimeout(function () {
                         let url = `AddEditProject.aspx?scheduleId=${app.id}`;
+
                         if (app.projectId)
                             url += `&id=${app.projectId}`;
+
+                        if (app.familyId)
+                            url += `&id=${app.familyId}`;
+
                         window.open(url, '_blank');
                     }, 256);
                 };
