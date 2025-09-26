@@ -559,6 +559,11 @@
                 res.data.forEach((photo, index) => {
                     const tr = document.createElement('tr');
 
+                    let designerFile = '';
+                    if (photo.designerFile != null && photo.designerFile) {
+                        designerFile = `<img src="${photo.designerFile}" alt="Preview" class="img-thumbnail" style="max-width: 100px;">`;
+                    }
+
                     tr.innerHTML = `
                                 <td>${photo.title}</td>
                                 <td>${photo.desc}</td>
@@ -570,6 +575,21 @@
                                          style="max-width: 100px;">
                                     </a>
                                 </td>
+            <td>
+                <input type="file" class="form-control form-control-sm" id="photo_selector-${index}" accept="image/*"
+                    onchange="handleImageUpload(this, ${index})">
+            </td>
+            <td id="preview-${index}">${(designerFile ? designerFile : '-')}</td>
+            <td>
+            <div class="btn-group">
+                <button class="btn btn-danger btn-sm ${(designerFile ? '' : 'd-none')}" id="deleteBtn-${index}" onclick="deletePreview(${index},${photo.id})" issavedfile="${(designerFile ? "1" : "0")}">
+                    <i class="bi bi-trash"></i> حذف
+                </button>
+                <button class="btn btn-info btn-sm d-none" id="uploadBtn-${index}" onclick="uploadPreviewAsync(this,${index},${photo.id})">
+                    <i class="bi bi-upload"></i> آپلود
+                </button>
+                </div>
+            </td>
                             `;
 
                     tbody.appendChild(tr);
@@ -618,6 +638,8 @@
             const file = input.files[0];
             if (!file) return;
 
+            $(`#deleteBtn-${index}`).attr('issavedfile', '0')
+
             const reader = new FileReader();
             reader.onload = function (e) {
                 const previewCell = document.getElementById(`preview-${index}`);
@@ -625,20 +647,139 @@
             <img src="${e.target.result}" alt="Preview" class="img-thumbnail" style="max-width: 100px;">
         `;
                 document.getElementById(`deleteBtn-${index}`).classList.remove('d-none');
+                document.getElementById(`uploadBtn-${index}`).classList.remove('d-none');
             };
             reader.readAsDataURL(file);
         }
 
-        function deletePreview(index) {
+        function deletePreview(index, projectFileId) {
+
+            if ($(`#deleteBtn-${index}`).attr('issavedfile') == "1") {
+                let userResponse = confirm('آیا از حذف این تصویر اطمینان دارید ؟');
+                if (!userResponse) {
+                    return;
+                }
+
+                let query = `?projectFileId=${projectFileId}`;
+                ajaxDelete('/Project/DeleteWorkerFile' + query, function (res) {
+                    if (res.success) {
+                        $(`#deleteBtn-${index}`).attr('issavedfile', '0');
+                    }
+                    else {
+                        ShowError(res.message);
+                        return;
+                    }
+                }, function (err) {
+                    ajaxCallErrorLog(err);
+                    return;
+                });
+            }
+
+
             document.getElementById(`preview-${index}`).innerHTML = '—';
             document.getElementById(`deleteBtn-${index}`).classList.add('d-none');
+            document.getElementById(`uploadBtn-${index}`).classList.add('d-none');
 
             // پاک کردن فایل انتخاب‌شده (اختیاری)
             const input = document.querySelectorAll(`input[type="file"]`)[index];
             if (input) input.value = '';
         }
+        async function uploadPreviewAsync(button, index, projectFileId) {
+
+            let photo = null;
+            const photoSelector = document.getElementById("photo_selector-" + index);
+            if (photoSelector.files && photoSelector.files[0]) {
+                photo = photoSelector.files[0];
+            }
+
+            if (photo == null) {
+                toastr.error('تصویر یافت نشد!');
+                return;
+            }
+
+
+            let btn = $(button);
+            let defaultText = btn.html();
+            function setDisable() {
+                btn.attr('disabled', 'disabed');
+                btn.html('لطفاً منتظر بمانید ...');
+            }
+            function setEnable() {
+                setTimeout(function () {
+                    btn.removeAttr('disabled');
+                    btn.html(defaultText);
+                }, 256);
+            }
+
+            setDisable();
+
+            try {
+                let uploadRes = await uploadFileAsync(projectFileId, photo);
+
+                if (uploadRes.success) {
+                    btn.html('ذخیره موفقیت آمیز');
+                    btn.removeClass('btn-info');
+                    btn.addClass('btn-success');
+                    btn.delay(1000).fadeOut(600);
+
+                } else {
+                    toastr.error(uploadRes.message);
+                    setEnable();
+                }
+            } catch (e) {
+                toastr.error(e.responseText);
+                setEnable();
+            }
+        }
+
+
+
+        function uploadFileAsync(projectFileId, photo) {
+
+            let formData = new FormData();
+            formData.append("file", photo);
+
+            let loginJson = getLocalStorage('login');
+            let login = JSON.parse(loginJson);
+
+            let baseUrl = '<%=Constants.BaseApiUrl%>';
+            let route = `/Upload/CreateDesignerPhotoForProject?projectFileId=${projectFileId}`;
+
+            return new Promise((resolve, reject) => {
+                $.ajax({
+                    type: 'post',
+                    url: baseUrl + route,
+                    beforeSend: function (request) {
+                        request.setRequestHeader("Authorization", "Bearer " + login.token);
+                    },
+                    data: formData,
+                    contentType: false,
+                    processData: false,
+                    cache: false,
+                    success: function (res) {
+                        resolve(res);
+                        if (res.success) {
+                        } else {
+                            toastr.error(res.message);
+                        }
+                    },
+                    xhr: function () {
+                        var myXhr = $.ajaxSettings.xhr();
+                        if (myXhr.upload) {
+
+                        }
+                        return myXhr;
+                    },
+                    error: function (err) {
+                        console.warn('هنگام آپلود خطایی رخ داد');
+                        reject(err);
+                    }
+                });
+            });
+        }
+
     </script>
-  
+
 
     <%--اسکریپت چک لیست--%>
     <script>
@@ -1056,36 +1197,35 @@
 
 
 
-  <%--اسکریپت لاگ ها--%>
-  <script>
+    <%--اسکریپت لاگ ها--%>
+    <script>
 
-      function openLogsModal(projectId) {
-          $('#logsModal').attr('projectId', projectId);
+        function openLogsModal(projectId) {
+            $('#logsModal').attr('projectId', projectId);
 
-          renderLogs();
-          new bootstrap.Modal(document.getElementById('logsModal')).show();
-      }
+            renderLogs();
+        }
 
-      function renderLogs() {
-          const tbody = document.getElementById('logsTableBody');
-          tbody.innerHTML = '';
+        function renderLogs() {
+            const tbody = document.getElementById('logsTableBody');
+            tbody.innerHTML = '';
 
-          let projectId = $('#logsModal').attr('projectId');
-          if (!projectId) {
-              toastr.error('شناسه پروژه سمت کلاینت یافت نشد!');
-              return;
-          }
+            let projectId = $('#logsModal').attr('projectId');
+            if (!projectId) {
+                toastr.error('شناسه پروژه سمت کلاینت یافت نشد!');
+                return;
+            }
 
-          let query = `?ProjectId=${projectId}`
-          ajaxGet('/ProjectWorker/GetAllWorkerDesc' + query, function (res) {
-              if (!res.success) {
-                  toastr.error(res.message);
-                  return;
-              }
-              let projectLogs = res.data;
-              projectLogs.forEach(log => {
-                  const tr = document.createElement('tr');
-                  tr.innerHTML = `
+            let query = `?ProjectId=${projectId}`
+            ajaxGet('/ProjectWorker/GetAllWorkerDesc' + query, function (res) {
+                if (!res.success) {
+                    toastr.error(res.message);
+                    return;
+                }
+                let projectLogs = res.data;
+                projectLogs.forEach(log => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
     <td>${log.creator}</td>
     <td>${convertEnglishToPersianNumbers(log.createTime)}</td>
     <td>
@@ -1095,63 +1235,65 @@
       ${log.desc.length > 50 ? `<button class="btn btn-link p-0" onclick="showFullDescription('${escapeHtml(log.desc)}')">مشاهده کامل</button>` : ''}
     </td>
 `;
-                  tbody.appendChild(tr);
-              });
+                    tbody.appendChild(tr);
+                });
 
-          }, function (err) {
-              ajaxCallErrorLog(err);
-          });
-         
-      }
+                new bootstrap.Modal(document.getElementById('logsModal')).show();
 
-      function addLogEntry(button) {
-          const text = document.getElementById('newLogText').value.trim();
-          if (!text) return toastr.warning("لطفاً توضیح را وارد کنید");
+            }, function (err) {
+                ajaxCallErrorLog(err);
+            });
 
-          let projectId = $('#logsModal').attr('projectId');
-          if (!projectId) {
-              toastr.error('شناسه پروژه سمت کلاینت یافت نشد!');
-              return;
-          }
-         
+        }
 
-         
-          let btn = $(button);
-          let defaultText = btn.html();
-          function setDisable() {
-              btn.attr('disabled', 'disabed');
-              btn.html('لطفاً منتظر بمانید ...');
-          }
-          function setEnable(success) {
-              btn.removeAttr('disabled');
-              btn.html(defaultText);
-          }
-          setDisable();
+        function addLogEntry(button) {
+            const text = document.getElementById('newLogText').value.trim();
+            if (!text) return toastr.warning("لطفاً توضیح را وارد کنید");
 
-          let method = 'POST';
-          let route = '/ProjectWorker/CreateWorkerDesc';
+            let projectId = $('#logsModal').attr('projectId');
+            if (!projectId) {
+                toastr.error('شناسه پروژه سمت کلاینت یافت نشد!');
+                return;
+            }
 
-          let createWorkerDesc =
-          {
-              projectId: projectId,
-              desc: text
-          };
 
-          ajaxAuthCall(method, route, createWorkerDesc, function (res) {
-              if (res.success) {
-                  setEnable();
-                  document.getElementById('newLogText').value = '';
-                  renderLogs();
-              } else {
-                  ShowError(res.message);
-                  setEnable();
-              }
-          }, function (err) {
-              console.log(err);
-              setEnable();
-          });
-      }
 
-  </script>
+            let btn = $(button);
+            let defaultText = btn.html();
+            function setDisable() {
+                btn.attr('disabled', 'disabed');
+                btn.html('لطفاً منتظر بمانید ...');
+            }
+            function setEnable(success) {
+                btn.removeAttr('disabled');
+                btn.html(defaultText);
+            }
+            setDisable();
+
+            let method = 'POST';
+            let route = '/ProjectWorker/CreateWorkerDesc';
+
+            let createWorkerDesc =
+            {
+                projectId: projectId,
+                desc: text
+            };
+
+            ajaxAuthCall(method, route, createWorkerDesc, function (res) {
+                if (res.success) {
+                    setEnable();
+                    document.getElementById('newLogText').value = '';
+                    renderLogs();
+                } else {
+                    ShowError(res.message);
+                    setEnable();
+                }
+            }, function (err) {
+                console.log(err);
+                setEnable();
+            });
+        }
+
+    </script>
 </asp:Content>
 
