@@ -1106,8 +1106,23 @@
             }
 
             ajaxGet('/User/GetBeneficiaries', function (items) {
-                let options = items.map(item =>
-                    `<option ${(selectedBeneficiary && selectedBeneficiary === item.id) ? 'selected' : ''} value='${item.id}'>${item.title}</option>`
+
+                var filtered = items.filter(item =>
+                    !beneficiaries.some(b => b.beneficiary.id == item.id)
+                );
+
+                if (beneficiaryEdittingId) {
+                    let beneficiary = beneficiaries.find(x => x.localId == beneficiaryEdittingId);
+
+                    let edittingBeneficiary = items
+                        .filter(x => x.id == beneficiary.beneficiary.id);
+
+                    filtered.push(edittingBeneficiary[0]);
+                }
+
+
+                let options = filtered.map(item =>
+                    `<option ${(selectedBeneficiary && selectedBeneficiary == item.id) ? 'selected' : ''} value='${item.id}'>${item.title}</option>`
                 ).join('');
                 $('#cmb-beneficiary').html(options);
             });
