@@ -1212,8 +1212,22 @@
             }
 
             ajaxGet('/BasicData/Locations', function (items) {
-                let options = items.map(item =>
-                    `<option ${(selectedLocation && selectedLocation === item.id) ? 'selected' : ''} value='${item.id}'>${item.title}</option>`
+
+                var filtered = items.filter(item =>
+                    !locations.some(b => b.location.id == item.id)
+                );
+
+                if (locationEdittingId) {
+                    let location = locations.find(x => x.localId == locationEdittingId);
+
+                    let edittingLocation = items
+                        .filter(x => x.id == location.location.id);
+
+                    filtered.push(edittingLocation[0]);
+                }
+
+                let options = filtered.map(item =>
+                    `<option ${(selectedLocation && selectedLocation == item.id) ? 'selected' : ''} value='${item.id}'>${item.title}</option>`
                 ).join('');
                 $('#cmb-location').html(options);
             });
@@ -1303,8 +1317,22 @@
             }
 
             ajaxGet('/BasicData/ProjectMaterials', function (items) {
-                let options = items.map(item =>
-                    `<option ${(selectedMaterial && selectedMaterial === item.id) ? 'selected' : ''} value='${item.id}'>${item.title}</option>`
+
+                var filtered = items.filter(item =>
+                    !materials.some(b => b.material.id == item.id)
+                );
+
+                if (materialEdittingId) {
+                    let material = materials.find(x => x.localId == materialEdittingId);
+
+                    let edittingMaterial = items
+                        .filter(x => x.id == material.material.id);
+
+                    filtered.push(edittingMaterial[0]);
+                }
+
+                let options = filtered.map(item =>
+                    `<option ${(selectedMaterial && selectedMaterial == item.id) ? 'selected' : ''} value='${item.id}'>${item.title}</option>`
                 ).join('');
                 $('#cmb-material').html(options);
             });
