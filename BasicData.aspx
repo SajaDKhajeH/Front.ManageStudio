@@ -45,12 +45,12 @@
                                     <input type="text" id="filterInput" class="form-control" placeholder="جستجو...">
                                 </div>
                                 <div class="col-md-3">
-                                    <select id="filter_typeId">
+                                    <select onchange="refreshData()" id="filter_typeId">
                                     </select>
                                 </div>
-                                <div class="col-md-2">
+                              <%--  <div class="col-md-2">
                                     <button id="filterBtn" class="btn btn-bg-warning w-100">اعمال فیلتر</button>
-                                </div>
+                                </div>--%>
                                 <div class="col-md-3">
                                 </div>
                                 <div class="col-md-2">
@@ -670,12 +670,14 @@
             pageIndex--;
             loadTableDataBasicData();
         });
-
-        // اعمال فیلتر
-        $("#filterBtn").click(function () {
+        function refreshData(){
             pageIndex = 0;
             loadTableDataBasicData();
-        });
+        };
+        // اعمال فیلتر
+        //$("#filterBtn").click(function () {
+            
+        //});
         let dataTableRows = [];
         function loadTableDataBasicData() {
             var searchText = $("#filterInput").val();
