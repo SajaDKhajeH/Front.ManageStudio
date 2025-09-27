@@ -18,7 +18,8 @@ namespace AdakStudio
                 enamadInfo = new Enamad()
                 {
                      Title = "سامانه مدیریت آتلیه",
-                     MetaTag = ""
+                     MetaTag = "",
+                     HTML = ""
                 };
                 var domainName = HttpContext.Current?.Request.Url.Host;
                 if (!string.IsNullOrEmpty(domainName))
@@ -27,6 +28,15 @@ namespace AdakStudio
                     {
                         enamadInfo.MetaTag = "<meta name=\"enamad\" content=\"15845718\" />";
                         enamadInfo.Title = "15845718";
+                        enamadInfo.HTML = @"                
+                <div id=""enemadBox"" class=""text-center border rounded p-3 shadow-sm"" style=""max-width: 300px; background-color: #f9f9f9;"">
+                    <a referrerpolicy=""origin"" target=""_blank"" href=""https://trustseal.enamad.ir/?id=15845718&Code=15845718"">
+                        <img referrerpolicy=""origin"" src=""https://Trustseal.eNamad.ir/logo.aspx?id=15845718&Code=15845718""
+                            alt=""Enamad""
+                            style=""cursor: pointer""
+                            id=""enamadLogo"">
+                    </a>
+                </div>";
                         return enamadInfo;
                     }
                 }
@@ -39,6 +49,7 @@ namespace AdakStudio
         public class Enamad
         {
             public string MetaTag { get; set; }
+            public string HTML { get; set; }
             public string Title { get; set; }
         }
         [WebMethod]
