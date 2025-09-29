@@ -1,14 +1,38 @@
 ﻿<%@ Page Title="" Language="C#" MasterPageFile="~/MasPage.Master" AutoEventWireup="true" CodeFile="AddEditProject.aspx.cs" Inherits="AddEditProject" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="Head" runat="Server">
+    <style>
+        .card-header {
+    display: flex;
+    justify-content: space-between; /* عناصر را در دو طرف قرار می‌دهد */
+    align-items: center; /* عناصر را به صورت عمودی وسط چین می‌کند */
+}
+
+.card-title {
+    order: 2; /* تنظیم ترتیب عنصر */
+}
+
+.text-start {
+    order: 1; /* تنظیم ترتیب عنصر */
+}
+    </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="Server">
     <div class="d-flex-column-auto flex-fill">
         <div id="kt_content_container">
             <div class="card">
-                <div class="card-header">
-                    <h3 class="card-title">تعریف پروژه</h3>
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h3 class="card-title order-2">تعریف پروژه</h3>
+                    <div class="text-start order-1">
+                    <button type="button" id="btn-submit-project" onclick="btnSubmitClicked(this);" class="btn btn-primary">ثبت پروژه</button>
+                    </div>
                 </div>
+               <%-- <div class="card-header">
+                    <h3 class="card-title">تعریف پروژه</h3>
+                    <div class="text-end">
+                        <button type="button" id="btn-submit-project" onclick="btnSubmitClicked(this);" class="btn btn-primary">ثبت پروژه</button>
+                    </div>
+                </div>--%>
                 <div class="card-body">
                     <form id="projectForm">
                         <div class="row mb-4">
@@ -94,9 +118,7 @@
                             <label class="form-label required">دلیل عدم موفقیت</label>
                             <textarea id="failureReason" class="form-control" rows="2"></textarea>
                         </div>
-                        <div class="text-end">
-                            <button type="button" id="btn-submit-project" onclick="btnSubmitClicked(this);" class="btn btn-primary">ثبت پروژه</button>
-                        </div>
+                      
                     </form>
                     <ul class="nav nav-tabs mt-4" id="projectTabs" role="tablist">
                         <li class="nav-item">
