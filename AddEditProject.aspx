@@ -22,9 +22,9 @@
         <div id="kt_content_container">
             <div class="card">
                 <div class="card-header d-flex justify-content-between align-items-center">
-                    <h3 class="card-title order-2">تعریف پروژه</h3>
-                    <div class="text-start order-1">
-                    <button type="button" id="btn-submit-project" onclick="btnSubmitClicked(this);" class="btn btn-primary">ثبت پروژه</button>
+                    <h3 class="card-title order-1">تعریف پروژه</h3>
+                    <div class="text-start order-2">
+                    <button type="button" id="btn-submit-project" onclick="btnSubmitClicked(this);" class="btn btn-success">ثبت پروژه</button>
                     </div>
                 </div>
                <%-- <div class="card-header">
