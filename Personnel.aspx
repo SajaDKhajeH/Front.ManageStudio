@@ -274,11 +274,11 @@
                                   </span>
                             </div>--%>
                         </div>
-                        <div class="row g-9 mb-7" id="div_showCall_A_discount">
+                       <%-- <div class="row g-9 mb-7" id="div_showCall_A_discount">
                             <div class="col-md-6 fv-row">
                                 <input id="p_maxdiscount" maxlength="15" class="form-control form-control-solid" placeholder="حداکثر اعمال تخفیف" value="" />
                             </div>
-                        </div>
+                        </div>--%>
                         <div class="fv-row mb-15">
                             <input type="text" id="p_desc" class="form-control form-control-solid" placeholder="توضیحات" name="description" />
                         </div>

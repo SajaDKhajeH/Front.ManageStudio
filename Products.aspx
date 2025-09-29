@@ -444,8 +444,8 @@
                 else {
                     ShowError(res.message);
                 }
-            }, function () {
-                toastr.error("خطا در ذخیره اطلاعات", "خطا");
+            }, function (err) {
+                ajaxCallErrorLog(err);
             });
         };
 

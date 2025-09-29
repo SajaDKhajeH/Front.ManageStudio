@@ -145,8 +145,14 @@
                                 <select id="filter_Designer">
                                 </select>
                             </div>
-                            <div class="col-md-2">
-                                <input type="text" hidden="hidden" id="filter_DayPastFromLastStep" class="form-control" placeholder="روز گذشته از آخرین مرحله">
+                            <div class="col-md-4">
+                                <div class="d-flex flex-stack" style="margin: 3px">
+                                    <label class="form-check form-switch form-check-custom form-check-solid">
+                                     <span class="form-check-label fw-bold text-dark">روز گذشته از ماندن در آخرین مرحله:</span>
+                                     <input type="text" id="filter_DayPastFromLastStep" class="form-control" placeholder="تعداد روز">
+                                    </label>
+                                </div>
+                                
                             </div>
                             <div class="col-md-2">
                                 <div class="d-flex flex-stack" style="margin: 3px">
@@ -990,6 +996,11 @@
             if (onlyForce) {
                 $('#filter_ProjectForce').attr('checked', 'checked');
             }
+
+            let lastStepChangeDaysGone = params.get("lastStepChangeDaysGone");
+            if (lastStepChangeDaysGone) {
+                $('#filter_DayPastFromLastStep').val(lastStepChangeDaysGone);
+            }
         }
 
         function getPageQuery() {
@@ -1019,6 +1030,11 @@
             let onlyForce = $('#filter_ProjectForce').is(':checked');
             if (onlyForce) {
                 query += `&onlyForce=${true}`;
+            }
+
+            let lastStepChangeDaysGone = $('#filter_DayPastFromLastStep').val();
+            if (lastStepChangeDaysGone) {
+                query += `&lastStepChangeDaysGone=${lastStepChangeDaysGone}`;
             }
 
             return query;

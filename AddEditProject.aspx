@@ -1,14 +1,37 @@
 ﻿<%@ Page Title="" Language="C#" MasterPageFile="~/MasPage.Master" AutoEventWireup="true" CodeFile="AddEditProject.aspx.cs" Inherits="AddEditProject" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="Head" runat="Server">
+    <style>
+        .card-header {
+    display: flex;
+    justify-content: space-between; /* عناصر را در دو طرف قرار می‌دهد */
+    align-items: center; /* عناصر را به صورت عمودی وسط چین می‌کند */
+}
+
+.card-title {
+    order: 2; /* تنظیم ترتیب عنصر */
+}
+
+.text-start {
+    order: 1; /* تنظیم ترتیب عنصر */
+}
+    </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="Server">
     <div class="d-flex-column-auto flex-fill">
         <div id="kt_content_container">
             <div class="card">
-                <div class="card-header">
-                    <h3 class="card-title">تعریف پروژه</h3>
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <div class="text-start order-1">
+                    <button type="button" id="btn-submit-project" onclick="btnSubmitClicked(this);" class="btn btn-success">ثبت جزئیات کامل پروژه</button>
+                    </div>
                 </div>
+               <%-- <div class="card-header">
+                    <h3 class="card-title">تعریف پروژه</h3>
+                    <div class="text-end">
+                        <button type="button" id="btn-submit-project" onclick="btnSubmitClicked(this);" class="btn btn-primary">ثبت پروژه</button>
+                    </div>
+                </div>--%>
                 <div class="card-body">
                     <form id="projectForm">
                         <div class="row mb-4">
@@ -94,9 +117,7 @@
                             <label class="form-label required">دلیل عدم موفقیت</label>
                             <textarea id="failureReason" class="form-control" rows="2"></textarea>
                         </div>
-                        <div class="text-end">
-                            <button type="button" id="btn-submit-project" onclick="btnSubmitClicked(this);" class="btn btn-primary">ثبت پروژه</button>
-                        </div>
+                      
                     </form>
                     <ul class="nav nav-tabs mt-4" id="projectTabs" role="tablist">
                         <li class="nav-item">
@@ -1106,8 +1127,23 @@
             }
 
             ajaxGet('/User/GetBeneficiaries', function (items) {
-                let options = items.map(item =>
-                    `<option ${(selectedBeneficiary && selectedBeneficiary === item.id) ? 'selected' : ''} value='${item.id}'>${item.title}</option>`
+
+                var filtered = items.filter(item =>
+                    !beneficiaries.some(b => b.beneficiary.id == item.id)
+                );
+
+                if (beneficiaryEdittingId) {
+                    let beneficiary = beneficiaries.find(x => x.localId == beneficiaryEdittingId);
+
+                    let edittingBeneficiary = items
+                        .filter(x => x.id == beneficiary.beneficiary.id);
+
+                    filtered.push(edittingBeneficiary[0]);
+                }
+
+
+                let options = filtered.map(item =>
+                    `<option ${(selectedBeneficiary && selectedBeneficiary == item.id) ? 'selected' : ''} value='${item.id}'>${item.title}</option>`
                 ).join('');
                 $('#cmb-beneficiary').html(options);
             });
@@ -1197,8 +1233,22 @@
             }
 
             ajaxGet('/BasicData/Locations', function (items) {
-                let options = items.map(item =>
-                    `<option ${(selectedLocation && selectedLocation === item.id) ? 'selected' : ''} value='${item.id}'>${item.title}</option>`
+
+                var filtered = items.filter(item =>
+                    !locations.some(b => b.location.id == item.id)
+                );
+
+                if (locationEdittingId) {
+                    let location = locations.find(x => x.localId == locationEdittingId);
+
+                    let edittingLocation = items
+                        .filter(x => x.id == location.location.id);
+
+                    filtered.push(edittingLocation[0]);
+                }
+
+                let options = filtered.map(item =>
+                    `<option ${(selectedLocation && selectedLocation == item.id) ? 'selected' : ''} value='${item.id}'>${item.title}</option>`
                 ).join('');
                 $('#cmb-location').html(options);
             });
@@ -1288,8 +1338,22 @@
             }
 
             ajaxGet('/BasicData/ProjectMaterials', function (items) {
-                let options = items.map(item =>
-                    `<option ${(selectedMaterial && selectedMaterial === item.id) ? 'selected' : ''} value='${item.id}'>${item.title}</option>`
+
+                var filtered = items.filter(item =>
+                    !materials.some(b => b.material.id == item.id)
+                );
+
+                if (materialEdittingId) {
+                    let material = materials.find(x => x.localId == materialEdittingId);
+
+                    let edittingMaterial = items
+                        .filter(x => x.id == material.material.id);
+
+                    filtered.push(edittingMaterial[0]);
+                }
+
+                let options = filtered.map(item =>
+                    `<option ${(selectedMaterial && selectedMaterial == item.id) ? 'selected' : ''} value='${item.id}'>${item.title}</option>`
                 ).join('');
                 $('#cmb-material').html(options);
             });
@@ -2145,6 +2209,7 @@
         $(document).ready(async function () {
             showProgress();
 
+            $("#master_PageTitle").text("پروژه");
             $('#photo_selector').on('change', onPhotoSelectorChanged);
 
             let params = new URLSearchParams(document.location.search);

@@ -2057,7 +2057,11 @@
                         if (err.status) {
                             if (err.status === 401) {
                                 logout();
-                            } else if (err.status === 400) {
+                            } else if (err.status === 403) {
+                                toastr.warning('شما دسترسی لازم برای مشاهده این صفحه را ندارید! لطفاً مجدد وارد شوید');
+                                setTimeout(logout, 1001);
+                            }
+                            else if (err.status === 400) {
                                 let errors = err.responseJSON.errors;
                                 for (const field in errors) {
                                     toastr.warning(errors[field], field);
