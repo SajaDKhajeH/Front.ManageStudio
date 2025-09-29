@@ -22,8 +22,7 @@
         <div id="kt_content_container">
             <div class="card">
                 <div class="card-header d-flex justify-content-between align-items-center">
-                    <h3 class="card-title order-1">تعریف پروژه</h3>
-                    <div class="text-start order-2">
+                    <div class="text-start order-1">
                     <button type="button" id="btn-submit-project" onclick="btnSubmitClicked(this);" class="btn btn-success">ثبت جزئیات کامل پروژه</button>
                     </div>
                 </div>
@@ -2210,6 +2209,7 @@
         $(document).ready(async function () {
             showProgress();
 
+            $("#master_PageTitle").text("پروژه");
             $('#photo_selector').on('change', onPhotoSelectorChanged);
 
             let params = new URLSearchParams(document.location.search);
