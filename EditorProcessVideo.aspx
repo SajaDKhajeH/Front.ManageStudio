@@ -145,8 +145,14 @@
                                 <select id="filter_Editor">
                                 </select>
                             </div>
-                            <div class="col-md-2">
-                                <input type="text" id="filter_DayPastFromLastStep" hidden="hidden" class="form-control" placeholder="روز گذشته از آخرین مرحله">
+                           <div class="col-md-4">
+                                <div class="d-flex flex-stack" style="margin: 3px">
+                                    <label class="form-check form-switch form-check-custom form-check-solid">
+                                     <span class="form-check-label fw-bold text-dark">روز گذشته از ماندن در آخرین مرحله:</span>
+                                     <input type="text" id="filter_DayPastFromLastStep" class="form-control" placeholder="تعداد روز">
+                                    </label>
+                                </div>
+                                
                             </div>
                             <div class="col-md-2">
                                 <div class="d-flex flex-stack" style="margin: 3px">
