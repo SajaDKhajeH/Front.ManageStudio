@@ -861,6 +861,11 @@
                if (onlyForce) {
                    $('#filter_ProjectForce').attr('checked', 'checked');
                }
+
+               let lastStepChangeDaysGone = params.get("lastStepChangeDaysGone");
+               if (lastStepChangeDaysGone) {
+                   $('#filter_DayPastFromLastStep').val(lastStepChangeDaysGone);
+               }
            }
 
            function getPageQuery() {
@@ -890,6 +895,11 @@
                let onlyForce = $('#filter_ProjectForce').is(':checked');
                if (onlyForce) {
                    query += `&onlyForce=${true}`;
+               }
+
+               let lastStepChangeDaysGone = $('#filter_DayPastFromLastStep').val();
+               if (lastStepChangeDaysGone) {
+                   query += `&lastStepChangeDaysGone=${lastStepChangeDaysGone}`;
                }
 
                return query;
