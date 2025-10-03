@@ -1,29 +1,29 @@
 ﻿using Newtonsoft.Json;
+using System.Collections.Generic;
 
 namespace ApiModels
 {
     public class GetInvoiceForPrint
     {
-        [JsonProperty("modPrice")]
-        public decimal ModPrice { get; set; }
-        [JsonProperty("paidPrice")]
-        public decimal PaidPrice { get; set; }
+        [JsonProperty("sumPrice")]
+        public decimal SumPrice { get; set; }
         [JsonProperty("discountPrice")]
         public decimal DiscountPrice { get; set; }
+        [JsonProperty("finalPrice")]
+        public decimal FinalPrice { get; set; }
         [JsonProperty("familyTitle")]
         public string FamilyTitle { get; set; }
-        [JsonProperty("date")]
-        public string Date { get; set; }
-        [JsonProperty("desc")]
-        public string Desc { get; set; }
-        public string Title { get; set; }
-        public ProductModel Product { get; set; }
-        public class ProductModel
+        [JsonProperty("familyTel")]
+        public string FamilyTel { get; set; }
+        [JsonProperty("familyAddress")]
+        public string FamilyAddress { get; set; }
+        [JsonProperty("details")]
+        public List<InvoiceDetailForPrint> Details { get; set; }
+        public class InvoiceDetailForPrint
         {
-            public string ProductTitle { get; set; }
             public string Desc { get; set; }
-            public decimal Fee { get; set; }
             public int Count { get; set; }
+            public decimal Fee { get; set; }
             public decimal Sum { get; set; }
         }
     }

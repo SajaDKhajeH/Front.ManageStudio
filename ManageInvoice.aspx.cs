@@ -13,11 +13,11 @@ namespace AdakStudio
         {
         }
         [WebMethod]
-        public static dynamic PrintInvoice(string id)
+        public static dynamic PrintInvoice(string guid)
         {
             try
             {
-                string route = $"/Invoice/GetForPrint?id={id}";
+                string route = $"/Invoice/GetForPrint?guid={guid}";
                 string jwtToken = HttpContext.Current.Request.Headers["X-CSRF-Token"];
                 string origin = $"https://{HttpContext.Current.Request.Url.Host}";
 
@@ -28,6 +28,16 @@ namespace AdakStudio
                         .GetAsync<GetInvoiceForPrint>(route)
                     ).Result;
 
+                route = $"/Tenant/GetTenantInfoForReport";
+                var studioRes =
+                    Task.Run(async () => await MyHttpClient
+                        .WithOrigin(origin)
+                        .WithToken(jwtToken)
+                        .GetAsync<GetTenantInfoForReport>(route)
+                    ).Result;
+
+
+
                 if (!res.Success)
                 {
                     return new
@@ -36,21 +46,33 @@ namespace AdakStudio
                         Message = res.Message
                     };
                 }
+                if(!studioRes.Success)
+                {
+                    return new
+                    {
+                        Result = false,
+                        Message = studioRes.Message
+                    };
+                }
+                var studio = studioRes.Data;
                 var factorDetail = res.Data;
+                string logoUrl = SpecialStudio.Logo;
                 var variables = new Dictionary<string, string>
                 {
-                    { "ModPrice", factorDetail.ModPrice.ToString() },
-                    { "PaidPrice", factorDetail.PaidPrice.ToString() },
+                    { "SumFactor", factorDetail.SumPrice.ToString() },
                     { "DiscountPrice", factorDetail.DiscountPrice.ToString() },
-                    { "FamilyTitle", factorDetail.FamilyTitle },
-                    { "FactorDate", factorDetail.Date },
-                    { "FactorDesc", factorDetail.Desc },
-                    { "FactorTitle", factorDetail.Title },
+                    { "FinanStatus", factorDetail.FinalPrice.ToString() },
+                    { "CustomerName", factorDetail.FamilyTitle },
+                    { "CustomerPhone", factorDetail.FamilyTel },
+                    { "CustomerAddress", factorDetail.FamilyAddress },
+                    { "LogoUrl", logoUrl },
+                    { "StudioName", studio.Title },
+                    { "StudioAddress",studio.Address }
                 };
                 //string url = $"files/temp/{Guid.NewGuid().ToString("N")}.jpg";
-                string url = $"Files/Factors/{id}.jpg";
+                string url = $"Files/Factors/{guid}.jpg";
                 var relativePath = AdakStiReportBuilder.WithName("invoice.mrt")
-                     .WithData(factorDetail.Product)
+                     .WithData(factorDetail.Details)
                      .WithVaiables(variables)
                      .SaveImage(url);
 
