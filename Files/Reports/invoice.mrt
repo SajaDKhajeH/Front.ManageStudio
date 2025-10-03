@@ -7,10 +7,10 @@
       <Data Ref="2" type="DataTableSource" isKey="true">
         <Alias>Data</Alias>
         <Columns isList="true" count="4">
-          <value>Desc,System.String</value>
-          <value>Fee,System.Decimal</value>
-          <value>Count,System.Int32</value>
-          <value>Sum,System.Decimal</value>
+          <value>ORIGINAL,Desc,Desc,Desc,System.String,b7f879304ae141b39a866412a2347282</value>
+          <value>ORIGINAL,Fee,Fee,Fee,System.String,b7d3ae3848ba466386d6c3cf12174e62</value>
+          <value>ORIGINAL,Count,Count,Count,System.String,a52701d8a216452996226bce0674e977</value>
+          <value>ORIGINAL,Sum,Sum,Sum,System.String,_x0033_7d422bd157f4fa69931b48e8ad0661a</value>
         </Columns>
         <Dictionary isRef="1" />
         <Key>0933120a722d40bd8cc2ee03d85af3a2</Key>
@@ -47,10 +47,10 @@
       <Components isList="true" count="12">
         <Text1 Ref="4" type="Text" isKey="true">
           <Brush>Transparent</Brush>
-          <ClientRectangle>3.3,1.4,3.2,0.3</ClientRectangle>
+          <ClientRectangle>3.3,1.45,3.2,0.3</ClientRectangle>
           <Conditions isList="true" count="0" />
           <Expressions isList="true" count="0" />
-          <Font>Arial,8</Font>
+          <Font>Doran Medium,11,Bold</Font>
           <HorAlignment>Right</HorAlignment>
           <Margins>0,0,0,0</Margins>
           <Name>Text1</Name>
@@ -63,10 +63,10 @@
         </Text1>
         <Text2 Ref="5" type="Text" isKey="true">
           <Brush>Transparent</Brush>
-          <ClientRectangle>0.9,1.7,5.5,0.3</ClientRectangle>
+          <ClientRectangle>0.9,1.8,5.5,0.3</ClientRectangle>
           <Conditions isList="true" count="0" />
           <Expressions isList="true" count="0" />
-          <Font>Arial,8</Font>
+          <Font>Doran Medium,11,Bold</Font>
           <HorAlignment>Right</HorAlignment>
           <Margins>0,0,0,0</Margins>
           <Name>Text2</Name>
@@ -79,10 +79,10 @@
         </Text2>
         <Text4 Ref="6" type="Text" isKey="true">
           <Brush>Transparent</Brush>
-          <ClientRectangle>1.3,2,5.5,0.3</ClientRectangle>
+          <ClientRectangle>1.3,2.1,5.5,0.3</ClientRectangle>
           <Conditions isList="true" count="0" />
           <Expressions isList="true" count="0" />
-          <Font>Arial,8</Font>
+          <Font>Doran Medium,11,Bold</Font>
           <HorAlignment>Right</HorAlignment>
           <Margins>0,0,0,0</Margins>
           <Name>Text4</Name>
@@ -95,10 +95,10 @@
         </Text4>
         <Text5 Ref="7" type="Text" isKey="true">
           <Brush>Transparent</Brush>
-          <ClientRectangle>1,1.4,1.5,0.3</ClientRectangle>
+          <ClientRectangle>1,1.45,1.5,0.3</ClientRectangle>
           <Conditions isList="true" count="0" />
           <Expressions isList="true" count="0" />
-          <Font>Arial,8</Font>
+          <Font>Doran Medium,11,Bold</Font>
           <HorAlignment>Right</HorAlignment>
           <Margins>0,0,0,0</Margins>
           <Name>Text5</Name>
@@ -114,7 +114,7 @@
           <ClientRectangle>0.9,9.8,6.2,0.6</ClientRectangle>
           <Conditions isList="true" count="0" />
           <Expressions isList="true" count="0" />
-          <Font>F_doran,14,Bold</Font>
+          <Font>Doran Medium,14,Bold</Font>
           <HorAlignment>Center</HorAlignment>
           <Margins>0,0,0,0</Margins>
           <Name>Text6</Name>
@@ -127,10 +127,10 @@
         </Text6>
         <Text3 Ref="9" type="Text" isKey="true">
           <Brush>Transparent</Brush>
-          <ClientRectangle>1.4,0.2,4.8,1</ClientRectangle>
+          <ClientRectangle>1.7,0.2,3.9,1</ClientRectangle>
           <Conditions isList="true" count="0" />
           <Expressions isList="true" count="0" />
-          <Font>B Araz,24</Font>
+          <Font>Doran Medium,24,Bold</Font>
           <HorAlignment>Center</HorAlignment>
           <Margins>0,0,0,0</Margins>
           <Name>Text3</Name>
@@ -143,7 +143,7 @@
         </Text3>
         <Image1 Ref="10" type="Image" isKey="true">
           <Brush>Transparent</Brush>
-          <ClientRectangle>6.4,0.1,1.3,1.2</ClientRectangle>
+          <ClientRectangle>6,0.1,1.7,1.2</ClientRectangle>
           <Conditions isList="true" count="0" />
           <Expressions isList="true" count="0" />
           <HorAlignment>Center</HorAlignment>
@@ -153,11 +153,12 @@
           <Name>Image1</Name>
           <Page isRef="3" />
           <Parent isRef="3" />
+          <Stretch>True</Stretch>
           <VertAlignment>Center</VertAlignment>
         </Image1>
         <Panel1 Ref="11" type="Panel" isKey="true">
           <Brush>Transparent</Brush>
-          <ClientRectangle>0.6,2.8,6.65,4.62</ClientRectangle>
+          <ClientRectangle>0.6,3,6.65,4.42</ClientRectangle>
           <Components isList="true" count="1">
             <DataBand1 Ref="12" type="DataBand" isKey="true">
               <Brush>Transparent</Brush>
@@ -169,7 +170,7 @@
                   <ClientRectangle>6,0,0.63,0.3</ClientRectangle>
                   <Conditions isList="true" count="0" />
                   <Expressions isList="true" count="0" />
-                  <Font>B Araz,10</Font>
+                  <Font>Doran Medium,10,Bold</Font>
                   <HorAlignment>Center</HorAlignment>
                   <Margins>0,0,0,0</Margins>
                   <Name>Text7</Name>
@@ -185,7 +186,7 @@
                   <ClientRectangle>4,0,2,0.3</ClientRectangle>
                   <Conditions isList="true" count="0" />
                   <Expressions isList="true" count="0" />
-                  <Font>B Araz,10</Font>
+                  <Font>Doran Medium,10,Bold</Font>
                   <HorAlignment>Center</HorAlignment>
                   <Margins>0,0,0,0</Margins>
                   <Name>Text8</Name>
@@ -201,7 +202,7 @@
                   <ClientRectangle>3.2,0,0.8,0.3</ClientRectangle>
                   <Conditions isList="true" count="0" />
                   <Expressions isList="true" count="0" />
-                  <Font>B Araz,10</Font>
+                  <Font>Doran Medium,10,Bold</Font>
                   <HorAlignment>Center</HorAlignment>
                   <Margins>0,0,0,0</Margins>
                   <Name>Text9</Name>
@@ -217,7 +218,7 @@
                   <ClientRectangle>1.6,0,1.6,0.3</ClientRectangle>
                   <Conditions isList="true" count="0" />
                   <Expressions isList="true" count="0" />
-                  <Font>B Araz,10</Font>
+                  <Font>Doran Medium,10,Bold</Font>
                   <HorAlignment>Center</HorAlignment>
                   <Margins>0,0,0,0</Margins>
                   <Name>Text10</Name>
@@ -225,6 +226,7 @@
                   <Parent isRef="12" />
                   <Text>{Data.Fee}</Text>
                   <TextBrush>Black</TextBrush>
+                  <TextOptions>,,RightToLeft=True,,,A=0</TextOptions>
                   <Type>Expression</Type>
                   <VertAlignment>Center</VertAlignment>
                 </Text10>
@@ -233,7 +235,7 @@
                   <ClientRectangle>0,0,1.6,0.3</ClientRectangle>
                   <Conditions isList="true" count="0" />
                   <Expressions isList="true" count="0" />
-                  <Font>B Araz,10</Font>
+                  <Font>Doran Medium,10,Bold</Font>
                   <HorAlignment>Center</HorAlignment>
                   <Margins>0,0,0,0</Margins>
                   <Name>Text11</Name>
@@ -241,6 +243,7 @@
                   <Parent isRef="12" />
                   <Text>{Data.Sum}</Text>
                   <TextBrush>Black</TextBrush>
+                  <TextOptions>,,RightToLeft=True,,,A=0</TextOptions>
                   <Type>Expression</Type>
                   <VertAlignment>Center</VertAlignment>
                 </Text11>
@@ -267,14 +270,16 @@
           <ClientRectangle>0.6,7.85,1.6,0.3</ClientRectangle>
           <Conditions isList="true" count="0" />
           <Expressions isList="true" count="0" />
-          <Font>B Araz,10</Font>
+          <Font>Doran Medium,10,Bold</Font>
           <HorAlignment>Center</HorAlignment>
           <Margins>0,0,0,0</Margins>
           <Name>Text13</Name>
           <Page isRef="3" />
           <Parent isRef="3" />
+          <ShrinkFontToFit>True</ShrinkFontToFit>
           <Text>{DiscountPrice}</Text>
           <TextBrush>Black</TextBrush>
+          <TextOptions>,,RightToLeft=True,,,A=0</TextOptions>
           <Type>Expression</Type>
           <VertAlignment>Center</VertAlignment>
         </Text13>
@@ -283,12 +288,13 @@
           <ClientRectangle>0.6,8.2,1.6,0.3</ClientRectangle>
           <Conditions isList="true" count="0" />
           <Expressions isList="true" count="0" />
-          <Font>B Araz,10</Font>
+          <Font>Doran Medium,10,Bold</Font>
           <HorAlignment>Center</HorAlignment>
           <Margins>0,0,0,0</Margins>
           <Name>Text14</Name>
           <Page isRef="3" />
           <Parent isRef="3" />
+          <ShrinkFontToFit>True</ShrinkFontToFit>
           <Text>0</Text>
           <TextBrush>Black</TextBrush>
           <Type>Expression</Type>
@@ -299,14 +305,16 @@
           <ClientRectangle>0.6,8.6,1.6,0.3</ClientRectangle>
           <Conditions isList="true" count="0" />
           <Expressions isList="true" count="0" />
-          <Font>B Araz,10</Font>
+          <Font>Doran Medium,10,Bold</Font>
           <HorAlignment>Center</HorAlignment>
           <Margins>0,0,0,0</Margins>
           <Name>Text15</Name>
           <Page isRef="3" />
           <Parent isRef="3" />
+          <ShrinkFontToFit>True</ShrinkFontToFit>
           <Text>{FinanStatus}</Text>
           <TextBrush>Black</TextBrush>
+          <TextOptions>,,RightToLeft=True,,,A=0</TextOptions>
           <Type>Expression</Type>
           <VertAlignment>Center</VertAlignment>
         </Text15>
@@ -315,14 +323,16 @@
           <ClientRectangle>0.6,7.5,1.6,0.3</ClientRectangle>
           <Conditions isList="true" count="0" />
           <Expressions isList="true" count="0" />
-          <Font>B Araz,10</Font>
+          <Font>Doran Medium,10,Bold</Font>
           <HorAlignment>Center</HorAlignment>
           <Margins>0,0,0,0</Margins>
           <Name>Text12</Name>
           <Page isRef="3" />
           <Parent isRef="3" />
+          <ShrinkFontToFit>True</ShrinkFontToFit>
           <Text>{SumFactor}</Text>
           <TextBrush>Black</TextBrush>
+          <TextOptions>,,RightToLeft=True,,,A=0</TextOptions>
           <Type>Expression</Type>
           <VertAlignment>Center</VertAlignment>
         </Text12>
@@ -5819,9 +5829,10 @@ N4noiImCJggAAAAAABHqYY+lrIiYOTRvkJrla5FaqoulAAP/2Q==</ImageBytes>
     <value>Stimulsoft.Report.Dll</value>
   </ReferencedAssemblies>
   <ReportAlias>Report</ReportAlias>
-  <ReportChanged>10/2/2025 8:49:03 AM</ReportChanged>
+  <ReportChanged>10/4/2025 12:10:32 AM</ReportChanged>
   <ReportCreated>4/10/2017 2:01:14 AM</ReportCreated>
-  <ReportGuid>0eaa042f78e84bfe8155d4bd81b4e1a1</ReportGuid>
+  <ReportFile>C:\Users\sajad\source\repos\Front.ManageStudio\Files\Reports\invoice.mrt</ReportFile>
+  <ReportGuid>e8db2ef5f42b451ab1790d4dd1c7587b</ReportGuid>
   <ReportName>Report</ReportName>
   <ReportUnit>Inches</ReportUnit>
   <ReportVersion>2022.1.1.0</ReportVersion>
