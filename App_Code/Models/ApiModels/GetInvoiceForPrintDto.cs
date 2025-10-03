@@ -15,6 +15,8 @@ namespace ApiModels
         public string FamilyTitle { get; set; }
         [JsonProperty("familyTel")]
         public string FamilyTel { get; set; }
+        [JsonProperty("date")]
+        public string Date { get; set; }
         [JsonProperty("familyAddress")]
         public string FamilyAddress { get; set; }
         [JsonProperty("details")]

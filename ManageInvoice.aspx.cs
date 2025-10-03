@@ -28,7 +28,7 @@ namespace AdakStudio
                         .GetAsync<GetInvoiceForPrint>(route)
                     ).Result;
 
-                route = $"/Tenant/GetTenantInfoForReport";
+                route = "/Tenant/GetTenantInfoForReport";
                 var studioRes =
                     Task.Run(async () => await MyHttpClient
                         .WithOrigin(origin)
@@ -56,15 +56,17 @@ namespace AdakStudio
                 }
                 var studio = studioRes.Data;
                 var factorDetail = res.Data;
+                string priceUnit = studio.IsToman ? "تومان" : "ریال";
                 string logoUrl = SpecialStudio.Logo;
                 var variables = new Dictionary<string, string>
                 {
-                    { "SumFactor", factorDetail.SumPrice.ToString() },
-                    { "DiscountPrice", factorDetail.DiscountPrice.ToString() },
-                    { "FinanStatus", factorDetail.FinalPrice.ToString() },
+                    { "SumFactor", factorDetail.SumPrice.ToPersianPrice(priceUnit) },
+                    { "DiscountPrice", factorDetail.DiscountPrice.ToPersianPrice(priceUnit) },
+                    { "FinanStatus", factorDetail.FinalPrice.ToPersianPrice(priceUnit) },
                     { "CustomerName", factorDetail.FamilyTitle },
-                    { "CustomerPhone", factorDetail.FamilyTel },
+                    { "CustomerPhone", (factorDetail.FamilyTel ?? "-").ToPersianNumber() },
                     { "CustomerAddress", factorDetail.FamilyAddress },
+                    { "AggrementDate",factorDetail.Date.ToPersianNumber() },
                     { "LogoUrl", logoUrl },
                     { "StudioName", studio.Title },
                     { "StudioAddress",studio.Address }
