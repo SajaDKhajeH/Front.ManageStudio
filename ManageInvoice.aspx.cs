@@ -1,6 +1,8 @@
 ﻿using ApiModels;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.Metrics;
+using System.Linq;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.Services;
@@ -46,7 +48,7 @@ namespace AdakStudio
                         Message = res.Message
                     };
                 }
-                if(!studioRes.Success)
+                if (!studioRes.Success)
                 {
                     return new
                     {
@@ -55,8 +57,18 @@ namespace AdakStudio
                     };
                 }
                 var studio = studioRes.Data;
-                var factorDetail = res.Data;
                 string priceUnit = studio.IsToman ? "تومان" : "ریال";
+
+                var factorDetail = res.Data;
+                var factorDetails = res.Data.Details.Select(x => new
+                {
+                    Count = x.Count.ToPersianNumber(),
+                    Fee = x.Fee.ToPersianPrice(priceUnit),
+                    Sum = x.Sum.ToPersianPrice(priceUnit),
+                    Desc = x.Desc
+                }).ToList();
+
+
                 string logoUrl = SpecialStudio.Logo;
                 var variables = new Dictionary<string, string>
                 {
@@ -74,7 +86,7 @@ namespace AdakStudio
                 //string url = $"files/temp/{Guid.NewGuid().ToString("N")}.jpg";
                 string url = $"Files/Factors/{guid}.jpg";
                 var relativePath = AdakStiReportBuilder.WithName("invoice.mrt")
-                     .WithData(factorDetail.Details)
+                     .WithData(factorDetails)
                      .WithVaiables(variables)
                      .SaveImage(url);
 
