@@ -92,6 +92,7 @@ namespace AdakStudio
 
                     { "LogoUrl", logoUrl },
                     { "StudioName", studio.Title },
+                    { "StudioPhone",studio.Tel },
                     { "StudioAddress",studio.Address }
                 };
                 //string url = $"files/temp/{Guid.NewGuid().ToString("N")}.jpg";
