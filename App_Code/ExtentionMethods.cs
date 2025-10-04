@@ -4,10 +4,12 @@ using System.Web;
 
 public static class ExtentionMethods
 {
-    public static string ToPersianPrice(this decimal p)
+    public static string ToPersianPrice(this decimal p,string priceUnit)
     {
         long price = (long)p;
-        return $"{price.ToString("#,#").ToPersianNumber()} ریال";
+        if (price == 0)
+            return "0";
+        return $"{price.ToString("#,#").ToPersianNumber()} {priceUnit}";
     }
     public static void AddLog(this Exception ex)
     {

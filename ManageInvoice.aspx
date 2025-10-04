@@ -198,7 +198,7 @@
             }
         }
 
-        function PrintFactor(id) {
+        function PrintFactor(guid) {
             let loginJson = getLocalStorage('login');
             let login = JSON.parse(loginJson);
             showProgress();
@@ -206,7 +206,7 @@
                 type: "POST",
                 url: "ManageInvoice.aspx/PrintInvoice",
                 data: JSON.stringify({
-                    id: id
+                    guid: guid
                 }),
                 headers: {
                     'X-CSRF-Token': login.token
@@ -222,6 +222,7 @@
                         }, 110);
                     } else {
                         toastr.error(res.Message, "خطا");
+                        hideProgress();
                     }
                 },
                 error: function () {
@@ -292,7 +293,7 @@
                         `
                 <div class='action-buttons'>
                         <button class='btnDataTable btnDataTable-print' data-bs-toggle='modal' data-bs-target='#m_SetPaidPrice' onclick='${payOnClick}' title='پرداخت'>💰</button>
-                        <button class='btnDataTable btnDataTable-print' onclick='PrintFactor("${row.id}")' title='چاپ'>🖨</button>
+                        <button class='btnDataTable btnDataTable-print' onclick='PrintFactor("${row.guid}")' title='چاپ'>🖨</button>
                         <button class='btnDataTable btnDataTable-edit' onclick='GoToAddEditFactor("${row.id}")' title='ویرایش'>✎</button>
                         <button class='btnDataTable btnDataTable-delete' onclick='FactorDelete("${row.id}")' title='حذف'>🗑</button>
                 </div>

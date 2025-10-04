@@ -1,6 +1,8 @@
 ﻿using ApiModels;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.Metrics;
+using System.Linq;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.Services;
@@ -13,11 +15,11 @@ namespace AdakStudio
         {
         }
         [WebMethod]
-        public static dynamic PrintInvoice(string id)
+        public static dynamic PrintInvoice(string guid)
         {
             try
             {
-                string route = $"/Invoice/GetForPrint?id={id}";
+                string route = $"/Invoice/GetForPrint?guid={guid}";
                 string jwtToken = HttpContext.Current.Request.Headers["X-CSRF-Token"];
                 string origin = $"https://{HttpContext.Current.Request.Url.Host}";
 
@@ -28,6 +30,16 @@ namespace AdakStudio
                         .GetAsync<GetInvoiceForPrint>(route)
                     ).Result;
 
+                route = "/Tenant/GetTenantInfoForReport";
+                var studioRes =
+                    Task.Run(async () => await MyHttpClient
+                        .WithOrigin(origin)
+                        .WithToken(jwtToken)
+                        .GetAsync<GetTenantInfoForReport>(route)
+                    ).Result;
+
+
+
                 if (!res.Success)
                 {
                     return new
@@ -36,21 +48,45 @@ namespace AdakStudio
                         Message = res.Message
                     };
                 }
+                if (!studioRes.Success)
+                {
+                    return new
+                    {
+                        Result = false,
+                        Message = studioRes.Message
+                    };
+                }
+                var studio = studioRes.Data;
+                string priceUnit = studio.IsToman ? "تومان" : "ریال";
+
                 var factorDetail = res.Data;
+                var factorDetails = res.Data.Details.Select(x => new
+                {
+                    Count = x.Count.ToPersianNumber(),
+                    Fee = x.Fee.ToPersianPrice(priceUnit),
+                    Sum = x.Sum.ToPersianPrice(priceUnit),
+                    Desc = x.Desc
+                }).ToList();
+
+
+                string logoUrl = SpecialStudio.Logo;
                 var variables = new Dictionary<string, string>
                 {
-                    { "ModPrice", factorDetail.ModPrice.ToString() },
-                    { "PaidPrice", factorDetail.PaidPrice.ToString() },
-                    { "DiscountPrice", factorDetail.DiscountPrice.ToString() },
-                    { "FamilyTitle", factorDetail.FamilyTitle },
-                    { "FactorDate", factorDetail.Date },
-                    { "FactorDesc", factorDetail.Desc },
-                    { "FactorTitle", factorDetail.Title },
+                    { "SumFactor", factorDetail.SumPrice.ToPersianPrice(priceUnit) },
+                    { "DiscountPrice", factorDetail.DiscountPrice.ToPersianPrice(priceUnit) },
+                    { "FinanStatus", factorDetail.FinalPrice.ToPersianPrice(priceUnit) },
+                    { "CustomerName", factorDetail.FamilyTitle },
+                    { "CustomerPhone", (factorDetail.FamilyTel ?? "-").ToPersianNumber() },
+                    { "CustomerAddress", factorDetail.FamilyAddress },
+                    { "AggrementDate",factorDetail.Date.ToPersianNumber() },
+                    { "LogoUrl", logoUrl },
+                    { "StudioName", studio.Title },
+                    { "StudioAddress",studio.Address }
                 };
                 //string url = $"files/temp/{Guid.NewGuid().ToString("N")}.jpg";
-                string url = $"Files/Factors/{id}.jpg";
+                string url = $"Files/Factors/{guid}.jpg";
                 var relativePath = AdakStiReportBuilder.WithName("invoice.mrt")
-                     .WithData(factorDetail.Product)
+                     .WithData(factorDetails)
                      .WithVaiables(variables)
                      .SaveImage(url);
 

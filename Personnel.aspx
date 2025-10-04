@@ -398,7 +398,7 @@
                                         <tr>
                                             <th>نوع</th>
                                             <th>مشاهده</th>
-                                            <th>حداکثر درصد مجاز برای تخفیف</th>
+                                            <th id="discountPercentCol">حداکثر درصد مجاز برای تخفیف</th>
                                         </tr>
                                     </thead>
                                     <tbody id="table-tab-project-types">
