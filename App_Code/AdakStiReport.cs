@@ -10,7 +10,17 @@ public class AdakStiReportBuilder
     {
         AdakStiReportBuilder builder = new AdakStiReportBuilder();
         builder.Report = new StiReport();
-        builder.Report.Load(HttpContext.Current.Server.MapPath("Files/Reports/" + name));
+        var publicReport = "Files/Reports/" + name;
+        var specialReport = GetSpecialPath(publicReport);
+        if (File.Exists(HttpContext.Current.Server.MapPath(specialReport)))
+        {
+            builder.Report.Load(HttpContext.Current.Server.MapPath(specialReport));
+        }
+        else
+        {
+            builder.Report.Load(HttpContext.Current.Server.MapPath(publicReport));
+        }
+
         #region Crack
         if (!File.Exists(HttpContext.Current.Server.MapPath("Stimulsoft/account.dat")))
             File.Copy(HttpContext.Current.Server.MapPath("Files/Reports/StiCrack/account.dat"),
@@ -105,7 +115,7 @@ public class AdakStiReportBuilder
         Report.Dispose();
         return true;
     }
-    private string GetSpecialPath(string path)
+    private static string GetSpecialPath(string path)
     {
         string name = HttpContext.Current?.Request.Url.Host;
         if (string.IsNullOrEmpty(name))
