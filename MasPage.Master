@@ -2234,6 +2234,20 @@
         } function isStaffTeam(role) {
             return (role == 'Admin' || role == "Secretary");
         }
+
+        function isLoginedUserStaffTeam() {
+
+            let role = '';
+            let loginJson = getLocalStorage('login');
+            let login = JSON.parse(loginJson);
+            if (login == null || login.token == '') {
+                logout();
+            } else {
+                role = login.role;
+            }
+
+            return (role == 'Admin' || role == "Secretary");
+        }
     </script>
     <script>
         function showMenusAsync() {

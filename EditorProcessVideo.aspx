@@ -821,6 +821,10 @@
         window.addEventListener('DOMContentLoaded', async () => {
             showProgress();
 
+            if (!isLoginedUserStaffTeam()) {
+                $('#filter_Editor').hide();
+            }
+
             await fillAllFiltersAsync();
 
             await getWorkerStepsAsync();
