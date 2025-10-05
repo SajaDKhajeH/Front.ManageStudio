@@ -75,12 +75,24 @@ namespace AdakStudio
                     { "SumFactor", factorDetail.SumPrice.ToPersianPrice(priceUnit) },
                     { "DiscountPrice", factorDetail.DiscountPrice.ToPersianPrice(priceUnit) },
                     { "FinanStatus", factorDetail.FinalPrice.ToPersianPrice(priceUnit) },
-                    { "CustomerName", factorDetail.FamilyTitle },
-                    { "CustomerPhone", (factorDetail.FamilyTel ?? "-").ToPersianNumber() },
+                    //{ "CustomerName", factorDetail.FamilyTitle },
+                    //{ "CustomerPhone", (factorDetail.FamilyTel ?? "-").ToPersianNumber() },
                     { "CustomerAddress", factorDetail.FamilyAddress },
                     { "AggrementDate",factorDetail.Date.ToPersianNumber() },
+
+
+                    { "Name_Men", factorDetail.FatherFirstName },
+                    { "Family_Men", factorDetail.FatherLastName },
+                    { "Mobile_Men", factorDetail.FatherMobile },
+                    { "Name_Women", factorDetail.MotherFirstName },
+                    { "Family_Women", factorDetail.MotherLastName },
+                    { "Mobile_Women", factorDetail.MotherMobile },
+                    { "CeremonyDate", factorDetail.ProjectStartDate },
+                    { "ProjectType", factorDetail.ProjectTypeTitle },
+
                     { "LogoUrl", logoUrl },
                     { "StudioName", studio.Title },
+                    { "StudioPhone",studio.Tel },
                     { "StudioAddress",studio.Address }
                 };
                 //string url = $"files/temp/{Guid.NewGuid().ToString("N")}.jpg";
