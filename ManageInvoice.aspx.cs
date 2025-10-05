@@ -62,7 +62,7 @@ namespace AdakStudio
                 var factorDetail = res.Data;
                 var factorDetails = res.Data.Details.Select(x => new
                 {
-                    Count = x.Count.ToPersianNumber(),
+                    Count = x.Count,
                     Fee = x.Fee.ToPersianPrice(priceUnit),
                     Sum = x.Sum.ToPersianPrice(priceUnit),
                     Desc = x.Desc
@@ -75,10 +75,8 @@ namespace AdakStudio
                     { "SumFactor", factorDetail.SumPrice.ToPersianPrice(priceUnit) },
                     { "DiscountPrice", factorDetail.DiscountPrice.ToPersianPrice(priceUnit) },
                     { "FinanStatus", factorDetail.FinalPrice.ToPersianPrice(priceUnit) },
-                    //{ "CustomerName", factorDetail.FamilyTitle },
-                    //{ "CustomerPhone", (factorDetail.FamilyTel ?? "-").ToPersianNumber() },
                     { "CustomerAddress", factorDetail.FamilyAddress },
-                    { "AggrementDate",factorDetail.Date.ToPersianNumber() },
+                    { "AggrementDate",factorDetail.Date },
 
 
                     { "Name_Men", factorDetail.FatherFirstName },
