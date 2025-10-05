@@ -11,6 +11,13 @@ public static class ExtentionMethods
             return "0";
         return $"{price.ToString("#,#").ToPersianNumber()} {priceUnit}";
     }
+    public static string ToPrice(this decimal p, string priceUnit)
+    {
+        long price = (long)p;
+        if (price == 0)
+            return "0";
+        return $"{price.ToString("#,#")} {priceUnit}";
+    }
     public static void AddLog(this Exception ex)
     {
         AddLog(ex, null);

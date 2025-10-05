@@ -63,8 +63,8 @@ namespace AdakStudio
                 var factorDetails = res.Data.Details.Select(x => new
                 {
                     Count = x.Count,
-                    Fee = x.Fee.ToPersianPrice(priceUnit),
-                    Sum = x.Sum.ToPersianPrice(priceUnit),
+                    Fee = x.Fee.ToPrice(priceUnit),
+                    Sum = x.Sum.ToPrice(priceUnit),
                     Desc = x.Desc
                 }).ToList();
 
@@ -72,9 +72,9 @@ namespace AdakStudio
                 string logoUrl = SpecialStudio.Logo;
                 var variables = new Dictionary<string, string>
                 {
-                    { "SumFactor", factorDetail.SumPrice.ToPersianPrice(priceUnit) },
-                    { "DiscountPrice", factorDetail.DiscountPrice.ToPersianPrice(priceUnit) },
-                    { "FinanStatus", factorDetail.FinalPrice.ToPersianPrice(priceUnit) },
+                    { "SumFactor", factorDetail.SumPrice.ToPrice(priceUnit) },
+                    { "DiscountPrice", factorDetail.DiscountPrice.ToPrice(priceUnit) },
+                    { "FinanStatus", factorDetail.FinalPrice.ToPrice(priceUnit) },
                     { "CustomerAddress", factorDetail.FamilyAddress },
                     { "AggrementDate",factorDetail.Date },
 
