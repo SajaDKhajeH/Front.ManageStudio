@@ -1318,7 +1318,6 @@
             requestIdForEditTurnDate_A_Time = id;
             btnAddEdit_ChangeDisable(btn_AddEditRequeest, false);
             document.getElementById("appointmentModal").style.display = "flex";
-
             document.getElementById("turn_family").value = familyId;
             const event = new Event("change");
             document.getElementById("turn_family").dispatchEvent(event);
@@ -1379,7 +1378,8 @@
                 await Promise.all([
                     fillPhotoTopicsForSchedule(),
                     fillLocationsForSchedule(),
-                    fillTurnProjects()
+                    fillTurnProjects(),
+                    GetCustomer_ForCombo()
                 ]);
                 console.log('All tasks finished successfully!');
             } catch (error) {
@@ -1830,8 +1830,8 @@
         function logout() {
             window.location.href = "Logout.aspx";
         };
-        function GetCustomer_ForCombo() {
-            ajaxGet('/Family/GetAllFamilies', function (families) {
+        async function GetCustomer_ForCombo() {
+            await ajaxGet('/Family/GetAllFamilies', function (families) {
                 const options = families.map(family =>
                     `<option value="${family.id}">${family.title}</option>`
                 ).join('');
@@ -2175,11 +2175,6 @@
                 modalPay.addEventListener('shown.bs.modal', () => {
                     GetCustomer_ForCombo();
                     fillPayCmbsMaster();
-                });
-
-                const appointmentPay = document.getElementById('appointmentModal');
-                appointmentPay.addEventListener('shown.bs.modal', () => {
-                    GetCustomer_ForCombo();
                 });
             }
         });
