@@ -583,6 +583,14 @@
                             updateEmptyDropzoneState(source);
                             updateEmptyDropzoneState(target);
                             onCardDrop(card, source, target);
+
+                            // بعد از جابجایی کارت، هدر هر دو ستون رو آپدیت کن
+                            const sourceKey = source.dataset.status;
+                            const targetKey = target.dataset.status;
+
+                            reloadColumnHeader(sourceKey, getItemsByStatus(sourceKey));
+                            reloadColumnHeader(targetKey, getItemsByStatus(targetKey));
+
                         },
                         onRemove: function (evt) {
                             const column = evt.from.closest('.kanban-column');
@@ -634,6 +642,13 @@
                             updateEmptyDropzoneState(source);
                             updateEmptyDropzoneState(target);
                             onCardDrop(card, source, target);
+
+                            // بعد از جابجایی کارت، هدر هر دو ستون رو آپدیت کن
+                            const sourceKey = source.dataset.status;
+                            const targetKey = target.dataset.status;
+
+                            reloadColumnHeader(sourceKey, getItemsByStatus(sourceKey));
+                            reloadColumnHeader(targetKey, getItemsByStatus(targetKey));
                         },
                         onRemove: function (evt) {
                             const column = evt.from.closest('.kanban-column');
@@ -654,6 +669,33 @@
             renderSortedProjects();
 
             return col;
+        }
+
+        function reloadColumnHeader(statusKey, items) {
+            // پیدا کردن ستون مربوطه
+            const column = document.querySelector(`.kanban-column[data-status="${statusKey}"]`);
+            if (!column) return;
+
+            // پیدا کردن هدر
+            const header = column.querySelector('.kanban-header h5');
+            if (!header) return;
+
+            // پیدا کردن label از statuses
+            const statusObj = statuses.find(s => s.key === statusKey);
+            const label = statusObj?.label || statusKey;
+
+            // مقدار جدید
+            header.textContent = `${label} (${items.length})`;
+        }
+
+        function getItemsByStatus(statusKey) {
+            const column = document.querySelector(`.kanban-column[data-status="${statusKey}"]`);
+            if (!column) return [];
+
+            // همه کارت‌های داخل ستون
+            const cards = column.querySelectorAll('.project-card');
+            return Array.from(cards).map(card => card.dataset.item ? JSON.parse(card.dataset.item) : card);
+
         }
 
         //function onCardDrop(cardElement, sourceColumnElement, targetColumnElement) {

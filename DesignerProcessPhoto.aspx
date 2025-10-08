@@ -498,6 +498,34 @@
 
             return col;
         }
+
+        function reloadColumnHeader(statusKey, items) {
+            // پیدا کردن ستون مربوطه
+            const column = document.querySelector(`.kanban-column[data-status="${statusKey}"]`);
+            if (!column) return;
+
+            // پیدا کردن هدر
+            const header = column.querySelector('.kanban-header h5');
+            if (!header) return;
+
+            // پیدا کردن label از statuses
+            const statusObj = statuses.find(s => s.key === statusKey);
+            const label = statusObj?.label || statusKey;
+
+            // مقدار جدید
+            header.textContent = `${label} (${items.length})`;
+        }
+
+        function getItemsByStatus(statusKey) {
+            const column = document.querySelector(`.kanban-column[data-status="${statusKey}"]`);
+            if (!column) return [];
+
+            // همه کارت‌های داخل ستون
+            const cards = column.querySelectorAll('.project-card');
+            return Array.from(cards).map(card => card.dataset.item ? JSON.parse(card.dataset.item) : card);
+
+        }
+
         function onCardDrop(cardElement, sourceColumnElement, targetColumnElement) {
             const sourceStatus = sourceColumnElement.dataset.status;
             const targetStatus = targetColumnElement.dataset.status;
@@ -848,6 +876,9 @@
                         }
                         onCardDrop(draggedCard, fromColumn, toColumn);
                         cleanupChecklistState();
+
+                        reloadColumnHeader(sourceId, getItemsByStatus(sourceId));
+                        reloadColumnHeader(targetId, getItemsByStatus(targetId));
                     } else {
                         $(checklistCancel).trigger('click');
                     }
@@ -954,6 +985,10 @@
         window.addEventListener('DOMContentLoaded', async () => {
             showProgress();
 
+            if (!isLoginedUserStaffTeam()) {
+                $('#filter_Designer').hide();
+            }
+
             await fillAllFiltersAsync();
 
             await getWorkerStepsAsync();
@@ -1041,6 +1076,9 @@
         }
     </script>
     <script>
+        let sourceId;
+        let targetId;
+
         async function loadPageAsync() {
             // Initialize kanbanData keys
             statuses.forEach(status => {
@@ -1093,7 +1131,7 @@
             // اینجا به همه sortable ها اضافه می‌کنیم که هنگام انتقال کارت، مودال باز بشه.
 
             const allProjectLists = document.querySelectorAll('.project-list');
-
+ 
             allProjectLists.forEach(list => {
                 new Sortable(list, {
                     group: 'shared',
@@ -1116,8 +1154,9 @@
                         const targetInfo = statuses.find(s => s.key === targetCoolumn.dataset.status);
 
                         let projectId = $(draggedCard).attr('data-id');
-                        let sourceId = sourceColumn.dataset.status;
-                        let targetId = targetCoolumn.dataset.status;
+                        sourceId = sourceColumn.dataset.status;
+                        targetId = targetCoolumn.dataset.status;
+
 
 
                         // حذف کارت از ستون جدید (تا وقتی چک لیست تایید نشده)
@@ -1189,6 +1228,9 @@
                             } else {
                                 toColumn.appendChild(draggedCard); // کارت اصلی رو اضافه کن
                                 onCardDrop(draggedCard, fromColumn, toColumn);
+
+                                reloadColumnHeader(sourceId, getItemsByStatus(sourceId));
+                                reloadColumnHeader(targetId, getItemsByStatus(targetId));
                             }
                             hideProgress();
                         }, function (err) {

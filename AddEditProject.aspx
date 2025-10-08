@@ -3,18 +3,18 @@
 <asp:Content ID="Content1" ContentPlaceHolderID="Head" runat="Server">
     <style>
         .card-header {
-    display: flex;
-    justify-content: space-between; /* عناصر را در دو طرف قرار می‌دهد */
-    align-items: center; /* عناصر را به صورت عمودی وسط چین می‌کند */
-}
+            display: flex;
+            justify-content: space-between; /* عناصر را در دو طرف قرار می‌دهد */
+            align-items: center; /* عناصر را به صورت عمودی وسط چین می‌کند */
+        }
 
-.card-title {
-    order: 2; /* تنظیم ترتیب عنصر */
-}
+        .card-title {
+            order: 2; /* تنظیم ترتیب عنصر */
+        }
 
-.text-start {
-    order: 1; /* تنظیم ترتیب عنصر */
-}
+        .text-start {
+            order: 1; /* تنظیم ترتیب عنصر */
+        }
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="Server">
@@ -23,10 +23,10 @@
             <div class="card">
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <div class="text-start order-1">
-                    <button type="button" id="btn-submit-project" onclick="btnSubmitClicked(this);" class="btn btn-success">ثبت جزئیات کامل پروژه</button>
+                        <button type="button" id="btn-submit-project" onclick="btnSubmitClicked(this);" class="btn btn-success">ثبت جزئیات کامل پروژه</button>
                     </div>
                 </div>
-               <%-- <div class="card-header">
+                <%-- <div class="card-header">
                     <h3 class="card-title">تعریف پروژه</h3>
                     <div class="text-end">
                         <button type="button" id="btn-submit-project" onclick="btnSubmitClicked(this);" class="btn btn-primary">ثبت پروژه</button>
@@ -117,7 +117,7 @@
                             <label class="form-label required">دلیل عدم موفقیت</label>
                             <textarea id="failureReason" class="form-control" rows="2"></textarea>
                         </div>
-                      
+
                     </form>
                     <ul class="nav nav-tabs mt-4" id="projectTabs" role="tablist">
                         <li class="nav-item">
@@ -518,8 +518,9 @@
                             <img id="preview_img" src="assets/img/placeholder.png" style="max-width: 200px; max-height: 200px" />
                             <p id="photo-info"></p>
                         </div>
-                        <div class="text-end">
-                            <button type="button" onclick="btnSubmitModalPhotoClicked()" class="btn btn-success">ذخیره</button>
+                        <div class="text-center">
+                            <button type="button" onclick="btnSubmitModalPhotoClicked(true)" class="btn btn-success mx-2">ذخیره و بازگشت</button>
+                            <button type="button" id="btnModalPhotoSubmitAndNew" onclick="btnSubmitModalPhotoClicked(false)" class="btn btn-success mx-2">ذخیره و ثبت جدید</button>
                         </div>
                     </form>
                 </div>
@@ -1853,7 +1854,7 @@
 
 
 
-    
+
     <%--photos--%>
     <script>
         let photoEdittingId = '';
@@ -1861,6 +1862,7 @@
         function btnOpenModalPhotoClicked(localId) {
             let selectedPhotographer = '';
             if (localId) {
+                $('#btnModalPhotoSubmitAndNew').hide();
                 photoEdittingId = localId;
                 $('#modalAddPhoto').modal('show');
                 const index = photos.findIndex(x => x.localId === localId);
@@ -1887,20 +1889,21 @@
                         };
                         reader.readAsDataURL(selectedItem.photo);
                     }
-                   
+
 
                     $('#btnDeletePhoto').removeAttr('hidden');
                     $('#photo-info').text(selectedItem.photoName);
                 }
 
             } else {
+                $('#btnModalPhotoSubmitAndNew').show();
                 photoEdittingId = '';
                 $('#txt-photo-code').val('');
                 $('#txt-photo-desc').val('');
 
                 $('#photo_selector').attr('oldFile', '');
                 $('#photo_selector').val('');
-                
+
                 $('#preview_img').attr('src', 'assets/img/placeholder.png');
                 $('#photo-info').text('');
                 $('#btnDeletePhoto').attr('hidden', 'hidden');
@@ -1913,7 +1916,7 @@
                 $('#cmb-photographer').html(options);
             });
         }
-        function btnSubmitModalPhotoClicked() {
+        function btnSubmitModalPhotoClicked(closeAfterInsert) {
 
             let code = $('#txt-photo-code').val();
             if (!code) {
@@ -1946,7 +1949,7 @@
 
                 const currentPhoto = document.getElementById("photo_selector");
                 if (currentPhoto.files && currentPhoto.files[0]) {
-                    
+
                     if (!oldFile) {
                         currentPhotoFile = currentPhoto.files[0];
                         photos[index].photo = currentPhotoFile;
@@ -1956,6 +1959,7 @@
                         photos[index].url = null;
                     }
                 }
+                $('#modalAddPhoto').modal('hide');
 
             } else {
                 const currentPhoto = document.getElementById("photo_selector");
@@ -1974,10 +1978,25 @@
                     fileId: null,
                     url: null
                 });
+
+                if (closeAfterInsert) {
+                    $('#modalAddPhoto').modal('hide');
+                } else {
+                    $('#txt-photo-code').val('');
+                    $('#txt-photo-desc').val('');
+
+                    $('#photo_selector').attr('oldFile', '');
+                    $('#photo_selector').val('');
+
+                    $('#preview_img').attr('src', 'assets/img/placeholder.png');
+                    $('#photo-info').text('');
+                    $('#btnDeletePhoto').attr('hidden', 'hidden');
+
+                    toastr.success('ثبت موقت انجام شد', 'ثبت موقت');
+                }
             }
 
             isFormDirty = true;
-            $('#modalAddPhoto').modal('hide');
             showPhotos();
         }
         function showPhotos() {
@@ -2082,7 +2101,7 @@
 
 
         function uploadFileAsync(projectId, photo) {
-           
+
             let formData = new FormData();
             formData.append("file", photo.photo);
 

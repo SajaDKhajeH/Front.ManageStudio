@@ -48,7 +48,7 @@
                                     <select onchange="refreshData()" id="filter_typeId">
                                     </select>
                                 </div>
-                              <%--  <div class="col-md-2">
+                                <%--  <div class="col-md-2">
                                     <button id="filterBtn" class="btn btn-bg-warning w-100">اعمال فیلتر</button>
                                 </div>--%>
                                 <div class="col-md-3">
@@ -169,7 +169,7 @@
                         </div>
                         <div class="fv-row mb-7" id="div_DurationForSend">
                             <label class="fs-6 fw-bold mb-2" id="d_lbl_DusrationForSend"></label>
-                            <input type="number" id="d_DurationForSend" maxlength="1000" class="form-control form-control-solid" placeholder="مدت زمان" />
+                            <input type="number" id="d_DurationForSend" maxlength="365" class="form-control form-control-solid" placeholder="مدت زمان" />
                         </div>
                         <div class="fv-row mb-15" id="div_DescForUser">
                             <label class="fs-6 fw-bold mb-2">توضیحات برای کاربر</label>
@@ -273,6 +273,10 @@
                                     </label>
                                 </div>
                             </div>
+                            <%--   <div class="fv-row mb-7" id="divDurationForSend">
+                                <label class="fs-6 fw-bold mb-2" id="d_lbl_durationForSend"></label>
+                                <input type="number" id="durationForSend" maxlength="365" class="form-control form-control-solid" placeholder="مدت زمان" />
+                            </div>--%>
                         </div>
                     </div>
                 </div>
@@ -308,7 +312,6 @@
         var div_DurationForSend = document.getElementById('div_DurationForSend');
         var div_DescForUser = document.getElementById('div_DescForUser');
         var div_Show_SendFor_Men_Or_Women = document.getElementById('div_Show_SendFor_Men_Or_Women');
-        var ShowDurationForSend = false;
         var currentTypeId = "";
         var editData = false;
         $("#btn_submitdata").click(function (e) {
@@ -355,6 +358,13 @@
                 var defulatsms = $("#d_defaultsms").val();
                 var SendForWomen = $("#d_SendForWomen").prop("checked");
                 var SendForMen = $("#d_SendForMen").prop("checked");
+                let sendDaysToEvent = 0;
+                try {
+                    sendDaysToEvent = parseInt($("#d_DurationForSend").val());
+                } catch {
+                    sendDaysToEvent = 0;
+                }
+                
 
                 let route = '';
                 let method = 'POST';
@@ -368,6 +378,7 @@
                         active: active,
                         notificationTemplate: defulatsms,
                         priority: parseInt(priority),
+                        sendDaysToEvent: sendDaysToEvent,
                         sendToFather: SendForMen,
                         sendToMother: SendForWomen,
                         isRemovable: true,
@@ -590,15 +601,13 @@
                     }
 
                     //نمایش مدت زمان ارسال پیام
-                    ShowDurationForSend = filterTypeId == NotificationTemplate;
-                    if (ShowDurationForSend) {
+                    if (result.canSetSendDaysToEvent) {
                         div_DurationForSend.classList.remove('d-none');
-                        //div_DurationForSend.style.visibility = 'visible';
                     }
                     else {
                         div_DurationForSend.classList.add('d-none');
-                        //div_DurationForSend.style.visibility = 'hidden';
                     }
+
 
                     ////توضیحات برای کاربر
                     if (result.descForUser) {
@@ -670,13 +679,13 @@
             pageIndex--;
             loadTableDataBasicData();
         });
-        function refreshData(){
+        function refreshData() {
             pageIndex = 0;
             loadTableDataBasicData();
         };
         // اعمال فیلتر
         //$("#filterBtn").click(function () {
-            
+
         //});
         let dataTableRows = [];
         function loadTableDataBasicData() {
@@ -788,6 +797,10 @@
                 $("#message_active").prop("checked", result.active);
                 $("#txt_message").val(result.templateText);
                 $("#lbl_message_keyword").text("کلید واژه ها: " + result.keywords);
+
+                //$("#d_lbl_durationForSend").text("روز مانده به " + result.title);
+                //$('#durationForSend').val(result.sendDaysToEvent);
+
             }, function (err) {
                 ShowError("خطا در دریافت اطلاعات");
             });
@@ -798,7 +811,7 @@
             const active = $("#message_active").prop("checked");
             const sendFather = $('#chkFather').is(':checked');
             const sendMother = $('#chkMother').is(':checked');
-
+            //let sendDaysToEvent = parseInt($("#durationForSend").val());
 
             const route = '/NotificationTemplate/Update';
             //if (!userId) {
@@ -811,6 +824,7 @@
                 active: active,
                 notificationTemplate: notificationTemplate,
                 priority: 0,
+                //sendDaysToEvent: sendDaysToEvent,
                 sendToFather: sendFather,
                 sendToMother: sendMother,
                 isRemovable: true,
