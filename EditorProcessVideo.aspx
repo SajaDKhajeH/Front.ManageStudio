@@ -364,7 +364,7 @@
                 <button class="btn btn-sm btn-light-primary" onclick="showVideos('${item.id}')">
                     <i class="bi bi-images"></i> مشاهده فیلم ها
                 </button>
-                <button class="btn btn-sm btn-light-info" onclick="openLogsModal('${item.id}')">
+                <button id="btn-desc-${item.id}" ${(item.statusId == 0 ? 'hidden="hidden"' : '')} class="btn btn-sm btn-light-info" onclick="openLogsModal('${item.id}')">
                     <i class="bi bi-info-circle"></i> توضیحات
                 </button>
             </div>
@@ -747,6 +747,12 @@
 
                         reloadColumnHeader(sourceId, getItemsByStatus(sourceId));
                         reloadColumnHeader(targetId, getItemsByStatus(targetId));
+
+                        if (targetId == 0) {
+                            $('#btn-desc-' + projectId).attr('hidden', 'hidden');
+                        } else {
+                            $('#btn-desc-' + projectId).removeAttr('hidden');
+                        }
                     } else {
                         $(checklistCancel).trigger('click');
                     }
@@ -1094,6 +1100,13 @@
 
                                     reloadColumnHeader(sourceId, getItemsByStatus(sourceId));
                                     reloadColumnHeader(targetId, getItemsByStatus(targetId));
+
+
+                                    if (targetId == 0) {
+                                        $('#btn-desc-' + projectId).attr('hidden', 'hidden');
+                                    } else {
+                                        $('#btn-desc-' + projectId).removeAttr('hidden');
+                                    }
                                 }
                                 hideProgress();
                             }, function (err) {

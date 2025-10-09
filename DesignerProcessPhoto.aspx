@@ -148,11 +148,11 @@
                             <div class="col-md-4">
                                 <div class="d-flex flex-stack" style="margin: 3px">
                                     <label class="form-check form-switch form-check-custom form-check-solid">
-                                     <span class="form-check-label fw-bold text-dark">روز گذشته از ماندن در آخرین مرحله:</span>
-                                     <input type="text" id="filter_DayPastFromLastStep" class="form-control" placeholder="تعداد روز">
+                                        <span class="form-check-label fw-bold text-dark">روز گذشته از ماندن در آخرین مرحله:</span>
+                                        <input type="text" id="filter_DayPastFromLastStep" class="form-control" placeholder="تعداد روز">
                                     </label>
                                 </div>
-                                
+
                             </div>
                             <div class="col-md-2">
                                 <div class="d-flex flex-stack" style="margin: 3px">
@@ -365,7 +365,7 @@
                 <button class="btn btn-sm btn-light-primary" onclick="showPhotos('${item.id}')">
                     <i class="bi bi-images"></i> مشاهده عکس‌ها
                 </button>
-                <button class="btn btn-sm btn-light-info" onclick="openLogsModal('${item.id}')">
+                <button id="btn-desc-${item.id}" ${(item.statusId == 0 ? 'hidden="hidden"' : '')} class="btn btn-sm btn-light-info" onclick="openLogsModal('${item.id}')">
                     <i class="bi bi-info-circle"></i> توضیحات
                 </button>
             </div>
@@ -879,6 +879,12 @@
 
                         reloadColumnHeader(sourceId, getItemsByStatus(sourceId));
                         reloadColumnHeader(targetId, getItemsByStatus(targetId));
+
+                        if (targetId == 0) {
+                            $('#btn-desc-' + projectId).attr('hidden', 'hidden');
+                        } else {
+                            $('#btn-desc-' + projectId).removeAttr('hidden');
+                        }
                     } else {
                         $(checklistCancel).trigger('click');
                     }
@@ -1131,7 +1137,7 @@
             // اینجا به همه sortable ها اضافه می‌کنیم که هنگام انتقال کارت، مودال باز بشه.
 
             const allProjectLists = document.querySelectorAll('.project-list');
- 
+
             allProjectLists.forEach(list => {
                 new Sortable(list, {
                     group: 'shared',
@@ -1231,6 +1237,11 @@
 
                                 reloadColumnHeader(sourceId, getItemsByStatus(sourceId));
                                 reloadColumnHeader(targetId, getItemsByStatus(targetId));
+                                if (targetId == 0) {
+                                    $('#btn-desc-' + projectId).attr('hidden', 'hidden');
+                                } else {
+                                    $('#btn-desc-' + projectId).removeAttr('hidden');
+                                }
                             }
                             hideProgress();
                         }, function (err) {
