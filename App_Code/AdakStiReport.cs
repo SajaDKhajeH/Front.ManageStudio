@@ -72,7 +72,7 @@ public class AdakStiReportBuilder
                     MultipleFiles = false
                 };
 
-                Report.ExportDocument(format, ms);
+                Report.ExportDocument(format, ms, settings);
             }
             if (File.Exists(HttpContext.Current.Server.MapPath(path)))
             {
