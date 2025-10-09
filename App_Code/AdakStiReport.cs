@@ -1,4 +1,5 @@
 ﻿using Stimulsoft.Report;
+using Stimulsoft.Report.Export;
 using System.Collections.Generic;
 using System.IO;
 using System.Web;
@@ -45,15 +46,34 @@ public class AdakStiReportBuilder
         }
         return this;
     }
-    public string SaveImage(string path)
+    public string SaveFile(string path, StiExportFormat format)
     {
         path = GetSpecialPath(path);
         Report.RegReportDataSources();
         Report.Compile();
         Report.Render();
-        using (MemoryStream ms = new MemoryStream())
+        using (var ms = new MemoryStream())
         {
-            Report.ExportDocument(StiExportFormat.Image, ms);
+            if (format == StiExportFormat.Pdf)
+            {
+                var exportSettings = new StiPdfExportSettings
+                {
+                    EmbeddedFonts = true
+                };
+                Report.ExportDocument(format, ms, exportSettings);
+            }
+            else
+            {
+                var settings = new StiImageExportSettings
+                {
+                    ImageFormat = StiImageFormat.Color,
+                    ImageResolution = 300,
+                    ImageType = StiImageType.Jpeg,
+                    MultipleFiles = false
+                };
+
+                Report.ExportDocument(format, ms, settings);
+            }
             if (File.Exists(HttpContext.Current.Server.MapPath(path)))
             {
                 File.Delete(HttpContext.Current.Server.MapPath(path));
@@ -69,6 +89,24 @@ public class AdakStiReportBuilder
         Report.Dispose();
         return path;
     }
+    public string SavePDF(string path)
+    {
+        path = GetSpecialPath(path);
+        Report.RegReportDataSources();
+        Report.Compile();
+        Report.Render();
+        using (var ms = new MemoryStream())
+        {
+            var pdfExportSettings = new StiPdfExportSettings
+            {
+                EmbeddedFonts = true, // تعبیه فونت
+            };
+            Report.ExportDocument(StiExportFormat.Pdf, ms, pdfExportSettings);
+            File.WriteAllBytes(HttpContext.Current.Server.MapPath(path), ms.ToArray());
+        }
+        Report.Dispose();
+        return path;
+    }
     public bool SavePNG(string path)
     {
         path = GetSpecialPath(path);
@@ -78,24 +116,6 @@ public class AdakStiReportBuilder
         using (MemoryStream ms = new MemoryStream())
         {
             Report.ExportDocument(StiExportFormat.ImagePng, ms);
-            File.WriteAllBytes(HttpContext.Current.Server.MapPath(path), ms.ToArray());
-        }
-        Report.Dispose();
-        return true;
-    }
-    public bool SavePDF(string path)
-    {
-        path = GetSpecialPath(path);
-        Report.RegReportDataSources();
-        Report.Compile();
-        Report.Render();
-        using (MemoryStream ms = new MemoryStream())
-        {
-            Stimulsoft.Report.Export.StiPdfExportSettings pdfExportSettings = new Stimulsoft.Report.Export.StiPdfExportSettings
-            {
-                EmbeddedFonts = true, // تعبیه فونت
-            };
-            Report.ExportDocument(StiExportFormat.Pdf, ms, pdfExportSettings);
             File.WriteAllBytes(HttpContext.Current.Server.MapPath(path), ms.ToArray());
         }
         Report.Dispose();

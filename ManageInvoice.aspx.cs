@@ -98,7 +98,7 @@ namespace AdakStudio
                 var relativePath = AdakStiReportBuilder.WithName("invoice.mrt")
                      .WithData(factorDetails)
                      .WithVaiables(variables)
-                     .SaveImage(url);
+                     .SaveFile(url, Stimulsoft.Report.StiExportFormat.ImageJpeg);
 
                 return new
                 {
