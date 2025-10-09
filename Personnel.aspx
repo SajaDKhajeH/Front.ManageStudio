@@ -853,6 +853,7 @@
             $('#tab-video-steps').attr('hidden', 'hidden');
             $('#tab-photo-steps').attr('hidden', 'hidden');
             $('#tab-project-status').attr('hidden', 'hidden');
+            $('#discountPercentCol').attr('hidden', 'hidden');
 
             setTimeout(function () {
                 if (roleId === SecretaryRole) {
@@ -860,6 +861,7 @@
                     $('#tab-photo-steps').removeAttr('hidden');
                     $('#tab-menus').removeAttr('hidden');
                     $('#tab-project-status').removeAttr('hidden');
+                    $('#discountPercentCol').removeAttr('hidden');
                     const tab = document.querySelector('#tab-menus a');
                     if (tab) {
                         const tabTrigger = new bootstrap.Tab(tab);
@@ -911,17 +913,25 @@
                 for (var i = 0; i < items.length; i++) {
                     var item = items[i];
                     if (tableId === '#table-tab-project-types') {
-                        html +=
-                            `
-                                <tr id='${(item.id ? item.id : '')}' row-id='${item.rowId}'>
-                                    <td>${item.title}</td>
-                                    <td><input type="checkbox" ${item.canView ? 'checked' : ''} class="can-view" /></td>
+
+                        let discountCol = '';
+                        if (!$('#discountPercentCol').is('[hidden]')) {
+                            discountCol =
+                                `
                                     <td>
                                         <div class="discount-wrapper">
                                             <input type="number" class="discount-input" min="0" max="100" placeholder="درصد تخفیف" value="${item.discountPercent || ''}" />
                                             <span>%</span>
                                         </div>
                                     </td>
+                                `;
+                        }
+                        html +=
+                            `
+                                <tr id='${(item.id ? item.id : '')}' row-id='${item.rowId}'>
+                                    <td>${item.title}</td>
+                                    <td><input type="checkbox" ${item.canView ? 'checked' : ''} class="can-view" /></td>
+                                    ${discountCol}
                                 </tr>
                         `;
                     } else {
