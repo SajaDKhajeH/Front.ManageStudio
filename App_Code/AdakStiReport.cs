@@ -56,14 +56,22 @@ public class AdakStiReportBuilder
         {
             if (format == StiExportFormat.Pdf)
             {
-                var pdfExportSettings = new StiPdfExportSettings
+                var exportSettings = new StiPdfExportSettings
                 {
                     EmbeddedFonts = true
                 };
-                Report.ExportDocument(format, ms, pdfExportSettings);
+                Report.ExportDocument(format, ms, exportSettings);
             }
             else
             {
+                var settings = new StiImageExportSettings
+                {
+                    ImageFormat = StiImageFormat.Color,
+                    ImageResolution = 300,
+                    ImageType = StiImageType.Jpeg,
+                    MultipleFiles = false
+                };
+
                 Report.ExportDocument(format, ms);
             }
             if (File.Exists(HttpContext.Current.Server.MapPath(path)))
