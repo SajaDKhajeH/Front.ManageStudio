@@ -94,11 +94,11 @@ namespace AdakStudio
                     { "StudioAddress",studio.Address }
                 };
                 //string url = $"files/temp/{Guid.NewGuid().ToString("N")}.jpg";
-                string url = $"Files/Factors/{guid}.jpg";
+                string url = $"Files/Factors/{guid}.pdf";
                 var relativePath = AdakStiReportBuilder.WithName("invoice.mrt")
                      .WithData(factorDetails)
                      .WithVaiables(variables)
-                     .SaveImage(url);
+                     .SaveFile(url, Stimulsoft.Report.StiExportFormat.Pdf);
 
                 return new
                 {
