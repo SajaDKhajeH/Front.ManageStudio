@@ -1057,13 +1057,13 @@
                                 <td>${item.code}</td>
                                 <td>
                                     <button
-                                        class="btn btn-link p-0"
+                                        class="btn btn-link p-0 log-popover"
                                         type="button"
                                         data-bs-toggle="popover"
                                         data-bs-placement="top"
                                         data-bs-trigger="focus"
                                         title="توضیحات فیلم"
-                                        data-bs-content="${item.desc}">
+                                        data-log="${item.desc}">
                                         مشاهده
                                     </button>
                                 </td>
@@ -1082,6 +1082,7 @@
 
             $('#table-videos').html(html);
             $('#count-videos').html(videos.length);
+            setPopoverConfig();
         }
         function btnDeleteVideoClicked(localId) {
             if (confirm('از حذف فیلم اطمینان دارید ؟')) {
@@ -1558,24 +1559,25 @@
                 $('#count-logs').html(items.length);
                 let html = items.map(generateLogRow).join('');
                 $('#table-log').html(html);
+                setPopoverConfig();
+            });
+        }
+        function setPopoverConfig() {
+            document.querySelectorAll('.log-popover').forEach(el => {
+                const raw = el.dataset.log || '';
+                const encoded = raw
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/\n/g, '<br>');
 
-                document.querySelectorAll('.log-popover').forEach(el => {
-                    const raw = el.dataset.log || '';
-                    const encoded = raw
-                        .replace(/&/g, '&amp;')
-                        .replace(/</g, '&lt;')
-                        .replace(/>/g, '&gt;')
-                        .replace(/\n/g, '<br>');
-
-                    new bootstrap.Popover(el, {
-                        html: true,
-                        content: encoded,
-                        trigger: 'focus',
-                        placement: 'top',
-                        title: 'متن لاگ'
-                    });
+                new bootstrap.Popover(el, {
+                    html: true,
+                    content: encoded,
+                    trigger: 'focus',
+                    placement: 'top',
+                    title: 'جزئیات'
                 });
-
             });
         }
         function generateLogRow(item) {
@@ -1588,7 +1590,7 @@
                           <button
                               class="btn btn-link p-0 log-popover"
                               type="button"
-                              title="متن لاگ"
+                              title="جزئیات"
                               data-log="${item.text}">
                               مشاهده
                           </button>
@@ -2009,13 +2011,13 @@
                                 <td>${item.code}</td>
                                 <td>
                                     <button
-                                        class="btn btn-link p-0"
+                                        class="btn btn-link p-0 log-popover"
                                         type="button"
                                         data-bs-toggle="popover"
                                         data-bs-placement="top"
                                         data-bs-trigger="focus"
-                                        title="توضیحات عکس"
-                                        data-bs-content="${item.desc}">
+                                        title="جزئیات"
+                                        data-log="${item.desc}">
                                         مشاهده
                                     </button>
                                 </td>
@@ -2034,6 +2036,8 @@
 
             $('#table-photos').html(html);
             $('#count-photos').html(photos.length);
+
+            setPopoverConfig();
         }
         function btnDeletePhotoClicked(localId) {
             if (confirm('از حذف عکس اطمینان دارید ؟')) {
