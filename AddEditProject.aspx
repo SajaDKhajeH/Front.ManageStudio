@@ -419,29 +419,15 @@
                             <table class="table table-sm">
                                 <thead>
                                     <tr>
-                                        <th>متن</th>
-                                        <th>تاریخ - ساعت ثبت</th>
+                                        <th>شماره همراه</th>
+                                        <th>زمان ثبت</th>
                                         <th>ثبت کننده</th>
+                                        <th>وضیعت ارسال</th>
+                                        <th>متن</th>
                                     </tr>
                                 </thead>
-                                <tbody>
-                                    <tr>
-                                        <td>
-                                            <button
-                                                class="btn btn-link p-0"
-                                                type="button"
-                                                data-bs-toggle="popover"
-                                                data-bs-placement="top"
-                                                data-bs-trigger="focus"
-                                                title="متن پیامک"
-                                                data-bs-content="این عکس مربوط به نمای جنوبی پروژه است. گرفته شده در نور روز با دوربین اصلی.">
-                                                مشاهده
-                                            </button>
-                                        </td>
-                                        <td>1403/03/01 - 14:30</td>
-                                        <td>سجاد کوچه</td>
 
-                                    </tr>
+                                <tbody id="table-sms">
                                 </tbody>
                             </table>
                         </div>
@@ -695,6 +681,46 @@
                 </div>
                 <button type="submit" class="btn btn-sm btn-success">ثبت</button>
             </form>
+        </div>
+    </div>
+
+
+
+
+    <div class="modal fade" id="modalAddSms" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">ارسال پیامک به خانواده</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button>
+                </div>
+                <div class="modal-body">
+                    <textarea id="txtMessageText" class="form-control" rows="4" placeholder="متن پیامک را وارد کنید..."></textarea>
+                    <label class="fs-6 fw-bold mb-2" id="lbl_message_keyword">{{عنوان خانواده}}-{{مبلغ بدهی}}-{{لینک پرداخت}}</label>
+                    <div class="fv-row mb-7">
+                        <div class="col-md-6 fv-row">
+                            <div class="d-flex flex-stack" style="margin: 3px">
+                                <label class="form-check form-switch form-check-custom form-check-solid">
+                                    <input id="chkFather" class="form-check-input" type="checkbox" />
+                                    <span class="form-check-label fw-bold text-dark">ارسال به آقا</span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-6 fv-row">
+                            <div class="d-flex flex-stack" style="margin: 3px">
+                                <label class="form-check form-switch form-check-custom form-check-solid">
+                                    <input id="chkMother" class="form-check-input" type="checkbox" />
+                                    <span class="form-check-label fw-bold text-dark">ارسال به خانم</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">بستن</button>
+                    <button type="button" onclick="btnSendMessageClicked(this);" class="btn btn-primary">ارسال</button>
+                </div>
+            </div>
         </div>
     </div>
 </asp:Content>
@@ -1540,6 +1566,111 @@
 
     </script>
 
+
+    <%--sms--%>
+    <script>
+        function btnSendMessageClicked(button) {
+            let message = $('#txtMessageText').val();
+            if (!message) {
+                toastr.warning('لطفاً متن پیام را وارد کنید', 'متن پیام');
+                return;
+            }
+            let sendToFather = $('#chkFather').is(':checked');
+            let sendToMother = $('#chkMother').is(':checked');
+
+            if (!sendToFather && !sendToMother) {
+                toastr.warning('شخصی برای ارسال پیام انتخاب نشده!');
+                return;
+            }
+            let projectIds = [];
+            projectIds.push(projectId);
+            let projectSendMessageCommand =
+            {
+                projectIds: projectIds,
+                projectStatusId: 0,
+                sendToFather: sendToFather,
+                sendToMother: sendToMother,
+                message: message
+            };
+
+            let btn = $(button);
+            let defaultText = btn.html();
+            function setDisable() {
+                btn.attr('disabled', 'disabed');
+                btn.html('لطفاً منتظر بمانید ...');
+            }
+            function setEnable() {
+                btn.removeAttr('disabled');
+                btn.html(defaultText);
+            }
+            setDisable();
+
+            let route = '/Project/SendSms';
+
+            ajaxPost(route, projectSendMessageCommand, function (res) {
+                showSmsAsync();
+                if (res.success) {
+                    let errors = res.data;
+                    if (errors.length === 0) {
+                        $('#smsModal').modal('hide');
+                        toastr.success("پیام ها با موفقیت ارسال شدند");
+                    } else {
+                        let errMessage = errors.map(error =>
+                            error.message
+                        ).join('\r\n');
+                        toastr.error(errMessage, 'برخی پیام ها ارسال نشدند');
+                    }
+                } else {
+                    ShowError(res.message);
+                }
+                setEnable();
+            }, function (err) {
+                ajaxCallErrorLog(err);
+                setEnable();
+            });
+        }
+
+        async function showSmsAsync() {
+            $('#table-sms').html('');
+            $('#count-sms').html('0');
+
+            if (!projectId) {
+                return;
+            }
+            //در دست طراحی
+            const route = `/Notification/GetNotifications`;
+            let query = `?pageIndex=${0}&pageSize=${110}&projectId=${projectId}`;
+
+            await ajaxGet(route + query, function (res) {
+                let items = res.items;
+                $('#count-sms').html(items.length);
+                let html = items.map(generateSmsRow).join('');
+                $('#table-sms').html(html);
+                setPopoverConfig();
+            });
+        }
+
+        function generateSmsRow(item) {
+            return `
+                  <tr>
+                      <td>${item.mobile}</td>
+                      <td>${convertEnglishToPersianNumbers(item.creationDateTime)}</td>
+                      <td>${item.creator}</td>
+                      <td>${item.statusText}</td>
+                      <td>
+                          <button
+                              class="btn btn-link p-0 log-popover"
+                              type="button"
+                              title="جزئیات"
+                              data-log="${item.text}">
+                              متن پیام
+                          </button>
+                      </td>
+                  </tr>
+                `;
+        }
+    </script>
+
     <%--logs--%>
     <script>
 
@@ -2249,7 +2380,8 @@
                 showSchedulesAsync(),
                 showInvoicesAsync(),
                 showPaymentsAsync(),
-                showLogsAsync()
+                showLogsAsync(),
+                showSmsAsync()
             ]);
 
             if (familyId) {
