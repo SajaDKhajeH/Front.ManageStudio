@@ -227,7 +227,7 @@
                         <div class="kanban-board">
                             <div id="kanban-container" class="d-flex gap-3 w-100"></div>
                         </div>
-                        <button class="btn btn-sm btn-light w-100 mt-2" onclick="openSMSModal()" style="display: none">ارسال پیامک</button>
+                        <%--<button class="btn btn-sm btn-light w-100 mt-2" onclick="openSMSModal()">ارسال پیامک</button>--%>
                     </div>
                 </div>
             </div>
@@ -357,15 +357,10 @@
         let stepIdForSendMessage = '';
         function openSMSModal(stepId) {
             stepIdForSendMessage = stepId;
-            //const cards = document.querySelectorAll('.project-card');
-            //const ids = Array.from(cards).filter(card => card.getAttribute('status-id') === stepIdForSendMessage).map(card => card.getAttribute('data-id'));
-            //if (ids.length === 0) {
-            //    toastr.warning('هیچ خانواده ای در این مرحله برای ارسال پیامک وجود ندارد!', 'ارسال پیامک');
-            //    return;
-            //}
             const modal = new bootstrap.Modal(document.getElementById('smsModal'));
             modal.show();
         }
+
         function btnSendMessageClicked(button) {
             const cards = document.querySelectorAll('.project-card');
             const ids = Array.from(cards).filter(card => card.getAttribute('status-id') === stepIdForSendMessage).map(card => card.getAttribute('data-id'));
