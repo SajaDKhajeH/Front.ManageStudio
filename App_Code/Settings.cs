@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using System.Threading.Tasks;
+using System.Web;
 
 /// <summary>
 /// Summary description for Settings
@@ -10,7 +11,19 @@ public class Settings
     {
         get
         {
-            return "not implemmented";
+            return "";
+            //string jwtToken = HttpContext.Current.Request.Headers["X-CSRF-Token"];
+            //string origin = $"https://{HttpContext.Current.Request.Url.Host}";
+
+            //string route = "/Tenant/GetTenantInfoForReport";
+            //var studioRes =
+            //    Task.Run(async () => await MyHttpClient
+            //        .WithOrigin(origin)
+            //        .WithToken(jwtToken)
+            //        .GetAsync<GetTenantInfoForReport>(route)
+            //    ).Result;
+
+            //return studioRes.Data?.Title;
         }
     }
     public static string Website_Url

@@ -4,7 +4,7 @@
 
 <html lang="en" direction="rtl" dir="rtl" style="direction: rtl">
 <head>
-   <base href="../../../">
+    <base href="../../../">
     <title>پرداخت آنلاین</title>
     <meta name="description" content="" />
     <meta name="keywords" content="آتلیه" />
@@ -63,14 +63,13 @@
         <hr>
         <h5 class="text-primary">نام خانواده: <span class="fw-bold" id="familyTitle"></span></h5>
         <h5 class="text-danger">مبلغ قابل پرداخت: <span class="fw-bold" id="payPrice"></span></h5>
-         <hr>
+        <hr>
         <button onclick="GoToPayment()" class="btn btn-primary payment-btn">پرداخت</button>
-         <div id="enemadBox" class="text-center border rounded p-3 shadow-sm" style="max-width: 300px; background-color: #f9f9f9;">
-                    
-                </div>
+        <div id="enemadBox" class="text-center border rounded p-3 shadow-sm" style="max-width: 300px; background-color: #f9f9f9;">
+        </div>
     </div>
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-</body>  
+    <script src="assets/js/jquery-3.6.0.min.js"></script>
+</body>
 </html>
 <script type="text/javascript">
     var k = "";
@@ -98,7 +97,7 @@
         });
     }
     $(document).ready(function () {
-        
+
         let params = new URLSearchParams(document.location.search);
         k = params.get("p");
 
@@ -123,7 +122,7 @@
                 alert("خطا در دریافت اطلاعات پرداخت");
             }
         });
-        
+
     });
-    
-</script> 
+
+</script>

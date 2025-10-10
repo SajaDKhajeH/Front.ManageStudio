@@ -5,16 +5,74 @@
 <head runat="server">
     <link href="assets/css/progress.threedot.css" rel="stylesheet" />
     <title>مدیریت آتلیه</title>
+
+     <meta name="description" content="" />
+ <meta name="keywords" content="آتلیه" />
+ <meta charset="utf-8" />
+ <meta property="og:locale" content="en_US" />
+ <meta property="og:type" content="article" />
+ <meta property="og:title" content="سامانه مدیریت آتلیه" />
+ <meta property="og:url" content="https://keenthemes.com/metronic" />
+ <meta property="og:site_name" content="Keenthemes | Metronic" />
+ <link rel="canonical" href="https://preview.keenthemes.com/metronic8" />
+ <link rel="shortcut icon" href="<%Response.Write(SpecialStudio.Logo); %>" />
+ <link href="assets/plugins/global/plugins.bundle.rtl.css" rel="stylesheet" type="text/css" />
+ <link href="assets/css/style.bundle.rtl.css" rel="stylesheet" type="text/css" />
+ <style>
+     @font-face {
+         font-family: 'ISW';
+         src: url('assets/Fonts/IRANSANSWEB.TTF');
+     }
+
+     body {
+         font-family: 'ISW', Tahoma, sans-serif;
+         direction: rtl;
+         background-color: #f8f9fa;
+     }
+
+     .payment-container {
+         max-width: 450px;
+         margin: 50px auto;
+         padding: 30px;
+         background: white;
+         border-radius: 10px;
+         box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+         text-align: center;
+     }
+
+     .payment-logo {
+         max-width: 100px;
+         margin-bottom: 20px;
+     }
+
+     .payment-btn {
+         width: 100%;
+         font-size: 18px;
+     }
+ </style>
 </head>
 <body>
-    <div id="divMain" style="display:none">
-        <label id="lblTitle"></label>
+    <div id="divMain" style="display: none">
+        <%--        <label id="lblTitle"></label>
         <hr />
         <br />
         <label id="lblPrice"></label>
         <hr />
         <br />
-        <button onclick="btnGoToPGClicked(this);" id="btnPay">پرداخت</button>
+        <button onclick="btnGoToPGClicked(this);" id="btnPay">پرداخت</button>--%>
+
+        <div class="payment-container">
+            <img src="<%Response.Write(SpecialStudio.Logo); %>" alt="لوگوی آتلیه" class="payment-logo"/>
+            <h3 class="fw-bold"><%Response.Write(Settings.StudioName); %></h3>
+            <hr/>
+            <h5 class="text-primary">نام خانواده: <span class="fw-bold" id="lblTitle"></span></h5>
+            <h5 class="text-danger">مبلغ قابل پرداخت: <span class="fw-bold" id="lblPrice"></span></h5>
+            <hr/>
+            <button onclick="btnGoToPGClicked(this);" class="btn btn-primary payment-btn">پرداخت</button>
+            <div id="enemadBox" class="text-center border rounded p-3 shadow-sm" style="max-width: 300px; background-color: #f9f9f9;">
+            </div>
+        </div>
+
     </div>
     <div class="overlay" id="loader">
         <div class="dot-progress">
@@ -59,7 +117,7 @@
                 if (res.success) {
                     let data = res.data;
                     $('#lblTitle').html(data.title);
-                    $('#lblPrice').html(data.price);
+                    $('#lblPrice').html(PersianCurrencyFormatted(data.price) + ' ' + data.priceUnitText);
                 } else {
                     alert(res.message);
                 }
@@ -194,4 +252,13 @@
             alert(err.responseText);
         });
     }
+</script>
+<script>
+    function PersianCurrencyFormatted(amount) {
+        return convertEnglishToPersianNumbers((new Intl.NumberFormat().format(amount)).toString())
+    };
+    function convertEnglishToPersianNumbers(englishNumber) {
+        const persianDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+        return englishNumber.replace(/\d/g, (digit) => persianDigits[digit]);
+    };
 </script>

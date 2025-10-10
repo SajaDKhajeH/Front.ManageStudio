@@ -139,7 +139,24 @@
 
                         $('#divMain').html(html);
                     } else {
-                        alert(d.message);
+                        let html = '';
+                        html +=
+                            `
+                        <h5><span class="fw-bold">❌${res.data.message} </span></h5>
+                    `;
+                        html +=
+                            `
+                        <h5 class="text-danger"><span class="fw-bold">شماره پیگیری:</span></h5>
+                        <h5><span class="fw-bold">${t}</span></h5>
+                        <hr>
+                    `;
+                        html +=
+                            `
+                        <h5 class="text-danger"><span class="fw-bold">شناسه تراکنش:</span></h5>
+                        <h5><span class="fw-bold">${a}</span></h5>
+                        <hr>
+                    `;
+                        $('#divMain').html(html);
                     }
                 }
             },
