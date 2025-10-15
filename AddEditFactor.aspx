@@ -232,11 +232,11 @@
             if (discountType === "percent") {
                 document.getElementById("discountPercentContainer").classList.remove("d-none");
                 document.getElementById("discountAmountContainer").classList.add("d-none");
-                document.getElementById("factor_discountPercent").value="0";
+                //document.getElementById("factor_discountPercent").value="0";
             } else if (discountType === "amount") {
                 document.getElementById("discountPercentContainer").classList.add("d-none");
                 document.getElementById("discountAmountContainer").classList.remove("d-none");
-                document.getElementById("factor_discountAmount").value = "0";
+                //document.getElementById("factor_discountAmount").value = "0";
             }
             updateTable();
         }
@@ -434,11 +434,19 @@
                     $("#master_PageTitle").text("جزئیات فاکتور " + data.invoiceNumber);
                     $("#factor_Family").val(data.familyId);
                     $("#factor_Date").val(data.date);
-                    $("#factor_discountPercent").val(data.discountPercent);
+
+                    if (data.discountPercent > 0) {
+                        $("#factor_discountPercent").val(data.discountPercent);
+                        $('input[name="discountType"][value="percent"]').prop('checked', true);
+                    } else {
+                        $("#factor_discountAmount").val(data.discountPrice);
+                        $('input[name="discountType"][value="amount"]').prop('checked', true);
+                    }
+       
                     document.getElementById('factor_Family').style.display = 'none';
                     $("#factor_Family").change();
                     Productitems = data.invoiceDetails;
-                    updateTable();
+                    switchDiscountType();
                 }
                 else {
                     ShowError(res.message);
@@ -492,13 +500,10 @@
             });
 
             let factor_discountPercent = 0.0;
-            //if ($("#factor_discountPercent").val()) {
-            //    factor_discountPercent = parseFloat($("#factor_discountPercent").val());
-            //}
 
             const discountType = document.querySelector('input[name="discountType"]:checked').value;
             let discountValue = 0;
-            let discountPrice =0;
+            let discountPrice = 0;
 
             if (discountType === "percent") {
                 discountValue = document.getElementById("factor_discountPercent").value;
@@ -553,12 +558,28 @@
             var factor_Date = $("#factor_Date").val();
 
             let factor_discountPercent = 0.0;
-            if ($("#factor_discountPercent").val()) {
-                factor_discountPercent = parseFloat($("#factor_discountPercent").val());
+            let factor_discountPrice = 0.0;
+
+
+            const discountType = document.querySelector('input[name="discountType"]:checked').value;
+
+            if (discountType === "percent") {
+                if ($("#factor_discountPercent").val()) {
+                    factor_discountPercent = parseFloat($("#factor_discountPercent").val());
+                }
+            } else if (discountType === "amount") {
+                if ($("#factor_discountAmount").val()) {
+                    factor_discountPrice = parseFloat($("#factor_discountAmount").val());
+                }
             }
 
             if (factor_discountPercent < 0) {
-                toastr.warning('درصد تخفیف باید بیشتر از صفر باشد', 'تخفیف فاکتور');
+                toastr.warning('درصد تخفیف نباید منفی باشد', 'تخفیف فاکتور');
+                return;
+            }
+
+            if (factor_discountPrice < 0) {
+                toastr.warning('مبلغ تخفیف نباید منفی باشد', 'تخفیف فاکتور');
                 return;
             }
 
@@ -594,6 +615,7 @@
                 familyId: factor_Family,
                 date: factor_Date,
                 discountPercent: factor_discountPercent,
+                discountPrice: factor_discountPrice,
                 invoiceDetails: Productitems.map(item => ({
                     productId: item.productId,
                     price: item.price,
