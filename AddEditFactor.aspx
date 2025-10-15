@@ -119,26 +119,71 @@
                                                     </tbody>
                                                 </table>
                                                 <div id="div_Pay_A_Discount">
-                                                    <div class="row">
+                                                    <div class="row align-items-center">
+                                                        <!-- نوع تخفیف -->
+                                                        <div class="col-lg-3">
+                                                            <label class="fs-6 fw-bold mb-2">نوع تخفیف</label>
+                                                            <div class="d-flex">
+                                                                <div class="form-check me-3">
+                                                                    <input
+                                                                        class="form-check-input"
+                                                                        type="radio"
+                                                                        name="discountType"
+                                                                        value="percent"
+                                                                        id="discountTypePercent"
+                                                                        checked
+                                                                        onchange="switchDiscountType()" />
+                                                                    <label class="form-check-label" for="discountTypePercent">
+                                                                        درصدی
+                                                                    </label>
+                                                                </div>
+                                                                <div class="form-check">
+                                                                    <input
+                                                                        class="form-check-input"
+                                                                        type="radio"
+                                                                        name="discountType"
+                                                                        value="amount"
+                                                                        id="discountTypeAmount"
+                                                                        onchange="switchDiscountType()" />
+                                                                    <label class="form-check-label" for="discountTypeAmount">
+                                                                        مبلغی
+                                                                    </label>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+                                                        <!-- درصد تخفیف -->
+                                                        <div class="col-lg-3" id="discountPercentContainer">
+                                                            <label class="fs-6 fw-bold mb-2">درصد تخفیف %</label>
+                                                            <input
+                                                                type="number"
+                                                                id="factor_discountPercent"
+                                                                class="form-control"
+                                                                min="0"
+                                                                max="100"
+                                                                placeholder="درصد تخفیف"
+                                                                onchange="updateTable()" />
+                                                        </div>
+
+                                                        <!-- مبلغ تخفیف -->
+                                                        <div class="col-lg-3 d-none" id="discountAmountContainer">
+                                                            <label class="fs-6 fw-bold mb-2">مبلغ تخفیف</label>
+                                                            <input
+                                                                type="number"
+                                                                id="factor_discountAmount"
+                                                                class="form-control"
+                                                                min="0"
+                                                                
+                                                                placeholder="مبلغ تخفیف"
+                                                                onchange="updateTable()" />
+                                                        </div>
+                                                    </div>
+                                                    <%--<div class="row">
                                                         <div class="col-lg-3">
                                                             <label class="fs-6 fw-bold mb-2">درصد تخفیف %</label>
                                                             <input type="number" id="factor_discountPercent" min="0" max="100" placeholder="درصد تخفیف" onchange="updateTable()" />
                                                         </div>
-                                                        <%--<div class="col-lg-3">
-                                                            <label class="fs-6 fw-bold mb-2">مبلغ پرداختی</label>
-                                                            <input type="text" class="form-control" style="margin: 3px" id="factor_PaidPrice" onkeyup="TextFormatPrice(this)" onchange="updateTable()" placeholder="مبلغ پرداختی">
-                                                        </div>
-                                                        <div class="col-lg-3">
-                                                            <label class="fs-6 fw-bold mb-2">طریقه پرداخت</label>
-                                                            <select style="margin: 3px" id="factor_PaidType" data-control="select" data-placeholder="نوع پرداخت" class="form-select form-select-solid fw-bolder">
-                                                                <%Response.Write(PublicMethod.GetPaidType()); %>
-                                                            </select>
-                                                        </div>
-                                                        <div class="col-lg-3">
-                                                            <label class="fs-6 fw-bold mb-2">شماره پیگیری</label>
-                                                            <input style="margin: 3px" type="text" id="factor_RefNumber" class="form-control" placeholder="شماره پیگیری">
-                                                        </div>--%>
-                                                    </div>
+                                                    </div>--%>
                                                 </div>
                                                 <div class="summary row">
                                                     <div class="col-lg-4">مجموع فاکتور: <span id="totalAmount">0</span> </div>
@@ -179,6 +224,22 @@
     <script src="assets/js/basic-data/forcmb.js"></script>
     <script src="assets/js/users/forcmb.js"></script>
     <script>
+
+        function switchDiscountType() {
+            const discountType = document.querySelector('input[name="discountType"]:checked').value;
+
+            // نمایش یا مخفی کردن فیلد‌ها بر اساس نوع تخفیف
+            if (discountType === "percent") {
+                document.getElementById("discountPercentContainer").classList.remove("d-none");
+                document.getElementById("discountAmountContainer").classList.add("d-none");
+                //document.getElementById("factor_discountPercent").value="0";
+            } else if (discountType === "amount") {
+                document.getElementById("discountPercentContainer").classList.add("d-none");
+                document.getElementById("discountAmountContainer").classList.remove("d-none");
+                //document.getElementById("factor_discountAmount").value = "0";
+            }
+            updateTable();
+        }
 
         async function fillFamiliesAsync() {
             await ajaxGet('/Family/GetAllFamilies', function (families) {
@@ -300,7 +361,7 @@
         }
         $(document).ready(async function () {
             showProgress();
-
+            switchDiscountType();
             fillControls();
             await Promise.all([
                 fillFamiliesAsync(),
@@ -373,11 +434,19 @@
                     $("#master_PageTitle").text("جزئیات فاکتور " + data.invoiceNumber);
                     $("#factor_Family").val(data.familyId);
                     $("#factor_Date").val(data.date);
-                    $("#factor_discountPercent").val(data.discountPercent);
+
+                    if (data.discountPercent > 0) {
+                        $("#factor_discountPercent").val(data.discountPercent);
+                        $('input[name="discountType"][value="percent"]').prop('checked', true);
+                    } else {
+                        $("#factor_discountAmount").val(data.discountPrice);
+                        $('input[name="discountType"][value="amount"]').prop('checked', true);
+                    }
+       
                     document.getElementById('factor_Family').style.display = 'none';
                     $("#factor_Family").change();
                     Productitems = data.invoiceDetails;
-                    updateTable();
+                    switchDiscountType();
                 }
                 else {
                     ShowError(res.message);
@@ -431,11 +500,19 @@
             });
 
             let factor_discountPercent = 0.0;
-            if ($("#factor_discountPercent").val()) {
-                factor_discountPercent = parseFloat($("#factor_discountPercent").val());
+
+            const discountType = document.querySelector('input[name="discountType"]:checked').value;
+            let discountValue = 0;
+            let discountPrice = 0;
+
+            if (discountType === "percent") {
+                discountValue = document.getElementById("factor_discountPercent").value;
+                discountPrice = total * discountValue / 100;
+            } else if (discountType === "amount") {
+                discountValue = parseFloat(document.getElementById("factor_discountAmount").value.replace(/[\s,]/g, '') || '0');
+                discountPrice = discountValue;
             }
 
-            let discountPrice = total * factor_discountPercent / 100;
             const payable = total - discountPrice;
 
             document.getElementById("totalAmount").textContent = CurrencyFormatted(total);
@@ -481,12 +558,28 @@
             var factor_Date = $("#factor_Date").val();
 
             let factor_discountPercent = 0.0;
-            if ($("#factor_discountPercent").val()) {
-                factor_discountPercent = parseFloat($("#factor_discountPercent").val());
+            let factor_discountPrice = 0.0;
+
+
+            const discountType = document.querySelector('input[name="discountType"]:checked').value;
+
+            if (discountType === "percent") {
+                if ($("#factor_discountPercent").val()) {
+                    factor_discountPercent = parseFloat($("#factor_discountPercent").val());
+                }
+            } else if (discountType === "amount") {
+                if ($("#factor_discountAmount").val()) {
+                    factor_discountPrice = parseFloat($("#factor_discountAmount").val());
+                }
             }
 
             if (factor_discountPercent < 0) {
-                toastr.warning('درصد تخفیف باید بیشتر از صفر باشد', 'تخفیف فاکتور');
+                toastr.warning('درصد تخفیف نباید منفی باشد', 'تخفیف فاکتور');
+                return;
+            }
+
+            if (factor_discountPrice < 0) {
+                toastr.warning('مبلغ تخفیف نباید منفی باشد', 'تخفیف فاکتور');
                 return;
             }
 
@@ -522,6 +615,7 @@
                 familyId: factor_Family,
                 date: factor_Date,
                 discountPercent: factor_discountPercent,
+                discountPrice: factor_discountPrice,
                 invoiceDetails: Productitems.map(item => ({
                     productId: item.productId,
                     price: item.price,

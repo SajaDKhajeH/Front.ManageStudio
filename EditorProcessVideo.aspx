@@ -169,29 +169,48 @@
                         <div class="kanban-board">
                             <div id="kanban-container" class="d-flex gap-3 w-100"></div>
                         </div>
-
+                        <%--<button class="btn btn-sm btn-light w-100 mt-2" onclick="openSMSModal()">ارسال پیامک</button>--%>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-    <div class="modal fade" id="smsModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">ارسال پیامک به خانواده‌ها</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button>
-                </div>
-                <div class="modal-body">
-                    <textarea class="form-control" rows="4" placeholder="متن پیامک را وارد کنید..."></textarea>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">بستن</button>
-                    <button type="button" class="btn btn-primary">ارسال</button>
-                </div>
-            </div>
-        </div>
-    </div>
+  <div class="modal fade" id="smsModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog">
+          <div class="modal-content">
+              <div class="modal-header">
+                  <h5 class="modal-title">ارسال پیامک به خانواده‌ها</h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button>
+              </div>
+              <div class="modal-body">
+                  <textarea id="txtMessageText" class="form-control" rows="4" placeholder="متن پیامک را وارد کنید..."></textarea>
+                  <label class="fs-6 fw-bold mb-2" id="lbl_message_keyword">{{عنوان خانواده}}-{{مبلغ بدهی}}-{{لینک پرداخت}}</label>
+                  <div class="fv-row mb-7">
+                      <div class="col-md-6 fv-row">
+                          <div class="d-flex flex-stack" style="margin: 3px">
+                              <label class="form-check form-switch form-check-custom form-check-solid">
+                                  <input id="chkFather" class="form-check-input" type="checkbox" />
+                                  <span class="form-check-label fw-bold text-dark">ارسال به آقا</span>
+                              </label>
+                          </div>
+                      </div>
+                      <div class="col-md-6 fv-row">
+                          <div class="d-flex flex-stack" style="margin: 3px">
+                              <label class="form-check form-switch form-check-custom form-check-solid">
+                                  <input id="chkMother" class="form-check-input" type="checkbox" />
+                                  <span class="form-check-label fw-bold text-dark">ارسال به خانم</span>
+                              </label>
+                          </div>
+                      </div>
+                  </div>
+              </div>
+              <div class="modal-footer">
+                  <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">بستن</button>
+                  <button type="button" onclick="btnSendMessageClicked(this);" class="btn btn-primary">ارسال</button>
+              </div>
+          </div>
+      </div>
+  </div>
     <div class="modal fade" id="videoModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-xl">
             <div class="modal-content">
@@ -333,10 +352,72 @@
             //};
         });
 
-
-        function openSMSModal() {
+        let stepIdForSendMessage = '';
+        function openSMSModal(stepId) {
+            stepIdForSendMessage = stepId;
             const modal = new bootstrap.Modal(document.getElementById('smsModal'));
             modal.show();
+        }
+
+        function btnSendMessageClicked(button) {
+            const cards = document.querySelectorAll('.project-card');
+            const ids = Array.from(cards).filter(card => card.getAttribute('status-id') === stepIdForSendMessage).map(card => card.getAttribute('data-id'));
+            let message = $('#txtMessageText').val();
+            if (!message) {
+                toastr.warning('لطفاً متن پیام را وارد کنید', 'متن پیام');
+                return;
+            }
+            let sendToFather = $('#chkFather').is(':checked');
+            let sendToMother = $('#chkMother').is(':checked');
+
+            if (!sendToFather && !sendToMother) {
+                toastr.warning('شخصی برای ارسال پیام انتخاب نشده!');
+                return;
+            }
+
+            let projectSendMessageCommand =
+            {
+                projectIds: ids,
+                projectStatusId: stepIdForSendMessage,
+                sendToFather: sendToFather,
+                sendToMother: sendToMother,
+                message: message
+            };
+
+            let btn = $(button);
+            let defaultText = btn.html();
+            function setDisable() {
+                btn.attr('disabled', 'disabed');
+                btn.html('لطفاً منتظر بمانید ...');
+            }
+            function setEnable() {
+                btn.removeAttr('disabled');
+                btn.html(defaultText);
+            }
+            setDisable();
+
+            let route = '/Project/SendSms';
+
+            ajaxPost(route, projectSendMessageCommand, function (res) {
+                if (res.success) {
+                    let errors = res.data;
+                    if (errors.length === 0) {
+                        $('#smsModal').modal('hide');
+                        toastr.success("پیام ها با موفقیت ارسال شدند");
+                    } else {
+                        let errMessage = errors.map(error =>
+                            error.message
+                        ).join('\r\n');
+                        toastr.error(errMessage, 'برخی پیام ها ارسال نشدند');
+                    }
+                } else {
+                    ShowError(res.message);
+                }
+                setEnable();
+            }, function (err) {
+                ajaxCallErrorLog(err);
+                setEnable();
+            });
         }
 
         function toggleMonth(header) {
@@ -364,7 +445,7 @@
                 <button class="btn btn-sm btn-light-primary" onclick="showVideos('${item.id}')">
                     <i class="bi bi-images"></i> مشاهده فیلم ها
                 </button>
-                <button class="btn btn-sm btn-light-info" onclick="openLogsModal('${item.id}')">
+                <button id="btn-desc-${item.id}" ${(item.statusId == 0 ? 'hidden="hidden"' : '')} class="btn btn-sm btn-light-info" onclick="openLogsModal('${item.id}')">
                     <i class="bi bi-info-circle"></i> توضیحات
                 </button>
             </div>
@@ -387,17 +468,33 @@
             return names[parseInt(number) - 1] || number;
         }
 
+        let isStaff = -1;
 
         function createColumn(statusKey, label, items) {
             const col = document.createElement('div');
             col.className = 'kanban-column';
             col.dataset.status = statusKey;
 
+            if (isStaff == -1) {
+                if (isLoginedUserStaffTeam()) {
+                    isStaff = 1;
+                } else {
+                    isStaff = 0;
+                }
+            }
+
+
+            let sendSmsHtml = '';
+            if (isStaff == 1) {
+                sendSmsHtml = `<button class="btn btn-sm btn-light w-100 mt-2" onclick="openSMSModal('${statusKey}')">ارسال پیامک</button>`;
+            }
+
             const status = statuses.find(s => s.key === statusKey);
 
             col.innerHTML = `
         <div class="kanban-header" style="background-color: ${status.color};">
             <h5>${label} (${items.length})</h5>
+            ${sendSmsHtml}
             <select class="form-select form-select-sm mt-2 sort-select">
                 <option value="">مرتب‌سازی</option>
                 <option value="asc">قدیمی‌ترین</option>
@@ -747,6 +844,12 @@
 
                         reloadColumnHeader(sourceId, getItemsByStatus(sourceId));
                         reloadColumnHeader(targetId, getItemsByStatus(targetId));
+
+                        if (targetId == 0) {
+                            $('#btn-desc-' + projectId).attr('hidden', 'hidden');
+                        } else {
+                            $('#btn-desc-' + projectId).removeAttr('hidden');
+                        }
                     } else {
                         $(checklistCancel).trigger('click');
                     }
@@ -966,10 +1069,13 @@
                     const data = res.data;
 
                     data.forEach((item) => {
-                        try {
-                            kanbanData[item.statusId].push(item);
-                        } catch (err) {
-                            console.log(err);
+
+                        if (item.statusId != 0) {
+                            try {
+                                kanbanData[item.statusId].push(item);
+                            } catch (err) {
+                                console.log(err);
+                            }
                         }
                     });
 
@@ -1094,6 +1200,13 @@
 
                                     reloadColumnHeader(sourceId, getItemsByStatus(sourceId));
                                     reloadColumnHeader(targetId, getItemsByStatus(targetId));
+
+
+                                    if (targetId == 0) {
+                                        $('#btn-desc-' + projectId).attr('hidden', 'hidden');
+                                    } else {
+                                        $('#btn-desc-' + projectId).removeAttr('hidden');
+                                    }
                                 }
                                 hideProgress();
                             }, function (err) {
