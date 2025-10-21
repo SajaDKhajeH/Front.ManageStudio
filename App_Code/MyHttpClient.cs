@@ -6,7 +6,11 @@ public class MyHttpClient
 {
     string _token;
     string _origin;
-    private MyHttpClient() { }
+
+    private MyHttpClient()
+    {
+    }
+
     public static MyHttpClient WithOrigin(string origin)
     {
         return new MyHttpClient()
@@ -14,18 +18,24 @@ public class MyHttpClient
             _origin = origin
         };
     }
+
     public MyHttpClient WithToken(string jwtToken)
     {
         _token = jwtToken;
         return this;
     }
+
     public async Task<OperationResult<T>> GetAsync<T>(string route)
     {
         var httpClient = new HttpClient();
 
         httpClient.BaseAddress = new System.Uri(Constants.BaseApiUrl);
-        
-        httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {_token}");
+
+        if (!string.IsNullOrEmpty(_token))
+        {
+            httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {_token}");
+        }
+
         httpClient.DefaultRequestHeaders.Add("Origin", _origin);
 
         var response = await httpClient.GetAsync(route);
@@ -39,12 +49,11 @@ public class MyHttpClient
             var model = JsonConvert.DeserializeObject<OperationResult<T>>(content);
             return model;
         }
+
         return new OperationResult<T>
         {
             Success = false,
             Message = response.StatusCode.ToString()
         };
-
-
     }
 }

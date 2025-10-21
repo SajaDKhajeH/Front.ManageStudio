@@ -14,19 +14,28 @@ namespace AdakStudio
         protected void Page_Load(object sender, EventArgs e)
         {
         }
+
         [WebMethod]
-        public static dynamic PrintInvoice(string guid)
+        public static dynamic PrintInvoice(long id, string guid)
         {
             try
             {
+                string relativePath = null;
+                //Files/localhost/Factors/302dc1c2-c0c7-4274-a41e-c30002a4d8d8.jpg
+                // return new
+                // {
+                //     Result = relativePath != null,
+                //     Message = relativePath == null ? "خطا درچاپ" : "ذخیره فاکتور با موفقیت انجام شد",
+                //     Url = relativePath
+                // };
+                
                 string route = $"/Invoice/GetForPrint?guid={guid}";
-                string jwtToken = HttpContext.Current.Request.Headers["X-CSRF-Token"];
+                //string jwtToken = HttpContext.Current.Request.Headers["X-CSRF-Token"];
                 string origin = $"https://{HttpContext.Current.Request.Url.Host}";
 
                 var res =
                     Task.Run(async () => await MyHttpClient
                         .WithOrigin(origin)
-                        .WithToken(jwtToken)
                         .GetAsync<GetInvoiceForPrint>(route)
                     ).Result;
 
@@ -34,10 +43,8 @@ namespace AdakStudio
                 var studioRes =
                     Task.Run(async () => await MyHttpClient
                         .WithOrigin(origin)
-                        .WithToken(jwtToken)
                         .GetAsync<GetTenantInfoForReport>(route)
                     ).Result;
-
 
 
                 if (!res.Success)
@@ -48,6 +55,7 @@ namespace AdakStudio
                         Message = res.Message
                     };
                 }
+
                 if (!studioRes.Success)
                 {
                     return new
@@ -56,6 +64,7 @@ namespace AdakStudio
                         Message = studioRes.Message
                     };
                 }
+
                 var studio = studioRes.Data;
                 string priceUnit = studio.IsToman ? "تومان" : "ریال";
 
@@ -76,7 +85,7 @@ namespace AdakStudio
                     { "DiscountPrice", factorDetail.DiscountPrice.ToPrice(priceUnit) },
                     { "FinanStatus", factorDetail.FinalPrice.ToPrice(priceUnit) },
                     { "CustomerAddress", factorDetail.FamilyAddress },
-                    { "AggrementDate",factorDetail.Date },
+                    { "AggrementDate", factorDetail.Date },
 
 
                     { "Name_Men", factorDetail.FatherFirstName },
@@ -90,15 +99,15 @@ namespace AdakStudio
 
                     { "LogoUrl", logoUrl },
                     { "StudioName", studio.Title },
-                    { "StudioPhone",studio.Tel },
-                    { "StudioAddress",studio.Address }
+                    { "StudioPhone", studio.Tel },
+                    { "StudioAddress", studio.Address }
                 };
                 //string url = $"files/temp/{Guid.NewGuid().ToString("N")}.jpg";
                 string url = $"Files/Factors/{guid}.jpg";
-                var relativePath = AdakStiReportBuilder.WithName("invoice.mrt")
-                     .WithData(factorDetails)
-                     .WithVaiables(variables)
-                     .SaveFile(url, Stimulsoft.Report.StiExportFormat.ImageJpeg);
+                relativePath = AdakStiReportBuilder.WithName("invoice.mrt")
+                    .WithData(factorDetails)
+                    .WithVaiables(variables)
+                    .SaveFile(url, Stimulsoft.Report.StiExportFormat.ImageJpeg);
 
                 return new
                 {
@@ -106,7 +115,6 @@ namespace AdakStudio
                     Message = relativePath == null ? "خطا درچاپ" : "ذخیره فاکتور با موفقیت انجام شد",
                     Url = relativePath
                 };
-
             }
             catch (Exception ex)
             {
