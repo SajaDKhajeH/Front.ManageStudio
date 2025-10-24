@@ -978,7 +978,6 @@
             let projectTypeId = $('#projectTypeSelect').val();
             $('#checklist-items').html('');
             checkList = [];
-            checkList.length = 0;
             $('#count-checklist').html('0');
             let query = `?ProjectTypeId=${projectTypeId}`;
             if (projectId !== '') {
@@ -988,6 +987,7 @@
 
             ajaxGet(route + query, function (items) {
 
+                checkList = [];
                 for (var i = 0; i < items.length; i++) {
                     checkList.push(items[i]);
                 }
