@@ -904,13 +904,14 @@
         }
 
         function fillProjectTitle() {
-            let family = $('#familySelect option:selected').text();
-            let projectType = $('#projectTypeSelect option:selected').text();
-            if (projectType && family) {
-                $('#projectTitle').val(family + ' - ' + projectType);
+                if (projectId === '') {
+                 let family = $('#familySelect option:selected').text();
+                 let projectType = $('#projectTypeSelect option:selected').text();
+                 if (projectType && family) {
+                     $('#projectTitle').val(family + ' - ' + projectType);
+                 }
             }
         }
-
 
         async function fillProjectTypesAsync() {
             await ajaxGet('/BasicData/ProjectTypes', function (items) {
