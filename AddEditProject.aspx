@@ -973,14 +973,15 @@
 
     <%--check-list--%>
     <script>
-        var checkList = [];
+        let checkList = [];
         function showCheckList() {
             let projectTypeId = $('#projectTypeSelect').val();
             $('#checklist-items').html('');
             checkList = [];
+            checkList.length = 0;
             $('#count-checklist').html('0');
             let query = `?ProjectTypeId=${projectTypeId}`;
-            if (projectId != '') {
+            if (projectId !== '') {
                 query += `&ProjectId=${projectId}`;
             }
             let route = '/Project/GetCheckList';
