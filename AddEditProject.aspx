@@ -1686,8 +1686,9 @@
             }
             
             let logType = $('#logTypeFilter').val();
+            let logSearch = $('#logSearch').val();
             const route = `/Project/GetLogs`;
-            let query = `?projectId=${projectId}&PageIndex=0&PageSize=1001`;
+            let query = `?projectId=${projectId}&pageIndex=0&pageSize=1001&searchText=${logSearch}`;
             
             if(logType !== '0'){
                 query += `&logType=${logType}`;
