@@ -443,10 +443,11 @@
                             <div class="row g-2 mb-3">
                                 <div class="col-md-4">
                                     <select class="form-select" id="logTypeFilter">
-                                        <option value="">همه انواع لاگ</option>
-                                        <option value="طراحی">طراحی</option>
-                                        <option value="اجرا">اجرا</option>
-                                        <option value="بازبینی">بازبینی</option>
+                                        <option value="0">همه انواع لاگ</option>
+                                        <option value="1">ویرایش پروژه</option>
+                                        <option value="2">تغییر وضعیت پروژه</option>
+                                        <option value="3">مراحل آماده سازی عکس</option>
+                                        <option value="4">مراحل آماده سازی فیلم</option>
                                     </select>
                                 </div>
                                 <div class="col-md-4">
@@ -460,7 +461,7 @@
                                     <tr>
                                         <th>کاربر</th>
                                         <th>تاریخ و ساعت</th>
-                                        <th>مرحله</th>
+                                        <th>نوع</th>
                                         <th>توضیحات</th>
                                     </tr>
                                 </thead>
@@ -1683,9 +1684,14 @@
             if (!projectId) {
                 return;
             }
-            //در دست طراحی
+            
+            let logType = $('#logTypeFilter').val();
             const route = `/Project/GetLogs`;
-            let query = `?projectId=${projectId}`;
+            let query = `?projectId=${projectId}&PageIndex=0&PageSize=1001`;
+            
+            if(logType !== '0'){
+                query += `&logType=${logType}`;
+            }
 
             await ajaxGet(route + query, function (res) {
                 let items = res.items;
@@ -1718,7 +1724,7 @@
                   <tr>
                       <td>${item.creator}</td>
                       <td>${convertEnglishToPersianNumbers(item.dateTime)}</td>
-                      <td>در دست طراحی</td>
+                      <td>${item.type}</td>
                       <td>
                           <button
                               class="btn btn-link p-0 log-popover"
