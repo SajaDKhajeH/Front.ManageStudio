@@ -1035,7 +1035,12 @@
             if (onlyIndeptedFamilies) {
                 query += `&onlyIndeptedFamilies=${true}`;
             }
-
+            
+               let onlyForce = $('#filter_ProjectForce').is(':checked');
+                        if (onlyForce) {
+                            query += `&onlyForce=${true}`;
+                        }
+                        
             return query;
         }
         function setPageQuery() {
@@ -1090,6 +1095,13 @@
             if (onlyIndeptedFamilies) {
                 $('#filter_Bedehkar').attr('checked', 'checked');
             }
+            
+                let onlyForce = params.get("onlyForce");
+                        if (onlyForce) {
+                            $('#filter_ProjectForce').attr('checked', 'checked');
+                        }
+            
+            
         }
     </script>
 
