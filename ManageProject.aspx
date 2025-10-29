@@ -492,7 +492,7 @@
                 if (items.length === 0) {
                     toastr.warning('موردی برای نمایش وجود ندارد!');
                 } else {
-                    $('#checklistModal').model('show');
+                    $('#checklistModal').modal('show');
                 }
                 hideProgress();
             };

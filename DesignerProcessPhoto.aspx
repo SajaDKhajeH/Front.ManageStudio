@@ -1207,13 +1207,13 @@
 
                     data.forEach(item => {
 
-                        if (item.statusId != 0) {
+                        //if (item.statusId !== 0) {
                             if (kanbanData.hasOwnProperty(item.statusId)) {
                                 kanbanData[item.statusId].push(item);
                             } else {
                                 console.warn(`Unrecognized statusId: ${item.statusId}`, item);
                             }
-                        }
+                        //}
                     });
 
                     const container = document.getElementById('kanban-container');
