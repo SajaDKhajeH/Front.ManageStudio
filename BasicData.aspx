@@ -364,13 +364,14 @@
                 } catch {
                     sendDaysToEvent = 0;
                 }
-                
+
 
                 let route = '';
                 let method = 'POST';
                 if (typeId == NotificationTemplate) {
                     route = '/NotificationTemplate/Update';
                     method = 'PUT';
+                    let isDay = $("#d_lbl_DusrationForSend").attr('isDay') == '1';
                     let updateTemplateCommand =
                     {
                         id: d_id,
@@ -378,7 +379,8 @@
                         active: active,
                         notificationTemplate: defulatsms,
                         priority: parseInt(priority),
-                        sendDaysToEvent: sendDaysToEvent,
+                        sendDaysToEvent: isDay ? sendDaysToEvent : 0,
+                        sendHoursToEvent: isDay ? 0 : sendDaysToEvent,
                         sendToFather: SendForMen,
                         sendToMother: SendForWomen,
                         isRemovable: true,
@@ -589,9 +591,8 @@
                     currentTypeId = filterTypeId;
                     $("#d_Typeid").val(filterTypeId);
                     $("#d_pariority").val(result.priority);
-                    $("#d_DurationForSend").val(result.sendDaysToEvent);
+                    $("#d_DurationForSend").val('0');
                     $("#d_DescForUser").val(result.descForUser);
-                    $("#d_lbl_DusrationForSend").text('روز مانده به ' + result.title);
                     $("#model_basicDataHeader").text("ویرایش اطلاعات پایه " + result.title);
 
 
@@ -601,7 +602,21 @@
                     }
 
                     //نمایش مدت زمان ارسال پیام
-                    if (result.canSetSendDaysToEvent) {
+                    if (result.canSetSendDaysToEvent || result.canSetSendHoursToEvent) {
+                        let title = '';
+                        if (result.canSetSendDaysToEvent) {
+                            $("#d_DurationForSend").val(result.sendDaysToEvent);
+                            title = 'روز مانده به ' + result.title;
+                        } else {
+                            $("#d_DurationForSend").val(result.sendHoursToEvent);
+                            if (result.sendBeforeEvent) {
+                                title = 'ساعت زودتر';
+                            } else {
+                                title = 'ساعت بعد';
+                            }
+                        }
+                        $("#d_lbl_DusrationForSend").text(title);
+                        $("#d_lbl_DusrationForSend").attr('isDay', result.canSetSendDaysToEvent ? '1' : '0');
                         div_DurationForSend.classList.remove('d-none');
                     }
                     else {

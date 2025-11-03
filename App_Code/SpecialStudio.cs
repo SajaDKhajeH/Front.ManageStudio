@@ -9,7 +9,7 @@ public class SpecialStudio
             string name = HttpContext.Current.Request.Url.Host;
             if (string.IsNullOrEmpty(name))
                 name = "unknown";
-            return $"Files/{name}/Logo/logo.png";
+            return $"/Files/{name}/Logo/logo.png";
         }
     }
     public static string FilesDirectory

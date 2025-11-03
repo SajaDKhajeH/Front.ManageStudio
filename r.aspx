@@ -3,7 +3,8 @@
 <!DOCTYPE html>
 <html id="html" xmlns="http://www.w3.org/1999/xhtml">
 <head runat="server">
-    <link href="assets/css/progress.threedot.css" rel="stylesheet" />
+    <link href="/assets/css/progress.threedot.css" rel="stylesheet" />
+    <script src="/assets/plugins/global/plugins.dark.bundle.js"></script>
     <title>مدیریت آتلیه</title>
 
      <meta name="description" content="" />
@@ -16,8 +17,8 @@
  <meta property="og:site_name" content="Keenthemes | Metronic" />
  <link rel="canonical" href="https://preview.keenthemes.com/metronic8" />
  <link rel="shortcut icon" href="<%Response.Write(SpecialStudio.Logo); %>" />
- <link href="assets/plugins/global/plugins.bundle.rtl.css" rel="stylesheet" type="text/css" />
- <link href="assets/css/style.bundle.rtl.css" rel="stylesheet" type="text/css" />
+ <link href="/assets/plugins/global/plugins.bundle.rtl.css" rel="stylesheet" type="text/css" />
+ <link href="/assets/css/style.bundle.rtl.css" rel="stylesheet" type="text/css" />
  <style>
      @font-face {
          font-family: 'ISW';
@@ -61,7 +62,7 @@
         <br />
         <button onclick="btnGoToPGClicked(this);" id="btnPay">پرداخت</button>--%>
 
-        <div class="payment-container">
+        <div class="payment-container" id="payment-container" style="display: none">
             <img src="<%Response.Write(SpecialStudio.Logo); %>" alt="لوگوی آتلیه" class="payment-logo"/>
             <h3 class="fw-bold"><%Response.Write(Settings.StudioName); %></h3>
             <hr/>
@@ -71,6 +72,13 @@
             <button onclick="btnGoToPGClicked(this);" class="btn btn-primary payment-btn">پرداخت</button>
             <div id="enemadBox" class="text-center border rounded p-3 shadow-sm" style="max-width: 300px; background-color: #f9f9f9;">
             </div>
+        </div>
+        
+        <div class="payment-container" id="invoice-container" style="display: none">
+            <img src="<%Response.Write(SpecialStudio.Logo); %>" alt="لوگوی آتلیه" class="payment-logo"/>
+            <h3 class="fw-bold"><%Response.Write(Settings.StudioName); %></h3>
+            <hr/>
+            <button onclick="btnShowInvoice();" class="btn btn-primary payment-btn">مشاهده فاکتور</button>
         </div>
 
     </div>
@@ -85,7 +93,7 @@
 </html>
 
 
-<script src="assets/js/jquery-3.6.0.min.js"></script>
+<script src="/assets/js/jquery-3.6.0.min.js"></script>
 
 <script>
     function showProgress() {
@@ -112,6 +120,9 @@
         let params = new URLSearchParams(document.location.search);
         token = params.get('r');
         if (token) {
+            $('#invoice-container').attr('style', 'display: none');
+            $('#payment-container').attr('style', 'display: flex');
+            
             let route = baseUrl + `/ShortUrl/Click`;
             sendRequest(route, token, function (res) {
                 if (res.success) {
@@ -127,14 +138,69 @@
                 hideProgress();
             });
         } else {
-            setTimeout(function () {
-                redirectToLoginOrLogoutPage();
-            }, 256);
+            const guid = params.get('guid');
+            const id = params.get('invoice');
+            if(guid && id>0){
+                $('#invoice-container').attr('style', 'display: flex');
+                 $('#payment-container').attr('style', 'display: none');
+                   PrintFactor(id,guid);
+            } else   {
+               setTimeout(function () {
+                     redirectToLoginOrLogoutPage();
+                 }, 256);
+            }
         }
     });
 
 </script>
 
+
+<script>
+function btnShowInvoice() {
+    const guid = params.get('guid');
+                const id = params.get('invoice');
+                if(guid && id>0){
+                       PrintFactor(id,guid);
+                }
+}
+</script>
+
+<script>
+  function PrintFactor(id ,guid) {
+                            // let loginJson = getLocalStorage('login');
+                            // let login = JSON.parse(loginJson);
+                            //showProgress();
+                            $.ajax({
+                                type: "POST",
+                                url: "/ManageInvoice.aspx/PrintInvoice",
+                                data: JSON.stringify({
+                                    id: parseInt(id),
+                                    guid: guid
+                                }),
+                                // headers: {
+                                //     'X-CSRF-Token': login.token
+                                // },
+                                contentType: "application/json; charset=utf-8",
+                                dataType: "json",
+                                success: function (msg) {
+                                    var res = msg.d;
+                                    if (res.Result) {                                        
+                                        setTimeout(function () {
+                                            hideProgress();
+                                            window.location = '/' + res.Url;
+                                        }, 110);
+                                    } else {
+                                        toastr.error(res.Message, "خطا");
+                                        hideProgress();
+                                    }
+                                },
+                                error: function () {
+                                    toastr.error("خطا در دریافت اطلاعات", "خطا");
+                                    hideProgress();
+                                }
+                            });
+                        }
+</script>
 
 
 <script>

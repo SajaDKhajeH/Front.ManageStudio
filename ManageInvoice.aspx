@@ -198,19 +198,20 @@
             }
         }
 
-        function PrintFactor(guid) {
-            let loginJson = getLocalStorage('login');
-            let login = JSON.parse(loginJson);
+        function PrintFactor(id,guid) {
+            // let loginJson = getLocalStorage('login');
+            // let login = JSON.parse(loginJson);
             showProgress();
             $.ajax({
                 type: "POST",
                 url: "ManageInvoice.aspx/PrintInvoice",
                 data: JSON.stringify({
+                    id:id,
                     guid: guid
                 }),
-                headers: {
-                    'X-CSRF-Token': login.token
-                },
+                // headers: {
+                //     'X-CSRF-Token': login.token
+                // },
                 contentType: "application/json; charset=utf-8",
                 dataType: "json",
                 success: function (msg) {
@@ -230,7 +231,7 @@
                     hideProgress();
                 }
             });
-        };
+        }
         function GoToAddEditFactor(id) {
             window.open("AddEditFactor.aspx?id=" + id, '_blank');
         }
@@ -293,7 +294,7 @@
                         `
                 <div class='action-buttons'>
                         <button class='btnDataTable btnDataTable-print' data-bs-toggle='modal' data-bs-target='#m_SetPaidPrice' onclick='${payOnClick}' title='پرداخت'>💰</button>
-                        <button class='btnDataTable btnDataTable-print' onclick='PrintFactor("${row.guid}")' title='چاپ'>🖨</button>
+                        <button class='btnDataTable btnDataTable-print' onclick='PrintFactor(${row.id},"${row.guid}")' title='چاپ'>🖨</button>
                         <button class='btnDataTable btnDataTable-edit' onclick='GoToAddEditFactor("${row.id}")' title='ویرایش'>✎</button>
                         <button class='btnDataTable btnDataTable-delete' onclick='FactorDelete("${row.id}")' title='حذف'>🗑</button>
                 </div>

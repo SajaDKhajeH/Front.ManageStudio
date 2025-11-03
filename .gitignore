@@ -16,4 +16,5 @@
 /Bin/Debug
 *.user
 /website.publishproj
-/website.publishproj
+/.idea
+/PrecompiledWeb

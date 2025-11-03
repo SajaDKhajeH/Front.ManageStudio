@@ -492,7 +492,7 @@
                 if (items.length === 0) {
                     toastr.warning('موردی برای نمایش وجود ندارد!');
                 } else {
-                    $('#checklistModal').model('show');
+                    $('#checklistModal').modal('show');
                 }
                 hideProgress();
             };
@@ -851,11 +851,17 @@
 
 
                 const container = document.getElementById('kanban-container');
-                for (const [statusKey, items] of Object.entries(kanbanData)) {
-                    const statusObj = statuses.find(s => s.key === statusKey);
-                    const label = statusObj?.label || statusKey;
-                    container.appendChild(createColumn(statusKey, label, items, statusObj.isFailed));
+                for (let i=0; i < statuses.length; i++) {
+                    let statusObj = statuses[i];
+                      const label = statusObj?.label || statusObj.key;
+                      const items = kanbanData[statusObj.key];
+                      container.appendChild(createColumn( statusObj.key, label, items, statusObj.isFailed));
                 }
+                // for (const [statusKey, items] of Object.entries(kanbanData)) {
+                //     const statusObj = statuses.find(s => s.key === statusKey);
+                //     const label = statusObj?.label || statusKey;
+                //     container.appendChild(createColumn(statusKey, label, items, statusObj.isFailed));
+                // }
             });
         }
     </script>
@@ -1035,7 +1041,12 @@
             if (onlyIndeptedFamilies) {
                 query += `&onlyIndeptedFamilies=${true}`;
             }
-
+            
+               let onlyForce = $('#filter_ProjectForce').is(':checked');
+                        if (onlyForce) {
+                            query += `&onlyForce=${true}`;
+                        }
+                        
             return query;
         }
         function setPageQuery() {
@@ -1090,6 +1101,13 @@
             if (onlyIndeptedFamilies) {
                 $('#filter_Bedehkar').attr('checked', 'checked');
             }
+            
+                let onlyForce = params.get("onlyForce");
+                        if (onlyForce) {
+                            $('#filter_ProjectForce').attr('checked', 'checked');
+                        }
+            
+            
         }
     </script>
 
