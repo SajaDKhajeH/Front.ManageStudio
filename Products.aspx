@@ -1,7 +1,67 @@
 ﻿<%@ Page Title="" Language="C#" MasterPageFile="~/MasPage.Master" AutoEventWireup="true" CodeFile="Products.aspx.cs" Inherits="AdakStudio.Products" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="Head" runat="server">
+    <style>
 
+        .form-section label {
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .form-section .radio-button-group {
+            display: flex;
+            flex-direction: column; /* چینش عمودی رادیوباتن ها */
+            align-items: center; /* راست‌چین کردن رادیوباتن‌ها */
+            gap: 10px;
+        }
+
+        .form-label {
+            text-align: right; /* راست چین کردن لیبل */
+        }
+
+        .form-control {
+            margin-bottom: 15px;
+            text-align: right; /* راست چین کردن فیلدهای ورودی */
+        }
+
+        .table {
+            text-align: right;
+        }
+
+        .table th, .table td {
+            text-align: right; /* تنظیم راست‌چین بودن متن در جدول */
+        }
+
+        .btn-primary {
+            background-color: #007bff;
+            border-color: #007bff;
+        }
+
+        .btn-primary:hover {
+            background-color: #0056b3;
+            border-color: #0056b3;
+        }
+
+        .form-section {
+            margin-bottom: 20px;
+        }
+
+        .section-label {
+            font-weight: 500;
+        }
+
+        .btn-danger {
+            background-color: #dc3545;
+            border-color: #dc3545;
+            color: #fff;
+            font-weight: bold;
+        }
+
+        .btn-danger:hover {
+            background-color: #c82333;
+            border-color: #c82333;
+        }
+    </style>
     <style>
         .filter-bar {
             display: flex;
@@ -96,7 +156,7 @@
                     <div class="container">
                         <div class="container mt-5">
                             <div class="row mb-3">
-                                <div class="col-md-4">
+                                <div class="col-md-3">
                                     <input type="text" id="filterInput" class="form-control" placeholder="جستجو...">
                                 </div>
                                 <div class="col-md-2">
@@ -106,7 +166,10 @@
                                 <div class="col-md-2">
                                     <button id="filterBtn" class="btn btn-bg-warning w-100">اعمال فیلتر</button>
                                 </div>
-                                <div class="col-md-2">
+                                <div class="col-md-3">
+                                        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#priceModal">
+                                            قیمت گذاری کالاها
+                                        </button>
                                 </div>
                                 <div class="col-md-2">
                                     <button class="btn btn-primary me-2 open-modal-btn" onclick="openModalProduct()" data-bs-toggle="modal" data-bs-target="#addEditProducts" id="openModalBtn">افزودن کالا</button>
@@ -148,6 +211,94 @@
             </div>
         </div>
     </div>
+     <div class="modal fade" id="priceModal" tabindex="-1" aria-labelledby="priceModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="priceModalLabel">تنظیم قیمت کالاها</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button>
+                </div>
+                <div class="modal-body py-10 px-lg-20">
+                    <form>
+                        <!-- گروه کالا -->
+                        <div class="form-section">
+                            <label for="groupProducts" class="form-label">انتخاب گروه کالا:</label>
+                            <select class="form-select" id="groupProducts">
+                                <option value="group1">دسته ۱</option>
+                                <option value="group2">دسته ۲</option>
+                                <option value="group3">دسته ۳</option>
+                            </select>
+                        </div>
+
+                        <!-- افزایش یا کاهش -->
+                        <div class="form-section">
+                            <label class="form-label">نوع تغییر قیمت:</label>
+                            <div class="radio-button-group">
+                                <label>
+                                    افزایش قیمت
+                                    <input type="radio" name="priceChange" value="increase" checked>
+                                </label>
+                                <label>
+                                    کاهش قیمت
+                                    <input type="radio" name="priceChange" value="decrease">
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- مبلغی یا درصدی -->
+                         <div class="form-section">
+                            <label class="form-label">مشخص کنید تغییر قیمت به صورت:</label>
+                            <div class="radio-button-group">
+                                <label>
+                                    درصدی
+                                    <input type="radio" name="changeMode" value="percentage" checked>
+                                </label>
+                                <label>
+                                    مبلغی
+                                    <input type="radio" name="changeMode" value="amount">
+                                </label>
+                            </div>
+                            <input type="number" class="form-control mt-2" id="changeValue" placeholder="مقدار تغییر (عدد)">
+                            <button type="button" class="btn btn-primary mt-2" onclick="calculatePrice()">محاسبه قیمت جدید</button>
+                        </div>
+
+                        <!-- تاریخ -->
+                        <div class="form-section">
+                            <label class="section-label">قیمت جدید در بازه تاریخ:</label>
+                            <div class="d-lg-flex align-items-center mt-3">
+                                <label for="startDate" class="form-label me-2">از تاریخ:</label>
+                                <input type="date" id="startDate" class="form-control me-3">
+                                <label for="endDate" class="form-label me-2">تا تاریخ:</label>
+                                <input type="date" id="endDate" class="form-control">
+                            </div>
+                        </div>
+
+                        <!-- جدول نمایش محصولات -->
+                        <div class="table-responsive mt-4">
+                            <table class="table table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>عنوان</th>
+                                        <th>قیمت فروش قدیم</th>
+                                        <th>قیمت فروش جدید</th>
+                                        <th>حذف</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="productTable">
+                                    <!-- محتوای جدول از اسکریپت پر خواهد شد -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">لغو</button>
+                    <button type="button" class="btn btn-primary">ذخیره تغییرات</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div class="modal fade" id="addEditProducts">
         <div class="modal-dialog modal-dialog-centered mw-650px">
             <div class="modal-content">
@@ -233,6 +384,64 @@
     </div>
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="End" runat="server">
+    <script>
+        const products = [
+            { id: 1, title: 'محصول ۱', oldPrice: 100000 },
+            { id: 2, title: 'محصول ۲', oldPrice: 200000 },
+            { id: 3, title: 'محصول ۳', oldPrice: 150000 }
+        ];
+
+        const productTable = document.getElementById('productTable');
+
+        function populateTable() {
+            productTable.innerHTML = '';
+            products.forEach((product, index) => {
+                let row = `
+                    <tr id="row-${product.id}">
+                        <td>${product.title}</td>
+                        <td>${product.oldPrice}</td>
+                        <td id="newPrice${index}"></td>
+                        <td>
+                            <button class="btn btn-danger" onclick="removeProduct(${product.id})">حذف</button>
+                        </td>
+                    </tr>
+                `;
+                productTable.innerHTML += row;
+            });
+        }
+
+        function calculatePrice() {
+            const priceChangeType = document.querySelector('input[name="priceChange"]:checked').value;
+            const changeMode = document.querySelector('input[name="changeMode"]:checked').value;
+            const changeValue = parseFloat(document.getElementById('changeValue').value);
+
+            products.forEach((product, index) => {
+                let newPrice;
+                if (changeMode === 'percentage') {
+                    const changePercentage = product.oldPrice * changeValue / 100;
+                    newPrice = priceChangeType === 'increase'
+                        ? product.oldPrice + changePercentage
+                        : product.oldPrice - changePercentage;
+                } else {
+                    newPrice = priceChangeType === 'increase'
+                        ? product.oldPrice + changeValue
+                        : product.oldPrice - changeValue;
+                }
+                document.getElementById(`newPrice${index}`).textContent = newPrice.toFixed(0);
+            });
+        }
+
+        function removeProduct(productId) {
+            const row = document.getElementById(`row-${productId}`);
+            row.remove(); // حذف ردیف از جدول
+            const productIndex = products.findIndex(product => product.id === productId);
+            products.splice(productIndex, 1); // حذف محصول از آرایه
+        }
+
+        // Initialize table
+        populateTable();
+    </script>
+
     <script type="text/javascript">
         var productId = '';
         // باز کردن مدال
@@ -280,7 +489,6 @@
                 toastr.error("خطا در دریافت اطلاعات", "خطا");
             });
         };
-
         function GetLastPariority() {
             var gproduct = document.getElementById("p_productgroup").value;
             let query = '?groupId=' + gproduct;

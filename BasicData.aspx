@@ -42,7 +42,7 @@
                         <div class="container mt-5">
                             <div class="row mb-3">
                                 <div class="col-md-2">
-                                    <input type="text" id="filterInput" class="form-control" placeholder="جستجو...">
+                                    <input type="text" onkeyup="refreshData()" id="filterInput" class="form-control" placeholder="جستجو...">
                                 </div>
                                 <div class="col-md-3">
                                     <select onchange="refreshData()" id="filter_typeId">
