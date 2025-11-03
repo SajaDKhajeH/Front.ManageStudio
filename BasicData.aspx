@@ -46,6 +46,7 @@
                                 </div>
                                 <div class="col-md-3">
                                     <select onchange="refreshData()" id="filter_typeId">
+                                        
                                     </select>
                                 </div>
                                 <%--  <div class="col-md-2">
@@ -55,7 +56,6 @@
                                 </div>
                                 <div class="col-md-2">
                                     <button class="btn btn-primary me-2 open-modal-btn" onclick="ResetFeilds()" data-bs-toggle="modal" data-bs-target="#kt_modal_add_customer">افزودن اطلاعات</button>
-                                </div>
                             </div>
                             <table class="table table-striped table-hover table-bordered">
                                 <thead class="table-primary">
@@ -289,9 +289,72 @@
             </div>
         </div>
     </div>
+<%--مدال قوانین--%>
+<div class="modal fade" id="rulesModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <!-- Modal Header -->
+      <div class="modal-header bg-light border-bottom-0">
+        <h5 class="modal-title font-weight-bold">تعریف قوانین پروژه</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      
+      <!-- Modal Body -->
+      <div class="modal-body px-4">
+        <!-- SMS Notification Section -->
+        <div class="mb-4">
+          <label for="smsTemplate" class="form-label text-muted" style="font-size: 1rem;">
+            متن پیامک اطلاع‌رسانی <span class="text-danger">*</span>
+          </label>
+          <textarea 
+            id="smsTemplate" 
+            class="form-control shadow-sm" 
+            rows="3" 
+            placeholder="لطفاً متن پیامک را وارد کنید. مثال: پروژه {نوع پروژه} در تاریخ {تاریخ پروژه} ثبت شد."
+            style="font-size: 0.9rem; border-radius: 6px;"
+          ></textarea>
+          <small class="text-muted d-block mt-2">
+            کلیدواژه‌های موجود: 
+            <span class="badge bg-secondary">{نوع پروژه}</span> 
+            <span class="badge bg-secondary">{تاریخ پروژه}</span> 
+            <span class="badge bg-secondary">{لینک قوانین}</span> 
+            <span class="badge bg-secondary">{عنوان خانواده}</span>
+          </small>
+        </div>
 
+        <!-- Rules Section -->
+        <div class="mb-4">
+          <label for="rules" class="form-label text-muted" style="font-size: 1rem;">
+            متن کامل قوانین نوع پروژه <span class="text-danger">*</span>
+          </label>
+          <textarea 
+            id="rules" 
+            class="form-control shadow-sm" 
+            rows="6" 
+            placeholder="قوانین خاص این پروژه را در این قسمت وارد کنید."
+            style="font-size: 0.9rem; border-radius: 6px; padding: 10px;"
+          ></textarea>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="modal-footer bg-light d-flex justify-content-between border-top-0 px-4">
+           <button type="button" class="btn btn-primary py-2 px-4 rounded-pill">
+          ذخیره قوانین
+        </button>
+        <button type="button" class="btn btn-outline-secondary py-2 px-4 rounded-pill" data-bs-dismiss="modal">
+          لغو
+        </button>
+       
+      </div>
+    </div>
+  </div>
+</div>
 </asp:Content>
 <asp:Content ID="Content7" ContentPlaceHolderID="End" runat="Server">
+    <script>
+
+    </script>
     <script type="text/javascript">
 
         const ExpenseType = '50';
