@@ -688,22 +688,25 @@
 
 
                     ////توضیحات برای کاربر
-                    if (result.descForUser) {
-                        div_DescForUser.classList.remove('d-none');
-                        //div_DescForUser.style.visibility = 'visible';
-                    }
-                    else {
+                    //if (result.descForUser) {
+                        //div_DescForUser.classList.remove('d-none');
+                    //}
+                    //else {
                         div_DescForUser.classList.add('d-none');
-                        //div_DescForUser.style.visibility = 'hidden';
-                    }
+                    //}
                     //ارسال پیام به آقا یا خانم
-                    if (filterTypeId == NotificationTemplate) {
+                    if (result.canSendToParent) {
                         div_Show_SendFor_Men_Or_Women.classList.remove('d-none');
                         //div_Show_SendFor_Men_Or_Women.style.visibility = 'visible';
                     }
                     else {
                         div_Show_SendFor_Men_Or_Women.classList.add('d-none');
                         //div_Show_SendFor_Men_Or_Women.style.visibility = 'hidden';
+                    }
+                    if(result.hidePriority) {
+                         document.getElementById("div_priority").style.display = 'none';
+                    }else   {
+                        document.getElementById("div_priority").style.display = 'block';
                     }
                     $("#d_Typeid").change();
                 } else {
