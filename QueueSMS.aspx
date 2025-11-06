@@ -141,12 +141,8 @@
                             <thead class="table-primary">
                                 <tr>
                                     <%--<th class="min-w-80px"><input type="checkbox" id="selectAll" onclick="selectAllSMS(this)" /></th>--%>
-                                    <th class="min-w-80px">شماره همراه</th>
-                                    <th class="min-w-100px">متن</th>
-                                    <th class="min-w-100px">زمان ثبت</th>
-                                    <th class="min-w-80px">ثبت کننده</th>
-                                    <th class="min-w-100px">وضعیت ارسال</th>
-                                    <th class="min-w-100px">زمان ارسال</th>
+                                    <th class="min-w-80px">عنوان</th>
+                                    <th class="min-w-100px">تاریخ ارسال</th>
                                 </tr>
                             </thead>
                             <tbody id="dt_SMS">
@@ -258,32 +254,17 @@
             const tbody = $("#dt_SMS");
             tbody.empty(); // پاک کردن داده‌های قدیمی
             let query = `?pageIndex=${pageIndex}&pageSize=${pageSize}&searchText=${searchText}`;
-            ajaxGet('/Notification/GetNotifications' + query, function (res) {
+            ajaxGet('/Notification/GetNotificationSchedules' + query, function (res) {
                 const data = res.items;
                 const totalRecords = res.totalCount;
 
                 data.forEach(row => {
                     let actions = '';
-                    //            `
-                    //<div class='action-buttons'>
-                    //        <button class='btnDataTable btnDataTable-edit' data-bs-toggle='modal' data-bs-target='#addEditProducts' onclick='GetInfoForEditProduct("${row.id}")' title='ویرایش'>✎</button>
-                    //        <button class='btnDataTable btnDataTable-delete' onclick='ProductDelete("${row.id}")' title='حذف'>🗑</button>
-                    //</div>
-                    //        `;
-                    //let status = '';
-                    //if (row.active) {
-                    //    status = `<div class='badge badge-light-success'>فعال</div>`;
-                    //} else {
-                    //    status = `<div class='badge badge-light-danger'>غیرفعال</div>`;
-                    //}
+
                     tbody.append(`
                     <tr>
-                        <td>${row.mobile}</td>
-                        <td>${row.text}</td>
-                        <td>${convertEnglishToPersianNumbers(row.creationDateTime)}</td>
-                        <td>${row.creator}</td>
-                        <td>${row.statusText}</td>
-                        <td>${convertEnglishToPersianNumbers(row.sendDateTime)}</td>
+                        <td>${row.title}</td>
+                        <td>${row.sendAtDate}</td>
                     </tr>
         `);
                 });
@@ -296,44 +277,7 @@
                 function () {
                     toastr.error("خطا در دریافت اطلاعات", "خطا");
                 });
-            //$.ajax({
-            //    type: "POST",
-            //    url: "QueueSMS.aspx/ForGrid",
-            //    data: JSON.stringify({
-            //        page: pageIndex, perPage: pageSize, SearchText: searchText,
-            //        Fromdate: filter_From_Date, Todate: filter_To_Date, FamilyId: filter_Family,
-            //        CauserId: filter_Causer, OnlyQueued: OnlyQueued, TypeId: filter_typeId
-            //    }),
-            //    contentType: "application/json; charset=utf-8",
-            //    dataType: "json",
-            //    success: function (response) {
-            //        const data = response.d.Data.data;
-            //        totalRecordsSMSQueue = response.d.Data.recordsTotal;
 
-
-            //        // اضافه کردن داده‌های جدید
-            //        data.forEach(row => {
-            //            tbody.append(`
-            //            <tr>
-            //                <td>${row.Select}</td>
-            //                <td>${row.FamilyTitle}</td>
-            //                <td>${row.Mobile}</td>
-            //                <td>${row.Text}</td>
-            //                <td>${row.SendTime}</td>
-            //                <td>${row.CauserName}</td>
-            //                <td>${row.StatusSended}</td>
-            //                <td>${row.SendedTime}</td>
-            //                <td>${row.TypeTitle}</td>
-            //            </tr>
-            //        `);
-            //        });
-
-
-            //    },
-            //    error: function () {
-            //        alert("خطا در دریافت داده‌ها");
-            //    }
-            //});
         }
         $(document).ready(function () {
             $("#master_PageTitle").text("صف پیامک");
