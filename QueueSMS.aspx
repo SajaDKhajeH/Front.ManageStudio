@@ -96,43 +96,22 @@
                     <div class="container mt-5">
                         <div class="row mb-3">
                             <div class="col-md-2">
-                                <input type="text" id="filterInput" class="form-control" placeholder="جستجو...">
-                            </div>
-                            <div class="col-md-2">
                                 <input class="form-control datepicker" placeholder="از تاریخ" id="filter_From_Date">
                             </div>
                             <div class="col-md-2">
                                 <input class="form-control datepicker" placeholder="تا تاریخ" id="filter_To_Date">
                             </div>
-                            <div class="col-md-2">
-                                <select id="filter_Family" data-dropdown-parent="#kt_post" data-control="select2" class="form-select form-select-solid select2-hidden-accessible" data-placeholder="انتخاب مشتری">
-                                </select>
-                            </div>
-                            <div class="col-md-2">
-                                <select id="filter_Causer">
+                            <div class="col-md-3">
+                                <select id="filter_typeId">
                                 </select>
                             </div>
                             <div class="col-md-2">
                                 <button id="filterBtn" class="btn btn-primary w-100">جستجو</button>
                             </div>
                         </div>
-                        <div class="row mb-3">
-                            <div class="col-md-2">
-                                <select id="filter_typeId">
-                                </select>
-                            </div>
-                            <div class="col-md-2">
-                                <div class="d-flex flex-stack" style="margin: 3px">
-                                    <label class="form-check form-switch form-check-custom form-check-solid">
-                                        <input id="filter_OnlyQueued" class="form-check-input" type="checkbox" />
-                                        <span class="form-check-label fw-bold text-dark">پیامک های ارسال نشده</span>
-                                    </label>
-                                </div>
-                            </div>
+                        <div class="row mb-4">
                             <div class="col-md-4">
-                            </div>
-                            <div class="col-md-3">
-                                <button onclick="DelSMS()" class="btn btn-danger w-100">حذف پیام های انتخاب شده</button>
+                                <button onclick="deleteAllNotificationSchedule()" class="btn btn-danger w-100">حذف پیام های انتخاب شده</button>
                             </div>
                         </div>
                     </div>
@@ -140,9 +119,10 @@
                         <table class="table table-striped table-hover table-bordered">
                             <thead class="table-primary">
                                 <tr>
-                                    <%--<th class="min-w-80px"><input type="checkbox" id="selectAll" onclick="selectAllSMS(this)" /></th>--%>
+                                    <th class="min-w-80px"><input type="checkbox" id="selectAll" onclick="selectAllSMS(this)" /></th>
                                     <th class="min-w-80px">عنوان</th>
                                     <th class="min-w-100px">تاریخ ارسال</th>
+                                    <th class="min-w-110px">عملیات</th>
                                 </tr>
                             </thead>
                             <tbody id="dt_SMS">
@@ -175,44 +155,7 @@
         let pageSize = 5;
         var totalRecordsSMSQueue = 0;
         var selectedSMSs = 0;
-        function DelSMS() {
-            const checkboxes = document.querySelectorAll(".customer-checkbox");
-            var SMSIds = [];
-            checkboxes.forEach(cb => {
-                if (cb.checked) {
-                    SMSIds.push(parseFloat(cb.id.replace("ch_", "")));
-                }
-            });
-
-            if (SMSIds.length == 0) {
-                ShowError("لطفاً ابتدا پیامی رو انتخاب کنید");
-                return;
-            }
-            const userResponse = confirm("آیا از حذف مطمئن هستین؟");
-            if (userResponse) {
-                $.ajax({
-                    type: "POST",
-                    url: "QueueSMS.aspx/DelSMS",
-                    data: JSON.stringify({
-                        SMSIds
-                    }),
-                    contentType: "application/json; charset=utf-8",
-                    dataType: "json",
-                    success: function (msg) {
-                        if (msg.d.Result == false) {
-                            ShowError(msg.d.Message);
-                        }
-                        else {
-                            toastr.success("حذف با موفقیت انجام شد", "موفق");
-                            loadTableDataSMS();
-                        }
-                    },
-                    error: function () {
-                        alert("خطا در دریافت داده‌ها");
-                    }
-                });
-            }
-        }
+       
         // انتخاب همه پیام ها
         function selectAllSMS(checkbox) {
             const checkboxes = document.querySelectorAll(".customer-checkbox");
@@ -229,42 +172,60 @@
         });
         // اعمال فیلتر
         $("#filterBtn").click(function () {
-            pageIndex = 1;
+            pageIndex = 0;
             loadTableDataSMS();
         });
-        async function fillFamiliesAsync() {
-            const defaultOption = '<option value="0">انتخاب مشتری</option>';
-            await ajaxGet('/Family/GetAllFamilies', function (families) {
-                const options = families.map(family =>
-                    `<option value="${family.id}">${family.title}</option>`
-                ).join('');
-                $('#filter_Family').html(defaultOption + options);
-            });
-        }
+
+        async function fillNotificationTemplates() {
+                    const defaultOption = '<option value="0">انتخاب نوع پیام</option>';
+                    await ajaxGet('/NotificationTemplate/GetAllForNotificationSchedule', function (templates) {
+                        const options = templates.map(template =>
+                            `<option value="${template.id}">${template.title}</option>`
+                        ).join('');
+                        $('#filter_typeId').html(defaultOption + options);
+                    });
+                }
+                
+        
         function loadTableDataSMS() {
-            var filter_From_Date = $("#filter_From_Date").val();
-            var filter_To_Date = $("#filter_To_Date").val();
-            var filter_Family = $("#filter_Family").val();
-            var filter_typeId = $("#filter_typeId").val();
-            var filter_Causer = $("#filter_Causer").val();
-            var OnlyQueued = $("#filter_OnlyQueued").prop("checked");
-            var searchText = $("#filterInput").val();
+            let filter_From_Date = $("#filter_From_Date").val();
+            let filter_To_Date = $("#filter_To_Date").val();
+            let filter_typeId = $("#filter_typeId").val();
+            let searchText = '';// $("#filterInput").val();
             pageSize = parseInt($("#s_pageSize").val());
 
             const tbody = $("#dt_SMS");
             tbody.empty(); // پاک کردن داده‌های قدیمی
             let query = `?pageIndex=${pageIndex}&pageSize=${pageSize}&searchText=${searchText}`;
-            ajaxGet('/Notification/GetNotificationSchedules' + query, function (res) {
+            if (filter_typeId && filter_typeId !== "0" && filter_typeId !== 0){
+                query += `&notificationTemplateId=${filter_typeId}`; 
+            }
+            if (filter_From_Date){
+                  query += `&fromDate=${filter_From_Date}`; 
+            }
+            if (filter_To_Date){
+                  query += `&toDate=${filter_To_Date}`; 
+            }
+            ajaxGet('/NotificationSchedule/GetNotificationSchedules' + query, function (res) {
                 const data = res.items;
                 const totalRecords = res.totalCount;
 
                 data.forEach(row => {
-                    let actions = '';
-
+                    let actions = `<div class='action-buttons'>`;
+                    actions += `
+                                  <button class='btnDataTable btnDataTable-delete' onclick='deleteNotificationSchedule(${row.id});' title='حذف'>🗑</button>
+                                `;
+                    
+                    actions += '</div>';
+                    
+                    let selectCol = `<input id='ch_${row.id}' type='checkbox' class='customer-checkbox' />`;
+                    
                     tbody.append(`
                     <tr>
+                        <td>${selectCol}</td>
                         <td>${row.title}</td>
-                        <td>${row.sendAtDate}</td>
+                        <td>${convertEnglishToPersianNumbers(row.sendAtDate)}</td>
+                        <td>${actions}</td>
                     </tr>
         `);
                 });
@@ -279,11 +240,71 @@
                 });
 
         }
+        function deleteNotificationSchedule(id) {
+             const userResponse = confirm("پیام از صف ارسال حذف شود ؟");
+                        if (userResponse) {
+                            let query = `?id=${id}`;
+                            ajaxDelete('/NotificationSchedule/Delete' + query, function (res) {
+                                if (res.success) {
+                                    toastr.success('پیام از صف ارسال حذف شد', "موفق");
+                                    loadTableDataSMS();
+                                }
+                                else {
+                                    ShowError(res.message);
+                                }
+                            }, function (err) {
+                                    ajaxCallErrorLog(err);
+                                });
+                        }
+        }
+        
+      function deleteAllNotificationSchedule() {
+                    const checkboxes = document.querySelectorAll(".customer-checkbox");
+                    var SMSIds = [];
+                    checkboxes.forEach(cb => {
+                        if (cb.checked) {
+                            SMSIds.push(parseFloat(cb.id.replace("ch_", "")));
+                        }
+                    });
+        
+                    if (SMSIds.length == 0) {
+                        ShowError("لطفاً ابتدا پیامی رو انتخاب کنید");
+                        return;
+                    }
+                    const userResponse = confirm("آیا از حذف مطمئن هستین؟");
+                    if (userResponse) {
+                        let completed = 0;
+                    
+                        for (let i = 0; i < SMSIds.length; i++) {
+                            const smsId = SMSIds[i];
+                            let query = `?id=${smsId}`;
+                    
+                            ajaxDelete('/NotificationSchedule/Delete' + query, function (res) {
+                                if (res.success) {
+                                    toastr.success('پیام از صف ارسال حذف شد', "موفق");
+                                } else {
+                                    ShowError(res.message);
+                                }
+                                if (++completed === SMSIds.length) {
+                                    loadTableDataSMS();
+                                }
+                            }, function (err) {
+                                ajaxCallErrorLog(err);
+                                if (++completed === SMSIds.length) {
+                                    loadTableDataSMS();
+                                }
+                            });
+                        }
+                    }
+
+                }
+
         $(document).ready(function () {
             $("#master_PageTitle").text("صف پیامک");
             $("#s_pageSize").val("5");
-            fillInvoiceCreatorsCMBAsync('filter_Causer', false);
-            fillFamiliesAsync();
+            //fillInvoiceCreatorsCMBAsync('filter_Causer', false);
+            //fillFamiliesAsync();
+            fillNotificationTemplates();
             loadTableDataSMS();
             $('#filter_From_Date').persianDatepicker({
                 format: 'YYYY/MM/DD',
