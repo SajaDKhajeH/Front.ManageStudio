@@ -105,22 +105,10 @@
                                 <input class="form-control datepicker" placeholder="تا تاریخ" id="filter_To_Date">
                             </div>
                             <div class="col-md-2">
-                                <select id="filter_Family" data-dropdown-parent="#kt_post" data-control="select2" class="form-select form-select-solid select2-hidden-accessible" data-placeholder="انتخاب مشتری">
-                                </select>
-                            </div>
-                            <div class="col-md-2">
-                                <select id="filter_Causer">
-                                </select>
-                            </div>
-                            <div class="col-md-2">
                                 <button id="filterBtn" class="btn btn-primary w-100">جستجو</button>
                             </div>
                         </div>
                         <div class="row mb-3">
-                            <div class="col-md-2">
-                                <select id="filter_typeId">
-                                </select>
-                            </div>
                             <div class="col-md-2">
                                 <div class="d-flex flex-stack" style="margin: 3px">
                                     <label class="form-check form-switch form-check-custom form-check-solid">
@@ -129,10 +117,13 @@
                                     </label>
                                 </div>
                             </div>
-                            <div class="col-md-4">
+                            <div class="col-md-2">
+                                <select id="filter_Family" data-dropdown-parent="#kt_post" data-control="select2" class="form-select form-select-solid select2-hidden-accessible" data-placeholder="انتخاب مشتری">
+                                </select>
                             </div>
-                            <div class="col-md-3">
-                                <button onclick="DelSMS()" class="btn btn-danger w-100">حذف پیام های انتخاب شده</button>
+                            <div class="col-md-2">
+                                <select id="filter_Causer">
+                                </select>
                             </div>
                         </div>
                     </div>
@@ -179,44 +170,7 @@
         let pageSize = 5;
         var totalRecordsSMSQueue = 0;
         var selectedSMSs = 0;
-        function DelSMS() {
-            const checkboxes = document.querySelectorAll(".customer-checkbox");
-            var SMSIds = [];
-            checkboxes.forEach(cb => {
-                if (cb.checked) {
-                    SMSIds.push(parseFloat(cb.id.replace("ch_", "")));
-                }
-            });
-
-            if (SMSIds.length == 0) {
-                ShowError("لطفاً ابتدا پیامی رو انتخاب کنید");
-                return;
-            }
-            const userResponse = confirm("آیا از حذف مطمئن هستین؟");
-            if (userResponse) {
-                $.ajax({
-                    type: "POST",
-                    url: "QueueSMS.aspx/DelSMS",
-                    data: JSON.stringify({
-                        SMSIds
-                    }),
-                    contentType: "application/json; charset=utf-8",
-                    dataType: "json",
-                    success: function (msg) {
-                        if (msg.d.Result == false) {
-                            ShowError(msg.d.Message);
-                        }
-                        else {
-                            toastr.success("حذف با موفقیت انجام شد", "موفق");
-                            loadTableDataSMS();
-                        }
-                    },
-                    error: function () {
-                        alert("خطا در دریافت داده‌ها");
-                    }
-                });
-            }
-        }
+       
         // انتخاب همه پیام ها
         function selectAllSMS(checkbox) {
             const checkboxes = document.querySelectorAll(".customer-checkbox");
@@ -233,7 +187,7 @@
         });
         // اعمال فیلتر
         $("#filterBtn").click(function () {
-            pageIndex = 1;
+            pageIndex = 0;
             loadTableDataSMS();
         });
         async function fillFamiliesAsync() {
@@ -246,36 +200,39 @@
             });
         }
         function loadTableDataSMS() {
-            var filter_From_Date = $("#filter_From_Date").val();
-            var filter_To_Date = $("#filter_To_Date").val();
-            var filter_Family = $("#filter_Family").val();
-            var filter_typeId = $("#filter_typeId").val();
-            var filter_Causer = $("#filter_Causer").val();
-            var OnlyQueued = $("#filter_OnlyQueued").prop("checked");
-            var searchText = $("#filterInput").val();
+            let filter_From_Date = $("#filter_From_Date").val();
+            let filter_To_Date = $("#filter_To_Date").val();
+            let filter_Family = $("#filter_Family").val();
+            let filter_Causer = $("#filter_Causer").val();
+            let OnlyQueued = $("#filter_OnlyQueued").prop("checked");
+            let searchText = $("#filterInput").val();
             pageSize = parseInt($("#s_pageSize").val());
 
             const tbody = $("#dt_SMS");
             tbody.empty(); // پاک کردن داده‌های قدیمی
             let query = `?pageIndex=${pageIndex}&pageSize=${pageSize}&searchText=${searchText}`;
+            
+            if(filter_From_Date){
+                query += `&fromDate=${filter_From_Date}`;
+            }
+            if(filter_To_Date){
+                query += `&toDate=${filter_To_Date}`;
+            }
+            if(filter_Family){
+                query += `&familyId=${filter_Family}`;
+            }
+            if(filter_Causer){
+                query += `&creatorId=${filter_Causer}`;
+            }
+            if(OnlyQueued){
+                query += `&isFailed=${true}`;
+            }
+            
             ajaxGet('/Notification/GetNotifications' + query, function (res) {
                 const data = res.items;
                 const totalRecords = res.totalCount;
 
                 data.forEach(row => {
-                    let actions = '';
-                    //            `
-                    //<div class='action-buttons'>
-                    //        <button class='btnDataTable btnDataTable-edit' data-bs-toggle='modal' data-bs-target='#addEditProducts' onclick='GetInfoForEditProduct("${row.id}")' title='ویرایش'>✎</button>
-                    //        <button class='btnDataTable btnDataTable-delete' onclick='ProductDelete("${row.id}")' title='حذف'>🗑</button>
-                    //</div>
-                    //        `;
-                    //let status = '';
-                    //if (row.active) {
-                    //    status = `<div class='badge badge-light-success'>فعال</div>`;
-                    //} else {
-                    //    status = `<div class='badge badge-light-danger'>غیرفعال</div>`;
-                    //}
                     tbody.append(`
                     <tr>
                         <td>${row.mobile}</td>
@@ -296,44 +253,6 @@
                 function () {
                     toastr.error("خطا در دریافت اطلاعات", "خطا");
                 });
-            //$.ajax({
-            //    type: "POST",
-            //    url: "QueueSMS.aspx/ForGrid",
-            //    data: JSON.stringify({
-            //        page: pageIndex, perPage: pageSize, SearchText: searchText,
-            //        Fromdate: filter_From_Date, Todate: filter_To_Date, FamilyId: filter_Family,
-            //        CauserId: filter_Causer, OnlyQueued: OnlyQueued, TypeId: filter_typeId
-            //    }),
-            //    contentType: "application/json; charset=utf-8",
-            //    dataType: "json",
-            //    success: function (response) {
-            //        const data = response.d.Data.data;
-            //        totalRecordsSMSQueue = response.d.Data.recordsTotal;
-
-
-            //        // اضافه کردن داده‌های جدید
-            //        data.forEach(row => {
-            //            tbody.append(`
-            //            <tr>
-            //                <td>${row.Select}</td>
-            //                <td>${row.FamilyTitle}</td>
-            //                <td>${row.Mobile}</td>
-            //                <td>${row.Text}</td>
-            //                <td>${row.SendTime}</td>
-            //                <td>${row.CauserName}</td>
-            //                <td>${row.StatusSended}</td>
-            //                <td>${row.SendedTime}</td>
-            //                <td>${row.TypeTitle}</td>
-            //            </tr>
-            //        `);
-            //        });
-
-
-            //    },
-            //    error: function () {
-            //        alert("خطا در دریافت داده‌ها");
-            //    }
-            //});
         }
         $(document).ready(function () {
             $("#master_PageTitle").text("پیام های ارسالی");
