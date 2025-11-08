@@ -56,7 +56,8 @@
 <body>
     <div id="divMain" style="display: none">
       
-          <main class="container">
+        
+    <main id="main_container" class="container">
     <section class="card" role="region" aria-labelledby="title">
       <header class="header">
         <div class="icon" aria-hidden="true">ق</div>
@@ -78,7 +79,7 @@
         <div class="rules">
           <div class="rules-header">متن قوانین</div>
           <div class="rules-body" id="rules">
-            <h3>شرایط عمومی</h3>
+            <h3 id="rulesText">شرایط عمومی</h3>
           </div>
         </div>
 
@@ -121,6 +122,8 @@
 
 <script>
     function showProgress() {
+       const divMain = document.getElementById("divMain");
+        divMain.style.display = "none";
         const loader = document.getElementById("loader");
         loader.style.display = "flex";
         document.body.classList.add("disable-scroll");
@@ -137,13 +140,43 @@
 
 <script>
 
-setTimeout(function () {
-    hideProgress();
-}, 1000)
+   let baseUrl = '<%=Constants.BaseApiUrl%>';
+   let token = '';
+   $(document).ready(function () {
+            let params = new URLSearchParams(document.location.search);
+            token = params.get('t');
+            let route = baseUrl + `/ShortUrl/Click`;
+            sendRequest(route, token, function (res) {
+                if (res.success) {
+                    let data = res.data;
+                    $('#rulesText').html(data.title);
+                } else {
+                    alert(res.message);
+                }
+                hideProgress();
+            }, function (err) {
+                alert(err.responseText);
+                hideProgress();
+            });
+       });
+
 
 </script>
 
-
+<script>
+    function sendRequest(route, token, success, error) {
+        $.ajax({
+            type: 'POST',
+            url: route,
+            async: true,
+            data: JSON.stringify({ token: token }),
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            success: success,
+            error: error
+        });
+    }
+</script>
 
 
 
@@ -154,8 +187,8 @@ setTimeout(function () {
     // دکمه تایید فقط با تیک زدن فعال شود
     const agree = document.getElementById('agree');
     const acceptBtn = document.getElementById('acceptBtn');
-    const rejectBtn = document.getElementById('rejectBtn');
-    const downloadBtn = document.getElementById('downloadBtn');
+    //const rejectBtn = document.getElementById('rejectBtn');
+    //const downloadBtn = document.getElementById('downloadBtn');
 
     agree.addEventListener('change', () => {
       acceptBtn.disabled = !agree.checked;
@@ -163,39 +196,31 @@ setTimeout(function () {
 
     // نمونه ارسال پذیرش به سرور (جایگزین با API پروژه شما)
     acceptBtn.addEventListener('click', async () => {
-      // داده‌های نمونه: این‌ها را با مقادیر واقعی جایگزین کنید
-      const payload = {
-        customerId: 123,           // شناسه مشتری
-        itemId: 456,               // شناسه قانون/نوع پروژه
-        version: "1.2.0",          // نسخه قوانین
-        acceptedAt: new Date().toISOString(),
-        acceptedDesc: document.getElementById('rules').innerText.trim(),
-        status: "Accepted"
-      };
 
-      acceptBtn.disabled = true;
-      acceptBtn.textContent = "در حال ثبت...";
-      try {
-        // مثال: fetch به مسیر واقعی API شما
-        // const res = await fetch('/api/rules/accept', {
-        //   method: 'POST',
-        //   headers: { 'Content-Type': 'application/json' },
-        //   body: JSON.stringify(payload)
-        // });
-        // if (!res.ok) throw new Error('ثبت پذیرش ناموفق بود');
-        // const data = await res.json();
+       const agree = document.getElementById('agree');
+       if(!agree.checked){
+           alert('اول قوانین را تایید کنید');
+       }
 
-        // دمو: تا زمان اتصال API
-        await new Promise(r => setTimeout(r, 800));
-        alert('پذیرش قوانین با موفقیت ثبت شد.');
-        // انتقال به مرحله بعد
-        // window.location.href = `/next-step?familyId=${data.familyId}`;
-      } catch (e) {
-        alert('خطا در ثبت پذیرش قوانین: ' + e.message);
-      } finally {
-        acceptBtn.textContent = "تایید و ادامه";
-        acceptBtn.disabled = !agree.checked;
-      }
+      // acceptBtn.disabled = true;
+      // acceptBtn.textContent = "در حال ثبت...";
+        showProgress();
+       let route = baseUrl + `/ProjectRules/Create`;
+       sendRequest(route, token, function (res) {
+           if (res.success) {
+               window.location.reload();
+           } else {
+               alert(res.message);
+           }
+           hideProgress();
+       }, function (err) {
+           alert(err.responseText);
+           hideProgress();
+       });
+      
+        // acceptBtn.textContent = "تایید و ادامه";
+        // acceptBtn.disabled = !agree.checked;
+
     });
 
     // // عدم پذیرش

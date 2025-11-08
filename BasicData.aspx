@@ -802,7 +802,7 @@
                             otherActions += `<button class='btnDataTable btnDataTable-edit' data-bs-toggle='modal' data-bs-target='#kt_modal_rules' onclick='showRules(${row.id})' title='قوانین'>📜</button>`;
                         }
                     }
-                    if (row.notificationTemplateId) {
+                    if (row.notificationTemplateId && filter_typeId !== ProjectType) {
                         otherActions += `<button class='btnDataTable btnDataTable-${(row.notificationActive ? 'success' : '-')}' data-bs-toggle='modal' data-bs-target='#kt_modal_message' onclick='showMessageModal("${row.notificationTemplateId}")' title='ارسال پیامک به خانواده'>✉️</button>`;
                         //if (row.preStepNotificationTemplateId) {
                         //    otherActions += `<button class='btnDataTable btnDataTable-message' data-bs-toggle='modal' data-bs-target='#kt_modal_message' onclick='showMessageModal("${row.notificationTemplateId}")' title='ارسال پیام'>✉️</button>`;

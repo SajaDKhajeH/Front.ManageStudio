@@ -498,7 +498,7 @@
                         <div class="tab-pane fade" id="tab-sms">
                             <div class="d-flex justify-content-between align-items-center mb-3">
                                 <h5 class="mb-0">پیامک‌ها</h5>
-                                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalAddSms">➕ ارسال پیامک</button>
+                                <button onclick="btnSendProjectSmsClicked();" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalAddSms">➕ ارسال پیامک</button>
                             </div>
                             <table class="table table-sm">
                                 <thead>
@@ -776,7 +776,7 @@
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">ارسال پیامک به خانواده</h5>
+                    <h5 id="smsModalTitle" class="modal-title">ارسال پیامک به خانواده</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button>
                 </div>
                 <div class="modal-body">
@@ -813,6 +813,10 @@
     <script>
         function sendRulesNotification() {
             $('#modalAddSms').modal('show');
+            isRulesSms = true;
+            $('#lbl_message_keyword').text(rulesNotifKeywords);
+            $('#txtMessageText').val(rulesNotifText);
+            $('#smsModalTitle').html('ارسال پیامک تأیید قوانین');
         }
 
         // Example function for checking approval
@@ -1670,6 +1674,15 @@
 
     <%--sms--%>
     <script>
+    let isRulesSms = false;
+    function btnSendProjectSmsClicked(){
+        isRulesSms = false;
+        $('#lbl_message_keyword').text('{{عنوان خانواده}}-{{مبلغ بدهی}}-{{لینک پرداخت}}');
+        $('#txtMessageText').val('');
+        $('#smsModalTitle').html('ارسال پیامک به خانواده');
+    }
+   
+            
         function btnSendMessageClicked(button) {
             let message = $('#txtMessageText').val();
             if (!message) {
@@ -1706,7 +1719,12 @@
             }
             setDisable();
 
-            let route = '/Project/SendSms';
+            let route = '';
+            
+            if (isRulesSms === true)
+                route = '/Project/SendRulesSms';
+            else
+                route = '/Project/SendSms';
 
             ajaxPost(route, projectSendMessageCommand, function (res) {
                 showSmsAsync();
@@ -2512,6 +2530,7 @@
         });
 
         let rulesNotifText;
+        let rulesNotifKeywords;
         async function fillInfoAsync() {
             let query = `?id=${projectId}`;
             await ajaxGet('/Project/Get' + query, function (res) {
@@ -2532,6 +2551,7 @@
                          $('#rules_sms_agreed_by').val(data.rulesAgreedBy || '-');
                          $('#rules_sms_agreed_date').val(data.rulesAgreedTime || '-');
                          rulesNotifText = data.rulesNotifText;
+                         rulesNotifKeywords = data.rulesNotifKeywords;
                     }
                     
                     if (data.hasContract) {
