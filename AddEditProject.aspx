@@ -1721,18 +1721,20 @@
 
             let route = '';
             
-            if (isRulesSms === true)
+            if (isRulesSms)
                 route = '/Project/SendRulesSms';
             else
                 route = '/Project/SendSms';
 
             ajaxPost(route, projectSendMessageCommand, function (res) {
                 showSmsAsync();
+                let success = false;
                 if (res.success) {
                     let errors = res.data;
                     if (errors.length === 0) {
                         $('#modalAddSms').modal('hide');
                         toastr.success("پیام ها با موفقیت ارسال شدند");
+                        success = true;
                     } else {
                         let errMessage = errors.map(error =>
                             error.message
@@ -1743,6 +1745,14 @@
                     ShowError(res.message);
                 }
                 setEnable();
+                    if (isRulesSms) {
+                        if(success) {
+                        setTimeout(function (){
+                            window.location.reload();
+                        },1001);
+                        }
+
+                    }
             }, function (err) {
                 ajaxCallErrorLog(err);
                 setEnable();
@@ -2546,10 +2556,12 @@
                     
                     if(data.hasRule) {
                          $('#divRulesNotify').removeClass('d-none');
-                         $('#rules_sms_time').val(data.rulesNotifSendTime || '-');
-                         $('#rules_sms_creator').val(data.rulesNotifSendBy || '-');
-                         $('#rules_sms_agreed_by').val(data.rulesAgreedBy || '-');
-                         $('#rules_sms_agreed_date').val(data.rulesAgreedTime || '-');
+                         $('#rules_sms_time').text(data.rulesNotifSendTime || '-');
+                         $('#rules_sms_creator').text(data.rulesNotifSendBy || '-');
+                         $('#rules_sms_agreed_by').text(data.rulesAgreedBy || '-');
+                         $('#rules_sms_agreed_date').text(data.rulesAgreedTime ?
+                          convertEnglishToPersianNumbers(data.rulesAgreedTime) : '-'
+                          );
                          rulesNotifText = data.rulesNotifText;
                          rulesNotifKeywords = data.rulesNotifKeywords;
                     }

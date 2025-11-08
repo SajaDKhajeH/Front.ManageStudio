@@ -60,7 +60,9 @@
     <main id="main_container" class="container">
     <section class="card" role="region" aria-labelledby="title">
       <header class="header">
-        <div class="icon" aria-hidden="true">ق</div>
+        <div class="icon" aria-hidden="true">
+            <img style="max-width: 32px" src="<%Response.Write(SpecialStudio.Logo); %>"/>
+        </div>
         <div>
           <p>لطفاً قوانین زیر را مطالعه کنید و در صورت پذیرش، گزینه تایید را علامت بزنید.</p>
         </div>
@@ -69,7 +71,7 @@
       <div class="content">
         <!-- اطلاعات خلاصه پروژه/نوع -->
         <div class="rule-meta" aria-label="مشخصات قوانین">
-          <span class="meta-chip">نوع پروژه: عکاسی نوزاد</span>
+          <span class="meta-chip" id="projectType"></span>
           <%-- <span class="meta-chip">دسته‌بندی: قوانین رزرو</span> --%>
           <%-- <span class="meta-chip">نسخه: 1.2.0</span> --%>
           <%-- <span class="meta-chip">آخرین به‌روزرسانی: 1404/08/16</span> --%>
@@ -149,7 +151,8 @@
             sendRequest(route, token, function (res) {
                 if (res.success) {
                     let data = res.data;
-                    $('#rulesText').html(data.title);
+                    $('#rulesText').html(data.text);
+                    $('#projectType').html(`نوع پروژه: ${data.title}`);
                 } else {
                     alert(res.message);
                 }
