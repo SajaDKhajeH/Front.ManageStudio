@@ -220,6 +220,24 @@
                                     </label>
                                 </div>
                             </div>
+                            
+                            <div class="col-md-2">
+                                <div class="d-flex flex-stack" style="margin: 3px">
+                                    <label class="form-check form-switch form-check-custom form-check-solid">
+                                        <input id="filter_RulesNotAgreed" class="form-check-input" type="checkbox" />
+                                        <span class="form-check-label fw-bold text-dark">عدم تایید قوانین</span>
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-2">
+                                <div class="d-flex flex-stack" style="margin: 3px">
+                                    <label class="form-check form-switch form-check-custom form-check-solid">
+                                        <input id="filter_RulesSmsNotSent" class="form-check-input" type="checkbox" />
+                                        <span class="form-check-label fw-bold text-dark">عدم ارسال پیامک قوانین</span>
+                                    </label>
+                                </div>
+                            </div>
 
                         </div>
                     </div>
@@ -982,132 +1000,152 @@
         function getPageQuery() {
             let query = '?a=1';
 
-            let familyId = $('#filter_Family').val();
+            const familyId = $('#filter_Family').val();
             if (familyId && familyId != '0') {
                 query += `&familyId=${familyId}`;
             }
 
-            let projectTypeId = $('#filter_ProjectType').val();
+            const projectTypeId = $('#filter_ProjectType').val();
             if (projectTypeId) {
                 query += `&projectTypeId=${projectTypeId}`;
             }
 
-            let designerId = $('#filter_Designer').val();
+            const designerId = $('#filter_Designer').val();
             if (designerId) {
                 query += `&designerId=${designerId}`;
             }
 
-            let photographerId = $('#filter_Photographer').val();
+            const photographerId = $('#filter_Photographer').val();
             if (photographerId) {
                 query += `&photographerId=${photographerId}`;
             }
 
-            let videographerId = $('#filter_VideoGrapher').val();
+            const videographerId = $('#filter_VideoGrapher').val();
             if (videographerId) {
                 query += `&videographerId=${videographerId}`;
             }
 
-            let editorId = $('#filter_Editor').val();
+            const editorId = $('#filter_Editor').val();
             if (editorId) {
                 query += `&editorId=${editorId}`;
             }
 
-            let designerStep = $('#filter_Step_Photographi').val();
+            const designerStep = $('#filter_Step_Photographi').val();
             if (designerStep) {
                 query += `&designerStep=${designerStep}`;
             }
 
-            let editorStep = $('#filter_Step_Videographi').val();
+            const editorStep = $('#filter_Step_Videographi').val();
             if (editorStep) {
                 query += `&editorStep=${editorStep}`;
             }
 
-            let fromDate = $('#filter_From_Date').val();
+            const fromDate = $('#filter_From_Date').val();
             if (fromDate) {
                 query += `&fromDate=${encodeURIComponent(fromDate)}`;
             }
 
-            let toDate = $('#filter_To_Date').val();
+            const toDate = $('#filter_To_Date').val();
             if (toDate) {
                 query += `&toDate=${encodeURIComponent(toDate)}`;
             }
 
-            let creatorId = $('#filter_Causer').val();
+            const creatorId = $('#filter_Causer').val();
             if (creatorId) {
                 query += `&creatorId=${creatorId}`;
             }
 
-            let onlyIndeptedFamilies = $('#filter_Bedehkar').is(':checked');
+            const onlyIndeptedFamilies = $('#filter_Bedehkar').is(':checked');
             if (onlyIndeptedFamilies) {
                 query += `&onlyIndeptedFamilies=${true}`;
             }
             
-               let onlyForce = $('#filter_ProjectForce').is(':checked');
+               const onlyForce = $('#filter_ProjectForce').is(':checked');
                         if (onlyForce) {
                             query += `&onlyForce=${true}`;
                         }
+                        
+               const rulesSmsNotSent = $('#filter_RulesSmsNotSent').is(':checked');
+                        if (rulesSmsNotSent) {
+                            query += `&rulesSmsNotSent=${true}`;
+                        }
+                        
+               const rulesNotAgreed = $('#filter_RulesNotAgreed').is(':checked');
+                        if (rulesNotAgreed) {
+                            query += `&rulesNotAgreed=${true}`;
+                        }
+               
                         
             return query;
         }
         function setPageQuery() {
             let params = new URLSearchParams(document.location.search);
 
-            let familyId = params.get("familyId");
+            const familyId = params.get("familyId");
             if (familyId) {
                 $('#filter_Family').val(familyId);
             }
 
-            let projectTypeId = params.get("projectTypeId");
+            const projectTypeId = params.get("projectTypeId");
             if (projectTypeId) {
                 $('#filter_ProjectType').val(projectTypeId);
             }
 
-            let designerId = params.get("designerId");
+            const designerId = params.get("designerId");
             if (designerId) {
                 $('#filter_Designer').val(designerId);
             }
 
-            let photographerId = params.get("photographerId");
+            const photographerId = params.get("photographerId");
             if (photographerId) {
                 $('#filter_Photographer').val(photographerId);
             }
 
-            let videographerId = params.get("videographerId");
+            const videographerId = params.get("videographerId");
             if (videographerId) {
                 $('#filter_VideoGrapher').val(videographerId);
             }
 
-            let editorId = params.get("editorId");
+            const editorId = params.get("editorId");
             if (editorId) {
                 $('#filter_Editor').val(editorId);
             }
 
-            let designerStep = params.get("designerStep");
+            const designerStep = params.get("designerStep");
             if (designerStep) {
                 $('#filter_Step_Photographi').val(designerStep);
             }
 
-            let editorStep = params.get("editorStep");
+            const editorStep = params.get("editorStep");
             if (editorStep) {
                 $('#filter_Step_Videographi').val(editorStep);
             }
 
-            let creatorId = params.get("creatorId");
+            const creatorId = params.get("creatorId");
             if (creatorId) {
                 $('#filter_Causer').val(creatorId);
             }
 
-            let onlyIndeptedFamilies = params.get("onlyIndeptedFamilies");
+            const onlyIndeptedFamilies = params.get("onlyIndeptedFamilies");
             if (onlyIndeptedFamilies) {
                 $('#filter_Bedehkar').attr('checked', 'checked');
             }
             
-                let onlyForce = params.get("onlyForce");
-                        if (onlyForce) {
-                            $('#filter_ProjectForce').attr('checked', 'checked');
-                        }
-            
-            
+            const onlyForce = params.get("onlyForce");
+                    if (onlyForce) {
+                        $('#filter_ProjectForce').attr('checked', 'checked');
+                    }
+                    
+            const rulesSmsNotSent = params.get("rulesSmsNotSent");
+                    if (rulesSmsNotSent) {
+                        $('#filter_RulesSmsNotSent').attr('checked', 'checked');
+                    }
+                    
+            const rulesNotAgreed = params.get("rulesNotAgreed");
+                    if (rulesNotAgreed) {
+                        $('#filter_RulesNotAgreed').attr('checked', 'checked');
+                    }
+           
         }
     </script>
 
