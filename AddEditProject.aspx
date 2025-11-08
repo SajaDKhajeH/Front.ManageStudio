@@ -87,9 +87,9 @@
     </div>
 
     <!-- بخش چپ: آیکن‌ها و اطلاعات -->
-    <div class="d-flex gap-3 order-2 align-items-center">
+    <div id="divRulesNotify" class="d-flex gap-3 order-2 align-items-center d-none">
         <!-- آیکن ارسال پیامک -->
-        <div class="action-item text-center" onclick="sendSMSNotification();" style="cursor: pointer;">
+        <div class="action-item text-center" onclick="sendRulesNotification();" style="cursor: pointer;">
             <i class="bi bi-chat-dots fs-3"></i>
             <span class="text-muted d-block">ارسال پیامک</span>
         </div>
@@ -97,21 +97,21 @@
         <!-- اطلاعات ارسال پیامک -->
         <div class="info-item">
             <span class="text-muted">📅 تاریخ ارسال:</span> 
-            <span class="badge bg-light text-dark">dd/mm/yyyy | hh:mm</span>
+            <span id="rules_sms_time" class="badge bg-light text-dark">-</span>
         </div>
         <div class="info-item">
             <span class="text-muted">📨 ارسال کننده:</span> 
-            <span class="badge bg-light text-dark">آقای احمدی</span>
+            <span id="rules_sms_creator" class="badge bg-light text-dark">-</span>
         </div>
 
         <!-- اطلاعات تایید قوانین -->
         <div class="info-item">
             <span class="text-muted">📅 تاریخ تایید:</span> 
-            <span class="badge bg-light text-dark">dd/mm/yyyy | hh:mm</span>
+            <span id="rules_sms_agreed_date" class="badge bg-light text-dark">-</span>
         </div>
         <div class="info-item">
             <span class="text-muted">👩‍👦 تایید کننده:</span> 
-            <span class="badge bg-light text-dark">خانم بابایی</span>
+            <span id="rules_sms_agreed_by" class="badge bg-light text-dark">-</span>
         </div>
     </div>
 </div>
@@ -811,8 +811,8 @@
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="End" runat="Server">
     <script>
-        function sendSMSNotification() {
-            alert("پیامک اطلاع رسانی قوانین ارسال شد!");
+        function sendRulesNotification() {
+            $('#modalAddSms').modal('show');
         }
 
         // Example function for checking approval
@@ -1713,7 +1713,7 @@
                 if (res.success) {
                     let errors = res.data;
                     if (errors.length === 0) {
-                        $('#smsModal').modal('hide');
+                        $('#modalAddSms').modal('hide');
                         toastr.success("پیام ها با موفقیت ارسال شدند");
                     } else {
                         let errMessage = errors.map(error =>
@@ -2511,6 +2511,7 @@
             hideProgress();
         });
 
+        let rulesNotifText;
         async function fillInfoAsync() {
             let query = `?id=${projectId}`;
             await ajaxGet('/Project/Get' + query, function (res) {
@@ -2523,6 +2524,16 @@
                     $('#startDate').val(data.startDate);
                     $('#endDate').val(data.endDate);
                     $('#contractDate').val(data.contractDate);
+                    
+                    if(data.hasRule) {
+                         $('#divRulesNotify').removeClass('d-none');
+                         $('#rules_sms_time').val(data.rulesNotifSendTime || '-');
+                         $('#rules_sms_creator').val(data.rulesNotifSendBy || '-');
+                         $('#rules_sms_agreed_by').val(data.rulesAgreedBy || '-');
+                         $('#rules_sms_agreed_date').val(data.rulesAgreedTime || '-');
+                         rulesNotifText = data.rulesNotifText;
+                    }
+                    
                     if (data.hasContract) {
                         $('#contractCheckbox').attr('checked', 'checked');
                     } else {
