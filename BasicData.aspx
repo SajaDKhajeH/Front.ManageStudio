@@ -42,10 +42,11 @@
                         <div class="container mt-5">
                             <div class="row mb-3">
                                 <div class="col-md-2">
-                                    <input type="text" id="filterInput" class="form-control" placeholder="جستجو...">
+                                    <input type="text" onkeyup="refreshData()" id="filterInput" class="form-control" placeholder="جستجو...">
                                 </div>
                                 <div class="col-md-3">
                                     <select onchange="refreshData()" id="filter_typeId">
+                                        
                                     </select>
                                 </div>
                                 <%--  <div class="col-md-2">
@@ -55,7 +56,6 @@
                                 </div>
                                 <div class="col-md-2">
                                     <button class="btn btn-primary me-2 open-modal-btn" onclick="ResetFeilds()" data-bs-toggle="modal" data-bs-target="#kt_modal_add_customer">افزودن اطلاعات</button>
-                                </div>
                             </div>
                             <table class="table table-striped table-hover table-bordered">
                                 <thead class="table-primary">
@@ -289,9 +289,72 @@
             </div>
         </div>
     </div>
+<%--مدال قوانین--%>
+<div class="modal fade" id="kt_modal_rules" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <!-- Modal Header -->
+      <div class="modal-header bg-light border-bottom-0">
+        <h5 class="modal-title font-weight-bold">تعریف قوانین پروژه</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      
+      <!-- Modal Body -->
+      <div class="modal-body px-4">
+        <!-- SMS Notification Section -->
+        <div class="mb-4">
+          <label for="smsTemplate" class="form-label text-muted" style="font-size: 1rem;">
+            متن پیامک اطلاع‌رسانی <span class="text-danger">*</span>
+          </label>
+          <textarea 
+            id="smsTemplate" 
+            class="form-control shadow-sm" 
+            rows="3" 
+            placeholder="لطفاً متن پیامک را وارد کنید. مثال: پروژه {نوع پروژه} در تاریخ {تاریخ پروژه} ثبت شد."
+            style="font-size: 0.9rem; border-radius: 6px;"
+          ></textarea>
+          <small class="text-muted d-block mt-2">
+            کلیدواژه‌های موجود: 
+            <span class="badge bg-secondary">{نوع پروژه}</span> 
+            <span class="badge bg-secondary">{تاریخ پروژه}</span> 
+            <span class="badge bg-secondary">{لینک قوانین}</span> 
+            <span class="badge bg-secondary">{عنوان خانواده}</span>
+          </small>
+        </div>
 
+        <!-- Rules Section -->
+        <div class="mb-4">
+          <label for="txt_desc" class="form-label text-muted" style="font-size: 1rem;">
+            متن کامل قوانین نوع پروژه <span class="text-danger">*</span>
+          </label>
+          <textarea 
+            id="txt_desc" 
+            class="form-control shadow-sm" 
+            rows="6" 
+            placeholder="قوانین خاص این پروژه را در این قسمت وارد کنید."
+            style="font-size: 0.9rem; border-radius: 6px; padding: 10px;"
+          ></textarea>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="modal-footer bg-light d-flex justify-content-between border-top-0 px-4">
+           <button onclick="saveRules(this);" type="button" class="btn btn-primary py-2 px-4 rounded-pill">
+          ذخیره قوانین
+        </button>
+        <button type="button" class="btn btn-outline-secondary py-2 px-4 rounded-pill" data-bs-dismiss="modal">
+          لغو
+        </button>
+       
+      </div>
+    </div>
+  </div>
+</div>
 </asp:Content>
 <asp:Content ID="Content7" ContentPlaceHolderID="End" runat="Server">
+    <script>
+
+    </script>
     <script type="text/javascript">
 
         const ExpenseType = '50';
@@ -565,7 +628,7 @@
             ajaxGet(route + query, function (res) {
 
                 if (res.success) {
-                    var result = res.data;
+                    let result = res.data;
                     editData = true;
                     d_id = id.toString();
                     $("#d_title").val(result.title);
@@ -625,22 +688,25 @@
 
 
                     ////توضیحات برای کاربر
-                    if (result.descForUser) {
-                        div_DescForUser.classList.remove('d-none');
-                        //div_DescForUser.style.visibility = 'visible';
-                    }
-                    else {
+                    //if (result.descForUser) {
+                        //div_DescForUser.classList.remove('d-none');
+                    //}
+                    //else {
                         div_DescForUser.classList.add('d-none');
-                        //div_DescForUser.style.visibility = 'hidden';
-                    }
+                    //}
                     //ارسال پیام به آقا یا خانم
-                    if (filterTypeId == NotificationTemplate) {
+                    if (result.canSendToParent) {
                         div_Show_SendFor_Men_Or_Women.classList.remove('d-none');
                         //div_Show_SendFor_Men_Or_Women.style.visibility = 'visible';
                     }
                     else {
                         div_Show_SendFor_Men_Or_Women.classList.add('d-none');
                         //div_Show_SendFor_Men_Or_Women.style.visibility = 'hidden';
+                    }
+                    if(result.hidePriority) {
+                         document.getElementById("div_priority").style.display = 'none';
+                    }else   {
+                        document.getElementById("div_priority").style.display = 'block';
                     }
                     $("#d_Typeid").change();
                 } else {
@@ -725,15 +791,18 @@
 
                 dataTableRows.forEach(row => {
                     let deleteAction = `<button class='btnDataTable btnDataTable-delete' onclick='DeleteBasicData("${row.id}","${filter_typeId}")' title='حذف'>🗑</button>`;
-                    if (filter_typeId == NotificationTemplate) {
+                    if (filter_typeId === NotificationTemplate) {
                         deleteAction = '';
                     }
 
                     let otherActions = '';
-                    if (filter_typeId == ProjectType || filter_typeId == DesignerSteps || filter_typeId == EditorSteps) {
+                    if (filter_typeId === ProjectType || filter_typeId === DesignerSteps || filter_typeId === EditorSteps) {
                         otherActions += `<button class='btnDataTable btnDataTable-edit' data-bs-toggle='modal' data-bs-target='#kt_modal_check_list' onclick='showCheckList(${row.id})' title='چک لیست'>📋</button>`;
+                        if(filter_typeId === ProjectType) {
+                            otherActions += `<button class='btnDataTable btnDataTable-edit' data-bs-toggle='modal' data-bs-target='#kt_modal_rules' onclick='showRules(${row.id})' title='قوانین'>📜</button>`;
+                        }
                     }
-                    if (row.notificationTemplateId) {
+                    if (row.notificationTemplateId && filter_typeId !== ProjectType) {
                         otherActions += `<button class='btnDataTable btnDataTable-${(row.notificationActive ? 'success' : '-')}' data-bs-toggle='modal' data-bs-target='#kt_modal_message' onclick='showMessageModal("${row.notificationTemplateId}")' title='ارسال پیامک به خانواده'>✉️</button>`;
                         //if (row.preStepNotificationTemplateId) {
                         //    otherActions += `<button class='btnDataTable btnDataTable-message' data-bs-toggle='modal' data-bs-target='#kt_modal_message' onclick='showMessageModal("${row.notificationTemplateId}")' title='ارسال پیام'>✉️</button>`;
@@ -995,11 +1064,93 @@
             }, function (err) {
                 ShowError("خطا در دریافت اطلاعات");
             });
-
         }
         function closeModalCheckList() {
             $('#kt_modal_check_list').modal('hide');
-        };
+        }
+    </script>
+    
+    <script>
+    let currentNotificationTemplateId = 0;
+       function showRules(id) {
+                let row = dataTableRows.find(r => r.id === id);
+                currentProjectTypeId = row.id;
+                currentNotificationTemplateId = row.notificationTemplateId;
+                
+                $('#txt_desc').val('');
+                $('#smsTemplate').val('');
+                
+                let query = `?id=${currentProjectTypeId}`;
+                let route = '/BasicData/Get';
 
+                ajaxGet(route + query, function (res) {
+                    if (res.success) {
+                       let result = res.data;
+                       $('#txt_desc').val(result.desc);
+                       $('#smsTemplate').val(result.notificationTemplateText);
+                    }
+                }, function (err) {
+                    console.log(err);
+                    ShowError("خطا در دریافت اطلاعات");
+                });
+            }
+         async function saveRules(button){
+              let btn = $(button);
+              let defaultText = btn.html();
+              function setDisable() {
+                  btn.attr('disabled', 'disabed');
+                  btn.html('لطفاً منتظر بمانید ...');
+              }
+              function setEnable(timeout = 256) {
+                  setTimeout(() => {
+                       btn.removeAttr('disabled');
+                       btn.html(defaultText);
+                   }, timeout);
+              }
+             
+             let route = '/BasicData/Get';
+             setDisable();
+             let success = false;
+             try {
+               route = `/BasicData/UpdateDesc`;
+               const updateItemDescCommand={
+                   id: currentProjectTypeId,
+                   desc: $('#txt_desc').val()
+               };
+               let res = await ajaxAuthCall('PATCH', route, updateItemDescCommand);
+               if (res.success) {
+                     toastr.success('اطلاعات ذخیره شد', "موفق");
+                     success = true;
+               } else {
+                     toastr.error(res.message, "خطا");
+               }
+             } catch(e) {
+                 console.log(e);
+                 alert('err')
+             }
+             
+             if(success) {
+                 success = false;
+                try {
+                  route = `/NotificationTemplate/UpdateText`;
+                  const updateTemplateTextCommand={
+                      id: currentNotificationTemplateId,
+                      text: $('#smsTemplate').val()
+                  };
+                  let res = await ajaxAuthCall('PATCH', route, updateTemplateTextCommand);
+                  if (res.success) {
+                        toastr.success('اطلاعات ذخیره شد', "موفق");
+                        $('#kt_modal_rules').modal('hide');
+                        success = true;
+                  } else {
+                        toastr.error(res.message, "خطا");
+                  }
+                } catch(e) {
+                    console.log(e);
+                    alert('err')
+                }
+             }
+             setEnable(success ? 256 : 0);
+            }
     </script>
 </asp:Content>

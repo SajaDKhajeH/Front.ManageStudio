@@ -631,7 +631,7 @@
                         alert("error");
                     });
             }
-        };
+        }
 
         function EditPerseonnel(id) {
             personId = id;

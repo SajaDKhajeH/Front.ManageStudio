@@ -15,23 +15,107 @@
         .text-start {
             order: 1; /* تنظیم ترتیب عنصر */
         }
+
+
+/* ساختار کلی */
+.card-header {
+    padding: 15px;
+    background-color: #f8f9fa; /* پس زمینه روشن */
+    border-bottom: 1px solid #e9e9e9;
+}
+
+.action-item {
+    text-align: center;
+    position: relative;
+}
+
+.action-item i.bi {
+    color: #6c757d;
+    transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.action-item:hover i.bi {
+    color: #0d6efd;
+    transform: scale(1.2);
+}
+
+.action-item span {
+    font-size: 0.8rem;
+}
+
+/* اطلاعات متنی */
+.info-item {
+    font-size: 0.9rem;
+}
+
+/* دکمه ثبت پروژه */
+#btn-submit-project {
+    transition: 0.3s ease;
+}
+
+#btn-submit-project:hover {
+    background-color: #45a049;
+}
+
+/* وضعیت نشانگر */
+.badge {
+   
+    font-size: 0.9rem;
+}
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="Server">
     <div class="d-flex-column-auto flex-fill">
         <div id="kt_content_container">
             <div class="card">
-                <div class="card-header d-flex justify-content-between align-items-center">
+                <%--<div class="card-header d-flex justify-content-between align-items-center">
                     <div class="text-start order-1">
                         <button type="button" id="btn-submit-project" onclick="btnSubmitClicked(this);" class="btn btn-success">ثبت جزئیات کامل پروژه</button>
                     </div>
-                </div>
-                <%-- <div class="card-header">
-                    <h3 class="card-title">تعریف پروژه</h3>
-                    <div class="text-end">
-                        <button type="button" id="btn-submit-project" onclick="btnSubmitClicked(this);" class="btn btn-primary">ثبت پروژه</button>
-                    </div>
                 </div>--%>
+               <div class="card-header d-flex justify-content-between align-items-center">
+    <!-- بخش راست: دکمه ثبت پروژه -->
+    <div class="order-1 text-start">
+        <button 
+            type="button" 
+            id="btn-submit-project" 
+            onclick="btnSubmitClicked(this);" 
+            class="btn btn-success rounded-pill px-4 py-2 fw-bold"
+        >
+            ثبت جزئیات پروژه
+        </button>
+    </div>
+
+    <!-- بخش چپ: آیکن‌ها و اطلاعات -->
+    <div id="divRulesNotify" class="d-flex gap-3 order-2 align-items-center d-none">
+        <!-- آیکن ارسال پیامک -->
+        <div class="action-item text-center" onclick="sendRulesNotification();" style="cursor: pointer;">
+            <i class="bi bi-chat-dots fs-3"></i>
+            <span class="text-muted d-block">ارسال پیامک</span>
+        </div>
+
+        <!-- اطلاعات ارسال پیامک -->
+        <div class="info-item">
+            <span class="text-muted">📅 تاریخ ارسال:</span> 
+            <span id="rules_sms_time" class="badge bg-light text-dark">-</span>
+        </div>
+        <div class="info-item">
+            <span class="text-muted">📨 ارسال کننده:</span> 
+            <span id="rules_sms_creator" class="badge bg-light text-dark">-</span>
+        </div>
+
+        <!-- اطلاعات تایید قوانین -->
+        <div class="info-item">
+            <span class="text-muted">📅 تاریخ تایید:</span> 
+            <span id="rules_sms_agreed_date" class="badge bg-light text-dark">-</span>
+        </div>
+        <div class="info-item">
+            <span class="text-muted">👩‍👦 تایید کننده:</span> 
+            <span id="rules_sms_agreed_by" class="badge bg-light text-dark">-</span>
+        </div>
+    </div>
+</div>
+
                 <div class="card-body">
                     <form id="projectForm">
                         <div class="row mb-4">
@@ -414,7 +498,7 @@
                         <div class="tab-pane fade" id="tab-sms">
                             <div class="d-flex justify-content-between align-items-center mb-3">
                                 <h5 class="mb-0">پیامک‌ها</h5>
-                                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalAddSms">➕ ارسال پیامک</button>
+                                <button onclick="btnSendProjectSmsClicked();" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalAddSms">➕ ارسال پیامک</button>
                             </div>
                             <table class="table table-sm">
                                 <thead>
@@ -692,7 +776,7 @@
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">ارسال پیامک به خانواده</h5>
+                    <h5 id="smsModalTitle" class="modal-title">ارسال پیامک به خانواده</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button>
                 </div>
                 <div class="modal-body">
@@ -726,7 +810,25 @@
     </div>
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="End" runat="Server">
+    <script>
+        function sendRulesNotification() {
+            $('#modalAddSms').modal('show');
+            isRulesSms = true;
+            $('#lbl_message_keyword').text(rulesNotifKeywords);
+            $('#txtMessageText').val(rulesNotifText);
+            $('#smsModalTitle').html('ارسال پیامک تأیید قوانین');
+        }
 
+        // Example function for checking approval
+        function checkApproval() {
+            const approvalStatus = confirm("آیا خانواده قوانین را تایید کرده‌اند؟");
+            if (approvalStatus) {
+                alert("تایید انجام شد!");
+            } else {
+                alert("تایید نشده است.");
+            }
+        }
+    </script>
     <script>
         ////مربوط به قرارداد
         function toggleContractFields() {
@@ -905,12 +1007,12 @@
         }
 
         function fillProjectTitle() {
-                if (projectId === '') {
-                 let family = $('#familySelect option:selected').text();
-                 let projectType = $('#projectTypeSelect option:selected').text();
-                 if (projectType && family) {
-                     $('#projectTitle').val(family + ' - ' + projectType);
-                 }
+            if (projectId === '') {
+                let family = $('#familySelect option:selected').text();
+                let projectType = $('#projectTypeSelect option:selected').text();
+                if (projectType && family) {
+                    $('#projectTitle').val(family + ' - ' + projectType);
+                }
             }
         }
 
@@ -1572,6 +1674,15 @@
 
     <%--sms--%>
     <script>
+    let isRulesSms = false;
+    function btnSendProjectSmsClicked(){
+        isRulesSms = false;
+        $('#lbl_message_keyword').text('{{عنوان خانواده}}-{{مبلغ بدهی}}-{{لینک پرداخت}}');
+        $('#txtMessageText').val('');
+        $('#smsModalTitle').html('ارسال پیامک به خانواده');
+    }
+   
+            
         function btnSendMessageClicked(button) {
             let message = $('#txtMessageText').val();
             if (!message) {
@@ -1608,15 +1719,22 @@
             }
             setDisable();
 
-            let route = '/Project/SendSms';
+            let route = '';
+            
+            if (isRulesSms)
+                route = '/Project/SendRulesSms';
+            else
+                route = '/Project/SendSms';
 
             ajaxPost(route, projectSendMessageCommand, function (res) {
                 showSmsAsync();
+                let success = false;
                 if (res.success) {
                     let errors = res.data;
                     if (errors.length === 0) {
-                        $('#smsModal').modal('hide');
+                        $('#modalAddSms').modal('hide');
                         toastr.success("پیام ها با موفقیت ارسال شدند");
+                        success = true;
                     } else {
                         let errMessage = errors.map(error =>
                             error.message
@@ -1627,6 +1745,14 @@
                     ShowError(res.message);
                 }
                 setEnable();
+                    if (isRulesSms) {
+                        if(success) {
+                        setTimeout(function (){
+                            window.location.reload();
+                        },1001);
+                        }
+
+                    }
             }, function (err) {
                 ajaxCallErrorLog(err);
                 setEnable();
@@ -1684,13 +1810,13 @@
             if (!projectId) {
                 return;
             }
-            
+
             let logType = $('#logTypeFilter').val();
             let logSearch = $('#logSearch').val();
             const route = `/Project/GetLogs`;
             let query = `?projectId=${projectId}&pageIndex=0&pageSize=1001&searchText=${logSearch}`;
-            
-            if(logType !== '0'){
+
+            if (logType !== '0') {
                 query += `&logType=${logType}`;
             }
 
@@ -2413,6 +2539,8 @@
             hideProgress();
         });
 
+        let rulesNotifText;
+        let rulesNotifKeywords;
         async function fillInfoAsync() {
             let query = `?id=${projectId}`;
             await ajaxGet('/Project/Get' + query, function (res) {
@@ -2425,6 +2553,19 @@
                     $('#startDate').val(data.startDate);
                     $('#endDate').val(data.endDate);
                     $('#contractDate').val(data.contractDate);
+                    
+                    if(data.hasRule) {
+                         $('#divRulesNotify').removeClass('d-none');
+                         $('#rules_sms_time').text(data.rulesNotifSendTime || '-');
+                         $('#rules_sms_creator').text(data.rulesNotifSendBy || '-');
+                         $('#rules_sms_agreed_by').text(data.rulesAgreedBy || '-');
+                         $('#rules_sms_agreed_date').text(data.rulesAgreedTime ?
+                          convertEnglishToPersianNumbers(data.rulesAgreedTime) : '-'
+                          );
+                         rulesNotifText = data.rulesNotifText;
+                         rulesNotifKeywords = data.rulesNotifKeywords;
+                    }
+                    
                     if (data.hasContract) {
                         $('#contractCheckbox').attr('checked', 'checked');
                     } else {
