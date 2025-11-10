@@ -120,31 +120,31 @@
         let params = new URLSearchParams(document.location.search);
         token = params.get('r');
         if (token) {
-            let type = params.get('t');
-            if(type === 'RulesAcceptance'){
-                setTimeout(function () {
-                    window.location.href = `Panels/Customer/ProjectRules.aspx?t=${token}`;
-                 }, 256);
-            }else{
                  $('#invoice-container').attr('style', 'display: none');
-                            $('#payment-container').attr('style', 'display: flex');
+                  $('#payment-container').attr('style', 'display: flex');
                             
-                            let route = baseUrl + `/ShortUrl/Click`;
-                            sendRequest(route, token, function (res) {
-                                if (res.success) {
-                                    let data = res.data;
-                                    $('#lblTitle').html(data.title);
-                                    $('#lblPrice').html(PersianCurrencyFormatted(data.price) + ' ' + data.priceUnitText);
-                                } else {
-                                    alert(res.message);
-                                }
-                                hideProgress();
-                            }, function (err) {
-                                alert(err.responseText);
-                                hideProgress();
-                            });
-            }
-           
+                  let route = baseUrl + `/ShortUrl/Click`;
+                  sendRequest(route, token, function (res) {
+                      if (res.success) {
+                              if (res.data.type === 'RulesAcceptance'){
+                                              setTimeout(function () {
+                                                  window.location.href = `Panels/Customer/ProjectRules.aspx?t=${token}`;
+                                               }, 256);
+                                              return;
+                              }else{
+                            let data = res.data;
+                          $('#lblTitle').html(data.title);
+                          $('#lblPrice').html(PersianCurrencyFormatted(data.price) + ' ' + data.priceUnitText); 
+                              }
+                  
+                      } else {
+                          alert(res.message);
+                      }
+                      hideProgress();
+                  }, function (err) {
+                      alert(err.responseText);
+                      hideProgress();
+                  });
         } else {
             const guid = params.get('guid');
             const id = params.get('invoice');
