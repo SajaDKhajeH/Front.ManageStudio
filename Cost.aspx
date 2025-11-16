@@ -388,6 +388,16 @@
             }
         }
         function EditCost(id) {
+            $("#header_AddEidtCost").text('درحال دریافت اطلاعات ...');
+            $("#co_PaidFrom").val('');
+            $("#co_PaidPrice").val('');
+            $("#co_CostType").val('');
+            $("#co_PaidType").val('');
+            $("#co_PaidDate").val('');
+            $("#co_RefNumber").val('');
+            $("#co_PaidTo").val('');
+            $("#co_desc").val('');
+
             c_Id = id;
             let query = `?id=${id}`;
             ajaxGet('/Cost/GetCost' + query, function (res) {
