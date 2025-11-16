@@ -293,6 +293,23 @@
                 return;
             }
 
+
+            let btn = $(this);
+            let defaultText = btn.html();
+            function setDisable() {
+                btn.attr('disabled', 'disabed');
+                btn.html('لطفاً منتظر بمانید ...');
+            }
+            function setEnable() {
+                setTimeout(function () {
+                    btn.removeAttr('disabled');
+                    btn.html(defaultText);
+                }, 256);
+            }
+
+            setDisable();
+
+
             let createCostCommand =
             {
                 id: c_Id,
@@ -320,7 +337,13 @@
                 else {
                     ShowError(res.message);
                 }
-            }, function () {
+
+                setEnable();
+
+            }, function (err) {
+
+                ajaxCallErrorLog(err);
+                setEnable();
             });
         });
         $('#btn_close').click(function () {
