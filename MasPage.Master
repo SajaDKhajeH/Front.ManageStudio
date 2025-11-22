@@ -972,7 +972,7 @@
                         </div>
                         <div class="col-md-6">
                             <label for="turn_project">پروژه</label>
-                            <select id="turn_project">
+                            <select id="turn_project" selected-id="0">
                             </select>
                         </div>
                     </div>
@@ -1318,6 +1318,8 @@
             requestIdForEditTurnDate_A_Time = id;
             btnAddEdit_ChangeDisable(btn_AddEditRequeest, false);
             document.getElementById("appointmentModal").style.display = "flex";
+
+            $('#turn_project').attr('selected-id', projectId);
             document.getElementById("turn_family").value = familyId;
             const event = new Event("change");
             document.getElementById("turn_family").dispatchEvent(event);
@@ -1328,7 +1330,6 @@
             document.getElementById("turn_Type").value = turnType;
             document.getElementById("turn_Duration").value = duration;
             document.getElementById("turn_Location").value = locationId;
-            document.getElementById("turn_project").value = projectId;
             document.getElementById("div_Family_For_Request").style.display = "block";
 
         };
@@ -1362,14 +1363,16 @@
         async function fillTurnProjects() {
             $('#turn_project').html('');
 
-            let familyId = $('#turn_family').val() || null; 
+            let familyId = $('#turn_family').val() || null;
             if (familyId != null) {
                 const defaultOption = '<option value="">انتخاب پروژه</option>';
+                const selectedId = $('#turn_project').attr('selected-id');
                 await ajaxGet(`/Project/GetAllProjects?familyId=${familyId}`, function (items) {
                     let options = items.map(item =>
-                        `<option value='${item.id}'>${item.title}</option>`
+                        `<option ${(item.id == selectedId ? 'selected' : '')} value='${item.id}'>${item.title}</option>`
                     ).join('');
                     $('#turn_project').html(defaultOption + options);
+                    $('#turn_project').attr('selected-id', 0);
                 });
             }
         }
@@ -1378,7 +1381,6 @@
                 await Promise.all([
                     fillPhotoTopicsForSchedule(),
                     fillLocationsForSchedule(),
-                    fillTurnProjects(),
                     GetCustomer_ForCombo()
                 ]);
                 console.log('All tasks finished successfully!');
