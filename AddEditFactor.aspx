@@ -111,7 +111,6 @@
                                                             <th class="min-w-80px">عنوان کالا</th>
                                                             <th class="min-w-50px">تعداد</th>
                                                             <th class="min-w-50px">فی</th>
-                                                            <th class="min-w-120px">توضیحات</th>
                                                             <th>حذف</th>
                                                         </tr>
                                                     </thead>
@@ -473,7 +472,6 @@
                     productTitle: title,
                     price,
                     count: 1,
-                    desc: "",
                     productId: Id,
                     FCId: 0,
                     productGroupTitle: gtitle
@@ -493,7 +491,6 @@
                 <td>${item.productGroupTitle}-${item.productTitle}</td>
                 <td><input type="number" value="${item.count}" min="1" max="100" onchange="updateCount(${index}, this.value)"></td>
                 <td><input type="text" value="${CurrencyFormatted(item.price)}" min="1" max="100000000" disabled></td>
-                <td><textarea onchange="updateDesc(${index}, this.value)">${item.desc}</textarea></td>
                 <td><button class="btn btn-danger" onclick="removeItem(${index})">حذف</button></td>
             `;
                 tbody.appendChild(row);
@@ -542,9 +539,6 @@
         }
 
 
-        function updateDesc(index, desc) {
-            Productitems[index].desc = desc;
-        }
         function removeItem(index) {
             Productitems.splice(index, 1);
             updateTable();
@@ -619,8 +613,7 @@
                 invoiceDetails: Productitems.map(item => ({
                     productId: item.productId,
                     price: item.price,
-                    count: item.count,
-                    desc: item.desc
+                    count: item.count
                 }))
             };
             let method = 'POST';
