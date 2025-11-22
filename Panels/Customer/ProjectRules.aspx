@@ -1,114 +1,159 @@
-﻿<%@ Page Title="" Language="C#" AutoEventWireup="true" CodeFile="ProjectRules.aspx.cs" Inherits="AdakStudio.Panels.Customer.ProjectRules" %>
+﻿<%@ Page Language="C#" AutoEventWireup="true" CodeFile="ProjectRules.aspx.cs" Inherits="AdakStudio.Panels.Customer.ProjectRules" %>
 
 <!DOCTYPE html>
-<html id="html" xmlns="http://www.w3.org/1999/xhtml">
-<head runat="server">
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>قوانین آتلیه</title>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=swap" rel="stylesheet">
     <link href="/assets/css/progress.threedot.css" rel="stylesheet" />
-    <link href="styles/ProjectRules.css" rel="stylesheet" />
-    <script src="/assets/plugins/global/plugins.dark.bundle.js"></script>
-    <title>قوانین پروژه</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: linear-gradient(135deg, #8e9eab, #eef2f3);
+            font-family: 'Vazirmatn', sans-serif;
+            direction: rtl;
+            position: relative;
+        }
 
-     <meta name="description" content="" />
- <meta name="keywords" content="آتلیه" />
- <meta charset="utf-8" />
- <meta property="og:locale" content="en_US" />
- <meta property="og:type" content="article" />
- <meta property="og:title" content="سامانه مدیریت آتلیه" />
- <meta property="og:url" content="https://keenthemes.com/metronic" />
- <meta property="og:site_name" content="Keenthemes | Metronic" />
- <link rel="canonical" href="https://preview.keenthemes.com/metronic8" />
- <link rel="shortcut icon" href="<%Response.Write(SpecialStudio.Logo); %>" />
- <link href="/assets/plugins/global/plugins.bundle.rtl.css" rel="stylesheet" type="text/css" />
- <link href="/assets/css/style.bundle.rtl.css" rel="stylesheet" type="text/css" />
- <style>
-     @font-face {
-         font-family: 'ISW';
-         src: url('../../assets/Fonts/IRANSANSWEB.TTF');
-     }
+        .logo-top {
+            position: absolute;
+            top: 10px;
+            width: 80px;
+            height: auto;
+        }
 
-     body {
-         font-family: 'ISW', Tahoma, sans-serif;
-         direction: rtl;
-         background-color: #f8f9fa;
-     }
+        .card {
+            width: 400px;
+            max-width: 90%;
+            background: #fff;
+            border-radius: 15px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            padding: 30px 20px;
+        }
 
-     .payment-container {
-         max-width: 450px;
-         margin: 50px auto;
-         padding: 30px;
-         background: white;
-         border-radius: 10px;
-         box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-         text-align: center;
-     }
+        .card-header {
+            text-align: center;
+            padding: 10px 15px;
+            color: #007bff;
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
 
-     .payment-logo {
-         max-width: 100px;
-         margin-bottom: 20px;
-     }
+        .card-body {
+            padding: 0 15px;
+        }
 
-     .payment-btn {
-         width: 100%;
-         font-size: 18px;
-     }
- </style>
+        .divider {
+            height: 1px;
+            background: #ddd;
+            margin: 20px 0;
+        }
+
+        h4 {
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        p {
+            margin: 5px 0;
+            font-size: 0.9rem;
+            color: #333;
+            line-height: 1.6;
+            text-align: justify;
+        }
+
+        .form-check {
+            margin-top: 20px;
+            font-size: 0.9rem;
+        }
+
+        #confirm-button {
+            background: linear-gradient(90deg, #007bff, #0056b3);
+            color: #fff;
+            border: none;
+            padding: 15px 20px;
+            font-size: 1.2rem;
+            border-radius: 30px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+            transition: background 0.3s ease;
+        }
+
+            #confirm-button:disabled {
+                background: #ccc;
+                cursor: not-allowed;
+            }
+
+            #confirm-button:hover:enabled {
+                background: linear-gradient(90deg, #0056b3, #003f8b);
+            }
+
+        .alert {
+            background: #f8f9fa;
+            border-left: 5px solid #007bff;
+            padding: 10px 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            font-size: 0.85rem;
+        }
+    </style>
 </head>
 <body>
-    <div id="divMain" style="display: none">
-      
-        
-    <main id="main_container" class="container">
-    <section class="card" role="region" aria-labelledby="title">
-      <header class="header">
-        <div class="icon" aria-hidden="true">
-            <img style="max-width: 32px" src="<%Response.Write(SpecialStudio.Logo); %>"/>
-        </div>
-        <div>
-          <p>لطفاً قوانین زیر را مطالعه کنید و در صورت پذیرش، گزینه تایید را علامت بزنید.</p>
-        </div>
-      </header>
 
-      <div class="content">
-        <!-- اطلاعات خلاصه پروژه/نوع -->
-        <div class="rule-meta" aria-label="مشخصات قوانین">
-          <span class="meta-chip" id="projectType"></span>
-          <%-- <span class="meta-chip">دسته‌بندی: قوانین رزرو</span> --%>
-          <%-- <span class="meta-chip">نسخه: 1.2.0</span> --%>
-          <%-- <span class="meta-chip">آخرین به‌روزرسانی: 1404/08/16</span> --%>
+    <img src="<%Response.Write(SpecialStudio.Logo); %>" alt="لوگوی آتلیه" class="logo-top">
+
+    <div id="divMain" class="card">
+        <!-- سربرگ با نام آتلیه -->
+        <div id="studioName" class="card-header">
+            آتلیه عکاسی و فیلم‌برداری
         </div>
 
-        <!-- قوانین -->
-        <div class="rules">
-          <div class="rules-header">متن قوانین</div>
-          <div class="rules-body" id="rules">
-            <h3 id="rulesText">شرایط عمومی</h3>
-          </div>
-        </div>
+        <div class="card-body">
+            <!-- بخش نام مشتری -->
+            <p><strong>نام خانوادگی مشتری:</strong> <span id="customer-name">...</span></p>
 
-        <!-- تایید مشتری -->
-        <label class="agree">
-          <input type="checkbox" id="agree" />
-          <div>
-            <strong>قوانین را مطالعه کردم و می‌پذیرم.</strong>
-            <small>با تایید، نسخه فعلی قوانین برای شما ثبت می‌شود.</small>
-          </div>
-        </label>
-      </div>
+            <!-- نمایش تایید قبلی قوانین -->
+            <div id="previous-acceptance" class="alert" style="display: none;">
+                شما در تاریخ <span style="direction:rtl" id="acceptance-date"></span> قوانین را تایید کرده‌اید.
+            </div>
 
-      <div class="footer">
-        <div class="left">
-          با تایید، اطلاعات پذیرش شما (زمان، نسخه قوانین، و شناسه مشتری) ذخیره می‌شود.
-        </div>
-        <div class="actions">
-          <%-- <button class="btn" type="button" id="downloadBtn">دانلود PDF قوانین</button> --%>
-          <%-- <button class="btn btn-danger" type="button" id="rejectBtn">عدم پذیرش</button> --%>
-          <button class="btn btn-primary" type="button" id="acceptBtn" disabled>تایید و ادامه</button>
-        </div>
-      </div>
-    </section>
-  </main>
+            <div class="divider"></div>
 
+            <!-- متن قوانین -->
+            <h4>متن قوانین:</h4>
+            <p id="rulesText">
+                -
+            </p>
+
+            <div class="divider"></div>
+
+            <!-- چک‌باکس موافقت با قوانین -->
+            <div class="form-check">
+                <input type="checkbox" class="form-check-input" id="agree-checkbox">
+                <label class="form-check-label" for="agree-checkbox">قوانین را مطالعه کردم و موافقم.</label>
+            </div>
+
+            <!-- کلید تایید -->
+            <button onclick="btnConfirmClicked();" id="confirm-button" disabled>تایید</button>
+        </div>
     </div>
+
+    <script>
+        document.getElementById('agree-checkbox').addEventListener('change', function () {
+            document.getElementById('confirm-button').disabled = !this.checked;
+        });
+    </script>
+
     <div class="overlay" id="loader">
         <div class="dot-progress">
             <span class="dot"></span>
@@ -119,12 +164,11 @@
 </body>
 </html>
 
-
 <script src="/assets/js/jquery-3.6.0.min.js"></script>
 
 <script>
     function showProgress() {
-       const divMain = document.getElementById("divMain");
+        const divMain = document.getElementById("divMain");
         divMain.style.display = "none";
         const loader = document.getElementById("loader");
         loader.style.display = "flex";
@@ -136,35 +180,45 @@
         document.body.classList.remove("disable-scroll");
 
         const divMain = document.getElementById("divMain");
-        divMain.style.display = "flex";
+        divMain.style.display = "block";
     }
 </script>
 
+
+
+
 <script>
+    let baseUrl = '<%=Constants.BaseApiUrl%>';
+    let token = '';
+    $(document).ready(function () {
+        let params = new URLSearchParams(document.location.search);
+        token = params.get('t');
+        let route = baseUrl + `/ShortUrl/Click`;
+        sendRequest(route, token, function (res) {
+            if (res.success) {
+                let data = res.data;
+                $('#rulesText').html(data.text);
+                document.getElementById('customer-name').textContent = data.data.customerName;
+                $('#studioName').html(data.data.studioName);
 
-   let baseUrl = '<%=Constants.BaseApiUrl%>';
-   let token = '';
-   $(document).ready(function () {
-            let params = new URLSearchParams(document.location.search);
-            token = params.get('t');
-            let route = baseUrl + `/ShortUrl/Click`;
-            sendRequest(route, token, function (res) {
-                if (res.success) {
-                    let data = res.data;
-                    $('#rulesText').html(data.text);
-                    $('#projectType').html(`نوع پروژه: ${data.title}`);
-                } else {
-                    alert(res.message);
+                if (data.data.accepted) {
+                    document.getElementById('agree-checkbox').style.display = 'none';
+                    document.getElementById('confirm-button').style.display = 'none';
+
+                    document.getElementById('previous-acceptance').style.display = 'block';
+                    document.getElementById('acceptance-date').textContent = convertEnglishToPersianNumbers(data.data.acceptedTime);
                 }
-                hideProgress();
-            }, function (err) {
-                alert(err.responseText);
-                hideProgress();
-            });
-       });
-
-
+            } else {
+                alert(res.message);
+            }
+            hideProgress();
+        }, function (err) {
+            alert(err.responseText);
+            hideProgress();
+        });
+    });
 </script>
+
 
 <script>
     function sendRequest(route, token, success, error) {
@@ -182,62 +236,37 @@
 </script>
 
 
+<script>
+    function btnConfirmClicked() {
+        const agree = document.getElementById('agree-checkbox');
+        if (!agree.checked) {
+            alert('اول قوانین را تایید کنید');
+        }
 
-
-
-
- <script>
-    // دکمه تایید فقط با تیک زدن فعال شود
-    const agree = document.getElementById('agree');
-    const acceptBtn = document.getElementById('acceptBtn');
-    //const rejectBtn = document.getElementById('rejectBtn');
-    //const downloadBtn = document.getElementById('downloadBtn');
-
-    agree.addEventListener('change', () => {
-      acceptBtn.disabled = !agree.checked;
-    });
-
-    // نمونه ارسال پذیرش به سرور (جایگزین با API پروژه شما)
-    acceptBtn.addEventListener('click', async () => {
-
-       const agree = document.getElementById('agree');
-       if(!agree.checked){
-           alert('اول قوانین را تایید کنید');
-       }
-
-      // acceptBtn.disabled = true;
-      // acceptBtn.textContent = "در حال ثبت...";
+        // acceptBtn.disabled = true;
+        // acceptBtn.textContent = "در حال ثبت...";
         showProgress();
-       let route = baseUrl + `/ProjectRules/Create`;
-       sendRequest(route, token, function (res) {
-           if (res.success) {
-               window.location.reload();
-           } else {
-               alert(res.message);
-           }
-           hideProgress();
-       }, function (err) {
-           alert(err.responseText);
-           hideProgress();
-       });
-      
-        // acceptBtn.textContent = "تایید و ادامه";
-        // acceptBtn.disabled = !agree.checked;
+        let route = baseUrl + `/ProjectRules/Create`;
+        sendRequest(route, token, function (res) {
+            if (res.success) {
+                window.location.reload();
+            } else {
+                alert(res.message);
+            }
+            hideProgress();
+        }, function (err) {
+            alert(err.responseText);
+            hideProgress();
+        });
+    }
+</script>
 
-    });
-
-    // // عدم پذیرش
-    // rejectBtn.addEventListener('click', () => {
-    //   if (confirm('از عدم پذیرش قوانین مطمئن هستید؟')) {
-    //     // رفتار دلخواه شما، مثلا بازگشت یا نمایش پیام
-    //     alert('شما قوانین را نپذیرفتید. فرآیند ادامه نمی‌یابد.');
-    //   }
-    // });
-
-    // // دانلود PDF (نمونه)
-    // downloadBtn.addEventListener('click', () => {
-    //   // در عمل اینجا فایل PDF قوانین را دانلود کنید
-    //   alert('دانلود PDF قوانین (پیاده‌سازی واقعی در سرور/کلاینت شما).');
-    // });
-  </script>
-
+<script>
+    function PersianCurrencyFormatted(amount) {
+        return convertEnglishToPersianNumbers((new Intl.NumberFormat().format(amount)).toString())
+    };
+    function convertEnglishToPersianNumbers(englishNumber) {
+        const persianDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+        return englishNumber.replace(/\d/g, (digit) => persianDigits[digit]);
+    };
+</script>
