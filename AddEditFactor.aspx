@@ -330,30 +330,17 @@
                 turnId = 0;
             }
 
-            if (factorId) {
+            if (factorId && factorId > 0) {
                 GetInfoForEditFactor(factorId);
             }
             else {
-                //factorId = '';
-                //$("#master_PageTitle").text("ثبت فاکتور جدید");
-                //if (turnId > 0) {
-                //    $.ajax({
-                //        type: "POST",
-                //        url: "Dashboard.aspx/GetInfoBy_TurnId",
-                //        data: JSON.stringify({
-                //            TurnId: turnId
-                //        }),
-                //        contentType: "application/json; charset=utf-8",
-                //        dataType: "json",
-                //        success: function (msg) {
-                //            $("#factor_Family").val(msg.d.FamilyId);
-                //            $("#factor_Family").change();
-                //        },
-                //        error: function () {
-                //            alert("error");
-                //        }
-                //    });
-                //}
+                let date = params.get("date");
+                if (date != null && date != undefined && date != 'undefined' && date) {
+                    date = decodeURIComponent(date);
+                    $("#factor_Date").val(date);
+                }
+
+
             }
             document.getElementById("gotoFactor").style.visibility = "hidden";
             document.getElementById("Btn_AddRequest").style.visibility = "hidden";
