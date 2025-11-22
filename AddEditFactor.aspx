@@ -111,7 +111,6 @@
                                                             <th class="min-w-80px">عنوان کالا</th>
                                                             <th class="min-w-50px">تعداد</th>
                                                             <th class="min-w-50px">فی</th>
-                                                            <th class="min-w-120px">توضیحات</th>
                                                             <th>حذف</th>
                                                         </tr>
                                                     </thead>
@@ -331,30 +330,17 @@
                 turnId = 0;
             }
 
-            if (factorId) {
+            if (factorId && factorId > 0) {
                 GetInfoForEditFactor(factorId);
             }
             else {
-                //factorId = '';
-                //$("#master_PageTitle").text("ثبت فاکتور جدید");
-                //if (turnId > 0) {
-                //    $.ajax({
-                //        type: "POST",
-                //        url: "Dashboard.aspx/GetInfoBy_TurnId",
-                //        data: JSON.stringify({
-                //            TurnId: turnId
-                //        }),
-                //        contentType: "application/json; charset=utf-8",
-                //        dataType: "json",
-                //        success: function (msg) {
-                //            $("#factor_Family").val(msg.d.FamilyId);
-                //            $("#factor_Family").change();
-                //        },
-                //        error: function () {
-                //            alert("error");
-                //        }
-                //    });
-                //}
+                let date = params.get("date");
+                if (date != null && date != undefined && date != 'undefined' && date) {
+                    date = decodeURIComponent(date);
+                    $("#factor_Date").val(date);
+                }
+
+
             }
             document.getElementById("gotoFactor").style.visibility = "hidden";
             document.getElementById("Btn_AddRequest").style.visibility = "hidden";
@@ -473,7 +459,6 @@
                     productTitle: title,
                     price,
                     count: 1,
-                    desc: "",
                     productId: Id,
                     FCId: 0,
                     productGroupTitle: gtitle
@@ -493,7 +478,6 @@
                 <td>${item.productGroupTitle}-${item.productTitle}</td>
                 <td><input type="number" value="${item.count}" min="1" max="100" onchange="updateCount(${index}, this.value)"></td>
                 <td><input type="text" value="${CurrencyFormatted(item.price)}" min="1" max="100000000" disabled></td>
-                <td><textarea onchange="updateDesc(${index}, this.value)">${item.desc}</textarea></td>
                 <td><button class="btn btn-danger" onclick="removeItem(${index})">حذف</button></td>
             `;
                 tbody.appendChild(row);
@@ -542,9 +526,6 @@
         }
 
 
-        function updateDesc(index, desc) {
-            Productitems[index].desc = desc;
-        }
         function removeItem(index) {
             Productitems.splice(index, 1);
             updateTable();
@@ -619,8 +600,7 @@
                 invoiceDetails: Productitems.map(item => ({
                     productId: item.productId,
                     price: item.price,
-                    count: item.count,
-                    desc: item.desc
+                    count: item.count
                 }))
             };
             let method = 'POST';

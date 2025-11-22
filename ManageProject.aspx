@@ -220,7 +220,7 @@
                                     </label>
                                 </div>
                             </div>
-                            
+
                             <div class="col-md-2">
                                 <div class="d-flex flex-stack" style="margin: 3px">
                                     <label class="form-check form-switch form-check-custom form-check-solid">
@@ -229,7 +229,7 @@
                                     </label>
                                 </div>
                             </div>
-                            
+
                             <div class="col-md-2">
                                 <div class="d-flex flex-stack" style="margin: 3px">
                                     <label class="form-check form-switch form-check-custom form-check-solid">
@@ -482,7 +482,7 @@
                 <button class="btn btn-sm btn-light-primary" onclick="modalBeianeClicked('${item.id}','${item.debtAmount}');">
                     <i class="bi bi-currency-dollar"></i> ${item.debt ? `پرداختی بدهی` : `بیعانه`}
                 </button>
-                <button class="btn btn-sm btn-light-primary" onclick="window.open('AddEditFactor.aspx?projectId=${item.id}&familyId=${item.familyId}', '_blank');">
+                <button class="btn btn-sm btn-light-primary" onclick="window.open('AddEditFactor.aspx?projectId=${item.id}&familyId=${item.familyId}&date=${encodeURIComponent(item.date)}', '_blank'); ">
                     <i class="bi bi-list"></i> ثبت فاکتور
                 </button>
                 
@@ -523,7 +523,7 @@
         }
 
         function modalBeianeClicked(projectId, PaidPrice = 0) {
-            showModalBeiane(0, projectId,0, PaidPrice);
+            showModalBeiane(0, projectId, 0, PaidPrice);
         }
 
         function groupByMonth(items) {
@@ -869,11 +869,11 @@
 
 
                 const container = document.getElementById('kanban-container');
-                for (let i=0; i < statuses.length; i++) {
+                for (let i = 0; i < statuses.length; i++) {
                     let statusObj = statuses[i];
-                      const label = statusObj?.label || statusObj.key;
-                      const items = kanbanData[statusObj.key];
-                      container.appendChild(createColumn( statusObj.key, label, items, statusObj.isFailed));
+                    const label = statusObj?.label || statusObj.key;
+                    const items = kanbanData[statusObj.key];
+                    container.appendChild(createColumn(statusObj.key, label, items, statusObj.isFailed));
                 }
                 // for (const [statusKey, items] of Object.entries(kanbanData)) {
                 //     const statusObj = statuses.find(s => s.key === statusKey);
@@ -1059,23 +1059,23 @@
             if (onlyIndeptedFamilies) {
                 query += `&onlyIndeptedFamilies=${true}`;
             }
-            
-               const onlyForce = $('#filter_ProjectForce').is(':checked');
-                        if (onlyForce) {
-                            query += `&onlyForce=${true}`;
-                        }
-                        
-               const rulesSmsNotSent = $('#filter_RulesSmsNotSent').is(':checked');
-                        if (rulesSmsNotSent) {
-                            query += `&rulesSmsNotSent=${true}`;
-                        }
-                        
-               const rulesNotAgreed = $('#filter_RulesNotAgreed').is(':checked');
-                        if (rulesNotAgreed) {
-                            query += `&rulesNotAgreed=${true}`;
-                        }
-               
-                        
+
+            const onlyForce = $('#filter_ProjectForce').is(':checked');
+            if (onlyForce) {
+                query += `&onlyForce=${true}`;
+            }
+
+            const rulesSmsNotSent = $('#filter_RulesSmsNotSent').is(':checked');
+            if (rulesSmsNotSent) {
+                query += `&rulesSmsNotSent=${true}`;
+            }
+
+            const rulesNotAgreed = $('#filter_RulesNotAgreed').is(':checked');
+            if (rulesNotAgreed) {
+                query += `&rulesNotAgreed=${true}`;
+            }
+
+
             return query;
         }
         function setPageQuery() {
@@ -1130,22 +1130,22 @@
             if (onlyIndeptedFamilies) {
                 $('#filter_Bedehkar').attr('checked', 'checked');
             }
-            
+
             const onlyForce = params.get("onlyForce");
-                    if (onlyForce) {
-                        $('#filter_ProjectForce').attr('checked', 'checked');
-                    }
-                    
+            if (onlyForce) {
+                $('#filter_ProjectForce').attr('checked', 'checked');
+            }
+
             const rulesSmsNotSent = params.get("rulesSmsNotSent");
-                    if (rulesSmsNotSent) {
-                        $('#filter_RulesSmsNotSent').attr('checked', 'checked');
-                    }
-                    
+            if (rulesSmsNotSent) {
+                $('#filter_RulesSmsNotSent').attr('checked', 'checked');
+            }
+
             const rulesNotAgreed = params.get("rulesNotAgreed");
-                    if (rulesNotAgreed) {
-                        $('#filter_RulesNotAgreed').attr('checked', 'checked');
-                    }
-           
+            if (rulesNotAgreed) {
+                $('#filter_RulesNotAgreed').attr('checked', 'checked');
+            }
+
         }
     </script>
 
