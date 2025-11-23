@@ -535,7 +535,7 @@
     <script>
         const modalSetFactor = document.getElementById('m_SetFactor');
         function SetFactor() {
-            var factor_Family = $("#factor_Family").val();
+            var familyId = $("#factor_Family").val();
             var factor_Date = $("#factor_Date").val();
 
             let factor_discountPercent = 0.0;
@@ -593,7 +593,7 @@
             {
                 id: factorId,
                 projectId: projectId || null,
-                familyId: factor_Family,
+                familyId: familyId,
                 date: factor_Date,
                 discountPercent: factor_discountPercent,
                 discountPrice: factor_discountPrice,
@@ -605,16 +605,25 @@
             };
             let method = 'POST';
             let route = '/Invoice/Create';
-            if (factorId != '') {
+            let isEdit = false;
+            if (factorId && factorId != '' && factorId != 0) {
                 method = 'PUT';
                 route = '/Invoice/Update';
+                isEdit = true;
             }
             ajaxAuthCall(method, route, createInvoiceCommand, function (res) {
                 setEnable();
                 if (res.success) {
                     toastr.success('ثبت اطلاعات با موفقیت انجام شد', "موفق");
-                    if (factorId == 0) {
-                        //PrintFactor(res.data);
+                    if (isEdit) {
+
+                    } else {
+                        const userResponse = confirm("با ثبت فاکتور نیاز هست که وضعیت پروژه را تغییر بدین؟");
+                        if (userResponse) {
+                            setTimeout(function () {
+                                location.href = `ManageProject.aspx?familyId=${familyId}`;
+                            }, 256);
+                        }
                     }
                     location.href = document.referrer;
                 }
