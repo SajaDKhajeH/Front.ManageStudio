@@ -255,7 +255,10 @@
                         <div class="tab-pane fade" id="tab-photos">
                             <div class="d-flex justify-content-between align-items-center mb-3">
                                 <h5 class="mb-0">لیست عکس‌ها</h5>
+                                <div>
                                 <button class="btn btn-primary" onclick="btnOpenModalPhotoClicked()" data-bs-toggle="modal" data-bs-target="#modalAddPhoto">➕ افزودن عکس</button>
+                                <button class="btn btn-primary">➕ افزودن چندتایی عکس ها</button>
+                                    </div>
                             </div>
 
                             <!-- 🔽 فیلترها و آدرس عکس‌ها -->
