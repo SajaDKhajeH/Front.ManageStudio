@@ -316,6 +316,13 @@
         function ajaxGetSync(route, success, error) {
             ajaxAuthCall('GET', route, null, success, error, false);
         }
+        function parseTime(t) {
+            var d = new Date();
+            var time = t.match(/(\d+)(?::(\d\d))?\s*(p?)/);
+            d.setHours(parseInt(time[1]) + (time[3] ? 12 : 0));
+            d.setMinutes(parseInt(time[2]) || 0);
+            return d;
+        }
         // گرفتن نوبت‌ها برای روز خاص
         const getAppointmentsForDay = (dayIndex) => {
             var sampleAppointments = [
@@ -380,7 +387,7 @@
 
                     var appointmentsCell = document.createElement('div');
                     appointmentsCell.className = 'appointments';
-                    var matchedAppointments = appointments.filter(a => a.time >= beforTime && a.time <= time);
+                    var matchedAppointments = appointments.filter(a => parseTime(a.time) > parseTime(beforTime) && parseTime(a.time) <= parseTime(time));
                     matchedAppointments.forEach(app => {
                         //دیو برای ویرایش نوبت
                         const appointmentDiv = document.createElement('div');
