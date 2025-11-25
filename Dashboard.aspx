@@ -350,7 +350,8 @@
                 }
             ];
             const d = new Date(selectedDate.toString());
-            const isoDate = d.toISOString();
+            
+            const isoDate = d.toLocaleString();
             let query = '?date=' + isoDate;
             await getSettingAsync();
             ajaxGetSync('/Schedule/GetAllSchedules' + query, function (res) {
