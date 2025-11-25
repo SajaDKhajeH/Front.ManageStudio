@@ -126,7 +126,7 @@
                         `
                 <div class='action-buttons'>
                      <div style="position: relative;">
-                       <button class="btn-popup" title="توضیحات" onclick="togglePopup()">
+                       <button class="btn-popup" title="توضیحات" onclick="togglePopup(this)">
                             <i class="fas fa-info-circle"></i>
                         </button>
                         <div class="popup-box" id="popup">

@@ -2510,10 +2510,28 @@
                 ajaxCallErrorLog(err);
             });
         }
-        function togglePopup() {
-            const popup = document.getElementById('popup');
-            popup.style.display = popup.style.display === 'block' ? 'none' : 'block';
-        }
+          function togglePopup(button) {
+                const popup = button.nextElementSibling;
+                const isVisible = popup.style.display === 'block';
+        
+                closeAllPopups();
+
+                if (!isVisible) {
+                    popup.style.display = 'block';
+                }
+            }
+
+            function closeAllPopups() {
+                const popups = document.querySelectorAll('.popup-box');
+                popups.forEach(popup => popup.style.display = 'none');
+            }
+
+            document.addEventListener('click', function(event) {
+                const isClickInside = event.target.closest('.btn-popup');
+                if (!isClickInside) {
+                    closeAllPopups();
+                }
+            });
     </script>
     <script>
         function formatPopoverText(text) {
