@@ -1128,6 +1128,12 @@
             var pay_RefNumber = document.getElementById('pay_RefNumber').value;
             var pay_Cash_A_Bank = document.getElementById('pay_Cash_A_Bank').value;
             var pay_PaidPrice = $("#pay_PaidPrice").val();
+            let date = $('#pay_Date').val();
+            let time = $('#pay_Time').val();
+
+            date = convertPersianToEnglishNumbers(date);
+            time = convertPersianToEnglishNumbers(time);
+
             pay_PaidPrice = convertPersianToEnglishNumbers(pay_PaidPrice);
             pay_PaidPrice = pay_PaidPrice.replaceAll(",", "");
 
@@ -1165,6 +1171,17 @@
                 return;
             }
 
+            if (!date) {
+                toastr.warning('لطفاً تاریخ دریافت بیعانه را مشخص کنید', 'تاریخ');
+                return;
+            }
+
+            if (!time) {
+                toastr.warning('لطفاً ساعت دریافت بیعانه را مشخص کنید', 'ساعت');
+                return;
+            }
+
+
             let createPaymentCommand =
             {
                 familyId: familyId,
@@ -1174,7 +1191,9 @@
                 price: price,
                 payTypeId: pay_PaidType,
                 trackingCode: pay_RefNumber,
-                desc: pay_desc
+                desc: pay_desc,
+                date: date,
+                time: time
             };
             ajaxPost('/Pay/Create', createPaymentCommand, function (res) {
                 if (res.success) {
@@ -2343,7 +2362,7 @@
             $("#pay_PaidPriceOnline").val(price);
             $("#pay_PaidPriceOnline").change();
 
-            
+
 
             $("#header_modalSetPay").text(title);
 
