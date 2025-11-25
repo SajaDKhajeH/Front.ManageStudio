@@ -1149,6 +1149,11 @@
             if (invoiceId == 0)
                 invoiceId = null;
 
+            let scheduleId = $('#m_SetPaidPrice').attr('scheduleId') || null;
+            if (scheduleId == 0)
+                scheduleId = null;
+            
+
             let price = 0;
 
             try {
@@ -1193,7 +1198,8 @@
                 trackingCode: pay_RefNumber,
                 desc: pay_desc,
                 date: date,
-                time: time
+                time: time,
+                scheduleId: scheduleId
             };
             ajaxPost('/Pay/Create', createPaymentCommand, function (res) {
                 if (res.success) {
@@ -2349,10 +2355,11 @@
 
             return `${year}/${month}/${day}`;
         };
-        function showModalBeiane(familyId = 0, projectId = 0, invoiceId = 0, price = 0, title = '') {
+        function showModalBeiane(familyId = 0, projectId = 0, invoiceId = 0, price = 0, title = '',scheduleId = 0) {
             $('#m_SetPaidPrice').attr('familyId', familyId);
             $('#m_SetPaidPrice').attr('invoiceId', invoiceId);
             $('#m_SetPaidPrice').attr('projectId', projectId);
+            $('#m_SetPaidPrice').attr('scheduleId', scheduleId);
             var tt = new Date();
             $("#pay_Date").val(toJalaliDate(tt));
             $("#pay_Time").val(tt.getHours() + ":" + tt.getMinutes());
