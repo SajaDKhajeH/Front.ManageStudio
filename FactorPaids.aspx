@@ -42,7 +42,7 @@
                                         <th class="min-w-100px">طریقه پرداخت</th>
                                         <th class="min-w-100px">شماره پیگیری</th>
                                         <th class="min-w-100px">صندوق/بانک</th>
-                                        <th class="min-w-150px">توضیحات</th>
+                                        <th class="min-w-130px">تاریخ و ساعت دریافت</th>
                                         <th class="min-w-130px">ثبت کننده</th>
                                         <th class="min-w-130px">تاریخ و ساعت ثبت</th>
                                         <th class="min-w-130px">عملیات</th>
@@ -125,10 +125,21 @@
                     let actions =
                         `
                 <div class='action-buttons'>
+                     <div style="position: relative;">
+                       <button class="btn-popup" title="توضیحات" onclick="togglePopup(this)">
+                            <i class="fas fa-info-circle"></i>
+                        </button>
+                        <div class="popup-box" id="popup">
+                            <p>
+                                ${row.desc}
+                            </p>
+                        </div>
+                    </div>
                         <button class='btnDataTable btnDataTable-delete' onclick='PaidDelete("${row.id}")' title='حذف'>🗑</button>
+                       
                 </div>
+                
                         `;
-
                     tbody.append(`
      <tr>
          <td>${rowNum}</td>
@@ -137,7 +148,7 @@
          <td>${row.payType}</td>
          <td>${row.trackingCode}</td>
          <td>${row.fundAndBank}</td>
-         <td>${row.desc}</td>
+         <td>${convertEnglishToPersianNumbers(row.dateTime)}</td>
          <td>${row.createdBy}</td>
          <td>${convertEnglishToPersianNumbers(row.creationTime)}</td>
          <td>${actions}</td>
@@ -188,6 +199,7 @@
                 $('#filter_PaidType').html(defaultOption + options);
             });
         }
+        
         function fillInfo() {
             fillFamiliesAsync();
             fillPayTypes();

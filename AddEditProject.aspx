@@ -17,51 +17,50 @@
         }
 
 
-/* ساختار کلی */
-.card-header {
-    padding: 15px;
-    background-color: #f8f9fa; /* پس زمینه روشن */
-    border-bottom: 1px solid #e9e9e9;
-}
+        /* ساختار کلی */
+        .card-header {
+            padding: 15px;
+            background-color: #f8f9fa; /* پس زمینه روشن */
+            border-bottom: 1px solid #e9e9e9;
+        }
 
-.action-item {
-    text-align: center;
-    position: relative;
-}
+        .action-item {
+            text-align: center;
+            position: relative;
+        }
 
-.action-item i.bi {
-    color: #6c757d;
-    transition: color 0.2s ease, transform 0.2s ease;
-}
+            .action-item i.bi {
+                color: #6c757d;
+                transition: color 0.2s ease, transform 0.2s ease;
+            }
 
-.action-item:hover i.bi {
-    color: #0d6efd;
-    transform: scale(1.2);
-}
+            .action-item:hover i.bi {
+                color: #0d6efd;
+                transform: scale(1.2);
+            }
 
-.action-item span {
-    font-size: 0.8rem;
-}
+            .action-item span {
+                font-size: 0.8rem;
+            }
 
-/* اطلاعات متنی */
-.info-item {
-    font-size: 0.9rem;
-}
+        /* اطلاعات متنی */
+        .info-item {
+            font-size: 0.9rem;
+        }
 
-/* دکمه ثبت پروژه */
-#btn-submit-project {
-    transition: 0.3s ease;
-}
+        /* دکمه ثبت پروژه */
+        #btn-submit-project {
+            transition: 0.3s ease;
+        }
 
-#btn-submit-project:hover {
-    background-color: #45a049;
-}
+            #btn-submit-project:hover {
+                background-color: #45a049;
+            }
 
-/* وضعیت نشانگر */
-.badge {
-   
-    font-size: 0.9rem;
-}
+        /* وضعیت نشانگر */
+        .badge {
+            font-size: 0.9rem;
+        }
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="Server">
@@ -73,48 +72,47 @@
                         <button type="button" id="btn-submit-project" onclick="btnSubmitClicked(this);" class="btn btn-success">ثبت جزئیات کامل پروژه</button>
                     </div>
                 </div>--%>
-               <div class="card-header d-flex justify-content-between align-items-center">
-    <!-- بخش راست: دکمه ثبت پروژه -->
-    <div class="order-1 text-start">
-        <button 
-            type="button" 
-            id="btn-submit-project" 
-            onclick="btnSubmitClicked(this);" 
-            class="btn btn-success rounded-pill px-4 py-2 fw-bold"
-        >
-            ثبت جزئیات پروژه
-        </button>
-    </div>
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <!-- بخش راست: دکمه ثبت پروژه -->
+                    <div class="order-1 text-start">
+                        <button
+                            type="button"
+                            id="btn-submit-project"
+                            onclick="btnSubmitClicked(this);"
+                            class="btn btn-success rounded-pill px-4 py-2 fw-bold">
+                            ثبت جزئیات پروژه
+                        </button>
+                    </div>
 
-    <!-- بخش چپ: آیکن‌ها و اطلاعات -->
-    <div id="divRulesNotify" class="d-flex gap-3 order-2 align-items-center d-none">
-        <!-- آیکن ارسال پیامک -->
-        <div class="action-item text-center" onclick="sendRulesNotification();" style="cursor: pointer;">
-            <i class="bi bi-chat-dots fs-3"></i>
-            <span class="text-muted d-block">ارسال پیامک</span>
-        </div>
+                    <!-- بخش چپ: آیکن‌ها و اطلاعات -->
+                    <div id="divRulesNotify" class="d-flex gap-3 order-2 align-items-center d-none">
+                        <!-- آیکن ارسال پیامک -->
+                        <div class="action-item text-center" onclick="sendRulesNotification();" style="cursor: pointer;">
+                            <i class="bi bi-chat-dots fs-3"></i>
+                            <span class="text-muted d-block">ارسال پیامک</span>
+                        </div>
 
-        <!-- اطلاعات ارسال پیامک -->
-        <div class="info-item">
-            <span class="text-muted">📅 تاریخ ارسال:</span> 
-            <span id="rules_sms_time" class="badge bg-light text-dark">-</span>
-        </div>
-        <div class="info-item">
-            <span class="text-muted">📨 ارسال کننده:</span> 
-            <span id="rules_sms_creator" class="badge bg-light text-dark">-</span>
-        </div>
+                        <!-- اطلاعات ارسال پیامک -->
+                        <div class="info-item">
+                            <span class="text-muted">📅 تاریخ ارسال:</span>
+                            <span id="rules_sms_time" class="badge bg-light text-dark">-</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="text-muted">📨 ارسال کننده:</span>
+                            <span id="rules_sms_creator" class="badge bg-light text-dark">-</span>
+                        </div>
 
-        <!-- اطلاعات تایید قوانین -->
-        <div class="info-item">
-            <span class="text-muted">📅 تاریخ تایید:</span> 
-            <span id="rules_sms_agreed_date" class="badge bg-light text-dark">-</span>
-        </div>
-        <div class="info-item">
-            <span class="text-muted">👩‍👦 تایید کننده:</span> 
-            <span id="rules_sms_agreed_by" class="badge bg-light text-dark">-</span>
-        </div>
-    </div>
-</div>
+                        <!-- اطلاعات تایید قوانین -->
+                        <div class="info-item">
+                            <span class="text-muted">📅 تاریخ تایید:</span>
+                            <span id="rules_sms_agreed_date" class="badge bg-light text-dark">-</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="text-muted">👩‍👦 تایید کننده:</span>
+                            <span id="rules_sms_agreed_by" class="badge bg-light text-dark">-</span>
+                        </div>
+                    </div>
+                </div>
 
                 <div class="card-body">
                     <form id="projectForm">
@@ -255,7 +253,11 @@
                         <div class="tab-pane fade" id="tab-photos">
                             <div class="d-flex justify-content-between align-items-center mb-3">
                                 <h5 class="mb-0">لیست عکس‌ها</h5>
-                                <button class="btn btn-primary" onclick="btnOpenModalPhotoClicked()" data-bs-toggle="modal" data-bs-target="#modalAddPhoto">➕ افزودن عکس</button>
+                                <div>
+                                    <button class="btn btn-primary" onclick="btnOpenModalPhotoClicked()" data-bs-toggle="modal" data-bs-target="#modalAddPhoto">➕ افزودن عکس</button>
+                                    <button class="btn btn-primary" onclick="btnMultiPhotoAdd();">➕ افزودن چندتایی عکس ها</button>
+                                    <input type="file" hidden="hidden" id="folderPicker" webkitdirectory="" multiple="">
+                                </div>
                             </div>
 
                             <!-- 🔽 فیلترها و آدرس عکس‌ها -->
@@ -578,7 +580,7 @@
                             <textarea id="txt-photo-desc" class="form-control"></textarea>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">عکاس *</label>
+                            <label class="form-label">عکاس</label>
                             <select id="cmb-photographer" class="form-select">
                             </select>
                         </div>
@@ -1187,16 +1189,16 @@
                             <tr>
                                 <td>${item.code}</td>
                                 <td>
-                                    <button
-                                        class="btn btn-link p-0 log-popover"
-                                        type="button"
-                                        data-bs-toggle="popover"
-                                        data-bs-placement="top"
-                                        data-bs-trigger="focus"
-                                        title="توضیحات فیلم"
-                                        data-log="${item.desc}">
-                                        مشاهده
-                                    </button>
+                                     <div style="position: relative;">
+                                       <button class="btn-popup" title="توضیحات" onclick="togglePopup(this)">
+                                            <i class="fas fa-info-circle"></i>
+                                        </button>
+                                        <div class="popup-box" id="popup">
+                                            <p>
+                                                ${item.desc}
+                                            </p>
+                                        </div>
+                                    </div>
                                 </td>
                                 <td>${item.worker.title}</td>
                                 <td>-</td>
@@ -1674,15 +1676,15 @@
 
     <%--sms--%>
     <script>
-    let isRulesSms = false;
-    function btnSendProjectSmsClicked(){
-        isRulesSms = false;
-        $('#lbl_message_keyword').text('{{عنوان خانواده}}-{{مبلغ بدهی}}-{{لینک پرداخت}}');
-        $('#txtMessageText').val('');
-        $('#smsModalTitle').html('ارسال پیامک به خانواده');
-    }
-   
-            
+        let isRulesSms = false;
+        function btnSendProjectSmsClicked() {
+            isRulesSms = false;
+            $('#lbl_message_keyword').text('{{عنوان خانواده}}-{{مبلغ بدهی}}-{{لینک پرداخت}}');
+            $('#txtMessageText').val('');
+            $('#smsModalTitle').html('ارسال پیامک به خانواده');
+        }
+
+
         function btnSendMessageClicked(button) {
             let message = $('#txtMessageText').val();
             if (!message) {
@@ -1720,7 +1722,7 @@
             setDisable();
 
             let route = '';
-            
+
             if (isRulesSms)
                 route = '/Project/SendRulesSms';
             else
@@ -1745,14 +1747,14 @@
                     ShowError(res.message);
                 }
                 setEnable();
-                    if (isRulesSms) {
-                        if(success) {
-                        setTimeout(function (){
+                if (isRulesSms) {
+                    if (success) {
+                        setTimeout(function () {
                             window.location.reload();
-                        },1001);
-                        }
-
+                        }, 1001);
                     }
+
+                }
             }, function (err) {
                 ajaxCallErrorLog(err);
                 setEnable();
@@ -2193,8 +2195,7 @@
             }
             let photographerId = $('#cmb-photographer').val();
             if (!photographerId) {
-                toastr.warning('انتخاب عکاس اجباری است!', 'عکاس');
-                return;
+                photographerId = null;
             }
             let localId = generateGUID();
             let photographerTitle = $('#cmb-photographer option:selected').text();
@@ -2204,7 +2205,11 @@
             let currentPhotoFile = null;
             if (photoEdittingId) {
                 const index = photos.findIndex(x => x.localId === photoEdittingId);
-                photos[index].worker = { id: photographerId, title: photographerTitle };
+                if (photographerId == null) {
+                    photos[index].worker = null;
+                } else {
+                    photos[index].worker = { id: photographerId, title: photographerTitle };
+                }
                 photos[index].code = code;
                 photos[index].desc = desc;
 
@@ -2237,7 +2242,7 @@
                 photos.push({
                     id: null,
                     localId: localId,
-                    worker: { id: photographerId, title: photographerTitle },
+                    worker: photographerId == null ? null : { id: photographerId, title: photographerTitle },
                     code: code,
                     desc: desc,
                     photo: currentPhotoFile,
@@ -2287,7 +2292,7 @@
                                         مشاهده
                                     </button>
                                 </td>
-                                <td>${item.worker.title}</td>
+                                <td>${(item.worker ? item.worker.title : '-')}</td>
                                 <td>-</td>
                                 <td>-</td>
                                 <td>-</td>
@@ -2325,6 +2330,42 @@
                 $('#cmb-designer').html(defaultOption + options);
             });
         }
+    </script>
+
+    <script>
+        function btnMultiPhotoAdd() {
+            $('#folderPicker').trigger('click');
+        }
+        document.getElementById("folderPicker").addEventListener("change", function (event) {
+            const files = event.target.files;
+            const imageNames = [];
+
+            for (const file of files) {
+                // Only process images
+                if (file.type.startsWith("image/")) {
+                    // Get name without extension
+                    const nameWithoutExt = file.name.replace(/\.[^/.]+$/, "");
+                    let localId = generateGUID();
+                    photos.push({
+                        id: null,
+                        localId: localId,
+                        worker: null,
+                        code: nameWithoutExt,
+                        desc: '',
+                        photo: null,
+                        photoName: nameWithoutExt,
+                        needUpload: false,
+                        fileId: null,
+                        url: null
+                    });
+                    if (!isFormDirty)
+                        isFormDirty = true;
+                }
+            }
+
+            showPhotos();
+        });
+
     </script>
     <%--photos-upload--%>
     <script>
@@ -2374,8 +2415,9 @@
 
             let formData = new FormData();
             formData.append("file", photo.photo);
-
-            formData.append("workerId", photo.worker.id);
+            if (photo.worker != null) {
+                formData.append("workerId", photo.worker.id);
+            }
             formData.append("code", photo.code);
             formData.append("desc", photo.desc);
 
@@ -2553,19 +2595,19 @@
                     $('#startDate').val(data.startDate);
                     $('#endDate').val(data.endDate);
                     $('#contractDate').val(data.contractDate);
-                    
-                    if(data.hasRule) {
-                         $('#divRulesNotify').removeClass('d-none');
-                         $('#rules_sms_time').text(data.rulesNotifSendTime || '-');
-                         $('#rules_sms_creator').text(data.rulesNotifSendBy || '-');
-                         $('#rules_sms_agreed_by').text(data.rulesAgreedBy || '-');
-                         $('#rules_sms_agreed_date').text(data.rulesAgreedTime ?
-                          convertEnglishToPersianNumbers(data.rulesAgreedTime) : '-'
-                          );
-                         rulesNotifText = data.rulesNotifText;
-                         rulesNotifKeywords = data.rulesNotifKeywords;
+
+                    if (data.hasRule) {
+                        $('#divRulesNotify').removeClass('d-none');
+                        $('#rules_sms_time').text(data.rulesNotifSendTime || '-');
+                        $('#rules_sms_creator').text(data.rulesNotifSendBy || '-');
+                        $('#rules_sms_agreed_by').text(data.rulesAgreedBy || '-');
+                        $('#rules_sms_agreed_date').text(data.rulesAgreedTime ?
+                            convertEnglishToPersianNumbers(data.rulesAgreedTime) : '-'
+                        );
+                        rulesNotifText = data.rulesNotifText;
+                        rulesNotifKeywords = data.rulesNotifKeywords;
                     }
-                    
+
                     if (data.hasContract) {
                         $('#contractCheckbox').attr('checked', 'checked');
                     } else {

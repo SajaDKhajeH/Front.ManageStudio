@@ -9,7 +9,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=swap" rel="stylesheet">
     <link href="/assets/css/progress.threedot.css" rel="stylesheet" />
     <style>
-        body {
+     body {
             margin: 0;
             padding: 0;
             display: flex;
@@ -21,16 +21,14 @@
             direction: rtl;
             position: relative;
         }
-
-        .logo-top {
+         .logo-top {
             position: absolute;
             top: 10px;
-            width: 80px;
+            width: 120px; /* اندازه بزرگ‌تر شده */
             height: auto;
         }
-
         .card {
-            width: 400px;
+            width: 600px; /* بزرگتر شده */
             max-width: 90%;
             background: #fff;
             border-radius: 15px;
@@ -38,7 +36,6 @@
             overflow: hidden;
             padding: 30px 20px;
         }
-
         .card-header {
             text-align: center;
             padding: 10px 15px;
@@ -47,35 +44,32 @@
             font-weight: bold;
             margin-bottom: 20px;
         }
-
         .card-body {
             padding: 0 15px;
+            max-height: 400px; /* کنترل ارتفاع */
+            overflow-y: auto; /* فعال‌سازی اسکرول */
         }
-
         .divider {
             height: 1px;
             background: #ddd;
             margin: 20px 0;
         }
-
         h4 {
             font-weight: 700;
             margin-bottom: 10px;
         }
-
         p {
             margin: 5px 0;
             font-size: 0.9rem;
             color: #333;
             line-height: 1.6;
             text-align: justify;
+            white-space: pre-line; /* حفظ ساختار خطوط */
         }
-
         .form-check {
             margin-top: 20px;
             font-size: 0.9rem;
         }
-
         #confirm-button {
             background: linear-gradient(90deg, #007bff, #0056b3);
             color: #fff;
@@ -88,16 +82,13 @@
             margin-top: 20px;
             transition: background 0.3s ease;
         }
-
-            #confirm-button:disabled {
-                background: #ccc;
-                cursor: not-allowed;
-            }
-
-            #confirm-button:hover:enabled {
-                background: linear-gradient(90deg, #0056b3, #003f8b);
-            }
-
+        #confirm-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        #confirm-button:hover:enabled {
+            background: linear-gradient(90deg, #0056b3, #003f8b);
+        }
         .alert {
             background: #f8f9fa;
             border-left: 5px solid #007bff;
@@ -110,50 +101,34 @@
 </head>
 <body>
 
-    <img src="<%Response.Write(SpecialStudio.Logo); %>" alt="لوگوی آتلیه" class="logo-top">
-
+<img src="<%Response.Write(SpecialStudio.Logo); %>" alt="لوگوی آتلیه" class="logo-top">
     <div id="divMain" class="card">
-        <!-- سربرگ با نام آتلیه -->
         <div id="studioName" class="card-header">
             آتلیه عکاسی و فیلم‌برداری
         </div>
-
         <div class="card-body">
-            <!-- بخش نام مشتری -->
             <p><strong>نام خانوادگی مشتری:</strong> <span id="customer-name">...</span></p>
-
-            <!-- نمایش تایید قبلی قوانین -->
             <div id="previous-acceptance" class="alert" style="display: none;">
                 شما در تاریخ <span style="direction:rtl" id="acceptance-date"></span> قوانین را تایید کرده‌اید.
             </div>
-
             <div class="divider"></div>
-
-            <!-- متن قوانین -->
             <h4>متن قوانین:</h4>
             <p id="rulesText">
                 -
             </p>
-
             <div class="divider"></div>
-
-            <!-- چک‌باکس موافقت با قوانین -->
             <div class="form-check">
                 <input type="checkbox" class="form-check-input" id="agree-checkbox">
                 <label class="form-check-label" for="agree-checkbox">قوانین را مطالعه کردم و موافقم.</label>
             </div>
-
-            <!-- کلید تایید -->
             <button onclick="btnConfirmClicked();" id="confirm-button" disabled>تایید</button>
         </div>
     </div>
-
     <script>
         document.getElementById('agree-checkbox').addEventListener('change', function () {
             document.getElementById('confirm-button').disabled = !this.checked;
         });
     </script>
-
     <div class="overlay" id="loader">
         <div class="dot-progress">
             <span class="dot"></span>
