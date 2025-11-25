@@ -507,7 +507,52 @@
                     background: #495057;
                 }
     </style>
-
+    <%--پاپ اپ باکس توضیحات--%>
+    <style>
+           .btn-popup {
+                background: linear-gradient(90deg, #007bff, #0056b3);
+                color: #fff;
+                border: none;
+                padding: 8px;
+                font-size: 1.2rem;
+                border-radius: 50%;
+                cursor: pointer;
+                transition: background 0.3s ease;
+                outline: none;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+            }
+             .btn-popup:hover {
+                background: linear-gradient(90deg, #0056b3, #003f8b);
+            }
+             .popup-box {
+                display: none;
+                background: white;
+                border-radius: 4px;
+                padding: 10px;
+                max-width: 450px;
+                width:130px;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+                position: absolute;
+                top: 120%;
+                right: 0;
+                z-index: 100;
+                text-align: left;
+            }
+             .popup-box h3 {
+                margin: 0;
+                font-weight: bold;
+                color: #007bff;
+                font-size: 1rem;
+                margin-bottom: 10px;
+            }
+             .popup-box p {
+                color: #333;
+                line-height: 1.4;
+                font-size: 0.85rem;
+            }
+    </style>
     <asp:ContentPlaceHolder ID="Head" runat="server"></asp:ContentPlaceHolder>
     <!--end::Global Stylesheets Bundle-->
 </head>
@@ -2464,6 +2509,10 @@
                 setEnable();
                 ajaxCallErrorLog(err);
             });
+        }
+        function togglePopup() {
+            const popup = document.getElementById('popup');
+            popup.style.display = popup.style.display === 'block' ? 'none' : 'block';
         }
     </script>
     <script>
