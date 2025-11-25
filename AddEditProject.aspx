@@ -1189,16 +1189,16 @@
                             <tr>
                                 <td>${item.code}</td>
                                 <td>
-                                    <button
-                                        class="btn btn-link p-0 log-popover"
-                                        type="button"
-                                        data-bs-toggle="popover"
-                                        data-bs-placement="top"
-                                        data-bs-trigger="focus"
-                                        title="توضیحات فیلم"
-                                        data-log="${item.desc}">
-                                        مشاهده
-                                    </button>
+                                     <div style="position: relative;">
+                                        <button class="btn-popup" title="توضیحات" onclick="togglePopup()">
+                                             <i class="fas fa-info-circle"></i>
+                                         </button>
+                                         <div class="popup-box" id="popup">
+                                             <p>
+                                                 ${item.desc}
+                                             </p>
+                                         </div>
+                                     </div>
                                 </td>
                                 <td>${item.worker.title}</td>
                                 <td>-</td>
@@ -1789,13 +1789,16 @@
                       <td>${item.creator}</td>
                       <td>${item.statusText}</td>
                       <td>
-                          <button
-                              class="btn btn-link p-0 log-popover"
-                              type="button"
-                              title="جزئیات"
-                              data-log="${item.text}">
-                              متن پیام
-                          </button>
+                        <div style="position: relative;">
+                           <button class="btn-popup" title="توضیحات" onclick="togglePopup()">
+                                <i class="fas fa-info-circle"></i>
+                            </button>
+                            <div class="popup-box" id="popup">
+                                <p>
+                                    ${item.text}
+                                </p>
+                            </div>
+                        </div>
                       </td>
                   </tr>
                 `;
@@ -1855,13 +1858,17 @@
                       <td>${convertEnglishToPersianNumbers(item.dateTime)}</td>
                       <td>${item.type}</td>
                       <td>
-                          <button
-                              class="btn btn-link p-0 log-popover"
-                              type="button"
-                              title="جزئیات"
-                              data-log="${item.text}">
-                              مشاهده
-                          </button>
+                        <div style="position: relative;">
+                           <button class="btn-popup" title="توضیحات" onclick="togglePopup()">
+                                <i class="fas fa-info-circle"></i>
+                            </button>
+                            <div class="popup-box" id="popup">
+                                <p>
+                                    ${item.text}
+                                </p>
+                            </div>
+                        </div>
+                       
                       </td>
                   </tr>
                 `;
@@ -2281,16 +2288,16 @@
                             <tr>
                                 <td>${item.code}</td>
                                 <td>
-                                    <button
-                                        class="btn btn-link p-0 log-popover"
-                                        type="button"
-                                        data-bs-toggle="popover"
-                                        data-bs-placement="top"
-                                        data-bs-trigger="focus"
-                                        title="جزئیات"
-                                        data-log="${item.desc}">
-                                        مشاهده
-                                    </button>
+                                    <div style="position: relative;">
+                                       <button class="btn-popup" title="توضیحات" onclick="togglePopup()">
+                                            <i class="fas fa-info-circle"></i>
+                                        </button>
+                                        <div class="popup-box" id="popup">
+                                            <p>
+                                                ${item.desc}
+                                            </p>
+                                        </div>
+                                    </div>
                                 </td>
                                 <td>${(item.worker ? item.worker.title : '-')}</td>
                                 <td>-</td>
