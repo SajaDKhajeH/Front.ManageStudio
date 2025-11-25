@@ -299,11 +299,11 @@
                 dayDiv.className = 'day';
                 var dateweek = getPersianMonthAndDay(toJalaliDate(date), '/');
                 dayDiv.textContent = `${daysOfWeek[index]} - ${dateweek}`;
-                dayDiv.onclick = () => {
+                dayDiv.onclick = async () => {
                     document.querySelectorAll('.day').forEach(el => el.classList.remove('selected'));
                     dayDiv.classList.add('selected');
                     selectedDate = date;
-                    loadAppointments(index);
+                    await loadAppointments(index);
                 };
                 if (toJalaliDate(date) == toJalaliDate(currentDate)) {
                     dayDiv.classList.add('selected'); // روز اول پیش‌فرض انتخاب می‌شود
@@ -324,7 +324,7 @@
             return d;
         }
         // گرفتن نوبت‌ها برای روز خاص
-        const getAppointmentsForDay = (dayIndex) => {
+        const getAppointmentsForDay = async (dayIndex) => {
             var sampleAppointments = [
                 {
                     hour: 0,
@@ -352,6 +352,7 @@
             const d = new Date(selectedDate.toString());
             const isoDate = d.toISOString();
             let query = '?date=' + isoDate;
+            await getSettingAsync();
             ajaxGetSync('/Schedule/GetAllSchedules' + query, function (res) {
                 sampleAppointments = res;
                 for (var i = 0; i < sampleAppointments.length; i++) {
@@ -366,9 +367,9 @@
             return sampleAppointments;
         };
         // بارگذاری نوبت‌ها در پایین تقویم
-        const loadAppointments = (dayIndex) => {
+        const loadAppointments = async (dayIndex) => {
             schedule.innerHTML = '';
-            var appointments = getAppointmentsForDay(dayIndex);
+            var appointments = await getAppointmentsForDay(dayIndex);
             let beforTime = "00:00";
             var locationTitle = "";
             var DurationText = "";
@@ -396,7 +397,13 @@
                         if (app.duration > 0) {
                             DurationText = " مدت زمان:" + app.durationText;
                         }
-                        appointmentDiv.innerHTML = `${app.title} - ساعت: ${app.shortTime} - ${app.turnTitle} - ${app.desc} ${locationTitle} ${DurationText} ${app.paidPriceInfo}`;
+                        let beianePrice = '';
+                        if (app.paidPriceInfo && app.paidPriceInfo != '0' && convertPersianToEnglishNumbers(app.paidPriceInfo) != '0') {
+                            beianePrice = `${app.paidPriceInfo} ${currency }`;
+                        }
+                        
+                        
+                        appointmentDiv.innerHTML = `${app.title} - ساعت: ${app.shortTime} - ${app.turnTitle} - ${app.desc} ${locationTitle} ${DurationText} ${beianePrice}`;
                         appointmentDiv.ondblclick = () => updateTurn(app.id, app.time, app.date, app.baseFamilyTitle, app.turnId, app.desc, app.photographerId, app.duration, app.locationId, app.projectId, app.familyId);
                         appointmentsCell.appendChild(appointmentDiv);
                         //افزودن یک باتن برای حذف نوبت
@@ -413,7 +420,7 @@
                         appointmentBtnPay.setAttribute('data-bs-toggle', 'modal');
                         appointmentBtnPay.setAttribute('data-bs-target', '#m_SetPaidPrice');
                         appointmentBtnPay.onclick = () => {
-                            showModalBeiane(app.familyId);
+                            showModalBeiane(app.familyId, 0, 0, 0, '', app.id);
                             PayDeposit(app.familyId, "دریافت بیعانه از " + app.baseFamilyTitle, app.bedPrice);
                         };
                         appointmentsCell.appendChild(appointmentBtnPay);
@@ -464,7 +471,12 @@
                 if (app.duration > 0) {
                     DurationText = " مدت زمان:" + app.durationText;
                 }
-                appointmentDiv.innerHTML = `${app.title} - ${app.turnTitle} - ${app.desc} ${locationTitle} ${DurationText} - ${app.paidPriceInfo}`;
+                let beianePrice = '';
+                if (app.paidPriceInfo && app.paidPriceInfo != '0' && convertPersianToEnglishNumbers(app.paidPriceInfo) != '0') {
+                    beianePrice = ` - ${app.paidPriceInfo} ${currency}`;
+                }
+
+                appointmentDiv.innerHTML = `${app.title} - ${app.turnTitle} - ${app.desc} ${locationTitle} ${DurationText}${beianePrice}`;
                 appointmentDiv.ondblclick = () => updateTurn(app.id, "", app.date, app.baseFamilyTitle, app.turnId, app.desc, app.photographerId, app.duration, app.locationId, app.projectId, app.familyId);
                 appointmentsCellRezerv.appendChild(appointmentDiv);
                 //افزودن یک باتن برای حذف نوبت
@@ -514,7 +526,7 @@
             schedule.appendChild(appointmentsCellRezerv);
         };
         // به‌روزرسانی هفته جاری
-        const updateWeek = (offset) => {
+        const updateWeek = async (offset) => {
             currentDate.setDate(currentDate.getDate() + (offset * 7));
             const startOfWeek = getStartOfWeek(currentDate);
             const endOfWeek = new Date(startOfWeek);
@@ -524,11 +536,11 @@
             currentWeek.textContent = `${getPersianMonthAndDay(sdate, '/')} تا ${getPersianMonthAndDay(tdate, '/')}`;
             updateDaysRow();
             //selectedDate = startOfWeek;
-            loadAppointments(currentIndex);
+            await loadAppointments(currentIndex);
         };
         // دکمه‌های هفته قبل و بعد
-        document.getElementById('prevWeek').onclick = () => updateWeek(-1);
-        document.getElementById('nextWeek').onclick = () => updateWeek(1);
+        document.getElementById('prevWeek').onclick = async () => await updateWeek(-1);
+        document.getElementById('nextWeek').onclick = async () => await updateWeek(1);
 
         function updateTurn(requestId, time, date, title, turnid, desc, photographerId, duration, locationId, projectId, familyId) {
             document.getElementById("btnEditRequestModal").click();
