@@ -1189,16 +1189,16 @@
                             <tr>
                                 <td>${item.code}</td>
                                 <td>
-                                    <button
-                                        class="btn btn-link p-0 log-popover"
-                                        type="button"
-                                        data-bs-toggle="popover"
-                                        data-bs-placement="top"
-                                        data-bs-trigger="focus"
-                                        title="توضیحات فیلم"
-                                        data-log="${item.desc}">
-                                        مشاهده
-                                    </button>
+                                     <div style="position: relative;">
+                                       <button class="btn-popup" title="توضیحات" onclick="togglePopup(this)">
+                                            <i class="fas fa-info-circle"></i>
+                                        </button>
+                                        <div class="popup-box" id="popup">
+                                            <p>
+                                                ${item.desc}
+                                            </p>
+                                        </div>
+                                    </div>
                                 </td>
                                 <td>${item.worker.title}</td>
                                 <td>-</td>

@@ -125,10 +125,21 @@
                     let actions =
                         `
                 <div class='action-buttons'>
+                     <div style="position: relative;">
+                       <button class="btn-popup" title="توضیحات" onclick="togglePopup(this)">
+                            <i class="fas fa-info-circle"></i>
+                        </button>
+                        <div class="popup-box" id="popup">
+                            <p>
+                                ${row.desc}
+                            </p>
+                        </div>
+                    </div>
                         <button class='btnDataTable btnDataTable-delete' onclick='PaidDelete("${row.id}")' title='حذف'>🗑</button>
+                       
                 </div>
+                
                         `;
-
                     tbody.append(`
      <tr>
          <td>${rowNum}</td>
@@ -188,6 +199,7 @@
                 $('#filter_PaidType').html(defaultOption + options);
             });
         }
+        
         function fillInfo() {
             fillFamiliesAsync();
             fillPayTypes();
