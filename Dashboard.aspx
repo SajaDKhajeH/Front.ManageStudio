@@ -266,7 +266,7 @@
         var currentIndex = 0;
         let currentDate = new Date(); // تاریخ جاری
         let selectedDate = new Date();
-        
+
 
         // گرفتن تاریخ شمسی آغاز هفته (شنبه)
         const getStartOfWeek = (date) => {
@@ -338,7 +338,8 @@
                     photographerName: "",
                     familyId: "",
                     familyTitle: "",
-                    bedPrice: 0
+                    bedPrice: 0,
+                    paidPriceInfo: ""
                 }
             ];
             const d = new Date(selectedDate.toString());
@@ -379,7 +380,7 @@
 
                     var appointmentsCell = document.createElement('div');
                     appointmentsCell.className = 'appointments';
-                    var matchedAppointments = appointments.filter(a => a.time > beforTime && a.time <= time);
+                    var matchedAppointments = appointments.filter(a => a.time >= beforTime && a.time <= time);
                     matchedAppointments.forEach(app => {
                         //دیو برای ویرایش نوبت
                         const appointmentDiv = document.createElement('div');
@@ -388,7 +389,7 @@
                         if (app.duration > 0) {
                             DurationText = " مدت زمان:" + app.durationText;
                         }
-                        appointmentDiv.innerHTML = `${app.title} - ساعت: ${app.shortTime} - ${app.turnTitle} - ${app.desc} ${locationTitle} ${DurationText}`;
+                        appointmentDiv.innerHTML = `${app.title} - ساعت: ${app.shortTime} - ${app.turnTitle} - ${app.desc} ${locationTitle} ${DurationText} ${app.paidPriceInfo}`;
                         appointmentDiv.ondblclick = () => updateTurn(app.id, app.time, app.date, app.baseFamilyTitle, app.turnId, app.desc, app.photographerId, app.duration, app.locationId, app.projectId, app.familyId);
                         appointmentsCell.appendChild(appointmentDiv);
                         //افزودن یک باتن برای حذف نوبت
@@ -456,7 +457,7 @@
                 if (app.duration > 0) {
                     DurationText = " مدت زمان:" + app.durationText;
                 }
-                appointmentDiv.innerHTML = `${app.title} - ${app.turnTitle} - ${app.desc} ${locationTitle} ${DurationText}`;
+                appointmentDiv.innerHTML = `${app.title} - ${app.turnTitle} - ${app.desc} ${locationTitle} ${DurationText} - ${app.paidPriceInfo}`;
                 appointmentDiv.ondblclick = () => updateTurn(app.id, "", app.date, app.baseFamilyTitle, app.turnId, app.desc, app.photographerId, app.duration, app.locationId, app.projectId, app.familyId);
                 appointmentsCellRezerv.appendChild(appointmentDiv);
                 //افزودن یک باتن برای حذف نوبت
