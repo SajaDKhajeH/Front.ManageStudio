@@ -20,16 +20,6 @@ namespace AdakStudio
                      Title = "سامانه مدیریت آتلیه",
                      MetaTag = ""
                 };
-                var domainName = HttpContext.Current?.Request.Url.Host;
-                if (!string.IsNullOrEmpty(domainName))
-                {
-                    if (domainName.ToLower().Contains("fereshtehstudio"))
-                    {
-                        enamadInfo.MetaTag = "<meta name=\"enamad\" content=\"15845718\" />";
-                        enamadInfo.Title = "15845718";
-                        return enamadInfo;
-                    }
-                }
                 return enamadInfo;
             }
         }
