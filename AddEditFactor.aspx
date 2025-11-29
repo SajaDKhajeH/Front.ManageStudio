@@ -525,7 +525,7 @@
                 row.innerHTML = `
                 <td>${item.productGroupTitle}-${item.productTitle}</td>
                 <td><input type="number" value="${item.count}" min="1" max="100" onchange="updateCount(${index}, this.value)"></td>
-                <td><input type="text" value="${CurrencyFormatted(item.price)}" min="1" max="100000000" disabled></td>
+                <td><input type="text" value="${CurrencyFormatted(item.price)}" onkeyup="TextFormatPrice(this)" onchange="updateFee(${index}, this.value)" min="1" max="100000000"></td>
                 <td><button class="btn btn-danger" onclick="removeItem(${index})">حذف</button></td>
             `;
                 tbody.appendChild(row);
@@ -578,6 +578,12 @@
 
         function updateCount(index, count) {
             Productitems[index].count = parseInt(count, 10);
+            updateTable();
+        }
+        function updateFee(index, price) {
+            price = convertPersianToEnglishNumbers(price);
+            price = price.replaceAll(",", "");
+            Productitems[index].price = parseFloat(price, 10000000000);
             updateTable();
         }
 
