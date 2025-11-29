@@ -479,6 +479,7 @@
                 invoiceTaxPercent = data.taxPercent;
                 if (invoiceTaxPercent > 0) {
                     $('#chkTax').attr('checked', 'checked');
+                    updateTable();
                     setTaxVisibility(invoiceTaxPercent);
                 } else {
                     $('#chkTax').removeAttr('checked');
@@ -566,7 +567,7 @@
                 $('#totalAmountWithTax').html('0');
                 $('#payableAmountWithTax').html('0');
             } else {
-                let totalAmountWithTax = total + ((total * acceptedTaxPercent) / 100)
+                let totalAmountWithTax = payable + ((payable * acceptedTaxPercent) / 100)
                 $('#totalAmountWithTax').html(CurrencyFormatted(totalAmountWithTax));
                 let payableAmountWithTax = payable + ((payable * acceptedTaxPercent) / 100);
                 $('#payableAmountWithTax').html(CurrencyFormatted(payableAmountWithTax));
