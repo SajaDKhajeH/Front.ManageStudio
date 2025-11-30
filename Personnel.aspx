@@ -4,13 +4,12 @@
 
     <style>
         .discount-wrapper {
-  display: flex;
-  align-items: center;
-  gap: 4px; /* فاصله بین input و % */
-}
-
+            display: flex;
+            align-items: center;
+            gap: 4px; /* فاصله بین input و % */
+        }
     </style>
-    <style> 
+    <style>
         .filter-bar {
             display: flex;
             justify-content: space-between;
@@ -126,27 +125,26 @@
         }
 
         .input-group {
-  position: relative;
-}
+            position: relative;
+        }
 
-#togglePassword i {
-  color: #6c757d; /* رنگ آیکون */
-}
+        #togglePassword i {
+            color: #6c757d; /* رنگ آیکون */
+        }
 
-#togglePassword:hover i {
-  color: #343a40; /* رنگ آیکون هنگام هاور */
-}
+        #togglePassword:hover i {
+            color: #343a40; /* رنگ آیکون هنگام هاور */
+        }
 
-.input-group {
-  border: 1px solid #dee2e6;
-  background-color: #f8f9fa; /* پس‌زمینه فیلد ورودی */
-}
+        .input-group {
+            border: 1px solid #dee2e6;
+            background-color: #f8f9fa; /* پس‌زمینه فیلد ورودی */
+        }
 
-.input-group .form-control {
-  border: none;
-  box-shadow: none; /* حذف افکت focus */
-}
-
+            .input-group .form-control {
+                border: none;
+                box-shadow: none; /* حذف افکت focus */
+            }
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
@@ -257,24 +255,24 @@
                         </div>
                         <div class="row g-9 mb-7">
                             <div class="col-md-6 fv-row">
-                                <input id="p_username" maxlength="10" class="form-control form-control-solid" title="نام کاربری فقط اعداد و حروف انگلیسی" placeholder="نام کاربری"  value="" />
+                                <input id="p_username" maxlength="10" class="form-control form-control-solid" title="نام کاربری فقط اعداد و حروف انگلیسی" placeholder="نام کاربری" value="" />
                             </div>
-                          <div class="col-md-6 fv-row">
-                          <div class="d-flex align-items-center border rounded">
-                            <input type="password" id="p_pass" maxlength="10" class="form-control form-control-solid border-0 flex-grow-1" placeholder="رمز عبور" name="lastname" />
-                            <span class="p-2" id="togglePassword" style="cursor: pointer;">
-                              <i class="fas fa-eye"></i>
-                            </span>
-                          </div>
-                        </div>
-                           <%-- <div class="col-md-6 fv-row">
+                            <div class="col-md-6 fv-row">
+                                <div class="d-flex align-items-center border rounded">
+                                    <input type="password" id="p_pass" maxlength="10" class="form-control form-control-solid border-0 flex-grow-1" placeholder="رمز عبور" name="lastname" />
+                                    <span class="p-2" id="togglePassword" style="cursor: pointer;">
+                                        <i class="fas fa-eye"></i>
+                                    </span>
+                                </div>
+                            </div>
+                            <%-- <div class="col-md-6 fv-row">
                                 <input type="password" id="p_pass" maxlength="10" class="form-control form-control-solid" placeholder="رمز عبور" name="lastname" value="" />
                                 <span class="input-group-text" id="togglePassword" style="cursor: pointer;">
                                     <i class="fas fa-eye"></i>
                                   </span>
                             </div>--%>
                         </div>
-                       <%-- <div class="row g-9 mb-7" id="div_showCall_A_discount">
+                        <%-- <div class="row g-9 mb-7" id="div_showCall_A_discount">
                             <div class="col-md-6 fv-row">
                                 <input id="p_maxdiscount" maxlength="15" class="form-control form-control-solid" placeholder="حداکثر اعمال تخفیف" value="" />
                             </div>
@@ -323,7 +321,8 @@
                                     <thead class="table-light">
                                         <tr>
                                             <th>عنوان منو</th>
-                                            <th>مشاهده</th>
+                                            <th>مشاهده 
+                                                <input type="checkbox" onclick="ChangeAllCheckBox(this,'table-tab-menus','can-view')" class="select-allCheckbox_OnMenuTab" /></th>
                                         </tr>
                                     </thead>
                                     <tbody id="table-tab-menus">
@@ -340,9 +339,10 @@
                                     <thead class="table-light">
                                         <tr>
                                             <th>مرحله</th>
-                                            <th>مشاهده</th>
-                                            <th>جابجایی به ستون جلوتر</th>
-                                            <th>جابجایی به ستون عقب تر</th>
+                                            <th>مشاهده 
+                                                <input type="checkbox" onclick="ChangeAllCheckBox(this,'table-tab-project-status','can-view')" class="select-allCheckbox_OnMenuTab" /></th>
+                                            <th>جابجایی به ستون جلوتر <input type="checkbox" onclick="ChangeAllCheckBox(this,'table-tab-project-status','go-next')" class="select-allCheckbox_OnMenuTab" /></th>
+                                            <th>جابجایی به ستون عقب تر <input type="checkbox" onclick="ChangeAllCheckBox(this,'table-tab-project-status','go-pre')" class="select-allCheckbox_OnMenuTab" /></th>
                                         </tr>
                                     </thead>
                                     <tbody id="table-tab-project-status">
@@ -359,9 +359,9 @@
                                     <thead class="table-light">
                                         <tr>
                                             <th>مرحله</th>
-                                            <th>مشاهده</th>
-                                            <th>جابجایی به ستون جلوتر</th>
-                                            <th>جابجایی به ستون عقب تر</th>
+                                            <th>مشاهده <input type="checkbox" onclick="ChangeAllCheckBox(this,'table-tab-photo-steps','can-view')" class="select-allCheckbox_OnMenuTab" /></th>
+                                            <th>جابجایی به ستون جلوتر <input type="checkbox" onclick="ChangeAllCheckBox(this,'table-tab-photo-steps','go-next')" class="select-allCheckbox_OnMenuTab" /></th>
+                                            <th>جابجایی به ستون عقب تر <input type="checkbox" onclick="ChangeAllCheckBox(this,'table-tab-photo-steps','go-pre')" class="select-allCheckbox_OnMenuTab" /></th>
                                         </tr>
                                     </thead>
                                     <tbody id="table-tab-photo-steps">
@@ -378,9 +378,9 @@
                                     <thead class="table-light">
                                         <tr>
                                             <th>مرحله</th>
-                                            <th>مشاهده</th>
-                                            <th>جابجایی به ستون جلوتر</th>
-                                            <th>جابجایی به ستون عقب تر</th>
+                                            <th>مشاهده <input type="checkbox" onclick="ChangeAllCheckBox(this,'table-tab-video-steps','can-view')" class="select-allCheckbox_OnMenuTab" /></th>
+                                            <th>جابجایی به ستون جلوتر <input type="checkbox" onclick="ChangeAllCheckBox(this,'table-tab-video-steps','go-next')" class="select-allCheckbox_OnMenuTab" /></th>
+                                            <th>جابجایی به ستون عقب تر <input type="checkbox" onclick="ChangeAllCheckBox(this,'table-tab-video-steps','go-pre')" class="select-allCheckbox_OnMenuTab" /></th>
                                         </tr>
                                     </thead>
                                     <tbody id="table-tab-video-steps">
@@ -397,7 +397,7 @@
                                     <thead class="table-light">
                                         <tr>
                                             <th>نوع</th>
-                                            <th>مشاهده</th>
+                                            <th>مشاهده <input type="checkbox" onclick="ChangeAllCheckBox(this,'table-tab-project-types','can-view')" class="select-allCheckbox_OnMenuTab" /></th>
                                             <th id="discountPercentCol">حداکثر درصد مجاز برای تخفیف</th>
                                         </tr>
                                     </thead>
@@ -467,6 +467,14 @@
 
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="End" runat="server">
+    <script>
+        function ChangeAllCheckBox(ch, tablename, classname) {
+            var checkboxes = document.querySelectorAll('#' + tablename + ' .' + classname + '');
+            checkboxes.forEach(function (checkbox) {
+                checkbox.checked = ch.checked;
+            }.bind(this));
+        }
+    </script>
     <script type="text/javascript">
         document.getElementById('togglePassword').addEventListener('click', function () {
             const passwordInput = document.getElementById('p_pass');
@@ -833,7 +841,7 @@
                 return;
             }
             if (roleCanEditAccess(roleId)) {
-                
+
             } else {
                 toastr.warning('امکان تعیین سطح دسترسی برای این نقش وجود ندارد');
                 return;
