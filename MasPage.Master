@@ -2244,7 +2244,7 @@
                     `
                         <div class='menu-item'>
                               <a class='menu-link' href='${menu.name}'>
-                                 ${menu.Icon}
+                                 ${menu.icon}
                                   <span class='menu-title' id='title_MasterPage'>${menu.title}</span>
                                </a>
                          </div>
