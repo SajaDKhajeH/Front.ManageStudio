@@ -2499,6 +2499,11 @@
             if (projectId == 0)
                 projectId = null;
 
+            let scheduleId = $('#m_SetPaidPrice').attr('scheduleId') || null;
+            if (scheduleId == 0)
+                scheduleId = null;
+
+            let acceptRulesBeforePay = $("#termsCheckbox").is(":checked");
             let method = 'POST';
             let route = '/Notification/Create';
 
@@ -2507,10 +2512,12 @@
                 familyId: familyId,
                 invoiceId: invoiceId,
                 projectId: projectId,
+                scheduleId: scheduleId,
                 price: parseInt(pay_PaidPrice),
                 text: smsText,
                 sendToFather: sendToFather,
-                sendToMother: sendToMother
+                sendToMother: sendToMother,
+                acceptRulesBeforePay: acceptRulesBeforePay
             };
 
             let btn = $(button);

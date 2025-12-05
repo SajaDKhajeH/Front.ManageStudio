@@ -427,7 +427,7 @@
                         appointmentBtnPay.setAttribute('data-bs-toggle', 'modal');
                         appointmentBtnPay.setAttribute('data-bs-target', '#m_SetPaidPrice');
                         appointmentBtnPay.onclick = () => {
-                            showModalBeiane(app.familyId, 0, 0, 0, '', app.id);
+                            showModalBeiane(app.familyId, app.projectId, 0, 0, '', app.id);
                             PayDeposit(app.familyId, "دریافت بیعانه از " + app.baseFamilyTitle, app.bedPrice);
                         };
                         appointmentsCell.appendChild(appointmentBtnPay);

@@ -172,16 +172,20 @@
         sendRequest(route, token, function (res) {
             if (res.success) {
                 let data = res.data;
-                $('#rulesText').html(data.text);
-                document.getElementById('customer-name').textContent = data.data.customerName;
-                $('#studioName').html(data.data.studioName);
+                if (data.type === 'RulesAcceptance') {
+                    $('#rulesText').html(data.text);
+                    document.getElementById('customer-name').textContent = data.data.customerName;
+                    $('#studioName').html(data.data.studioName);
 
-                if (data.data.accepted) {
-                    document.getElementById('agree-checkbox').style.display = 'none';
-                    document.getElementById('confirm-button').style.display = 'none';
+                    if (data.data.accepted) {
+                        document.getElementById('agree-checkbox').style.display = 'none';
+                        document.getElementById('confirm-button').style.display = 'none';
 
-                    document.getElementById('previous-acceptance').style.display = 'block';
-                    document.getElementById('acceptance-date').textContent = convertEnglishToPersianNumbers(data.data.acceptedTime);
+                        document.getElementById('previous-acceptance').style.display = 'block';
+                        document.getElementById('acceptance-date').textContent = convertEnglishToPersianNumbers(data.data.acceptedTime);
+                    }
+                } else if (data.type === 'Payment') {
+                    window.location.href = `/r?r=${token}`;
                 }
             } else {
                 alert(res.message);
