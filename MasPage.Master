@@ -756,7 +756,7 @@
                             <label class="form-check-label" for="termsCheckbox">قبل از پرداخت قوانین تایید شوند؟</label>
                         </div>
     
-                        <div class="form-check form-switch mb-3">
+                        <div class="form-check form-switch mb-3 d-none" style="display: none;">
                             <input type="checkbox" class="form-check-input" id="reminderCheckbox" onclick="toggleReminderFields()">
                             <label class="form-check-label" for="reminderCheckbox">ارسال پیامک یادآوری</label>
                         </div>
