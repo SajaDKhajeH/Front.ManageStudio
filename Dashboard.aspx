@@ -176,9 +176,15 @@
         <div class="card">
             <!-- Tabs Header -->
             <div class="tabs-container">
-                <button class="tab-button active" data-tab="calendarTab">تقویم</button>
-                <button class="tab-button" data-tab="monthlyTab">رویدادها(10 روز آینده)</button>
-                <button class="tab-button" data-tab="followupsTab">پیگیری ها(5 روز آینده)</button>
+                <button class="tab-button active" data-tab="calendarTab">
+                    <i class="fas fa-calendar-alt fa-1x"></i> تقویم
+                </button>
+                <button class="tab-button" data-tab="monthlyTab">
+                    <i class="fas fa-calendar-day fa-1x"></i> رویدادها(10 روز آینده)
+                </button>
+                <button class="tab-button" data-tab="followupsTab">
+                    <i class="fas fa-tasks fa-1x"></i> پیگیری ها(5 روز آینده)
+                </button>
             </div>
 
             <!-- Tabs Content -->
@@ -350,7 +356,8 @@
                 }
             ];
             const d = new Date(selectedDate.toString());
-            const isoDate = d.toISOString();
+            
+            const isoDate = d.toLocaleString();
             let query = '?date=' + isoDate;
             await getSettingAsync();
             ajaxGetSync('/Schedule/GetAllSchedules' + query, function (res) {
@@ -420,7 +427,7 @@
                         appointmentBtnPay.setAttribute('data-bs-toggle', 'modal');
                         appointmentBtnPay.setAttribute('data-bs-target', '#m_SetPaidPrice');
                         appointmentBtnPay.onclick = () => {
-                            showModalBeiane(app.familyId, 0, 0, 0, '', app.id);
+                            showModalBeiane(app.familyId, app.projectId, 0, 0, '', app.id);
                             PayDeposit(app.familyId, "دریافت بیعانه از " + app.baseFamilyTitle, app.bedPrice);
                         };
                         appointmentsCell.appendChild(appointmentBtnPay);

@@ -1076,7 +1076,6 @@
                 let row = dataTableRows.find(r => r.id === id);
                 currentProjectTypeId = row.id;
                 currentNotificationTemplateId = row.notificationTemplateId;
-                
                 $('#txt_desc').val('');
                 $('#smsTemplate').val('');
                 

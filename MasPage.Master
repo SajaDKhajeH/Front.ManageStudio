@@ -677,40 +677,7 @@
             </div>
         </div>
     </div>
-    <%--<div class="modal fade" id="m_SetPaidPrice">
-        <div class="modal-dialog modal-dialog-centered mw-450px">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h2 class="fw-bolder" id="header_modalSetPay">ثبت پرداختی</h2>
-                    <div onclick="CloseModalPayFactor()" class="btn btn-icon btn-sm btn-active-icon-primary">
-                        <span class="svg-icon svg-icon-1">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
-                                <rect opacity="0.5" x="6" y="17.3137" width="16" height="2" rx="1" transform="rotate(-45 6 17.3137)" fill="black" />
-                                <rect x="7.41422" y="6" width="16" height="2" rx="1" transform="rotate(45 7.41422 6)" fill="black" />
-                            </svg>
-                        </span>
-                    </div>
-                </div>
-                <div class="modal-body py-10 px-lg-20">
-                    <label class="fs-6 fw-bold mb-2">مبلغ پرداختی</label>
-                    <input type="text" class="form-control" style="margin: 3px" maxlength="15" id="pay_PaidPrice" onchange="TextFormatPrice(this)" onkeyup="TextFormatPrice(this)" placeholder="مبلغ">
-                    <label class="fs-6 fw-bold mb-2">طریقه پرداخت</label>
-                    <select style="margin: 3px" id="pay_PaidType" data-control="select" data-placeholder="نوع پرداخت" class="form-select form-select-solid fw-bolder">
-                        <%Response.Write(PublicMethod.GetPaidType()); %>
-                    </select>
-                    <label class="fs-6 fw-bold mb-2">شماره پیگیری</label>
-                    <input style="margin: 3px" type="text" maxlength="20" id="pay_RefNumber" class="form-control" placeholder="شماره پیگیری">
-                    <label class="fs-6 fw-bold mb-2">توضیحات</label>
-                    <input style="margin: 3px" placeholder="توضیحات" maxlength="1001" class="form-control" id="pay_desc">
-                </div>
-                <div class="modal-footer flex-center">
-                    <button onclick="SetPay()" id="btn_SetPaid">ثبت پرداختی</button>
-                    <button type="reset" class="btn btn-light me-3" onclick="CloseModalPayFactor()">لغو</button>
-                </div>
-            </div>
-        </div>
-    </div>--%>
-    <div class="modal fade" id="m_SetPaidPrice">
+   <div class="modal fade" id="m_SetPaidPrice">
         <div class="modal-dialog modal-dialog-centered mw-450px">
             <div class="modal-content">
                 <div class="modal-header">
@@ -766,29 +733,61 @@
                         <input type="text" placeholder="توضیحات" maxlength="1001" class="form-control mb-3" id="pay_desc">
                         <button onclick="SetPay()" id="btn_SetPaid" class="btn btn-success">ثبت پرداختی</button>
                     </div>
-
                     <!-- فرم پرداخت آنلاین -->
-                    <div id="payOnlineFields" style="display: none;">
-                        <label class="fs-6 fw-bold mb-2 lbl-beiane-price">مبلغ پرداختی</label>
+                    <div id="payOnlineFields"  style="display: none;">
+                        <label class="fs-6 fw-bold mb-2 lbl-beiane-price">مبلغ پرداختی (تومان)</label>
                         <input type="text" class="form-control mb-3" maxlength="15" id="pay_PaidPriceOnline" onchange="TextFormatPrice(this)" onkeyup="TextFormatPrice(this)" placeholder="مبلغ">
-
-                        <label class="fs-6 fw-bold mb-2">متن پیامک</label>
+    
+                        <label class="fs-6 fw-bold mb-2">متن پیامک اولیه</label>
                         <textarea class="form-control mb-3" id="pay_smsMessage" rows="3" placeholder="متن پیامک را وارد کنید..."></textarea>
-                        <!-- نکته -->
-                        <p class="text-danger fw-bold small">لطفاً کلید واژه های متن پیامک(کلمات داخل {{}}) را تغییر ندهید</p>
-                        <!-- گزینه‌های انتخابی ارسال پیام -->
-                        <label class="fs-6 fw-bold mb-2" id="pay_sendSMSToLabel">ارسال به:</label>
-                        <div class="btn-group w-100 mb-3" role="group" id="pay_sendSMSToDiv">
+    
+                        <p class="text-danger fw-bold small">لطفاً کلید واژه های متن پیامک (کلمات داخل {{}}) را تغییر ندهید</p>
+    
+                        <label class="fs-6 fw-bold mb-2">ارسال به:</label>
+                        <div class="btn-group w-100 mb-3" role="group">
                             <input type="radio" class="btn-check" name="sendTo" id="pay_sendToWoman" autocomplete="off">
                             <label class="btn btn-outline-success w-50" for="pay_sendToWoman">خانم</label>
-
                             <input type="radio" class="btn-check" name="sendTo" id="pay_sendToMan" autocomplete="off">
                             <label class="btn btn-outline-success w-50" for="pay_sendToMan">آقا</label>
                         </div>
-
+    
+                        <div class="form-check form-switch mb-3">
+                            <input type="checkbox" class="form-check-input" id="termsCheckbox">
+                            <label class="form-check-label" for="termsCheckbox">قبل از پرداخت قوانین تایید شوند؟</label>
+                        </div>
+    
+                        <div class="form-check form-switch mb-3 d-none" style="display: none;">
+                            <input type="checkbox" class="form-check-input" id="reminderCheckbox" onclick="toggleReminderFields()">
+                            <label class="form-check-label" for="reminderCheckbox">ارسال پیامک یادآوری</label>
+                        </div>
+    
+                        <div id="reminderFields" style="display: none;">
+                            <label class="fs-6 fw-bold mb-2">اولین پیامک یادآوری تا چه زمانی ارسال شود؟</label>
+                            <div class="row mb-2">
+                                <div class="col-6">
+                                    <input class="form-control datepicker selectedShamsiDate" id="pay_firstReminderDate">
+                                </div>
+                                <div class="col-6">
+                                     <input type="time" id="pay_firstReminderTime" class="form-control" placeholder="انتخاب زمان">
+                                </div>
+                            </div>
+                            <textarea class="form-control mb-3" id="firstReminderMessage" rows="2" placeholder="متن پیامک یادآوری اول را وارد کنید..."></textarea>
+        
+                            <label class="fs-6 fw-bold mb-2">زمانی که پرداخت لغو می‌شود:</label>
+                            <div class="row mb-2">
+                                <div class="col-6">
+                                    <input class="form-control datepicker selectedShamsiDate" id="pay_secondReminderDate">
+                                </div>
+                                <div class="col-6">
+                                     <input type="time" id="pay_secondReminderTime" class="form-control" placeholder="انتخاب زمان">
+                                </div>
+                            </div>
+                            <textarea class="form-control mb-3" id="secondReminderMessage" rows="2" placeholder="متن پیامک لغو نوبت را وارد کنید..."></textarea>
+                            <p class="text-danger fw-bold small">در صورت عدم پرداخت تا این زمان، نوبت اتوماتیک لغو خواهد شد.</p>
+                        </div>
+    
                         <button class="btn btn-primary w-100" onclick="SendSMSPay(this);">ارسال پیامک</button>
                     </div>
-
                 </div>
                 <div class="modal-footer flex-center">
 
@@ -1463,6 +1462,32 @@
     <script src="assets/plugins/global/persian-datepicker.min.js"></script>
     <%-- اسکریپت های مربوط به خانواده --%>
     <script>
+
+        function toggleReminderFields() {
+            var reminderFields = document.getElementById("reminderFields");
+            var isReminderChecked = document.getElementById("reminderCheckbox").checked;
+
+            if (isReminderChecked) {
+                reminderFields.style.display = "block";
+            } else {
+                reminderFields.style.display = "none";
+            }
+        }
+        function togglePaymentFields() {
+            var payOnlineFields = document.getElementById("payOnlineFields");
+            var payInPersonFields = document.getElementById("payInPersonFields");
+            var isOnlinePayment = document.getElementById("payOnline").checked;
+
+            if (isOnlinePayment) {
+                payOnlineFields.style.display = "block";
+                payInPersonFields.style.display = "none";
+            } else {
+                payOnlineFields.style.display = "none";
+                payInPersonFields.style.display = "block";
+            }
+        }
+
+
         let selectedFamilyIdForEdit = 0;
         const childrenTableBody = document.getElementById('childrenTableBody');
         const addRowButtonChild = document.getElementById('addRowButtonChild');
@@ -2219,17 +2244,7 @@
                     `
                         <div class='menu-item'>
                               <a class='menu-link' href='${menu.name}'>
-                                  <span class='menu-icon'>
-                                      <span class='svg-icon svg-icon-2'>
-                                          <svg width='24' height='24' viewBox='0 0 24 24' fill='none'>
-                                              <rect x='2' y='2' width='9' height='9' rx='2' fill='black' />
-                                              <rect opacity='0.3' x='13' y='2' width='9' height='9' rx='2' fill='black' />
-                                              <rect opacity='0.3' x='13' y='13' width='9' height='9' rx='2' fill='black' />
-                                              <rect opacity='0.3' x='2' y='13' width='9' height='9' rx='2' fill='black' />
-                                          </svg>
-                                      </span>
-                                      <!--end::Svg Icon-->
-                                  </span>
+                                 ${menu.icon}
                                   <span class='menu-title' id='title_MasterPage'>${menu.title}</span>
                                </a>
                          </div>
@@ -2237,7 +2252,17 @@
                 ).join('');
                 $("#menu_div").html(menusHtml);
             });
-
+            //<span class='menu-icon'>
+            //    <span class='svg-icon svg-icon-2'>
+            //        <svg width='24' height='24' viewBox='0 0 24 24' fill='none'>
+            //            <rect x='2' y='2' width='9' height='9' rx='2' fill='black' />
+            //            <rect opacity='0.3' x='13' y='2' width='9' height='9' rx='2' fill='black' />
+            //            <rect opacity='0.3' x='13' y='13' width='9' height='9' rx='2' fill='black' />
+            //            <rect opacity='0.3' x='2' y='13' width='9' height='9' rx='2' fill='black' />
+            //        </svg>
+            //    </span>
+            //    <!--end::Svg Icon-->
+            //</span>
         }
     </script>
     <div class="overlay" style="display: none" id="loader">
@@ -2474,6 +2499,11 @@
             if (projectId == 0)
                 projectId = null;
 
+            let scheduleId = $('#m_SetPaidPrice').attr('scheduleId') || null;
+            if (scheduleId == 0)
+                scheduleId = null;
+
+            let acceptRulesBeforePay = $("#termsCheckbox").is(":checked");
             let method = 'POST';
             let route = '/Notification/Create';
 
@@ -2482,10 +2512,12 @@
                 familyId: familyId,
                 invoiceId: invoiceId,
                 projectId: projectId,
+                scheduleId: scheduleId,
                 price: parseInt(pay_PaidPrice),
                 text: smsText,
                 sendToFather: sendToFather,
-                sendToMother: sendToMother
+                sendToMother: sendToMother,
+                acceptRulesBeforePay: acceptRulesBeforePay
             };
 
             let btn = $(button);

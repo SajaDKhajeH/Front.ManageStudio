@@ -86,7 +86,18 @@
                             <div class="row">
                                 <div class="col-lg-12">
                                     <label>تاریخ فاکتور</label>
-                                    <input style="margin: 3px" class="form-control datepicker selectedShamsiDate" id="factor_Date">
+                                    <input style="margin: 3px" class="form-control datepicker selectedShamsiDate" id="factor_Date" />
+                                </div>
+                            </div>
+                            <br />
+                            <div class="row">
+                                <div class="col-lg-12 d-none">
+                                    <label>مالیات روی فاکتور محاسبه شود</label>
+                                    <input
+                                        style="margin: 3px"
+                                        type="checkbox"
+                                        onchange="chkTaxChanged();"
+                                        id="chkTax" />
                                 </div>
                             </div>
                         </div>
@@ -172,7 +183,6 @@
                                                                 id="factor_discountAmount"
                                                                 class="form-control"
                                                                 min="0"
-                                                                
                                                                 placeholder="مبلغ تخفیف"
                                                                 onchange="updateTable()" />
                                                         </div>
@@ -249,21 +259,38 @@
             });
         }
         let taxPercent = 0;
+        let invoiceTaxPercent = 0;
         async function showTaxPercentAsync() {
             await ajaxGet('/Setting/TaxPercent', function (percent) {
-                if (percent > 0) {
-                    taxPercent = percent;
-                    $('.divTax').removeAttr('hidden');
-                    $('#taxPercent').html(percent + '%');
-
+                taxPercent = percent;
+                if (percent === 0) {
+                    $('#chkTax').parent().addClass('d-none');
                 } else {
-                    taxPercent = 0;
-                    $('.divTax').attr('hidden', 'hidden');
-                    $('#taxPercent').html('0');
-                    $('#totalAmountWithTax').html('0');
-                    $('#payableAmountWithTax').html('0');
+                    $('#chkTax').parent().removeClass('d-none');
+                }
+                if (factorId == 0) {
+                    if (taxPercent > 0) {
+                        if (!$('#chkTax').is(':checked')) {
+                            $('#chkTax').attr('checked', 'checked');
+                        }
+                    }
+                    setTaxVisibility(percent);
                 }
             });
+        }
+
+        function setTaxVisibility(percent) {
+            if (percent > 0) {
+                $('.divTax').removeAttr('hidden');
+                $('#taxPercent').html(percent + '%');
+                $('#chkTax').parent().removeClass('d-none');
+                $('#chkTax').attr('checked', 'checked');
+            } else {
+                $('.divTax').attr('hidden', 'hidden');
+                $('#taxPercent').html('0');
+                $('#totalAmountWithTax').html('0');
+                $('#payableAmountWithTax').html('0');
+            }
         }
 
 
@@ -346,13 +373,20 @@
             document.getElementById("Btn_AddRequest").style.visibility = "hidden";
         }
         $(document).ready(async function () {
+
+            let params = new URLSearchParams(document.location.search);
+            factorId = params.get("id");
+            if (factorId == undefined || factorId == '0' || factorId == 0 || factorId == 'undefined')
+                factorId = 0;
+
             showProgress();
             switchDiscountType();
             fillControls();
-            await Promise.all([
-                fillFamiliesAsync(),
-                showTaxPercentAsync()
-            ]);
+
+            await fillFamiliesAsync();
+
+            await showTaxPercentAsync();
+
 
             fillProductGroupsAsync(function () {
                 documentReady();
@@ -415,28 +449,42 @@
         function GetInfoForEditFactor(id) {
             let query = `?id=${id}`;
             ajaxGet('/Invoice/Get' + query, function (res) {
-                if (res.success) {
-                    let data = res.data;
-                    $("#master_PageTitle").text("جزئیات فاکتور " + data.invoiceNumber);
-                    $("#factor_Family").val(data.familyId);
-                    $("#factor_Date").val(data.date);
 
-                    if (data.discountPercent > 0) {
-                        $("#factor_discountPercent").val(data.discountPercent);
-                        $('input[name="discountType"][value="percent"]').prop('checked', true);
-                    } else {
-                        $("#factor_discountAmount").val(data.discountPrice);
-                        $('input[name="discountType"][value="amount"]').prop('checked', true);
-                    }
-       
-                    document.getElementById('factor_Family').style.display = 'none';
-                    $("#factor_Family").change();
-                    Productitems = data.invoiceDetails;
-                    switchDiscountType();
-                }
-                else {
+                if (!res.success) {
                     ShowError(res.message);
+                    return;
                 }
+
+                let data = res.data;
+                $("#master_PageTitle").text("جزئیات فاکتور " + data.invoiceNumber);
+                $("#factor_Family").val(data.familyId);
+                $("#factor_Date").val(data.date);
+
+                if (data.discountPercent > 0) {
+                    $("#factor_discountPercent").val(data.discountPercent);
+                    $('input[name="discountType"][value="percent"]').prop('checked', true);
+                } else {
+                    $("#factor_discountAmount").val(data.discountPrice);
+                    $('input[name="discountType"][value="amount"]').prop('checked', true);
+                }
+
+
+
+                document.getElementById('factor_Family').style.display = 'none';
+                $("#factor_Family").change();
+                Productitems = data.invoiceDetails;
+                switchDiscountType();
+
+
+                invoiceTaxPercent = data.taxPercent;
+                if (invoiceTaxPercent > 0) {
+                    $('#chkTax').attr('checked', 'checked');
+                    updateTable();
+                    setTaxVisibility(invoiceTaxPercent);
+                } else {
+                    $('#chkTax').removeAttr('checked');
+                }
+
             }, function (err) {
                 alert("error1");
             });
@@ -477,7 +525,7 @@
                 row.innerHTML = `
                 <td>${item.productGroupTitle}-${item.productTitle}</td>
                 <td><input type="number" value="${item.count}" min="1" max="100" onchange="updateCount(${index}, this.value)"></td>
-                <td><input type="text" value="${CurrencyFormatted(item.price)}" min="1" max="100000000" disabled></td>
+                <td><input type="text" value="${CurrencyFormatted(item.price)}" onkeyup="TextFormatPrice(this)" onchange="updateFee(${index}, this.value)" min="1" max="100000000"></td>
                 <td><button class="btn btn-danger" onclick="removeItem(${index})">حذف</button></td>
             `;
                 tbody.appendChild(row);
@@ -503,20 +551,39 @@
             document.getElementById("discountAmount").textContent = CurrencyFormatted(discountPrice);
             document.getElementById("payableAmount").textContent = CurrencyFormatted(payable);
 
-            if (taxPercent === 0) {
+            let acceptedTaxPercent = 0;
+            if ($('#chkTax').is(':checked')) {
+                if (factorId === 0) {
+                    acceptedTaxPercent = taxPercent;
+                } else {
+                    if (invoiceTaxPercent === 0) {
+                        acceptedTaxPercent = taxPercent;
+                    } else {
+                        acceptedTaxPercent = invoiceTaxPercent;
+                    }
+                }
+            }
+            if (acceptedTaxPercent === 0) {
                 $('#totalAmountWithTax').html('0');
                 $('#payableAmountWithTax').html('0');
             } else {
-                let totalAmountWithTax = total + ((total * taxPercent) / 100)
+                let totalAmountWithTax = payable + ((payable * acceptedTaxPercent) / 100)
                 $('#totalAmountWithTax').html(CurrencyFormatted(totalAmountWithTax));
-                let payableAmountWithTax = payable + ((payable * taxPercent) / 100);
+                let payableAmountWithTax = payable + ((payable * acceptedTaxPercent) / 100);
                 $('#payableAmountWithTax').html(CurrencyFormatted(payableAmountWithTax));
             }
+            setTaxVisibility(acceptedTaxPercent);
 
         }
 
         function updateCount(index, count) {
             Productitems[index].count = parseInt(count, 10);
+            updateTable();
+        }
+        function updateFee(index, price) {
+            price = convertPersianToEnglishNumbers(price);
+            price = price.replaceAll(",", "");
+            Productitems[index].price = parseFloat(price, 10000000000);
             updateTable();
         }
 
@@ -597,6 +664,7 @@
                 date: factor_Date,
                 discountPercent: factor_discountPercent,
                 discountPrice: factor_discountPrice,
+                setTaxPercent: taxPercent > 0 && $('#chkTax').is(':checked'),
                 invoiceDetails: Productitems.map(item => ({
                     productId: item.productId,
                     price: item.price,
@@ -679,6 +747,28 @@
                 hideProgress();
             });
         };
+    </script>
+
+
+    <script>
+        function chkTaxChanged() {
+
+            let acceptedTaxPercent = 0;
+            if ($('#chkTax').is(':checked')) {
+                if (factorId === 0) {
+                    acceptedTaxPercent = taxPercent;
+                } else {
+                    if (invoiceTaxPercent === 0) {
+                        acceptedTaxPercent = taxPercent;
+                    } else {
+                        acceptedTaxPercent = invoiceTaxPercent;
+                    }
+                }
+            }
+
+            setTaxVisibility(acceptedTaxPercent);
+            updateTable();
+        }
     </script>
 </asp:Content>
 
