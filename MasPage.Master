@@ -2425,11 +2425,13 @@
 
             return `${year}/${month}/${day}`;
         };
-        function showModalBeiane(familyId = 0, projectId = 0, invoiceId = 0, price = 0, title = '',scheduleId = 0) {
+        function showModalBeiane(familyId = 0, projectId = 0, invoiceId = 0, price = 0, title = '',scheduleId = 0,isScheduleDeposit = false) {
             $('#m_SetPaidPrice').attr('familyId', familyId);
             $('#m_SetPaidPrice').attr('invoiceId', invoiceId);
             $('#m_SetPaidPrice').attr('projectId', projectId);
             $('#m_SetPaidPrice').attr('scheduleId', scheduleId);
+            $('#m_SetPaidPrice').attr('isScheduleDeposit', isScheduleDeposit);
+            
             var tt = new Date();
             $("#pay_Date").val(toJalaliDate(tt));
             $("#pay_Time").val(tt.getHours() + ":" + tt.getMinutes());
@@ -2503,6 +2505,8 @@
             if (scheduleId == 0)
                 scheduleId = null;
 
+            let isScheduleDeposit = $('#m_SetPaidPrice').attr('isScheduleDeposit');
+            
             let acceptRulesBeforePay = $("#termsCheckbox").is(":checked");
 
 
@@ -2535,7 +2539,8 @@
                 remindNotifText,
                 expireDate,
                 expireTime,
-                expireNotifText
+                expireNotifText,
+                shortUrlPaymentType: isScheduleDeposit ? 'ScheduleDeposit' : 'ProjectDebit'
             };
 
             let btn = $(button);
