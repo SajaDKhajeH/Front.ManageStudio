@@ -2522,6 +2522,9 @@
             let method = 'POST';
             let route = '/Notification/Create';
 
+            const scheduleDepositEnum = 1;
+            const projectDebitEnum = 2;
+
             let createNotifCommand =
             {
                 familyId: familyId,
@@ -2540,7 +2543,7 @@
                 expireDate,
                 expireTime,
                 expireNotifText,
-                shortUrlPaymentType: isScheduleDeposit ? 'ScheduleDeposit' : 'ProjectDebit'
+                shortUrlPaymentType: isScheduleDeposit ? scheduleDepositEnum : projectDebitEnum
             };
 
             let btn = $(button);
