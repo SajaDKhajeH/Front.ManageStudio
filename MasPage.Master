@@ -756,7 +756,7 @@
                             <label class="form-check-label" for="termsCheckbox">قبل از پرداخت قوانین تایید شوند؟</label>
                         </div>
     
-                        <div class="form-check form-switch mb-3 d-none" style="display: none;">
+                        <div class="form-check form-switch mb-3">
                             <input type="checkbox" class="form-check-input" id="reminderCheckbox" onclick="toggleReminderFields()">
                             <label class="form-check-label" for="reminderCheckbox">ارسال پیامک یادآوری</label>
                         </div>
@@ -2504,6 +2504,17 @@
                 scheduleId = null;
 
             let acceptRulesBeforePay = $("#termsCheckbox").is(":checked");
+
+
+            let sendRemindSms = $("#reminderCheckbox").is(":checked");
+            let remindDate = $('#pay_firstReminderDate').val();
+            let remindTime = $('#pay_firstReminderTime').val();
+            let remindNotifText = $('#firstReminderMessage').val();
+
+            let expireDate = $('#pay_secondReminderDate').val();
+            let expireTime = $('#pay_secondReminderTime').val();
+            let expireNotifText = $('#secondReminderMessage').val();
+
             let method = 'POST';
             let route = '/Notification/Create';
 
@@ -2517,7 +2528,14 @@
                 text: smsText,
                 sendToFather: sendToFather,
                 sendToMother: sendToMother,
-                acceptRulesBeforePay: acceptRulesBeforePay
+                acceptRulesBeforePay: acceptRulesBeforePay,
+                sendRemindSms,
+                remindDate,
+                remindTime,
+                remindNotifText,
+                expireDate,
+                expireTime,
+                expireNotifText
             };
 
             let btn = $(button);
