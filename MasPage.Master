@@ -2505,7 +2505,7 @@
             if (scheduleId == 0)
                 scheduleId = null;
 
-            let isScheduleDeposit = $('#m_SetPaidPrice').attr('isScheduleDeposit');
+            let isScheduleDeposit = $('#m_SetPaidPrice').attr('isScheduleDeposit') === true;
             
             let acceptRulesBeforePay = $("#termsCheckbox").is(":checked");
 
