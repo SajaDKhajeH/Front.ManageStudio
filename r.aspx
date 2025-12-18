@@ -7,50 +7,50 @@
     <script src="/assets/plugins/global/plugins.dark.bundle.js"></script>
     <title>مدیریت آتلیه</title>
 
-     <meta name="description" content="" />
- <meta name="keywords" content="آتلیه" />
- <meta charset="utf-8" />
- <meta property="og:locale" content="en_US" />
- <meta property="og:type" content="article" />
- <meta property="og:title" content="سامانه مدیریت آتلیه" />
- <meta property="og:url" content="https://keenthemes.com/metronic" />
- <meta property="og:site_name" content="Keenthemes | Metronic" />
- <link rel="canonical" href="https://preview.keenthemes.com/metronic8" />
- <link rel="shortcut icon" href="<%Response.Write(SpecialStudio.Logo); %>" />
- <link href="/assets/plugins/global/plugins.bundle.rtl.css" rel="stylesheet" type="text/css" />
- <link href="/assets/css/style.bundle.rtl.css" rel="stylesheet" type="text/css" />
- <style>
-     @font-face {
-         font-family: 'ISW';
-         src: url('assets/Fonts/IRANSANSWEB.TTF');
-     }
+    <meta name="description" content="" />
+    <meta name="keywords" content="آتلیه" />
+    <meta charset="utf-8" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="سامانه مدیریت آتلیه" />
+    <meta property="og:url" content="https://keenthemes.com/metronic" />
+    <meta property="og:site_name" content="Keenthemes | Metronic" />
+    <link rel="canonical" href="https://preview.keenthemes.com/metronic8" />
+    <link rel="shortcut icon" href="<%Response.Write(SpecialStudio.Logo); %>" />
+    <link href="/assets/plugins/global/plugins.bundle.rtl.css" rel="stylesheet" type="text/css" />
+    <link href="/assets/css/style.bundle.rtl.css" rel="stylesheet" type="text/css" />
+    <style>
+        @font-face {
+            font-family: 'ISW';
+            src: url('assets/Fonts/IRANSANSWEB.TTF');
+        }
 
-     body {
-         font-family: 'ISW', Tahoma, sans-serif;
-         direction: rtl;
-         background-color: #f8f9fa;
-     }
+        body {
+            font-family: 'ISW', Tahoma, sans-serif;
+            direction: rtl;
+            background-color: #f8f9fa;
+        }
 
-     .payment-container {
-         max-width: 450px;
-         margin: 50px auto;
-         padding: 30px;
-         background: white;
-         border-radius: 10px;
-         box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-         text-align: center;
-     }
+        .payment-container {
+            max-width: 450px;
+            margin: 50px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
 
-     .payment-logo {
-         max-width: 100px;
-         margin-bottom: 20px;
-     }
+        .payment-logo {
+            max-width: 100px;
+            margin-bottom: 20px;
+        }
 
-     .payment-btn {
-         width: 100%;
-         font-size: 18px;
-     }
- </style>
+        .payment-btn {
+            width: 100%;
+            font-size: 18px;
+        }
+    </style>
 </head>
 <body>
     <div id="divMain" style="display: none">
@@ -63,21 +63,21 @@
         <button onclick="btnGoToPGClicked(this);" id="btnPay">پرداخت</button>--%>
 
         <div class="payment-container" id="payment-container" style="display: none">
-            <img src="<%Response.Write(SpecialStudio.Logo); %>" alt="لوگوی آتلیه" class="payment-logo"/>
+            <img src="<%Response.Write(SpecialStudio.Logo); %>" alt="لوگوی آتلیه" class="payment-logo" />
             <h3 class="fw-bold"><%Response.Write(Settings.StudioName); %></h3>
-            <hr/>
+            <hr />
             <h5 class="text-primary">نام خانواده: <span class="fw-bold" id="lblTitle"></span></h5>
             <h5 class="text-danger">مبلغ قابل پرداخت: <span class="fw-bold" id="lblPrice"></span></h5>
-            <hr/>
+            <hr />
             <button onclick="btnGoToPGClicked(this);" class="btn btn-primary payment-btn">پرداخت</button>
             <div id="enemadBox" class="text-center border rounded p-3 shadow-sm" style="max-width: 300px; background-color: #f9f9f9;">
             </div>
         </div>
-        
+
         <div class="payment-container" id="invoice-container" style="display: none">
-            <img src="<%Response.Write(SpecialStudio.Logo); %>" alt="لوگوی آتلیه" class="payment-logo"/>
+            <img src="<%Response.Write(SpecialStudio.Logo); %>" alt="لوگوی آتلیه" class="payment-logo" />
             <h3 class="fw-bold"><%Response.Write(Settings.StudioName); %></h3>
-            <hr/>
+            <hr />
             <button onclick="btnShowInvoice();" class="btn btn-primary payment-btn">مشاهده فاکتور</button>
         </div>
 
@@ -120,42 +120,51 @@
         let params = new URLSearchParams(document.location.search);
         token = params.get('r');
         if (token) {
-                 $('#invoice-container').attr('style', 'display: none');
-                  $('#payment-container').attr('style', 'display: flex');
-                            
-                  let route = baseUrl + `/ShortUrl/Click`;
-                  sendRequest(route, token, function (res) {
-                      if (res.success) {
-                              if (res.data.type === 'RulesAcceptance'){
-                                              setTimeout(function () {
-                                                  window.location.href = `Panels/Customer/ProjectRules.aspx?t=${token}`;
-                                               }, 256);
-                                              return;
-                              }else{
-                            let data = res.data;
-                          $('#lblTitle').html(data.title);
-                          $('#lblPrice').html(PersianCurrencyFormatted(data.price) + ' ' + data.priceUnitText); 
-                              }
-                  
-                      } else {
-                          alert(res.message);
-                      }
-                      hideProgress();
-                  }, function (err) {
-                      alert(err.responseText);
-                      hideProgress();
-                  });
+            $('#invoice-container').attr('style', 'display: none');
+            $('#payment-container').attr('style', 'display: flex');
+
+            let route = baseUrl + `/ShortUrl/Click`;
+            sendRequest(route, token, function (res) {
+                if (res.success) {
+                    if (res.data.type === 'RulesAcceptance') {
+                        setTimeout(function () {
+                            window.location.href = `Panels/Customer/ProjectRules.aspx?t=${token}`;
+                        }, 256);
+                        return;
+                    } else {
+                        let data = res.data;
+
+                        if (data.redirectUrl) {
+                            setTimeout(function () {
+                                window.location.href = data.redirectUrl;
+                            }, 256);
+                            return;
+                        } else {
+                            $('#lblTitle').html(data.title);
+                            $('#lblPrice').html(PersianCurrencyFormatted(data.price) + ' ' + data.priceUnitText);
+                        }
+
+                    }
+
+                } else {
+                    alert(res.message);
+                }
+                hideProgress();
+            }, function (err) {
+                alert(err.responseText);
+                hideProgress();
+            });
         } else {
             const guid = params.get('guid');
             const id = params.get('invoice');
-            if(guid && id>0){
+            if (guid && id > 0) {
                 $('#invoice-container').attr('style', 'display: flex');
-                 $('#payment-container').attr('style', 'display: none');
-                   PrintFactor(id,guid);
-            } else   {
-               setTimeout(function () {
-                     redirectToLoginOrLogoutPage();
-                 }, 256);
+                $('#payment-container').attr('style', 'display: none');
+                PrintFactor(id, guid);
+            } else {
+                setTimeout(function () {
+                    redirectToLoginOrLogoutPage();
+                }, 256);
             }
         }
     });
@@ -164,50 +173,50 @@
 
 
 <script>
-function btnShowInvoice() {
-    const guid = params.get('guid');
-                const id = params.get('invoice');
-                if(guid && id>0){
-                       PrintFactor(id,guid);
-                }
-}
+    function btnShowInvoice() {
+        const guid = params.get('guid');
+        const id = params.get('invoice');
+        if (guid && id > 0) {
+            PrintFactor(id, guid);
+        }
+    }
 </script>
 
 <script>
-  function PrintFactor(id ,guid) {
-                            // let loginJson = getLocalStorage('login');
-                            // let login = JSON.parse(loginJson);
-                            //showProgress();
-                            $.ajax({
-                                type: "POST",
-                                url: "/ManageInvoice.aspx/PrintInvoice",
-                                data: JSON.stringify({
-                                    id: parseInt(id),
-                                    guid: guid
-                                }),
-                                // headers: {
-                                //     'X-CSRF-Token': login.token
-                                // },
-                                contentType: "application/json; charset=utf-8",
-                                dataType: "json",
-                                success: function (msg) {
-                                    var res = msg.d;
-                                    if (res.Result) {                                        
-                                        setTimeout(function () {
-                                            hideProgress();
-                                            window.location = '/' + res.Url;
-                                        }, 110);
-                                    } else {
-                                        toastr.error(res.Message, "خطا");
-                                        hideProgress();
-                                    }
-                                },
-                                error: function () {
-                                    toastr.error("خطا در دریافت اطلاعات", "خطا");
-                                    hideProgress();
-                                }
-                            });
-                        }
+    function PrintFactor(id, guid) {
+        // let loginJson = getLocalStorage('login');
+        // let login = JSON.parse(loginJson);
+        //showProgress();
+        $.ajax({
+            type: "POST",
+            url: "/ManageInvoice.aspx/PrintInvoice",
+            data: JSON.stringify({
+                id: parseInt(id),
+                guid: guid
+            }),
+            // headers: {
+            //     'X-CSRF-Token': login.token
+            // },
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            success: function (msg) {
+                var res = msg.d;
+                if (res.Result) {
+                    setTimeout(function () {
+                        hideProgress();
+                        window.location = '/' + res.Url;
+                    }, 110);
+                } else {
+                    toastr.error(res.Message, "خطا");
+                    hideProgress();
+                }
+            },
+            error: function () {
+                toastr.error("خطا در دریافت اطلاعات", "خطا");
+                hideProgress();
+            }
+        });
+    }
 </script>
 
 
