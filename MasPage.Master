@@ -2431,7 +2431,7 @@
             $('#m_SetPaidPrice').attr('projectId', projectId);
             $('#m_SetPaidPrice').attr('scheduleId', scheduleId);
             $('#m_SetPaidPrice').attr('isScheduleDeposit', isScheduleDeposit);
-            
+
             var tt = new Date();
             $("#pay_Date").val(toJalaliDate(tt));
             $("#pay_Time").val(tt.getHours() + ":" + tt.getMinutes());
@@ -2505,22 +2505,21 @@
             if (scheduleId == 0)
                 scheduleId = null;
 
-            let isScheduleDeposit = $('#m_SetPaidPrice').attr('isScheduleDeposit') === true;
-            
-            let acceptRulesBeforePay = $("#termsCheckbox").is(":checked");
+            const isScheduleDeposit = $('#m_SetPaidPrice').attr('isScheduleDeposit') === 'true'
 
+            const acceptRulesBeforePay = $("#termsCheckbox").is(":checked");
 
-            let sendRemindSms = $("#reminderCheckbox").is(":checked");
-            let remindDate = $('#pay_firstReminderDate').val();
-            let remindTime = $('#pay_firstReminderTime').val();
-            let remindNotifText = $('#firstReminderMessage').val();
+            const sendRemindSms = $("#reminderCheckbox").is(":checked");
+            const remindDate = $('#pay_firstReminderDate').val();
+            const remindTime = $('#pay_firstReminderTime').val();
+            const remindNotifText = $('#firstReminderMessage').val();
 
-            let expireDate = $('#pay_secondReminderDate').val();
-            let expireTime = $('#pay_secondReminderTime').val();
-            let expireNotifText = $('#secondReminderMessage').val();
+            const expireDate = $('#pay_secondReminderDate').val();
+            const expireTime = $('#pay_secondReminderTime').val();
+            const expireNotifText = $('#secondReminderMessage').val();
 
-            let method = 'POST';
-            let route = '/Notification/Create';
+            const method = 'POST';
+            const route = '/Notification/Create';
 
             const scheduleDepositEnum = 1;
             const projectDebitEnum = 2;
