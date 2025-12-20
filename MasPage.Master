@@ -902,10 +902,8 @@
                     <div id="div_Family_For_Request" style="margin: 3px">
                         <label>خانواده</label>
                         <select id="turn_family" 
-                                style="width: 100%;" 
                                 onchange="fillTurnProjects();" 
-                                data-dropdown-parent="#appointmentModal" 
-                                data-control="select2" 
+                                
                                 class="form-select form-select-solid">
                         </select>
                     </div>
@@ -2664,23 +2662,18 @@
 
     </script>
     <script>
-
+        function KeyPrerssSelect2(e) {
+            alert(1);
+            const isArrowClicked = $(e.target).hasClass('select2-selection__arrow'); // بررسی اینکه آیا فلش کلیک شده است
+            if (!isArrowClicked) {
+                e.preventDefault(); // جلوگیری از عملکرد پیش‌فرض اگر روی فلش کلیک نشده باشد
+                e.stopPropagation(); // جلوگیری از حباب‌سازی رویداد
+            }
+        }
         document.addEventListener('DOMContentLoaded', function () {
             const isMobile = window.innerWidth <= 768; // شناسایی دستگاه (موبایل)
-
-            // مقداردهی اولیه همه Select2‌ ها
-            $('[data-control="select2"]').select2({
-                placeholder: "انتخاب کنید...", // متن placeholder
-                allowClear: true, // فعال کردن پاک شدن انتخاب
-                dropdownParent: isMobile ? $('body') : null, // والد مناسب برای گوشی (تمام صفحه)
-                width: "100%", // تنظیم عرض کامل
-                dropdownCssClass: isMobile ? "mobile-select2-dropdown" : "", // کلاس سفارشی برای موبایل
-            });
-
             // جلوگیری از انتخاب اولیه در هنگام باز شدن
             $(document).on('select2:open', function () {
-                // فیلد جستجو را پیدا کرده و روی آن فوکوس کنید
-                
                 const dropdown = $('.select2-container--open .select2-dropdown'); // دریافت منوی بازشده
                 if (isMobile) {
                     const searchField = document.querySelector('.select2-search__field');
@@ -2716,9 +2709,7 @@
                         fontSize: '16px'
                     });
                 }
-
             });
-
         });
 
         function ajaxCallErrorLog(err) {
