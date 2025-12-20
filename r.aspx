@@ -131,11 +131,11 @@
 </head>
 <body>
     <!-- کانتینر محتوا -->
-    <div id="divMain" class="payment-container">
+    <div id="divMain" class="payment-container" style="display: none">
         <!-- لوگو -->
         <img src="<%Response.Write(SpecialStudio.Logo); %>" alt="لوگوی آتلیه" class="payment-logo">
         <!-- نام آتلیه -->
-        <h1 class="studio-name">نام استودیو</h1>
+        <h1 class="studio-name"><%Response.Write(SpecialStudio.StudioName); %></h1>
         <div class="divider"></div>
 
         <!-- جزئیات پرداخت -->
@@ -191,7 +191,7 @@
         document.body.classList.remove("disable-scroll");
 
         const divMain = document.getElementById("divMain");
-        divMain.style.display = "flex";
+        divMain.style.display = "block";
     }
 </script>
 
