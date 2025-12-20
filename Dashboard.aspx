@@ -237,30 +237,6 @@
         </div>
     </div>
 </div>
-  <%--  <div class="post d-flex flex-column-fluid" id="kt_post">
-        <div id="kt_content_container" class="container-xxl">
-            <div class="card">
-                <div class="calendar-container">
-                    <!-- Header -->
-                    <div class="headercalendar">
-                        <button id="prevWeek">هفته قبل</button>
-                        <div id="currentWeek">12 تا 18 آذر</div>
-                        <button id="nextWeek">هفته بعد</button>
-                    </div>
-
-                    <!-- Days Row -->
-                    <div class="days-row" id="daysRow">
-                        <!-- روزهای هفته به صورت داینامیک اضافه می‌شوند -->
-                    </div>
-
-                    <!-- Schedule -->
-                    <div class="schedule" id="schedule">
-                        <!-- زمان‌بندی‌ها و نوبت‌ها به صورت داینامیک اضافه می‌شوند -->
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>--%>
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="End" runat="server">
     <script>
