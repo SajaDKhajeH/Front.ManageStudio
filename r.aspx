@@ -31,39 +31,130 @@
             background-color: #f8f9fa;
         }
 
+        /* استایل کانتینر اصلی */
         .payment-container {
-            max-width: 450px;
+            width: 100%;
+            max-width: 500px;
             margin: 50px auto;
-            padding: 30px;
-            background: white;
-            border-radius: 10px;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            background: #fff;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
             text-align: center;
         }
 
+        /* استایل لوگو */
         .payment-logo {
-            max-width: 100px;
+            width: 120px;
+            height: auto;
+            margin-bottom: 10px;
+        }
+
+        /* نام آتلیه */
+        .studio-name {
+            font-size: 24px;
+            font-weight: bold;
+            color: #37474f;
             margin-bottom: 20px;
         }
 
-        .payment-btn {
-            width: 100%;
-            font-size: 18px;
+        /* جداکننده */
+        .divider {
+            width: 80%;
+            margin: 20px auto;
+            height: 1px;
+            background-color: #ddd;
         }
+
+        /* اطلاعات مهم */
+        .info-title,
+        .info-amount,
+        .info-description {
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+
+            .info-title span,
+            .info-amount span,
+            .info-description span {
+                color: #37474f;
+                font-weight: bold;
+            }
+
+        .info-amount {
+            font-size: 20px;
+            color: #d32f2f;
+        }
+
+        /* توضیحات کوچک */
+        .info-desc {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 25px;
+        }
+
+        /* دکمه پرداخت */
+        .btn-pay {
+            background-color: #007bff;
+            color: #fff;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            transition: all 0.3s ease-in-out;
+        }
+
+            .btn-pay:hover {
+                background-color: #0056b3;
+                transform: scale(1.05);
+            }
+
+        /* استایل نماد الکترونیکی */
+        .enamad {
+            margin-top: 25px;
+            display: inline-block;
+        }
+
+            .enamad img {
+                width: 80px;
+                height: auto;
+                filter: grayscale(100%);
+                transition: all 0.3s ease;
+            }
+
+                .enamad img:hover {
+                    filter: grayscale(0%);
+                    transform: scale(1.1);
+                }
     </style>
 </head>
 <body>
-    <div id="divMain" style="display: none">
-        <%--        <label id="lblTitle"></label>
-        <hr />
-        <br />
-        <label id="lblPrice"></label>
-        <hr />
-        <br />
-        <button onclick="btnGoToPGClicked(this);" id="btnPay">پرداخت</button>--%>
+    <!-- کانتینر محتوا -->
+    <div id="divMain" class="payment-container">
+        <!-- لوگو -->
+        <img src="<%Response.Write(SpecialStudio.Logo); %>" alt="لوگوی آتلیه" class="payment-logo">
+        <!-- نام آتلیه -->
+        <h1 class="studio-name">نام استودیو</h1>
+        <div class="divider"></div>
 
-        <div class="payment-container" id="payment-container" style="display: none">
-            <img src="<%Response.Write(SpecialStudio.Logo); %>" alt="لوگوی آتلیه" class="payment-logo" />
+        <!-- جزئیات پرداخت -->
+        <p class="info-title">نام خانواده: <span id="lblTitle"></span></p>
+        <p class="info-description">توضیحات پرداخت: <span id="lblDescription"></span></p>
+        <p class="info-amount">مبلغ قابل پرداخت: <span id="lblPrice"></span></p>
+        <p class="info-desc">لطفاً اطلاعات بالا را بررسی کرده و در صورتی که صحیح است، روی کلید پرداخت کلیک کنید.</p>
+
+        <!-- دکمه پرداخت -->
+        <button class="btn btn-pay w-100" onclick="btnGoToPGClicked(this);">پرداخت</button>
+
+        <!-- نماد اعتماد -->
+        <div class="enamad">
+            <img src="https://trustseal.enamad.ir/logo.aspx" alt="لوگوی نماد اعتماد الکترونیکی">
+        </div>
+    </div>
+    <%-- <div id="divMain" style="display: block">
+        <div class="payment-container" id="payment-container" >
+            <img src="<%Response.Write(SpecialStudio.Logo); %>" alt="لوگوی آتلیه" class="payment-logo" style="display: block" />
             <h3 class="fw-bold"><%Response.Write(Settings.StudioName); %></h3>
             <hr />
             <h5 class="text-primary">نام خانواده: <span class="fw-bold" id="lblTitle"></span></h5>
@@ -74,14 +165,7 @@
             </div>
         </div>
 
-        <div class="payment-container" id="invoice-container" style="display: none">
-            <img src="<%Response.Write(SpecialStudio.Logo); %>" alt="لوگوی آتلیه" class="payment-logo" />
-            <h3 class="fw-bold"><%Response.Write(Settings.StudioName); %></h3>
-            <hr />
-            <button onclick="btnShowInvoice();" class="btn btn-primary payment-btn">مشاهده فاکتور</button>
-        </div>
-
-    </div>
+    </div>--%>
     <div class="overlay" id="loader">
         <div class="dot-progress">
             <span class="dot"></span>
@@ -114,7 +198,7 @@
 <script>
     let baseUrl = '<%=Constants.BaseApiUrl%>';
     let token;
-    showProgress();
+    //showProgress();
 
     $(document).ready(function () {
         let params = new URLSearchParams(document.location.search);
