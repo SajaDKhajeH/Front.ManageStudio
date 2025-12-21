@@ -1486,43 +1486,48 @@
     <%-- اسکریپت های مربوط به خانواده --%>
     <script>
         function cancelScheduleDepositSms(button) {
-
+            
             const scheduleId = $('#m_SetPaidPrice').attr('scheduleId') || null;
             if (!scheduleId || scheduleId == 0) {
                 alert('شناسه نوبت یافت نشد!');
                 return;
             }
 
-            let btn = $(button);
-            let defaultText = btn.html();
-            function setDisable() {
-                btn.attr('disabled', 'disabed');
-                btn.html('منتظر بمانید');
-            }
-            function setEnable() {
-                btn.removeAttr('disabled');
-                btn.html(defaultText);
-            }
-            setDisable();
 
-            const method = 'PATCH';
-            const route = '/Schedule/CancelScheduleDepositNotif';
+            const userResponse = confirm("آیا از لغو مطمئن هستین؟");
+            if (userResponse) {
+                    let btn = $(button);
+                    let defaultText = btn.html();
+                    function setDisable() {
+                        btn.attr('disabled', 'disabed');
+                        btn.html('منتظر بمانید');
+                    }
+                    function setEnable() {
+                        btn.removeAttr('disabled');
+                        btn.html(defaultText);
+                    }
+                    setDisable();
 
-            const cancelScheduleDepositNotifCommand = {
-                id: scheduleId
-            };
-            ajaxAuthCall(method, route, cancelScheduleDepositNotifCommand, function (res) {
-                if (res.success) {
-                    toastr.success('لینک های پرداخت ارسالی غیرفعال شدند', "موفق");
-                }
-                else {
-                    ShowError(res.message);
-                }
-                setEnable();
-            }, function (err) {
-                ajaxCallErrorLog(err);
-                setEnable();
-            });
+                    const method = 'PATCH';
+                    const route = '/Schedule/CancelScheduleDepositNotif';
+
+                    const cancelScheduleDepositNotifCommand = {
+                        id: scheduleId
+                    };
+                    ajaxAuthCall(method, route, cancelScheduleDepositNotifCommand, function (res) {
+                        if (res.success) {
+                            toastr.success('لینک های پرداخت ارسالی غیرفعال شدند', "موفق");
+                            CloseModalPayFactor();
+                        }
+                        else {
+                            ShowError(res.message);
+                        }
+                        setEnable();
+                    }, function (err) {
+                        ajaxCallErrorLog(err);
+                        setEnable();
+                    });
+            }
 
         }
     </script>
