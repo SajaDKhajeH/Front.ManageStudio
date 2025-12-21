@@ -556,28 +556,27 @@
                 line-height: 1.4;
                 font-size: 0.85rem;
             }
-
     </style>
 
     <%--این استایل ها واسه سلکت ها هست در حالت موبایل--%>
     <style>
-            .mobile-select2-dropdown {
-      position: fixed !important;
-      top: 0 !important;
-      left: 0 !important;
-      width: 100% !important;
-      height: 100% !important;
-      z-index: 9999 !important;
-      background-color: #fff; 
-      padding: 20px;
-      overflow-y: auto !important; /* اسکرول‌پذیری */
-    }
+        .mobile-select2-dropdown {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100% !important;
+            height: 100% !important;
+            z-index: 9999 !important;
+            background-color: #fff;
+            padding: 20px;
+            overflow-y: auto !important; /* اسکرول‌پذیری */
+        }
 
-    /* تنظیمات دیگر */
-    .select2-container--default .select2-results__option--highlighted {
-      background-color: #eee !important; /* رنگ‌آمیزی برجسته */
-      color: #333 !important;
-    }
+        /* تنظیمات دیگر */
+        .select2-container--default .select2-results__option--highlighted {
+            background-color: #eee !important; /* رنگ‌آمیزی برجسته */
+            color: #333 !important;
+        }
     </style>
     <asp:ContentPlaceHolder ID="Head" runat="server"></asp:ContentPlaceHolder>
     <!--end::Global Stylesheets Bundle-->
@@ -775,7 +774,7 @@
                                     </div>
                                     <p class="fw-light text-muted mb-0">در صورت نیاز، می‌توانید عملیات ارسال را لغو کنید و پیامک جدیدی ارسال نمایید.</p>
                                 </div>
-                                <button class="btn btn-sm btn-outline-danger ms-3" id="cancelDepositSmsBtn" onclick="cancelPreviousSms()">لغو پیامک</button>
+                                <button class="btn btn-sm btn-outline-danger ms-3" onclick="cancelScheduleDepositSms(this);">لغو پیامک</button>
                             </div>
 
                             <!-- لیبل اطلاعات بیعانه پرداخت‌شده -->
@@ -788,7 +787,6 @@
                                 </span>
                                 <div class="flex-grow-1">
                                     <div class="fw-bold text-success fs-6 mb-1">
-                                        
                                     </div>
                                     <p class="fw-light text-muted mb-0">پس از پرداخت بیعانه، ارسال پیامک لینک بیعانه غیرفعال شده است.</p>
                                 </div>
@@ -901,10 +899,9 @@
                 <div class="modal-body py-10 px-lg-20">
                     <div id="div_Family_For_Request" style="margin: 3px">
                         <label>خانواده</label>
-                        <select id="turn_family" 
-                                onchange="fillTurnProjects();" 
-                                
-                                class="form-select form-select-solid">
+                        <select id="turn_family"
+                            onchange="fillTurnProjects();"
+                            class="form-select form-select-solid">
                         </select>
                     </div>
                     <div class="row mb-3">
@@ -1488,6 +1485,48 @@
     <script src="assets/plugins/global/persian-datepicker.min.js"></script>
     <%-- اسکریپت های مربوط به خانواده --%>
     <script>
+        function cancelScheduleDepositSms(button) {
+
+            const scheduleId = $('#m_SetPaidPrice').attr('scheduleId') || null;
+            if (!scheduleId || scheduleId == 0) {
+                alert('شناسه نوبت یافت نشد!');
+                return;
+            }
+
+            let btn = $(button);
+            let defaultText = btn.html();
+            function setDisable() {
+                btn.attr('disabled', 'disabed');
+                btn.html('منتظر بمانید');
+            }
+            function setEnable() {
+                btn.removeAttr('disabled');
+                btn.html(defaultText);
+            }
+            setDisable();
+
+            const method = 'PATCH';
+            const route = '/Schedule/CancelScheduleDepositNotif';
+
+            const cancelScheduleDepositNotifCommand = {
+                id: scheduleId
+            };
+            ajaxAuthCall(method, route, cancelScheduleDepositNotifCommand, function (res) {
+                if (res.success) {
+                    toastr.success('لینک های پرداخت ارسالی غیرفعال شدند', "موفق");
+                }
+                else {
+                    ShowError(res.message);
+                }
+                setEnable();
+            }, function (err) {
+                ajaxCallErrorLog(err);
+                setEnable();
+            });
+
+        }
+    </script>
+    <script>
 
         function toggleReminderFields() {
             var reminderFields = document.getElementById("reminderFields");
@@ -1500,6 +1539,13 @@
             }
         }
         function togglePaymentFields() {
+
+            const scheduleId = $('#m_SetPaidPrice').attr('scheduleId') || null;
+            if (!scheduleId || scheduleId == 0) {
+                alert('شناسه نوبت یافت نشد!');
+                return;
+            }
+
             var payOnlineFields = document.getElementById("payOnlineFields");
             var payInPersonFields = document.getElementById("payInPersonFields");
             var isOnlinePayment = document.getElementById("payOnline").checked;
@@ -1510,24 +1556,35 @@
                 payOnlineFields.style.display = "none";
                 payInPersonFields.style.display = "block";
 
-                //تغییرات جواد
-                let isDepositPaid = true;
-                let lastSmsSent = true;
-                if (isDepositPaid || lastSmsSent) {
-                    document.getElementById('sendSMSDepositDiv').style.display = 'none';
-                    document.getElementById('infoLabelsContainer').style.display = 'block';
-                    if (isDepositPaid) {
-                        showDepositPaidInfo(1500000, "1402/07/10", "15:30");
-                    }
-                    if (lastSmsSent) {
-                        showDepositSmsInfo("1402/07/08", "12:00", "فلاح");
-                    }
-                }
-                else {
-                    document.getElementById('sendSMSDepositDiv').style.display = 'block';
-                    document.getElementById('infoLabelsContainer').style.display = 'none';
-                }
 
+                let query = `?id=${scheduleId}`;
+                ajaxGet('/Schedule/GetScheduleDepositState' + query, function (res) {
+                    if (res.success) {
+                        let data = res.data;
+
+                        let isDepositPaid = data.isPaid;
+                        let lastSmsSent = data.isSmsSent;
+                        if (isDepositPaid || lastSmsSent) {
+                            document.getElementById('sendSMSDepositDiv').style.display = 'none';
+                            document.getElementById('infoLabelsContainer').style.display = 'block';
+                            if (isDepositPaid) {
+                                showDepositPaidInfo(data.amount, data.date, data.time);
+                            }
+                            if (lastSmsSent) {
+                                showDepositSmsInfo(data.date, data.time, data.smsCreatedBy);
+                            }
+                        }
+                        else {
+                            document.getElementById('sendSMSDepositDiv').style.display = 'block';
+                            document.getElementById('infoLabelsContainer').style.display = 'none';
+                        }
+                    }
+                    else {
+                        ShowError(res.message);
+                    }
+                }, function (err) {
+                    ajaxCallErrorLog(err);
+                });
             }
         }
         function showDepositSmsInfo(sentDate, sentTime, sentBy) {
