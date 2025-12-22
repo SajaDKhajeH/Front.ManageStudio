@@ -974,7 +974,7 @@
                 </div>
                 <!-- دکمه‌های پایین مدال -->
                 <div class="modal-footer flex-center">
-                    <button id="btn_AddEditRequeest" onclick="saveAppointment()">ثبت نوبت</button>
+                    <button id="btn_AddEditRequeest" onclick="saveAppointment(this)">ثبت نوبت</button>
                     <button class="btn btn-light me-3" onclick="closeModalRequest()">بستن</button>
                 </div>
             </div>
@@ -1402,7 +1402,8 @@
             }
         }
         // ذخیره نوبت
-        function saveAppointment() {
+        function saveAppointment(button) {
+
             const turn_Date = document.getElementById("turn_Date").value;
             const turn_Time = document.getElementById("turn_Time").value;
             const turn_desc = document.getElementById("turn_desc").value;
@@ -1428,7 +1429,23 @@
                 return;
             }
 
-            btnAddEdit_ChangeDisable(btn_AddEditRequeest, true);
+
+            let btn = $(button);
+            let defaultText = btn.html();
+            function setDisable() {
+                btn.prop('disabled', true);
+                btn.css('opacity', '0.5');
+                btn.html('لطفاً منتظر بمانید ...');
+            }
+
+            function setEnable() {
+                btn.prop('disabled', false);
+                btn.css('opacity', '1');
+                btn.html(defaultText);
+            }
+
+            setDisable();
+
             let createScheduleCommand =
             {
                 id: requestIdForEditTurnDate_A_Time,
@@ -1448,7 +1465,7 @@
                 route = '/Schedule/Update';
             }
             ajaxAuthCall(method, route, createScheduleCommand, function (res) {
-                btnAddEdit_ChangeDisable(btn_AddEditRequeest, false);
+                setEnable();
                 if (res.success) {
                     toastr.success('اطلاعات خانواده ذخیره شد', "موفق");
                     closeModalRequest();
@@ -1458,7 +1475,7 @@
                     ShowError(res.message);
                 }
             }, function () {
-                btnAddEdit_ChangeDisable(btn_AddEditRequeest, false);
+                setEnable();
             });
         }
     </script>
@@ -1486,7 +1503,7 @@
     <%-- اسکریپت های مربوط به خانواده --%>
     <script>
         function cancelScheduleDepositSms(button) {
-            
+
             const scheduleId = $('#m_SetPaidPrice').attr('scheduleId') || null;
             if (!scheduleId || scheduleId == 0) {
                 alert('شناسه نوبت یافت نشد!');
@@ -1496,37 +1513,37 @@
 
             const userResponse = confirm("آیا از لغو مطمئن هستین؟");
             if (userResponse) {
-                    let btn = $(button);
-                    let defaultText = btn.html();
-                    function setDisable() {
-                        btn.attr('disabled', 'disabed');
-                        btn.html('منتظر بمانید');
-                    }
-                    function setEnable() {
-                        btn.removeAttr('disabled');
-                        btn.html(defaultText);
-                    }
-                    setDisable();
+                let btn = $(button);
+                let defaultText = btn.html();
+                function setDisable() {
+                    btn.attr('disabled', 'disabed');
+                    btn.html('منتظر بمانید');
+                }
+                function setEnable() {
+                    btn.removeAttr('disabled');
+                    btn.html(defaultText);
+                }
+                setDisable();
 
-                    const method = 'PATCH';
-                    const route = '/Schedule/CancelScheduleDepositNotif';
+                const method = 'PATCH';
+                const route = '/Schedule/CancelScheduleDepositNotif';
 
-                    const cancelScheduleDepositNotifCommand = {
-                        id: scheduleId
-                    };
-                    ajaxAuthCall(method, route, cancelScheduleDepositNotifCommand, function (res) {
-                        if (res.success) {
-                            toastr.success('لینک های پرداخت ارسالی غیرفعال شدند', "موفق");
-                            CloseModalPayFactor();
-                        }
-                        else {
-                            ShowError(res.message);
-                        }
-                        setEnable();
-                    }, function (err) {
-                        ajaxCallErrorLog(err);
-                        setEnable();
-                    });
+                const cancelScheduleDepositNotifCommand = {
+                    id: scheduleId
+                };
+                ajaxAuthCall(method, route, cancelScheduleDepositNotifCommand, function (res) {
+                    if (res.success) {
+                        toastr.success('لینک های پرداخت ارسالی غیرفعال شدند', "موفق");
+                        CloseModalPayFactor();
+                    }
+                    else {
+                        ShowError(res.message);
+                    }
+                    setEnable();
+                }, function (err) {
+                    ajaxCallErrorLog(err);
+                    setEnable();
+                });
             }
 
         }
@@ -2561,7 +2578,7 @@
 
             $('#m_SetPaidPrice').modal('show');
             $('.lbl-beiane-price').each(function () {
-                this.innerHTML = `مبلغ پرداختی (${currency})`;
+                this.innerHTML = `مبلغ بیعانه (${currency})`;
             });
 
             let query = '?id=' + familyId;
