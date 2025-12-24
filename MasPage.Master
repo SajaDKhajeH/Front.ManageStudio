@@ -1599,6 +1599,9 @@
                         else {
                             document.getElementById('sendSMSDepositDiv').style.display = 'block';
                             document.getElementById('infoLabelsContainer').style.display = 'none';
+
+                            $('#firstReminderMessage').val(data.reminderNotifText);
+                            $('#secondReminderMessage').val(data.cancelNotifText);
                         }
                     }
                     else {
