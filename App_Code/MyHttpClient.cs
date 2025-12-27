@@ -56,7 +56,7 @@ public class MyHttpClient
             Message = response.StatusCode.ToString()
         };
     }
-    public async Task<string> GetRawAsync(string route)
+    public async Task<T> GetRawAsync<T>(string route)
     {
         var httpClient = new HttpClient();
 
@@ -77,12 +77,14 @@ public class MyHttpClient
 
         if (response.IsSuccessStatusCode)
         {
-            return content;
-            //var model = JsonConvert.DeserializeObject<T>(content);
-            //return model;
+            var model = JsonConvert.DeserializeObject<T>(content);
+            return model;
         }
 
-        return null;
+        return default(T);
     }
-
+    public async Task<string> GetRawAsync(string route)
+    {
+         return await GetRawAsync<string>(route);
+    }
 }

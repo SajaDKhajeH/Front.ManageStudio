@@ -148,9 +148,7 @@
         <button class="btn btn-pay w-100" onclick="btnGoToPGClicked(this);">پرداخت</button>
 
         <!-- نماد اعتماد -->
-        <div class="enamad">
-            <img src="https://trustseal.enamad.ir/logo.aspx" alt="لوگوی نماد اعتماد الکترونیکی">
-        </div>
+         <%Response.Write(SpecialStudio.Enamad.HTML); %>
     </div>
     <%-- <div id="divMain" style="display: block">
         <div class="payment-container" id="payment-container" >
