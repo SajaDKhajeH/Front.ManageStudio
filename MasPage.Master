@@ -2101,6 +2101,7 @@
         }
         function addFamily_FromHospital_Setting(GotoPage) {
             if (GotoPage) {
+                
                 document.getElementById("exportData").style.display = "none";
                 document.getElementById("gotoFactor").style.display = "none";
                 document.getElementById("Btn_AddRequest").style.display = "none";
@@ -2354,7 +2355,7 @@
         }
 
         function setViewByRole(role) {
-            if (role == 'Admin' || role == "Secretary") {
+            if (isStaffTeam(role)) {
                 //$('#divAdminActions').removeAttr('hidden');
                 const parent = document.getElementById('divAdminActions');
                 Array.from(parent.children).forEach(child => {
@@ -2379,13 +2380,21 @@
                         </li>
                     `);
             }
+
+            if (isAdmin(role)) {
+                $('#exportData').removeAttr('hidden');
+            } else {
+                $('#exportData').attr('hidden', 'hidden');
+            }
         }
         function isDesignTeam(role) {
             return (role == 'Designer' || role == "DesignSupervisor");
         } function isEditTeam(role) {
             return (role == 'Editor' || role == "EditorSupervisor");
         } function isStaffTeam(role) {
-            return (role == 'Admin' || role == "Secretary");
+            return (isAdmin(role) || role == "Secretary");
+        } function isAdmin(role) {
+            return (role == 'Admin');
         }
 
         function isLoginedUserStaffTeam() {
