@@ -101,7 +101,7 @@
                                 </div>
                             </div>
                             <div class="row">
-                                <input type="text" id="factor_Desc" />
+                                <input type="text" id="factor_Desc" placeholder="توضیحات" />
                             </div>
                         </div>
                         <div class="col-lg-9">
