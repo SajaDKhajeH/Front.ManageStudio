@@ -56,4 +56,35 @@ public class MyHttpClient
             Message = response.StatusCode.ToString()
         };
     }
+    public async Task<T> GetRawAsync<T>(string route)
+    {
+        var httpClient = new HttpClient();
+
+        httpClient.BaseAddress = new System.Uri(Constants.BaseApiUrl);
+
+        if (!string.IsNullOrEmpty(_token))
+        {
+            httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {_token}");
+        }
+
+        httpClient.DefaultRequestHeaders.Add("Origin", _origin);
+
+        var response = await httpClient.GetAsync(route);
+        string content = await response.Content.ReadAsStringAsync();
+
+        httpClient.Dispose();
+        httpClient = null;
+
+        if (response.IsSuccessStatusCode)
+        {
+            var model = JsonConvert.DeserializeObject<T>(content);
+            return model;
+        }
+
+        return default(T);
+    }
+    public async Task<string> GetRawAsync(string route)
+    {
+         return await GetRawAsync<string>(route);
+    }
 }

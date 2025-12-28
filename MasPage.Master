@@ -509,49 +509,74 @@
     </style>
     <%--پاپ اپ باکس توضیحات--%>
     <style>
-           .btn-popup {
-                background: linear-gradient(90deg, #007bff, #0056b3);
-                color: #fff;
-                border: none;
-                padding: 8px;
-                font-size: 1.2rem;
-                border-radius: 50%;
-                cursor: pointer;
-                transition: background 0.3s ease;
-                outline: none;
-                display: flex;
-                justify-content: center;
-                align-items: center;
-            }
-             .btn-popup:hover {
+        .btn-popup {
+            background: linear-gradient(90deg, #007bff, #0056b3);
+            color: #fff;
+            border: none;
+            padding: 8px;
+            font-size: 1.2rem;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            outline: none;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+            .btn-popup:hover {
                 background: linear-gradient(90deg, #0056b3, #003f8b);
             }
-             .popup-box {
-                display: none;
-                background: white;
-                border-radius: 4px;
-                padding: 10px;
-                max-width: 450px;
-                width:130px;
-                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-                position: absolute;
-                top: 120%;
-                right: 0;
-                z-index: 100;
-                text-align: left;
-            }
-             .popup-box h3 {
+
+        .popup-box {
+            display: none;
+            background: white;
+            border-radius: 4px;
+            padding: 10px;
+            max-width: 450px;
+            width: 130px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            position: absolute;
+            top: 120%;
+            right: 0;
+            z-index: 100;
+            text-align: left;
+        }
+
+            .popup-box h3 {
                 margin: 0;
                 font-weight: bold;
                 color: #007bff;
                 font-size: 1rem;
                 margin-bottom: 10px;
             }
-             .popup-box p {
+
+            .popup-box p {
                 color: #333;
                 line-height: 1.4;
                 font-size: 0.85rem;
             }
+    </style>
+
+    <%--این استایل ها واسه سلکت ها هست در حالت موبایل--%>
+    <style>
+        .mobile-select2-dropdown {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100% !important;
+            height: 100% !important;
+            z-index: 9999 !important;
+            background-color: #fff;
+            padding: 20px;
+            overflow-y: auto !important; /* اسکرول‌پذیری */
+        }
+
+        /* تنظیمات دیگر */
+        .select2-container--default .select2-results__option--highlighted {
+            background-color: #eee !important; /* رنگ‌آمیزی برجسته */
+            color: #333 !important;
+        }
     </style>
     <asp:ContentPlaceHolder ID="Head" runat="server"></asp:ContentPlaceHolder>
     <!--end::Global Stylesheets Bundle-->
@@ -622,6 +647,7 @@
                             </div>
                             <div class="d-flex align-items-center flex-shrink-0">
                                 <div id="divAdminActions" class="d-flex align-items-center flex-shrink-0">
+                                    <button hidden="hidden" class="btn btn-success me-2" onclick="exportExcel(this)" id="exportData">خروجی اکسل</button>
                                     <button hidden="hidden" class="btn btn-primary me-2" onclick="GoToAddEditProject()" id="gotoFactor">ثبت پروژه</button>
                                     <button hidden="hidden" class="btn btn-primary open-modal-btn" onclick="ResetFeildsFamily()" data-bs-toggle="modal" data-bs-target="#modal_addedit_family" id="Btn_AddRequest">
                                         ثبت مشتری
@@ -677,7 +703,7 @@
             </div>
         </div>
     </div>
-   <div class="modal fade" id="m_SetPaidPrice">
+    <div class="modal fade" id="m_SetPaidPrice">
         <div class="modal-dialog modal-dialog-centered mw-450px">
             <div class="modal-content">
                 <div class="modal-header">
@@ -734,59 +760,94 @@
                         <button onclick="SetPay()" id="btn_SetPaid" class="btn btn-success">ثبت پرداختی</button>
                     </div>
                     <!-- فرم پرداخت آنلاین -->
-                    <div id="payOnlineFields"  style="display: none;">
-                        <label class="fs-6 fw-bold mb-2 lbl-beiane-price">مبلغ پرداختی (تومان)</label>
-                        <input type="text" class="form-control mb-3" maxlength="15" id="pay_PaidPriceOnline" onchange="TextFormatPrice(this)" onkeyup="TextFormatPrice(this)" placeholder="مبلغ">
-    
-                        <label class="fs-6 fw-bold mb-2">متن پیامک اولیه</label>
-                        <textarea class="form-control mb-3" id="pay_smsMessage" rows="3" placeholder="متن پیامک را وارد کنید..."></textarea>
-    
-                        <p class="text-danger fw-bold small">لطفاً کلید واژه های متن پیامک (کلمات داخل {{}}) را تغییر ندهید</p>
-    
-                        <label class="fs-6 fw-bold mb-2">ارسال به:</label>
-                        <div class="btn-group w-100 mb-3" role="group">
-                            <input type="radio" class="btn-check" name="sendTo" id="pay_sendToWoman" autocomplete="off">
-                            <label class="btn btn-outline-success w-50" for="pay_sendToWoman">خانم</label>
-                            <input type="radio" class="btn-check" name="sendTo" id="pay_sendToMan" autocomplete="off">
-                            <label class="btn btn-outline-success w-50" for="pay_sendToMan">آقا</label>
-                        </div>
-    
-                        <div class="form-check form-switch mb-3">
-                            <input type="checkbox" class="form-check-input" id="termsCheckbox">
-                            <label class="form-check-label" for="termsCheckbox">قبل از پرداخت قوانین تایید شوند؟</label>
-                        </div>
-    
-                        <div class="form-check form-switch mb-3 d-none" style="display: none;">
-                            <input type="checkbox" class="form-check-input" id="reminderCheckbox" onclick="toggleReminderFields()">
-                            <label class="form-check-label" for="reminderCheckbox">ارسال پیامک یادآوری</label>
-                        </div>
-    
-                        <div id="reminderFields" style="display: none;">
-                            <label class="fs-6 fw-bold mb-2">اولین پیامک یادآوری تا چه زمانی ارسال شود؟</label>
-                            <div class="row mb-2">
-                                <div class="col-6">
-                                    <input class="form-control datepicker selectedShamsiDate" id="pay_firstReminderDate">
+                    <div id="payOnlineFields" style="display: none;">
+                        <div id="infoLabelsContainer" style="display: none;">
+                            <!-- لیبل پیامک بیعانه -->
+                            <div id="depositSmsInfo" class="alert alert-info d-flex align-items-center p-3 mb-3">
+                                <span class="svg-icon svg-icon-2hx text-info me-4">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none">
+                                        <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" />
+                                        <path d="M12 16v-5M12 8h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                                    </svg>
+                                </span>
+                                <div class="flex-grow-1">
+                                    <div class="fw-bold text-info fs-6 mb-1">
+                                    </div>
+                                    <p class="fw-light text-muted mb-0">در صورت نیاز، می‌توانید عملیات ارسال را لغو کنید و پیامک جدیدی ارسال نمایید.</p>
                                 </div>
-                                <div class="col-6">
-                                     <input type="time" id="pay_firstReminderTime" class="form-control" placeholder="انتخاب زمان">
+                                <button class="btn btn-sm btn-outline-danger ms-3" onclick="cancelScheduleDepositSms(this);">لغو پیامک</button>
+                            </div>
+
+                            <!-- لیبل اطلاعات بیعانه پرداخت‌شده -->
+                            <div id="depositPaidInfo" class="alert alert-success d-flex align-items-center p-3 mb-3">
+                                <span class="svg-icon svg-icon-2hx text-success me-4">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none">
+                                        <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" />
+                                        <path d="M12 16v-5M12 8h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                                    </svg>
+                                </span>
+                                <div class="flex-grow-1">
+                                    <div class="fw-bold text-success fs-6 mb-1">
+                                    </div>
+                                    <p class="fw-light text-muted mb-0">پس از پرداخت بیعانه، ارسال پیامک لینک بیعانه غیرفعال شده است.</p>
                                 </div>
                             </div>
-                            <textarea class="form-control mb-3" id="firstReminderMessage" rows="2" placeholder="متن پیامک یادآوری اول را وارد کنید..."></textarea>
-        
-                            <label class="fs-6 fw-bold mb-2">زمانی که پرداخت لغو می‌شود:</label>
-                            <div class="row mb-2">
-                                <div class="col-6">
-                                    <input class="form-control datepicker selectedShamsiDate" id="pay_secondReminderDate">
-                                </div>
-                                <div class="col-6">
-                                     <input type="time" id="pay_secondReminderTime" class="form-control" placeholder="انتخاب زمان">
-                                </div>
-                            </div>
-                            <textarea class="form-control mb-3" id="secondReminderMessage" rows="2" placeholder="متن پیامک لغو نوبت را وارد کنید..."></textarea>
-                            <p class="text-danger fw-bold small">در صورت عدم پرداخت تا این زمان، نوبت اتوماتیک لغو خواهد شد.</p>
+
                         </div>
-    
-                        <button class="btn btn-primary w-100" onclick="SendSMSPay(this);">ارسال پیامک</button>
+                        <div id="sendSMSDepositDiv">
+                            <label class="fs-6 fw-bold mb-2 lbl-beiane-price">مبلغ پرداختی (تومان)</label>
+                            <input type="text" class="form-control mb-3" maxlength="15" id="pay_PaidPriceOnline" onchange="TextFormatPrice(this)" onkeyup="TextFormatPrice(this)" placeholder="مبلغ">
+
+                            <label class="fs-6 fw-bold mb-2">متن پیامک اولیه</label>
+                            <textarea class="form-control mb-3" id="pay_smsMessage" rows="3" placeholder="متن پیامک را وارد کنید..."></textarea>
+
+                            <p class="text-danger fw-bold small">لطفاً کلید واژه های متن پیامک (کلمات داخل {{}}) را تغییر ندهید</p>
+
+                            <label class="fs-6 fw-bold mb-2">ارسال به:</label>
+                            <div class="btn-group w-100 mb-3" role="group">
+                                <input type="radio" class="btn-check" name="sendTo" id="pay_sendToWoman" autocomplete="off">
+                                <label class="btn btn-outline-success w-50" for="pay_sendToWoman">خانم</label>
+                                <input type="radio" class="btn-check" name="sendTo" id="pay_sendToMan" autocomplete="off">
+                                <label class="btn btn-outline-success w-50" for="pay_sendToMan">آقا</label>
+                            </div>
+
+                            <div class="form-check form-switch mb-3">
+                                <input type="checkbox" class="form-check-input" id="termsCheckbox">
+                                <label class="form-check-label" for="termsCheckbox">قبل از پرداخت قوانین تایید شوند؟</label>
+                            </div>
+
+                            <div class="form-check form-switch mb-3">
+                                <input type="checkbox" class="form-check-input" id="reminderCheckbox" onclick="toggleReminderFields()">
+                                <label class="form-check-label" for="reminderCheckbox">ارسال پیامک یادآوری</label>
+                            </div>
+
+                            <div id="reminderFields" style="display: none;">
+                                <label class="fs-6 fw-bold mb-2">اولین پیامک یادآوری تا چه زمانی ارسال شود؟</label>
+                                <div class="row mb-2">
+                                    <div class="col-6">
+                                        <input class="form-control datepicker selectedShamsiDate" id="pay_firstReminderDate">
+                                    </div>
+                                    <div class="col-6">
+                                        <input type="time" id="pay_firstReminderTime" class="form-control" placeholder="انتخاب زمان">
+                                    </div>
+                                </div>
+                                <textarea class="form-control mb-3" id="firstReminderMessage" rows="2" placeholder="متن پیامک یادآوری اول را وارد کنید..."></textarea>
+
+                                <label class="fs-6 fw-bold mb-2">زمانی که پرداخت لغو می‌شود:</label>
+                                <div class="row mb-2">
+                                    <div class="col-6">
+                                        <input class="form-control datepicker selectedShamsiDate" id="pay_secondReminderDate">
+                                    </div>
+                                    <div class="col-6">
+                                        <input type="time" id="pay_secondReminderTime" class="form-control" placeholder="انتخاب زمان">
+                                    </div>
+                                </div>
+                                <textarea class="form-control mb-3" id="secondReminderMessage" rows="2" placeholder="متن پیامک لغو نوبت را وارد کنید..."></textarea>
+                                <p class="text-danger fw-bold small">در صورت عدم پرداخت تا این زمان، نوبت اتوماتیک لغو خواهد شد.</p>
+                            </div>
+
+                            <button class="btn btn-primary w-100" onclick="SendSMSPay(this);">ارسال پیامک</button>
+                        </div>
                     </div>
                 </div>
                 <div class="modal-footer flex-center">
@@ -839,7 +900,9 @@
                 <div class="modal-body py-10 px-lg-20">
                     <div id="div_Family_For_Request" style="margin: 3px">
                         <label>خانواده</label>
-                        <select id="turn_family" onchange="fillTurnProjects();" data-dropdown-parent="#appointmentModal" data-control="select2" class="form-select form-select-solid select2-hidden-accessible">
+                        <select id="turn_family"
+                            onchange="fillTurnProjects();"
+                            class="form-select form-select-solid">
                         </select>
                     </div>
                     <div class="row mb-3">
@@ -912,7 +975,7 @@
                 </div>
                 <!-- دکمه‌های پایین مدال -->
                 <div class="modal-footer flex-center">
-                    <button id="btn_AddEditRequeest" onclick="saveAppointment()">ثبت نوبت</button>
+                    <button id="btn_AddEditRequeest" onclick="saveAppointment(this)">ثبت نوبت</button>
                     <button class="btn btn-light me-3" onclick="closeModalRequest()">بستن</button>
                 </div>
             </div>
@@ -1095,16 +1158,6 @@
         var familyId_ForPay = 0;
         var SubjectTypePay = 0;
         var ModPriceForPay = 0;
-        function togglePaymentFields() {
-            if (document.getElementById('payInPerson').checked) {
-                document.getElementById('payInPersonFields').style.display = 'block';
-                document.getElementById('payOnlineFields').style.display = 'none';
-            } else {
-                document.getElementById('payInPersonFields').style.display = 'none';
-                document.getElementById('payOnlineFields').style.display = 'block';
-            }
-        }
-
         function CloseModalPayFactor() {
             modalSetPay.style.display = 'none';
             $('#m_SetPaidPrice').modal('hide');
@@ -1196,7 +1249,7 @@
             let scheduleId = $('#m_SetPaidPrice').attr('scheduleId') || null;
             if (scheduleId == 0)
                 scheduleId = null;
-            
+
 
             let price = 0;
 
@@ -1270,6 +1323,7 @@
     </script>
     <%-- اسکریپت مربوط به مدال ثبت درخواست --%>
     <script>
+
         var requestIdForEditTurnDate_A_Time = 0;
         var btn_AddEditRequeest = "btn_AddEditRequeest";
         // باز کردن مدال
@@ -1349,7 +1403,8 @@
             }
         }
         // ذخیره نوبت
-        function saveAppointment() {
+        function saveAppointment(button) {
+
             const turn_Date = document.getElementById("turn_Date").value;
             const turn_Time = document.getElementById("turn_Time").value;
             const turn_desc = document.getElementById("turn_desc").value;
@@ -1375,7 +1430,23 @@
                 return;
             }
 
-            btnAddEdit_ChangeDisable(btn_AddEditRequeest, true);
+
+            let btn = $(button);
+            let defaultText = btn.html();
+            function setDisable() {
+                btn.prop('disabled', true);
+                btn.css('opacity', '0.5');
+                btn.html('لطفاً منتظر بمانید ...');
+            }
+
+            function setEnable() {
+                btn.prop('disabled', false);
+                btn.css('opacity', '1');
+                btn.html(defaultText);
+            }
+
+            setDisable();
+
             let createScheduleCommand =
             {
                 id: requestIdForEditTurnDate_A_Time,
@@ -1395,7 +1466,7 @@
                 route = '/Schedule/Update';
             }
             ajaxAuthCall(method, route, createScheduleCommand, function (res) {
-                btnAddEdit_ChangeDisable(btn_AddEditRequeest, false);
+                setEnable();
                 if (res.success) {
                     toastr.success('اطلاعات خانواده ذخیره شد', "موفق");
                     closeModalRequest();
@@ -1405,7 +1476,7 @@
                     ShowError(res.message);
                 }
             }, function () {
-                btnAddEdit_ChangeDisable(btn_AddEditRequeest, false);
+                setEnable();
             });
         }
     </script>
@@ -1418,35 +1489,8 @@
     <script src="assets/plugins/custom/datatables/responsive.min.js"></script>
     <script src="assets/plugins/custom/datatables/datatables_responsive.js"></script>
 
-    <%--    <script src="assets/plugins/custom/datatables/datatables.bundle.js"></script>
-    <script src="assets/plugins/custom/datatables/api/events.js"></script>
-    <script src="assets/plugins/custom/datatables/api/methods.js"></script>
-    <script src="assets/plugins/custom/datatables/base/column-rendering.js"></script>
-    <script src="assets/plugins/custom/datatables/base/column-width.js"></script>
-    <script src="assets/plugins/custom/datatables/base/data-ajax.js"></script>
-    <script src="assets/plugins/custom/datatables/base/data-json.js"></script>
-    <script src="assets/plugins/custom/datatables/base/data-local.js"></script>
-    <script src="assets/plugins/custom/datatables/base/record-selection.js"></script>
-    <script src="assets/plugins/custom/datatables/base/responsive-columns.js"></script>
-    <script src="assets/plugins/custom/datatables/base/translation.js"></script>
-
-    <script src="assets/plugins/custom/datatables/child/data-ajax.js"></script>
-    <script src="assets/plugins/custom/datatables/child/data-local.js"></script>
-
-    <script src="assets/plugins/custom/datatables/locked/both.js"></script>
-    <script src="assets/plugins/custom/datatables/locked/left.js"></script>
-    <script src="assets/plugins/custom/datatables/locked/right.js"></script>
-
-    <script src="assets/plugins/custom/datatables/scrolling/both.js"></script>
-    <script src="assets/plugins/custom/datatables/scrolling/horizontal.js"></script>
-    <script src="assets/plugins/custom/datatables/scrolling/vertical.js"></script>--%>
-
-    <!--end::Global Javascript Bundle-->
-    <!--begin::Page Vendors Javascript(used by this page)-->
     <script src="assets/plugins/custom/fullcalendar/fullcalendar.bundle.js"></script>
-    <!--end::Page Vendors Javascript-->
-    <!--begin::Page Custom Javascript(used by this page)-->
-    <%--<script src="assets/js/custom/widgets.js"></script>--%>
+
     <script src="assets/js/custom/apps/invoices/create.js"></script>
     <script src="assets/js/custom/apps/chat/chat.js"></script>
     <script src="assets/js/custom/modals/create-app.js"></script>
@@ -1455,12 +1499,56 @@
     <script src="assets/js/custom/apps/customers/list/list.js"></script>
     <script src="assets/js/custom/apps/customers/add.js"></script>
     <script src="assets/js/sweetalert2.js"></script>
-    <!-- فایل JS -->
-    <%--<script src="https://cdn.jsdelivr.net/npm/timepicker/js/timepicker.min.js"></script>--%>
-    <!--end::Page Custom Javascript-->
     <script src="assets/js/persian-date.min.js"></script>
     <script src="assets/plugins/global/persian-datepicker.min.js"></script>
     <%-- اسکریپت های مربوط به خانواده --%>
+    <script>
+        function cancelScheduleDepositSms(button) {
+
+            const scheduleId = $('#m_SetPaidPrice').attr('scheduleId') || null;
+            if (!scheduleId || scheduleId == 0) {
+                alert('شناسه نوبت یافت نشد!');
+                return;
+            }
+
+
+            const userResponse = confirm("آیا از لغو مطمئن هستین؟");
+            if (userResponse) {
+                let btn = $(button);
+                let defaultText = btn.html();
+                function setDisable() {
+                    btn.attr('disabled', 'disabed');
+                    btn.html('منتظر بمانید');
+                }
+                function setEnable() {
+                    btn.removeAttr('disabled');
+                    btn.html(defaultText);
+                }
+                setDisable();
+
+                const method = 'PATCH';
+                const route = '/Schedule/CancelScheduleDepositNotif';
+
+                const cancelScheduleDepositNotifCommand = {
+                    id: scheduleId
+                };
+                ajaxAuthCall(method, route, cancelScheduleDepositNotifCommand, function (res) {
+                    if (res.success) {
+                        toastr.success('لینک های پرداخت ارسالی غیرفعال شدند', "موفق");
+                        CloseModalPayFactor();
+                    }
+                    else {
+                        ShowError(res.message);
+                    }
+                    setEnable();
+                }, function (err) {
+                    ajaxCallErrorLog(err);
+                    setEnable();
+                });
+            }
+
+        }
+    </script>
     <script>
 
         function toggleReminderFields() {
@@ -1474,19 +1562,68 @@
             }
         }
         function togglePaymentFields() {
+
+            const scheduleId = $('#m_SetPaidPrice').attr('scheduleId') || null;
+            if (!scheduleId || scheduleId == 0) {
+                alert('شناسه نوبت یافت نشد!');
+                return;
+            }
+
             var payOnlineFields = document.getElementById("payOnlineFields");
             var payInPersonFields = document.getElementById("payInPersonFields");
             var isOnlinePayment = document.getElementById("payOnline").checked;
-
             if (isOnlinePayment) {
                 payOnlineFields.style.display = "block";
                 payInPersonFields.style.display = "none";
             } else {
                 payOnlineFields.style.display = "none";
                 payInPersonFields.style.display = "block";
+
+
+                let query = `?id=${scheduleId}`;
+                ajaxGet('/Schedule/GetScheduleDepositState' + query, function (res) {
+                    if (res.success) {
+                        let data = res.data;
+
+                        let isDepositPaid = data.isPaid;
+                        let lastSmsSent = data.isSmsSent;
+                        if (isDepositPaid || lastSmsSent) {
+                            document.getElementById('sendSMSDepositDiv').style.display = 'none';
+                            document.getElementById('infoLabelsContainer').style.display = 'block';
+                            if (isDepositPaid) {
+                                showDepositPaidInfo(data.amount, data.date, data.time);
+                            }
+                            if (lastSmsSent) {
+                                showDepositSmsInfo(data.date, data.time, data.smsCreatedBy);
+                            }
+                        }
+                        else {
+                            document.getElementById('sendSMSDepositDiv').style.display = 'block';
+                            document.getElementById('infoLabelsContainer').style.display = 'none';
+
+                            $('#firstReminderMessage').val(data.reminderNotifText);
+                            $('#secondReminderMessage').val(data.cancelNotifText);
+                        }
+                    }
+                    else {
+                        ShowError(res.message);
+                    }
+                }, function (err) {
+                    ajaxCallErrorLog(err);
+                });
             }
         }
+        function showDepositSmsInfo(sentDate, sentTime, sentBy) {
+            document.querySelector("#depositSmsInfo").style.display = "block";
+            document.querySelector("#depositSmsInfo .flex-grow-1 > .fw-bold").innerText =
+                `پیامک بیعانه در تاریخ ${sentDate} و ساعت ${sentTime} توسط ${sentBy} ارسال شده است.`;
+        }
 
+        function showDepositPaidInfo(amount, date, time) {
+            document.querySelector("#depositPaidInfo").style.display = "block";
+            document.querySelector("#depositPaidInfo .flex-grow-1 > .fw-bold").innerText =
+                `بیعانه به مبلغ ${amount} تومان در تاریخ ${date} و ساعت ${time} پرداخت شده است.`;
+        }
 
         let selectedFamilyIdForEdit = 0;
         const childrenTableBody = document.getElementById('childrenTableBody');
@@ -1929,14 +2066,50 @@
             // تبدیل عدد به فرمت 3 رقم 3 رقم جداشده با کاما
             return number.toLocaleString("en-US");
         }
+        function exportExcel(button) {
+            let btn = $(button);
+            let defaultText = btn.html();
+            function setDisable() {
+                btn.attr('disabled', 'disabed');
+                btn.html('لطفاً منتظر بمانید ...');
+            }
+            function setEnable() {
+                setTimeout(function () {
+                    btn.removeAttr('disabled');
+                    btn.html(defaultText);
+                }, 256);
+            }
+
+            setDisable();
+
+            ajaxAuthCall('GET', '/Tenant/ExportData', null, function (blob) {
+                setEnable();
+                // blob خروجی فایل Excel است
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `Backup_${new Date().toISOString().slice(0, 10)}.xlsx`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                window.URL.revokeObjectURL(url);
+            }, function (err) {
+                //ajaxCallErrorLog(err);
+                toastr.warning('شما امروز یکبار خروجی گرفته‌اید و امکان تکرار وجود ندارد.');
+                setEnable();
+            }, true, true); // isFile = true
+        }
         function addFamily_FromHospital_Setting(GotoPage) {
             if (GotoPage) {
+                
+                document.getElementById("exportData").style.display = "none";
                 document.getElementById("gotoFactor").style.display = "none";
                 document.getElementById("Btn_AddRequest").style.display = "none";
                 document.getElementById("kt_aside_toggle").click();
                 document.getElementById("kt_aside").style.display = "none";
             }
             else {
+                document.getElementById("exportData").style.display = "block";
                 document.getElementById("gotoFactor").style.display = "block";
                 document.getElementById("Btn_AddRequest").style.display = "block";
                 document.getElementById("kt_aside").style.display = "block";
@@ -2016,7 +2189,8 @@
             ajaxAuthCall('DELETE', route, null, success, error);
         }
         let baseUrl = '<%=Constants.BaseApiUrl%>';
-        function ajaxAuthCall(method, route, data, successCallback, errorCallback, isAsync = true) {
+
+        function ajaxAuthCall(method, route, data, successCallback, errorCallback, isAsync = true, isFile = false) {
             let loginJson = getLocalStorage('login');
             let login = JSON.parse(loginJson);
 
@@ -2025,45 +2199,36 @@
                     type: method,
                     url: baseUrl + route,
                     async: isAsync,
-                    data: JSON.stringify(data),
-                    contentType: "application/json; charset=utf-8",
-                    dataType: "json",
+                    data: isFile ? null : JSON.stringify(data), // اگر فایل می‌گیریم، دیتا نفرست
+                    contentType: isFile ? false : "application/json; charset=utf-8",
+                    processData: !isFile,
+                    xhrFields: isFile ? { responseType: 'blob' } : {}, // برای فایل خروجی
                     beforeSend: function (request) {
                         request.setRequestHeader("Authorization", "Bearer " + login.token);
                     },
                     success: function (data) {
-                        // Resolve the Promise
                         resolve(data);
-
-                        // Optionally call the provided success callback
-                        if (successCallback) {
-                            successCallback(data);
-                        }
+                        if (successCallback) successCallback(data);
                     },
                     error: function (err) {
-                        // Handle and propagate authorization or validation errors
                         if (err.status) {
                             if (err.status === 401) {
                                 logout();
                             } else if (err.status === 403) {
                                 toastr.warning('شما دسترسی لازم برای مشاهده این صفحه را ندارید! لطفاً مجدد وارد شوید');
                                 setTimeout(logout, 1001);
-                            }
-                            else if (err.status === 400) {
-                                let errors = err.responseJSON.errors;
-                                for (const field in errors) {
-                                    toastr.warning(errors[field], field);
-                                }
+                            } else if (err.status === 400) {
+                                if (err.responseJSON) {
+                                    let errors = err.responseJSON.errors;
+                                    for (const field in errors) {
+                                        toastr.warning(errors[field], field);
+                                    }
+                                } 
+
                             }
                         }
-
-                        // Reject the Promise
                         reject(err);
-
-                        // Optionally call the provided error callback
-                        if (errorCallback) {
-                            errorCallback(err);
-                        }
+                        if (errorCallback) errorCallback(err);
                     }
                 });
             });
@@ -2145,6 +2310,7 @@
         let isToman = false;
         let studioName = '';
         $(document).ready(async () => {
+
             let loginJson = getLocalStorage('login');
             let login = JSON.parse(loginJson);
             if (login == null || login.token == '') {
@@ -2189,7 +2355,7 @@
         }
 
         function setViewByRole(role) {
-            if (role == 'Admin' || role == "Secretary") {
+            if (isStaffTeam(role)) {
                 //$('#divAdminActions').removeAttr('hidden');
                 const parent = document.getElementById('divAdminActions');
                 Array.from(parent.children).forEach(child => {
@@ -2214,13 +2380,21 @@
                         </li>
                     `);
             }
+
+            if (isAdmin(role)) {
+                $('#exportData').removeAttr('hidden');
+            } else {
+                $('#exportData').attr('hidden', 'hidden');
+            }
         }
         function isDesignTeam(role) {
             return (role == 'Designer' || role == "DesignSupervisor");
         } function isEditTeam(role) {
             return (role == 'Editor' || role == "EditorSupervisor");
         } function isStaffTeam(role) {
-            return (role == 'Admin' || role == "Secretary");
+            return (isAdmin(role) || role == "Secretary");
+        } function isAdmin(role) {
+            return (role == 'Admin');
         }
 
         function isLoginedUserStaffTeam() {
@@ -2284,7 +2458,6 @@
             document.body.classList.remove("disable-scroll");
         }
     </script>
-
     <script>
         function getToday() {
             const today = new Date();
@@ -2301,8 +2474,6 @@
             return `${formattedYear}/${formattedMonth}/${formattedDay}`;
         }
     </script>
-
-
     <script>
         let scheduleCancelingId = '';
 
@@ -2425,11 +2596,13 @@
 
             return `${year}/${month}/${day}`;
         };
-        function showModalBeiane(familyId = 0, projectId = 0, invoiceId = 0, price = 0, title = '',scheduleId = 0) {
+        function showModalBeiane(familyId = 0, projectId = 0, invoiceId = 0, price = 0, title = '', scheduleId = 0, isScheduleDeposit = false) {
             $('#m_SetPaidPrice').attr('familyId', familyId);
             $('#m_SetPaidPrice').attr('invoiceId', invoiceId);
             $('#m_SetPaidPrice').attr('projectId', projectId);
             $('#m_SetPaidPrice').attr('scheduleId', scheduleId);
+            $('#m_SetPaidPrice').attr('isScheduleDeposit', isScheduleDeposit);
+
             var tt = new Date();
             $("#pay_Date").val(toJalaliDate(tt));
             $("#pay_Time").val(tt.getHours() + ":" + tt.getMinutes());
@@ -2445,7 +2618,7 @@
 
             $('#m_SetPaidPrice').modal('show');
             $('.lbl-beiane-price').each(function () {
-                this.innerHTML = `مبلغ پرداختی (${currency})`;
+                this.innerHTML = `مبلغ بیعانه (${currency})`;
             });
 
             let query = '?id=' + familyId;
@@ -2503,9 +2676,24 @@
             if (scheduleId == 0)
                 scheduleId = null;
 
-            let acceptRulesBeforePay = $("#termsCheckbox").is(":checked");
-            let method = 'POST';
-            let route = '/Notification/Create';
+            const isScheduleDeposit = $('#m_SetPaidPrice').attr('isScheduleDeposit') === 'true'
+
+            const acceptRulesBeforePay = $("#termsCheckbox").is(":checked");
+
+            const sendRemindSms = $("#reminderCheckbox").is(":checked");
+            const remindDate = $('#pay_firstReminderDate').val();
+            const remindTime = $('#pay_firstReminderTime').val();
+            const remindNotifText = $('#firstReminderMessage').val();
+
+            const expireDate = $('#pay_secondReminderDate').val();
+            const expireTime = $('#pay_secondReminderTime').val();
+            const expireNotifText = $('#secondReminderMessage').val();
+
+            const method = 'POST';
+            const route = '/Notification/Create';
+
+            const scheduleDepositEnum = 1;
+            const projectDebitEnum = 2;
 
             let createNotifCommand =
             {
@@ -2517,7 +2705,15 @@
                 text: smsText,
                 sendToFather: sendToFather,
                 sendToMother: sendToMother,
-                acceptRulesBeforePay: acceptRulesBeforePay
+                acceptRulesBeforePay: acceptRulesBeforePay,
+                sendRemindSms,
+                remindDate,
+                remindTime,
+                remindNotifText,
+                expireDate,
+                expireTime,
+                expireNotifText,
+                shortUrlPaymentType: isScheduleDeposit ? scheduleDepositEnum : projectDebitEnum
             };
 
             let btn = $(button);
@@ -2549,28 +2745,28 @@
                 ajaxCallErrorLog(err);
             });
         }
-          function togglePopup(button) {
-                const popup = button.nextElementSibling;
-                const isVisible = popup.style.display === 'block';
-        
+        function togglePopup(button) {
+            const popup = button.nextElementSibling;
+            const isVisible = popup.style.display === 'block';
+
+            closeAllPopups();
+
+            if (!isVisible) {
+                popup.style.display = 'block';
+            }
+        }
+
+        function closeAllPopups() {
+            const popups = document.querySelectorAll('.popup-box');
+            popups.forEach(popup => popup.style.display = 'none');
+        }
+
+        document.addEventListener('click', function (event) {
+            const isClickInside = event.target.closest('.btn-popup');
+            if (!isClickInside) {
                 closeAllPopups();
-
-                if (!isVisible) {
-                    popup.style.display = 'block';
-                }
             }
-
-            function closeAllPopups() {
-                const popups = document.querySelectorAll('.popup-box');
-                popups.forEach(popup => popup.style.display = 'none');
-            }
-
-            document.addEventListener('click', function(event) {
-                const isClickInside = event.target.closest('.btn-popup');
-                if (!isClickInside) {
-                    closeAllPopups();
-                }
-            });
+        });
     </script>
     <script>
         function formatPopoverText(text) {
@@ -2585,6 +2781,56 @@
 
     </script>
     <script>
+        function KeyPrerssSelect2(e) {
+            alert(1);
+            const isArrowClicked = $(e.target).hasClass('select2-selection__arrow'); // بررسی اینکه آیا فلش کلیک شده است
+            if (!isArrowClicked) {
+                e.preventDefault(); // جلوگیری از عملکرد پیش‌فرض اگر روی فلش کلیک نشده باشد
+                e.stopPropagation(); // جلوگیری از حباب‌سازی رویداد
+            }
+        }
+        document.addEventListener('DOMContentLoaded', function () {
+            const isMobile = window.innerWidth <= 768; // شناسایی دستگاه (موبایل)
+            // جلوگیری از انتخاب اولیه در هنگام باز شدن
+            $(document).on('select2:open', function () {
+                const dropdown = $('.select2-container--open .select2-dropdown'); // دریافت منوی بازشده
+                if (isMobile) {
+                    const searchField = document.querySelector('.select2-search__field');
+                    if (searchField) {
+                        searchField.focus(); // دستیابی به فوکوس جستجو
+                    }
+                    // تغییر تنظیمات برای موبایل
+                    dropdown.css({
+                        position: 'fixed',
+                        top: 0,
+                        left: 0,
+                        width: '100%',
+                        height: '100%',
+                        zIndex: 9999,
+                        backgroundColor: '#fff'
+                    });
+
+                    const searchBox = $('.select2-container--open .select2-search--dropdown');
+                    searchBox.css({
+                        padding: '15px',
+                        backgroundColor: '#f7f9fc',
+                        borderBottom: '1px solid #ddd'
+                    });
+
+                    const inputBox = $('.select2-container--open .select2-search--dropdown input');
+                    inputBox.css({
+                        width: '90%',
+                        margin: '0 auto',
+                        height: '40px',
+                        border: '1px solid #ddd',
+                        borderRadius: '6px',
+                        padding: '5px',
+                        fontSize: '16px'
+                    });
+                }
+            });
+        });
+
         function ajaxCallErrorLog(err) {
             console.log(err.responseText);
             if (err.status !== 400) {

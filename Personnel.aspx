@@ -664,8 +664,8 @@
                 else {
                     ShowError(res.message);
                 }
-            }, function () {
-                alert("error");
+            }, function (err) {
+                ajaxCallErrorLog(err);
             });
         };
         function fillInfo() {

@@ -116,7 +116,7 @@
                         let html = '';
                         html +=
                             `
-    <h5 class="text-success"><span class="fw-bold">✅${d.description} </span></h5>
+    <h5 class="text-success"><span class="fw-bold">✅${'پرداخت موفق'} </span></h5>
 `;
                         html +=
                             `
@@ -142,7 +142,7 @@
                         let html = '';
                         html +=
                             `
-                        <h5><span class="fw-bold">❌${res.data.message} </span></h5>
+                        <h5><span class="text-danger" class="fw-bold">❌${res.data.message} </span></h5>
                     `;
                         html +=
                             `
@@ -153,7 +153,7 @@
                         html +=
                             `
                         <h5 class="text-danger"><span class="fw-bold">شناسه تراکنش:</span></h5>
-                        <h5><span class="fw-bold">${a}</span></h5>
+                        <h5><span class="fw-bold">${a || res.data.refId}</span></h5>
                         <hr>
                     `;
                         $('#divMain').html(html);

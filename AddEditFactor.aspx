@@ -100,6 +100,9 @@
                                         id="chkTax" />
                                 </div>
                             </div>
+                            <div class="row">
+                                <input type="text" id="factor_Desc" />
+                            </div>
                         </div>
                         <div class="col-lg-9">
                             <div class="tabs-container">
@@ -459,6 +462,7 @@
                 $("#master_PageTitle").text("جزئیات فاکتور " + data.invoiceNumber);
                 $("#factor_Family").val(data.familyId);
                 $("#factor_Date").val(data.date);
+                $("#factor_Desc").val(data.desc);
 
                 if (data.discountPercent > 0) {
                     $("#factor_discountPercent").val(data.discountPercent);
@@ -641,6 +645,8 @@
                 return;
             }
 
+            const desc = $("#factor_Desc").val();
+
             let btn = $('#' + btn_SetFactor);
             let defaultText = btn.html();
             function setDisable() {
@@ -664,6 +670,7 @@
                 date: factor_Date,
                 discountPercent: factor_discountPercent,
                 discountPrice: factor_discountPrice,
+                desc: desc,
                 setTaxPercent: taxPercent > 0 && $('#chkTax').is(':checked'),
                 invoiceDetails: Productitems.map(item => ({
                     productId: item.productId,
