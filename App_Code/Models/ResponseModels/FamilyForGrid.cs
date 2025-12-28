@@ -1,6 +1,4 @@
-﻿using System;
-
-public class Family: ForGrid
+﻿public class Family: ForGrid
 {
     public class FamilyForGrid
     {

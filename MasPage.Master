@@ -647,6 +647,7 @@
                             </div>
                             <div class="d-flex align-items-center flex-shrink-0">
                                 <div id="divAdminActions" class="d-flex align-items-center flex-shrink-0">
+                                    <button hidden="hidden" class="btn btn-success me-2" onclick="exportExcel(this)" id="exportData">خروجی اکسل</button>
                                     <button hidden="hidden" class="btn btn-primary me-2" onclick="GoToAddEditProject()" id="gotoFactor">ثبت پروژه</button>
                                     <button hidden="hidden" class="btn btn-primary open-modal-btn" onclick="ResetFeildsFamily()" data-bs-toggle="modal" data-bs-target="#modal_addedit_family" id="Btn_AddRequest">
                                         ثبت مشتری
@@ -2065,14 +2066,50 @@
             // تبدیل عدد به فرمت 3 رقم 3 رقم جداشده با کاما
             return number.toLocaleString("en-US");
         }
+        function exportExcel(button) {
+            let btn = $(button);
+            let defaultText = btn.html();
+            function setDisable() {
+                btn.attr('disabled', 'disabed');
+                btn.html('لطفاً منتظر بمانید ...');
+            }
+            function setEnable() {
+                setTimeout(function () {
+                    btn.removeAttr('disabled');
+                    btn.html(defaultText);
+                }, 256);
+            }
+
+            setDisable();
+
+            ajaxAuthCall('GET', '/Tenant/ExportData', null, function (blob) {
+                setEnable();
+                // blob خروجی فایل Excel است
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `Backup_${new Date().toISOString().slice(0, 10)}.xlsx`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                window.URL.revokeObjectURL(url);
+            }, function (err) {
+                //ajaxCallErrorLog(err);
+                toastr.warning('شما امروز یکبار خروجی گرفته‌اید و امکان تکرار وجود ندارد.');
+                setEnable();
+            }, true, true); // isFile = true
+        }
         function addFamily_FromHospital_Setting(GotoPage) {
             if (GotoPage) {
+                
+                document.getElementById("exportData").style.display = "none";
                 document.getElementById("gotoFactor").style.display = "none";
                 document.getElementById("Btn_AddRequest").style.display = "none";
                 document.getElementById("kt_aside_toggle").click();
                 document.getElementById("kt_aside").style.display = "none";
             }
             else {
+                document.getElementById("exportData").style.display = "block";
                 document.getElementById("gotoFactor").style.display = "block";
                 document.getElementById("Btn_AddRequest").style.display = "block";
                 document.getElementById("kt_aside").style.display = "block";
@@ -2152,7 +2189,8 @@
             ajaxAuthCall('DELETE', route, null, success, error);
         }
         let baseUrl = '<%=Constants.BaseApiUrl%>';
-        function ajaxAuthCall(method, route, data, successCallback, errorCallback, isAsync = true) {
+
+        function ajaxAuthCall(method, route, data, successCallback, errorCallback, isAsync = true, isFile = false) {
             let loginJson = getLocalStorage('login');
             let login = JSON.parse(loginJson);
 
@@ -2161,45 +2199,36 @@
                     type: method,
                     url: baseUrl + route,
                     async: isAsync,
-                    data: JSON.stringify(data),
-                    contentType: "application/json; charset=utf-8",
-                    dataType: "json",
+                    data: isFile ? null : JSON.stringify(data), // اگر فایل می‌گیریم، دیتا نفرست
+                    contentType: isFile ? false : "application/json; charset=utf-8",
+                    processData: !isFile,
+                    xhrFields: isFile ? { responseType: 'blob' } : {}, // برای فایل خروجی
                     beforeSend: function (request) {
                         request.setRequestHeader("Authorization", "Bearer " + login.token);
                     },
                     success: function (data) {
-                        // Resolve the Promise
                         resolve(data);
-
-                        // Optionally call the provided success callback
-                        if (successCallback) {
-                            successCallback(data);
-                        }
+                        if (successCallback) successCallback(data);
                     },
                     error: function (err) {
-                        // Handle and propagate authorization or validation errors
                         if (err.status) {
                             if (err.status === 401) {
                                 logout();
                             } else if (err.status === 403) {
                                 toastr.warning('شما دسترسی لازم برای مشاهده این صفحه را ندارید! لطفاً مجدد وارد شوید');
                                 setTimeout(logout, 1001);
-                            }
-                            else if (err.status === 400) {
-                                let errors = err.responseJSON.errors;
-                                for (const field in errors) {
-                                    toastr.warning(errors[field], field);
-                                }
+                            } else if (err.status === 400) {
+                                if (err.responseJSON) {
+                                    let errors = err.responseJSON.errors;
+                                    for (const field in errors) {
+                                        toastr.warning(errors[field], field);
+                                    }
+                                } 
+
                             }
                         }
-
-                        // Reject the Promise
                         reject(err);
-
-                        // Optionally call the provided error callback
-                        if (errorCallback) {
-                            errorCallback(err);
-                        }
+                        if (errorCallback) errorCallback(err);
                     }
                 });
             });
@@ -2326,7 +2355,7 @@
         }
 
         function setViewByRole(role) {
-            if (role == 'Admin' || role == "Secretary") {
+            if (isStaffTeam(role)) {
                 //$('#divAdminActions').removeAttr('hidden');
                 const parent = document.getElementById('divAdminActions');
                 Array.from(parent.children).forEach(child => {
@@ -2351,13 +2380,21 @@
                         </li>
                     `);
             }
+
+            if (isAdmin(role)) {
+                $('#exportData').removeAttr('hidden');
+            } else {
+                $('#exportData').attr('hidden', 'hidden');
+            }
         }
         function isDesignTeam(role) {
             return (role == 'Designer' || role == "DesignSupervisor");
         } function isEditTeam(role) {
             return (role == 'Editor' || role == "EditorSupervisor");
         } function isStaffTeam(role) {
-            return (role == 'Admin' || role == "Secretary");
+            return (isAdmin(role) || role == "Secretary");
+        } function isAdmin(role) {
+            return (role == 'Admin');
         }
 
         function isLoginedUserStaffTeam() {
