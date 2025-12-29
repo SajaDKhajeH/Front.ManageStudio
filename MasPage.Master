@@ -801,7 +801,7 @@
                             <label class="fs-6 fw-bold mb-2">متن پیامک اولیه</label>
                             <textarea class="form-control mb-3" id="pay_smsMessage" rows="3" placeholder="متن پیامک را وارد کنید..."></textarea>
 
-                            <p class="text-danger fw-bold small">لطفاً کلید واژه های متن پیامک (کلمات داخل {{}}) را تغییر ندهید</p>
+                            <p class="text-danger fw-bold small" id="KeyforPaySMSText"></p>
 
                             <label class="fs-6 fw-bold mb-2">ارسال به:</label>
                             <div class="btn-group w-100 mb-3" role="group">
@@ -832,6 +832,7 @@
                                     </div>
                                 </div>
                                 <textarea class="form-control mb-3" id="firstReminderMessage" rows="2" placeholder="متن پیامک یادآوری اول را وارد کنید..."></textarea>
+                                <p class="text-info fw-bold small">{{لینک}}-{{تاریخ لغو}}-{{ساعت لغو}}</p>
 
                                 <label class="fs-6 fw-bold mb-2">زمانی که پرداخت لغو می‌شود:</label>
                                 <div class="row mb-2">
@@ -843,6 +844,7 @@
                                     </div>
                                 </div>
                                 <textarea class="form-control mb-3" id="secondReminderMessage" rows="2" placeholder="متن پیامک لغو نوبت را وارد کنید..."></textarea>
+                                <p class="text-info fw-bold small">{{تاریخ نوبت}}-{{ساعت نوبت}}</p>
                                 <p class="text-danger fw-bold small">در صورت عدم پرداخت تا این زمان، نوبت اتوماتیک لغو خواهد شد.</p>
                             </div>
 
@@ -1550,7 +1552,8 @@
         }
     </script>
     <script>
-
+        var PaySMS_scheduleDate = "";
+        var PaySMS_scheduleTime = "";
         function toggleReminderFields() {
             var reminderFields = document.getElementById("reminderFields");
             var isReminderChecked = document.getElementById("reminderCheckbox").checked;
@@ -1566,7 +1569,11 @@
             const scheduleId = $('#m_SetPaidPrice').attr('scheduleId') || null;
             if (!scheduleId || scheduleId == 0) {
                 alert('شناسه نوبت یافت نشد!');
+                $("#KeyforPaySMSText").text("{{لینک}}");
                 return;
+            }
+            else {
+                $("#KeyforPaySMSText").text("{{تاریخ نوبت}}-{{ساعت نوبت}}-{{لینک}}");
             }
 
             var payOnlineFields = document.getElementById("payOnlineFields");
@@ -1584,6 +1591,9 @@
                 ajaxGet('/Schedule/GetScheduleDepositState' + query, function (res) {
                     if (res.success) {
                         let data = res.data;
+                        //گرفتن تاریخ و ساعت نوبت
+                        PaySMS_scheduleDate = data.date;
+                        PaySMS_scheduleTime = data.time;
 
                         let isDepositPaid = data.isPaid;
                         let lastSmsSent = data.isSmsSent;
@@ -2101,7 +2111,7 @@
         }
         function addFamily_FromHospital_Setting(GotoPage) {
             if (GotoPage) {
-                
+
                 document.getElementById("exportData").style.display = "none";
                 document.getElementById("gotoFactor").style.display = "none";
                 document.getElementById("Btn_AddRequest").style.display = "none";
@@ -2223,7 +2233,7 @@
                                     for (const field in errors) {
                                         toastr.warning(errors[field], field);
                                     }
-                                } 
+                                }
 
                             }
                         }
@@ -2688,6 +2698,17 @@
             const expireDate = $('#pay_secondReminderDate').val();
             const expireTime = $('#pay_secondReminderTime').val();
             const expireNotifText = $('#secondReminderMessage').val();
+
+            if (scheduleId > 0) {
+                smsText.replaceAll("{{تاریخ نوبت}}", PaySMS_scheduleDate);
+                smsText.replaceAll("{{ساعت نوبت}}", PaySMS_scheduleTime);
+
+                remindNotifText.replaceAll("{{ساعت لغو}}", expireTime);
+                remindNotifText.replaceAll("{{تاریخ لغو}}", expireDate);
+
+                expireNotifText.replaceAll("{{تاریخ نوبت}}", PaySMS_scheduleDate);
+                expireNotifText.replaceAll("{{ساعت نوبت}}", PaySMS_scheduleTime);
+            }
 
             const method = 'POST';
             const route = '/Notification/Create';

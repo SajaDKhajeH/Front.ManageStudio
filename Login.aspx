@@ -5,14 +5,14 @@
 <html lang="en" direction="rtl" dir="rtl" style="direction: rtl">
 <head>
     <base href="../../../">
-    <title><%Response.Write(SpecialStudio.Enamad.Title);%></title>
+    <title><%Response.Write(SpecialStudio.StudioName);%></title>
     <meta name="description" content="" />
     <meta name="keywords" content="آتلیه" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta charset="utf-8" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:type" content="article" />
-    <meta property="og:title" content="<%Response.Write(SpecialStudio.Enamad.Title);%>" />
+    <meta property="og:title" content="<%Response.Write(SpecialStudio.StudioName);%>" />
     <%Response.Write(SpecialStudio.Enamad.MetaTag);%>
     <meta property="og:url" content="https://keenthemes.com/metronic" />
     <meta property="og:site_name" content="Keenthemes | Metronic" />
@@ -100,7 +100,10 @@
                         </div>
                     </div>
                 </div>
-                <%Response.Write(SpecialStudio.Enamad.HTML); %>
+                   <br />
+                        <%Response.Write(SpecialStudio.Enamad.HTML); %>
+                    <br />
+                
             </div>
             <div class="d-flex flex-center flex-column-auto p-10">
                 <div class="d-flex align-items-center fw-bold fs-6">
