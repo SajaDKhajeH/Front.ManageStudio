@@ -2823,7 +2823,7 @@
     </script>
     <script>
         document.addEventListener('DOMContentLoaded', function () {
-            const isMobile = window.innerWidth < 768 || window.innerHeight < 1024; // شناسایی دستگاه (موبایل)
+            const isMobile = window.innerWidth <= 768; // شناسایی دستگاه (موبایل)
             // جلوگیری از انتخاب اولیه در هنگام باز شدن
             $(document).on('select2:open', function () {
                 const dropdown = $('.select2-container--open .select2-dropdown'); // دریافت منوی بازشده
