@@ -905,7 +905,6 @@
                         <select id="turn_family"
                             onchange="fillTurnProjects();"
                             data-control="select2"
-
                             class="form-select form-select-solid select2-hidden-accessible">
                         </select>
                     </div>
@@ -2826,47 +2825,47 @@
 
     </script>
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const isMobile = window.innerWidth <= 768; // شناسایی دستگاه (موبایل)
-            // جلوگیری از انتخاب اولیه در هنگام باز شدن
-            $(document).on('select2:open', function () {
-                const dropdown = $('.select2-container--open .select2-dropdown'); // دریافت منوی بازشده
-                if (isMobile) {
-                    const searchField = document.querySelector('.select2-search__field');
-                    if (searchField) {
-                        searchField.focus(); // دستیابی به فوکوس جستجو
-                    }
-                    // تغییر تنظیمات برای موبایل
-                    dropdown.css({
-                        position: 'fixed',
-                        top: 0,
-                        left: 0,
-                        width: '100%',
-                        height: '100%',
-                        zIndex: 9999,
-                        backgroundColor: '#fff'
-                    });
+        //document.addEventListener('DOMContentLoaded', function () {
+        //    const isMobile = window.innerWidth <= 768; // شناسایی دستگاه (موبایل)
+        //    // جلوگیری از انتخاب اولیه در هنگام باز شدن
+        //    $(document).on('select2:open', function () {
+        //        const dropdown = $('.select2-container--open .select2-dropdown'); // دریافت منوی بازشده
+        //        if (isMobile) {
+        //            const searchField = document.querySelector('.select2-search__field');
+        //            if (searchField) {
+        //                searchField.focus(); // دستیابی به فوکوس جستجو
+        //            }
+        //            // تغییر تنظیمات برای موبایل
+        //            dropdown.css({
+        //                position: 'fixed',
+        //                top: 0,
+        //                left: 0,
+        //                width: '100%',
+        //                height: '100%',
+        //                zIndex: 9999,
+        //                backgroundColor: '#fff'
+        //            });
 
-                    const searchBox = $('.select2-container--open .select2-search--dropdown');
-                    searchBox.css({
-                        padding: '15px',
-                        backgroundColor: '#f7f9fc',
-                        borderBottom: '1px solid #ddd'
-                    });
+        //            const searchBox = $('.select2-container--open .select2-search--dropdown');
+        //            searchBox.css({
+        //                padding: '15px',
+        //                backgroundColor: '#f7f9fc',
+        //                borderBottom: '1px solid #ddd'
+        //            });
 
-                    const inputBox = $('.select2-container--open .select2-search--dropdown input');
-                    inputBox.css({
-                        width: '90%',
-                        margin: '0 auto',
-                        height: '40px',
-                        border: '1px solid #ddd',
-                        borderRadius: '6px',
-                        padding: '5px',
-                        fontSize: '16px'
-                    });
-                }
-            });
-        });
+        //            const inputBox = $('.select2-container--open .select2-search--dropdown input');
+        //            inputBox.css({
+        //                width: '90%',
+        //                margin: '0 auto',
+        //                height: '40px',
+        //                border: '1px solid #ddd',
+        //                borderRadius: '6px',
+        //                padding: '5px',
+        //                fontSize: '16px'
+        //            });
+        //        }
+        //    });
+        //});
 
         function ajaxCallErrorLog(err) {
             console.log(err.responseText);
