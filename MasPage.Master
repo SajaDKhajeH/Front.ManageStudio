@@ -904,7 +904,9 @@
                         <label>خانواده</label>
                         <select id="turn_family"
                             onchange="fillTurnProjects();"
-                            class="form-select form-select-solid">
+                            data-control="select2"
+
+                            class="form-select form-select-solid select2-hidden-accessible">
                         </select>
                     </div>
                     <div class="row mb-3">
@@ -2824,14 +2826,6 @@
 
     </script>
     <script>
-        function KeyPrerssSelect2(e) {
-            alert(1);
-            const isArrowClicked = $(e.target).hasClass('select2-selection__arrow'); // بررسی اینکه آیا فلش کلیک شده است
-            if (!isArrowClicked) {
-                e.preventDefault(); // جلوگیری از عملکرد پیش‌فرض اگر روی فلش کلیک نشده باشد
-                e.stopPropagation(); // جلوگیری از حباب‌سازی رویداد
-            }
-        }
         document.addEventListener('DOMContentLoaded', function () {
             const isMobile = window.innerWidth <= 768; // شناسایی دستگاه (موبایل)
             // جلوگیری از انتخاب اولیه در هنگام باز شدن
