@@ -2,11 +2,7 @@
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
-using System.Linq;
 
-/// <summary>
-/// Summary description for Captcha
-/// </summary>
 public class Captcha
 {
     public static Random r = new Random();

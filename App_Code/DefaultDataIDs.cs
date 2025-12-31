@@ -1,12 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Web;
-
-/// <summary>
-/// Summary description for DefaultDataIDs
-/// </summary>
-public class DefaultDataIDs
+﻿public class DefaultDataIDs
 {
     public static long DefaultSMS_Wellcome_ToFamily = 15;
     public static long DefaultSMS_Wellcome_ToFamily_FromHospital = 34;

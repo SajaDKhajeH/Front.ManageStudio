@@ -2,9 +2,6 @@
 using System;
 using System.IO;
 
-/// <summary>
-/// Summary description for StartUpCodes
-/// </summary>
 public class StartUpCodes
 {
     public static void RegisterCustomFonts()

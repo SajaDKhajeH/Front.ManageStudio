@@ -59,7 +59,7 @@
 <body>
     <div class="payment-container">
         <img src="<%Response.Write(SpecialStudio.Logo); %>" alt="لوگوی آتلیه" class="payment-logo">
-        <h3 class="fw-bold"><%Response.Write(Settings.StudioName); %></h3>
+        <h3 class="fw-bold"><%Response.Write(SpecialStudio.StudioName); %></h3>
         <hr>
         <h5 class="text-primary">نام خانواده: <span class="fw-bold" id="familyTitle"></span></h5>
         <h5 class="text-danger">مبلغ قابل پرداخت: <span class="fw-bold" id="payPrice"></span></h5>

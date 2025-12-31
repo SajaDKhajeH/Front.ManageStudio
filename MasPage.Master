@@ -757,7 +757,7 @@
 
                         <label class="fs-6 fw-bold mb-2">توضیحات</label>
                         <input type="text" placeholder="توضیحات" maxlength="1001" class="form-control mb-3" id="pay_desc">
-                        <button onclick="SetPay()" id="btn_SetPaid" class="btn btn-success">ثبت پرداختی</button>
+                        <button onclick="SetPay(this)" id="btn_SetPaid" class="btn btn-success">ثبت پرداختی</button>
                     </div>
                     <!-- فرم پرداخت آنلاین -->
                     <div id="payOnlineFields" style="display: none;">
@@ -902,9 +902,7 @@
                 <div class="modal-body py-10 px-lg-20">
                     <div id="div_Family_For_Request" style="margin: 3px">
                         <label>خانواده</label>
-                        <select id="turn_family"
-                            onchange="fillTurnProjects();"
-                            class="form-select form-select-solid">
+                        <select id="turn_family" data-dropdown-parent="#appointmentModal" onchange="fillTurnProjects();" data-control="select2" class="form-select form-select-solid select2-hidden-accessible">
                         </select>
                     </div>
                     <div class="row mb-3">
@@ -1221,7 +1219,7 @@
 
             });
         };
-        function SetPay() {
+        function SetPay(button) {
             var pay_desc = document.getElementById("pay_desc").value;
             var pay_PaidType = document.getElementById('pay_PaidType').value;
             var pay_RefNumber = document.getElementById('pay_RefNumber').value;
@@ -1286,6 +1284,18 @@
             }
 
 
+            let btn = $(button);
+            let defaultText = btn.html();
+            function setDisable() {
+                btn.attr('disabled', 'disabed');
+                btn.html('لطفاً منتظر بمانید ...');
+            }
+            function setEnable() {
+                btn.removeAttr('disabled');
+                btn.html(defaultText);
+            }
+            setDisable();
+
             let createPaymentCommand =
             {
                 familyId: familyId,
@@ -1298,9 +1308,11 @@
                 desc: pay_desc,
                 date: date,
                 time: time,
-                scheduleId: scheduleId
+                scheduleId: scheduleId,
+                shortUrlPaymentType: getShortUrlPaymentType()
             };
             ajaxPost('/Pay/Create', createPaymentCommand, function (res) {
+                setTimeout(setEnable, 256);
                 if (res.success) {
                     toastr.success('سند پرداخت ذخیره شد', "موفق");
                     CloseModalPayFactor();
@@ -1318,7 +1330,8 @@
                     ShowError(res.message);
                 }
             }, function (err) {
-
+                ajaxCallErrorLog(err);
+                setTimeout(setEnable, 256);
             });
 
         }
@@ -2661,6 +2674,17 @@
 
         }
 
+
+
+        function getShortUrlPaymentType() {
+            const scheduleDepositEnum = 1;
+            const projectDebitEnum = 2;
+
+            const isScheduleDeposit = $('#m_SetPaidPrice').attr('isScheduleDeposit') === 'true'
+
+            return isScheduleDeposit ? scheduleDepositEnum : projectDebitEnum;
+        }
+
         function SendSMSPay(button) {
 
             var pay_PaidPrice = $("#pay_PaidPriceOnline").val();
@@ -2685,8 +2709,6 @@
             let scheduleId = $('#m_SetPaidPrice').attr('scheduleId') || null;
             if (scheduleId == 0)
                 scheduleId = null;
-
-            const isScheduleDeposit = $('#m_SetPaidPrice').attr('isScheduleDeposit') === 'true'
 
             const acceptRulesBeforePay = $("#termsCheckbox").is(":checked");
 
@@ -2713,8 +2735,6 @@
             const method = 'POST';
             const route = '/Notification/Create';
 
-            const scheduleDepositEnum = 1;
-            const projectDebitEnum = 2;
 
             let createNotifCommand =
             {
@@ -2734,7 +2754,7 @@
                 expireDate,
                 expireTime,
                 expireNotifText,
-                shortUrlPaymentType: isScheduleDeposit ? scheduleDepositEnum : projectDebitEnum
+                shortUrlPaymentType: getShortUrlPaymentType()
             };
 
             let btn = $(button);
@@ -2802,14 +2822,6 @@
 
     </script>
     <script>
-        function KeyPrerssSelect2(e) {
-            alert(1);
-            const isArrowClicked = $(e.target).hasClass('select2-selection__arrow'); // بررسی اینکه آیا فلش کلیک شده است
-            if (!isArrowClicked) {
-                e.preventDefault(); // جلوگیری از عملکرد پیش‌فرض اگر روی فلش کلیک نشده باشد
-                e.stopPropagation(); // جلوگیری از حباب‌سازی رویداد
-            }
-        }
         document.addEventListener('DOMContentLoaded', function () {
             const isMobile = window.innerWidth <= 768; // شناسایی دستگاه (موبایل)
             // جلوگیری از انتخاب اولیه در هنگام باز شدن
