@@ -1579,15 +1579,7 @@
         }
         function togglePaymentFields() {
 
-            const scheduleId = $('#m_SetPaidPrice').attr('scheduleId') || null;
-            if (!scheduleId || scheduleId == 0) {
-                alert('شناسه نوبت یافت نشد!');
-                $("#KeyforPaySMSText").text("{{لینک}}");
-                return;
-            }
-            else {
-                $("#KeyforPaySMSText").text("{{لینک}}");
-            }
+            $("#KeyforPaySMSText").text("{{لینک}}");
 
             var payOnlineFields = document.getElementById("payOnlineFields");
             var payInPersonFields = document.getElementById("payInPersonFields");
@@ -1595,47 +1587,51 @@
             if (isOnlinePayment) {
                 payOnlineFields.style.display = "block";
                 payInPersonFields.style.display = "none";
+
+
+            const scheduleId = $('#m_SetPaidPrice').attr('scheduleId') || null;
+            if (!scheduleId || scheduleId == 0) {
+                return;
+            }
+
+              let query = `?id=${scheduleId}`;
+              ajaxGet('/Schedule/GetScheduleDepositState' + query, function (res) {
+                  if (res.success) {
+                      let data = res.data;
+                      //گرفتن تاریخ و ساعت نوبت
+                      PaySMS_scheduleDate = data.date;
+                      PaySMS_scheduleTime = data.time;
+
+                      let isDepositPaid = data.isPaid;
+                      let lastSmsSent = data.isSmsSent;
+                      if (isDepositPaid || lastSmsSent) {
+                          document.getElementById('sendSMSDepositDiv').style.display = 'none';
+                          document.getElementById('infoLabelsContainer').style.display = 'block';
+                          if (isDepositPaid) {
+                              showDepositPaidInfo(data.amount, data.date, data.time);
+                          }
+                          if (lastSmsSent) {
+                              showDepositSmsInfo(data.date, data.time, data.smsCreatedBy);
+                          }
+                      }
+                      else {
+                          document.getElementById('sendSMSDepositDiv').style.display = 'block';
+                          document.getElementById('infoLabelsContainer').style.display = 'none';
+
+                          $('#firstReminderMessage').val(data.reminderNotifText);
+                          $('#secondReminderMessage').val(data.cancelNotifText);
+                      }
+                  }
+                  else {
+                      ShowError(res.message);
+                  }
+              }, function (err) {
+                  ajaxCallErrorLog(err);
+              });
+
             } else {
                 payOnlineFields.style.display = "none";
                 payInPersonFields.style.display = "block";
-
-
-                let query = `?id=${scheduleId}`;
-                ajaxGet('/Schedule/GetScheduleDepositState' + query, function (res) {
-                    if (res.success) {
-                        let data = res.data;
-                        alert(data.date);
-                        alert(data.time);
-                        //گرفتن تاریخ و ساعت نوبت
-                        PaySMS_scheduleDate = data.date;
-                        PaySMS_scheduleTime = data.time;
-
-                        let isDepositPaid = data.isPaid;
-                        let lastSmsSent = data.isSmsSent;
-                        if (isDepositPaid || lastSmsSent) {
-                            document.getElementById('sendSMSDepositDiv').style.display = 'none';
-                            document.getElementById('infoLabelsContainer').style.display = 'block';
-                            if (isDepositPaid) {
-                                showDepositPaidInfo(data.amount, data.date, data.time);
-                            }
-                            if (lastSmsSent) {
-                                showDepositSmsInfo(data.date, data.time, data.smsCreatedBy);
-                            }
-                        }
-                        else {
-                            document.getElementById('sendSMSDepositDiv').style.display = 'block';
-                            document.getElementById('infoLabelsContainer').style.display = 'none';
-
-                            $('#firstReminderMessage').val(data.reminderNotifText);
-                            $('#secondReminderMessage').val(data.cancelNotifText);
-                        }
-                    }
-                    else {
-                        ShowError(res.message);
-                    }
-                }, function (err) {
-                    ajaxCallErrorLog(err);
-                });
             }
         }
         function showDepositSmsInfo(sentDate, sentTime, sentBy) {
@@ -2604,7 +2600,7 @@
                         toastr.success('نوبت لغو شد');
                     }
                 }, function (err) {
-
+                    ajaxCallErrorLog(err);
                 });
             }
         };
@@ -2642,11 +2638,25 @@
             $("#header_modalSetPay").text(title);
 
             $('#m_SetPaidPrice').modal('show');
-            $('.lbl-beiane-price').each(function () {
-                this.innerHTML = `مبلغ بیعانه (${currency})`;
-            });
 
-            let query = '?id=' + familyId;
+            let notificationKey = '';
+
+            if(isScheduleDeposit) {
+               notificationKey = 'SchedulePayUrl';
+               $('#reminderCheckbox').parent().removeAttr('hidden','hidden');
+               $('.lbl-beiane-price').each(function () {
+                    this.innerHTML = `مبلغ بیعانه (${currency})`;
+                });
+            } else {
+               notificationKey = 'InvoicePayUrl';
+               $('#reminderCheckbox').parent().attr('hidden','hidden');
+               $('.lbl-beiane-price').each(function () {
+                    this.innerHTML = `مبلغ (${currency})`;
+               });
+            }
+
+
+            let query = `?id=${familyId}&notificationKey=${notificationKey}`;
             ajaxGet('/Family/GetFamilyNotification' + query, function (res) {
                 if (!res.success) {
                     alert(res.message);
@@ -2671,7 +2681,7 @@
                     $("#pay_sendSMSToLabel").text("ارسال به:");
                 }
             }, function (err) {
-
+                ajaxCallErrorLog(err);
             });
 
         }
