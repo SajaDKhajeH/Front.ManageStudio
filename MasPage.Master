@@ -832,7 +832,7 @@
                                     </div>
                                 </div>
                                 <textarea class="form-control mb-3" id="firstReminderMessage" rows="2" placeholder="متن پیامک یادآوری اول را وارد کنید..."></textarea>
-                                <p class="text-info fw-bold small">{{لینک}}-{{تاریخ لغو}}-{{ساعت لغو}}</p>
+                                <p class="text-info fw-bold small">{{لینک}}</p>
 
                                 <label class="fs-6 fw-bold mb-2">زمانی که پرداخت لغو می‌شود:</label>
                                 <div class="row mb-2">
@@ -844,7 +844,7 @@
                                     </div>
                                 </div>
                                 <textarea class="form-control mb-3" id="secondReminderMessage" rows="2" placeholder="متن پیامک لغو نوبت را وارد کنید..."></textarea>
-                                <p class="text-info fw-bold small">{{تاریخ نوبت}}-{{ساعت نوبت}}</p>
+                                <%--<p class="text-info fw-bold small">{{تاریخ نوبت}}-{{ساعت نوبت}}</p>--%>
                                 <p class="text-danger fw-bold small">در صورت عدم پرداخت تا این زمان، نوبت اتوماتیک لغو خواهد شد.</p>
                             </div>
 
@@ -1586,7 +1586,7 @@
                 return;
             }
             else {
-                $("#KeyforPaySMSText").text("{{تاریخ نوبت}}-{{ساعت نوبت}}-{{لینک}}");
+                $("#KeyforPaySMSText").text("{{لینک}}");
             }
 
             var payOnlineFields = document.getElementById("payOnlineFields");
@@ -1604,6 +1604,8 @@
                 ajaxGet('/Schedule/GetScheduleDepositState' + query, function (res) {
                     if (res.success) {
                         let data = res.data;
+                        alert(data.date);
+                        alert(data.time);
                         //گرفتن تاریخ و ساعت نوبت
                         PaySMS_scheduleDate = data.date;
                         PaySMS_scheduleTime = data.time;
@@ -2721,16 +2723,22 @@
             const expireTime = $('#pay_secondReminderTime').val();
             const expireNotifText = $('#secondReminderMessage').val();
 
-            if (scheduleId > 0) {
-                smsText.replaceAll("{{تاریخ نوبت}}", PaySMS_scheduleDate);
-                smsText.replaceAll("{{ساعت نوبت}}", PaySMS_scheduleTime);
+            //if (scheduleId > 0) {
+            //    alert(PaySMS_scheduleDate);
+            //    alert(PaySMS_scheduleTime);
+            //    smsText.replaceAll("{{تاریخ نوبت}}", PaySMS_scheduleDate);
+            //    smsText.replaceAll("{{ساعت نوبت}}", PaySMS_scheduleTime);
 
-                remindNotifText.replaceAll("{{ساعت لغو}}", expireTime);
-                remindNotifText.replaceAll("{{تاریخ لغو}}", expireDate);
+            //    remindNotifText.replaceAll("{{ساعت لغو}}", expireTime);
+            //    remindNotifText.replaceAll("{{تاریخ لغو}}", expireDate);
 
-                expireNotifText.replaceAll("{{تاریخ نوبت}}", PaySMS_scheduleDate);
-                expireNotifText.replaceAll("{{ساعت نوبت}}", PaySMS_scheduleTime);
-            }
+            //    expireNotifText.replaceAll("{{تاریخ نوبت}}", PaySMS_scheduleDate);
+            //    expireNotifText.replaceAll("{{ساعت نوبت}}", PaySMS_scheduleTime);
+
+            //    alert(smsText);
+            //    alert(remindNotifText);
+            //    alert(expireNotifText);
+            //}
 
             const method = 'POST';
             const route = '/Notification/Create';
