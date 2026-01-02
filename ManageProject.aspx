@@ -479,7 +479,7 @@
                 <button onclick="btnChecklistClicked('${item.id}');" class="btn btn-sm btn-light-info">
                     <i class="bi bi-check2"></i> چک لیست
                 </button>
-                <button class="btn btn-sm btn-light-primary" onclick="modalBeianeClicked('${item.id}','${item.debtAmount}');">
+                <button class="btn btn-sm btn-light-primary" onclick="modalBeianeClicked(${item.familyId},${item.id},'${item.debtAmount}','${item.family}');">
                     <i class="bi bi-currency-dollar"></i> ${item.debt ? `پرداختی بدهی` : `بیعانه`}
                 </button>
                 <button class="btn btn-sm btn-light-primary" onclick="window.open('AddEditFactor.aspx?projectId=${item.id}&familyId=${item.familyId}&date=${encodeURIComponent(item.date)}', '_blank'); ">
@@ -522,8 +522,8 @@
             ajaxGet(route + query, success, error);
         }
 
-        function modalBeianeClicked(projectId, PaidPrice = 0) {
-            showModalBeiane(0, projectId, 0, PaidPrice);
+        function modalBeianeClicked(familyId, projectId, PaidPrice = 0, familyTitle) {
+            showModalBeiane(familyId, projectId, 0, PaidPrice, 'دریافت وجه از ' + familyTitle);
         }
 
         function groupByMonth(items) {
