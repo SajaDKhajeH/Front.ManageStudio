@@ -1640,6 +1640,7 @@
         }
 
         function showDepositPaidInfo(amount, date, time) {
+            document.querySelector("#depositSmsInfo").style.display = "none";
             document.querySelector("#depositPaidInfo").style.display = "block";
             document.querySelector("#depositPaidInfo .flex-grow-1 > .fw-bold").innerText =
                 `بیعانه به مبلغ ${amount} تومان در تاریخ ${date} و ساعت ${time} پرداخت شده است.`;
