@@ -1609,8 +1609,7 @@
                           document.getElementById('infoLabelsContainer').style.display = 'block';
                           if (isDepositPaid) {
                               showDepositPaidInfo(data.amount, data.date, data.time);
-                          }
-                          if (lastSmsSent) {
+                          } else if (lastSmsSent) {
                               showDepositSmsInfo(data.date, data.time, data.smsCreatedBy);
                           }
                       }
