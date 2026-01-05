@@ -1634,13 +1634,14 @@
             }
         }
         function showDepositSmsInfo(sentDate, sentTime, sentBy) {
+            document.querySelector("#depositSmsInfo").classList.remove("d-none");
             document.querySelector("#depositSmsInfo").style.display = "block";
             document.querySelector("#depositSmsInfo .flex-grow-1 > .fw-bold").innerText =
                 `پیامک بیعانه در تاریخ ${sentDate} و ساعت ${sentTime} توسط ${sentBy} ارسال شده است.`;
         }
 
         function showDepositPaidInfo(amount, date, time) {
-            document.querySelector("#depositSmsInfo").style.display = "none";
+            document.querySelector("#depositSmsInfo").classList.add("d-none");
             document.querySelector("#depositPaidInfo").style.display = "block";
             document.querySelector("#depositPaidInfo .flex-grow-1 > .fw-bold").innerText =
                 `بیعانه به مبلغ ${amount} تومان در تاریخ ${date} و ساعت ${time} پرداخت شده است.`;
