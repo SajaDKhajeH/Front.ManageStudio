@@ -523,6 +523,8 @@
         }
 
         function modalBeianeClicked(familyId, projectId, PaidPrice = 0, familyTitle) {
+            if (PaidPrice < 0)
+                PaidPrice = 0;
             showModalBeiane(familyId, projectId, 0, PaidPrice, 'دریافت وجه از ' + familyTitle);
         }
 
