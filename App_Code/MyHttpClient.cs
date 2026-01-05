@@ -98,6 +98,13 @@ public class MyHttpClient
     }
     public async Task<string> GetRawAsync(string route)
     {
-        return await GetRawAsync<string>(route);
+        try
+        {
+            return await GetRawAsync<string>(route);
+        }
+        catch
+        {
+            return "";
+        }
     }
 }
