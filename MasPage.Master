@@ -901,7 +901,7 @@
                 </div>
                 <div class="modal-body py-10 px-lg-20">
                     <div id="div_Family_For_Request" style="margin: 3px">
-                        <label>خانواده</label>
+                        <label>مشتری</label>
                         <select id="turn_family" data-dropdown-parent="#appointmentModal" onchange="fillTurnProjects();" data-control="select2" class="form-select form-select-solid select2-hidden-accessible">
                         </select>
                     </div>
@@ -1029,7 +1029,7 @@
                         </div>
                         <div class="row g-9 mb-7">
                             <div class="col-md-4 fv-row">
-                                <input type="text" maxlength="50" id="f_title" class="form-control" placeholder="عنوان خانواده" />
+                                <input type="text" maxlength="50" id="f_title" class="form-control" placeholder="عنوان مشتری" />
                             </div>
                             <div class="col-md-4 fv-row">
                                 <input id="f_phone" maxlength="14" class="form-control" placeholder="شماره منزل" value="" />
@@ -1437,7 +1437,7 @@
             var turn_Location = document.getElementById("turn_Location").value;
 
             if (!selectedFamily) {
-                toastr.warning('لطفاً ابتدا خانواده را مشخص کنید');
+                toastr.warning('لطفاً ابتدا مشتری را مشخص کنید');
                 return;
             }
             if (!turn_Type) {
@@ -1483,7 +1483,7 @@
             ajaxAuthCall(method, route, createScheduleCommand, function (res) {
                 setEnable();
                 if (res.success) {
-                    toastr.success('اطلاعات خانواده ذخیره شد', "موفق");
+                    toastr.success('اطلاعات مشتری ذخیره شد', "موفق");
                     closeModalRequest();
                     loadAppointments(0);
                 }
@@ -1906,7 +1906,7 @@
             var f_InviteType = $("#f_InviteType").val();
 
             if (!title) {
-                toastr.warning('لطفاً عنوان خانواده را وارد کنید', 'عنوان خانواده');
+                toastr.warning('لطفاً عنوان مشتری را وارد کنید', 'عنوان مشتری');
                 return;
             }
 
@@ -1957,7 +1957,7 @@
             ajaxAuthCall(method, route, createFamilyCommand, function (res) {
                 btnAddEdit_ChangeDisable("btn_submitdataFamily", false);
                 if (res.success) {
-                    toastr.success('اطلاعات خانواده ذخیره شد', "موفق");
+                    toastr.success('اطلاعات مشتری ذخیره شد', "موفق");
                     closeModalFamily();
                     loadTableDataFamily();
                 }
@@ -2584,7 +2584,7 @@
                         return;
                     }
                     if (res.data.isConfirmationNeeded) {
-                        SendSMSCancelTurn = confirm("آیا پیامک لغو برای خانواده ارسال شود؟");
+                        SendSMSCancelTurn = confirm("آیا پیامک لغو برای مشتری ارسال شود؟");
                         route += '&IsConfirmedSendNotif=' + SendSMSCancelTurn;
                         ajaxDelete(route, function (res) {
                             if (!res.success) {

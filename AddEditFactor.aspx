@@ -79,7 +79,7 @@
                     <div class="row g-10">
                         <div class="col-lg-3">
                             <br />
-                            <label>انتخاب خانواده</label>
+                            <label>انتخاب مشتری</label>
                             <select id="factor_Family" data-control="select2" class="form-select form-select-solid select2-hidden-accessible" style="margin: 3px" data-placeholder="انتخاب مشتری">
                             </select>
                             <br />

@@ -177,7 +177,7 @@
                 let query = `?id=${id}`;
                 ajaxDelete('/Family/Delete' + query, function (res) {
                     if (res.success) {
-                        toastr.success('خانواده با موفقیت حذف شد', "موفق");
+                        toastr.success('مشتری با موفقیت حذف شد', "موفق");
                         loadTableDataFamily();
                         //GetCustomer_ForCombo();//TODO::????
                     }
@@ -232,7 +232,7 @@
             });
         }
         $(document).ready(function () {
-            $("#master_PageTitle").text("خانواده ها");
+            $("#master_PageTitle").text("مشتریان");
             $("#s_pageSize").val("5");
             fillInfo();
             $('#filter_From_Date').persianDatepicker({

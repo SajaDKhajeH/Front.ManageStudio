@@ -213,7 +213,7 @@
                             <thead class="table-primary">
                                 <tr>
                                     <th class="min-w-50px">ردیف</th>
-                                    <th class="min-w-130px">عنوان خانواده</th>
+                                    <th class="min-w-130px">عنوان مشتری</th>
                                     <th class="min-w-100px">نام فرزند</th>
                                     <th class="min-w-100px">نام پدر</th>
                                     <th class="min-w-100px">نام مادر</th>
@@ -530,7 +530,7 @@
             document.getElementById("btnEditRequestModal").click();
             openModalRequest(requestId, time, date, turnid, desc, photographerId, duration, locationId, projectId, familyId);
             document.getElementById("div_Family_For_Request").style.display = "none";
-            document.getElementById("header_modalSetRequest").textContent = "اصلاح نوبت خانواده " + title;
+            document.getElementById("header_modalSetRequest").textContent = "اصلاح نوبت مشتری " + title;
         };
         // مقداردهی اولیه
         updateWeek(0);
