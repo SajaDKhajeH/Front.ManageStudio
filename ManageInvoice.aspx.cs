@@ -84,12 +84,14 @@ namespace AdakStudio
                     { "SumFactor", factorDetail.SumPrice.ToPrice(priceUnit) },
                     { "DiscountPrice", factorDetail.DiscountPrice.ToPrice(priceUnit) },
                     { "FinanStatus", factorDetail.FinalPrice.ToPrice(priceUnit) },
+                    { "DepositPrice", factorDetail.FinalPrice.ToPrice(priceUnit) },
                     { "CustomerAddress", factorDetail.FamilyAddress },
                     { "AggrementDate", factorDetail.Date },
 
 
                     { "Name_Men", factorDetail.FatherFirstName },
                     { "Family_Men", factorDetail.FatherLastName },
+                    { "FamilyTitle", factorDetail.FamilyTitle },
                     { "Mobile_Men", factorDetail.FatherMobile },
                     { "Name_Women", factorDetail.MotherFirstName },
                     { "Family_Women", factorDetail.MotherLastName },
