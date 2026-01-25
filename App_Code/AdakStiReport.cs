@@ -42,7 +42,15 @@ public class AdakStiReportBuilder
     {
         foreach (var variable in variables)
         {
-            Report.Dictionary.Variables[variable.Key].Value = variable.Value;
+            try
+            {
+                Report.Dictionary.Variables[variable.Key].Value = variable.Value;
+            }
+            catch
+            {
+
+            }
+
         }
         return this;
     }

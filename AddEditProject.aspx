@@ -118,7 +118,7 @@
                     <form id="projectForm">
                         <div class="row mb-4">
                             <div class="col-md-4">
-                                <label class="form-label required">خانواده</label>
+                                <label class="form-label required">مشتری</label>
                                 <select id="familySelect" onchange="fillProjectTitle();" data-dropdown-parent="#kt_post" data-control="select2" class="form-select form-select-solid select2-hidden-accessible" required>
                                     <!-- آپشن‌های خانواده -->
                                 </select>
@@ -778,7 +778,7 @@
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 id="smsModalTitle" class="modal-title">ارسال پیامک به خانواده</h5>
+                    <h5 id="smsModalTitle" class="modal-title">ارسال پیامک به مشتری</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button>
                 </div>
                 <div class="modal-body">
@@ -823,7 +823,7 @@
 
         // Example function for checking approval
         function checkApproval() {
-            const approvalStatus = confirm("آیا خانواده قوانین را تایید کرده‌اند؟");
+            const approvalStatus = confirm("آیا مشتری قوانین را تایید کرده‌اند؟");
             if (approvalStatus) {
                 alert("تایید انجام شد!");
             } else {
@@ -1681,7 +1681,7 @@
             isRulesSms = false;
             $('#lbl_message_keyword').text('{{عنوان خانواده}}-{{مبلغ بدهی}}-{{لینک پرداخت}}');
             $('#txtMessageText').val('');
-            $('#smsModalTitle').html('ارسال پیامک به خانواده');
+            $('#smsModalTitle').html('ارسال پیامک به مشتری');
         }
 
 
@@ -1895,7 +1895,7 @@
 
             let familyId = $('#familySelect').val();
             if (!familyId) {
-                toastr.warning('لطفاً خانواده را انتخاب کنید', 'خانواده');
+                toastr.warning('لطفاً مشتری را انتخاب کنید', 'مشتری');
                 return;
             }
 
