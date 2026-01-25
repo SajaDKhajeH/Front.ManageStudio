@@ -108,9 +108,9 @@
                             </div>
                              <div class="col-md-2">
                             <select data-placeholder="انتخاب مشتری">
-                                <option value="0">همه خانواده ها</option>
-                                <option value="1">فقط خانواده های بدهکار</option>
-                                <option value="2">فقط خانواده های بستانکار</option>
+                                <option value="0">همه مشتریان</option>
+                                <option value="1">فقط مشتریان بدهکار</option>
+                                <option value="2">فقط مشتریان بستانکار</option>
                             </select>
                                  </div>
                             <div class="col-md-2">
@@ -126,7 +126,7 @@
                             <thead class="table-primary">
                                 <tr>
                                     <th class="min-w-130px"><input type="checkbox" title="انتخاب" /></th>
-                                    <th class="min-w-130px">عنوان خانواده</th>
+                                    <th class="min-w-130px">عنوان مشتری</th>
                                     <th class="min-w-100px">شماره همراه</th>
                                     <th class="min-w-100px">مجموع بدهکاری</th>
                                     <th class="min-w-100px">مجموع تخفیف</th>
@@ -281,7 +281,7 @@
         }
 
         function fillFamiliesAsync() {
-            const defaultOption = '<option value="0">انتخاب خانواده</option>';
+            const defaultOption = '<option value="0">انتخاب مشتری</option>';
             ajaxGet('/Family/GetAllFamilies', function (families) {
                 const options = families.map(family =>
                     `<option value="${family.id}">${family.title}</option>`

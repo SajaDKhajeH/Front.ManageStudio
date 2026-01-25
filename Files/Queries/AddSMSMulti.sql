@@ -22,7 +22,7 @@ BEGIN TRY
 	DECLARE @now DATETIME=GETDATE()
 	IF @CountFamily=0 OR @CountFamily IS null
 		BEGIN
-			SET @Message=N'لطفا خانواده ای رو انتخاب کنید'	
+			SET @Message=N'لطفا مشتری ای رو انتخاب کنید'	
 			SET @HasError=1
 			RETURN 0
 		END

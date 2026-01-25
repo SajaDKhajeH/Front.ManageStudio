@@ -260,7 +260,7 @@
             getHospitalsForCMBAsync(false, (html) => {
                 hospitalsHtml = html;
             });
-            $("#master_PageTitle").text("ثبت خانواده در بیمارستان");
+            $("#master_PageTitle").text("ثبت مشتری در بیمارستان");
             addFamily_FromHospital_Setting(true);
             ResetFeildsFamily_Hospital();
         });

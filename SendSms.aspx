@@ -331,9 +331,9 @@
                             <textarea id="messageText" placeholder="متن پیام خود را وارد کنید..." oninput="updateCharCount()"></textarea>
                             <div class="char-count" id="charCount">0 کاراکتر</div>
                             <div class="keywords">
-                                <div class="keyword" onclick="addKeyword('عنوان خانوادگی')">عنوان خانوادگی</div>
-                                <div class="keyword" onclick="addKeyword('نام کامل آقا')">نام کامل آقا</div>
-                                <div class="keyword" onclick="addKeyword('نام کامل خانم')">نام کامل خانم</div>
+                                <div class="keyword" onclick="addKeyword('عنوان خانواده')">عنوان خانواده</div>
+                                <div class="keyword" onclick="addKeyword('نام مرد')">نام کامل آقا</div>
+                                <div class="keyword" onclick="addKeyword('نام بانو')">نام کامل خانم</div>
                             </div>
                             <br />
                             <div class="row">
@@ -349,7 +349,7 @@
                                     </label>
                                 </div>
                                 <div class="col-md-5">
-                                    <button class="submit-btn btn-primary" onclick="sendSMS()">ارسال پیام</button>
+                                    <button class="submit-btn btn-primary" onclick="sendSMS(this)">ارسال پیام</button>
                                 </div>
                             </div>
                         </div>
@@ -385,7 +385,7 @@
         }
 
         // ارسال پیامک
-        function sendSMS() {
+        function sendSMS(button) {
             const sendToFather = document.getElementById("sendToFather").checked;
             const sendToMother = document.getElementById("sendToMother").checked;
             const message = document.getElementById("messageText").value;
@@ -396,30 +396,76 @@
                     selectedFamily.push(parseInt(c.id.replace("ch_", "")));
                 }
             });
-            $.ajax({
-                type: "POST",
-                url: "SendSms.aspx/SendSMS",
-                data: JSON.stringify({
-                    sendToFather, sendToMother, message, selectedFamily
-                }),
-                contentType: "application/json; charset=utf-8",
-                dataType: "json",
-                success: function (msg) {
-                    if (msg.d.Result == false) {
-                        ShowError(msg.d.Message);
-                    }
-                    else {
-                        toastr.success("ثبت پیام در صف با موفقیت انجام شد", "موفق");
-                        const checkboxes = document.querySelectorAll(".customer-checkbox");
-                        checkboxes.forEach(cb => cb.checked = false);
-                        selectedFamily_SMS = 0;
-                        $("#countSelectd").text(selectedFamily_SMS);
-                    }
-                },
-                error: function () {
-                    alert("خطا در دریافت داده‌ها");
+
+
+            const method = 'POST';
+            const route = '/Notification/CreateGeneral';
+
+
+            let createNotificationCommand =
+            {
+                familyIds: selectedFamily,
+                text: message,
+                sendToFather: sendToFather,
+                sendToMother: sendToMother
+            };
+
+            let btn = $(button);
+            let defaultText = btn.html();
+            function setDisable() {
+                btn.attr('disabled', 'disabed');
+                btn.html('لطفاً منتظر بمانید ...');
+            }
+            function setEnable() {
+                setTimeout(function () {
+                    btn.removeAttr('disabled');
+                    btn.html(defaultText);
+                }, 256);
+            }
+
+            setDisable();
+
+            ajaxAuthCall(method, route, createNotificationCommand, function (res) {
+                setEnable();
+                if (res.success) {
+                    toastr.success('پیامک با موفقیت ارسال شد', "موفق");
+                    const checkboxes = document.querySelectorAll(".customer-checkbox");
+                    checkboxes.forEach(cb => cb.checked = false);
+                    selectedFamily_SMS = 0;
+                    $("#countSelectd").text(selectedFamily_SMS);
                 }
+                else {
+                    ShowError(res.message);
+                }
+            }, function (err) {
+                setEnable();
+                ajaxCallErrorLog(err);
             });
+
+            //$.ajax({
+            //    type: "POST",
+            //    url: "SendSms.aspx/CreateGeneral",
+            //    data: JSON.stringify({
+            //        sendToFather, sendToMother, message, selectedFamily
+            //    }),
+            //    contentType: "application/json; charset=utf-8",
+            //    dataType: "json",
+            //    success: function (msg) {
+            //        if (msg.d.Result == false) {
+            //            ShowError(msg.d.Message);
+            //        }
+            //        else {
+            //            toastr.success("ثبت پیام در صف با موفقیت انجام شد", "موفق");
+            //            const checkboxes = document.querySelectorAll(".customer-checkbox");
+            //            checkboxes.forEach(cb => cb.checked = false);
+            //            selectedFamily_SMS = 0;
+            //            $("#countSelectd").text(selectedFamily_SMS);
+            //        }
+            //    },
+            //    error: function () {
+            //        alert("خطا در دریافت داده‌ها");
+            //    }
+            //});
         }
 
         // انتخاب همه مشتریان
@@ -511,7 +557,7 @@
                         `
                             <input id='ch_${row.id}' onclick='selectOneCustomer(this)' type='checkbox' class='customer-checkbox' />
                         `;
-                    
+
                     tbody.append(`
                          <tr>
                               <td>${actions}</td>
