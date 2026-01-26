@@ -1604,6 +1604,8 @@
 
                       let isDepositPaid = data.isPaid;
                       let lastSmsSent = data.isSmsSent;
+                      let isRulesAccepted = data.RulesAccepted;
+
                       if (isDepositPaid || lastSmsSent) {
                           document.getElementById('sendSMSDepositDiv').style.display = 'none';
                           document.getElementById('infoLabelsContainer').style.display = 'block';
