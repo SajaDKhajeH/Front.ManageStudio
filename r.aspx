@@ -238,8 +238,8 @@
             });
         } else {
             const guid = params.get('guid');
-            const id = params.get('invoice');
-            if (guid && id > 0) {
+            const id = 0;// params.get('invoice');
+            if (guid) {
                 $('#invoice-container').attr('style', 'display: flex');
                 $('#payment-container').attr('style', 'display: none');
                 PrintFactor(id, guid);

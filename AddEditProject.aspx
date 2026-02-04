@@ -727,35 +727,6 @@
         </div>
     </div>
 
-    <%--مدال کنسل کردن نوبت ها--%>
-    <div class="modal fade" id="modalCancel" tabindex="-1" aria-labelledby="modalCancelLabel" aria-hidden="true">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <form onsubmit="return validateCancelReason()">
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="modalCancelLabel">علت کنسلی نوبت</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button>
-                    </div>
-                    <div class="modal-body">
-                        <div class="mb-3">
-                            <label for="cmb-cancel-reason" class="form-label">علت کنسلی</label>
-                            <select id="cmb-cancel-reason" class="form-select">
-                            </select>
-                        </div>
-                        <div class="mb-3">
-                            <label for="cancelReasonDesc" class="form-label">توضیحات (حداقل ۵ کلمه)</label>
-                            <textarea class="form-control" id="cancelReasonDesc" rows="3" required></textarea>
-                            <div class="text-danger mt-2 d-none" id="cancelError">لطفاً حداقل ۵ کلمه وارد کنید.</div>
-                        </div>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" onclick="btnCancelSecheduleClicked();" class="btn btn-danger">تأیید کنسلی</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-
     <%--ثبت لاگ--%>
     <!-- Popover Container -->
     <div id="addLogPopover" class="popover bs-popover-top" role="tooltip" style="display: none; position: absolute; z-index: 1050;">
@@ -1872,12 +1843,6 @@
     <%--schedules--%>
     <script>
 
-        async function btnCancelSecheduleClicked() {
-            let ok = await cancelSecheduleAsync();
-            if (ok) {
-                await showSchedulesAsync();
-            }
-        }
 
         async function btnUndoCancelScheduleClicked(id) {
             let ok = await undoCancelScheduleAsync(id);
@@ -2492,7 +2457,7 @@
 
             const actionButton = isCancelled
                 ? `<button onclick=btnUndoCancelScheduleClicked('${item.id}'); class="btn btn-sm btn-outline-success">بازگرداندن</button>`
-                : `<button onclick=btnModalCancelScheduleClicked('${item.id}'); class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#modalCancel">کنسل کردن</button>`;
+                : `<button onclick=btnModalCancelScheduleClicked('${item.id}'); class="btn btn-sm btn-danger">کنسل کردن</button>`;
 
             return `
                   <tr ${isCancelled ? 'class="table-warning"' : ''}>

@@ -1092,6 +1092,36 @@
             </div>
         </div>
     </div>
+
+    <%--مدال کنسل کردن نوبت ها--%>
+    <div class="modal fade" id="modalCancel" tabindex="-1" aria-labelledby="modalCancelLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form onsubmit="return validateCancelReason()">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="modalCancelLabel">علت کنسلی نوبت</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="cmb-cancel-reason" class="form-label">علت کنسلی</label>
+                            <select id="cmb-cancel-reason" class="form-select">
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="cancelReasonDesc" class="form-label">توضیحات (حداقل ۵ کلمه)</label>
+                            <textarea class="form-control" id="cancelReasonDesc" rows="3" required></textarea>
+                            <div class="text-danger mt-2 d-none" id="cancelError">لطفاً حداقل ۵ کلمه وارد کنید.</div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" onclick="btnCancelSecheduleClicked();" class="btn btn-danger">تأیید کنسلی</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <script src="assets/js/basic-data/forcmb.js"></script>
     <script>var hostUrl = "assets/";</script>
     <%--ویرایش رمز عبور--%>
@@ -1589,44 +1619,46 @@
                 payInPersonFields.style.display = "none";
 
 
-            const scheduleId = $('#m_SetPaidPrice').attr('scheduleId') || null;
-            if (!scheduleId || scheduleId == 0) {
-                return;
-            }
+                const scheduleId = $('#m_SetPaidPrice').attr('scheduleId') || null;
+                if (!scheduleId || scheduleId == 0) {
+                    return;
+                }
 
-              let query = `?id=${scheduleId}`;
-              ajaxGet('/Schedule/GetScheduleDepositState' + query, function (res) {
-                  if (res.success) {
-                      let data = res.data;
-                      //گرفتن تاریخ و ساعت نوبت
-                      PaySMS_scheduleDate = data.date;
-                      PaySMS_scheduleTime = data.time;
+                let query = `?id=${scheduleId}`;
+                ajaxGet('/Schedule/GetScheduleDepositState' + query, function (res) {
+                    if (res.success) {
+                        let data = res.data;
+                        //گرفتن تاریخ و ساعت نوبت
+                        PaySMS_scheduleDate = data.date;
+                        PaySMS_scheduleTime = data.time;
 
-                      let isDepositPaid = data.isPaid;
-                      let lastSmsSent = data.isSmsSent;
-                      if (isDepositPaid || lastSmsSent) {
-                          document.getElementById('sendSMSDepositDiv').style.display = 'none';
-                          document.getElementById('infoLabelsContainer').style.display = 'block';
-                          if (isDepositPaid) {
-                              showDepositPaidInfo(data.amount, data.date, data.time);
-                          } else if (lastSmsSent) {
-                              showDepositSmsInfo(data.date, data.time, data.smsCreatedBy);
-                          }
-                      }
-                      else {
-                          document.getElementById('sendSMSDepositDiv').style.display = 'block';
-                          document.getElementById('infoLabelsContainer').style.display = 'none';
+                        let isDepositPaid = data.isPaid;
+                        let lastSmsSent = data.isSmsSent;
+                        let isRulesAccepted = data.rulesAccepted;
 
-                          $('#firstReminderMessage').val(data.reminderNotifText);
-                          $('#secondReminderMessage').val(data.cancelNotifText);
-                      }
-                  }
-                  else {
-                      ShowError(res.message);
-                  }
-              }, function (err) {
-                  ajaxCallErrorLog(err);
-              });
+                        if (isDepositPaid || lastSmsSent) {
+                            document.getElementById('sendSMSDepositDiv').style.display = 'none';
+                            document.getElementById('infoLabelsContainer').style.display = 'block';
+                            if (isDepositPaid) {
+                                showDepositPaidInfo(data.amount, data.date, data.time);
+                            } else if (lastSmsSent) {
+                                showDepositSmsInfo(data.date, data.time, data.smsCreatedBy);
+                            }
+                        }
+                        else {
+                            document.getElementById('sendSMSDepositDiv').style.display = 'block';
+                            document.getElementById('infoLabelsContainer').style.display = 'none';
+
+                            $('#firstReminderMessage').val(data.reminderNotifText);
+                            $('#secondReminderMessage').val(data.cancelNotifText);
+                        }
+                    }
+                    else {
+                        ShowError(res.message);
+                    }
+                }, function (err) {
+                    ajaxCallErrorLog(err);
+                });
 
             } else {
                 payOnlineFields.style.display = "none";
@@ -2500,6 +2532,7 @@
         let scheduleCancelingId = '';
 
         async function btnModalCancelScheduleClicked(id) {
+            $('#modalCancel').modal('show');
             scheduleCancelingId = id;
             await ajaxGet('/BasicData/GetCancelScheduleReasons', function (items) {
                 let options = items.map(item =>
@@ -2507,6 +2540,18 @@
                 ).join('');
                 $('#cmb-cancel-reason').html(options);
             });
+        }
+
+
+        async function btnCancelSecheduleClicked() {
+            let ok = await cancelSecheduleAsync();
+            if (ok) {
+                try {
+                    await showSchedulesAsync();
+                } catch {
+                    loadAppointments(0);
+                }
+            }
         }
 
         function cancelSecheduleAsync() {
@@ -2642,18 +2687,18 @@
 
             let notificationKey = '';
 
-            if(isScheduleDeposit) {
-               notificationKey = 'SchedulePayUrl';
-               $('#reminderCheckbox').parent().removeAttr('hidden','hidden');
-               $('.lbl-beiane-price').each(function () {
+            if (isScheduleDeposit) {
+                notificationKey = 'SchedulePayUrl';
+                $('#reminderCheckbox').parent().removeAttr('hidden', 'hidden');
+                $('.lbl-beiane-price').each(function () {
                     this.innerHTML = `مبلغ بیعانه (${currency})`;
                 });
             } else {
-               notificationKey = 'InvoicePayUrl';
-               $('#reminderCheckbox').parent().attr('hidden','hidden');
-               $('.lbl-beiane-price').each(function () {
+                notificationKey = 'InvoicePayUrl';
+                $('#reminderCheckbox').parent().attr('hidden', 'hidden');
+                $('.lbl-beiane-price').each(function () {
                     this.innerHTML = `مبلغ (${currency})`;
-               });
+                });
             }
 
 

@@ -170,7 +170,7 @@
         let pageSize = 5;
         var totalRecordsSMSQueue = 0;
         var selectedSMSs = 0;
-       
+
         // انتخاب همه پیام ها
         function selectAllSMS(checkbox) {
             const checkboxes = document.querySelectorAll(".customer-checkbox");
@@ -211,38 +211,53 @@
             const tbody = $("#dt_SMS");
             tbody.empty(); // پاک کردن داده‌های قدیمی
             let query = `?pageIndex=${pageIndex}&pageSize=${pageSize}&searchText=${searchText}`;
-            
-            if(filter_From_Date){
+
+            if (filter_From_Date) {
                 query += `&fromDate=${filter_From_Date}`;
             }
-            if(filter_To_Date){
+            if (filter_To_Date) {
                 query += `&toDate=${filter_To_Date}`;
             }
-            if(filter_Family){
+            if (filter_Family) {
                 query += `&familyId=${filter_Family}`;
             }
-            if(filter_Causer){
+            if (filter_Causer) {
                 query += `&creatorId=${filter_Causer}`;
             }
-            if(OnlyQueued){
+            if (OnlyQueued) {
                 query += `&isFailed=${true}`;
             }
-            
+
             ajaxGet('/Notification/GetNotifications' + query, function (res) {
                 const data = res.items;
                 const totalRecords = res.totalCount;
 
+
+
                 data.forEach(row => {
-                    tbody.append(`
-                    <tr>
-                        <td>${row.mobile}</td>
-                        <td>${row.text}</td>
-                        <td>${convertEnglishToPersianNumbers(row.creationDateTime)}</td>
-                        <td>${row.creator}</td>
-                        <td>${row.statusText}</td>
-                        <td>${convertEnglishToPersianNumbers(row.sendDateTime)}</td>
-                    </tr>
-        `);
+
+                    //if (Status == -1)
+                    //    return "خطا";
+                    //if (Status == 1)
+                    //    return "ارسال نشده";
+                    //if (Status == 2)
+                    //    return "درانتظارارسال";
+                    //if (Status == 3)
+                    //    return "ارسال شده";
+                    //return "نامشخص";
+
+                    const retryHtml = `<button onclick="btnRetryClicked(this,'${row.id}');">تلاش مجدد</button>`;
+                    tbody.append
+                        (`
+                        <tr>
+                            <td>${row.mobile}</td>
+                            <td>${row.text}</td>
+                            <td>${convertEnglishToPersianNumbers(row.creationDateTime)}</td>
+                            <td>${row.creator}</td>
+                            <td>${row.statusText} ${row.status == -1 ? retryHtml : ''}</td>
+                            <td>${convertEnglishToPersianNumbers(row.sendDateTime)}</td>
+                        </tr>
+                    `);
                 });
 
                 $("#pageIndex").text(pageIndex + 1);
@@ -254,6 +269,55 @@
                     toastr.error("خطا در دریافت اطلاعات", "خطا");
                 });
         }
+
+        function btnRetryClicked(button, ids) {
+
+            const method = 'POST';
+            const route = '/Notification/RetrySend';
+
+            var retryIds = [];
+
+            if (ids.includes(',')) {
+                ids.split(',').forEach(x => retryIds.push(parseInt(x)));
+            } else {
+                retryIds.push(parseInt(ids));
+            }
+
+            let retrySendNotificationCommand =
+            {
+                ids: retryIds
+            };
+
+            let btn = $(button);
+            let defaultText = btn.html();
+            function setDisable() {
+                btn.attr('disabled', 'disabed');
+                btn.html('لطفاً منتظر بمانید ...');
+            }
+            function setEnable() {
+                setTimeout(function () {
+                    btn.removeAttr('disabled');
+                    btn.html(defaultText);
+                }, 256);
+            }
+
+            setDisable();
+
+            ajaxAuthCall(method, route, retrySendNotificationCommand, function (res) {
+                setEnable();
+                if (res.success) {
+                    loadTableDataSMS();
+                }
+                else {
+                    ShowError(res.message);
+                }
+            }, function (err) {
+                setEnable();
+                ajaxCallErrorLog(err);
+            });
+
+        }
+
         $(document).ready(function () {
             $("#master_PageTitle").text("پیام های ارسالی");
             $("#s_pageSize").val("5");

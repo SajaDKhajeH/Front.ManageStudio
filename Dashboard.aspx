@@ -395,6 +395,14 @@
                         appointmentBtnDel.textContent = `🗑`;
                         appointmentBtnDel.onclick = () => RequestDelete(app.id);
                         appointmentsCell.appendChild(appointmentBtnDel);
+
+                        //افزودن یک باتن برای لغو نوبت
+                        const appointmentBtnCancel = document.createElement('button');
+                        appointmentBtnCancel.className = 'btnDataTable btnDataTable-delete';
+                        appointmentBtnCancel.textContent = `C`;
+                        appointmentBtnCancel.onclick = () => btnModalCancelScheduleClicked(app.id.toString());
+                        appointmentsCell.appendChild(appointmentBtnCancel);
+
                         //کلید دریافت بیعانه
                         const appointmentBtnPay = document.createElement('button');
                         appointmentBtnPay.className = 'btnDataTable btnDataTable-print';
@@ -469,6 +477,12 @@
                 appointmentBtnDel.textContent = `🗑`;
                 appointmentBtnDel.onclick = () => RequestDelete(app.id);
                 appointmentsCellRezerv.appendChild(appointmentBtnDel);
+                //افزودن یک باتن برای لغو نوبت
+                const appointmentBtnCancel = document.createElement('button');
+                appointmentBtnCancel.className = 'btnDataTable btnDataTable-delete';
+                appointmentBtnCancel.textContent = `C`;
+                appointmentBtnCancel.onclick = () => btnModalCancelScheduleClicked(app.id.toString());
+                appointmentsCellRezerv.appendChild(appointmentBtnCancel);
                 //کلید دریافت بیعانه
                 const appointmentBtnPay = document.createElement('button');
                 appointmentBtnPay.className = 'btnDataTable btnDataTable-print';
