@@ -1002,6 +1002,11 @@
         function getPageQuery() {
             let query = '?a=1';
 
+            const filterText = $('#filterInput').val();
+            if (filterText) {
+                query += `&filterText=${filterText}`;
+            }
+
             const familyId = $('#filter_Family').val();
             if (familyId && familyId != '0') {
                 query += `&familyId=${familyId}`;
@@ -1082,6 +1087,12 @@
         }
         function setPageQuery() {
             let params = new URLSearchParams(document.location.search);
+
+            
+            const filterText = params.get("filterText");
+            if (filterText) {
+                $('#filterInput').val(filterText);
+            }
 
             const familyId = params.get("familyId");
             if (familyId) {
