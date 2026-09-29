@@ -79,17 +79,31 @@
                     <div class="row g-10">
                         <div class="col-lg-3">
                             <br />
-                            <label>انتخاب مشتری</label>
-                            <select id="factor_Family" data-control="select2" class="form-select form-select-solid select2-hidden-accessible" style="margin: 3px" data-placeholder="انتخاب مشتری">
-                            </select>
-                            <br />
+                          <%--  <label>انتخاب مشتری</label>--%>
+
+                      <%--      <select id="factor_Family" data-control="select2" class="form-select form-select-solid select2-hidden-accessible" style="margin: 3px" data-placeholder="انتخاب مشتری">
+                            </select>--%>
+
+
+
+<%--                            <div class="family-selector-container" id="div_factorFamily">
+                                <div class="family-display" id="factor_familyDisplay">انتخاب خانواده</div>
+                                <button class="select-button" id="factor_familyButton">انتخاب</button>
+                                <div class="popup-box-family" id="factor_familypopupBox">
+                                    <div class="search-container">
+                                        <input type="text" placeholder="جستجوی خانواده..." id="factor_familysearchBox">
+                                    </div>
+                                    <ul class="family-list" id="factor_familyList">
+                                        <!-- داده‌ها از دیتابیس اضافه می‌شود -->
+                                    </ul>
+                                </div>
+                            </div>--%>
                             <div class="row">
                                 <div class="col-lg-12">
                                     <label>تاریخ فاکتور</label>
                                     <input style="margin: 3px" class="form-control datepicker selectedShamsiDate" id="factor_Date" />
                                 </div>
                             </div>
-                            <br />
                             <div class="row">
                                 <div class="col-lg-12 d-none">
                                     <label>مالیات روی فاکتور محاسبه شود</label>
@@ -106,9 +120,7 @@
                         </div>
                         <div class="col-lg-9">
                             <div class="tabs-container">
-                                <button class="tab-button active" data-tab="productsTab">اقلام</button>
-                                <button class="tab-button" onclick="GetLogs()" data-tab="logTab">تغییرات فاکتور</button>
-                                <button class="tab-button" data-tab="picTab">عکس ها</button>
+                                <button class="tab-button active" data-tab="productsTab">خدمات</button>
                             </div>
                             <div class="tabs-content">
                                 <div class="tab-content active" id="productsTab">
@@ -252,15 +264,6 @@
             }
             updateTable();
         }
-
-        async function fillFamiliesAsync() {
-            await ajaxGet('/Family/GetAllFamilies', function (families) {
-                const options = families.map(family =>
-                    `<option value="${family.id}">${family.title}</option>`
-                ).join('');
-                $('#factor_Family').html(options);
-            });
-        }
         let taxPercent = 0;
         let invoiceTaxPercent = 0;
         async function showTaxPercentAsync() {
@@ -295,8 +298,6 @@
                 $('#payableAmountWithTax').html('0');
             }
         }
-
-
     </script>
     <script>
         function fillControls() {
@@ -350,10 +351,6 @@
             if (familyId == undefined || familyId == '0' || familyId == 0 || familyId == 'undefined')
                 familyId = 0;
 
-            if (familyId > 0) {
-                $("#factor_Family").val(familyId);
-                $("#factor_Family").change();
-            }
 
             turnId = parseInt(params.get("turnid"));
             if (isNaN(turnId)) {
@@ -364,6 +361,10 @@
                 GetInfoForEditFactor(factorId);
             }
             else {
+                setupFamilySelector(
+                    'factor_family',
+                    familyId.toString());
+
                 let date = params.get("date");
                 if (date != null && date != undefined && date != 'undefined' && date) {
                     date = decodeURIComponent(date);
@@ -386,7 +387,8 @@
             switchDiscountType();
             fillControls();
 
-            await fillFamiliesAsync();
+            //await fillFamiliesAsync();
+
 
             await showTaxPercentAsync();
 
@@ -406,7 +408,7 @@
             document.getElementById("payableAmount").textContent = 0;
             document.getElementById("factor_discountPercent").value = "0";
             document.getElementById("div_Pay_A_Discount").style.display = "block";
-            document.getElementById('factor_Family').style.display = 'block';
+            document.getElementById('div_factorFamily').style.display = 'block';
         }
         function GetLogs() {
             if (!factorId) {
@@ -459,8 +461,12 @@
                 }
 
                 let data = res.data;
+
+                setupFamilySelector(
+                    'factor_family',
+                    data.familyId.toString());
+
                 $("#master_PageTitle").text("جزئیات فاکتور " + data.invoiceNumber);
-                $("#factor_Family").val(data.familyId);
                 $("#factor_Date").val(data.date);
                 $("#factor_Desc").val(data.desc);
 
@@ -473,9 +479,9 @@
                 }
 
 
+                //set readonly famili-selector:
+                document.getElementById('factor_familyButton').style.display = 'none';
 
-                document.getElementById('factor_Family').style.display = 'none';
-                $("#factor_Family").change();
                 Productitems = data.invoiceDetails;
                 switchDiscountType();
 
@@ -602,11 +608,10 @@
             updateTable();
         }
     </script>
-    <!--اسکریپ مربوط به مدال ثبت فاکتور -->
     <script>
         const modalSetFactor = document.getElementById('m_SetFactor');
         function SetFactor() {
-            var familyId = $("#factor_Family").val();
+            var familyId = $("#factor_familyDisplay").attr('data-id');
             var factor_Date = $("#factor_Date").val();
 
             let factor_discountPercent = 0.0;

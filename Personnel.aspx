@@ -308,6 +308,7 @@
                         <li class="nav-item" route="" id="tab-menus"><a class="nav-link" data-bs-toggle="tab" href="#tab-menus-content">منوها</a></li>
                         <li class="nav-item" route="GetProjectStatuses" id="tab-project-status"><a class="nav-link" data-bs-toggle="tab" href="#tab-project-status-content">وضعیت پروژه</a></li>
                         <li class="nav-item" route="GetDesignerSteps" id="tab-photo-steps"><a class="nav-link" data-bs-toggle="tab" href="#tab-photo-steps-content">مراحل آماده‌سازی عکس</a></li>
+                        <li class="nav-item" route="GetAlbumSteps" id="tab-album-steps"><a class="nav-link" data-bs-toggle="tab" href="#tab-album-steps-content">مراحل آماده‌سازی آلبوم</a></li>
                         <li class="nav-item" route="GetEditorSteps" id="tab-video-steps"><a class="nav-link" data-bs-toggle="tab" href="#tab-video-steps-content">مراحل آماده‌سازی فیلم</a></li>
                         <li class="nav-item" route="GetProjectTypes" id="tab-project-types"><a class="nav-link" data-bs-toggle="tab" href="#tab-project-types-content">نوع پروژه‌ها</a></li>
                     </ul>
@@ -365,6 +366,25 @@
                                         </tr>
                                     </thead>
                                     <tbody id="table-tab-photo-steps">
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- تب مراحل آماده‌سازی آلبوم -->
+                        <div class="tab-pane fade" id="tab-album-steps-content">
+                            <h6 class="mb-3">مراحل آماده‌سازی آلبوم</h6>
+                            <div class="table-responsive">
+                                <table class="table table-bordered align-middle text-center">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>مرحله</th>
+                                            <th>مشاهده <input type="checkbox" onclick="ChangeAllCheckBox(this,'table-tab-album-steps','can-view')" class="select-allCheckbox_OnMenuTab" /></th>
+                                            <th>جابجایی به ستون جلوتر <input type="checkbox" onclick="ChangeAllCheckBox(this,'table-tab-album-steps','go-next')" class="select-allCheckbox_OnMenuTab" /></th>
+                                            <th>جابجایی به ستون عقب تر <input type="checkbox" onclick="ChangeAllCheckBox(this,'table-tab-album-steps','go-pre')" class="select-allCheckbox_OnMenuTab" /></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="table-tab-album-steps">
                                     </tbody>
                                 </table>
                             </div>
@@ -851,6 +871,7 @@
 
             $('#table-tab-project-types').empty();
             $('#table-tab-photo-steps').empty();
+            $('#table-tab-album-steps').empty();
             $('#table-tab-video-steps').empty();
             $('#table-tab-project-status').empty();
             $('#table-tab-menus').empty();
@@ -860,6 +881,7 @@
 
             $('#tab-video-steps').attr('hidden', 'hidden');
             $('#tab-photo-steps').attr('hidden', 'hidden');
+            $('#tab-album-steps').attr('hidden', 'hidden');
             $('#tab-project-status').attr('hidden', 'hidden');
             $('#discountPercentCol').attr('hidden', 'hidden');
 
@@ -867,6 +889,7 @@
                 if (roleId === SecretaryRole) {
                     $('#tab-video-steps').removeAttr('hidden');
                     $('#tab-photo-steps').removeAttr('hidden');
+                    $('#tab-album-steps').removeAttr('hidden');
                     $('#tab-menus').removeAttr('hidden');
                     $('#tab-project-status').removeAttr('hidden');
                     $('#discountPercentCol').removeAttr('hidden');
@@ -879,8 +902,8 @@
 
                 } else {
                     $('#tab-menus').attr('hidden', 'hidden');
-
                     if (roleId === DesignerRole || roleId === DesignSupervisorRole) {
+                        $('#tab-album-steps').removeAttr('hidden');
                         showTab('#tab-photo-steps');
                     } else if (roleId === EditorRole || roleId === EditorSupervisorRole) {
                         showTab('#tab-video-steps');
@@ -1030,12 +1053,14 @@
     <script>
         async function btnSaveUserPermissions(button) {
             let photoSteps = getTableData('table-tab-photo-steps');
+            let albumSteps = getTableData('table-tab-album-steps');
             let videoSteps = getTableData('table-tab-video-steps');
             let projectTypes = getTableData('table-tab-project-types');
             let projectStatuses = getTableData('table-tab-project-status');
             let menus = getTableData('table-tab-menus');
 
             let photoSuccess = true;
+            let albumSuccess = true;
             let videoSuccess = true;
             let projectTypesSuccess = true;
             let projectStatusesSuccess = true;
@@ -1056,6 +1081,8 @@
             try {
                 if (photoSteps.length > 0)
                     photoSuccess = await saveUserPermissions('/AssignDesignerSteps', photoSteps);
+                if (albumSteps.length > 0)
+                    albumSuccess = await saveUserPermissions('/AssignAlbumSteps', albumSteps);
                 if (videoSteps.length > 0)
                     videoSuccess = await saveUserPermissions('/AssignEditorSteps', videoSteps);
                 if (projectTypes.length > 0)
@@ -1065,7 +1092,12 @@
                 if (menus.length > 0)
                     menusSuccess = await saveMenuPermissions(menus);
 
-                if (photoSuccess && videoSuccess && projectTypesSuccess && projectStatusesSuccess && menusSuccess) {
+                if (photoSuccess &&
+                    albumSuccess &&
+                    videoSuccess &&
+                    projectTypesSuccess &&
+                    projectStatusesSuccess &&
+                    menusSuccess) {
                     toastr.success("ثبت دسترسی ها با موفقیت انجام شد");
                     $('#personnelAccessModal').modal('hide');
                 }

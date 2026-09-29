@@ -1,0 +1,776 @@
+﻿.user-label {
+    font-size: 1.3rem; /* اندازه فونت بهتر */
+    font-weight: bold; /* ضخیم‌تر کردن فونت */
+    color: #4c4c6d; /* رنگ خاکستری زیبا */
+    text-transform: capitalize; /* نمایش حرف اول به صورت بزرگ */
+    display: flex; /* نمایش آیکون و متن به صورت خطی */
+    align-items: center; /* تراز کردن به صورت عمودی */
+    white-space: nowrap; /* جلوگیری از شکستن به خط بعدی */
+    color: #f44336; /* رنگ خاکستری روشن */
+}
+
+.remove-family-btn {
+    background-color: transparent;
+    border: none;
+    color: #e74c3c;
+    font-size: 1rem;
+    margin-left: 5px;
+    cursor: pointer;
+    transition: color 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+    .remove-family-btn:hover {
+        color: #c0392b; /* تغییر رنگ هنگام هاور */
+    }
+/* استایل برای موبایل */
+@media (max-width: 600px) {
+    .family-info {
+        flex-basis: 100%; /* نمایش بخش اطلاعات در خط جدا */
+    }
+
+    .family-selector-container {
+        justify-content: space-between; /* تراز کردن آیتم‌ها */
+    }
+}
+/* فیلد انتخاب خانواده */
+.family-selector-container {
+    display: flex;
+    align-items: center;
+    max-width: 400px;
+    margin: auto;
+    position: relative;
+    border: 2px solid #ccc; /* رنگ سبز ملایم */
+    border-radius: 10px; /* گوشه‌های گرد */
+    padding: 5px; /* فضای داخلی برای محتوا */
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* سایه ملایم */
+    transition: all 0.3s ease-in-out; /* انیمیشن برای تغییرات */
+}
+
+    .family-selector-container:hover {
+        border-color: #2ecc71; /* رنگ سبز روشن */
+        box-shadow: 0 6px 10px rgba(0, 0, 0, 0.15); /* سایه عمیق‌تر */
+        transform: translateY(-2px); /* افکت حرکت کوچک به بالا */
+    }
+
+.family-display {
+    flex: 1;
+    border: 1px solid #ccc;
+    padding: 10px;
+    border-radius: 5px;
+    background-color: #f9f9f9;
+    cursor: text;
+    text-align: right;
+    font-size: 14px;
+    outline: none;
+    direction: rtl;
+}
+
+
+
+.select-button {
+    margin-right: 10px;
+    padding: 10px 15px;
+    border: none;
+    background-color: #007bff;
+    color: white;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+    .select-button:hover {
+        background-color: #0056b3;
+    }
+
+/* Popup */
+.popup-box-family {
+    position: absolute;
+    top: 55px;
+    right: 0;
+    width: 400px;
+    max-height: 300px;
+    overflow-y: auto;
+    border: 1px solid #ccc;
+    background-color: white;
+    border-radius: 5px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    z-index: 1000;
+    display: none;
+}
+
+
+    /* Search Field */
+    .popup-box-family .search-container {
+        padding: 10px;
+        border-bottom: 1px solid #ccc;
+    }
+
+        .popup-box-family .search-container input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+    /* Family List */
+    .popup-box-family .family-list {
+        list-style-type: none;
+        padding: 0;
+        margin: 0;
+    }
+
+        .popup-box-family .family-list li {
+            padding: 10px;
+            border-bottom: 1px solid #f1f1f1;
+            cursor: pointer;
+        }
+
+            .popup-box-family .family-list li:hover {
+                background-color: #f1f1f1;
+            }
+
+/* تگ‌های مشتری */
+.family-tags-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 0 4px;
+    margin-top: 6px;
+    width: 100%;
+    min-height: 0;
+    max-height: 80px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    /* وقتی خالیه فضا نگیره */
+    empty-cells: hide;
+}
+
+    .family-tags-container:empty {
+        display: none;
+    }
+
+.family-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    color: #fff;
+    opacity: 0;
+    transform: translateY(-4px);
+    animation: tagFadeIn 0.25s ease forwards;
+    cursor: default;
+    user-select: none;
+    /* جلوگیری از شکستن کلمات */
+    max-width: 150px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+@keyframes tagFadeIn {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ریسپانسیو */
+@media (max-width: 600px) {
+    .family-tags-container {
+        max-height: 64px;
+    }
+
+    .family-tag {
+        font-size: 11px;
+        padding: 2px 8px;
+        max-width: 120px;
+    }
+}
+
+/* For Popup New Add Family*/
+/* ──────────── دکمه «مشتری جدید» ──────────── */
+.new-family-add-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    justify-content: center;
+    padding: 10px 16px;
+    margin: 6px;
+    border: 1px dashed #007bff;
+    border-radius: 8px;
+    background: #f0f7ff;
+    color: #007bff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+    .new-family-add-btn:hover {
+        background: #dbeafe;
+        border-color: #2563eb;
+        color: #2563eb;
+    }
+
+    .new-family-add-btn i {
+        font-size: 14px;
+    }
+
+/* ──────────── پاپ‌آپ افزودن مشتری ──────────── */
+.add-new-family-popup {
+    position: absolute;
+    top: 52px;
+    left: 0;
+    width: 340px;
+    max-width: calc(100vw - 32px);
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+    z-index: 2000;
+    overflow: hidden;
+    animation: slideDown 0.2s ease;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.add-new-family-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    border-bottom: 1px solid #f1f5f9;
+    background: #f8fafc;
+}
+
+.add-new-family-title {
+    font-weight: 700;
+    font-size: 14px;
+    color: #1e293b;
+}
+
+.add-new-family-close {
+    background: none;
+    border: none;
+    font-size: 16px;
+    color: #94a3b8;
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: 4px;
+    transition: all 0.15s;
+}
+
+    .add-new-family-close:hover {
+        background: #fee2e2;
+        color: #ef4444;
+    }
+
+.add-new-family-body {
+    padding: 16px;
+}
+
+.new-family-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #64748b;
+    margin-bottom: 4px;
+    margin-top: 12px;
+}
+
+    .new-family-label:first-child {
+        margin-top: 0;
+    }
+
+    .new-family-label i {
+        font-size: 13px;
+        width: 16px;
+        text-align: center;
+    }
+
+.new-family-input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 14px;
+    color: #1e293b;
+    background: #f8fafc;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    direction: rtl;
+    text-align: right;
+}
+
+    .new-family-input:focus {
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    .new-family-input::placeholder {
+        color: #94a3b8;
+    }
+
+.new-family-input--small {
+    font-size: 13px;
+}
+
+.add-new-family-footer {
+    padding: 12px 16px;
+    border-top: 1px solid #f1f5f9;
+}
+
+.btn-add-new-family {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px;
+    border: none;
+    border-radius: 8px;
+    background: #2563eb;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+    .btn-add-new-family:hover {
+        background: #1d4ed8;
+    }
+
+    .btn-add-new-family:active {
+        background: #1e40af;
+    }
+
+/* ──────────── ریسپانسیو ──────────── */
+@media (max-width: 420px) {
+    .add-new-family-popup {
+        left: -10px;
+        width: calc(100vw - 20px);
+    }
+
+    .add-new-family-body {
+        padding: 12px;
+    }
+
+    .new-family-input {
+        padding: 8px 10px;
+        font-size: 13px;
+    }
+}
+/* ══════════════════════════════════════════════════════════
+   فرم Inline افزودن مشتری
+   ══════════════════════════════════════════════════════════ */
+
+.inline-add-family {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+    margin-top: 8px;
+    animation: slideDown 0.25s ease;
+    width: 100%;
+    box-sizing: border-box;
+    position: relative;
+    z-index: 1;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ──────────── Header ──────────── */
+.add-new-family-header {
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    color: #ffffff;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.add-new-family-title {
+    font-size: 15px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+}
+
+.add-new-family-close {
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    color: #ffffff;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 18px;
+    line-height: 1;
+    transition: all 0.2s;
+}
+
+    .add-new-family-close:hover {
+        background: rgba(255, 255, 255, 0.3);
+        transform: scale(1.1);
+    }
+
+/* ──────────── Body ──────────── */
+.add-new-family-body {
+    padding: 16px;
+}
+
+.new-family-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #475569;
+    margin-bottom: 6px;
+    margin-top: 12px;
+}
+
+    .new-family-label:first-child {
+        margin-top: 0;
+    }
+
+    .new-family-label i {
+        color: #94a3b8;
+        font-size: 14px;
+    }
+
+.new-family-input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 14px;
+    transition: all 0.2s;
+    box-sizing: border-box;
+    font-family: inherit;
+}
+
+    .new-family-input:focus {
+        outline: none;
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+.new-family-input--small {
+    max-width: 220px;
+}
+
+/* ──────────── Footer ──────────── */
+.add-new-family-footer {
+    padding: 12px 16px;
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.btn-add-new-family {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: #ffffff;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s;
+    font-family: inherit;
+}
+
+    .btn-add-new-family:hover:not(:disabled) {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-add-new-family:active:not(:disabled) {
+        transform: translateY(0);
+    }
+
+    .btn-add-new-family:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+/* ──────────── Responsive ──────────── */
+@media (max-width: 768px) {
+    .inline-add-family {
+        border-radius: 10px;
+    }
+
+    .add-new-family-header {
+        padding: 10px 14px;
+    }
+
+    .add-new-family-title {
+        font-size: 14px;
+    }
+
+    .add-new-family-body {
+        padding: 14px;
+    }
+
+    .new-family-input--small {
+        max-width: 100%;
+    }
+
+    .add-new-family-footer {
+        padding: 10px 14px;
+    }
+
+    .btn-add-new-family {
+        width: 100%;
+        justify-content: center;
+    }
+}
+/* ══════════════════════════════════════════════════════
+   آکاردیون مشتری جدید
+   ══════════════════════════════════════════════════════ */
+
+.inline-add-family--accordion {
+    min-width: 360px;
+    max-width: 480px;
+}
+
+/* ─── container آکاردیون ─────────────────────────────── */
+.nf-accordion {
+    display: flex;
+    flex-direction: column;
+}
+
+/* ─── هر آیتم ────────────────────────────────────────── */
+.nf-accordion-item {
+    border-bottom: 1px solid hsl(214, 20%, 92%);
+}
+
+    .nf-accordion-item:last-child {
+        border-bottom: none;
+    }
+
+/* ─── دکمه trigger ───────────────────────────────────── */
+.nf-accordion-trigger {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    text-align: right;
+    transition: background 0.15s;
+    gap: 8px;
+}
+
+    .nf-accordion-trigger:hover {
+        background: hsl(214, 20%, 97%);
+    }
+
+.nf-accordion-trigger-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.nf-accordion-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: hsl(215, 25%, 27%);
+}
+
+/* ─── فلش چرخان ──────────────────────────────────────── */
+.nf-accordion-chevron {
+    color: hsl(214, 15%, 55%);
+    font-size: 11px;
+    transition: transform 0.22s ease;
+    flex-shrink: 0;
+}
+
+.nf-accordion-item--open .nf-accordion-chevron {
+    transform: rotate(180deg);
+}
+
+/* ─── بدنه آکاردیون با انیمیشن ارتفاع ───────────────── */
+.nf-accordion-body {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.25s ease;
+}
+
+.nf-accordion-item--open .nf-accordion-body {
+    grid-template-rows: 1fr;
+}
+
+.nf-accordion-inner {
+    overflow: hidden;
+    padding: 0 16px;
+    transition: padding 0.25s ease;
+}
+
+.nf-accordion-item--open .nf-accordion-inner {
+    padding: 4px 16px 16px;
+}
+
+/* ─── رنگ trigger وقتی باز است ──────────────────────── */
+.nf-accordion-item--open > .nf-accordion-trigger {
+    background: hsl(214, 30%, 97%);
+}
+
+    .nf-accordion-item--open > .nf-accordion-trigger .nf-accordion-label {
+        color: hsl(215, 60%, 35%);
+    }
+
+/* ─── آیکون‌های رنگی بخش‌ها ──────────────────────────── */
+.nf-section-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    flex-shrink: 0;
+}
+
+.nf-section-icon--child {
+    background: hsl(155, 60%, 92%);
+    color: hsl(155, 45%, 32%);
+}
+
+.nf-section-icon--mother {
+    background: hsl(340, 60%, 92%);
+    color: hsl(340, 50%, 38%);
+}
+
+.nf-section-icon--father {
+    background: hsl(220, 70%, 92%);
+    color: hsl(220, 55%, 38%);
+}
+
+/* ─── ردیف فیلدها ────────────────────────────────────── */
+.nf-fields-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.nf-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+/* ─── دکمه‌های جنسیت ─────────────────────────────────── */
+.nf-gender-group {
+    display: flex;
+    gap: 6px;
+}
+
+.nf-gender-option {
+    flex: 1;
+    cursor: pointer;
+}
+
+    .nf-gender-option input[type=radio] {
+        position: absolute;
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+
+.nf-gender-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 8px 6px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    border: 1.5px solid hsl(214, 20%, 88%);
+    background: hsl(214, 20%, 97%);
+    color: hsl(214, 15%, 50%);
+    transition: all 0.15s ease;
+    cursor: pointer;
+    user-select: none;
+}
+
+.nf-gender-btn--male.nf-gender-btn--active {
+    background: hsl(220, 70%, 93%);
+    border-color: hsl(220, 55%, 58%);
+    color: hsl(220, 55%, 32%);
+}
+
+.nf-gender-btn--female.nf-gender-btn--active {
+    background: hsl(340, 60%, 93%);
+    border-color: hsl(340, 50%, 55%);
+    color: hsl(340, 50%, 32%);
+}
+
+.nf-gender-btn:hover:not(.nf-gender-btn--active) {
+    background: hsl(214, 20%, 93%);
+    border-color: hsl(214, 20%, 78%);
+}
+
+/* ─── footer ─────────────────────────────────────────── */
+.inline-add-family--accordion .add-new-family-footer {
+    padding: 12px 16px;
+    border-top: 1px solid hsl(214, 20%);
+}
+/* ─── موبایل ─────────────────────────────────────────── */
+@media (max-width: 480px) {
+    .inline-add-family--accordion {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .nf-fields-row {
+        grid-template-columns: 1fr;
+    }
+}
+/* ─── reduced motion ─────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+    .nf-accordion-body,
+    .nf-accordion-inner,
+    .nf-accordion-chevron,
+    .nf-accordion-trigger,
+    .nf-gender-btn {
+        transition: none;
+    }
+}

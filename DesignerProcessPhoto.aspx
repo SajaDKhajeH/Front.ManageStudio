@@ -129,8 +129,27 @@
                                 <input type="text" id="filterInput" class="form-control" placeholder="جستجو...">
                             </div>
                             <div class="col-md-2">
-                                <select id="filter_Family" data-dropdown-parent="#kt_post" data-control="select2" class="form-select form-select-solid select2-hidden-accessible" data-placeholder="انتخاب مشتری">
-                                </select>
+                                <%--<select id="filter_Family" data-dropdown-parent="#kt_post" data-control="select2" class="form-select form-select-solid select2-hidden-accessible" data-placeholder="انتخاب مشتری">
+                                </select>--%>
+
+                                <div class="family-selector-container" id="div_photoProcess_family">
+                                    <div class="family-display" id="photoProcess_familyDisplay">انتخاب مشتری</div>
+                                    <button class="select-button" id="photoProcess_familyButton">انتخاب</button>
+                                    <button class="btn remove-family-btn" id="photoProcess_familyRemoveButton">
+                                        <i class="fas fa-times"></i>
+                                        <!-- آیکون ضربدر -->
+                                    </button>
+                                    <div class="popup-box-family" id="photoProcess_familypopupBox">
+                                        <div class="search-container">
+                                            <input type="text" placeholder="جستجوی مشتری..." id="photoProcess_familysearchBox">
+                                        </div>
+                                        <ul class="family-list" id="photoProcess_familyList">
+                                            <!-- داده‌ها از دیتابیس اضافه می‌شود -->
+                                        </ul>
+                                    </div>
+                                </div>
+
+
                             </div>
                             <div class="col-md-2">
                                 <select id="filter_Causer">
@@ -175,42 +194,42 @@
             </div>
         </div>
     </div>
-  <div class="modal fade" id="smsModal" tabindex="-1" aria-hidden="true">
-      <div class="modal-dialog">
-          <div class="modal-content">
-              <div class="modal-header">
-                  <h5 class="modal-title">ارسال پیامک به خانواده‌ها</h5>
-                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button>
-              </div>
-              <div class="modal-body">
-                  <textarea id="txtMessageText" class="form-control" rows="4" placeholder="متن پیامک را وارد کنید..."></textarea>
-                  <label class="fs-6 fw-bold mb-2" id="lbl_message_keyword">{{عنوان خانواده}}-{{مبلغ بدهی}}-{{لینک پرداخت}}</label>
-                  <div class="fv-row mb-7">
-                      <div class="col-md-6 fv-row">
-                          <div class="d-flex flex-stack" style="margin: 3px">
-                              <label class="form-check form-switch form-check-custom form-check-solid">
-                                  <input id="chkFather" class="form-check-input" type="checkbox" />
-                                  <span class="form-check-label fw-bold text-dark">ارسال به آقا</span>
-                              </label>
-                          </div>
-                      </div>
-                      <div class="col-md-6 fv-row">
-                          <div class="d-flex flex-stack" style="margin: 3px">
-                              <label class="form-check form-switch form-check-custom form-check-solid">
-                                  <input id="chkMother" class="form-check-input" type="checkbox" />
-                                  <span class="form-check-label fw-bold text-dark">ارسال به خانم</span>
-                              </label>
-                          </div>
-                      </div>
-                  </div>
-              </div>
-              <div class="modal-footer">
-                  <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">بستن</button>
-                  <button type="button" onclick="btnSendMessageClicked(this);" class="btn btn-primary">ارسال</button>
-              </div>
-          </div>
-      </div>
-  </div>
+    <div class="modal fade" id="smsModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">ارسال پیامک به مشتریان</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button>
+                </div>
+                <div class="modal-body">
+                    <textarea id="txtMessageText" class="form-control" rows="4" placeholder="متن پیامک را وارد کنید..."></textarea>
+                    <label class="fs-6 fw-bold mb-2" id="lbl_message_keyword">{{عنوان خانواده}}-{{مبلغ بدهی}}-{{لینک پرداخت}}</label>
+                    <div class="fv-row mb-7">
+                        <div class="col-md-6 fv-row">
+                            <div class="d-flex flex-stack" style="margin: 3px">
+                                <label class="form-check form-switch form-check-custom form-check-solid">
+                                    <input id="chkFather" class="form-check-input" type="checkbox" />
+                                    <span class="form-check-label fw-bold text-dark">ارسال به آقا</span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-6 fv-row">
+                            <div class="d-flex flex-stack" style="margin: 3px">
+                                <label class="form-check form-switch form-check-custom form-check-solid">
+                                    <input id="chkMother" class="form-check-input" type="checkbox" />
+                                    <span class="form-check-label fw-bold text-dark">ارسال به خانم</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">بستن</button>
+                    <button type="button" onclick="btnSendMessageClicked(this);" class="btn btn-primary">ارسال</button>
+                </div>
+            </div>
+        </div>
+    </div>
     <div class="modal fade" id="photoModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-xl">
             <div class="modal-content">
@@ -436,9 +455,9 @@
             //card.setAttribute('data-id', item.id || Math.random());
             card.setAttribute('data-id', item.id);
             card.innerHTML = `
-        <div class="project-days">${(item.remindDays > 0 ? '+' : item.remindDays < 0 ? '-' : '')}${item.remindDays}</div>
+        <div class="project-days">${item.code}</div>
         <h6>${item.title}</h6>
-        <p>خانواده ${item.family}</p>
+        <p>مشتری ${item.family}</p>
         <p>تاریخ شروع: ${item.date}</p>
         ${item.urgent ? '<span class="urgent-label">فوری</span>' : ''}
         <div class="project-footer d-flex flex-column gap-2">
@@ -496,11 +515,26 @@
         <div class="kanban-header" style="background-color: ${status.color};">
             <h5>${label} (${items.length})</h5>
             ${sendSmsHtml}
-            <select class="form-select form-select-sm mt-2 sort-select">
-                <option value="">مرتب‌سازی</option>
-                <option value="asc">قدیمی‌ترین</option>
-                <option value="desc">جدیدترین</option>
-            </select>
+            <div class="row g-9">
+               <div class="col-md-6">
+                    <select class="form-select form-select-sm mt-2 sort-select">
+                        <option value="desc">جدیدترین پروژه</option>
+                        <option value="asc">قدیمی‌ترین پروژه</option>
+                        <option value="desc">بیشترین مبلغ بدهی</option>
+                        <option value="desc">آخرین تغییرات داده شده</option>
+                    </select>
+               </div>
+               <div class="col-md-6">
+                     <select class="form-select form-select-sm mt-2 sort-select">
+                         <option value="50">نمایش 50 پروژه</option>
+                         <option value="100">نمایش 100 پروژه</option>
+                         <option value="500">نمایش 500 پروژه</option>
+                         <option value="1000">نمایش 1000 پروژه</option>
+                         <option value="5000">نمایش 5000 پروژه</option>
+                         <option value="-1">نمایش همه پروژه ها</option>
+                     </select>
+                </div>
+            </div>
         </div>
         <div class="kanban-content p-2 overflow-auto" style="background-color: #f0f0f0; min-height: 150px;"></div>
     `;
@@ -1046,15 +1080,6 @@
                 $('#filter_Designer').html(defaultOption + options);
             });
         }
-        async function fillFamiliesAsync() {
-            const defaultOption = '<option value="0">انتخاب مشتری</option>';
-            await ajaxGet('/Family/GetAllFamilies', function (families) {
-                const options = families.map(family =>
-                    `<option value="${family.id}">${family.title}</option>`
-                ).join('');
-                $('#filter_Family').html(defaultOption + options);
-            });
-        }
         async function getWorkerStepsAsync() {
             let route = '/ProjectWorker/GetDesignerStepsWithDetail';
             await ajaxGet(route, function (res) {
@@ -1080,7 +1105,6 @@
 
             fillInvoiceCreatorsCMBAsync('filter_Causer', false);
             await Promise.all([
-                fillFamiliesAsync(),
                 fillDesignersAsync()
             ]);
         }
@@ -1096,7 +1120,7 @@
 
             await getWorkerStepsAsync();
 
-            await loadPageAsync();
+            await loadPageAsync(false);
 
 
             hideProgress();
@@ -1115,9 +1139,9 @@
             }
 
             let familyId = params.get("familyId");
-            if (familyId) {
-                $('#filter_Family').val(familyId);
-            }
+            setupFamilySelector(
+                'photoProcess_family',
+                familyId);
 
             let designerId = params.get("designerId");
             if (designerId) {
@@ -1149,7 +1173,7 @@
                 query += `&searchText=${searchText}`;
             }
 
-            let familyId = $('#filter_Family').val();
+            let familyId = $("#photoProcess_familyDisplay").attr('data-id');
             if (familyId && familyId != '0') {
                 query += `&familyId=${familyId}`;
             }
@@ -1182,7 +1206,7 @@
         let sourceId;
         let targetId;
 
-        async function loadPageAsync() {
+        async function loadPageAsync(isReload) {
             // Initialize kanbanData keys
             statuses.forEach(status => {
                 if (!kanbanData[status.key]) {
@@ -1191,7 +1215,11 @@
                     kanbanData[status.key].length = 0; // Clear previous items
                 }
             });
-            setPageQuery();
+
+            if (!isReload) {
+                setPageQuery();
+            }
+
             const query = getPageQuery();
             const route = '/ProjectWorker/GetAllProjectsWithDetailForDesigner';
 
@@ -1208,11 +1236,11 @@
                     data.forEach(item => {
 
                         //if (item.statusId !== 0) {
-                            if (kanbanData.hasOwnProperty(item.statusId)) {
-                                kanbanData[item.statusId].push(item);
-                            } else {
-                                console.warn(`Unrecognized statusId: ${item.statusId}`, item);
-                            }
+                        if (kanbanData.hasOwnProperty(item.statusId)) {
+                            kanbanData[item.statusId].push(item);
+                        } else {
+                            console.warn(`Unrecognized statusId: ${item.statusId}`, item);
+                        }
                         //}
                     });
 
@@ -1359,7 +1387,7 @@
             const container = document.getElementById('kanban-container');
             container.innerHTML = '';
             showProgress();
-            await loadPageAsync();
+            await loadPageAsync(true);
             hideProgress();
         }
     </script>

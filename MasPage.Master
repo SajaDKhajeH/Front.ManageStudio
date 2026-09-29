@@ -14,13 +14,14 @@
     <meta property="og:title" content="مدیریت استادیو کودک" />
     <meta property="og:site_name" content="مدیریت آتلیه" />
     <link rel="shortcut icon" href="assets/media/logos/favicon.ico" />
-    <link href="assets/css/persian-datepicker.min.css" rel="stylesheet" />
-    <link href="assets/css/sweetalert2.min.css" rel="stylesheet" />
-    <link href="assets/plugins/custom/fullcalendar/fullcalendar.bundle.css" rel="stylesheet" type="text/css" />
-    <link href="assets/plugins/custom/datatables/datatables.bundle.css" rel="stylesheet" type="text/css" />
+    <link href="assets/css/persian-datepicker.min.css" rel="stylesheet" media="print" onload="this.media='all'" />
+    <link href="assets/css/sweetalert2.min.css" rel="stylesheet" media="print" onload="this.media='all'" />
     <link href="assets/plugins/global/plugins.bundle.rtl.css" rel="stylesheet" type="text/css" />
     <link href="assets/css/style.bundle.rtl.css" rel="stylesheet" type="text/css" />
-    <link href="assets/css/all.min.css" rel="stylesheet" type="text/css" />
+    <link href="assets/css/all.min.css" rel="stylesheet" type="text/css" media="print" onload="this.media='all'" />
+    <link href="assets/css/components/family-selector.css?v=<%Response.Write(Constants.Version); %>" rel="stylesheet" />
+    <link href="assets/css/components/tracking.css?v=<%Response.Write(Constants.Version); %>" rel="stylesheet" />
+    <link href="assets/css/components/tag-selector.css?v=<%Response.Write(Constants.Version); %>" rel="stylesheet" />
 
     <link href="assets/css/progress.threedot.css" rel="stylesheet" />
     <style>
@@ -578,6 +579,300 @@
             color: #333 !important;
         }
     </style>
+    <%--استایل فاکتور--%>
+    <style>
+        .label-tips {
+            display: flex;
+            justify-content: flex-start; /* برای قرار دادن محتوا در سمت راست */
+            margin: 10px; /* حاشیه برای فاصله از لبه */
+            color: red;
+            font-size: 16px
+        }
+    </style>
+
+    <style>
+        .multi-select {
+            width: 400px;
+            position: relative;
+        }
+
+        .select-box {
+            min-height: 48px;
+            background: white;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            padding: 6px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            cursor: pointer;
+        }
+
+        .tag {
+            background: #007bff;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+
+            .tag button {
+                background: none;
+                border: none;
+                color: white;
+                cursor: pointer;
+                font-size: 16px;
+            }
+
+        .search-input {
+            border: none;
+            outline: none;
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .custom-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            margin-top: 5px;
+            max-height: 250px;
+            overflow: auto;
+            display: none;
+            z-index: 100;
+        }
+
+        .custom-ٌdropdown.active {
+            display: block;
+        }
+
+        .option {
+            padding: 10px;
+            cursor: pointer;
+        }
+
+            .option:hover {
+                background: #f0f0f0;
+            }
+
+            .option.selected {
+                background: #dbeafe;
+            }
+    </style>
+    <style>
+        .timeline-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            margin-top: 4px;
+        }
+
+        .timeline-line {
+            width: 2px;
+            flex-grow: 1;
+            background: #e4e6ef;
+            margin: 3px auto;
+        }
+
+        .case-card .card-header {
+            cursor: pointer;
+        }
+
+            .case-card .card-header:hover {
+                background: #f5f8fa;
+            }
+
+        .fu-next-badge {
+            background: #f1faff;
+            border: 1px dashed #009ef7;
+            border-radius: 6px;
+            padding: 6px 10px;
+            font-size: 12px;
+        }
+
+        #fu_family_info {
+            animation: fadeIn .2s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(4px);
+            }
+
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        /* جایگزین استایل my-fu-item */
+        .my-fu-item {
+            border: 2px solid #dee2e6 !important;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.10);
+            margin-bottom: 16px !important;
+            background: #fff;
+        }
+
+            .my-fu-item.overdue-item {
+                border-color: #dc3545 !important;
+                box-shadow: 0 2px 10px rgba(220,53,69,0.18);
+            }
+
+            .my-fu-item .card-header {
+                background: #f8f9fa;
+                border-bottom: 1px solid #dee2e6;
+                border-radius: 8px 8px 0 0;
+                padding: 12px 16px;
+            }
+
+            .my-fu-item.overdue-item .card-header {
+                background: #fff5f5;
+                border-bottom-color: #f5c6cb;
+            }
+
+        .case-card {
+            border: 2px solid #dee2e6 !important;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+
+            .case-card .card-header {
+                background: #f8f9fa;
+                border-bottom: 2px solid #dee2e6;
+                border-radius: 8px 8px 0 0;
+                cursor: pointer;
+            }
+    </style>
+
+    <%--استایل پیگیری ها--%>
+        <style>
+        /* ===== استایل اطلاعات خانواده ===== */
+        .family-info {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0px 5px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+            .family-info:hover {
+                transform: translateY(-5px);
+                box-shadow: 0px 5px 25px rgba(0, 0, 0, 0.2);
+            }
+
+        /* ===== استایل کارت‌های پرونده‌های باز ===== */
+        .tracking-card {
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            background-color: white;
+            box-shadow: 0px 5px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+            .tracking-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            }
+
+        .tracking-card-header {
+            background: #007bff;
+            color: white;
+            padding: 15px;
+            font-size: 16px;
+            text-align: center;
+            border-radius: 10px 10px 0 0;
+        }
+
+        .tracking-card-body {
+            padding: 20px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .tracking-card-footer {
+            text-align: center;
+            padding: 10px;
+            background-color: #f1f1f1;
+            border-radius: 0 0 10px 10px;
+        }
+
+        .btn-card-footer {
+            margin: 10px;
+        }
+        /* استایل کارت‌های پیگیری‌ها */
+        .tracking-detail-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: none;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #fff;
+            margin-bottom: 20px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+            .tracking-detail-card:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            }
+
+        .tracking-detail-card-header {
+            background: linear-gradient(135deg, #17a2b8, #138496);
+            color: white;
+            padding: 10px;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .tracking-detail-card-body {
+            padding: 15px;
+            font-size: 13px;
+            flex: 1;
+        }
+
+        .tracking-detail-card-footer {
+            background-color: #f8f9fa; /* رنگ روشن برای پس‌زمینه */
+            padding: 10px;
+            border-top: 1px solid #dee2e6;
+            display: flex;
+            justify-content: center; /* قرارگیری کلید‌ها در وسط */
+            gap: 10px; /* فاصله بین کلیدها */
+        }
+
+        .edit-btn,
+        .delete-btn {
+            font-size: 12px; /* اندازه نوشته کوچک‌تر */
+            padding: 5px 10px;
+            border-radius: 5px;
+            transition: background-color 0.3s ease;
+        }
+
+            /* هاور کلیدها */
+            .edit-btn:hover {
+                background-color: #ffc107; /* رنگ هاور برای کلید ویرایش */
+                color: white;
+            }
+
+            .delete-btn:hover {
+                background-color: #dc3545; /* رنگ هاور برای کلید حذف */
+                color: white;
+            }
+    </style>
+
+
     <asp:ContentPlaceHolder ID="Head" runat="server"></asp:ContentPlaceHolder>
     <!--end::Global Stylesheets Bundle-->
 </head>
@@ -648,6 +943,12 @@
                             <div class="d-flex align-items-center flex-shrink-0">
                                 <div id="divAdminActions" class="d-flex align-items-center flex-shrink-0">
                                     <button hidden="hidden" class="btn btn-success me-2" onclick="exportExcel(this)" id="exportData">خروجی اکسل</button>
+
+                                    
+
+                                    <button data-bs-toggle="modal" data-bs-target="#trackingModal" hidden="hidden" class="btn btn-warning me-2" id="btnFollowup">
+                                        <i class="fas fa-tasks me-1"></i>پیگیری
+                                    </button>
                                     <button hidden="hidden" class="btn btn-primary me-2" onclick="GoToAddEditProject()" id="gotoFactor">ثبت پروژه</button>
                                     <button hidden="hidden" class="btn btn-primary open-modal-btn" onclick="ResetFeildsFamily()" data-bs-toggle="modal" data-bs-target="#modal_addedit_family" id="Btn_AddRequest">
                                         ثبت مشتری
@@ -656,8 +957,11 @@
                                         ویرایش درخواست
                                     </button>
                                 </div>
-
                                 <div class="d-flex align-items-center ms-1 ms-lg-3">
+                                    <button class="btn btn-icon btn-secondary position-relative me-2" id="btnMyFollowups" onclick="openMyFollowupsModal()" title="پیگیری‌های من">
+                                        <i class="fas fa-bell"></i>
+                                        <span id="myFuBadge" class="badge badge-circle badge-danger position-absolute top-0 start-100 translate-middle fs-9" style="display: none;">0</span>
+                                    </button>
                                     <div class="dropdown">
                                         <button class="btn btn-secondary dropdown-toggle" type="button" id="userMenuButton" data-bs-toggle="dropdown" aria-expanded="false">
                                             <i class="fas fa-user-cog"></i>
@@ -673,24 +977,6 @@
                                     </div>
                                 </div>
                             </div>
-                            <%--<div class="d-flex align-items-center flex-shrink-0">
-                                <%  if (LoginedUser.Role == DefaultDataIDs.Role_Admin || LoginedUser.Role == DefaultDataIDs.Role_Secretary)
-                                    { %>
-                                <button class="btn btn-primary me-2" onclick="GoToAddEditFactor()" id="gotoFactor">ثبت فاکتور</button>
-                                <button class="btn btn-primary open-modal-btn" onclick="ResetFeildsFamily()" data-bs-toggle="modal" data-bs-target="#modal_addedit_family" id="Btn_AddRequest">ثبت مشتری</button>
-                                <%} %>
-                                <button class="btn btn-primary open-modal-btn" id="btnEditRequestModal" data-bs-toggle="modal" data-bs-target="#appointmentModal" style="display: none">ویرایش درخواست</button>
-                                <div class="d-flex align-items-center ms-1 ms-lg-3">
-
-                                    <div onclick="logout()" class="btn btn-icon btn-danger w-30px h-30px w-md-40px h-md-40px" data-kt-menu-trigger="click" data-kt-menu-attach="parent" data-kt-menu-placement="bottom-end">
-                                        <span class="svg-icon svg-icon-1">
-                                            <i class="fas fa-power-off"></i>
-                                            <!-- آیکن shutdown -->
-                                        </span>
-                                    </div>
-
-                                </div>
-                            </div>--%>
                         </div>
                     </div>
                 </div>
@@ -886,7 +1172,7 @@
     <%-- مدال ثبت درخواست عکاسی --%>
     <!-- مدال -->
     <div class="modal fade" id="appointmentModal">
-        <div class="modal-dialog modal-dialog-centered mw-450px">
+        <div class="modal-dialog modal-dialog-centered mw-650px">
             <div class="modal-content">
                 <div class="modal-header">
                     <h2 class="fw-bolder" id="header_modalSetRequest">ثبت نوبت</h2>
@@ -901,9 +1187,16 @@
                 </div>
                 <div class="modal-body py-10 px-lg-20">
                     <div id="div_Family_For_Request" style="margin: 3px">
-                        <label>مشتری</label>
-                        <select id="turn_family" data-dropdown-parent="#appointmentModal" onchange="fillTurnProjects();" data-control="select2" class="form-select form-select-solid select2-hidden-accessible">
-                        </select>
+                        <div class="family-selector-container">
+                            <input type="text" id="factorFamilyForTurnDisplay"
+                                class="form-control"
+                                placeholder="بنویسید و Enter را بزنید"
+                                autocomplete="off" />
+                            <div class="family-tags-container" id="factorFamilyForTurnTags"></div>
+                            <div class="popup-box-family" id="factorFamilyForTurnpopupBox">
+                                <ul class="family-list" id="factorFamilyForTurnList"></ul>
+                            </div>
+                        </div>
                     </div>
                     <div class="row mb-3">
                         <div class="col-md-6">
@@ -912,7 +1205,12 @@
                         </div>
                         <div class="col-md-6">
                             <label for="appointmentTime">ساعت</label>
-                            <input type="time" id="turn_Time" class="form-control" placeholder="انتخاب زمان">
+                            <input type="text" class="form-control time-input"
+                                id="turn_Time"
+                                placeholder="16:30"
+                                maxlength="5"
+                                oninput="formatTimeInput(this); updateEndTime();" />
+                            <%--<input type="time" id="turn_Time" class="form-control" placeholder="انتخاب زمان">--%>
                         </div>
                     </div>
                     <div class="row mb-3">
@@ -923,51 +1221,44 @@
                         </div>
                         <div class="col-md-6">
                             <label>مدت زمان</label>
-                            <select id="turn_Duration">
+                            <select id="turn_Duration" onchange="updateEndTime()">
                                 <option value="0">انتخاب زمان</option>
                                 <option value="15">15 دقیقه</option>
                                 <option value="30">30 دقیقه</option>
                                 <option value="45">45 دقیقه</option>
-                                <option value="60">1 ساعت</option>
-                                <option value="75">1 ساعت و 15 دقیقه</option>
-                                <option value="90">1 ساعت و 30 دقیقه</option>
-                                <option value="105">1 ساعت و 45 دقیقه</option>
-                                <option value="120">2 ساعت</option>
-                                <option value="135">2 ساعت و 15 دقیقه</option>
-                                <option value="150">2 ساعت و 30 دقیقه</option>
-                                <option value="165">2 ساعت و 45 دقیقه</option>
-                                <option value="180">3 ساعت</option>
-                                <option value="210">3 ساعت و 30 دقیقه</option>
-                                <option value="240">4 ساعت</option>
-                                <option value="270">4 ساعت و 30 دقیقه</option>
-                                <option value="300">5 ساعت</option>
-                                <option value="330">5 ساعت و 30 دقیقه</option>
-                                <option value="360">6 ساعت</option>
-                                <option value="390">6 ساعت و 30 دقیقه</option>
-                                <option value="420">7 ساعت</option>
-                                <option value="450">7 ساعت و 30 دقیقه</option>
-                                <option value="480">8 ساعت</option>
-                                <option value="510">8 ساعت و 30 دقیقه</option>
-                                <option value="540">9 ساعت</option>
-                                <option value="570">9 ساعت و 30 دقیقه</option>
-                                <option value="600">10 ساعت</option>
-                                <option value="630">10 ساعت و 30 دقیقه</option>
-                                <option value="660">11 ساعت</option>
-                                <option value="690">11 ساعت و 30 دقیقه</option>
-                                <option value="720">12 ساعت</option>
+                                <option value="60">60 دقیقه</option>
+                                <option value="75">75 دقیقه</option>
+                                <option value="90">90 دقیقه</option>
+                                <option value="105">105 دقیقه</option>
+                                <option value="120">120 دقیقه</option>
+                                <option value="135">135 دقیقه</option>
+                                <option value="150">150 دقیقه</option>
+                                <option value="165">165 دقیقه</option>
+                                <option value="180">180 دقیقه</option>
                             </select>
+                            <!-- ★ ساعت پایان نوبت - با JS نمایش داده می‌شود -->
+                            <div id="turn_EndTimeContainer" class="end-time-container d-none">
+                                <span class="fw-bolder me-2">
+                                    <i class="ki-duotone ki-calendar text-primary"></i>
+                                </span>
+                                <span id="turn_EndTimeText" class="fw-bolder text-primary"></span>
+                            </div>
                         </div>
                     </div>
                     <div class="row mb-3">
-                        <div class="col-md-6">
-                            <label for="turn_Location">لوکیشن</label>
-                            <select id="turn_Location">
-                            </select>
-                        </div>
-                        <div class="col-md-6">
+                        <div class="col-md-6" id="div_Project_OnModalTurn">
                             <label for="turn_project">پروژه</label>
                             <select id="turn_project" selected-id="0">
                             </select>
+                        </div>
+                        <div class="col-md-6">
+                            <br />
+                            <div class="d-flex flex-stack">
+                                <label class="form-check form-switch form-check-custom form-check-solid">
+                                    <input id="turn_RequiredGetDeposit" class="form-check-input" name="billing" type="checkbox" value="1" checked="checked" />
+                                    <span class="form-check-label fw-bold text-muted" for="kt_modal_add_customer_billing">پرداخت بیعانه الزامی است؟</span>
+                                </label>
+                            </div>
                         </div>
                     </div>
                     <label for="turn_desc">توضیحات</label>
@@ -976,6 +1267,7 @@
                 <!-- دکمه‌های پایین مدال -->
                 <div class="modal-footer flex-center">
                     <button id="btn_AddEditRequeest" onclick="saveAppointment(this)">ثبت نوبت</button>
+                    <button id="btn_AddEditRequeest_A_GetDeposit" onclick="saveAppointment(this,1)">ثبت و پرداخت بیعانه</button>
                     <button class="btn btn-light me-3" onclick="closeModalRequest()">بستن</button>
                 </div>
             </div>
@@ -1080,8 +1372,24 @@
                                 <input type="text" id="f_address" class="form-control" placeholder="آدرس منزل" />
                             </div>
                         </div>
+                        <div class="row g-9 mb-7">
+                            <div class="col-md-8 fv-row">
+                                <div class="d-flex flex-stack">
+                                    <label class="form-check form-switch form-check-custom form-check-solid">
+                                        <input id="f_ClearingBed_WhenAccpetFromPanel" class="form-check-input" name="billing" type="checkbox" value="1" checked="checked" />
+                                        <span class="form-check-label fw-bold text-muted" for="kt_modal_add_customer_billing">برای تایید عکس و فیلم از طریق پنل مشتری باید تسویه باشند</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                        </div>
                         <div class="fv-row mb-15">
                             <textarea type="text" id="f_desc" class="form-control" placeholder="توضیحات" name="description"></textarea>
+                        </div>
+                        <div class="fv-row mb-15">
+                            <div class="tag-selector" id="tagSelectorFamily">
+                                <!-- گروه‌ها اینجا رندر می‌شن -->
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -1122,7 +1430,578 @@
         </div>
     </div>
 
+    <!-- مدال ثبت فاکتور -->
+    <div class="modal fade" id="kt_modal_add_factor" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="fw-bold" id="modalInvoiceHeader">ثبت فاکتور</h2>
+                </div>
+
+                <div id="modalInvoiceBody" class="modal-body scroll-y mx-5 mx-xl-15 my-7">
+                    <div class="row g-10">
+                        <!-- بخش اطلاعات تکمیلی -->
+                        <div class="col-lg-12">
+
+                            <div class="row g-5">
+                                <div class="col-lg-4">
+                                    <label for="factor_Date" class="form-label required">تاریخ فاکتور</label>
+                                    <input class="form-control datepicker selectedShamsiDate" id="factor_Date" />
+                                </div>
+                                <div id="divChkTax" class="col-lg-4 d-none">
+                                    <label class="form-label" for="chkTax">مالیات روی فاکتور محاسبه شود</label>
+                                    <div class="form-check form-switch form-check-custom form-check-solid mt-2">
+                                        <input class="form-check-input" type="checkbox" id="chkTax" onchange="chkTaxChanged();" />
+                                    </div>
+                                </div>
+                                <div class="col-lg-4">
+                                    <label class="form-label">توضیحات</label>
+                                    <input type="text" class="form-control" id="factor_Desc" placeholder="توضیحات" />
+                                </div>
+                            </div>
+                        </div>
+                        <!-- بخش اقلام - فول عرض -->
+                        <div class="col-lg-12">
+                            <div class="row g-12">
+                                <div class="col-lg-3">
+                                    <div id="divProductGroups" class="item-selection">
+                                    </div>
+                                </div>
+                                <div class="col-lg-9">
+                                    <div class="item-table">
+                                        <table>
+                                            <thead>
+                                                <tr>
+                                                    <th class="min-w-80px">عنوان کالا</th>
+                                                    <th class="min-w-50px">تعداد</th>
+                                                    <th class="min-w-50px">فی</th>
+                                                    <th>حذف</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="itemTableBody">
+                                            </tbody>
+                                        </table>
+                                        <div id="div_Pay_A_Discount">
+                                            <div class="row align-items-center">
+                                                <div class="col-lg-3">
+                                                    <label class="fs-6 fw-bold mb-2">نوع تخفیف</label>
+                                                    <div class="d-flex">
+                                                        <div class="form-check me-3">
+                                                            <input
+                                                                class="form-check-input"
+                                                                type="radio"
+                                                                name="discountType"
+                                                                value="percent"
+                                                                id="discountTypePercent"
+                                                                checked
+                                                                onchange="switchDiscountType()" />
+                                                            <label class="form-check-label" for="discountTypePercent">
+                                                                درصدی
+                                                            </label>
+                                                        </div>
+                                                        <div class="form-check">
+                                                            <input
+                                                                class="form-check-input"
+                                                                type="radio"
+                                                                name="discountType"
+                                                                value="amount"
+                                                                id="discountTypeAmount"
+                                                                onchange="switchDiscountType()" />
+                                                            <label class="form-check-label" for="discountTypeAmount">
+                                                                مبلغی
+                                                            </label>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-lg-3" id="discountPercentContainer">
+                                                    <label class="fs-6 fw-bold mb-2">درصد تخفیف %</label>
+                                                    <input
+                                                        type="number"
+                                                        id="factor_discountPercent"
+                                                        class="form-control"
+                                                        min="0"
+                                                        max="100"
+                                                        placeholder="درصد تخفیف"
+                                                        onchange="updateTable()" />
+                                                </div>
+
+                                                <div class="col-lg-3 d-none" id="discountAmountContainer">
+                                                    <label class="fs-6 fw-bold mb-2">مبلغ تخفیف</label>
+                                                    <input
+                                                        type="number"
+                                                        id="factor_discountAmount"
+                                                        class="form-control"
+                                                        min="0"
+                                                        placeholder="مبلغ تخفیف"
+                                                        onchange="updateTable()" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="summary row">
+                                            <div class="col-lg-4">مجموع فاکتور: <span id="totalAmount">0</span></div>
+                                            <div class="col-lg-4">تخفیف: <span id="discountAmount">0</span></div>
+                                            <div class="col-lg-4">قابل پرداخت: <span id="payableAmount">0</span></div>
+                                        </div>
+                                    </div>
+                                    <div class="summary row">
+                                        <div id="divTax" class="col-lg-4 divTax" hidden="hidden">مالیات: <span id="taxPercent">0</span></div>
+                                        <div class="col-lg-4 divTax" hidden="hidden">مجموع فاکتور با احتساب مالیات: <span id="totalAmountWithTax">0</span></div>
+                                        <div class="col-lg-4 divTax" hidden="hidden">قابل پرداخت با احتساب مالیات: <span id="payableAmountWithTax">0</span></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="modalInvoiceFooter" class="modal-footer flex-center">
+                    <button type="button" onclick="SetFactor()" class="btn btn-primary" id="btn_SetFactor">
+                        <span class="indicator-label">ذخیره فاکتور</span>
+                    </button>
+                    <button type="button" id="btnModalClose" class="btn btn-light" data-bs-dismiss="modal">لغو</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+<!--
+  چهار مودال پیگیری - نسخه واقعی متصل به WebMethodهای موجود
+  این فایل را به‌عنوان جایگزین markup چهار مودال قبلی استفاده کنید.
+  شناسه‌های قدیمی مورد استفاده JavaScript حفظ شده‌اند.
+-->
+
+<!-- ===================== 1) مودال اصلی مشتری و پرونده‌ها ===================== -->
+<div class="modal fade tracking-modal" id="trackingModal" tabindex="-1" role="dialog"
+     aria-labelledby="trackingModalLabel" aria-hidden="true" dir="rtl">
+    <div class="modal-dialog modal-xl modal-dialog-centered tracking-modal-dialog" role="document">
+        <div class="modal-content tracking-modal-content">
+            <div class="modal-header tracking-modal-header">
+                <div class="tracking-modal-heading">
+                    <span class="tracking-modal-heading-icon" aria-hidden="true"><i class="la la-clipboard-list"></i></span>
+                    <div class="tracking-heading-copy">
+                        <h5 class="modal-title" id="headertrackingModal">پرونده پیگیری</h5>
+                        <div class="tracking-modal-subtitle">اطلاعات مشتری، پرونده‌های باز و ایجاد پرونده جدید</div>
+                    </div>
+                </div>
+                <button type="button" class="tracking-modal-close" onclick="closeModaltracking()" aria-label="بستن مودال">
+                    <i class="la la-times" aria-hidden="true"></i>
+                </button>
+            </div>
+
+            <div class="modal-body tracking-modal-body">
+                <!-- انتخاب مشتری: optionهای واقعی را با FamilyId در value به select اضافه کنید. -->
+               <section class="tracking-customer-picker" aria-labelledby="trackingCustomerLabel">
+                <div class="tracking-customer-picker-content">
+                    <div class="tracking-customer-picker-heading">
+                        <label id="trackingCustomerLabel" for="factorFamilyForTrackingDisplay">انتخاب مشتری</label>
+                        <span class="tracking-customer-picker-badge" aria-hidden="true">
+                            <i class="fas fa-user-check"></i>
+                        </span>
+                    </div>
+
+                    <div class="family-selector-container">
+                        <input type="text"
+                               id="factorFamilyForTrackingDisplay"
+                               class="form-control"
+                               placeholder="نام مشتری یا شماره همراه را بنویسید و Enter بزنید..."
+                               autocomplete="off"
+                               aria-describedby="trackingCustomerHelp"
+                               aria-controls="factorFamilyForTrackingList"
+                               aria-autocomplete="list"
+                               aria-expanded="false" />
+
+                        <div class="family-tags-container" id="factorFamilyForTrackingTags"></div>
+
+                        <div class="popup-box-family" id="factorFamilyForTrackingpopupBox" aria-hidden="true">
+                            <ul class="family-list" id="factorFamilyForTrackingList"></ul>
+                        </div>
+                    </div>
+
+                    <small id="trackingCustomerHelp">با انتخاب مشتری، اطلاعات خانواده و پرونده‌های باز او نمایش داده می‌شود.</small>
+                </div>
+            </section>
+
+                <!-- اطلاعات خانواده؛ تمام IDهای قدیمی این بخش نگه داشته شده‌اند. -->
+                <section class="tracking-panel tracking-family-section" aria-labelledby="trackingFamilyInfoHeading">
+                    <div class="tracking-section-heading">
+                        <div>
+                            <h6 id="trackingFamilyInfoHeading"><i class="la la-users" aria-hidden="true"></i> اطلاعات خانواده</h6>
+                            <p>مشخصات اعضای مشتری و خلاصه وضعیت حساب مشتری</p>
+                        </div>
+                        <span class="tracking-section-mark" aria-hidden="true"><i class="la la-id-card"></i></span>
+                    </div>
+
+                    <div class="tracking-family-title-row">
+                        <span class="tracking-family-title-label">عنوان خانواده</span>
+                        <strong id="tr_familyTitle">—</strong>
+                    </div>
+
+                    <div class="tracking-people-grid">
+                        <article class="tracking-person-card tracking-person-card--father">
+                            <div class="tracking-person-card-heading">
+                                <span class="tracking-person-avatar" aria-hidden="true"><i class="la la-user-tie"></i></span>
+                                <div><h6>اطلاعات آقا</h6><small>مشخصات پدر خانواده</small></div>
+                            </div>
+                            <div class="tracking-person-fields">
+                                <div class="tracking-info-field"><span>نام و نام خانوادگی</span><strong id="tr_FatherFullName">—</strong></div>
+                                <div class="tracking-info-field"><span>شماره همراه</span><strong id="tr_fatherPhone" dir="ltr">—</strong></div>
+                                <div class="tracking-info-field"><span>تاریخ تولد</span><strong id="tr_fatherBirthDate">—</strong></div>
+                            </div>
+                        </article>
+
+                        <article class="tracking-person-card tracking-person-card--mother">
+                            <div class="tracking-person-card-heading">
+                                <span class="tracking-person-avatar" aria-hidden="true"><i class="la la-user"></i></span>
+                                <div><h6>اطلاعات خانم</h6><small>مشخصات مادر خانواده</small></div>
+                            </div>
+                            <div class="tracking-person-fields">
+                                <div class="tracking-info-field"><span>نام و نام خانوادگی</span><strong id="tr_MotherFullName">—</strong></div>
+                                <div class="tracking-info-field"><span>شماره همراه</span><strong id="tr_motherPhone" dir="ltr">—</strong></div>
+                                <div class="tracking-info-field"><span>تاریخ تولد</span><strong id="tr_motherBirthDate">—</strong></div>
+                            </div>
+                        </article>
+                    </div>
+
+                    <section class="tracking-finance-panel" aria-labelledby="trackingFinanceHeading">
+                        <div class="tracking-subsection-heading">
+                            <div><h6 id="trackingFinanceHeading"><i class="la la-wallet" aria-hidden="true"></i> وضعیت مالی</h6><p>خلاصه گردش مالی مشتری</p></div>
+                            <span class="tracking-finance-heading-icon" aria-hidden="true"><i class="la la-chart-pie"></i></span>
+                        </div>
+                        <div class="tracking-finance-grid">
+                            <div class="tracking-finance-item tracking-finance-item--invoice">
+                                <span class="tracking-finance-label"><i class="la la-file-invoice-dollar" aria-hidden="true"></i> مجموع فاکتورها</span>
+                                <strong id="tr_totalInvoices">—</strong>
+                            </div>
+                            <div class="tracking-finance-item tracking-finance-item--discount">
+                                <span class="tracking-finance-label"><i class="la la-tags" aria-hidden="true"></i> مجموع تخفیف‌ها</span>
+                                <strong id="tr_totalDiscount">—</strong>
+                            </div>
+                            <div class="tracking-finance-item tracking-finance-item--payment">
+                                <span class="tracking-finance-label"><i class="la la-credit-card" aria-hidden="true"></i> مجموع پرداختی‌ها</span>
+                                <strong id="tr_totalPayment">—</strong>
+                            </div>
+                            <div class="tracking-finance-item tracking-finance-item--status">
+                                <span class="tracking-finance-label"><i class="la la-balance-scale" aria-hidden="true"></i> وضعیت مالی فعلی</span>
+                                <strong id="tr_financialStatus" class="tracking-financial-status is-neutral">نامشخص</strong>
+                            </div>
+                        </div>
+                        <div class="tracking-finance-secondary" style="display:none">
+                            <div><span>تعداد فاکتورها</span><strong id="tr_invoiceCount">—</strong></div>
+                            <div><span>مجموع هدیه</span><strong id="tr_totalGift">—</strong></div>
+                            <div><span>مانده حساب</span><strong id="tr_remainingBalance">—</strong></div>
+                        </div>
+                    </section>
+
+                    <section class="tracking-customer-meta" aria-label="اطلاعات تکمیلی مشتری">
+                        <div class="tracking-meta-item">
+                            <div class="tracking-meta-label"><i class="la la-handshake" aria-hidden="true"></i><span>نحوه آشنایی</span></div>
+                            <strong id="tr_acquaintanceMethod">—</strong>
+                        </div>
+                        <div class="tracking-meta-item">
+                            <div class="tracking-meta-label"><i class="la la-child" aria-hidden="true"></i><span>اسامی فرزندان</span></div>
+                            <strong id="tr_childrenNames">—</strong>
+                        </div>
+                        <div class="tracking-meta-item tracking-meta-item--tags">
+                            <div class="tracking-meta-label"><i class="la la-bookmark" aria-hidden="true"></i><span>تگ‌های مشتری</span></div>
+                            <div id="tr_customerTags" class="tracking-customer-tags" aria-live="polite"><span class="tracking-tags-empty">بدون برچسب ثبت‌شده</span></div>
+                        </div>
+                    </section>
+                </section>
+
+                <!-- پرونده‌های باز: با خروجی واقعی Follow.aspx/OpenTrackList_ByFamilyId پر می‌شود. -->
+                <section class="tracking-panel tracking-list-section" aria-labelledby="openCasesHeading">
+                    <div class="tracking-section-heading tracking-list-heading">
+                        <div><h6 id="openCasesHeading"><i class="la la-folder-open" aria-hidden="true"></i> پرونده‌های پیگیری باز</h6><p>برای مشاهده سوابق یا بستن پرونده، عملیات مربوط را انتخاب کنید.</p></div>
+                        <div class="tracking-list-tools">
+                            <span class="tracking-section-count" id="trackingOpenCasesCount">۰ پرونده</span>
+                            <!-- این دکمه عمداً حفظ شده تا هر زمان خواستید، خودتان از HTML حذفش کنید. -->
+                            <button type="button" class="btn tracking-sample-button" id="btnTrackingSampleData"
+                                    onclick="trackingLoadSampleData()" title="نمایش اطلاعات و پرونده‌های نمونه؛ بدون ذخیره در سرور">
+                                <i class="la la-eye" aria-hidden="true"></i> نمایش داده نمونه
+                            </button>
+                            <span class="tracking-section-mark" aria-hidden="true"><i class="la la-tasks"></i></span>
+                        </div>
+                    </div>
+                    <div class="row tracking-open-cases-grid" id="openCasesContainer">
+                        <div class="col-12"><div class="tracking-empty-state"><i class="la la-folder-open" aria-hidden="true"></i><span>ابتدا مشتری را انتخاب کنید.</span></div></div>
+                    </div>
+                </section>
+
+                <!-- ایجاد پرونده جدید -->
+                <section class="tracking-panel tracking-create-section" aria-labelledby="createTrackingHeading">
+                    <div class="tracking-section-heading tracking-create-heading">
+                        <div><h6 id="createTrackingHeading"><i class="la la-folder-plus" aria-hidden="true"></i> ایجاد پرونده جدید</h6><p>نوع پیگیری را انتخاب کنید و پرونده را برای مشتری ثبت کنید.</p></div>
+                        <span class="tracking-section-mark" aria-hidden="true"><i class="la la-plus-circle"></i></span>
+                    </div>
+                    <div class="tracking-create-form">
+                        <div class="form-group tracking-create-type">
+                            <label for="caseType">نوع پیگیری</label>
+                            <select class="form-control tracking-control" id="caseType" name="caseType">
+                                <option value="">انتخاب نوع پیگیری...</option>
+                                <%--<%Response.Write(PublicMethod.GetCaseType()); %>--%>
+                            </select>
+                        </div>
+                        <button type="button" onclick="CreateTrack()" class="btn btn-primary tracking-primary-button tracking-create-button">
+                            <i class="la la-plus-circle" aria-hidden="true"></i> ایجاد پرونده جدید
+                        </button>
+                    </div>
+                </section>
+            </div>
+
+            <div class="modal-footer tracking-modal-footer">
+                <button type="button" onclick="closeModaltracking()" class="btn btn-light tracking-secondary-button">بستن</button>
+                <!-- دکمه‌های مخفی برای سازگاری با کدهای قدیمی صفحه حفظ شده‌اند. -->
+                <button type="button" id="openTrackDetailContinueModal" class="tracking-hidden-trigger" aria-hidden="true" tabindex="-1">باز کردن جزئیات پیگیری</button>
+                <button type="button" id="openTrackDetailAddEditModal" class="tracking-hidden-trigger" aria-hidden="true" tabindex="-1">باز کردن ثبت پیگیری</button>
+                <button type="button" id="openFinishedTrackingModal" class="tracking-hidden-trigger" aria-hidden="true" tabindex="-1">باز کردن مدال بستن</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===================== 2) مودال جزئیات پیگیری پرونده ===================== -->
+<div class="modal fade tracking-modal" id="trackDetailModal" tabindex="-1" role="dialog"
+     aria-labelledby="newCaseModalLabel" aria-hidden="true" dir="rtl">
+    <div class="modal-dialog modal-lg modal-dialog-centered tracking-detail-dialog" role="document">
+        <div class="modal-content tracking-modal-content">
+            <div class="modal-header tracking-modal-header">
+                <div class="tracking-modal-heading">
+                    <span class="tracking-modal-heading-icon" aria-hidden="true"><i class="la la-folder-open"></i></span>
+                    <div class="tracking-heading-copy">
+                        <h5 class="modal-title" id="newCaseModalLabel">جزئیات پرونده پیگیری</h5>
+                        <div class="tracking-modal-subtitle" id="trackingDetailCaseTitle">سوابق پیگیری این پرونده</div>
+                    </div>
+                </div>
+                <button type="button" class="tracking-modal-close" onclick="closeModalTrackDetail()" aria-label="بستن مودال"><i class="la la-times" aria-hidden="true"></i></button>
+            </div>
+            <div class="modal-body tracking-modal-body tracking-detail-body">
+                <div class="tracking-detail-summary">
+                    <div><span class="tracking-detail-summary-label">وضعیت پرونده</span><strong id="trackingDetailCaseBadge" class="tracking-case-status">در حال پیگیری</strong></div>
+                    <div><span class="tracking-detail-summary-label">تعداد سوابق نمایش‌داده‌شده</span><strong id="trackingDetailCount">—</strong></div>
+                </div>
+                <div id="caseDetails" class="tracking-panel tracking-history-panel">
+                    <div class="tracking-section-heading">
+                        <div><h6><i class="la la-history" aria-hidden="true"></i> پیگیری‌های انجام‌شده</h6><p>سوابق تماس‌ها و اقدامات ثبت‌شده برای این پرونده</p></div>
+                        <span class="tracking-section-mark" aria-hidden="true"><i class="la la-comments"></i></span>
+                    </div>
+                    <div class="row tracking-history-grid" id="caseTrackingContainer">
+                        <div class="col-12"><div class="tracking-empty-state"><i class="la la-hourglass-half" aria-hidden="true"></i><span>در حال دریافت سوابق...</span></div></div>
+                    </div>
+                    <button type="button" class="btn btn-primary tracking-primary-button tracking-add-followup NotShowWhenFinishedTrack"
+                            onclick="openNewTrackingFromDetail()" id="addNewTracking">
+                        <i class="la la-plus-circle" aria-hidden="true"></i> ثبت پیگیری جدید
+                    </button>
+                </div>
+            </div>
+            <div class="modal-footer tracking-modal-footer">
+                <button type="button" class="btn tracking-back-button" data-tracking-back-for="trackDetailModal"
+                        onclick="trackingModalGoBack('trackDetailModal')" style="display:none" aria-label="بازگشت به مدال قبلی">
+                    <i class="la la-arrow-right" aria-hidden="true"></i> بازگشت به مرحله قبل
+                </button>
+                <button type="button" onclick="closeModalTrackDetail()" class="btn btn-light tracking-secondary-button">بستن</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===================== 3) مودال ثبت / ویرایش پیگیری جدید ===================== -->
+<div class="modal fade tracking-modal" id="newTrackingModal" tabindex="-1" role="dialog"
+     aria-labelledby="newTrackingModalLabel" aria-hidden="true" dir="rtl">
+    <div class="modal-dialog modal-md modal-dialog-centered tracking-form-dialog" role="document">
+        <div class="modal-content tracking-modal-content">
+            <div class="modal-header tracking-modal-header">
+                <div class="tracking-modal-heading">
+                    <span class="tracking-modal-heading-icon" aria-hidden="true"><i class="la la-edit"></i></span>
+                    <div class="tracking-heading-copy">
+                        <h5 class="modal-title" id="headernewTrackingModal">ثبت پیگیری جدید</h5>
+                        <div class="tracking-modal-subtitle">گزارش اقدام انجام‌شده و برنامه پیگیری بعدی</div>
+                    </div>
+                </div>
+                <button type="button" class="tracking-modal-close" onclick="closeModalTrackDetailAddEdit()" aria-label="بستن مودال"><i class="la la-times" aria-hidden="true"></i></button>
+            </div>
+            <div class="modal-body tracking-modal-body tracking-form-body">
+                <div class="tracking-form-intro"><i class="la la-info-circle" aria-hidden="true"></i><span>اطلاعات تماس را ثبت کنید. برای تعیین زمان پیگیری بعدی، تاریخ، ساعت و مسئول مربوط را وارد کنید.</span></div>
+
+                <div class="form-group tracking-form-group">
+                    <label for="td_Desc">توضیحات پیگیری <span class="tracking-required-mark">*</span></label>
+                    <textarea class="form-control tracking-control tracking-textarea" id="td_Desc" name="trackingDescription" rows="3"
+                              placeholder="خلاصه گفت‌وگو، درخواست مشتری و اقدام انجام‌شده را بنویسید..." aria-describedby="td_DescHelp"></textarea>
+                    <small id="td_DescHelp" class="tracking-field-help">توضیحات به‌عنوان سابقه پرونده ذخیره می‌شود.</small>
+                </div>
+
+                <section class="tracking-form-section" aria-labelledby="trackingCurrentHeading">
+                    <div class="tracking-form-section-title" id="trackingCurrentHeading"><span class="tracking-step-number">۱</span><div><strong>پیگیری انجام‌شده</strong><small>تاریخ و ساعت تماس یا اقدام فعلی</small></div></div>
+                    <div class="tracking-form-grid">
+                        <div class="form-group tracking-form-group"><label for="td_Date">تاریخ پیگیری <span class="tracking-required-mark">*</span></label><input type="text" class="form-control tracking-control datepicker" id="td_Date" placeholder="انتخاب تاریخ" autocomplete="off"></div>
+                        <div class="form-group tracking-form-group"><label for="td_Time">ساعت پیگیری <span class="tracking-required-mark">*</span></label><input type="text" id="td_Time" class="form-control tracking-control" placeholder="انتخاب ساعت" autocomplete="off"></div>
+                    </div>
+                </section>
+
+                <section class="tracking-form-section tracking-form-section--next" aria-labelledby="trackingNextHeading">
+                    <div class="tracking-form-section-title" id="trackingNextHeading"><span class="tracking-step-number">۲</span><div><strong>پیگیری بعدی <span class="tracking-optional-label">(اختیاری)</span></strong><small>برای یادآوری و ارجاع کار به مسئول بعدی</small></div></div>
+                    <div class="tracking-form-grid">
+                        <div class="form-group tracking-form-group"><label for="td_NextDate">تاریخ پیگیری بعدی</label><input type="text" class="form-control tracking-control datepicker" id="td_NextDate" placeholder="انتخاب تاریخ" autocomplete="off"></div>
+                        <div class="form-group tracking-form-group"><label for="td_NextTime">ساعت پیگیری بعدی</label><input type="text" id="td_NextTime" class="form-control tracking-control" placeholder="انتخاب ساعت" autocomplete="off"></div>
+                    </div>
+                    <div class="form-group tracking-form-group tracking-responsible-group">
+                        <label for="td_nextResponsible">مسئول پیگیری بعدی</label>
+                        <select class="form-control tracking-control" id="td_nextResponsible" name="nextResponsible">
+                            <option value="">انتخاب مسئول...</option>
+                            <%--<%Response.Write(PublicMethod.GetAllPersonnels(true, "مسئول پیگیری")); %>--%>
+                        </select>
+                    </div>
+                </section>
+
+                <div class="tracking-form-actions">
+                    <button type="button" onclick="AddEdittrackDetail(false)" class="btn btn-primary tracking-primary-button">
+                        <i class="la la-save" aria-hidden="true"></i> ثبت پیگیری
+                    </button>
+                    <button type="button" onclick="AddEdittrackDetail(true)" class="btn btn-outline-success tracking-close-case-button">
+                        <i class="la la-check-circle" aria-hidden="true"></i> ثبت پیگیری و بستن پرونده
+                    </button>
+                </div>
+            </div>
+            <div class="modal-footer tracking-modal-footer">
+                <button type="button" class="btn tracking-back-button" data-tracking-back-for="newTrackingModal"
+                        onclick="trackingModalGoBack('newTrackingModal')" style="display:none" aria-label="بازگشت به مدال قبلی">
+                    <i class="la la-arrow-right" aria-hidden="true"></i> بازگشت به مرحله قبل
+                </button>
+                <button type="button" class="btn btn-light tracking-secondary-button" onclick="closeModalTrackDetailAddEdit()">بستن</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===================== 4) مودال بستن پرونده ===================== -->
+<div class="modal fade tracking-modal" id="FinishedTrackingModal" tabindex="-1" role="dialog"
+     aria-labelledby="finishedTrackingModalLabel" aria-hidden="true" dir="rtl">
+    <div class="modal-dialog modal-md modal-dialog-centered tracking-finish-dialog" role="document">
+        <div class="modal-content tracking-modal-content">
+            <div class="modal-header tracking-modal-header">
+                <div class="tracking-modal-heading">
+                    <span class="tracking-modal-heading-icon" aria-hidden="true"><i class="la la-flag-checkered"></i></span>
+                    <div class="tracking-heading-copy"><h5 class="modal-title" id="headerFinishedTrackingModal">بستن پرونده پیگیری</h5><div class="tracking-modal-subtitle">نتیجه نهایی پیگیری را مشخص کنید.</div></div>
+                </div>
+                <button type="button" class="tracking-modal-close" onclick="closeModalFinishedTrackingModal()" aria-label="بستن مودال"><i class="la la-times" aria-hidden="true"></i></button>
+            </div>
+            <div class="modal-body tracking-modal-body tracking-finish-body">
+                <div class="tracking-finish-choice" role="radiogroup" aria-label="نتیجه پرونده">
+                    <label class="tracking-outcome-option tracking-outcome-option--success" for="t_Success">
+                        <input id="t_Success" name="ReasonFailure" type="radio" value="true" onchange="ShowDiv_ReasonFailure()">
+                        <span class="tracking-outcome-icon"><i class="la la-check" aria-hidden="true"></i></span>
+                        <span class="tracking-outcome-copy"><strong>موفق</strong><small>نتیجه مورد انتظار حاصل شده است.</small></span>
+                    </label>
+                    <label class="tracking-outcome-option tracking-outcome-option--failed" for="t_Failed">
+                        <input id="t_Failed" name="ReasonFailure" type="radio" value="false" onchange="ShowDiv_ReasonFailure()">
+                        <span class="tracking-outcome-icon"><i class="la la-times" aria-hidden="true"></i></span>
+                        <span class="tracking-outcome-copy"><strong>ناموفق</strong><small>علت عدم موفقیت را ثبت کنید.</small></span>
+                    </label>
+                </div>
+                <div class="form-group tracking-form-group tracking-failure-reason" id="div_ReasonFailure" style="display:none">
+                    <label for="t_ReasonFailure">علت عدم موفقیت <span class="tracking-required-mark">*</span></label>
+                    <select id="t_ReasonFailure" data-control="select" class="form-control tracking-control">
+                        <option value="">انتخاب علت...</option>
+                        <%--<% Response.Write(PublicMethod.GetReasonFailure()); %>--%>
+                    </select>
+                    <small class="tracking-field-help">انتخاب علت برای بستن ناموفق پرونده الزامی است.</small>
+                </div>
+                <div class="tracking-finish-note"><i class="la la-info-circle" aria-hidden="true"></i><span>پس از تأیید، پرونده از فهرست پرونده‌های باز خارج می‌شود.</span></div>
+                <button type="button" onclick="FinishedTrack()" class="btn btn-primary tracking-primary-button tracking-finish-submit"><i class="la la-check-circle" aria-hidden="true"></i> ثبت نتیجه و بستن پرونده</button>
+            </div>
+            <div class="modal-footer tracking-modal-footer">
+                <button type="button" class="btn tracking-back-button" data-tracking-back-for="FinishedTrackingModal"
+                        onclick="trackingModalGoBack('FinishedTrackingModal')" style="display:none" aria-label="بازگشت به مدال قبلی">
+                    <i class="la la-arrow-right" aria-hidden="true"></i> بازگشت به مرحله قبل
+                </button>
+                <button type="button" class="btn btn-light tracking-secondary-button" onclick="closeModalFinishedTrackingModal()">انصراف</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===================== 5) مودال پیگیری‌های من ===================== -->
+<!-- دکمه بالای سامانه (#btnMyFollowups و #myFuBadge) همان دکمه موجود کاربر است و نباید دوباره درج شود. -->
+<div class="modal fade tracking-modal" id="myFollowupsModal" tabindex="-1" role="dialog"
+     aria-labelledby="myFollowupsModalLabel" aria-hidden="true" dir="rtl">
+    <div class="modal-dialog modal-lg modal-dialog-centered tracking-myfu-dialog" role="document">
+        <div class="modal-content tracking-modal-content">
+            <div class="modal-header tracking-modal-header">
+                <div class="tracking-modal-heading">
+                    <span class="tracking-modal-heading-icon" aria-hidden="true"><i class="la la-bell"></i></span>
+                    <div class="tracking-heading-copy">
+                        <h5 class="modal-title" id="myFollowupsModalLabel">پیگیری‌های من</h5>
+                        <div class="tracking-modal-subtitle">یادآوری پیگیری‌های امروز و موعدهای گذشته که هنوز انجام نشده‌اند</div>
+                    </div>
+                </div>
+                <div class="tracking-myfu-header-actions">
+                    <button type="button" class="tracking-modal-close tracking-myfu-refresh" onclick="loadMyFollowups(false)" title="به‌روزرسانی فهرست" aria-label="به‌روزرسانی فهرست">
+                        <i class="la la-sync" aria-hidden="true"></i>
+                    </button>
+                    <button type="button" class="tracking-modal-close" onclick="trackingModalHide('myFollowupsModal')" aria-label="بستن مودال">
+                        <i class="la la-times" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="modal-body tracking-modal-body tracking-myfu-body">
+                <div class="tracking-demo-banner" id="trackingDemoBanner" style="display:none" role="status">
+                    <i class="la la-eye" aria-hidden="true"></i>
+                    <span><strong>پیش‌نمایش تعاملی:</strong> اطلاعات این فهرست فرضی است؛ دکمه‌ها در همین صفحه کار می‌کنند و چیزی در سرور ذخیره نمی‌شود.</span>
+                </div>
+                <section class="tracking-myfu-summary" aria-label="خلاصه پیگیری‌ها">
+                    <div class="tracking-myfu-summary-card tracking-myfu-summary-card--total">
+                        <span><i class="la la-list-alt" aria-hidden="true"></i> کل موارد باز</span>
+                        <strong id="myFuTotalCount">۰</strong>
+                    </div>
+                    <div class="tracking-myfu-summary-card tracking-myfu-summary-card--today">
+                        <span><i class="la la-calendar-day" aria-hidden="true"></i> موعد امروز</span>
+                        <strong id="myFuTodayCount">۰</strong>
+                    </div>
+                    <div class="tracking-myfu-summary-card tracking-myfu-summary-card--overdue">
+                        <span><i class="la la-history" aria-hidden="true"></i> عقب‌افتاده</span>
+                        <strong id="myFuOverdueCount">۰</strong>
+                    </div>
+                </section>
+
+                <section class="tracking-panel tracking-myfu-list-panel" aria-labelledby="myFuListHeading">
+                    <div class="tracking-section-heading tracking-myfu-list-heading">
+                        <div>
+                            <h6 id="myFuListHeading"><i class="la la-bell" aria-hidden="true"></i> فهرست کارهای نیازمند اقدام</h6>
+                            <p>از همین‌جا سوابق پرونده را ببینید، نتیجه تماس را ثبت کنید یا پرونده را ببندید.</p>
+                        </div>
+                        <span class="tracking-section-mark" aria-hidden="true"><i class="la la-user-clock"></i></span>
+                    </div>
+                    <div class="tracking-myfu-filters" role="group" aria-label="فیلتر پیگیری‌ها">
+                        <button type="button" class="tracking-myfu-filter is-active" data-myfu-filter="all" aria-pressed="true">همه</button>
+                        <button type="button" class="tracking-myfu-filter" data-myfu-filter="today" aria-pressed="false">امروز</button>
+                        <button type="button" class="tracking-myfu-filter" data-myfu-filter="overdue" aria-pressed="false">عقب‌افتاده</button>
+                    </div>
+                    <div class="row tracking-myfu-grid" id="myFollowupsContainer" role="list" aria-live="polite" aria-busy="false">
+                        <div class="col-12"><div class="tracking-empty-state"><i class="la la-hourglass-half" aria-hidden="true"></i><span>برای دریافت پیگیری‌ها، فهرست را به‌روزرسانی کنید.</span></div></div>
+                    </div>
+                </section>
+                <div class="tracking-myfu-privacy-note"><i class="la la-shield-alt" aria-hidden="true"></i><span id="myFuPrivacyText">این فهرست باید در سمت سرور فقط بر اساس کاربر واردشده فیلتر شود.</span></div>
+            </div>
+            <div class="modal-footer tracking-modal-footer">
+                <button type="button" class="btn btn-light tracking-secondary-button" onclick="trackingModalHide('myFollowupsModal')">بستن</button>
+                <button type="button" class="btn btn-primary tracking-primary-button" onclick="loadMyFollowups(false)"><i class="la la-redo-alt" aria-hidden="true"></i> تازه‌سازی</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+
+    <script src="assets/js/main.js"></script>
     <script src="assets/js/basic-data/forcmb.js"></script>
+    <script src="assets/js/users/forcmb.js"></script>
+    <script src="assets/js/components/tag-selector.js?v=<%Response.Write(Constants.Version); %>"></script>
+    <script src="assets/js/components/family-selector.js?v=<%Response.Write(Constants.Version); %>"></script>
+    <script src="assets/js/components/tracking-modals.js?v=<%Response.Write(Constants.Version); %>"></script>
     <script>var hostUrl = "assets/";</script>
     <%--ویرایش رمز عبور--%>
     <script>
@@ -1178,8 +2057,6 @@
             });
         }
     </script>
-
-
     <%-- script Pay Factor Modal --%>
     <script>
         var closeModalPayFactor = document.getElementById('closeModalBtnPayModals');
@@ -1344,6 +2221,9 @@
             ajaxPost('/Pay/Create', createPaymentCommand, function (res) {
                 setTimeout(setEnable, 256);
                 if (res.success) {
+                    if (_actionAfterBeianePaySubmit) {
+                        _actionAfterBeianePaySubmit();
+                    }
                     toastr.success('سند پرداخت ذخیره شد', "موفق");
                     CloseModalPayFactor();
                     if (location.href.includes("ManageInvoice")) {
@@ -1365,6 +2245,47 @@
             });
 
         }
+        function loadAppointments(i) {
+
+        }
+
+        function updateEndTime() {
+            var timeInput = document.getElementById('turn_Time');
+            var durationEl = document.getElementById('turn_Duration');
+            var container = document.getElementById('turn_EndTimeContainer');
+            var textEl = document.getElementById('turn_EndTimeText');
+
+            if (!timeInput || !durationEl || !container || !textEl) {
+                console.error("خطا: یکی از المان‌ها پیدا نشد!");
+                return;
+            }
+
+            var timeValue = (timeInput.value || '').trim();
+            // این Regex دقیقاً باید فرمت 00:00 تا 23:59 رو قبول کنه
+            var timeMatch = timeValue.match(/^([01]?[0-9]|2[0-3]):([0-5][0-9])$/);
+            var duration = parseInt(durationEl.value || '0', 10);
+
+            // لاگ برای دیباگ: اگه توی کنسول اینا رو دیدی، یعنی شرط برقرار نیست
+            console.log("Time Value:", timeValue, "Match:", timeMatch, "Duration:", duration);
+
+            if (!timeMatch || duration <= 0) {
+                container.classList.add('d-none'); // مخفی کردن
+                return;
+            }
+
+            var total = parseInt(timeMatch[1], 10) * 60 + parseInt(timeMatch[2], 10) + duration;
+            var endHour = Math.floor(total / 60) % 24;
+            var endMin = total % 60;
+
+            // فرمت دو رقمی
+            var h = (endHour < 10 ? '0' : '') + endHour;
+            var m = (endMin < 10 ? '0' : '') + endMin;
+
+            textEl.textContent = 'ساعت پایان: ' + h + ':' + m;
+            container.classList.remove('d-none'); // نمایش دادن
+        }
+
+
     </script>
     <%-- اسکریپت مربوط به مدال ثبت درخواست --%>
     <script>
@@ -1372,25 +2293,55 @@
         var requestIdForEditTurnDate_A_Time = 0;
         var btn_AddEditRequeest = "btn_AddEditRequeest";
         // باز کردن مدال
-        async function openModalRequest(id = 0, time = "", date = "", turnType = "", desc = "", photographerId = 0, duration = 0, locationId = 0, projectId = 0, familyId = 0) {
+        let turnSaveSuccessAction = null;
+        async function openModalTurn(id = 0, time = "", date = "", turnType = "", desc = "", photographerId = 0, duration = 0, hallId = 0, projectId = 0, familyId = 0, fromProject = false, successAction = null, hideHall = false, presetProjectTypeId = null, requiredGetDeposit = true) {
+            if (id == 0) {
+                document.getElementById("header_modalSetRequest").textContent = "ثبت نوبت";
+            }
+            turnSaveSuccessAction = successAction;
             await fillScheduleCmbs();
             requestIdForEditTurnDate_A_Time = id;
             btnAddEdit_ChangeDisable(btn_AddEditRequeest, false);
             document.getElementById("appointmentModal").style.display = "flex";
 
             $('#turn_project').attr('selected-id', projectId);
-            document.getElementById("turn_family").value = familyId;
-            const event = new Event("change");
-            document.getElementById("turn_family").dispatchEvent(event);
+            setupFamilySelector(
+                'factorFamilyForTurn',
+                familyId.toString(),
+                fillTurnProjects
+            );
+
+            fillTurnProjects();
 
             document.getElementById("turn_Date").value = date;
             document.getElementById("turn_Time").value = time;
             document.getElementById("turn_desc").value = desc;
             document.getElementById("turn_Type").value = turnType;
             document.getElementById("turn_Duration").value = duration;
-            document.getElementById("turn_Location").value = locationId;
-            document.getElementById("div_Family_For_Request").style.display = "block";
+            document.getElementById("turn_RequiredGetDeposit").checked = requiredGetDeposit;
 
+
+            // Booking from the dashboard timeline: hall is already known, so hide the
+            // selector but keep its value so saveAppointment still submits it.
+            if (presetProjectTypeId) {
+                document.getElementById("turn_Type").value = presetProjectTypeId;
+            }
+
+            document.getElementById("div_Family_For_Request").style.display = "block";
+            document.getElementById("div_Project_OnModalTurn").style.display = "block";
+            if (fromProject) {
+                document.getElementById("div_Family_For_Request").style.display = "none";
+                document.getElementById("div_Project_OnModalTurn").style.display = "none";
+            }
+
+            updateEndTime();
+        };
+
+        function updateTurn(requestId, time, date, title, turnid, desc, photographerId, duration, hallId, projectId, familyId, fromProject = false, defaultDepositAmount = 0, successAction = null) {
+            document.getElementById("btnEditRequestModal").click();
+            openModalTurn(requestId, time, date, turnid, desc, photographerId, duration, hallId, projectId, familyId, fromProject, successAction, false, null, defaultDepositAmount);
+            document.getElementById("div_Family_For_Request").style.display = "none";
+            document.getElementById("header_modalSetRequest").textContent = "اصلاح نوبت مشتری " + title;
         };
 
         // بستن مدال
@@ -1422,7 +2373,8 @@
         async function fillTurnProjects() {
             $('#turn_project').html('');
 
-            let familyId = $('#turn_family').val() || null;
+            let familyId = $("#factorFamilyForTurnDisplay").attr('data-id') || null;// $('#turn_family').val() || null;
+
             if (familyId != null) {
                 const defaultOption = '<option value="">انتخاب پروژه</option>';
                 const selectedId = $('#turn_project').attr('selected-id');
@@ -1438,25 +2390,25 @@
         async function fillScheduleCmbs() {
             try {
                 await Promise.all([
-                    fillPhotoTopicsForSchedule(),
-                    fillLocationsForSchedule(),
-                    GetCustomer_ForCombo()
+                    fillPhotoTopicsForSchedule()
                 ]);
-                console.log('All tasks finished successfully!');
+
             } catch (error) {
                 console.error('Error while filling schedule:', error);
             }
         }
         // ذخیره نوبت
-        function saveAppointment(button) {
+        let masterPageHallId;
+        function saveAppointment(button, openGetDeposit = 0) {
 
             const turn_Date = document.getElementById("turn_Date").value;
             const turn_Time = document.getElementById("turn_Time").value;
             const turn_desc = document.getElementById("turn_desc").value;
             const turn_project = document.getElementById("turn_project").value;
-            const selectedFamily = document.getElementById("turn_family").value;
+            const requiredGetDeposit = document.getElementById("turn_RequiredGetDeposit").checked;
 
-            const selectElement = document.getElementById("turn_family");
+            const selectedFamily = $("#factorFamilyForTurnDisplay").attr('data-id');
+
             const turn_Type = document.getElementById("turn_Type").value;
 
             var turn_Duration = document.getElementById("turn_Duration").value;
@@ -1464,7 +2416,7 @@
             if (turn_Duration == null || turn_Duration == undefined) {
                 turn_Duration = "0";
             }
-            var turn_Location = document.getElementById("turn_Location").value;
+            //var turn_Location = document.getElementById("turn_Location").value;
 
             if (!selectedFamily) {
                 toastr.warning('لطفاً ابتدا مشتری را مشخص کنید');
@@ -1500,22 +2452,40 @@
                 duration: parseInt(turn_Duration),
                 desc: turn_desc,
                 familyId: selectedFamily,
-                locationId: turn_Location ? turn_Location : null,
+                hallId: masterPageHallId ? masterPageHallId : null,
                 photoTopicId: turn_Type ? turn_Type : null,
-                projectId: turn_project || null
+                projectId: turn_project || null,
+                requiredGetDeposit: requiredGetDeposit
             };
+            let isInsert = true;
             let method = 'POST';
             let route = '/Schedule/Create';
             if (requestIdForEditTurnDate_A_Time != '') {
                 method = 'PUT';
                 route = '/Schedule/Update';
+                isInsert = false;
             }
             ajaxAuthCall(method, route, createScheduleCommand, function (res) {
                 setEnable();
                 if (res.success) {
                     toastr.success('اطلاعات مشتری ذخیره شد', "موفق");
                     closeModalRequest();
+                    if (turnSaveSuccessAction) {
+                        turnSaveSuccessAction();
+                    }
                     loadAppointments(0);
+                    if (openGetDeposit == 1) {
+                        const scheduleId = isInsert ? res.data : createScheduleCommand.id;
+                        showModalBeiane(
+                            createScheduleCommand.familyId,
+                            createScheduleCommand.projectId,
+                            0,
+                            0,
+                            '',
+                            scheduleId,
+                            true
+                        );
+                    }
                 }
                 else {
                     ShowError(res.message);
@@ -1529,20 +2499,6 @@
 
     <script src="assets/plugins/global/plugins.bundle.js"></script>
     <script src="assets/js/scripts.bundle.js"></script>
-    <script src="assets/plugins/custom/datatables/record-selection.js" type="text/javascript"></script>
-    <script src="assets/plugins/custom/datatables/datatables.min.js"></script>
-    <script src="assets/plugins/custom/datatables/responsive.min.js"></script>
-    <script src="assets/plugins/custom/datatables/datatables_responsive.js"></script>
-
-    <script src="assets/plugins/custom/fullcalendar/fullcalendar.bundle.js"></script>
-
-    <script src="assets/js/custom/apps/invoices/create.js"></script>
-    <script src="assets/js/custom/apps/chat/chat.js"></script>
-    <script src="assets/js/custom/modals/create-app.js"></script>
-    <script src="assets/js/custom/modals/upgrade-plan.js"></script>
-    <script src="assets/js/custom/apps/customers/list/export.js"></script>
-    <script src="assets/js/custom/apps/customers/list/list.js"></script>
-    <script src="assets/js/custom/apps/customers/add.js"></script>
     <script src="assets/js/sweetalert2.js"></script>
     <script src="assets/js/persian-date.min.js"></script>
     <script src="assets/plugins/global/persian-datepicker.min.js"></script>
@@ -1755,8 +2711,10 @@
             $("#f_title").val("");
             $("#f_address").val("");
             $("#f_archive").prop("checked", true);
+            $("#f_ClearingBed_WhenAccpetFromPanel").prop("checked", true);
             $("#f_desc").val("");
             fillFamilyDiscoveryMethodsMaster();
+            renderTags_Family(selectedFamilyIdForEdit);
             childrenTableBody.innerHTML = "";
             document.getElementById("div_btnAddFamily").style.display = "block";
         };
@@ -1791,6 +2749,8 @@
                 if (res.success) {
                     var data = res.data;
 
+                    renderTags_Family(selectedFamilyIdForEdit);
+
                     if (data.mother == null) {
                         $("#m_name").attr('m_name_id', '');
                         $("#m_name").val('');
@@ -1824,6 +2784,8 @@
                     $("#f_title").val(data.title);
                     $("#f_address").val(data.address);
                     $("#f_archive").prop("checked", data.active);
+                    $("#f_ClearingBed_WhenAccpetFromPanel").prop("checked", data.requireSettlementForMediaApproval);
+
                     $("#f_desc").val(data.desc);
                     $("#f_MarriageDate").val(data.marriageDate);
                     if (data.discoveryMethodId) {
@@ -1931,6 +2893,7 @@
             var title = $("#f_title").val();
             var address = $("#f_address").val();
             var archive = $("#f_archive").prop("checked");
+            var requireSettlementForMediaApproval = $("#f_ClearingBed_WhenAccpetFromPanel").prop("checked");
             var desc = $("#f_desc").val();
             var f_BirthDate = convertPersianToEnglishNumbers($("#f_BirthDate").val());
             var m_BirthDate = convertPersianToEnglishNumbers($("#m_BirthDate").val());
@@ -1955,7 +2918,9 @@
                 phone: phone,
                 address: address,
                 active: archive,
+                requireSettlementForMediaApproval: requireSettlementForMediaApproval,
                 discoveryMethodId: f_InviteType ? f_InviteType : null,
+                tagIds: [...familyTagsSelectedIds],
                 father: {
                     id: isEdit ? (f_id ? f_id : null) : null,
                     firstName: f_name,
@@ -2000,27 +2965,15 @@
                 btnAddEdit_ChangeDisable("btn_submitdataFamily", false);
             });
         });
+
+
     </script>
+
     <script type="text/javascript">
         function GoToAddEditProject() {
             window.open("AddEditProject.aspx", '_blank');
         }
-        // تابع خروج از سیستم
-        function logout() {
-            window.location.href = "Logout.aspx";
-        };
-        async function GetCustomer_ForCombo() {
-            await ajaxGet('/Family/GetAllFamilies', function (families) {
-                const options = families.map(family =>
-                    `<option value="${family.id}">${family.title}</option>`
-                ).join('');
-                $('#turn_family').html(options);
-                $('#turn_family').select2();
-                if (families.length > 0) {
-                    $('#turn_family').val(families[0].Value).trigger('change');
-                }
-            });
-        }
+
         function formatNumber(value) {
             // حذف جداکننده‌ها
             value = value.replace(/,/g, "");
@@ -2038,45 +2991,7 @@
 
             return formattedValue;
         };
-        //function CurrencyFormatted(amount) {
-        //    return new Intl.NumberFormat().format(amount)
-        //};
-        function PersianCurrencyFormatted(amount) {
-            return convertEnglishToPersianNumbers((new Intl.NumberFormat().format(amount)).toString())
-        };
-        function convertPersianToEnglishNumbers(persianNumber) {
-            const persianDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
-            const englishDigits = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
 
-            let englishNumber = persianNumber;
-
-            // جایگزینی اعداد فارسی با معادل انگلیسی
-            for (let i = 0; i < persianDigits.length; i++) {
-                const regex = new RegExp(persianDigits[i], 'g');
-                englishNumber = englishNumber.replace(regex, englishDigits[i]);
-            }
-
-            return englishNumber;
-        };
-        function convertEnglishToPersianNumbers(englishNumber) {
-            const persianDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
-            return englishNumber.replace(/\d/g, (digit) => persianDigits[digit]);
-        };
-        function getPersianMonthAndDay(date, spliter) {
-            date = convertPersianToEnglishNumbers(date);
-            const parts = date.split(spliter);
-            const persianMonths = [
-                'فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور',
-                'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'
-            ];
-            var month = parseInt(parts[1]);
-            var day = parseInt(parts[2]);
-            // ماه‌ها و روز‌ها به صورت شمسی نمایش داده می‌شوند
-            const persianMonth = persianMonths[month - 1]; // ماه‌ها از 1 شروع می‌شوند
-            const persianDay = day; // روز شمسی
-
-            return `${persianDay} ${persianMonth}`;
-        }
         function btnAddEdit_ChangeDisable(btnId, disable) {
             var btnnnn = document.getElementById(btnId);
             btnnnn.disabled = disable;
@@ -2116,10 +3031,7 @@
             }
         }
 
-        function CurrencyFormatted(number) {
-            // تبدیل عدد به فرمت 3 رقم 3 رقم جداشده با کاما
-            return number.toLocaleString("en-US");
-        }
+
         function exportExcel(button) {
             let btn = $(button);
             let defaultText = btn.html();
@@ -2203,9 +3115,19 @@
                     }
                 }
             });
-            setInterval(() => {
-                $('.month-grid-box .header').remove();
-            }, 200);
+            setTimeout(() => {
+                const observer = new MutationObserver(() => {
+                    const headers = document.querySelectorAll('.month-grid-box .header');
+                    if (headers.length > 0) {
+                        headers.forEach(h => h.remove());
+                    }
+                });
+                const target = document.querySelector('.month-grid-box');
+                if (target) {
+                    observer.observe(target, { childList: true, subtree: true });
+                    document.querySelectorAll('.month-grid-box .header').forEach(h => h.remove());
+                }
+            }, 500);
 
         });
     </script>
@@ -2230,9 +3152,6 @@
     </script>
     <script>
 
-        async function ajaxGet(route, success, error) {
-            await ajaxAuthCall('GET', route, null, success, error);
-        }
         async function ajaxGet(route, success, error) {
             await ajaxAuthCall('GET', route, null, success, error);
         }
@@ -2288,6 +3207,99 @@
             });
         }
 
+
+
+
+
+
+
+
+
+
+        const AppConfig = {
+            isToman: false,
+            currency: 'ریال',
+            studioName: '',
+            familyPriority: [],
+
+            // Map ثابت اطلاعات UI برای جلوگیری از Hardcode شدن در چند جای کد
+            sectionDefinitions: {
+                child: { label: 'اطلاعات کودک', icon: 'fa-child', mod: 'child' },
+                mother: { label: 'اطلاعات خانم', icon: 'fa-venus', mod: 'mother' },
+                father: { label: 'اطلاعات آقا', icon: 'fa-mars', mod: 'father' }
+            },
+
+            // متد لود تنظیمات از سرور / LocalStorage
+            async init() {
+                let settingJson = getLocalStorage('setting');
+
+                if (!settingJson) {
+                    // تبدیل Callback های قدیمی ajaxGet به Promise برای Clean Code بودن (Async/Await)
+                    const [isTomanRes, priorityRes] = await Promise.all([
+                        this._fetchAsync('/Setting/IsToman'),
+                        this._fetchAsync('/Setting/CustomerFastRegisterPriority')
+                    ]);
+
+                    const configToSave = {
+                        isToman: isTomanRes ?? false,
+                        customerFastRegisterPriority: priorityRes || '[]'
+                    };
+
+                    settingJson = JSON.stringify(configToSave);
+                    saveLocalStorage('setting', settingJson);
+                }
+
+                // Parse و ست کردن State ها
+                const parsed = JSON.parse(settingJson);
+                this.isToman = parsed.isToman;
+                this.currency = this.isToman ? 'تومان' : 'ریال';
+
+                try {
+                    const rawPriority = typeof parsed.customerFastRegisterPriority === 'string'
+                        ? JSON.parse(parsed.customerFastRegisterPriority)
+                        : parsed.customerFastRegisterPriority;
+
+                    // مرتب‌سازی بر اساس priority جهت اطمینان
+                    this.familyPriority = (rawPriority || []).sort((a, b) => a.priority - b.priority);
+                } catch (e) {
+                    console.error('Error parsing family priority JSON:', e);
+                    this.familyPriority = [];
+                }
+            },
+
+            // Helper اختصاصی جهت تبدیل ajaxGet قدیمی به Promise (تسهیل Async/Await)
+            _fetchAsync(url) {
+                return new Promise((resolve) => {
+                    ajaxGet(url, (res) => resolve(res));
+                });
+            },
+
+            /**
+             * دریافت لیست بخش‌های فعال و مرتب‌شده بر اساس تنظیمات
+             */
+            getOrderedActiveSections() {
+                return this.familyPriority
+                    .filter(item => item.isVisible) // فقط موارد فعال
+                    .map(item => {
+                        const def = this.sectionDefinitions[item.name] || {};
+                        return {
+                            key: item.name,
+                            label: def.label || '',
+                            icon: def.icon || '',
+                            mod: def.mod || item.name,
+                            isCollapsed: item.isCollapsed
+                        };
+                    });
+            }
+        };
+
+
+
+
+
+
+
+
         function getLocalStorage(key) {
             let cache = localStorage.getItem(key);
             if (cache == null)
@@ -2317,20 +3329,25 @@
             localStorage.removeItem('login');
             location.href = 'Logout.aspx';
         }
-        async function getSettingAsync() {
-            let settingJson = getLocalStorage('setting');
-            if (settingJson == null) {
-                await ajaxGet('/Setting/IsToman', function (res) {
-                    settingJson = JSON.stringify({
-                        isToman: res
-                    });
-                    saveLocalStorage('setting', settingJson);
-                });
-            }
-            let setting = JSON.parse(settingJson);
-            isToman = setting.isToman;
-            currency = isToman ? 'تومان' : 'ریال';
-        }
+        //async function getSettingAsync() {
+        //    await AppConfig.init();
+        //    let settingJson = getLocalStorage('setting');
+        //    if (settingJson == null) {
+        //        let resIsToman = false;
+        //        await ajaxGet('/Setting/IsToman', function (res) {
+        //            resIsToman = res;
+        //        });
+
+        //        settingJson = JSON.stringify({
+        //            isToman: resIsToman
+        //        });
+        //        saveLocalStorage('setting', settingJson);
+        //    }
+        //    let setting = JSON.parse(settingJson);
+        //    isToman = setting.isToman;
+
+        //    currency = isToman ? 'تومان' : 'ریال';
+        //}
         function getCurrency() {
             //this is for more security (script injection)
             if (currency == 'ریال' || currency == 'تومان') {
@@ -2360,28 +3377,28 @@
             });
         }
 
+
         let currency = '';
         let isToman = false;
         let studioName = '';
         $(document).ready(async () => {
-
             let loginJson = getLocalStorage('login');
             let login = JSON.parse(loginJson);
             if (login == null || login.token == '') {
                 logout();
             } else {
-                await getSettingAsync();
-                //getStudioName();
+                await AppConfig.init();
                 setViewByRole(login.role);
+                console.log(login.fullName);
 
-                //const modalFamily = document.getElementById('modal_addedit_family');
-                //modalFamily.addEventListener('shown.bs.modal', () => {
-
-                //});
 
                 const modalPay = document.getElementById('m_SetPaidPrice');
                 modalPay.addEventListener('shown.bs.modal', () => {
-                    GetCustomer_ForCombo();
+                    setupFamilySelector(
+                        'factorFamilyForTurn',
+                        '',
+                        fillTurnProjects
+                    );
                     fillPayCmbsMaster();
                 });
             }
@@ -2415,14 +3432,10 @@
                 Array.from(parent.children).forEach(child => {
                     $(child).removeAttr('hidden');
                 });
-                showMenusAsync();
-            } else {
-                /*$('#divAdminActions').attr('hidden', 'hidden');*/
-                //const parent = document.getElementById('divAdminActions');
-                //Array.from(parent.children).forEach(child => {
-                //    $(child).removeAttr('hidden');
-                //});
             }
+
+            showMenusAsync();
+
 
             if (isDesignTeam(role) || isEditTeam(role) || isStaffTeam(role)) {
                 $('#menuProfile').prepend(
@@ -2510,22 +3523,6 @@
             const loader = document.getElementById("loader");
             loader.style.display = "none";
             document.body.classList.remove("disable-scroll");
-        }
-    </script>
-    <script>
-        function getToday() {
-            const today = new Date();
-            const year = today.getFullYear();
-            const month = today.getMonth() + 1;
-            const day = today.getDate();
-
-            const shamsiDate = jalaali.toJalaali(year, month, day);
-
-            const formattedYear = shamsiDate.jy;
-            const formattedMonth = String(shamsiDate.jm).padStart(2, '0');
-            const formattedDay = String(shamsiDate.jd).padStart(2, '0');
-
-            return `${formattedYear}/${formattedMonth}/${formattedDay}`;
         }
     </script>
     <script>
@@ -2617,7 +3614,7 @@
             $('#modalCancel').modal('hide');
 
         }
-        function RequestDelete(id) {
+        function RequestDelete(id, successAction = null) {
             const userResponse = confirm("آیا از حذف مطمئن هستین؟");
             if (userResponse) {
                 var SendSMSCancelTurn = false;
@@ -2636,12 +3633,16 @@
                                 alert(res.message);
                                 return;
                             }
+                            if (successAction)
+                                successAction();
                             loadAppointments(0);
                             toastr.success('نوبت لغو و پیامک اطلاع رسانی ارسال شد');
                         }, function (err) {
 
                         });
                     } else {
+                        if (successAction)
+                            successAction();
                         loadAppointments(0);
                         toastr.success('نوبت لغو شد');
                     }
@@ -2652,10 +3653,14 @@
         };
     </script>
     <script>
+        let _actionAfterBeianePaySubmit;
         // تبدیل تاریخ میلادی به شمسی
         const toJalaliDate = (date) => {
             const formatter = new Intl.DateTimeFormat('fa-IR', { dateStyle: 'short' });
             //return formatter.format(date);
+            if (date == undefined || date == '') {
+                return date; p
+            }
             const parts = formatter.formatToParts(date);
             const year = parts.find(part => part.type === 'year').value;
             const month = parts.find(part => part.type === 'month').value.padStart(2, '۰');
@@ -2663,7 +3668,8 @@
 
             return `${year}/${month}/${day}`;
         };
-        function showModalBeiane(familyId = 0, projectId = 0, invoiceId = 0, price = 0, title = '', scheduleId = 0, isScheduleDeposit = false) {
+        function showModalBeiane(familyId = 0, projectId = 0, invoiceId = 0, price = 0, title = '', scheduleId = 0, isScheduleDeposit = false, actionAfterBeianePaySubmit = null) {
+            _actionAfterBeianePaySubmit = null;
             $('#m_SetPaidPrice').attr('familyId', familyId);
             $('#m_SetPaidPrice').attr('invoiceId', invoiceId);
             $('#m_SetPaidPrice').attr('projectId', projectId);
@@ -2672,7 +3678,8 @@
 
             var tt = new Date();
             $("#pay_Date").val(toJalaliDate(tt));
-            $("#pay_Time").val(tt.getHours() + ":" + tt.getMinutes());
+            $("#pay_Time").val(new Date().toTimeString().slice(0, 5));
+            //$("#pay_Time").val(tt.getHours() + ":" + tt.getMinutes());
 
             $('#pay_PaidPrice').val(price);
             $("#pay_PaidPrice").change();
@@ -2708,6 +3715,7 @@
                     alert(res.message);
                     return;
                 }
+                _actionAfterBeianePaySubmit = actionAfterBeianePaySubmit;
                 let data = res.data;
                 $("#pay_smsMessage").val(data.notificationText);
                 if (data.fatherHasMobile == false || data.motherHasMobile == false) {
@@ -2874,18 +3882,6 @@
         });
     </script>
     <script>
-        function formatPopoverText(text) {
-            return String(text)
-                .replace(/&/g, '&amp;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/\n/g, '<br>');
-        }
-
-    </script>
-    <script>
         document.addEventListener('DOMContentLoaded', function () {
             const isMobile = window.innerWidth <= 768; // شناسایی دستگاه (موبایل)
             // جلوگیری از انتخاب اولیه در هنگام باز شدن
@@ -2934,6 +3930,473 @@
                 toastr.error('خطایی در ارسال درخواست رخ داده. لحظاتی دیگر تلاش کنید');
             }
         }
+    </script>
+
+    <%--اسکریپت های مربوط به ثبت فاکتور--%>
+
+    <script>
+        function fillControls() {
+            $('#totalAmount').parent().append(getCurrency());
+            $('#discountAmount').parent().append(getCurrency());
+            $('#payableAmount').parent().append(getCurrency());
+        }
+    </script>
+    <script type="text/javascript">
+        var getLogs = false;
+        var btn_SetFactor = "btn_SetFactor";
+
+        function documentReady() {
+            FirstLoadFactor();
+        }
+        $(document).ready(async function () {
+
+            //showProgress();
+            switchDiscountType();
+            fillControls();
+            //await fillFamiliesAsync();
+
+            fillProductGroupsAsync(function () {
+                documentReady();
+                //hideProgress();
+            });
+
+
+        });
+        function FirstLoadFactor() {
+            const tbody = document.getElementById("itemTableBody");
+            tbody.innerHTML = "";
+            factorId_factor = 0;
+            Productitems = [];
+            document.getElementById("totalAmount").textContent = 0;
+            document.getElementById("discountAmount").textContent = 0;
+            document.getElementById("payableAmount").textContent = 0;
+            document.getElementById("factor_discountPercent").value = "0";
+            document.getElementById("div_Pay_A_Discount").style.display = "block";
+            //document.getElementById('div_factorFamily').style.display = 'block';
+        }
+        function GetLogs() {
+            if (!factorId) {
+                document.getElementById('logList').innerHTML = "<span class='log-text'>فاکتور ذخیره نشده!</span>";
+                return;
+            }
+
+            if (!getLogs) {
+                let query = '?invoiceId=' + factorId;
+                ajaxGet('/InvoiceChange/GetAll' + query, function (items) {
+                    document.getElementById('logList').innerHTML = items.map(item => `
+                 <li class='log-item'>
+                         <span class='log-text'>${item.title}</span>
+                      </li>
+                 `).join("");
+                    getLogs = true;
+                })
+            }
+        }
+        function PrintFactor(id) {
+            $.ajax({
+                type: "POST",
+                url: "ManageInvoice.aspx/PrintFactor",
+                async: false,
+                data: JSON.stringify({
+                    id: id
+                }),
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (msg) {
+                    var res = msg.d;
+                    //if (res.Result) {
+                    //    setTimeout(function () {
+                    //        window.open(res.Url, '_blank').focus();
+                    //    }, 110);
+                    //}
+                },
+                error: function () {
+                    toastr.error("خطا در دریافت اطلاعات", "خطا");
+                }
+            });
+        };
+        let factorId_factor = 0;
+        function GetInfoForEditFactor(id) {
+            $('#modalInvoiceHeader').html('لطفاً منتظر بمانید ...');
+            $('#modalInvoiceBody').attr('hidden', 'hidden');
+            $('#modalInvoiceFooter').attr('hidden', 'hidden');
+
+            let query = `?id=${id}`;
+            ajaxGet('/Invoice/Get' + query, function (res) {
+
+                if (!res.success) {
+                    ShowError(res.message);
+                    return;
+                }
+
+                $('#modalInvoiceHeader').html('ویرایش فاکتور');
+                $('#modalInvoiceBody').removeAttr('hidden');
+                $('#modalInvoiceFooter').removeAttr('hidden');
+
+                factorId_factor = id;
+
+                let data = res.data;
+
+                $("#master_PageTitle").text("جزئیات فاکتور " + data.invoiceNumber);
+                $("#factor_Date").val(data.date);
+                $("#factor_Desc").val(data.desc);
+
+                if (data.discountPercent > 0) {
+                    $("#factor_discountPercent").val(data.discountPercent);
+                    $('input[name="discountType"][value="percent"]').prop('checked', true);
+                } else {
+                    $("#factor_discountAmount").val(data.discountPrice);
+                    $('input[name="discountType"][value="amount"]').prop('checked', true);
+                }
+
+
+                Productitems = data.invoiceDetails;
+                switchDiscountType();
+
+
+                invoiceTaxPercent = data.taxPercent;
+                if (invoiceTaxPercent > 0) {
+                    updateTable();
+                    setTaxVisibility(invoiceTaxPercent);
+                }
+                $('#chkTax').prop('checked', invoiceTaxPercent > 0);
+
+            }, function (err) {
+                alert("error1");
+            });
+        };
+    </script>
+    <%--اسکریپت مربوط به جدول اقلام--%>
+    <script>
+        function toggleGroupItems(groupId) {
+            groupId.style.display = groupId.style.display === "none" ? "block" : "none";
+        }
+
+        let Productitems = [];
+
+        function addItem(Id, price, title, gtitle) {
+            const existingItem = Productitems.find(item => item.productId == Id);
+            if (existingItem) {
+                existingItem.count++;
+            } else {
+                Productitems.push({
+                    productTitle: title,
+                    price,
+                    count: 1,
+                    productId: Id,
+                    FCId: 0,
+                    productGroupTitle: gtitle
+                });
+            }
+            updateTable();
+        }
+        function updateTable() {
+            const tbody = document.getElementById("itemTableBody");
+            tbody.innerHTML = "";
+
+            let total = 0;
+            Productitems.forEach((item, index) => {
+                total += item.price * item.count;
+                const row = document.createElement("tr");
+                row.innerHTML = `
+             <td>${item.productGroupTitle}-${item.productTitle}</td>
+             <td><input type="number" value="${item.count}" min="1" max="100" onchange="updateCount(${index}, this.value)"></td>
+             <td><input type="text" value="${CurrencyFormatted(item.price)}" onkeyup="TextFormatPrice(this)" onchange="updateFee(${index}, this.value)" min="1" max="100000000"></td>
+             <td><button class="btn btn-danger" onclick="removeItem(${index})">حذف</button></td>
+         `;
+                tbody.appendChild(row);
+            });
+
+            let factor_discountPercent = 0.0;
+
+            const discountType = document.querySelector('input[name="discountType"]:checked').value;
+            let discountValue = 0;
+            let discountPrice = 0;
+
+            if (discountType === "percent") {
+                discountValue = document.getElementById("factor_discountPercent").value;
+                discountPrice = total * discountValue / 100;
+            } else if (discountType === "amount") {
+                discountValue = parseFloat(document.getElementById("factor_discountAmount").value.replace(/[\s,]/g, '') || '0');
+                discountPrice = discountValue;
+            }
+
+            const payable = total - discountPrice;
+
+            document.getElementById("totalAmount").textContent = CurrencyFormatted(total);
+            document.getElementById("discountAmount").textContent = CurrencyFormatted(discountPrice);
+            document.getElementById("payableAmount").textContent = CurrencyFormatted(payable);
+
+            let acceptedTaxPercent = 0;
+            if ($('#chkTax').is(':checked')) {
+                if (factorId_factor === 0) {
+                    acceptedTaxPercent = taxPercent;
+                } else {
+                    if (invoiceTaxPercent === 0) {
+                        acceptedTaxPercent = taxPercent;
+                    } else {
+                        acceptedTaxPercent = invoiceTaxPercent;
+                    }
+                }
+            }
+            if (acceptedTaxPercent === 0) {
+                $('#totalAmountWithTax').html('0');
+                $('#payableAmountWithTax').html('0');
+            } else {
+                let totalAmountWithTax = payable + ((payable * acceptedTaxPercent) / 100)
+                $('#totalAmountWithTax').html(CurrencyFormatted(totalAmountWithTax));
+                let payableAmountWithTax = payable + ((payable * acceptedTaxPercent) / 100);
+                $('#payableAmountWithTax').html(CurrencyFormatted(payableAmountWithTax));
+            }
+            setTaxVisibility(acceptedTaxPercent);
+
+        }
+
+        function updateCount(index, count) {
+            Productitems[index].count = parseInt(count, 10);
+            updateTable();
+        }
+        function updateFee(index, price) {
+            price = convertPersianToEnglishNumbers(price);
+            price = price.replaceAll(",", "");
+            Productitems[index].price = parseFloat(price, 10000000000);
+            updateTable();
+        }
+
+        function updateProductPrice(index, price) {
+            Productitems[index].price = parseInt(price, 1000);
+            updateTable();
+        }
+
+
+        function removeItem(index) {
+            Productitems.splice(index, 1);
+            updateTable();
+        }
+    </script>
+    <script>
+        const modalSetFactor = document.getElementById('m_SetFactor');
+        function SetFactor() {
+            const projectId_factor = $('#btn_SetFactor').attr('projectId');
+            const familyId_factor = $('#btn_SetFactor').attr('familyId');
+            const factorId_factor = $('#btn_SetFactor').attr('invoiceId');
+
+            var factor_Date = $("#factor_Date").val();
+
+            let factor_discountPercent = 0.0;
+            let factor_discountPrice = 0.0;
+
+
+            const discountType = document.querySelector('input[name="discountType"]:checked').value;
+
+            if (discountType === "percent") {
+                if ($("#factor_discountPercent").val()) {
+                    factor_discountPercent = parseFloat($("#factor_discountPercent").val());
+                }
+            } else if (discountType === "amount") {
+                if ($("#factor_discountAmount").val()) {
+                    factor_discountPrice = parseFloat($("#factor_discountAmount").val());
+                }
+            }
+
+            if (factor_discountPercent < 0) {
+                toastr.warning('درصد تخفیف نباید منفی باشد', 'تخفیف فاکتور');
+                return;
+            }
+
+            if (factor_discountPrice < 0) {
+                toastr.warning('مبلغ تخفیف نباید منفی باشد', 'تخفیف فاکتور');
+                return;
+            }
+
+            if (!factor_Date) {
+                toastr.warning('لطفاً تاریخ فاکتور را مشخص کنید', 'تاریخ فاکتور');
+                return;
+            }
+
+            if (!Productitems || Productitems.length == 0) {
+                toastr.warning('لطفاً اقلام فاکتور را مشخص کنید', 'اقلام فاکتور');
+                return;
+            }
+
+            const desc = $("#factor_Desc").val();
+
+            let btn = $('#' + btn_SetFactor);
+            let defaultText = btn.html();
+            function setDisable() {
+                btn.attr('disabled', 'disabed');
+                btn.html('لطفاً منتظر بمانید ...');
+            }
+            function setEnable() {
+                setTimeout(function () {
+                    btn.removeAttr('disabled');
+                    btn.html(defaultText);
+                }, 256);
+            }
+
+            setDisable();
+
+            let createInvoiceCommand =
+            {
+                id: factorId_factor,
+                projectId: projectId_factor || null,
+                familyId: familyId_factor,
+                date: factor_Date,
+                discountPercent: factor_discountPercent,
+                discountPrice: factor_discountPrice,
+                desc: desc,
+                setTaxPercent: taxPercent > 0 && $('#chkTax').is(':checked'),
+                invoiceDetails: Productitems.map(item => ({
+                    productId: item.productId,
+                    price: item.price,
+                    count: item.count
+                }))
+            };
+            let method = 'POST';
+            let route = '/Invoice/Create';
+            let isEdit = false;
+            if (factorId_factor && factorId_factor != '' && factorId_factor != 0) {
+                method = 'PUT';
+                route = '/Invoice/Update';
+                isEdit = true;
+            }
+            ajaxAuthCall(method, route, createInvoiceCommand, function (res) {
+                setEnable();
+                if (res.success) {
+                    toastr.success('ثبت اطلاعات با موفقیت انجام شد', "موفق");
+                    $("#factor_Desc").val('');
+                    Productitems = [];
+                    updateTable();
+
+                    $('#btnModalClose').click();
+                    onInvoiceSaveChange();
+                }
+                else {
+                    ShowError(res.message);
+                }
+            }, function (err) {
+                setEnable();
+                ajaxCallErrorLog(err);
+            });
+        };
+    </script>
+
+
+    <script>
+        function fillProductGroupsAsync(callback) {
+            ajaxGet('/BasicData/ProductGroups', function (items) {
+                const options = items.map(item =>
+                    `<button class='button' onclick='toggleChildButtons(this,"${item.id}")'>${item.title}</button>
+                 <div id='product-group-${item.id}' class='child-buttons'>
+                 </div>`
+                ).join('');
+                $("#divProductGroups").html(options);
+                callback();
+            });
+        }
+        let productsOfGroup = new Map();
+        function toggleChildButtons(button, groupId) {
+            const childButtons = button.nextElementSibling;
+            if (childButtons.style.display === "block") {
+                childButtons.style.display = "none";
+                return;
+            }
+
+            if (productsOfGroup.has(groupId)) {
+                $('#product-group-' + groupId).html(productsOfGroup.get(groupId));
+                childButtons.style.display = "block";
+                return;
+            }
+
+            let groupHtml = '';
+            let query = `?groupId=${groupId}`;
+            ajaxGet('/Product/GetAllProducts' + query, function (items) {
+
+                hideProgress();
+                groupHtml = items.map(item =>
+                    `<button class='child-button' onclick='addItem("${item.id}",${item.salePrice},"${item.title}","${item.groupTitle}")'>${item.title}</button>`
+                ).join('');
+                productsOfGroup.set(groupId, groupHtml);
+                $('#product-group-' + groupId).html(groupHtml);
+                childButtons.style.display = "block";
+            }, function () {
+                hideProgress();
+            });
+        };
+    </script>
+
+    <script>
+
+        function switchDiscountType() {
+            const discountType = document.querySelector('input[name="discountType"]:checked').value;
+
+            // نمایش یا مخفی کردن فیلد‌ها بر اساس نوع تخفیف
+            if (discountType === "percent") {
+                document.getElementById("discountPercentContainer").classList.remove("d-none");
+                document.getElementById("discountAmountContainer").classList.add("d-none");
+                //document.getElementById("factor_discountPercent").value="0";
+            } else if (discountType === "amount") {
+                document.getElementById("discountPercentContainer").classList.add("d-none");
+                document.getElementById("discountAmountContainer").classList.remove("d-none");
+                //document.getElementById("factor_discountAmount").value = "0";
+            }
+            updateTable();
+        }
+        let taxPercent = 0;
+        let invoiceTaxPercent = 0;
+        async function showTaxPercentAsync() {
+            await ajaxGet('/Setting/TaxPercent', function (percent) {
+                taxPercent = percent;
+                if (percent === 0) {
+                    $('#divChkTax').addClass('d-none');
+                } else {
+                    $('#divChkTax').removeClass('d-none');
+                }
+                if (factorId_factor == 0) {
+                    if (taxPercent > 0) {
+                        if (!$('#chkTax').is(':checked')) {
+                            $('#chkTax').attr('checked', 'checked');
+                        }
+                    }
+                    setTaxVisibility(percent);
+                }
+            });
+        }
+
+        function setTaxVisibility(percent) {
+            if (percent > 0) {
+                $('.divTax').removeAttr('hidden');
+                $('#taxPercent').html(percent + '%');
+                $('#divChkTax').removeClass('d-none');
+                $('#chkTax').attr('checked', 'checked');
+            } else {
+                $('.divTax').attr('hidden', 'hidden');
+                $('#taxPercent').html('0');
+                $('#totalAmountWithTax').html('0');
+                $('#payableAmountWithTax').html('0');
+            }
+        }
+    </script>
+    <script>
+        function chkTaxChanged() {
+
+            let acceptedTaxPercent = 0;
+            if ($('#chkTax').is(':checked')) {
+                if (factorId_factor === 0) {
+                    acceptedTaxPercent = taxPercent;
+                } else {
+                    if (invoiceTaxPercent === 0) {
+                        acceptedTaxPercent = taxPercent;
+                    } else {
+                        acceptedTaxPercent = invoiceTaxPercent;
+                    }
+                }
+            }
+
+            setTaxVisibility(acceptedTaxPercent);
+            updateTable();
+        }
+
     </script>
     <asp:ContentPlaceHolder ID="End" runat="server"></asp:ContentPlaceHolder>
 </body>

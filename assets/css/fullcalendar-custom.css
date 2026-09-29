@@ -1,0 +1,256 @@
+﻿/* =========================
+   FULLCALENDAR BASE
+========================= */
+
+#calendar {
+    background: #ffffff;
+    border-radius: 24px;
+    padding: 20px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+    overflow: hidden;
+}
+
+/* =========================
+   TOOLBAR
+========================= */
+
+.fc .fc-toolbar {
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.fc .fc-toolbar-title {
+    font-size: 22px;
+    font-weight: 800;
+    color: #181c32;
+}
+
+.fc .fc-button {
+    border: none !important;
+    background: #eef3ff !important;
+    color: #3f4254 !important;
+    border-radius: 12px !important;
+    height: 40px !important;
+    padding: 0 16px !important;
+    font-weight: 600 !important;
+    box-shadow: none !important;
+    text-transform: none !important;
+}
+
+    .fc .fc-button:hover {
+        background: #dce7ff !important;
+        color: #1b4dd8 !important;
+    }
+
+.fc .fc-button-active {
+    background: #3699ff !important;
+    color: #fff !important;
+}
+
+/* =========================
+   HEADER ROW
+========================= */
+
+.fc .fc-col-header-cell {
+    background: #f9fafb;
+    padding: 12px 0;
+    font-size: 14px;
+    font-weight: 700;
+    border-color: #edf2f7 !important;
+}
+
+.fc .fc-col-header-cell-cushion {
+    color: #3f4254;
+    text-decoration: none;
+}
+
+/* =========================
+   GRID / BORDERS
+========================= */
+
+.fc .fc-scrollgrid,
+.fc .fc-scrollgrid-section > td,
+.fc .fc-daygrid-day,
+.fc .fc-timegrid-slot {
+    border-color: #edf2f7 !important;
+}
+
+.fc .fc-daygrid-day-number,
+.fc .fc-timegrid-axis-cushion {
+    color: #6b7280;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+/* =========================
+   TODAY
+========================= */
+
+.fc .fc-day-today {
+    background: #f8fbff !important;
+}
+
+    .fc .fc-day-today .fc-daygrid-day-number {
+        background: #3699ff;
+        color: #fff !important;
+        border-radius: 999px;
+        width: 28px;
+        height: 28px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin: 4px;
+    }
+
+/* =========================
+   EVENTS
+========================= */
+
+.fc .fc-event {
+    border: none !important;
+    border-radius: 16px !important;
+    padding: 10px !important;
+    background: #fff !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05), 0 10px 25px rgba(0, 0, 0, 0.05);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    cursor: pointer;
+    overflow: hidden;
+}
+
+    .fc .fc-event:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 30px rgba(54, 153, 255, 0.15);
+    }
+
+.fc .fc-event-main {
+    color: inherit !important;
+}
+
+/* =========================
+   CUSTOM EVENT CONTENT
+========================= */
+
+.custom-event {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.event-time {
+    font-size: 12px;
+    font-weight: 700;
+    color: #3699ff;
+}
+
+.event-family {
+    font-size: 14px;
+    font-weight: 800;
+    color: #181c32;
+    line-height: 1.4;
+}
+
+.event-type {
+    font-size: 12px;
+    color: #7e8299;
+}
+
+.event-location {
+    font-size: 12px;
+    font-weight: 600;
+    color: #3f4254;
+}
+
+.event-desc {
+    font-size: 11px;
+    line-height: 1.7;
+    color: #7e8299;
+}
+
+/* =========================
+   LIST VIEW
+========================= */
+
+.fc .fc-list-day-cushion {
+    background: #f9fafb;
+    color: #181c32;
+    font-weight: 700;
+}
+
+.fc .fc-list-event:hover td {
+    background: #f8fbff;
+}
+
+/* =========================
+   RTL SUPPORT
+========================= */
+
+.fc-direction-rtl .fc-toolbar-chunk {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* =========================
+   SCROLLBAR
+========================= */
+
+.fc ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+.fc ::-webkit-scrollbar-track {
+    background: #f3f4f6;
+    border-radius: 999px;
+}
+
+.fc ::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 999px;
+}
+
+    .fc ::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+    }
+
+/* =========================
+   MOBILE
+========================= */
+
+@media (max-width: 768px) {
+    #calendar {
+        padding: 10px;
+        border-radius: 16px;
+    }
+
+    .fc .fc-toolbar {
+        flex-direction: column;
+        gap: 12px;
+        align-items: stretch;
+    }
+
+    .fc .fc-toolbar-title {
+        font-size: 18px;
+        text-align: center;
+    }
+
+    .fc .fc-button {
+        height: 36px !important;
+        padding: 0 12px !important;
+        font-size: 13px !important;
+    }
+
+    .fc .fc-event {
+        padding: 8px !important;
+        border-radius: 12px !important;
+    }
+
+    .event-family {
+        font-size: 13px;
+    }
+
+    .event-location,
+    .event-type {
+        font-size: 11px;
+    }
+}

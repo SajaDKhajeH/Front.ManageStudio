@@ -44,7 +44,10 @@ public class AdakStiReportBuilder
         {
             try
             {
-                Report.Dictionary.Variables[variable.Key].Value = variable.Value;
+                if (Report.Dictionary.Variables[variable.Key] != null)
+                {
+                    Report.Dictionary.Variables[variable.Key].Value = variable.Value;
+                }
             }
             catch
             {

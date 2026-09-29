@@ -4,7 +4,7 @@
 <html id="html" xmlns="http://www.w3.org/1999/xhtml">
 <head runat="server">
     <link href="/assets/css/progress.threedot.css" rel="stylesheet" />
-    <script src="/assets/plugins/global/plugins.dark.bundle.js"></script>
+    <script src="/assets/plugins/global/plugins.bundle.js"></script>
     <title>مدیریت آتلیه</title>
 
     <meta name="description" content="" />
@@ -148,7 +148,7 @@
         <button class="btn btn-pay w-100" onclick="btnGoToPGClicked(this);">پرداخت</button>
 
         <!-- نماد اعتماد -->
-         <%Response.Write(SpecialStudio.Enamad.HTML); %>
+        <%Response.Write(SpecialStudio.Enamad.HTML); %>
     </div>
     <%-- <div id="divMain" style="display: block">
         <div class="payment-container" id="payment-container" >
@@ -201,54 +201,56 @@
     $(document).ready(function () {
         let params = new URLSearchParams(document.location.search);
         token = params.get('r');
-        if (token) {
-            $('#invoice-container').attr('style', 'display: none');
-            $('#payment-container').attr('style', 'display: flex');
 
-            let route = baseUrl + `/ShortUrl/Click`;
-            sendRequest(route, token, function (res) {
-                if (res.success) {
-                    if (res.data.type === 'RulesAcceptance') {
-                        setTimeout(function () {
-                            window.location.href = `Panels/Customer/ProjectRules.aspx?t=${token}`;
-                        }, 256);
-                        return;
-                    } else {
-                        let data = res.data;
-
-                        if (data.redirectUrl) {
-                            setTimeout(function () {
-                                window.location.href = data.redirectUrl;
-                            }, 256);
-                            return;
-                        } else {
-                            $('#lblTitle').html(data.title);
-                            $('#lblPrice').html(PersianCurrencyFormatted(data.price) + ' ' + data.priceUnitText);
-                        }
-
-                    }
-
-                } else {
-                    alert(res.message);
-                }
-                hideProgress();
-            }, function (err) {
-                alert(err.responseText);
-                hideProgress();
-            });
-        } else {
-            const guid = params.get('guid');
-            const id = 0;// params.get('invoice');
-            if (guid) {
+        if (!token) {
+            const invoiceId = params.get('invoice');
+            if (invoiceId) {
                 $('#invoice-container').attr('style', 'display: flex');
                 $('#payment-container').attr('style', 'display: none');
-                PrintFactor(id, guid);
+                PrintFactor(invoiceId);
             } else {
                 setTimeout(function () {
                     redirectToLoginOrLogoutPage();
-                }, 256);
+                }, 110);
             }
+
+            return;
         }
+
+        $('#invoice-container').attr('style', 'display: none');
+        $('#payment-container').attr('style', 'display: flex');
+
+        let route = baseUrl + `/ShortUrl/Click`;
+        sendRequest(route, token, function (res) {
+            if (res.success) {
+                if (res.data.type === 'RulesAcceptance') {
+                    setTimeout(function () {
+                        window.location.href = `Panels/Customer/ProjectRules.aspx?t=${token}`;
+                    }, 256);
+                    return;
+                } else {
+                    let data = res.data;
+
+                    if (data.redirectUrl) {
+                        setTimeout(function () {
+                            window.location.href = data.redirectUrl;
+                        }, 256);
+                        return;
+                    } else {
+                        $('#lblTitle').html(data.title);
+                        $('#lblPrice').html(PersianCurrencyFormatted(data.price) + ' ' + data.priceUnitText);
+                    }
+
+                }
+
+            } else {
+                alert(res.message);
+            }
+            hideProgress();
+        }, function (err) {
+            alert(err.responseText);
+            hideProgress();
+        });
     });
 
 </script>
@@ -256,16 +258,15 @@
 
 <script>
     function btnShowInvoice() {
-        const guid = params.get('guid');
-        const id = params.get('invoice');
+        const invoiceId = params.get('invoice');
         if (guid && id > 0) {
-            PrintFactor(id, guid);
+            PrintFactor(invoiceId);
         }
     }
 </script>
 
 <script>
-    function PrintFactor(id, guid) {
+    function PrintFactor(invoiceId) {
         // let loginJson = getLocalStorage('login');
         // let login = JSON.parse(loginJson);
         //showProgress();
@@ -273,8 +274,7 @@
             type: "POST",
             url: "/ManageInvoice.aspx/PrintInvoice",
             data: JSON.stringify({
-                id: parseInt(id),
-                guid: guid
+                invoiceId: invoiceId
             }),
             // headers: {
             //     'X-CSRF-Token': login.token
@@ -304,6 +304,24 @@
 
 <script>
     function redirectToLoginOrLogoutPage() {
+        let customerLoginJson = getLocalStorage('login-customer');
+        if (customerLoginJson) {
+            let customerLogin = JSON.parse(customerLoginJson);
+            if (customerLogin.token) {
+                location.href = 'Panels/Customer/CustomerPanel.aspx';
+                return;
+            }
+        }
+
+        let adminLoginJson = getLocalStorage('login-admin');
+        if (adminLoginJson) {
+            let adminLogin = JSON.parse(adminLoginJson);
+            if (adminLogin.token) {
+                location.href = 'Panels/Admin/ManageTenants.aspx';
+                return;
+            }
+        }
+
         let loginJson = getLocalStorage('login');
         if (!loginJson) {
             logout();

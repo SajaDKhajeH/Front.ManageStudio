@@ -144,118 +144,340 @@
             z-index: 20;
         }
     </style>
+    <style>
+        /* کارت */
+        .filter-card {
+            display: block;
+            width: fit-content; /* کارت به اندازه محتوا جمع می‌شه */
+            max-width: 100%; /* جلوگیری از اسکرول افقی */
+            margin-left: auto;
+            margin-right: 0; /* در RTL و LTR کارت رو به چپ هل می‌ده */
+            padding: 16px 20px;
+            border-radius: 12px;
+            margin-top: 10px;
+            border: 1px solid #eaeaf0;
+        }
+        /* هدر: عنوان و دکمه چسبیده به هم، سمت راست */
+        .filter-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+
+        .filter-title {
+            font-size: 15px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #181c32;
+        }
+
+            .filter-title i {
+                color: #f1bc00;
+            }
+
+        #filterBtn {
+            border-radius: 8px;
+        }
+
+        /* بدنه */
+        .filter-body {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* هر دو ردیف: flex با عرض ثابت فیلدها */
+        .filter-row-main,
+        .filter-row-secondary {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+            /* عرض استاندارد فیلدها */
+            .filter-row-main input,
+            .filter-row-main select,
+            .filter-row-secondary select {
+                width: 175px;
+                flex: 0 0 175px;
+                font-size: 13px;
+            }
+
+        /* فیلد مشتری */
+        .family-selector-container {
+            width: 230px;
+            flex: 0 0 210px;
+        }
+
+        /* سوئیچ‌ها به شکل قرص (pill) */
+        .filter-row-secondary .form-check.form-switch {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            margin: 0;
+            padding: 6px 12px;
+            background: #f4f4f7;
+            border-radius: 8px;
+            cursor: pointer;
+            white-space: nowrap;
+            min-height: 33px;
+        }
+
+            .filter-row-secondary .form-check.form-switch span {
+                font-size: 13px;
+                font-weight: 500;
+            }
+
+        .filter-row-secondary .form-check-input {
+            margin: 0;
+            cursor: pointer;
+        }
+
+        /* موبایل */
+        @media (max-width: 768px) {
+            .filter-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            #filterBtn {
+                width: 100%;
+            }
+
+            .filter-row-main input,
+            .filter-row-main select,
+            .filter-row-secondary select,
+            .family-selector-container {
+                width: 100%;
+                flex: 1 1 100%;
+            }
+
+            .filter-row-secondary .form-check.form-switch {
+                flex: 1 1 100%;
+                justify-content: space-between;
+            }
+        }
+    </style>
+
+    <style>
+        /* استایل سوییچر نما و جدول پیشرفته */
+        .view-switch-btn-group {
+            background: #f1f5f9;
+            padding: 3px;
+            border-radius: 8px;
+            display: inline-flex;
+            gap: 4px;
+        }
+
+            .view-switch-btn-group .btn-mode {
+                border: none;
+                background: transparent;
+                padding: 6px 14px;
+                font-size: 13px;
+                font-weight: 600;
+                color: #64748b;
+                border-radius: 6px;
+                transition: all 0.2s ease;
+                cursor: pointer;
+            }
+
+                .view-switch-btn-group .btn-mode.active {
+                    background: #ffffff;
+                    color: #0d6efd;
+                    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+                }
+
+        .table-custom-card {
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+            border: 1px solid #eef2f6;
+            overflow: hidden;
+        }
+
+        .table-custom {
+            margin-bottom: 0;
+            vertical-align: middle;
+        }
+
+            .table-custom thead th {
+                background: #f8fafc;
+                color: #475569;
+                font-weight: 700;
+                font-size: 13px;
+                border-bottom: 1px solid #e2e8f0;
+                padding: 14px 16px;
+                white-space: nowrap;
+            }
+
+            .table-custom tbody td {
+                padding: 12px 16px;
+                font-size: 13.5px;
+                color: #334155;
+                border-bottom: 1px solid #f1f5f9;
+            }
+
+            .table-custom tbody tr:hover {
+                background-color: #f8fafc;
+            }
+
+        .badge-status {
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .table-action-btn {
+            width: 32px;
+            height: 32px;
+            padding: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            border: 1px solid #e2e8f0;
+            background: #ffffff;
+            color: #64748b;
+            transition: all 0.2s;
+            margin: 0 2px;
+        }
+
+            .table-action-btn:hover {
+                background: #f1f5f9;
+                color: #0f172a;
+                border-color: #cbd5e1;
+            }
+
+            .table-action-btn.btn-delete:hover {
+                background: #fee2e2;
+                color: #dc2626;
+                border-color: #fca5a5;
+            }
+    </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="Server">
     <div class="d-flex-column-auto flex-fill">
         <div id="kt_content_container">
-            <div class="card">
-                <div class="card-body pt-0">
-                    <div class="container mt-5">
-                        <div class="row mb-3">
-                            <div class="col-md-2">
-                                <input type="text" id="filterInput" class="form-control" placeholder="جستجو...">
-                            </div>
-                            <div class="col-md-2">
-                                <input class="form-control datepicker selectedDateWithoutInitialValue" id="filter_From_Date" placeholder="از تاریخ" required />
-                            </div>
-                            <div class="col-md-2">
-                                <input class="form-control datepicker selectedDateWithoutInitialValue" id="filter_To_Date" placeholder="تا تاریخ" required />
-                            </div>
-                            <div class="col-md-2">
-                                <select id="filter_Family" data-dropdown-parent="#kt_post" data-control="select2" class="form-select form-select-solid select2-hidden-accessible" data-placeholder="انتخاب مشتری">
-                                </select>
-                            </div>
-                            <div class="col-md-2">
-                                <select id="filter_Causer">
-                                </select>
-                            </div>
-                            <div class="col-md-2">
-                                <button onclick="reloadPageAsync();" id="filterBtn" class="btn btn-bg-warning w-100">اعمال فیلتر</button>
-                            </div>
-                        </div>
-                        <div class="row mb-3">
-                            <div class="col-md-2">
-                                <select id="filter_ProjectType">
-                                </select>
-                            </div>
-                            <div class="col-md-2">
-                                <select id="filter_Step_Photographi">
-                                </select>
-                            </div>
-                            <div class="col-md-2">
-                                <select id="filter_Step_Videographi">
-                                </select>
-                            </div>
-                            <div class="col-md-2">
-                                <select id="filter_Designer">
-                                </select>
-                            </div>
-                            <div class="col-md-2">
-                                <select id="filter_Photographer">
-                                </select>
-                            </div>
-                        </div>
-                        <div class="row mb-3">
-                            <div class="col-md-2">
-                                <select id="filter_VideoGrapher">
-                                </select>
-                            </div>
-                            <div class="col-md-2">
-                                <select id="filter_Editor">
-                                </select>
-                            </div>
-                            <div class="col-md-2">
-                                <div class="d-flex flex-stack" style="margin: 3px">
-                                    <label class="form-check form-switch form-check-custom form-check-solid">
-                                        <input id="filter_Bedehkar" class="form-check-input" type="checkbox" />
-                                        <span class="form-check-label fw-bold text-dark">خانواده های بدهکار</span>
-                                    </label>
-                                </div>
-                            </div>
-                            <div class="col-md-2">
-                                <div class="d-flex flex-stack" style="margin: 3px">
-                                    <label class="form-check form-switch form-check-custom form-check-solid">
-                                        <input id="filter_ProjectForce" class="form-check-input" type="checkbox" />
-                                        <span class="form-check-label fw-bold text-dark">انجام فورس</span>
-                                    </label>
-                                </div>
-                            </div>
+            <div class="card-body pt-0">
+                <div class="card filter-card mb-4">
 
-                            <div class="col-md-2">
-                                <div class="d-flex flex-stack" style="margin: 3px">
-                                    <label class="form-check form-switch form-check-custom form-check-solid">
-                                        <input id="filter_RulesNotAgreed" class="form-check-input" type="checkbox" />
-                                        <span class="form-check-label fw-bold text-dark">عدم تایید قوانین</span>
-                                    </label>
-                                </div>
-                            </div>
-
-                            <div class="col-md-2">
-                                <div class="d-flex flex-stack" style="margin: 3px">
-                                    <label class="form-check form-switch form-check-custom form-check-solid">
-                                        <input id="filter_RulesSmsNotSent" class="form-check-input" type="checkbox" />
-                                        <span class="form-check-label fw-bold text-dark">عدم ارسال پیامک قوانین</span>
-                                    </label>
-                                </div>
-                            </div>
-
+                    <!-- HEADER -->
+                    <div class="filter-header">
+                        <div class="filter-title">
+                            <i class="bi bi-funnel-fill"></i>
+                            <span>فیلتر پروژه‌ها</span>
                         </div>
+
+                        <button id="filterBtn"
+                            onclick="reloadPageAsync();"
+                            class="btn btn-warning btn-sm fw-bold px-4">
+                            اعمال
+                        </button>
                     </div>
-                    <div class="row mt-3">
-                        <div class="kanban-board">
-                            <div id="kanban-container" class="d-flex gap-3 w-100"></div>
+
+                    <!-- BODY -->
+                    <div class="filter-body">
+
+                        <!-- ROW 1 -->
+                        <div class="filter-row-main">
+                            <input type="text" id="filterInput"
+                                class="form-control form-control-sm"
+                                placeholder="جستجو (Enter)">
+
+                            <input id="filter_From_Date"
+                                class="form-control form-control-sm datepicker"
+                                placeholder="از تاریخ">
+
+                            <input id="filter_To_Date"
+                                class="form-control form-control-sm datepicker"
+                                placeholder="تا تاریخ">
+
+
+                            <div class="family-selector-container" id="div_project_family">
+                                <input type="text" id="mProject_familyDisplay"
+                                    class="form-control"
+                                    placeholder="اسم مشتری را بنویسید..."
+                                    autocomplete="off" />
+                                <div class="family-tags-container" id="mProject_familyTags"></div>
+                                <button class="btn remove-family-btn" id="mProject_familyRemoveButton">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                                <div class="popup-box-family" id="mProject_familypopupBox">
+                                    <ul class="family-list" id="mProject_familyList"></ul>
+                                </div>
+                            </div>
+
                         </div>
-                        <%--<button class="btn btn-sm btn-light w-100 mt-2" onclick="openSMSModal()">ارسال پیامک</button>--%>
+
+                        <!-- ROW 2 -->
+                        <div class="filter-row-secondary">
+                            <select id="filter_Causer" class="form-select form-select-sm"></select>
+                            <select id="filter_ProjectType" class="form-select form-select-sm"></select>
+
+                            <label class="form-check form-switch">
+                                <input id="filter_Bedehkar" class="form-check-input" type="checkbox">
+                                <span>بدهکار</span>
+                            </label>
+
+                            <label class="form-check form-switch">
+                                <input id="filter_ProjectForce" class="form-check-input" type="checkbox">
+                                <span>فورس</span>
+                            </label>
+
+                            <label class="form-check form-switch">
+                                <input id="filter_RulesNotAgreed" class="form-check-input" type="checkbox">
+                                <span>عدم تایید</span>
+                            </label>
+
+                            <label class="form-check form-switch">
+                                <input id="filter_RulesSmsNotSent" class="form-check-input" type="checkbox">
+                                <span>عدم ارسال SMS</span>
+                            </label>
+                        </div>
+                        <!-- ROW 2 -->
+                        <div class="filter-row-secondary">
+                            <select id="filter_StepPic" class="form-select form-select-sm"></select>
+                            <select id="filter_StepVideo" class="form-select form-select-sm"></select>
+                            <select id="filter_StepAlbum" class="form-select form-select-sm"></select>
+                            <select id="filter_StepDesignerPic" class="form-select form-select-sm"></select>
+                            <select id="filter_StepEditorVideo" class="form-select form-select-sm"></select>
+                            <select id="filter_StepDesignerAlbum" class="form-select form-select-sm"></select>
+                        </div>
+
+
+                        <div class="view-switch-btn-group me-2">
+                            <button type="button" id="btnKanban" class="btn-mode" onclick="setViewMode('kanban')">
+                                <i class="bi bi-kanban me-1"></i>برد کانبان
+                            </button>
+                            <button type="button" id="btnList" class="btn-mode" onclick="setViewMode('list')">
+                                <i class="bi bi-list-ul me-1"></i>نمای لیستی
+                            </button>
+                        </div>
+
                     </div>
                 </div>
+
+                <div class="row mt-3">
+                    <div class="kanban-board">
+                        <div id="kanban-container" class="d-flex gap-3 w-100"></div>
+                    </div>
+                    <%--<button class="btn btn-sm btn-light w-100 mt-2" onclick="openSMSModal()">ارسال پیامک</button>--%>
+                </div>
             </div>
+            <%--</div>--%>
         </div>
     </div>
     <div class="modal fade" id="smsModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">ارسال پیامک به خانواده‌ها</h5>
+                    <h5 class="modal-title">ارسال پیامک به مشتریان</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button>
                 </div>
                 <div class="modal-body">
@@ -358,16 +580,274 @@
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="End" runat="Server">
     <script>
+
+        // ==================== متغیرهای حالت لیستی ====================
+        let allProjects = [];               // کل پروژه‌های دریافت شده از سرور
+        let listFilteredProjects = [];      // پروژه‌های فیلتر شده (بر اساس فیلتر وضعیت داخل جدول)
+        let currentViewMode = localStorage.getItem('project_view_mode') || 'kanban';
+
+        // تنظیمات صفحه‌بندی (Pagination State)
+        let currentPage = 1;
+        let pageSize = 15;
+        let selectedListStatusFilter = 'all';
+
+        // ==================== مدیریت حالت نمایش ====================
+        function setViewMode(mode) {
+            currentViewMode = mode;
+            localStorage.setItem('project_view_mode', mode);
+            updateToggleButtons();
+            if (mode === 'list') {
+                loadListViewDataAsync();
+            } else {
+                reloadPageAsync();
+            }
+        }
+
+        // ==================== واکشی دیتای تجمیعی ====================
+        async function loadListViewDataAsync() {
+            const container = document.getElementById('kanban-container');
+            showProgress();
+
+            allProjects = [];
+            try {
+                // واکشی هم‌زمان دیتای تمام وضعیت‌ها با Promise.all برای حداکثر سرعت
+                const fetchPromises = statuses.map(statusObj => fetchProjectsByStatus(statusObj));
+                const results = await Promise.all(fetchPromises);
+
+                results.forEach(res => {
+                    allProjects = allProjects.concat(res);
+                });
+
+                // مرتب‌سازی پیش‌فرض (جدیدترین‌ها بر اساس Id یا تاریخ)
+                allProjects.sort((a, b) => (b.id || 0) - (a.id || 0));
+
+                currentPage = 1;
+                selectedListStatusFilter = 'all';
+                applyListFilterAndRender();
+            } catch (err) {
+                console.error("Error fetching projects for list view:", err);
+            } finally {
+                hideProgress();
+            }
+        }
+
+        function updateToggleButtons() {
+            const btnKanban = document.getElementById('btnKanban');
+            const btnList = document.getElementById('btnList');
+            if (btnKanban && btnList) {
+                if (currentViewMode === 'list') {
+                    btnKanban.classList.remove('active');
+                    btnList.classList.add('active');
+                } else {
+                    btnList.classList.remove('active');
+                    btnKanban.classList.add('active');
+                }
+            }
+        }
+        function renderListView() {
+            const container = document.getElementById('kanban-container');
+            if (!container) return;
+            const totalItems = listFilteredProjects.length;
+            const totalPages = Math.ceil(totalItems / pageSize) || 1;
+            const startIndex = (currentPage - 1) * pageSize;
+            const paginatedItems = listFilteredProjects.slice(startIndex, startIndex + pageSize);
+
+            // تولید گزینه‌های دراپ‌داون وضعیت
+            const statusOptionsHtml = statuses.map(s => `
+        <option value="${s.key}" ${selectedListStatusFilter == s.key ? 'selected' : ''}>
+            ${s.label}
+        </option>
+    `).join('');
+            container.innerHTML = `
+        <div class="table-custom-card">
+            <!-- نوار ابزار بالای جدول -->
+            <div class="p-4 d-flex flex-wrap justify-content-between align-items-center gap-3 border-bottom bg-white">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-funnel text-primary fs-5"></i>
+                        <span class="fw-bold text-gray-700 fs-7">فیلتر بر اساس وضعیت:</span>
+                        <select class="form-select form-select-sm" style="width: 200px; border-radius: 8px;" onchange="onListStatusFilterChanged(this.value)">
+                            <option value="all" ${selectedListStatusFilter === 'all' ? 'selected' : ''}>همه وضعیت‌ها (${allProjects.length})</option>
+                            ${statusOptionsHtml}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center gap-2">
+                    <span class="text-muted fs-7">تعداد در صفحه:</span>
+                    <select class="form-select form-select-sm" style="width: 80px; border-radius: 8px;" onchange="changePageSize(this.value)">
+                        <option value="10" ${pageSize === 10 ? 'selected' : ''}>10</option>
+                        <option value="15" ${pageSize === 15 ? 'selected' : ''}>15</option>
+                        <option value="25" ${pageSize === 25 ? 'selected' : ''}>25</option>
+                        <option value="50" ${pageSize === 50 ? 'selected' : ''}>50</option>
+                        <option value="100" ${pageSize === 100 ? 'selected' : ''}>100</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- بدنه جدول -->
+            <div class="table-responsive">
+                <table class="table table-custom align-middle">
+                    <thead>
+                        <tr>
+                            <th style="width: 70px;">کد</th>
+                            <th>عنوان و تاریخ پروژه</th>
+                            <th>مشتری</th>
+                            <th>وضعیت</th>
+                            <th>عوامل (طراح / تدوین)</th>
+                            <th>وضعیت مالی و بدهی</th>
+                            <th class="text-center" style="width: 170px;">عملیات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${paginatedItems.length === 0 ? `
+                            <tr>
+                                <td colspan="7" class="text-center py-5 text-muted">
+                                    <i class="bi bi-inbox fs-1 d-block mb-2 text-gray-400"></i>
+                                    هیچ پروژه‌ای در این وضعیت یافت نشد
+                                </td>
+                            </tr>
+                        ` : paginatedItems.map(item => {
+                const isForce = item.isForce ? `<span class="badge bg-danger ms-1" style="font-size: 10px;">فورس</span>` : '';
+                const title = item.title && item.title !== 'null' ? item.title : 'بدون عنوان';
+                const family = item.family && item.family !== 'null' ? item.family : '---';
+
+                const designer = (item.designer && item.designer !== 'null') ? item.designer : 'تعیین نشده';
+                const editor = (item.editor && item.editor !== 'null') ? item.editor : 'تعیین نشده';
+
+                const debtValue = Number(item.debtAmount || item.debt || 0);
+                const hasDebt = item.isDebtor || debtValue > 0;
+
+                return `
+                                <tr>
+                                    <td>
+                                        <span class="fw-bold text-dark font-monospace">#${item.code || item.id}</span>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex flex-column">
+                                            <div class="d-flex align-items-center">
+                                                <span class="fw-bold text-gray-800">${title}</span>
+                                                ${isForce}
+                                            </div>
+                                            <small class="text-muted mt-1">
+                                                <i class="bi bi-calendar3 fs-8"></i> ${item.startDate || item.registerDate || '---'}
+                                            </small>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="symbol symbol-30px symbol-circle bg-light-primary text-primary d-flex align-items-center justify-content-center fw-bold me-2" style="width:30px; height:30px; border-radius:50%;">
+                                                ${family.charAt(0)}
+                                            </div>
+                                            <span class="fw-semibold text-gray-700">${family}</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge-status" style="background-color: ${item.statusColor}18; color: ${item.statusColor}; border: 1px solid ${item.statusColor}40;">
+                                            ${item.statusTitle}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="fs-7">
+                                            <div><span class="text-muted">طراح:</span> <span class="fw-medium">${designer}</span></div>
+                                            <div><span class="text-muted">تدوین:</span> <span class="fw-medium">${editor}</span></div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        ${hasDebt ? `
+                                            <div class="badge bg-light-danger text-danger border border-danger-subtle p-2">
+                                                <i class="bi bi-exclamation-circle me-1"></i>
+                                                ${debtValue.toLocaleString('fa-IR')} ریال
+                                            </div>
+                                        ` : `
+                                            <span class="badge bg-light-success text-success border border-success-subtle p-2">
+                                                <i class="bi bi-check2-circle me-1"></i> تسویه شده
+                                            </span>
+                                        `}
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="d-flex justify-content-center align-items-center">
+                                            <button onclick="btnCheckListClicked('${item.id}');" title="چک لیست" class="table-action-btn">
+                                                <i class="bi bi-check2-square text-primary"></i>
+                                            </button>
+                                            <button onclick="btnFinancialClicked('${item.id}');" title="امور مالی و بیعانه" class="table-action-btn">
+                                                <i class="bi bi-cash-stack text-success"></i>
+                                            </button>
+                                            <button onclick="btnEditProjectClicked('${item.id}');" title="ویرایش" class="table-action-btn">
+                                                <i class="bi bi-pencil-square text-warning"></i>
+                                            </button>
+                                            <button onclick="btnDeleteProjectClicked('${item.id}');" title="حذف" class="table-action-btn btn-delete">
+                                                <i class="bi bi-trash3 text-danger"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            `;
+            }).join('')}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- نوار صفحه‌بندی پایین جدول -->
+            <div class="p-3 d-flex flex-wrap justify-content-between align-items-center gap-3 border-top bg-light">
+                <div class="text-muted fs-7">
+                    نمایش ردیف <b class="text-dark">${totalItems === 0 ? 0 : startIndex + 1}</b> تا <b class="text-dark">${Math.min(startIndex + pageSize, totalItems)}</b> از مجموع <b class="text-dark">${totalItems}</b> پروژه
+                </div>
+
+                <ul class="pagination pagination-sm m-0 gap-1">
+                    <li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
+                        <button class="page-link rounded" onclick="changeListPage(${currentPage - 1})">قبلی</button>
+                    </li>
+                    ${generatePaginationNumbers(currentPage, totalPages)}
+                    <li class="page-item ${currentPage === totalPages || totalPages === 0 ? 'disabled' : ''}">
+                        <button class="page-link rounded" onclick="changeListPage(${currentPage + 1})">بعدی</button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    `;
+        }
+        // ساخت دکمه‌های شماره صفحه
+        function generatePaginationNumbers(current, total) {
+            let html = '';
+            let start = Math.max(1, current - 2);
+            let end = Math.min(total, current + 2);
+
+            for (let i = start; i <= end; i++) {
+                html += `
+            <li class="page-item ${i === current ? 'active' : ''}">
+                <button class="page-link rounded" onclick="changeListPage(${i})">${i}</button>
+            </li>
+        `;
+            }
+            return html;
+        }
+    </script>
+    <script>
+        function moveFiltersForMobile() {
+
+            const filters = document.getElementById("filtersContent");
+            const mobileContainer = document.getElementById("mobileFiltersContainer");
+            const desktopCard = document.getElementById("filtersCard");
+
+            if (window.innerWidth < 768) {
+
+                mobileContainer.appendChild(filters);
+                desktopCard.style.display = "none";
+
+            } else {
+
+                desktopCard.querySelector(".card-body").appendChild(filters);
+                desktopCard.style.display = "block";
+
+            }
+
+        }
+        window.addEventListener("load", moveFiltersForMobile);
+        window.addEventListener("resize", moveFiltersForMobile);
+    </script>
+    <script>
         let statuses = [];
-        //const statuses =
-        //[
-        //    { key: 'not_started', label: 'شروع نشده', color: '#6c757d' },
-        //    { key: 'in_progress', label: 'در حال انجام', color: '#0d6efd' },
-        //    { key: 'pending_payment', label: 'در انتظار تسویه', color: '#ffc107' },
-        //    { key: 'ready_for_design', label: 'آماده طراحی و تدوین', color: '#20c997' },
-        //    { key: 'successful', label: 'موفق', color: '#198754' },
-        //    { key: 'failed', label: 'ناموفق', color: '#dc3545' }
-        //];
         $(document).ready(function () {
             $("#master_PageTitle").text("مدیریت پروژه");
         });
@@ -464,9 +944,9 @@
                     <i class="bi bi-trash"></i>
                 </button>
             </div>
-        <div class="project-days">${(item.remindDays > 0 ? '+' : item.remindDays < 0 ? '-' : '')}${item.remindDays}</div>
+        <div class="project-days">${(item.code)}</div>
         <h6>${item.title}</h6>
-        <p>خانواده ${item.family} - شروع: ${item.date}</p>
+        <p>مشتری ${item.family} - شروع: ${item.date}</p>
         <p>طراح: ${item.designer}</p>
         <p>تدوینگر: ${item.editor}</p>
         ${item.designer != "---" ? `<p>آماده‌سازی عکس: ${item.designerStep}</p>` : ""}
@@ -482,7 +962,7 @@
                 <button class="btn btn-sm btn-light-primary" onclick="modalBeianeClicked(${item.familyId},${item.id},'${item.debtAmount}','${item.family}');">
                     <i class="bi bi-currency-dollar"></i> ${item.debt ? `پرداختی بدهی` : `بیعانه`}
                 </button>
-                <button class="btn btn-sm btn-light-primary" onclick="window.open('AddEditFactor.aspx?projectId=${item.id}&familyId=${item.familyId}&date=${encodeURIComponent(item.date)}', '_blank'); ">
+                <button class="btn btn-sm btn-light-primary" data-bs-toggle="modal" data-bs-target="#kt_modal_add_factor" onclick="onModalInvoiceClicked(${item.id},${item.familyId},'${item.creationDate}');" onclick="window.open('AddEditFactor.aspx?projectId=${item.id}&familyId=${item.familyId}&date=${encodeURIComponent(item.date)}', '_blank'); ">
                     <i class="bi bi-list"></i> ثبت فاکتور
                 </button>
                 
@@ -543,49 +1023,44 @@
             return names[parseInt(number) - 1] || number;
         }
 
-        function createColumn(statusKey, label, items, isFailed) {
-            const col = document.createElement('div');
-            col.className = 'kanban-column';
-            col.dataset.status = statusKey;
-            col.dataset.failed = isFailed;
-            const status = statuses.find(s => s.key === statusKey);
-            col.innerHTML = `
-        <div class="kanban-header" style="background-color: ${status.color};">
-            <h5>${label} (${items.length})</h5>
-            <button class="btn btn-sm btn-light w-100 mt-2" onclick="openSMSModal('${statusKey}')">ارسال پیامک</button>
-            <button class="refreshColumn"  style="display: none">رفرش ستون</button>
-            <select class="form-select form-select-sm mt-2 sort-select">
-                <option value="">مرتب‌سازی</option>
-                <option value="asc">قدیمی‌ترین</option>
-                <option value="desc">جدیدترین</option>
-            </select>
-        </div>
-        <div class="kanban-content p-2 overflow-auto" style="background-color: #f0f0f0; min-height: 150px;"></div>
-    `;
 
-            const container = col.querySelector('.kanban-content');
-            const select = col.querySelector('.sort-select');
-            const refreshcolumn = col.querySelector('.refreshColumn');
+        async function reloadSingleColumn(statusKey, colElement, take, sortBy) {
+            let query = getPageQuery();
+            query += `&statusId=${statusKey}`;
+            if (take && take !== -1) {
+                query += `&take=${take}`;
+            }
+            if (sortBy) {
+                query += `&sortBy=${sortBy}`;
+            }
 
-            function renderSortedProjects(order = '') {
-                container.innerHTML = '';
-                let sortedItems = [...items];
-
-                if (order === 'asc') {
-                    sortedItems.sort((a, b) => a.date.localeCompare(b.date));
-                } else if (order === 'desc') {
-                    sortedItems.sort((a, b) => b.date.localeCompare(a.date));
+            let route = '/Project/GetAllProjectsWithDetail';
+            await ajaxGet(route + query, function (res) {
+                if (!res.success) {
+                    ShowError(res.message);
+                    return;
                 }
 
-                const monthGroups = groupByMonth(sortedItems);
+                const items = res.data.projects;
 
-                if (sortedItems.length === 0) {
-                    // ساختن دراپ‌زون خالی
+                // آپدیت هدر ستون با تعداد جدید
+                const header = colElement.querySelector('.kanban-header h5');
+                const statusObj = statuses.find(s => s.key === statusKey);
+                const label = statusObj?.label || statusKey;
+                header.textContent = `${label} (${res.data.count})`;
+
+                // پاک کردن محتوای قبلی و رندر مجدد
+                const container = colElement.querySelector('.kanban-content');
+                container.innerHTML = '';
+
+                // رندر کارت‌های جدید
+                const isFailed = colElement.dataset.failed === 'true';
+
+                if (items.length === 0) {
                     const emptyList = document.createElement('div');
                     emptyList.className = 'project-list empty-dropzone';
                     emptyList.dataset.status = statusKey;
                     emptyList.dataset.failed = isFailed;
-
                     container.appendChild(emptyList);
 
                     new Sortable(emptyList, {
@@ -598,52 +1073,19 @@
                             updateEmptyDropzoneState(source);
                             updateEmptyDropzoneState(target);
                             onCardDrop(card, source, target);
-
-                            // بعد از جابجایی کارت، هدر هر دو ستون رو آپدیت کن
-                            const sourceKey = source.dataset.status;
-                            const targetKey = target.dataset.status;
-
-                            reloadColumnHeader(sourceKey, getItemsByStatus(sourceKey));
-                            reloadColumnHeader(targetKey, getItemsByStatus(targetKey));
-
                         },
                         onRemove: function (evt) {
                             const column = evt.from.closest('.kanban-column');
                             updateEmptyDropzoneState(column);
                         }
                     });
+                } else {
+                    const projectList = document.createElement('div');
+                    projectList.className = 'project-list';
+                    projectList.dataset.status = statusKey;
+                    projectList.dataset.failed = isFailed;
 
-                    return;
-                }
-
-                //از داخل فور برداشتیم که ماه رو فعلا نمایش نده
-                //Tips
-                const projectList = document.createElement('div');
-                projectList.className = 'project-list';
-                projectList.dataset.status = statusKey;
-                projectList.dataset.failed = isFailed;
-
-                for (const [key, monthItems] of Object.entries(monthGroups)) {
-                    const [year, month] = key.split('/');
-                    const monthDiv = document.createElement('div');
-                    monthDiv.className = 'month-group';
-
-                    const monthHeader = document.createElement('div');
-                    monthHeader.className = 'month-header';
-                    monthHeader.textContent = `${monthName(month)} ${year} (${monthItems.length})`;
-                    monthHeader.onclick = () => toggleMonth(monthHeader);
-                    //Tips
-                    //const projectList = document.createElement('div');
-                    //projectList.className = 'project-list';
-                    //projectList.dataset.status = statusKey;
-                    //projectList.dataset.failed = isFailed;
-
-                    monthItems.forEach(item => projectList.appendChild(createCard(item)));
-
-                    monthDiv.appendChild(monthHeader);
-                    monthDiv.appendChild(projectList);
-                    //Tips
-                    //container.appendChild(monthDiv);
+                    items.forEach(item => projectList.appendChild(createCard(item)));
                     container.appendChild(projectList);
 
                     new Sortable(projectList, {
@@ -651,19 +1093,11 @@
                         animation: 150,
                         onAdd: function (evt) {
                             const card = evt.item;
-
                             const source = evt.from.closest('.kanban-column');
                             const target = evt.to.closest('.kanban-column');
                             updateEmptyDropzoneState(source);
                             updateEmptyDropzoneState(target);
                             onCardDrop(card, source, target);
-
-                            // بعد از جابجایی کارت، هدر هر دو ستون رو آپدیت کن
-                            const sourceKey = source.dataset.status;
-                            const targetKey = target.dataset.status;
-
-                            reloadColumnHeader(sourceKey, getItemsByStatus(sourceKey));
-                            reloadColumnHeader(targetKey, getItemsByStatus(targetKey));
                         },
                         onRemove: function (evt) {
                             const column = evt.from.closest('.kanban-column');
@@ -671,19 +1105,80 @@
                         }
                     });
                 }
+            });
+        }
+
+        function renderSortedProjectsForColumn(container, items, statusKey, isFailed) {
+            container.innerHTML = '';
+            let sortedItems = [...items];
+
+            if (sortedItems.length === 0) {
+                const emptyList = document.createElement('div');
+                emptyList.className = 'project-list empty-dropzone';
+                emptyList.dataset.status = statusKey;
+                emptyList.dataset.failed = isFailed;
+                container.appendChild(emptyList);
+
+                new Sortable(emptyList, {
+                    group: 'shared',
+                    animation: 150,
+                    onAdd: function (evt) {
+                        const card = evt.item;
+                        const source = evt.from.closest('.kanban-column');
+                        const target = evt.to.closest('.kanban-column');
+                        updateEmptyDropzoneState(source);
+                        updateEmptyDropzoneState(target);
+                        onCardDrop(card, source, target);
+                        reloadColumnHeader(source.dataset.status, getItemsByStatus(source.dataset.status));
+                        reloadColumnHeader(target.dataset.status, getItemsByStatus(target.dataset.status));
+                    },
+                    onRemove: function (evt) {
+                        updateEmptyDropzoneState(evt.from.closest('.kanban-column'));
+                    }
+                });
+                return;
             }
 
-            select.addEventListener('change', e => {
-                renderSortedProjects(e.target.value);
-            });
-            refreshcolumn.addEventListener('click', e => {
-                renderSortedProjects('');
-            });
+            const monthGroups = groupByMonth(sortedItems);
+            const projectList = document.createElement('div');
+            projectList.className = 'project-list';
+            projectList.dataset.status = statusKey;
+            projectList.dataset.failed = isFailed;
 
+            for (const [key, monthItems] of Object.entries(monthGroups)) {
+                const [year, month] = key.split('/');
+                const monthDiv = document.createElement('div');
+                monthDiv.className = 'month-group';
 
-            renderSortedProjects();
+                const monthHeader = document.createElement('div');
+                monthHeader.className = 'month-header';
+                monthHeader.textContent = `${monthName(month)} ${year} (${monthItems.length})`;
+                monthHeader.onclick = () => toggleMonth(monthHeader);
 
-            return col;
+                monthItems.forEach(item => projectList.appendChild(createCard(item)));
+
+                monthDiv.appendChild(monthHeader);
+                monthDiv.appendChild(projectList);
+                container.appendChild(projectList);
+
+                new Sortable(projectList, {
+                    group: 'shared',
+                    animation: 150,
+                    onAdd: function (evt) {
+                        const card = evt.item;
+                        const source = evt.from.closest('.kanban-column');
+                        const target = evt.to.closest('.kanban-column');
+                        updateEmptyDropzoneState(source);
+                        updateEmptyDropzoneState(target);
+                        onCardDrop(card, source, target);
+                        reloadColumnHeader(source.dataset.status, getItemsByStatus(source.dataset.status));
+                        reloadColumnHeader(target.dataset.status, getItemsByStatus(target.dataset.status));
+                    },
+                    onRemove: function (evt) {
+                        updateEmptyDropzoneState(evt.from.closest('.kanban-column'));
+                    }
+                });
+            }
         }
 
         function reloadColumnHeader(statusKey, items) {
@@ -765,18 +1260,20 @@
                         return;
                     }
 
-                    // انتقال معمولی
+                    // انتقال معمولی - رفرش فقط ستون مبدا و مقصد
                     const targetList = targetColumnElement.querySelector(".project-list");
                     targetList.appendChild(cardElement);
                     updateEmptyDropzoneState(sourceColumnElement);
                     updateEmptyDropzoneState(targetColumnElement);
-                    //قبل از اینکه اینجا بخواد ستون هارو رفرش کنه باید در لیست kanbanData جابجایی بین ستون ها انجام بشه
-                    //چون داره از ستون های میخونه و در ستون ها نمایش میده
-                    //Tips
-                    const refreshColumn_source = sourceColumnElement.querySelector('.refreshColumn');
-                    const refreshColumn_target = targetColumnElement.querySelector('.refreshColumn');
-                    //refreshColumn_source.click();
-                    //refreshColumn_target.click();
+
+                    // رفرش فقط دو ستون درگیر
+                    const sourceTake = sourceColumnElement.querySelector('.project-count')?.value || 50;
+                    const targetTake = targetColumnElement.querySelector('.project-count')?.value || 50;
+                    const sourceSortBy = sourceColumnElement.querySelector('.sort-select')?.value || 'des';
+                    const targetSortBy = targetColumnElement.querySelector('.sort-select')?.value || 'des';
+
+                    reloadSingleColumn(sourceColumnElement.dataset.status, sourceColumnElement, parseInt(sourceTake), sourceSortBy);
+                    reloadSingleColumn(targetColumnElement.dataset.status, targetColumnElement, parseInt(targetTake), targetSortBy);
 
                 }, function (err) {
                     console.log(err);
@@ -839,51 +1336,153 @@
 
             await fillAllFiltersAsync();
             await getStatusesAsync();
-            await loadPageAsync();
+            await loadPageAsync(false);
 
             hideProgress();
         });
 
-        async function loadPageAsync() {
-            const kanbanData = {};
-            statuses.forEach((status) => {
-                if (!kanbanData[status.key]) {
-                    kanbanData[status.key] = [];
-                }
-            });
+        async function loadPageAsync(isReload) {
+            if (!isReload) {
+                setPageQuery();
+            }
 
-            setPageQuery();
+            const container = document.getElementById('kanban-container');
+            // اگر در حالت لیست هستیم، کانبان را رندر نکن و فقط دیتا را آپدیت کن
+            if (currentViewMode === 'list') {
+                await loadListViewDataAsync();
+                return;
+            }
 
-            let query = getPageQuery();
-            let route = '/Project/GetAllProjectsWithDetail';
-            await ajaxGet(route + query, function (res) {
+            container.innerHTML = '';
 
-                if (!res.success) {
-                    ShowError(res.message);
-                    return;
-                }
-                const data = res.data;
+            for (let i = 0; i < statuses.length; i++) {
+                let statusObj = statuses[i];
+                const label = statusObj?.label || statusObj.key;
+                const statusKey = statusObj.key;
+                const isFailed = statusObj.isFailed;
 
+                const col = document.createElement('div');
+                col.className = 'kanban-column';
+                col.dataset.status = statusKey;
+                col.dataset.failed = isFailed;
+                col.innerHTML = `
+                    <div class="kanban-header" style="background-color: ${statusObj.color};">
+                        <h5>${label} (0)</h5>
+                        <button class="btn btn-sm btn-light w-100 mt-2" onclick="openSMSModal('${statusKey}')">ارسال پیامک</button>
+                        <button class="refreshColumn" style="display: none">رفرش ستون</button>
+                        <div class="row g-9">
+                            <div class="col-md-6">
+                                <select class="form-select form-select-sm mt-2 sort-select">
+                                    <option value="des">جدیدترین پروژه</option>
+                                    <option value="asc">قدیمی ترین پروژه</option>
+                                    <option value="debt">بیشترین مبلغ بدهی</option>
+                                    <option value="lastactivity">آخرین تغییرات</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <select class="form-select form-select-sm mt-2 project-count">
+                                    <option value="50" selected>نمایش 50 پروژه</option>
+                                    <option value="100">نمایش 100 پروژه</option>
+                                    <option value="500">نمایش 500 پروژه</option>
+                                    <option value="1000">نمایش 1000 پروژه</option>
+                                    <option value="5000">نمایش 5000 پروژه</option>
+                                    <option value="-1">نمایش همه پروژه ها</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="kanban-content p-2 overflow-auto" style="background-color: #f0f0f0; min-height: 150px;"></div>
+                `;
+                container.appendChild(col);
 
-                data.forEach((item) => {
-                    kanbanData[item.statusId].push(item);
+                const selectProjectCount = col.querySelector('.project-count');
+                const sortSelect = col.querySelector('.sort-select');
+
+                selectProjectCount.addEventListener('change', async (e) => {
+                    const count = parseInt(e.target.value);
+                    const sortBy = sortSelect.value || 'des';
+                    showProgress();
+                    await reloadSingleColumn(statusKey, col, count, sortBy);
+                    hideProgress();
                 });
 
+                sortSelect.addEventListener('change', async (e) => {
+                    const count = parseInt(selectProjectCount.value);
+                    const sortBy = e.target.value || 'des';
+                    showProgress();
+                    await reloadSingleColumn(statusKey, col, count, sortBy);
+                    hideProgress();
+                });
 
-                const container = document.getElementById('kanban-container');
-                for (let i = 0; i < statuses.length; i++) {
-                    let statusObj = statuses[i];
-                    const label = statusObj?.label || statusObj.key;
-                    const items = kanbanData[statusObj.key];
-                    container.appendChild(createColumn(statusObj.key, label, items, statusObj.isFailed));
-                }
-                // for (const [statusKey, items] of Object.entries(kanbanData)) {
-                //     const statusObj = statuses.find(s => s.key === statusKey);
-                //     const label = statusObj?.label || statusKey;
-                //     container.appendChild(createColumn(statusKey, label, items, statusObj.isFailed));
-                // }
+                await reloadSingleColumn(statusKey, col, 50, 'des');
+            }
+        }
+        function fetchProjectsByStatus(statusObj) {
+            let query = getPageQuery() + `&statusId=${statusObj.key}&take=500`;
+            return new Promise((resolve) => {
+                ajaxGet('/Project/GetAllProjectsWithDetail' + query, (res) => {
+                    // هندل کردن هم success و هم isSuccess
+                    const isOk = res && (res.success === true || res.isSuccess === true);
+
+                    if (isOk && res.data) {
+                        // استخراج لیست پروژه‌ها چه داخل projects باشد چه خود data
+                        let rawList = [];
+                        if (Array.isArray(res.data.projects)) {
+                            rawList = res.data.projects;
+                        } else if (Array.isArray(res.data)) {
+                            rawList = res.data;
+                        } else if (res.data.items && Array.isArray(res.data.items)) {
+                            rawList = res.data.items;
+                        }
+
+                        const mapped = rawList.map(p => ({
+                            ...p,
+                            statusKey: statusObj.key,
+                            statusTitle: statusObj.label,
+                            statusColor: statusObj.color || '#64748b'
+                        }));
+
+                        resolve(mapped);
+                    } else {
+                        resolve([]);
+                    }
+                }, (err) => {
+                    console.error(err);
+                    resolve([]);
+                });
             });
         }
+        // ==================== فیلتر و رندر جدول ====================
+        function applyListFilterAndRender() {
+
+            if (selectedListStatusFilter === 'all') {
+                listFilteredProjects = [...allProjects];
+            } else {
+                listFilteredProjects = allProjects.filter(p => String(p.statusKey) === String(selectedListStatusFilter));
+            }
+            renderListView();
+        }
+
+        function onListStatusFilterChanged(statusKey) {
+            selectedListStatusFilter = statusKey;
+            currentPage = 1;
+            applyListFilterAndRender();
+        }
+
+        function changeListPage(page) {
+            const totalPages = Math.ceil(listFilteredProjects.length / pageSize) || 1;
+            if (page < 1 || page > totalPages) return;
+            currentPage = page;
+            renderListView();
+        }
+
+        function changePageSize(newSize) {
+            pageSize = parseInt(newSize, 10);
+            currentPage = 1;
+            renderListView();
+        }
+
+
     </script>
     <script>
         document.getElementById('confirmFailureReason').addEventListener('click', function () {
@@ -944,6 +1543,15 @@
                 updateEmptyDropzoneState(sourceColumnElement);
                 updateEmptyDropzoneState(targetColumnElement);
 
+                // رفرش فقط دو ستون درگیر
+                const sourceTake = sourceColumnElement.querySelector('.project-count')?.value || 50;
+                const targetTake = targetColumnElement.querySelector('.project-count')?.value || 50;
+                const sourceSortBy = sourceColumnElement.querySelector('.sort-select')?.value || 'des';
+                const targetSortBy = targetColumnElement.querySelector('.sort-select')?.value || 'des';
+
+                reloadSingleColumn(sourceColumnElement.dataset.status, sourceColumnElement, parseInt(sourceTake), sourceSortBy);
+                reloadSingleColumn(targetColumnElement.dataset.status, targetColumnElement, parseInt(targetTake), targetSortBy);
+
                 failedModal.hide();
                 window._dragContext = null;
 
@@ -966,7 +1574,6 @@
         });
 
     </script>
-
     <script>
         function btnEditProjectClicked(projectId) {
             window.open("AddEditProject.aspx?id=" + projectId, '_blank');
@@ -992,13 +1599,17 @@
     </script>
     <script>
         async function reloadPageAsync() {
-            //window.location = window.location.pathname + getPageQuery();
             const container = document.getElementById('kanban-container');
             container.innerHTML = '';
             showProgress();
-            await loadPageAsync();
+            await loadPageAsync(true);
             hideProgress();
         }
+        document.getElementById('filterInput').addEventListener('keypress', function (event) {
+            if (event.key === 'Enter') {
+                reloadPageAsync();
+            }
+        });
         function getPageQuery() {
             let query = '?a=1';
 
@@ -1007,7 +1618,7 @@
                 query += `&filterText=${filterText}`;
             }
 
-            const familyId = $('#filter_Family').val();
+            const familyId = $("#mProject_familyDisplay").attr('data-id');
             if (familyId && familyId != '0') {
                 query += `&familyId=${familyId}`;
             }
@@ -1017,44 +1628,45 @@
                 query += `&projectTypeId=${projectTypeId}`;
             }
 
-            const designerId = $('#filter_Designer').val();
+            const designerId = $('#filter_StepDesignerPic').val();
             if (designerId) {
                 query += `&designerId=${designerId}`;
             }
 
-            const photographerId = $('#filter_Photographer').val();
-            if (photographerId) {
-                query += `&photographerId=${photographerId}`;
+            const albumDesignerId = $('#filter_StepDesignerAlbum').val();
+            if (albumDesignerId) {
+                query += `&albumDesignerId=${albumDesignerId}`;
             }
 
-            const videographerId = $('#filter_VideoGrapher').val();
-            if (videographerId) {
-                query += `&videographerId=${videographerId}`;
-            }
-
-            const editorId = $('#filter_Editor').val();
+            const editorId = $('#filter_StepEditorVideo').val();
             if (editorId) {
                 query += `&editorId=${editorId}`;
             }
 
-            const designerStep = $('#filter_Step_Photographi').val();
+            const designerStep = $('#filter_StepPic').val();
             if (designerStep) {
                 query += `&designerStep=${designerStep}`;
             }
 
-            const editorStep = $('#filter_Step_Videographi').val();
+            const editorStep = $('#filter_StepVideo').val();
             if (editorStep) {
                 query += `&editorStep=${editorStep}`;
             }
 
+
+            const albumStep = $('#filter_StepAlbum').val();
+            if (albumStep) {
+                query += `&albumStep=${albumStep}`;
+            }
+
             const fromDate = $('#filter_From_Date').val();
             if (fromDate) {
-                query += `&fromDate=${encodeURIComponent(fromDate)}`;
+                query += `&startDate=${encodeURIComponent(fromDate)}`;
             }
 
             const toDate = $('#filter_To_Date').val();
             if (toDate) {
-                query += `&toDate=${encodeURIComponent(toDate)}`;
+                query += `&endDate=${encodeURIComponent(toDate)}`;
             }
 
             const creatorId = $('#filter_Causer').val();
@@ -1082,22 +1694,21 @@
                 query += `&rulesNotAgreed=${true}`;
             }
 
-
             return query;
         }
         function setPageQuery() {
             let params = new URLSearchParams(document.location.search);
 
-            
+
             const filterText = params.get("filterText");
             if (filterText) {
                 $('#filterInput').val(filterText);
             }
 
             const familyId = params.get("familyId");
-            if (familyId) {
-                $('#filter_Family').val(familyId);
-            }
+            setupFamilySelector(
+                'mProject_family',
+                familyId);
 
             const projectTypeId = params.get("projectTypeId");
             if (projectTypeId) {
@@ -1106,33 +1717,34 @@
 
             const designerId = params.get("designerId");
             if (designerId) {
-                $('#filter_Designer').val(designerId);
+                $('#filter_StepDesignerPic').val(designerId);
             }
 
-            const photographerId = params.get("photographerId");
-            if (photographerId) {
-                $('#filter_Photographer').val(photographerId);
-            }
-
-            const videographerId = params.get("videographerId");
-            if (videographerId) {
-                $('#filter_VideoGrapher').val(videographerId);
+            const albumDesignerId = params.get("albumDesignerId");
+            if (albumDesignerId) {
+                $('#filter_StepDesignerAlbum').val(albumDesignerId);
             }
 
             const editorId = params.get("editorId");
             if (editorId) {
-                $('#filter_Editor').val(editorId);
+                $('#filter_StepEditorVideo').val(editorId);
             }
 
             const designerStep = params.get("designerStep");
             if (designerStep) {
-                $('#filter_Step_Photographi').val(designerStep);
+                $('#filter_StepPic').val(designerStep);
             }
 
             const editorStep = params.get("editorStep");
             if (editorStep) {
-                $('#filter_Step_Videographi').val(editorStep);
+                $('#filter_StepVideo').val(editorStep);
             }
+
+            const albumStep = params.get("albumStep");
+            if (albumStep) {
+                $('#filter_StepAlbum').val(albumStep);
+            }
+
 
             const creatorId = params.get("creatorId");
             if (creatorId) {
@@ -1159,47 +1771,82 @@
                 $('#filter_RulesNotAgreed').attr('checked', 'checked');
             }
 
+            const fromDate = params.get("startDate");
+            if (fromDate) {
+                $('#filter_From_Date').val(fromDate);
+            }
+
+            const toDate = params.get("endDate");
+            if (toDate) {
+                $('#filter_To_Date').val(toDate);
+            }
+
         }
     </script>
-
     <script>
         async function fillAllFiltersAsync() {
-            //let today = getToday();
-            //let fromDate = today.substr(0, 4) + "/01/01";
-            //let toDate = today.substr(0, 4) + "/12/29";
-            //$('#filter_From_Date').val(convertEnglishToPersianNumbers(fromDate));
-            //$('#filter_To_Date').val(convertEnglishToPersianNumbers(toDate));
 
             fillInvoiceCreatorsCMBAsync('filter_Causer', false);
             await Promise.all([
                 fillProjectTypesAsync(),
-                fillFamiliesAsync(),
                 fillDesignersAsync(),
                 fillEditorsAsync(),
-                fillPhotographersAsync(),
-                fillVideographersAsync(),
                 fillDesignerStepsAsync(),
-                fillEditorStepsAsync()
+                fillEditorStepsAsync(),
+                fillAlbumStepsAsync()
             ]);
         }
-        async function fillVideographersAsync() {
-            const defaultOption = '<option value="">انتخاب فیلم بردار</option>';
-            await ajaxGet('/User/GetAllVideographers', function (items) {
+        async function fillEditorsAsync() {
+            const defaultOption = '<option value="">تدوینگر</option>';
+            await ajaxGet('/User/GetAllEditors', function (items) {
                 let options = items.map(item =>
                     `<option value='${item.id}'>${item.title}</option>`
                 ).join('');
-                $('#filter_VideoGrapher').html(defaultOption + options);
+                $('#filter_StepEditorVideo').html(defaultOption + options);
             });
         }
-        async function fillPhotographersAsync() {
-            const defaultOption = '<option value="">انتخاب عکاس</option>';
-            await ajaxGet('/User/GetAllPhotographers', function (items) {
+        async function fillEditorStepsAsync() {
+            const defaultOption = '<option value="">مرحله آماده سازی فیلم</option>';
+            await ajaxGet('/BasicData/GetEditorSteps', function (items) {
+                const options = items.map(item =>
+                    `<option value="${item.id}">${item.title}</option>`
+                ).join('');
+                $('#filter_StepVideo').html(defaultOption + options);
+            });
+        }
+        async function fillDesignersAsync() {
+            const defaultOption = '<option value="">روتوش کار</option>';
+            await ajaxGet('/User/GetAllDesigners', function (items) {
                 let options = items.map(item =>
                     `<option value='${item.id}'>${item.title}</option>`
                 ).join('');
-                $('#filter_Photographer').html(defaultOption + options);
+                $('#filter_StepDesignerPic').html(defaultOption + options);
+
+                const albumDefaultOption = '<option value="">طراح آلبوم</option>';
+                $('#filter_StepDesignerAlbum').html(albumDefaultOption + options);
             });
         }
+        async function fillDesignerStepsAsync() {
+            const defaultOption = '<option value="">مرحله آماده سازی عکس</option>';
+            await ajaxGet('/BasicData/GetDesignerSteps', function (items) {
+                const options = items.map(item =>
+                    `<option value="${item.id}">${item.title}</option>`
+                ).join('');
+                $('#filter_StepPic').html(defaultOption + options);
+            });
+        }
+
+
+        async function fillAlbumStepsAsync() {
+            const defaultOption = '<option value="">مرحله آماده سازی آلبوم</option>';
+            await ajaxGet('/BasicData/GetAlbumSteps', function (items) {
+                const options = items.map(item =>
+                    `<option value="${item.id}">${item.title}</option>`
+                ).join('');
+                $('#filter_StepAlbum').html(defaultOption + options);
+            });
+        }
+
         async function fillProjectTypesAsync() {
             const defaultOption = '<option value="">انتخاب نوع پروژه</option>';
             await ajaxGet('/BasicData/ProjectTypes', function (items) {
@@ -1209,53 +1856,9 @@
                 $('#filter_ProjectType').html(defaultOption + options);
             });
         }
-        async function fillDesignersAsync() {
-            const defaultOption = '<option value="">انتخاب طراح</option>';
-            await ajaxGet('/User/GetAllDesigners', function (items) {
-                let options = items.map(item =>
-                    `<option value='${item.id}'>${item.title}</option>`
-                ).join('');
-                $('#filter_Designer').html(defaultOption + options);
-            });
-        }
-        async function fillEditorsAsync() {
-            const defaultOption = '<option value="">انتخاب تدوینگر</option>';
-            await ajaxGet('/User/GetAllEditors', function (items) {
-                let options = items.map(item =>
-                    `<option value='${item.id}'>${item.title}</option>`
-                ).join('');
-                $('#filter_Editor').html(defaultOption + options);
-            });
-        }
-        async function fillFamiliesAsync() {
-            const defaultOption = '<option value="0">انتخاب مشتری</option>';
-            await ajaxGet('/Family/GetAllFamilies', function (families) {
-                const options = families.map(family =>
-                    `<option value="${family.id}">${family.title}</option>`
-                ).join('');
-                $('#filter_Family').html(defaultOption + options);
-            });
-        }
-        async function fillDesignerStepsAsync() {
-            const defaultOption = '<option value="">مرحله طراحی</option>';
-            await ajaxGet('/BasicData/GetDesignerSteps', function (items) {
-                const options = items.map(item =>
-                    `<option value="${item.id}">${item.title}</option>`
-                ).join('');
-                $('#filter_Step_Photographi').html(defaultOption + options);
-            });
-        }
-        async function fillEditorStepsAsync() {
-            const defaultOption = '<option value="">مرحله فیلم برداری</option>';
-            await ajaxGet('/BasicData/GetEditorSteps', function (items) {
-                const options = items.map(item =>
-                    `<option value="${item.id}">${item.title}</option>`
-                ).join('');
-                $('#filter_Step_Videographi').html(defaultOption + options);
-            });
-        }
-    </script>
 
+
+    </script>
     <script>
         function checklistSubmitClicked(button) {
             let projectId = selectedProjectIdForCheckList;
@@ -1306,6 +1909,31 @@
                 console.log(err);
                 setEnable();
             });
+        }
+    </script>
+    <script>
+        function onModalInvoiceClicked(projectId, familyId, date) {
+            if (!projectId) {
+                toastr.warning('لطفاً ابتدا پروژه را ثبت کنید', 'پروژه');
+                return;
+            }
+
+            $('#btn_SetFactor').attr('familyId', familyId);
+            $('#btn_SetFactor').attr('projectId', projectId);
+
+            factorId_factor = 0;
+
+            $('#modalInvoiceHeader').html('ثبت فاکتور');
+            $('#modalInvoiceBody').removeAttr('hidden');
+            $('#modalInvoiceFooter').removeAttr('hidden');
+            showTaxPercentAsync();
+
+            $('#factor_Date').val(date);
+
+        }
+
+        function onInvoiceSaveChange() {
+            reloadPageAsync();
         }
     </script>
 

@@ -1,27 +1,27 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 17
-VisualStudioVersion = 17.13.36105.23
+# Visual Studio Version 18
+VisualStudioVersion = 18.3.11505.172
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{E24C65DC-7377-472B-9ABA-BC803B73C61A}") = "Front.ManageStudio", ".", "{77AC1779-F9BC-4C3D-92C8-1FE5624ACFA6}"
+Project("{E24C65DC-7377-472B-9ABA-BC803B73C61A}") = "frontend", ".", "{77AC1779-F9BC-4C3D-92C8-1FE5624ACFA6}"
 	ProjectSection(WebsiteProperties) = preProject
 		TargetFrameworkMoniker = ".NETFramework,Version%3Dv4.8"
 		Debug.AspNetCompiler.VirtualPath = "/localhost_57706"
-		Debug.AspNetCompiler.PhysicalPath = "..\Front.ManageStudio\"
+		Debug.AspNetCompiler.PhysicalPath = "..\frontend\"
 		Debug.AspNetCompiler.TargetPath = "PrecompiledWeb\localhost_57706\"
 		Debug.AspNetCompiler.Updateable = "true"
 		Debug.AspNetCompiler.ForceOverwrite = "true"
 		Debug.AspNetCompiler.FixedNames = "false"
 		Debug.AspNetCompiler.Debug = "True"
 		Release.AspNetCompiler.VirtualPath = "/localhost_57706"
-		Release.AspNetCompiler.PhysicalPath = "..\Front.ManageStudio\"
+		Release.AspNetCompiler.PhysicalPath = "..\frontend\"
 		Release.AspNetCompiler.TargetPath = "PrecompiledWeb\localhost_57706\"
 		Release.AspNetCompiler.Updateable = "true"
 		Release.AspNetCompiler.ForceOverwrite = "true"
 		Release.AspNetCompiler.FixedNames = "false"
 		Release.AspNetCompiler.Debug = "False"
 		VWDPort = "57706"
-		SlnRelativePath = "..\Front.ManageStudio\"
+		SlnRelativePath = "..\frontend\"
 	EndProjectSection
 EndProject
 Global

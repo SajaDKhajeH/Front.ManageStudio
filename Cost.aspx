@@ -151,11 +151,12 @@
                                     <tr>
                                         <th class="min-w-130px">پرداخت کننده</th>
                                         <th class="min-w-100px">تاریخ پرداخت</th>
-                                        <th class="min-w-120px">بابت</th>
-                                        <th id="lblPrice" class="min-w-130px">مبلغ</th>
+                                        <th class="min-w-100px">بابت</th>
+                                        <th id="lblPrice" class="min-w-100px">مبلغ</th>
                                         <th class="min-w-70px">نوع پرداخت</th>
-                                        <th class="min-w-70px">پیگیری</th>
+<%--                                        <th class="min-w-70px">پیگیری</th>--%>
                                         <th class="min-w-100px">پرداخت به</th>
+                                        <th class="min-w-120px">توضیحات</th>
                                         <th class="min-w-100px">ثبت کننده</th>
                                         <th class="min-w-120px">تاریخ ثبت</th>
                                         <th class="min-w-100px">عملیات</th>
@@ -565,8 +566,8 @@
                             <td>${row.expenseType}</td>
                             <td>${PersianCurrencyFormatted(row.price)}</td>
                             <td>${row.payType}</td>
-                            <td>${row.trackingCode}</td>
                             <td>${row.payTo}</td>
+                            <td>${row.desc}</td>
                             <td>${row.createdBy}</td>
                             <td>${convertEnglishToPersianNumbers(row.creationTime)}</td>
                             <td>${actions}</td>

@@ -1,0 +1,192 @@
+﻿/* ==========================================================
+   Isolated Styles for Studio Schedule Modal (Metronic Compatible)
+   ========================================================== */
+#studioShiftScheduleModal .studio-schedule-modal {
+    border-radius: 0.75rem;
+}
+
+#studioShiftScheduleModal .modal-body {
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+#studioShiftScheduleModal .day-card {
+    border: 1px solid #e4e6ef;
+    border-radius: 0.65rem;
+    transition: all 0.2s ease;
+    background-color: #ffffff;
+}
+
+    #studioShiftScheduleModal .day-card:hover {
+        border-color: #b5b5c3;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+    }
+
+    #studioShiftScheduleModal .day-card.is-off {
+        background-color: #fff5f8;
+        border-color: rgba(241, 65, 108, 0.2);
+    }
+
+        #studioShiftScheduleModal .day-card.is-off .shift-section-wrapper {
+            display: none !important;
+        }
+
+#studioShiftScheduleModal .shift-box {
+    background: #f9f9fb;
+    border: 1px solid #f1f1f4;
+    border-radius: 0.5rem;
+    padding: 0.75rem;
+}
+
+#studioShiftScheduleModal .badge-role-tag {
+    font-size: 0.72rem;
+    font-weight: 500;
+}
+
+#studioShiftScheduleModal .time-input {
+    max-width: 105px;
+    text-align: center;
+    direction: ltr;
+}
+
+#studioShiftScheduleModal .day-indicator {
+    width: 38px;
+    height: 38px;
+    border-radius: 0.45rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #f3f6f9;
+    color: #3f4254;
+    font-weight: 700;
+}
+
+#studioShiftScheduleModal .day-card.is-friday .day-indicator {
+    background: #ffe2e5;
+    color: #f1416c;
+}
+
+#studioShiftScheduleModal .staff-chip {
+    display: inline-flex;
+    align-items: center;
+    background: #ffffff;
+    border: 1px solid #e4e6ef;
+    border-radius: 20px;
+    padding: 2px 8px 2px 4px;
+    font-size: 0.75rem;
+    margin: 2px;
+}
+
+    #studioShiftScheduleModal .staff-chip .remove-staff {
+        cursor: pointer;
+        margin-right: 4px;
+        color: #a1a5b7;
+    }
+
+        #studioShiftScheduleModal .staff-chip .remove-staff:hover {
+            color: #f1416c;
+        }
+
+/* شمارنده پرسنل انتخاب‌شده در نوار تنظیم سریع */
+#studioShiftScheduleModal .badge-inline-staff-count {
+    font-size: 0.7rem;
+}
+
+/* آیتم پرسنل در دراپ‌داون نوار سریع */
+#studioShiftScheduleModal .inline-staff-item {
+    border-radius: 0.4rem;
+}
+
+    #studioShiftScheduleModal .inline-staff-item.selected {
+        background-color: #f1faff;
+    }
+
+    #studioShiftScheduleModal .inline-staff-item .staff-check {
+        visibility: hidden;
+        color: #009ef7;
+    }
+
+    #studioShiftScheduleModal .inline-staff-item.selected .staff-check {
+        visibility: visible;
+    }
+
+#studioShiftScheduleModal .dropdown-menu {
+    z-index: 1060;
+}
+
+/* دکمه‌های انتخاب تعداد شیفت روی کارت روز */
+#studioShiftScheduleModal .btn-day-shift-count {
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 0.15rem 0.55rem;
+    border-radius: 0.35rem;
+}
+
+    #studioShiftScheduleModal .btn-day-shift-count.btn-light {
+        color: #7e8299;
+        border-color: #e4e6ef;
+        background-color: #f9f9fb;
+    }
+
+        #studioShiftScheduleModal .btn-day-shift-count.btn-light:hover {
+            color: #009ef7;
+            border-color: rgba(0, 158, 247, 0.35);
+            background-color: #f1faff;
+        }
+
+/* ظرف چیپ‌های بازه‌های زمانی هر شیفت */
+#studioShiftScheduleModal .slot-chips-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+/* پیل کوچک نمایش بازه زمانی نوبت */
+#studioShiftScheduleModal .slot-chip {
+    display: inline-flex;
+    align-items: center;
+    background-color: #f3f6f9;
+    border: 1px solid #e4e6ef;
+    border-radius: 20px;
+    padding: 2px 8px;
+    font-size: 0.7rem;
+    font-weight: 500;
+    color: #7e8299;
+    direction: ltr;
+    white-space: nowrap;
+}
+
+    #studioShiftScheduleModal .slot-chip:hover {
+        background-color: #f1faff;
+        border-color: rgba(0, 158, 247, 0.3);
+        color: #009ef7;
+    }
+/* داخل #studioShiftScheduleModal */
+#studioShiftScheduleModal .btn-day-shift-count {
+    min-width: 2rem;
+    padding: 0.2rem 0.5rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    border-radius: 0.4rem;
+}
+
+#studioShiftScheduleModal .slot-chips-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    padding-top: 0.25rem;
+}
+
+#studioShiftScheduleModal .slot-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.15rem 0.55rem;
+    background: oklch(96% 0.01 250);
+    border: 1px solid oklch(88% 0.02 250);
+    border-radius: 999px;
+    font-size: 0.72rem;
+    color: oklch(35% 0.04 250);
+    direction: ltr;
+    white-space: nowrap;
+}

@@ -16,7 +16,7 @@ namespace AdakStudio
         }
 
         [WebMethod]
-        public static dynamic PrintInvoice(long id, string guid)
+        public static dynamic PrintInvoice(Guid invoiceId)
         {
             try
             {
@@ -29,7 +29,7 @@ namespace AdakStudio
                 //     Url = relativePath
                 // };
                 
-                string route = $"/Invoice/GetForPrint?guid={guid}";
+                string route = $"/Invoice/GetForPrint?guid={invoiceId}";
                 //string jwtToken = HttpContext.Current.Request.Headers["X-CSRF-Token"];
                 string origin = $"https://{HttpContext.Current.Request.Url.Host}";
 
@@ -106,7 +106,7 @@ namespace AdakStudio
 
                 };
                 //string url = $"files/temp/{Guid.NewGuid().ToString("N")}.jpg";
-                string url = $"Files/Factors/{guid}.jpg";
+                string url = $"Files/Factors/{invoiceId}.jpg";
                 relativePath = AdakStiReportBuilder.WithName("invoice.mrt")
                     .WithData(factorDetails)
                     .WithVaiables(variables)
