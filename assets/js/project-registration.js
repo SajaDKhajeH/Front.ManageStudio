@@ -30,7 +30,7 @@ let prefillHallId = 0;
 
 // ===== مدیریت کلیدهای میانبر =====
 document.addEventListener('DOMContentLoaded', async function () {
-
+    showProgress();
     // current user role (from login cache managed by master page)
     try {
         const login = JSON.parse(getLocalStorage('login'));
@@ -76,7 +76,7 @@ document.addEventListener('DOMContentLoaded', async function () {
     }
     applyRoleBasedVisibility();
     wireLogModal();
-
+    hideProgress();
 });
 
 // ===== داده پیش‌فرض (بعداً از API جایگزین می‌شه) =====
