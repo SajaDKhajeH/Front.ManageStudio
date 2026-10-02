@@ -575,6 +575,7 @@ function GetFamilyInfo_For_TrackingModal(id, familyTitle) {
 }
 function loadFamilyData(familyId) {
     if (TRACKING_DEMO_MODE) { trackingDemoPopulateFamily(familyId); return; }
+
     if (!trackingApiReady(["getCustomerProfile", "getCustomerFinancialInfo"])) return;
 
     var requestToken = ++trackingFamilyRequestToken;
@@ -586,7 +587,8 @@ function loadFamilyData(familyId) {
     profileRequest.done(function (msg) {
         if (requestToken !== trackingFamilyRequestToken || String(familyId) !== String(familyId_ForTracking)) return;
         var result = trackingResult(msg) || {};
-        var profile = result.Profile || result.CustomerInfo || result.FamilyInfo || result.Data || result;
+        var profile = result.Profile || result.CustomerInfo || result.FamilyInfo || result.Data || result.data || result;
+
         trackingSetText("#tr_familyTitle", trackingGetFirstValue(profile, ["title", "Title", "FamilyTitle"]));
         trackingSetText("#tr_fatherPhone", trackingGetFirstValue(profile, ["fatherPhone", "FatherPhone"]));
         trackingSetText("#tr_FatherFullName", trackingGetFirstValue(profile, ["FatherFullName", "fatherFullName"]));
@@ -605,7 +607,7 @@ function loadFamilyData(familyId) {
     financialRequest.done(function (msg) {
         if (requestToken !== trackingFamilyRequestToken || String(familyId) !== String(familyId_ForTracking)) return;
         var result = trackingResult(msg) || {};
-        var finance = result.FinancialInfo || result.FinanceInfo || result.Data || result;
+        var finance = result.FinancialInfo || result.FinanceInfo || result.Data || result.data || result;
         trackingSetText("#tr_invoiceCount", trackingGetFirstValue(finance, ["invoiceCount", "InvoiceCount"]));
         trackingSetText("#tr_totalInvoices", trackingGetFirstValue(finance, ["totalInvoices", "TotalInvoices"]));
         trackingSetText("#tr_totalDiscount", trackingGetFirstValue(finance, ["totalDiscount", "TotalDiscount"]));
@@ -665,7 +667,7 @@ function loadOpenCases(familyId) {
     request.done(function (msg) {
         if (requestToken !== trackingCasesRequestToken || String(familyId) !== String(familyId_ForTracking)) return;
         var result = trackingResult(msg);
-        var cases = Array.isArray(result) ? result : (result && (result.Items || result.Cases || result.Data)) || [];
+        var cases = Array.isArray(result) ? result : (result && (result.Items || result.Cases || result.Data || result.data)) || [];
         renderOpenCases(Array.isArray(cases) ? cases : []);
     }).fail(function () {
         if (requestToken !== trackingCasesRequestToken) return;
@@ -766,7 +768,7 @@ function GetTrackDetails(currentTrackId) {
     request.done(function (msg) {
         if (requestToken !== trackingDetailsRequestToken || String(trackId) !== String(requestedTrackId)) return;
         var result = trackingResult(msg);
-        var rows = Array.isArray(result) ? result : (result && (result.Items || result.Trackings || result.History || result.Data)) || [];
+        var rows = Array.isArray(result) ? result : (result && (result.Items || result.Trackings || result.History || result.Data || result.data)) || [];
         renderCaseTrackings(Array.isArray(rows) ? rows : []);
     }).fail(function () {
         if (requestToken !== trackingDetailsRequestToken || String(trackId) !== String(requestedTrackId)) return;
@@ -839,7 +841,7 @@ function TrackDetailInfo_ForEdit(detailId) {
     request.done(function (msg) {
         var result = trackingResult(msg) || {};
         if (result.Result === false) { trackingNotifyError(result.Message || "دریافت اطلاعات پیگیری برای ویرایش انجام نشد."); return; }
-        var detail = result.DetailInfo || result.TrackingDetail || result.Data || result;
+        var detail = result.DetailInfo || result.TrackingDetail || result.Data || result.data || result;
         $("#headernewTrackingModal").text("ویرایش پیگیری");
         $("#td_nextResponsible").val(result.ResponsibleId == null ? (detail.ResponsibleId == null ? "" : String(detail.ResponsibleId)) : String(result.ResponsibleId));
         $("#td_Desc").val(detail.Desc || detail.Description || "");
