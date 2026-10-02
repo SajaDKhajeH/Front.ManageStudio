@@ -946,7 +946,7 @@
 
 
 
-                                    <button data-bs-toggle="modal" data-bs-target="#trackingModal" hidden="hidden" class="btn btn-warning me-2" id="btnFollowup">
+                                    <button id="btnTracking" hidden="hidden" class="btn btn-warning me-2" id="btnFollowup">
                                         <i class="fas fa-tasks me-1"></i>پیگیری
                                     </button>
                                     <button hidden="hidden" class="btn btn-primary me-2" onclick="GoToAddEditProject()" id="gotoFactor">ثبت پروژه</button>

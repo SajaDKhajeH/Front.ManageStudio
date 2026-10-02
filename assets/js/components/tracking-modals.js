@@ -19,18 +19,9 @@ var trackingDetailSourceModal = "trackingModal";
 var trackingFinishReturnToMyFollowups = false;
 /* Parent modal for nested navigation; updated on every modal-to-modal transition. */
 var trackingModalParents = {};
+/* وقتی پرونده را با «بازگشت به مودال قبلی» دوباره باز می‌کنیم، وضعیت حفظ شود؛ در باز شدن عادی ریست می‌شود. */
+var trackingModalPreserveState = false;
 
-/*
- * حالت پیش‌نمایش روشن است. در این حالت تمام عملیات روی داده‌های نمونه انجام می‌شود.
- * برای اتصال API: ابتدا بخش «API ADAPTER» پایین‌تر را از کامنت خارج کنید،
- * سپس TRACKING_DEMO_MODE را false کنید و قرارداد پاسخ‌ها را با WebMethodهای پروژه هماهنگ کنید.
- */
-
-/*
- * حالت پیش‌نمایش: true = داده‌های نمونه در مرورگر و بدون درخواست/ذخیره در سرور.
- * برای اتصال عملیاتی، پس از پیاده‌سازی WebMethod اختصاصی، مقدار را false کنید.
- */
-var TRACKING_DEMO_MODE = false;
 
 /*
 ================================================================================
@@ -99,7 +90,6 @@ var trackingApi = {
 
 /* Live bridge used by UI code. It does not issue requests while preview mode is on. */
 function trackingApiReady(methods) {
-    if (TRACKING_DEMO_MODE) return false;
     var required = Array.isArray(methods) ? methods : [methods];
     if (typeof trackingApi === "undefined" || !trackingApi) {
         trackingNotifyWarning("بخش API هنوز کامنت است؛ برای اتصال واقعی، بلوک API ADAPTER را فعال کنید.");
@@ -250,31 +240,6 @@ function trackingDemoAddOptions(selector, rows) {
         }
     });
 }
-function trackingDemoInitialize() {
-    if (!TRACKING_DEMO_MODE) return;
-    trackingDemoAddOptions("#trackingCustomerSelect", [
-        { value: "72", text: "خانواده رضایی · نمونه" },
-        { value: "74", text: "خانواده احمدی · نمونه" },
-        { value: "76", text: "خانواده مرادی · نمونه" }
-    ]);
-    trackingDemoAddOptions("#caseType", [
-        { value: "demo-photo-consult", text: "مشاوره عکس و آلبوم · نمونه" },
-        { value: "demo-contract", text: "پیگیری قرارداد · نمونه" },
-        { value: "demo-delivery", text: "هماهنگی تحویل سفارش · نمونه" }
-    ]);
-    trackingDemoAddOptions("#td_nextResponsible", [
-        { value: "17", text: "کاربر واردشده (نمونه)" },
-        { value: "18", text: "مینا شریفی (نمونه)" }
-    ]);
-    trackingDemoAddOptions("#t_ReasonFailure", [
-        { value: "demo-no-response", text: "عدم پاسخ‌گویی مشتری" },
-        { value: "demo-budget", text: "عدم توافق بر سر هزینه" },
-        { value: "demo-postponed", text: "تعویق تصمیم مشتری" },
-        { value: "demo-other", text: "سایر موارد" }
-    ]);
-    $("#trackingDemoBanner").show();
-    $("#myFuPrivacyText").text("حالت پیش‌نمایش فعال است؛ اطلاعات و تغییرات این صفحه فقط نمونه هستند و در سرور ذخیره نمی‌شوند.");
-}
 function trackingDemoPopulateFamily(familyId) {
     var family = trackingDemoFamilies[String(familyId)];
     if (!family) { trackingClearCustomerInfo(); return; }
@@ -301,9 +266,7 @@ function trackingDemoReopenMyFollowups() {
     myFollowupsSetBadge(myFollowupsItems.length);
     renderMyFollowups(myFollowupsItems);
 }
-function trackingDemoOpenCasesForFamily(familyId) {
-    return trackingDemoCases.filter(function (item) { return String(item.FamilyId) === String(familyId) && !item.IsCaseClosed; });
-}
+
 function trackingDemoNextDetailId() {
     var highest = 900;
     trackingDemoCases.forEach(function (item) { (item.History || []).forEach(function (detail) { highest = Math.max(highest, Number(detail.DetailId) || 0); }); });
@@ -498,6 +461,7 @@ function trackingModalGoBack(currentModalId) {
             loadMyFollowups(false);
         } else if (previousModalId === "trackingModal" && familyId_ForTracking && String(familyId_ForTracking) !== "0") {
             loadOpenCases(familyId_ForTracking);
+            trackingModalPreserveState = true;
         }
         trackingModalShow(previousModalId);
     });
@@ -536,15 +500,49 @@ function trackingClearCustomerInfo() {
 function trackingClearFollowupForm() {
     trackDetailId = 0;
     $("#td_Desc").val("");
-    $("#td_Date").val(TRACKING_DEMO_MODE ? TRACKING_DEMO_TODAY : (typeof currentDateFor_Track !== "undefined" ? currentDateFor_Track : ""));
-    $("#td_Time").val(TRACKING_DEMO_MODE ? "09:30" : (typeof currentTimeFor_Track !== "undefined" ? currentTimeFor_Track : ""));
+    $("#td_Date").val((typeof currentDateFor_Track !== "undefined" ? currentDateFor_Track : ""));
+    $("#td_Time").val((typeof currentTimeFor_Track !== "undefined" ? currentTimeFor_Track : ""));
     $("#td_NextDate").val("");
     $("#td_NextTime").val("");
-    $("#td_nextResponsible").val(TRACKING_DEMO_MODE ? String(trackingDemoCurrentUser.id) : (typeof currentUserLogined !== "undefined" ? currentUserLogined : ""));
+    $("#td_nextResponsible").val((typeof currentUserLogined !== "undefined" ? currentUserLogined : ""));
     $("#headernewTrackingModal").text("ثبت پیگیری جدید");
 }
+/* ---------- Reset trackingModal به حالت خالی قبل از هر نمایش عادی ---------- */
+function resetTrackingModalState() {
+    trackingFamilyRequestToken++;
+    trackingCasesRequestToken++;
+    trackingDetailsRequestToken++;
+    trackId = 0;
+    trackDetailId = 0;
+    familyId_ForTracking = "0";
+
+    var display = document.getElementById("factorFamilyForTrackingDisplay");
+    if (display) {
+        display.value = "";
+        display.setAttribute("data-id", "");
+        display.setAttribute("data-family-title", "");
+    }
+    var tagsContainer = document.getElementById("factorFamilyForTrackingTags");
+    if (tagsContainer) tagsContainer.innerHTML = "";
+    var familyList = document.getElementById("factorFamilyForTrackingList");
+    if (familyList) familyList.innerHTML = "";
+    var popup = document.getElementById("factorFamilyForTrackingpopupBox");
+    if (popup) popup.style.display = "none";
+
+    $("#caseType").val("");
+    $("#headertrackingModal").text("پرونده پیگیری");
+    $("#headernewTrackingModal").text("ثبت پیگیری جدید");
+    $("#trackingDetailCaseTitle").text("سوابق پرونده انتخاب‌شده");
+    $("#trackingDetailCount").text("0");
+    $("#trackingDetailCaseBadge").text("در حال پیگیری");
+    $("#trackingCustomerSelect").val("");
+
+    trackingClearFollowupForm();
+    trackingClearCustomerInfo();
+}
+
+
 function trackingMaybeRefreshFollowTable() {
-    if (TRACKING_DEMO_MODE) return;
     if (typeof loadTableDataFollow === "function") loadTableDataFollow();
 }
 
@@ -574,8 +572,6 @@ function GetFamilyInfo_For_TrackingModal(id, familyTitle) {
     loadOpenCases(id);
 }
 function loadFamilyData(familyId) {
-    if (TRACKING_DEMO_MODE) { trackingDemoPopulateFamily(familyId); return; }
-
     if (!trackingApiReady(["getCustomerProfile", "getCustomerFinancialInfo"])) return;
 
     var requestToken = ++trackingFamilyRequestToken;
@@ -659,7 +655,6 @@ function trackingRenderCustomerTags(tags) {
 
 /* ---------- Open cases ---------- */
 function loadOpenCases(familyId) {
-    if (TRACKING_DEMO_MODE) { renderOpenCases(trackingDemoOpenCasesForFamily(familyId)); return; }
     if (!trackingApiReady("getOpenCases")) return;
     var requestToken = ++trackingCasesRequestToken;
     var request = trackingCallApi("getOpenCases", { familyId: familyId });
@@ -695,12 +690,12 @@ function renderOpenCases(cases) {
         return;
     }
     cases.forEach(function (caseItem) {
-        var caseId = caseItem.TrackId;
-        var lastTrackBy = caseItem.LastTrackBy;
+        var caseId = trackingGetFirstValue(caseItem, ["TrackId", "trackId", "CaseId", "caseId"]);
+        var lastTrackBy = trackingGetFirstValue(caseItem, ["LastTrackBy", "lastTrackBy", "TrackBy", "trackBy", "ResponsibleId", "responsibleId"]);
         var $col = $("<div>", { "class": "col-xl-6 col-lg-6 col-md-12 col-sm-12" });
         var $card = $("<article>", { "class": "tracking-case-card" });
         var $header = $("<div>", { "class": "tracking-case-card-header" });
-        trackingAppendText($header, "strong", "tracking-case-card-title", trackingText(caseItem.TypeTitle, "پرونده پیگیری"));
+        trackingAppendText($header, "strong", "tracking-case-card-title", trackingText(trackingGetFirstValue(caseItem, ["TypeTitle", "typeTitle"]), "پرونده پیگیری"));
         trackingAppendText($header, "span", "tracking-case-id", "پرونده " + trackingText(caseId, "—"));
         var $body = $("<div>", { "class": "tracking-case-card-body" });
         var $grid = $("<div>", { "class": "tracking-case-meta-grid" });
@@ -710,12 +705,12 @@ function renderOpenCases(cases) {
             trackingAppendText($item, "strong", "", value);
             $grid.append($item);
         }
-        meta("تاریخ ایجاد", caseItem.CreationTime);
-        meta("ثبت‌کننده", caseItem.CauserName);
-        meta("آخرین پیگیری", [trackingText(caseItem.LastTrackDate, "—"), trackingText(caseItem.LastTrackTime, "—")].join(" - "));
-        meta("مسئول آخرین پیگیری", caseItem.LastTrackByName || caseItem.LastTrackByNameTitle);
-        meta("توضیحات آخرین پیگیری", caseItem.LastTrackDesc, true);
-        meta("پیگیری بعدی", [trackingText(caseItem.LastTrackNextDate, "—"), trackingText(caseItem.LastTrackNextTime, "—")].join(" - "), true);
+        meta("تاریخ ایجاد", trackingGetFirstValue(caseItem, ["CreationTime", "creationTime"]));
+        meta("ثبت‌کننده", trackingGetFirstValue(caseItem, ["CauserName", "causerName"]));
+        meta("آخرین پیگیری", [trackingText(trackingGetFirstValue(caseItem, ["LastTrackDate", "lastTrackDate"]), "—"), trackingText(trackingGetFirstValue(caseItem, ["LastTrackTime", "lastTrackTime"]), "—")].join(" - "));
+        meta("مسئول آخرین پیگیری", trackingGetFirstValue(caseItem, ["LastTrackByName", "lastTrackByName"]) || caseItem.LastTrackByNameTitle);
+        meta("توضیحات آخرین پیگیری", trackingGetFirstValue(caseItem, ["LastTrackDesc", "lastTrackDesc"]), true);
+        meta("پیگیری بعدی", [trackingText(trackingGetFirstValue(caseItem, ["LastTrackNextDate", "lastTrackNextDate"]), "—"), trackingText(trackingGetFirstValue(caseItem, ["LastTrackNextTime", "lastTrackNextTime"]), "—")].join(" - "), true);
         $body.append($grid);
         var $footer = $("<div>", { "class": "tracking-case-card-footer" });
         var $details = $("<button>", { type: "button", "class": "btn tracking-action-button tracking-action-details" });
@@ -748,12 +743,7 @@ function loadCaseDetails(caseId, lastTrackBy, sourceModalId) {
     trackingSwitchModal(source, "trackDetailModal", function () { GetTrackDetails(trackId); });
 }
 function GetTrackDetails(currentTrackId) {
-    if (currentTrackId !== undefined && currentTrackId !== null) trackId = currentTrackId;
-    if (TRACKING_DEMO_MODE) {
-        var demoCase = trackingDemoFindCase(trackId);
-        renderCaseTrackings(demoCase ? (demoCase.History || []) : []);
-        return;
-    }
+     if (currentTrackId !== undefined && currentTrackId !== null) trackId = currentTrackId;
     if (!trackingApiReady("getCaseTrackings")) return;
     var requestedTrackId = trackId;
     var requestToken = ++trackingDetailsRequestToken;
@@ -800,7 +790,7 @@ function renderCaseTrackings(trackings) {
         var $card = $("<article>", { "class": "tracking-detail-card" });
         var $header = $("<div>", { "class": "tracking-detail-card-header" });
         $header.append($("<i>", { "class": "la la-calendar-check", "aria-hidden": "true" }));
-        $header.append(document.createTextNode(" پیگیری در " + trackingText(tracking.Date, "—") + " - " + trackingText(tracking.Time, "—")));
+        $header.append(document.createTextNode(" پیگیری در " + trackingText(trackingGetFirstValue(tracking, ["Date", "date"]), "—") + " - " + trackingText(trackingGetFirstValue(tracking, ["Time", "time"]), "—")));
         var $body = $("<div>", { "class": "tracking-detail-card-body" });
         function p(label, value) {
             var $p = $("<p>");
@@ -808,17 +798,17 @@ function renderCaseTrackings(trackings) {
             $p.append(document.createTextNode(trackingText(value)));
             $body.append($p);
         }
-        p("توضیحات", tracking.Desc);
-        p("ثبت‌کننده", tracking.TrackByName);
-        p("پیگیری بعدی", [trackingText(tracking.NextDate, "—"), trackingText(tracking.NextTime, "—")].join(" - "));
-        p("مسئول بعدی", tracking.NextTrackByName);
+        p("توضیحات", trackingGetFirstValue(tracking, ["Desc", "desc"]));
+        p("ثبت‌کننده", trackingGetFirstValue(tracking, ["TrackByName", "trackByName"]));
+        p("پیگیری بعدی", [trackingText(trackingGetFirstValue(tracking, ["NextDate", "nextDate"]), "—"), trackingText(trackingGetFirstValue(tracking, ["NextTime", "nextTime"]), "—")].join(" - "));
+        p("مسئول بعدی", trackingGetFirstValue(tracking, ["NextTrackByName", "nextTrackByName"]));
         var $footer = $("<div>", { "class": "tracking-detail-card-footer" });
         var $edit = $("<button>", { type: "button", "class": "btn tracking-detail-action tracking-detail-action-edit NotShowWhenFinishedTrack" });
         $edit.append($("<i>", { "class": "la la-edit", "aria-hidden": "true" }), document.createTextNode(" ویرایش"));
-        $edit.on("click", function () { TrackDetailInfo_ForEdit(tracking.DetailId); });
+        $edit.on("click", function () { TrackDetailInfo_ForEdit(trackingGetFirstValue(tracking, ["DetailId", "detailId"])); });
         var $delete = $("<button>", { type: "button", "class": "btn tracking-detail-action tracking-detail-action-delete NotShowWhenFinishedTrack" });
         $delete.append($("<i>", { "class": "la la-trash", "aria-hidden": "true" }), document.createTextNode(" حذف"));
-        $delete.on("click", function () { TrackDetailDelete(tracking.DetailId); });
+        $delete.on("click", function () { TrackDetailDelete(trackingGetFirstValue(tracking, ["DetailId", "detailId"])); });
         $footer.append($edit, $delete);
         $card.append($header, $body, $footer);
         $col.append($card);
@@ -833,7 +823,6 @@ function openNewTrackingFromDetail() {
 }
 function TrackDetailInfo_ForEdit(detailId) {
     trackDetailId = detailId;
-    if (TRACKING_DEMO_MODE) { if (!trackingDemoShowFormForEdit(detailId)) trackingNotifyWarning("سابقه نمونه پیدا نشد."); return; }
     if (!trackingApiReady("getTrackingDetailForEdit")) return;
     myFollowupsReturnAfterSave = (trackingDetailSourceModal === "myFollowupsModal");
     var request = trackingCallApi("getTrackingDetailForEdit", { detailId: detailId });
@@ -858,22 +847,7 @@ function CreateTrack() {
     var caseType = $("#caseType").val();
     if (!familyId_ForTracking || String(familyId_ForTracking) === "0") { trackingNotifyWarning("ابتدا مشتری را انتخاب کنید."); return; }
     if (!caseType) { trackingNotifyWarning("لطفاً نوع پیگیری را انتخاب کنید."); $("#caseType").trigger("focus"); return; }
-    if (TRACKING_DEMO_MODE) {
-        var nextId = trackingDemoCases.reduce(function (maxId, item) { return Math.max(maxId, Number(item.TrackId) || 0); }, 300) + 1;
-        var family = trackingDemoFamilies[String(familyId_ForTracking)] || {};
-        var typeTitle = $("#caseType option:selected").text();
-        trackingDemoCases.unshift({
-            TrackId: nextId, FamilyId: Number(familyId_ForTracking), FamilyTitle: family.title || "مشتری نمونه",
-            TypeTitle: typeTitle, CreationTime: TRACKING_DEMO_TODAY + " - 09:00", CauserName: trackingDemoCurrentUser.name,
-            LastTrackDate: "—", LastTrackTime: "—", LastTrackBy: 0, LastTrackByName: "—", LastTrackDesc: "هنوز پیگیری‌ای ثبت نشده است.",
-            LastTrackNextDate: "—", LastTrackNextTime: "—", NextDate: "", NextTime: "", NextTrackByName: "—",
-            FatherPhone: family.fatherPhone || "", IsToday: false, IsOverdue: false, IsCompleted: false, IsCaseClosed: false, History: []
-        });
-        $("#caseType").val("");
-        renderOpenCases(trackingDemoOpenCasesForFamily(familyId_ForTracking));
-        trackingNotifySuccess("پرونده نمونه ایجاد شد؛ برای ثبت اولین پیگیری، جزئیات پرونده را باز کنید.");
-        return;
-    }
+
     if (!trackingApiReady("createCase")) return;
     var $button = $(".tracking-create-button");
     trackingSetButtonBusy($button, true, "در حال ایجاد پرونده...");
@@ -905,31 +879,6 @@ function AddEdittrackDetail(finished) {
     if ((td_NextDate && !td_NextTime) || (!td_NextDate && td_NextTime)) { trackingNotifyWarning("برای پیگیری بعدی، تاریخ و ساعت را با هم وارد کنید."); return; }
     if (td_NextDate && !td_nextResponsible) { trackingNotifyWarning("لطفاً مسئول پیگیری بعدی را انتخاب کنید."); $("#td_nextResponsible").trigger("focus"); return; }
     if (!trackId || String(trackId) === "0") { trackingNotifyWarning("شناسه پرونده معتبر نیست."); return; }
-
-    if (TRACKING_DEMO_MODE) {
-        var demoCase = trackingDemoFindCase(trackId);
-        if (!demoCase) { trackingNotifyWarning("پرونده نمونه انتخاب‌شده پیدا نشد."); return; }
-        demoCase.History = demoCase.History || [];
-        var existingDetail = trackDetailId ? demoCase.History.find(function (row) { return String(row.DetailId) === String(trackDetailId); }) : null;
-        var demoDetail = trackingDemoFormatDetailFromForm(existingDetail ? existingDetail.DetailId : trackingDemoNextDetailId());
-        if (existingDetail) Object.assign(existingDetail, demoDetail); else demoCase.History.push(demoDetail);
-        trackingDemoUpdateCaseFromDetail(demoCase, demoDetail);
-        var demoWasEdit = !!existingDetail;
-        trackDetailId = 0;
-        trackingNotifySuccess(demoWasEdit ? "پیگیری نمونه ویرایش شد." : "پیگیری نمونه ثبت شد.");
-        var returnToMyFollowups = myFollowupsReturnAfterSave || trackingDetailSourceModal === "myFollowupsModal";
-        myFollowupsReturnAfterSave = false;
-        trackingDemoReopenMyFollowups();
-        if (finished) {
-            trackingFinishReturnToMyFollowups = returnToMyFollowups;
-            OpenFinishedModal(trackId, 1, "newTrackingModal");
-        } else if (returnToMyFollowups) {
-            trackingModalHide("newTrackingModal", function () { trackingModalShow("myFollowupsModal"); trackingDemoReopenMyFollowups(); });
-        } else {
-            trackingModalHide("newTrackingModal", function () { trackingModalShow("trackDetailModal"); GetTrackDetails(trackId); });
-        }
-        return;
-    }
 
     var isEdit = trackDetailId !== 0 && trackDetailId !== "0" && trackDetailId != null;
     var apiMethod = isEdit ? "editTrackingDetail" : "createTrackingDetail";
@@ -972,20 +921,6 @@ function AddEdittrackDetail(finished) {
 
 function TrackDetailDelete(detailId) {
     if (!window.confirm("از حذف این سابقه پیگیری مطمئن هستید؟")) return;
-    if (TRACKING_DEMO_MODE) {
-        var demoCase = trackingDemoFindCase(trackId);
-        if (!demoCase) { trackingNotifyWarning("پرونده نمونه پیدا نشد."); return; }
-        demoCase.History = (demoCase.History || []).filter(function (row) { return String(row.DetailId) !== String(detailId); });
-        if (demoCase.History.length) trackingDemoUpdateCaseFromDetail(demoCase, demoCase.History[demoCase.History.length - 1]);
-        else {
-            demoCase.LastTrackBy = 0; demoCase.LastTrackByName = "—"; demoCase.LastTrackDesc = "هنوز پیگیری‌ای ثبت نشده است.";
-            demoCase.LastTrackDate = "—"; demoCase.LastTrackTime = "—"; demoCase.NextDate = ""; demoCase.NextTime = "";
-            demoCase.LastTrackNextDate = "—"; demoCase.LastTrackNextTime = "—"; demoCase.NextTrackByName = "—"; demoCase.IsCompleted = false;
-        }
-        trackingNotifySuccess("سابقه نمونه حذف شد.");
-        GetTrackDetails(trackId); trackingDemoReopenMyFollowups();
-        return;
-    }
     if (!trackingApiReady("deleteTrackingDetail")) return;
     var request = trackingCallApi("deleteTrackingDetail", { detailId: detailId });
     if (!request) return;
@@ -1030,22 +965,6 @@ function FinishedTrack() {
     if (!success && !failed) { trackingNotifyWarning("لطفاً نتیجه پرونده را مشخص کنید."); return; }
     if (failed && !reson) { trackingNotifyWarning("لطفاً علت عدم موفقیت را انتخاب کنید."); $("#t_ReasonFailure").trigger("focus"); return; }
     if (!trackId || String(trackId) === "0") { trackingNotifyWarning("شناسه پرونده معتبر نیست."); return; }
-    if (TRACKING_DEMO_MODE) {
-        var demoCase = trackingDemoFindCase(trackId);
-        if (!demoCase) { trackingNotifyWarning("پرونده نمونه پیدا نشد."); return; }
-        demoCase.IsCaseClosed = true; demoCase.IsCompleted = true; demoCase.HasPendingFollowup = false;
-        demoCase.CloseSuccess = !!success;
-        demoCase.CloseReason = failed ? $("#t_ReasonFailure option:selected").text() : "موفق";
-        trackingNotifySuccess("پرونده نمونه با نتیجه " + (success ? "موفق" : "ناموفق") + " بسته شد.");
-        var returnToMyFollowups = trackingFinishReturnToMyFollowups || trackingFinishSourceModal === "myFollowupsModal";
-        trackingFinishReturnToMyFollowups = false;
-        trackingDemoReopenMyFollowups();
-        trackingModalHide("FinishedTrackingModal", function () {
-            if (returnToMyFollowups) { trackingModalShow("myFollowupsModal"); trackingDemoReopenMyFollowups(); }
-            else if (familyId_ForTracking && String(familyId_ForTracking) !== "0") { renderOpenCases(trackingDemoOpenCasesForFamily(familyId_ForTracking)); trackingModalShow("trackingModal"); }
-        });
-        return;
-    }
     if (!trackingApiReady("finishCase")) return;
     var $button = $("#FinishedTrackingModal .tracking-finish-submit");
     trackingSetButtonBusy($button, true, "در حال ثبت نتیجه...");
@@ -1059,7 +978,7 @@ function FinishedTrack() {
         trackingFinishReturnToMyFollowups = false;
         trackingModalHide("FinishedTrackingModal", function () {
             if (returnToMyFollowups) { trackingModalShow("myFollowupsModal"); loadMyFollowups(false); }
-            else if (familyId_ForTracking && String(familyId_ForTracking) !== "0") { loadOpenCases(familyId_ForTracking); trackingModalShow("trackingModal"); }
+            else if (familyId_ForTracking && String(familyId_ForTracking) !== "0") { loadOpenCases(familyId_ForTracking); trackingModalPreserveState = true; trackingModalShow("trackingModal"); }
             trackingMaybeRefreshFollowTable();
             refreshMyFollowupsBadge(true);
         });
@@ -1122,12 +1041,6 @@ function myFollowupsShowMessage(message, iconClass) {
 }
 
 function loadMyFollowups(silent) {
-    if (TRACKING_DEMO_MODE) {
-        myFollowupsItems = trackingDemoCurrentItems();
-        myFollowupsSetBadge(myFollowupsItems.length);
-        renderMyFollowups(myFollowupsItems);
-        return;
-    }
     if (!trackingApiReady("getMyFollowups")) return;
     var requestToken = ++myFollowupsRequestToken;
     if (!silent) myFollowupsShowMessage("در حال دریافت پیگیری‌های امروز و معوق...", "la la-spinner la-spin");
@@ -1285,6 +1198,16 @@ function initializeTrackingModals() {
     trackingLoadLookupOptions();
     initializeTrackingTimePickers();
     initializeMyFollowups();
+
+    $('#btnTracking').on('click', function () {
+        if (trackingModalPreserveState) {
+            trackingModalPreserveState = false;
+            return;
+        }
+        resetTrackingModalState();
+        $('#trackingModal').modal('show');
+    });
+
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initializeTrackingModals);
 else initializeTrackingModals();
