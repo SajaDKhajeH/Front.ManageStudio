@@ -131,7 +131,7 @@ function trackingLoadLookupOptions() {
             }
         });
     });
-    ajaxGet("/BasicData/FailedProjectReasons", function (items) {
+    ajaxGet("/BasicData/TrackFailureReasons", function (items) {
         (Array.isArray(items) ? items : []).forEach(function (item) {
             if (!$("#t_ReasonFailure option").filter(function () { return String(this.value) === String(item.id); }).length) {
                 $("#t_ReasonFailure").append($("<option>", { value: item.id }).text(item.title));
@@ -831,13 +831,14 @@ function TrackDetailInfo_ForEdit(detailId) {
         var result = trackingResult(msg) || {};
         if (result.Result === false) { trackingNotifyError(result.Message || "دریافت اطلاعات پیگیری برای ویرایش انجام نشد."); return; }
         var detail = result.DetailInfo || result.TrackingDetail || result.Data || result.data || result;
+        var responsibleId = trackingGetFirstValue(result, ["ResponsibleId", "responsibleId"]) || trackingGetFirstValue(detail, ["ResponsibleId", "responsibleId"]);
         $("#headernewTrackingModal").text("ویرایش پیگیری");
-        $("#td_nextResponsible").val(result.ResponsibleId == null ? (detail.ResponsibleId == null ? "" : String(detail.ResponsibleId)) : String(result.ResponsibleId));
-        $("#td_Desc").val(detail.Desc || detail.Description || "");
-        $("#td_Date").val(detail.Date || "");
-        $("#td_Time").val(detail.Time || "");
-        $("#td_NextTime").val(detail.NextTime || "");
-        $("#td_NextDate").val(detail.NextDate || "");
+        $("#td_nextResponsible").val(responsibleId == null ? "" : String(responsibleId));
+        $("#td_Desc").val(trackingGetFirstValue(detail, ["Desc", "desc", "Description", "description"]) || "");
+        $("#td_Date").val(trackingGetFirstValue(detail, ["Date", "date"]) || "");
+        $("#td_Time").val(trackingGetFirstValue(detail, ["Time", "time"]) || "");
+        $("#td_NextTime").val(trackingGetFirstValue(detail, ["NextTime", "nextTime"]) || "");
+        $("#td_NextDate").val(trackingGetFirstValue(detail, ["NextDate", "nextDate"]) || "");
         trackingSwitchModal("trackDetailModal", "newTrackingModal");
     }).fail(function () { trackingNotifyError("دریافت اطلاعات پیگیری برای ویرایش با خطا مواجه شد."); });
 }

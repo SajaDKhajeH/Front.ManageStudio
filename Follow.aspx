@@ -280,7 +280,7 @@
              (items || []).forEach(function (item) { options += `<option value='${item.id}'>${item.title}</option>`; });
              $('#filter_LastTrackBy').html(options);
          });
-         ajaxGet('/BasicData/FailedProjectReasons', function (items) {
+         ajaxGet('/BasicData/TrackFailureReasons', function (items) {
              var options = '<option value="">علت عدم موفقیت</option>';
              (items || []).forEach(function (item) { options += `<option value='${item.id}'>${item.title}</option>`; });
              $('#filter_ReasonFailure').html(options);
