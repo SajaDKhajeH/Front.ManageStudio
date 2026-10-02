@@ -30,91 +30,72 @@ var trackingModalParents = {};
  * حالت پیش‌نمایش: true = داده‌های نمونه در مرورگر و بدون درخواست/ذخیره در سرور.
  * برای اتصال عملیاتی، پس از پیاده‌سازی WebMethod اختصاصی، مقدار را false کنید.
  */
-var TRACKING_DEMO_MODE = true;
+var TRACKING_DEMO_MODE = false;
 
 /*
 ================================================================================
-API ADAPTER - اتصال به WebMethodهای ASP.NET (فعلاً عمداً کامنت است)
+API ADAPTER - اتصال به API سمت سرور (Studio.Api)
 ================================================================================
-
-پس از اینکه نمونه‌ها و طراحی را بررسی کردید:
-1) کل این بلوک را از حالت کامنت خارج کنید.
-2) مقدار TRACKING_DEMO_MODE را false کنید.
-3) آدرس‌ها، نام پارامترها و قرارداد پاسخ را با متدهای سمت سرور پروژه تطبیق دهید.
-4) هویت کاربر برای «پیگیری‌های من» باید فقط از Session/احراز هویت سرور خوانده شود.
-
-نکته: WebMethodهای موجود در پروژه قبلی در بخش‌های موجود مشخص شده‌اند؛
-متد مالی جدا، ایجاد/ویرایش جداگانه جزئیات، و فهرست پیگیری‌های کاربر نیاز به پیاده‌سازی/تطبیق سمت سرور دارند.
-
-function trackingApiPost(url, payload) {
-    return $.ajax({
-        type: "POST",
-        url: url,
-        data: JSON.stringify(payload || {}),
-        contentType: "application/json; charset=utf-8",
-        dataType: "json"
-    });
-}
+هویت کاربر از همان قرارداد پروژه (توکن Bearer ذخیره‌شده در localStorage) استفاده می‌کند.
+سرور شناسه کاربر را فقط از توکن/احراز هویت می‌خواند.
+*/
 
 var trackingApi = {
     // 1) اطلاعات پایه مشتری: آقا، خانم، فرزندان، نحوه آشنایی و برچسب‌ها
     getCustomerProfile: function (payload) {
-        return trackingApiPost("Family.aspx/FamilyInfo_For_TrackingModal", payload);
+        return ajaxAuthCall("POST", "/Family/FamilyInfo_For_TrackingModal", payload);
     },
 
     // 2) اطلاعات مالی مشتری: تعداد فاکتور، جمع فاکتور، تخفیف، هدیه، پرداختی، مانده و وضعیت
-    // WebMethod پیشنهادی جدید؛ نام را با متد مالی پروژه جایگزین کنید.
     getCustomerFinancialInfo: function (payload) {
-        return trackingApiPost("Family.aspx/FamilyFinancialInfo_For_TrackingModal", payload);
+        return ajaxAuthCall("POST", "/Family/FamilyFinancialInfo_For_TrackingModal", payload);
     },
 
-    // 3) فهرست پرونده‌های باز مشتری (WebMethod موجود در نسخه قبلی)
+    // 3) فهرست پرونده‌های باز مشتری
     getOpenCases: function (payload) {
-        return trackingApiPost("Follow.aspx/OpenTrackList_ByFamilyId", payload);
+        return ajaxAuthCall("POST", "/Track/OpenTrackList_ByFamilyId", payload);
     },
 
-    // 4) سوابق پیگیری‌های یک پرونده (WebMethod موجود در نسخه قبلی)
+    // 4) سوابق پیگیری‌های یک پرونده
     getCaseTrackings: function (payload) {
-        return trackingApiPost("Follow.aspx/TrackDetail_ByTrackId", payload);
+        return ajaxAuthCall("POST", "/Track/TrackDetail_ByTrackId", payload);
     },
 
-    // 5) ایجاد پرونده جدید برای مشتری (WebMethod موجود در نسخه قبلی)
+    // 5) ایجاد پرونده جدید برای مشتری
     createCase: function (payload) {
-        return trackingApiPost("Follow.aspx/CreateTrack", payload);
+        return ajaxAuthCall("POST", "/Track/CreateTrack", payload);
     },
 
-    // 6) دریافت اطلاعات یک سابقه برای پرکردن فرم ویرایش (WebMethod موجود در نسخه قبلی)
+    // 6) دریافت اطلاعات یک سابقه برای پرکردن فرم ویرایش
     getTrackingDetailForEdit: function (payload) {
-        return trackingApiPost("Follow.aspx/TrackDetailInfo_ForEdit", payload);
+        return ajaxAuthCall("POST", "/Track/TrackDetailInfo_ForEdit", payload);
     },
 
-    // 7) ثبت سابقه پیگیری جدید؛ WebMethod پیشنهادی مستقل
+    // 7) ثبت سابقه پیگیری جدید
     createTrackingDetail: function (payload) {
-        return trackingApiPost("Follow.aspx/CreateTrackDetail", payload);
+        return ajaxAuthCall("POST", "/Track/CreateTrackDetail", payload);
     },
 
-    // 8) ویرایش سابقه پیگیری؛ WebMethod پیشنهادی مستقل
+    // 8) ویرایش سابقه پیگیری
     editTrackingDetail: function (payload) {
-        return trackingApiPost("Follow.aspx/EditTrackDetail", payload);
+        return ajaxAuthCall("POST", "/Track/EditTrackDetail", payload);
     },
 
-    // 9) حذف سابقه پیگیری (WebMethod موجود در نسخه قبلی)
+    // 9) حذف سابقه پیگیری
     deleteTrackingDetail: function (payload) {
-        return trackingApiPost("Follow.aspx/TrackDetailDelete", payload);
+        return ajaxAuthCall("POST", "/Track/TrackDetailDelete", payload);
     },
 
-    // 10) ثبت نتیجه موفق/ناموفق و بستن پرونده (WebMethod موجود در نسخه قبلی)
+    // 10) ثبت نتیجه موفق/ناموفق و بستن پرونده
     finishCase: function (payload) {
-        return trackingApiPost("Follow.aspx/FinishedTrack", payload);
+        return ajaxAuthCall("POST", "/Track/FinishedTrack", payload);
     },
 
-    // 11) پیگیری‌های امروز و معوق کاربر جاری؛ WebMethod پیشنهادی/نیازمند تطبیق
-    // شناسه کاربر عمداً از payload ارسال نمی‌شود؛ سرور باید آن را از Session بخواند.
+    // 11) پیگیری‌های امروز و معوق کاربر جاری؛ شناسه کاربر از سرور خوانده می‌شود
     getMyFollowups: function () {
-        return trackingApiPost("Follow.aspx/MyFollowupsForCurrentUser", {});
+        return ajaxAuthCall("POST", "/Track/MyFollowupsForCurrentUser", {});
     }
 };
-*/
 
 /* Live bridge used by UI code. It does not issue requests while preview mode is on. */
 function trackingApiReady(methods) {
@@ -133,12 +114,44 @@ function trackingApiReady(methods) {
 }
 function trackingCallApi(method, payload) {
     try {
-        return trackingApi[method](payload || {});
+        var apiPromise = trackingApi[method](payload || {});
+        if (!apiPromise || typeof apiPromise.then !== "function") return null;
+        var deferred = $.Deferred();
+        apiPromise.then(function (response) { deferred.resolve(response); }, function (error) { deferred.reject(error); });
+        return deferred.promise();
     } catch (error) {
         trackingNotifyError("خطا در آماده‌سازی درخواست API: " + method);
         return null;
     }
 }
+/* بارگذاری گزینه‌های لیست‌باکس‌های پیگیری از سرویس واقعی */
+function trackingLoadLookupOptions() {
+    if (typeof ajaxGet !== "function") return;
+    ajaxGet("/BasicData/TrackTypes", function (items) {
+        (Array.isArray(items) ? items : []).forEach(function (item) {
+            if (!$("#caseType option").filter(function () { return String(this.value) === String(item.id); }).length) {
+                $("#caseType").append($("<option>", { value: item.id }).text(item.title));
+            }
+        });
+    });
+    ajaxGet("/User/GetAllUsers", function (items) {
+        (Array.isArray(items) ? items : []).forEach(function (item) {
+            if (!$("#td_nextResponsible option").filter(function () { return String(this.value) === String(item.id); }).length) {
+                $("#td_nextResponsible").append($("<option>", { value: item.id }).text(item.title));
+            }
+        });
+    });
+    ajaxGet("/BasicData/FailedProjectReasons", function (items) {
+        (Array.isArray(items) ? items : []).forEach(function (item) {
+            if (!$("#t_ReasonFailure option").filter(function () { return String(this.value) === String(item.id); }).length) {
+                $("#t_ReasonFailure").append($("<option>", { value: item.id }).text(item.title));
+            }
+        });
+    });
+    $("#trackingDemoBanner").hide();
+    $("#myFuPrivacyText").text("این فهرست فقط بر اساس کاربر واردشده در سمت سرور فیلتر می‌شود.");
+}
+
 var TRACKING_DEMO_TODAY = "1405/07/06";
 var trackingDemoCurrentUser = { id: 17, name: "کاربر واردشده (نمونه)" };
 var trackingDemoFamilies = {
@@ -360,6 +373,13 @@ function trackingResult(msg) {
     if (typeof result === "string") {
         try { result = JSON.parse(result); } catch (ignore) { /* keep raw string */ }
     }
+    /* قرارداد پاسخ سرویس: { success, message, data }؛ برای سازگاری داخلی، Result نیز هم‌معنی success است. */
+    if (result && typeof result === "object" && result.Result === undefined && result.Success !== undefined) {
+        result.Result = !!result.Success;
+    }
+    if (result && typeof result === "object" && result.Message === undefined && result.message !== undefined) {
+        result.Message = result.message;
+    }
     return result;
 }
 function trackingText(value, fallback) {
@@ -534,54 +554,13 @@ function closeModalTrackDetail() { trackingModalHide("trackDetailModal"); }
 function closeModalTrackDetailAddEdit() { trackingModalHide("newTrackingModal"); }
 function closeModalFinishedTrackingModal() { trackingModalHide("FinishedTrackingModal"); }
 
-/* ---------- Explicit sample-data loader (restored; non-persistent) ---------- */
-function trackingLoadSampleData() {
-    if (!TRACKING_DEMO_MODE) {
-        trackingNotifyWarning("حالت پیش‌نمایش غیرفعال است؛ برای دیدن داده نمونه، TRACKING_DEMO_MODE را true کنید.");
-        return;
-    }
-    var sampleFamilyId = "72";
-    var family = trackingDemoFamilies && trackingDemoFamilies[sampleFamilyId];
-    if (!family) {
-        trackingNotifyError("اطلاعات نمونه در اسکریپت پیدا نشد.");
-        return;
-    }
-    var select = document.getElementById("factorFamilyForTrackingDisplay");
-    if (!select) {
-        trackingNotifyError("فیلد انتخاب مشتری در مودال پیدا نشد.");
-        return;
-    }
-    //var hasOption = Array.prototype.some.call(select.options, function (option) {
-    //    return String(option.value) === sampleFamilyId;
-    //});
-    //if (!hasOption) {
-    //    var option = document.createElement("option");
-    //    option.value = sampleFamilyId;
-    //    option.setAttribute("data-demo-option", "true");
-    //    option.textContent = family.title + " · نمونه";
-    //    select.appendChild(option);
-    //}
-    /* Invalidate pending requests so a stale response cannot replace the preview. */
-    trackingFamilyRequestToken++;
-    trackingCasesRequestToken++;
-    trackingDetailsRequestToken++;
-    trackId = 0;
-    trackDetailId = 0;
-    select.value = sampleFamilyId;
-    TrackingCustomerSelectionChanged(select);
-    trackingNotifySuccess("اطلاعات خانواده و پرونده‌های نمونه نمایش داده شد؛ چیزی در سرور ذخیره نمی‌شود.");
-}
-
-function TrackingCustomerSelectionChanged(selectElement) {
-    var $select = $(selectElement);
-    var familyId = $select.val();
+function TrackingCustomerSelectionChanged(familyId, familyTitle) {
     if (!familyId) {
         familyId_ForTracking = "0";
         trackingClearCustomerInfo();
         return;
     }
-    var $option = $select.find("option:selected");
-    var familyTitle = $option.attr("data-family-title") || $option.text().trim();
+
     GetFamilyInfo_For_TrackingModal(familyId, familyTitle);
 }
 function GetFamilyInfo_For_TrackingModal(id, familyTitle) {
@@ -607,7 +586,7 @@ function loadFamilyData(familyId) {
     profileRequest.done(function (msg) {
         if (requestToken !== trackingFamilyRequestToken || String(familyId) !== String(familyId_ForTracking)) return;
         var result = trackingResult(msg) || {};
-        var profile = result.Profile || result.CustomerInfo || result.FamilyInfo || result;
+        var profile = result.Profile || result.CustomerInfo || result.FamilyInfo || result.Data || result;
         trackingSetText("#tr_familyTitle", trackingGetFirstValue(profile, ["title", "Title", "FamilyTitle"]));
         trackingSetText("#tr_fatherPhone", trackingGetFirstValue(profile, ["fatherPhone", "FatherPhone"]));
         trackingSetText("#tr_FatherFullName", trackingGetFirstValue(profile, ["FatherFullName", "fatherFullName"]));
@@ -626,7 +605,7 @@ function loadFamilyData(familyId) {
     financialRequest.done(function (msg) {
         if (requestToken !== trackingFamilyRequestToken || String(familyId) !== String(familyId_ForTracking)) return;
         var result = trackingResult(msg) || {};
-        var finance = result.FinancialInfo || result.FinanceInfo || result;
+        var finance = result.FinancialInfo || result.FinanceInfo || result.Data || result;
         trackingSetText("#tr_invoiceCount", trackingGetFirstValue(finance, ["invoiceCount", "InvoiceCount"]));
         trackingSetText("#tr_totalInvoices", trackingGetFirstValue(finance, ["totalInvoices", "TotalInvoices"]));
         trackingSetText("#tr_totalDiscount", trackingGetFirstValue(finance, ["totalDiscount", "TotalDiscount"]));
@@ -860,7 +839,7 @@ function TrackDetailInfo_ForEdit(detailId) {
     request.done(function (msg) {
         var result = trackingResult(msg) || {};
         if (result.Result === false) { trackingNotifyError(result.Message || "دریافت اطلاعات پیگیری برای ویرایش انجام نشد."); return; }
-        var detail = result.DetailInfo || result.TrackingDetail || result;
+        var detail = result.DetailInfo || result.TrackingDetail || result.Data || result;
         $("#headernewTrackingModal").text("ویرایش پیگیری");
         $("#td_nextResponsible").val(result.ResponsibleId == null ? (detail.ResponsibleId == null ? "" : String(detail.ResponsibleId)) : String(result.ResponsibleId));
         $("#td_Desc").val(detail.Desc || detail.Description || "");
@@ -1301,7 +1280,7 @@ function initializeTrackingModals() {
         null,
         null
     );
-    trackingDemoInitialize();
+    trackingLoadLookupOptions();
     initializeTrackingTimePickers();
     initializeMyFollowups();
 }

@@ -206,32 +206,21 @@
      function TrackDelete(id) {
          const userResponse = confirm("آیا از حذف مطمئن هستین؟");
          if (userResponse) {
-             $.ajax({
-                 type: "POST",
-                 url: "Follow.aspx/TrackDelete",
-                 data: JSON.stringify({
-                     trackId: id
-                 }),
-                 contentType: "application/json; charset=utf-8",
-                 dataType: "json",
-                 success: function (msg) {
-                     var res = msg.d;
-                     if (msg.d.Result == false) {//خطا داریم
-                         ShowError(msg.d.Message);
-                     }
-                     else {
-                         toastr.success("حذف با موفقیت انجام شد", "موفق");
-                         loadTableDataFollow();
-                     }
-                 },
-                 error: function () {
-                     toastr.error("خطا", "خطا");
+             ajaxPost("/Track/TrackDelete", { trackId: id }, function (res) {
+                 if (res && res.success === false) {
+                     ShowError(res.message);
                  }
+                 else {
+                     toastr.success("حذف با موفقیت انجام شد", "موفق");
+                     loadTableDataFollow();
+                 }
+             }, function () {
+                 toastr.error("خطا", "خطا");
              });
          }
      };
-     function ContinueTrack(tid, finished) {
-         loadCaseDetails(tid, 1);
+     function ContinueTrack(tid, lastTrackById, finished) {
+         loadCaseDetails(tid, lastTrackById);
          if (finished != 0) {
              document.querySelectorAll(".NotShowWhenFinishedTrack").forEach(element => {
                  element.style.display = 'none'; // یا 'none'
@@ -281,6 +270,21 @@
 
          setupFamilySelector('filterFollow_familyDisplay', 'filterFollow_familyButton', 'filterFollow_familypopupBox', 'filterFollow_familysearchBox', 'filterFollow_familyList', 'filterFollow_removeFamilyButton');
 
+         ajaxGet('/BasicData/TrackTypes', function (items) {
+             var options = '<option value="">نوع پیگیری</option>';
+             (items || []).forEach(function (item) { options += `<option value='${item.id}'>${item.title}</option>`; });
+             $('#filter_Type').html(options);
+         });
+         ajaxGet('/User/GetAllUsers', function (items) {
+             var options = '<option value="">آخرین پیگیری توسط</option>';
+             (items || []).forEach(function (item) { options += `<option value='${item.id}'>${item.title}</option>`; });
+             $('#filter_LastTrackBy').html(options);
+         });
+         ajaxGet('/BasicData/FailedProjectReasons', function (items) {
+             var options = '<option value="">علت عدم موفقیت</option>';
+             (items || []).forEach(function (item) { options += `<option value='${item.id}'>${item.title}</option>`; });
+             $('#filter_ReasonFailure').html(options);
+         });
 
      });
  </script>
@@ -297,18 +301,12 @@
          var filter_LastTrackBy = $("#filter_LastTrackBy").val();
          var family = document.getElementById("filterFollow_familyDisplay").getAttribute("data-id");
          var filter_ReasonFailure = $("#filter_ReasonFailure").val();
-         $.ajax({
-             type: "POST",
-             url: "Follow.aspx/ForGrid",
-             data: JSON.stringify({
+         ajaxPost("/Track/ForGrid", {
                  page: currentPage, perPage: pageSize, searchText: filter, fromDate: filter_From_Date,
                  toDate: filter_To_Date, Type: filter_Type, LastTrackBy: filter_LastTrackBy, family, ReasonFailure: filter_ReasonFailure
-             }),
-             contentType: "application/json; charset=utf-8",
-             dataType: "json",
-             success: function (response) {
-                 var data = response.d.Data.data;
-                 var totalRecords = response.d.Data.recordsTotal;
+             }, function (response) {
+                 var data = response.items;
+                 var totalRecords = response.totalCount;
                  var tbody = $("#dt_Follow");
 
                  tbody.empty(); // پاک کردن داده‌های قدیمی
@@ -317,15 +315,18 @@
                  data.forEach(row => {
                      tbody.append(`
                      <tr>
-                         <td>${row.FamilyTitle}</td>
-                         <td>${row.TypeTitle}</td>
-                         <td>${row.StatusTitle}</td>
-                         <td>${row.Causer}</td>
-                         <td>${row.CreationDateTime}</td>
-                         <td>${row.LastTrackDateTime}</td>
-                         <td>${row.LastTrackBy}</td>
-                         <td>${row.LastTrackDesc}</td>
-                         <td>${row.Actions}</td>
+                         <td>${row.familyTitle}</td>
+                         <td>${row.typeTitle}</td>
+                         <td>${row.statusTitle}</td>
+                         <td>${row.causer}</td>
+                         <td>${row.creationDateTime}</td>
+                         <td>${row.lastTrackDateTime}</td>
+                         <td>${row.lastTrackBy}</td>
+                         <td>${row.lastTrackDesc}</td>
+                         <td>
+                             <button class="btn btn-sm btn-primary" onclick="ContinueTrack(${row.trackId}, ${row.lastTrackById || 0}, ${row.isCaseClosed ? 1 : 0})">ادامه پیگیری</button>
+                             <button class="btn btn-sm btn-danger" onclick="TrackDelete(${row.trackId})">حذف</button>
+                         </td>
                      </tr>
                  `);
                  });
@@ -334,11 +335,9 @@
                  $("#currentPage").text(currentPage);
                  $("#countAllTable").text(totalRecords);
 
-             },
-             error: function () {
+             }, function () {
                  toastr.error("خطا در دریافت داده‌ها", "خطا");
-             }
-         });
+             });
      }
  </script>
 </asp:Content>
