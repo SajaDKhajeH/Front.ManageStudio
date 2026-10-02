@@ -4,16 +4,15 @@
 
 <html lang="en" direction="rtl" dir="rtl" style="direction: rtl">
 <head>
-    <base href="../../../">
-    <title><%Response.Write(SpecialStudio.StudioName);%></title>
+    <base href="../../../" />
+    <title>مدیریت آتلیه</title>
     <meta name="description" content="" />
     <meta name="keywords" content="آتلیه" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta charset="utf-8" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:type" content="article" />
-    <meta property="og:title" content="<%Response.Write(SpecialStudio.StudioName);%>" />
-    <%Response.Write(SpecialStudio.Enamad.MetaTag);%>
+    <meta property="og:title" content="مدیریت آتلیه" />
     <meta property="og:url" content="https://keenthemes.com/metronic" />
     <meta property="og:site_name" content="Keenthemes | Metronic" />
     <link rel="canonical" href="https://preview.keenthemes.com/metronic8" />
@@ -157,7 +156,6 @@
             loginStaffAsync(username, password);
         }
     };
-
     async function loginStaffAsync(username, password) {
 
         const loginButton = document.getElementById('btn_Login');
@@ -187,8 +185,10 @@
         }, 2002);
     }
     let jwtToken = '';
+    let fullName = '';
     async function callLoginStaffAsync(data) {
         jwtToken = '';
+        fullName = '';
         return new Promise((resolve, reject) => {
             $.ajax({
                 type: "POST",
@@ -199,7 +199,7 @@
                 success: function (res) {
                     if (res.success) {
                         jwtToken = res.data.token;
-
+                        fullName = res.data.fullName;
                         let roles = res.data.roles;
                         let role = '';
                         let hasRole = true;
@@ -249,21 +249,37 @@
         console.log(err.responseText);
         toastr.error('خطایی در ارسال درخواست رخ داده. لحظاتی دیگر تلاش کنید');
     }
-
     let selectedRole = '';
-    function redirectPageByRole(role) {
+    function redirectPageByRole(role, saveJwt = true) {
         if (!jwtToken) {
             selectedRole = role;
             LoginToPortal();
             return;
         }
-        saveLocalStorage('login', JSON.stringify({
-            token: jwtToken,
-            role: role
-        }), 90000);
+
+        if (saveJwt) {
+            if (role === 'SystemAdmin') {
+                saveLocalStorage('login-admin', JSON.stringify({
+                    token: jwtToken,
+                    role: role,
+                    fullName: fullName
+                }), 90000);
+            } else {
+                saveLocalStorage('login', JSON.stringify({
+                    token: jwtToken,
+                    role: role,
+                    fullName: fullName
+                }), 90000);
+            }
+
+        }
+
 
         let redirectPage = '';
-        if (role == 'Admin') {
+        if (role == 'SystemAdmin') {
+            redirectPage = 'Panels/Admin/ManageTenants.aspx';
+        }
+        else if (role == 'Admin') {
             redirectPage = 'Dashboard.aspx';
         } else if (role == 'Secretary') {
             //GoToPage = AdakDB.Db.usp_Page_Select(LoginId).ToList().Where(x => (x.P_ShowOnMenu ?? false) && x.HasPermission == 1).ToList().OrderBy(b => b.P_Sort).FirstOrDefault().P_Url;
@@ -278,9 +294,11 @@
     }
     function isDesignTeam(role) {
         return (role == 'Designer' || role == "DesignSupervisor");
-    } function isEditTeam(role) {
+    }
+    function isEditTeam(role) {
         return (role == 'Editor' || role == "EditorSupervisor");
-    } function isStaffTeam(role) {
+    }
+    function isStaffTeam(role) {
         return (role == 'Admin' || role == "Secretary");
     }
     let cachePreKey = '';
@@ -316,7 +334,12 @@
         //}
     }
     function getStudioName() {
-        $('#logo').attr('src', `Files/${window.location.hostname}/Logo/logo.png`);
+        let hostName = window.location.hostname;
+
+        if (hostName.startsWith("www."))
+            hostName = hostName.replace("www.", "");
+
+        $('#logo').attr('src', `Files/${hostName}/Logo/logo.png`);
         let name = getLocalStorage('studioName');
         if (!name) {
             ajaxGet('/Setting/StudioName', function (res) {
@@ -343,5 +366,29 @@
         getStudioName();
         $("#username").val("");
         $("#password").val("");
+
+
+        loginIfSessionNotExpired();
     });
+
+    function loginIfSessionNotExpired() {
+        let loginJson = getLocalStorage('login');
+        if (!loginJson) {
+            return;
+        }
+
+        let login = JSON.parse(loginJson);
+        if (!login) {
+            return;
+        }
+
+        let role = login.role;
+        if (!role) {
+            return;
+        }
+
+        jwtToken = login.token;
+
+        redirectPageByRole(role, false);
+    }
 </script>

@@ -87,34 +87,212 @@
                 color: #555;
             }
     </style>
+
+    <style>
+        /* کارت */
+        .filter-card {
+            display: block;
+            width: fit-content; /* کارت به اندازه محتوا جمع می‌شه */
+            max-width: 100%; /* جلوگیری از اسکرول افقی */
+            margin-left: auto;
+            margin-top: 10px;
+            margin-right: 0; /* در RTL و LTR کارت رو به چپ هل می‌ده */
+            padding: 16px 20px;
+            border-radius: 12px;
+            border: 1px solid #eaeaf0;
+        }
+        /* هدر: عنوان و دکمه چسبیده به هم، سمت راست */
+        .filter-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+
+        .filter-title {
+            font-size: 15px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #181c32;
+        }
+
+            .filter-title i {
+                color: #f1bc00;
+            }
+
+        #filterBtn {
+            border-radius: 8px;
+        }
+
+        /* بدنه */
+        .filter-body {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* هر دو ردیف: flex با عرض ثابت فیلدها */
+        .filter-row-main,
+        .filter-row-secondary {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+            /* عرض استاندارد فیلدها */
+            .filter-row-main input,
+            .filter-row-main select,
+            .filter-row-secondary select {
+                width: 175px;
+                flex: 0 0 175px;
+                font-size: 13px;
+            }
+
+            /* سوئیچ‌ها به شکل قرص (pill) */
+            .filter-row-secondary .form-check.form-switch {
+                display: flex;
+                align-items: center;
+                gap: 7px;
+                margin: 0;
+                padding: 6px 12px;
+                background: #f4f4f7;
+                border-radius: 8px;
+                cursor: pointer;
+                white-space: nowrap;
+                min-height: 33px;
+            }
+
+                .filter-row-secondary .form-check.form-switch span {
+                    font-size: 13px;
+                    font-weight: 500;
+                }
+
+            .filter-row-secondary .form-check-input {
+                margin: 0;
+                cursor: pointer;
+            }
+
+        @media (max-width: 768px) {
+            /* کارت تمام‌عرض می‌شه */
+            .filter-card {
+                width: 100%;
+                padding: 14px;
+            }
+
+            /* هدر: عنوان بالا، دکمه تمام‌عرض پایین */
+            .filter-header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+
+            #filterBtn {
+                width: 100%;
+            }
+
+            /* همه ردیف‌ها تک‌ستونه می‌شن */
+            .filter-row-main,
+            .filter-row-secondary {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+
+                /* همه فیلدها تمام‌عرض و بدون عرض ثابت */
+                .filter-row-main input,
+                .filter-row-main select,
+                .filter-row-secondary select,
+                .family-selector-container {
+                    width: 100%;
+                    flex: 1 1 100%;
+                }
+
+                /* سوئیچ‌ها تمام‌عرض با فاصله بین متن و دکمه */
+                .filter-row-secondary .form-check.form-switch {
+                    flex: 1 1 100%;
+                    justify-content: space-between;
+                }
+        }
+    </style>
+
+
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
     <div class="d-flex-column-auto flex-fill">
         <div id="kt_content_container">
             <div class="card">
                 <div class="card-body pt-0">
-                    <div class="container mt-5">
-                        <div class="row mb-3">
-                            <div class="col-md-2">
-                                <input type="text" id="filterInput" class="form-control" placeholder="جستجو...">
+                    <div class="card filter-card mb-4">
+
+                        <!-- HEADER -->
+                        <div class="filter-header">
+                            <div class="filter-title">
+                                <i class="bi bi-funnel-fill"></i>
+                                <span>فیلتر فاکتورها</span>
                             </div>
-                            <div class="col-md-2">
-                                <input class="form-control datepicker" placeholder="از تاریخ" id="filter_From_Date">
+                            <button id="filterBtn"
+                                onclick="loadTableDataFacotrs();"
+                                class="btn btn-warning btn-sm fw-bold px-4">
+                                اعمال فیلتر
+                            </button>
+                        </div>
+
+                        <!-- BODY -->
+                        <div class="filter-body">
+
+                            <!-- ROW 1 -->
+                            <div class="filter-row-main">
+                                <input type="text" id="filterInput"
+                                    class="form-control form-control-sm"
+                                    placeholder="جستجو (Enter)">
+
+                                <input id="filter_From_Date"
+                                    class="form-control form-control-sm datepicker"
+                                    placeholder="از تاریخ">
+
+                                <input id="filter_To_Date"
+                                    class="form-control form-control-sm datepicker"
+                                    placeholder="تا تاریخ">
                             </div>
-                            <div class="col-md-2">
-                                <input class="form-control datepicker" placeholder="تا تاریخ" id="filter_To_Date">
-                            </div>
-                            <div class="col-md-2">
-                                <select id="filter_Family" data-dropdown-parent="#kt_post" data-control="select2" class="form-select form-select-solid select2-hidden-accessible" data-placeholder="انتخاب مشتری">
+
+                            <!-- ROW 2 -->
+                            <div class="filter-row-secondary">
+                                <select id="filter_Causer" class="form-select form-select-sm">
                                 </select>
+
+                                <div class="family-selector-container" id="div_selector_family">
+                                    <input type="text" id="selector_familyDisplay"
+                                        class="form-control"
+                                        placeholder="اسم مشتری را بنویسید..."
+                                        autocomplete="off" />
+                                    <div class="family-tags-container" id="project_familyTags"></div>
+                                    <button class="btn remove-family-btn" id="selector_familyRemoveButton">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                    <div class="popup-box-family" id="selector_familypopupBox">
+                                        <ul class="family-list" id="selector_familyList"></ul>
+                                    </div>
+                                    <%-- <div class="family-display" id="selector_familyDisplay">انتخاب مشتری</div>
+                                    <button class="select-button" id="selector_familyButton">انتخاب</button>
+                                    <button class="btn remove-family-btn" id="selector_familyRemoveButton">
+                                        <i class="fas fa-times"></i>
+                                        <!-- آیکون ضربدر -->
+                                    </button>
+                                    <div class="popup-box-family" id="selector_familypopupBox">
+                                        <div class="search-container">
+                                            <input type="text" placeholder="جستجوی مشتری..." id="selector_familysearchBox">
+                                        </div>
+                                        <ul class="family-list" id="selector_familyList">
+                                            <!-- داده‌ها از دیتابیس اضافه می‌شود -->
+                                        </ul>
+                                    </div>--%>
+                                </div>
+
                             </div>
-                            <div class="col-md-2">
-                                <select id="filter_Causer">
-                                </select>
-                            </div>
-                            <div class="col-md-2">
-                                <button id="filterBtn" class="btn btn-bg-warning w-100">اعمال فیلتر</button>
-                            </div>
+
                         </div>
                     </div>
                     <div class="row mt-3">
@@ -122,7 +300,7 @@
                             <thead class="table-primary">
                                 <tr>
                                     <th class="min-w-80px">شماره فاکتور</th>
-                                    <th class="min-w-130px">عنوان خانواده</th>
+                                    <th class="min-w-130px">عنوان مشتری</th>
                                     <th class="min-w-80px">تاریخ ثبت</th>
                                     <th class="min-w-100px">مجموع فاکتور</th>
                                     <th class="min-w-100px">مجموع تخفیف</th>
@@ -198,7 +376,7 @@
             }
         }
 
-        function PrintFactor(id,guid) {
+        function PrintFactor(invoiceId) {
             // let loginJson = getLocalStorage('login');
             // let login = JSON.parse(loginJson);
             showProgress();
@@ -206,8 +384,7 @@
                 type: "POST",
                 url: "ManageInvoice.aspx/PrintInvoice",
                 data: JSON.stringify({
-                    id:id,
-                    guid: guid
+                    invoiceId: invoiceId
                 }),
                 // headers: {
                 //     'X-CSRF-Token': login.token
@@ -269,16 +446,16 @@
         function loadTableDataFacotrs() {
             var filter_From_Date = $("#filter_From_Date").val();
             var filter_To_Date = $("#filter_To_Date").val();
-            var filter_Family = $("#filter_Family").val();
+            var familyId = $("#selector_familyDisplay").attr('data-id');
             var filter_Causer = $("#filter_Causer").val();
             var searchText = $("#filterInput").val();
 
             const tbody = $("#dt_Invoice");
             tbody.empty();
-
             pageSize = parseInt($("#s_pageSize").val());
             let query = `?pageIndex=${pageIndex}&pageSize=${pageSize}&searchText=${searchText}`;
             query += `&fromDate=${filter_From_Date}&toDate=${filter_To_Date}`;
+            query += `&familyId=${familyId}`;
             ajaxGet('/Invoice/GetInvoices' + query, function (res) {
                 const data = res.items;
                 const totalRecords = res.totalCount;
@@ -294,8 +471,8 @@
                         `
                 <div class='action-buttons'>
                         <button class='btnDataTable btnDataTable-print' data-bs-toggle='modal' data-bs-target='#m_SetPaidPrice' onclick='${payOnClick}' title='پرداخت'>💰</button>
-                        <button class='btnDataTable btnDataTable-print' onclick='PrintFactor(${row.id},"${row.guid}")' title='چاپ'>🖨</button>
-                        <button class='btnDataTable btnDataTable-edit' onclick='GoToAddEditFactor("${row.id}")' title='ویرایش'>✎</button>
+                        <button class='btnDataTable btnDataTable-print' onclick='PrintFactor("${row.guid}")' title='چاپ'>🖨</button>
+                        <button class='btnDataTable btnDataTable-edit' data-bs-toggle="modal" data-bs-target="#kt_modal_add_factor" onclick='onModalInvoiceClicked("${row.id}","${row.familyId}")' title='ویرایش'>✎</button>
                         <button class='btnDataTable btnDataTable-delete' onclick='FactorDelete("${row.id}")' title='حذف'>🗑</button>
                 </div>
                         `;
@@ -327,30 +504,31 @@
         }
     </script>
     <script>
+
+        function onModalInvoiceClicked(invoiceId, familyId) {
+            $('#btn_SetFactor').attr('familyId', familyId);
+
+            factorId_factor = 0;
+            $('#btn_SetFactor').attr('invoiceId', factorId_factor);
+
+            $('#modalInvoiceHeader').html('ثبت فاکتور');
+            $('#modalInvoiceBody').removeAttr('hidden');
+            $('#modalInvoiceFooter').removeAttr('hidden');
+
+            factorId_factor = invoiceId;
+            $('#btn_SetFactor').attr('invoiceId', factorId_factor);
+            GetInfoForEditFactor(invoiceId);
+        }
+        function onInvoiceSaveChange() {
+            setTimeout(function() {
+                loadTableDataFacotrs();
+            }, 14);
+        }
+
         function fillInfo() {
-            fillFamiliesAsync();
             fillInvoiceCreatorsCMBAsync('filter_Causer', false);
-            //getNotificationTemplateAsync();
+            setupFamilySelector('selector_family');
         }
-
-        function fillFamiliesAsync() {
-            const defaultOption = '<option value="0">انتخاب خانواده</option>';
-            ajaxGet('/Family/GetAllFamilies', function (families) {
-                const options = families.map(family =>
-                    `<option value="${family.id}">${family.title}</option>`
-                ).join('');
-                $('#filter_Family').html(defaultOption + options);
-            });
-        }
-
-        //let tempText = '';
-        //function getNotificationTemplateAsync() {
-        //    ajaxGet('/NotificationTemplate/GetPaymentLinkTemp', function (res) {
-        //        if (res.success) {
-        //            tempText = res.data;
-        //        }
-        //    });
-        //}
 
     </script>
 </asp:Content>

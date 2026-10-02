@@ -1,0 +1,874 @@
+﻿let dataLoaded = false;
+
+// ═══════════════════════════════════════════════════
+//  State سراسری
+// ═══════════════════════════════════════════════════
+let activeSelectorId = null;
+
+// ═══════════════════════════════════════════════════
+//  تنظیمات آتلیه — این مقادیر را از سرور inject کنید
+//  مثال در Razor: <script>window.StudioSettings = @Json.Serialize(Model.StudioSettings);</script>
+// ═══════════════════════════════════════════════════
+//  window.StudioSettings = {
+//      showChild:  true,   // نمایش بخش کودک
+//      showMother: true,   // نمایش بخش خانم
+//      showFather: true    // نمایش بخش آقا
+//  };
+
+function getStudioSettings() {
+    return Object.assign(
+        { showChild: true, showMother: true, showFather: true },
+        window.StudioSettings || {}
+    );
+}
+
+// ═══════════════════════════════════════════════════
+//  ساخت HTML هر بخش به صورت جداگانه
+// ═══════════════════════════════════════════════════
+function buildChildSection(sid) {
+    return `
+    <div class="nf-section" data-section="child">
+        <div class="nf-section-header">
+            <span class="nf-section-icon nf-section-icon--child">
+                <i class="fa-solid fa-child"></i>
+            </span>
+            <span class="nf-section-title">اطلاعات کودک</span>
+        </div>
+        <div class="nf-fields-row">
+            <div class="nf-field">
+                <label class="new-family-label" for="nfChildFirst_${sid}">
+                    <i class="fa-regular fa-id-card"></i> نام
+                </label>
+                <input type="text"
+                       id="nfChildFirst_${sid}"
+                       class="new-family-input"
+                       placeholder="نام کودک"
+                       autocomplete="off" />
+            </div>
+            <div class="nf-field">
+                <label class="new-family-label" for="nfChildLast_${sid}">
+                    <i class="fa-regular fa-id-card"></i> نام خانوادگی
+                </label>
+                <input type="text"
+                       id="nfChildLast_${sid}"
+                       class="new-family-input"
+                       placeholder="نام خانوادگی"
+                       autocomplete="off" />
+            </div>
+        </div>
+        <div class="nf-fields-row">
+            <div class="nf-field">
+                <label class="new-family-label">
+                    <i class="fa-solid fa-venus-mars"></i> جنسیت
+                </label>
+                <div class="nf-gender-group">
+                    <label class="nf-gender-option">
+                        <input type="radio" name="nfChildGender_${sid}" value="2" checked />
+                        <span class="nf-gender-btn nf-gender-btn--male">
+                            <i class="fa-solid fa-mars"></i> پسر
+                        </span>
+                    </label>
+                    <label class="nf-gender-option">
+                        <input type="radio" name="nfChildGender_${sid}" value="1" />
+                        <span class="nf-gender-btn nf-gender-btn--female">
+                            <i class="fa-solid fa-venus"></i> دختر
+                        </span>
+                    </label>
+                </div>
+            </div>
+            <div class="nf-field">
+                <label class="new-family-label" for="nfChildBirth_${sid}">
+                    <i class="fa-regular fa-calendar"></i> تاریخ تولد
+                </label>
+                <input type="text"
+                       id="nfChildBirth_${sid}"
+                       class="new-family-input"
+                       placeholder="مثلاً ۱۴۰۰/۰۱/۰۱"
+                       autocomplete="off" />
+            </div>
+        </div>
+    </div>`;
+}
+
+function buildMotherSection(sid) {
+    return `
+    <div class="nf-section" data-section="mother">
+        <div class="nf-section-header">
+            <span class="nf-section-icon nf-section-icon--mother">
+                <i class="fa-solid fa-venus"></i>
+            </span>
+            <span class="nf-section-title">اطلاعات خانم</span>
+        </div>
+        <div class="nf-fields-row">
+            <div class="nf-field">
+                <label class="new-family-label" for="nfMotherFirst_${sid}">
+                    <i class="fa-regular fa-id-card"></i> نام
+                </label>
+                <input type="text"
+                       id="nfMotherFirst_${sid}"
+                       class="new-family-input"
+                       placeholder="نام"
+                       autocomplete="off" />
+            </div>
+            <div class="nf-field">
+                <label class="new-family-label" for="nfMotherLast_${sid}">
+                    <i class="fa-regular fa-id-card"></i> نام خانوادگی
+                </label>
+                <input type="text"
+                       id="nfMotherLast_${sid}"
+                       class="new-family-input"
+                       placeholder="نام خانوادگی"
+                       autocomplete="off" />
+            </div>
+        </div>
+        <div class="nf-field">
+            <label class="new-family-label" for="nfMotherPhone_${sid}">
+                <i class="fa-solid fa-mobile-screen"></i> شماره همراه
+            </label>
+            <input type="tel"
+                   id="nfMotherPhone_${sid}"
+                   class="new-family-input new-family-input--small"
+                   placeholder="۰۹۱۲۳۴۵۶۷۸۹"
+                   maxlength="11"
+                   dir="ltr"
+                   autocomplete="off" />
+        </div>
+    </div>`;
+}
+
+function buildFatherSection(sid) {
+    return `
+    <div class="nf-section" data-section="father">
+        <div class="nf-section-header">
+            <span class="nf-section-icon nf-section-icon--father">
+                <i class="fa-solid fa-mars"></i>
+            </span>
+            <span class="nf-section-title">اطلاعات آقا</span>
+        </div>
+        <div class="nf-fields-row">
+            <div class="nf-field">
+                <label class="new-family-label" for="nfFatherFirst_${sid}">
+                    <i class="fa-regular fa-id-card"></i> نام
+                </label>
+                <input type="text"
+                       id="nfFatherFirst_${sid}"
+                       class="new-family-input"
+                       placeholder="نام"
+                       autocomplete="off" />
+            </div>
+            <div class="nf-field">
+                <label class="new-family-label" for="nfFatherLast_${sid}">
+                    <i class="fa-regular fa-id-card"></i> نام خانوادگی
+                </label>
+                <input type="text"
+                       id="nfFatherLast_${sid}"
+                       class="new-family-input"
+                       placeholder="نام خانوادگی"
+                       autocomplete="off" />
+            </div>
+        </div>
+        <div class="nf-field">
+            <label class="new-family-label" for="nfFatherPhone_${sid}">
+                <i class="fa-solid fa-mobile-screen"></i> شماره همراه
+            </label>
+            <input type="tel"
+                   id="nfFatherPhone_${sid}"
+                   class="new-family-input new-family-input--small"
+                   placeholder="۰۹۱۲۳۴۵۶۷۸۹"
+                   maxlength="11"
+                   dir="ltr"
+                   autocomplete="off" />
+        </div>
+    </div>`;
+}
+
+
+// ═══════════════════════════════════════════════════
+//  تشخیص نوع ورودی
+// ═══════════════════════════════════════════════════
+function isLikelyPhoneNumber(text) {
+    const cleaned = text.replace(/[\s\-]/g, '');
+    return /^09\d{9}$/.test(cleaned);
+}
+
+// ═══════════════════════════════════════════════════
+//  باز کردن پاپ‌آپ افزودن مشتری
+// ═══════════════════════════════════════════════════
+function openNewFamilyPopup(selectorId, prefillText) {
+    activeSelectorId = selectorId;
+
+    const popupBox = document.getElementById(selectorId + 'popupBox');
+    if (popupBox) popupBox.style.display = 'none';
+
+    const existing = document.getElementById('inlineAddFamily_' + selectorId);
+    if (existing) { existing.remove(); return; }
+
+    const displayEl = document.getElementById(selectorId + 'Display');
+    const container = displayEl?.closest('.family-selector-container');
+    if (!container) return;
+
+    const sid = selectorId;
+    let childIsFirst = false;
+    let motherIsFirst = false;
+    let fatherIsFirst = false;
+    function renderAccordion(sid) {
+        // لود بخش‌های فعال و مرتب شده
+        const activeItems = AppConfig.getOrderedActiveSections();
+
+        if (activeItems.length === 0) {
+            return '<div class="alert alert-warning">هیچ فرزندی یا والدی انتخاب نشده است.</div>';
+        }
+  
+
+        const firstKey = activeItems[0].key;
+
+        return activeItems.map((item, idx) => `
+        <div class="nf-accordion-item ${item.isCollapsed ? '' : 'nf-accordion-item--open'}"
+             data-section="${item.key}">
+            <button class="nf-accordion-trigger" type="button"
+                    onclick="toggleNfAccordion(this)">
+                <span class="nf-accordion-trigger-left">
+                    <span class="nf-section-icon nf-section-icon--${item.mod}">
+                        <i class="fa-solid ${item.icon}"></i>
+                    </span>
+                    <span class="nf-accordion-label">${item.label}</span>
+                </span>
+                <span class="nf-accordion-chevron">
+                    <i class="fa-solid fa-chevron-down"></i>
+                </span>
+            </button>
+            <div class="nf-accordion-body">
+                <div class="nf-accordion-inner">
+                    ${buildSectionFields(item.key, sid, idx)}
+                </div>
+            </div>
+        </div>
+    `).join('');
+    }
+
+
+    const form = document.createElement('div');
+    form.id = 'inlineAddFamily_' + sid;
+    form.className = 'inline-add-family inline-add-family--accordion';
+    form.innerHTML = `
+        <div class="add-new-family-header">
+            <span class="add-new-family-title">
+                <i class="fa-solid fa-user-plus" style="margin-left:6px;"></i>
+                مشتری جدید
+            </span>
+            <button class="add-new-family-close"
+                    onclick="closeNewFamilyPopup('${sid}')"
+                    type="button" title="بستن">✕</button>
+        </div>
+        <div class="add-new-family-body">
+            <div class="nf-accordion">${renderAccordion(sid)}</div>
+        </div>
+        <div class="add-new-family-footer">
+            <button class="btn-add-new-family"
+                    onclick="saveNewFamily('${sid}')"
+                    type="button">
+                <i class="fa-solid fa-check"></i> ثبت مشتری
+            </button>
+        </div>
+    `;
+
+    container.insertAdjacentElement('afterend', form);
+
+    // prefill
+    if (prefillText?.trim()) {
+        const clean = prefillText.trim();
+        if (isLikelyPhoneNumber(clean)) {
+            const t = fatherIsFirst
+                ? document.getElementById('nfFatherPhone_' + sid)
+                : motherIsFirst ? document.getElementById('nfMotherPhone_' + sid) :
+                    document.getElementById('nfChildFirst_' + sid);
+            if (t) t.value = clean;
+        } else {
+            const t = fatherIsFirst
+                ? document.getElementById('nfFatherFirst_' + sid)
+                : motherIsFirst
+                    ? document.getElementById('nfMotherFirst_' + sid)
+                    : document.getElementById('nfChildFirst_' + sid);
+            if (t) t.value = clean;
+        }
+    }
+
+    form.querySelectorAll('.new-family-input').forEach(input => {
+        input.addEventListener('keydown', e => {
+            if (e.key === 'Enter') { e.preventDefault(); saveNewFamily(sid); }
+        });
+    });
+
+    form.querySelectorAll('.nf-gender-option input[type=radio]').forEach(radio => {
+        radio.addEventListener('change', () => syncGenderButtons(form));
+    });
+    syncGenderButtons(form);
+}
+
+// ─── ساخت فیلدهای داخل هر بخش ─────────────────────────────
+function buildSectionFields(key, sid, idx) {
+    if (key === 'child') {
+        if (idx === 0) {
+            fatherIsFirst = false;
+            motherIsFirst = false;
+            childIsFirst = true;
+        }
+
+        return `
+        <div class="nf-fields-row">
+            <div class="nf-field">
+                <label class="new-family-label" for="nfChildFirst_${sid}">
+                    <i class="fa-regular fa-id-card"></i> نام
+                </label>
+                <input type="text" id="nfChildFirst_${sid}" class="new-family-input"
+                       placeholder="نام کودک" autocomplete="off" />
+            </div>
+            <div class="nf-field  ${idx === 0 ? '' : ' d-none '}">
+                <label class="new-family-label" for="nfChildLast_${sid}">
+                    <i class="fa-regular fa-id-card"></i> نام خانوادگی
+                </label>
+                <input type="text" id="nfChildLast_${sid}" class="new-family-input"
+                       placeholder="نام خانوادگی" autocomplete="off" />
+            </div>
+        </div>
+        <div class="nf-fields-row">
+            <div class="nf-field">
+                <label class="new-family-label">
+                    <i class="fa-solid fa-venus-mars"></i> جنسیت
+                </label>
+                <div class="nf-gender-group">
+                    <label class="nf-gender-option">
+                        <input type="radio" name="nfChildGender_${sid}" value="2" checked />
+                        <span class="nf-gender-btn nf-gender-btn--male">
+                            <i class="fa-solid fa-mars"></i> پسر
+                        </span>
+                    </label>
+                    <label class="nf-gender-option">
+                        <input type="radio" name="nfChildGender_${sid}" value="1" />
+                        <span class="nf-gender-btn nf-gender-btn--female">
+                            <i class="fa-solid fa-venus"></i> دختر
+                        </span>
+                    </label>
+                </div>
+            </div>
+            <div class="nf-field">
+                <label class="new-family-label" for="nfChildBirth_${sid}">
+                    <i class="fa-regular fa-calendar"></i> تاریخ تولد
+                </label>
+                <input type="text" id="nfChildBirth_${sid}" class="new-family-input"
+                       placeholder="مثلاً ۱۴۰۰/۰۱/۰۱" autocomplete="off" />
+            </div>
+        </div>`;
+    }
+
+    if (key === 'mother') {
+        if (idx === 0) {
+            fatherIsFirst = false;
+            motherIsFirst = true;
+            childIsFirst = false;
+        }
+
+        return `
+        <div class="nf-fields-row">
+            <div class="nf-field">
+                <label class="new-family-label" for="nfMotherFirst_${sid}">
+                    <i class="fa-regular fa-id-card"></i> نام
+                </label>
+                <input type="text" id="nfMotherFirst_${sid}" class="new-family-input"
+                       placeholder="نام" autocomplete="off" />
+            </div>
+            <div class="nf-field">
+                <label class="new-family-label" for="nfMotherLast_${sid}">
+                    <i class="fa-regular fa-id-card"></i> نام خانوادگی
+                </label>
+                <input type="text" id="nfMotherLast_${sid}" class="new-family-input"
+                       placeholder="نام خانوادگی" autocomplete="off" />
+            </div>
+        </div>
+        <div class="nf-field">
+            <label class="new-family-label" for="nfMotherPhone_${sid}">
+                <i class="fa-solid fa-mobile-screen"></i> شماره همراه
+            </label>
+            <input type="tel" id="nfMotherPhone_${sid}"
+                   class="new-family-input new-family-input--small"
+                   placeholder="۰۹۱۲۳۴۵۶۷۸۹" maxlength="11" dir="ltr" autocomplete="off" />
+        </div>`;
+    }
+
+    if (key === 'father') {
+        if (idx === 0) {
+            fatherIsFirst = true;
+            motherIsFirst = false;
+            childIsFirst = false;
+        }
+
+        return `
+        <div class="nf-fields-row">
+            <div class="nf-field">
+                <label class="new-family-label" for="nfFatherFirst_${sid}">
+                    <i class="fa-regular fa-id-card"></i> نام
+                </label>
+                <input type="text" id="nfFatherFirst_${sid}" class="new-family-input"
+                       placeholder="نام" autocomplete="off" />
+            </div>
+            <div class="nf-field">
+                <label class="new-family-label" for="nfFatherLast_${sid}">
+                    <i class="fa-regular fa-id-card"></i> نام خانوادگی
+                </label>
+                <input type="text" id="nfFatherLast_${sid}" class="new-family-input"
+                       placeholder="نام خانوادگی" autocomplete="off" />
+            </div>
+        </div>
+        <div class="nf-field">
+            <label class="new-family-label" for="nfFatherPhone_${sid}">
+                <i class="fa-solid fa-mobile-screen"></i> شماره همراه
+            </label>
+            <input type="tel" id="nfFatherPhone_${sid}"
+                   class="new-family-input new-family-input--small"
+                   placeholder="۰۹۱۲۳۴۵۶۷۸۹" maxlength="11" dir="ltr" autocomplete="off" />
+        </div>`;
+    }
+
+    return '';
+}
+
+// ─── toggle آکاردیون ────────────────────────────────────────
+function toggleNfAccordion(triggerBtn) {
+    const item = triggerBtn.closest('.nf-accordion-item');
+    if (!item) return;
+    const isOpen = item.classList.contains('nf-accordion-item--open');
+    item.classList.toggle('nf-accordion-item--open', !isOpen);
+}
+
+
+// ─── همگام‌سازی ظاهر دکمه‌های جنسیت ───────────────
+function syncGenderButtons(formEl) {
+    formEl.querySelectorAll('.nf-gender-option').forEach(opt => {
+        const radio = opt.querySelector('input[type=radio]');
+        const btn = opt.querySelector('.nf-gender-btn');
+        if (!radio || !btn) return;
+        btn.classList.toggle('nf-gender-btn--active', radio.checked);
+    });
+}
+
+
+function closeNewFamilyPopup(selectorId) {
+    const id = selectorId || activeSelectorId;
+    if (!id) return;
+
+    const form = document.getElementById('inlineAddFamily_' + id);
+    if (form) {
+        form.remove();
+    }
+
+    if (selectorId === activeSelectorId) {
+        activeSelectorId = null;
+    }
+}
+
+function saveNewFamily(selectorId) {
+    selectorId = selectorId || activeSelectorId;
+    if (!selectorId) { console.error('No active selector ID'); return; }
+
+    const settings = getStudioSettings();
+    const sid = selectorId;
+
+    // ─── خواندن مقادیر هر بخش ─────────────────────
+    const child = settings.showChild ? {
+        firstName: document.getElementById('nfChildFirst_' + sid)?.value.trim() || '',
+        lastName: document.getElementById('nfChildLast_' + sid)?.value.trim() || '',
+        gender: document.querySelector(`input[name="nfChildGender_${sid}"]:checked`)?.value || '2',
+        birthDate: document.getElementById('nfChildBirth_' + sid)?.value.trim() || ''
+    } : null;
+
+    const mother = settings.showMother ? {
+        firstName: document.getElementById('nfMotherFirst_' + sid)?.value.trim() || '',
+        lastName: document.getElementById('nfMotherLast_' + sid)?.value.trim() || '',
+        mobile: document.getElementById('nfMotherPhone_' + sid)?.value.trim() || ''
+    } : null;
+
+    const father = settings.showFather ? {
+        firstName: document.getElementById('nfFatherFirst_' + sid)?.value.trim() || '',
+        lastName: document.getElementById('nfFatherLast_' + sid)?.value.trim() || '',
+        mobile: document.getElementById('nfFatherPhone_' + sid)?.value.trim() || ''
+    } : null;
+
+    // ─── validation: حداقل یک فیلد پر باشد ─────────
+    const hasAnyValue = [
+        child?.firstName, child?.lastName, child?.birthDate,
+        mother?.firstName, mother?.lastName, mother?.mobile,
+        father?.firstName, father?.lastName, father?.mobile
+    ].some(v => v && v.length > 0);
+
+    if (!hasAnyValue) {
+        toastr.warning('لطفاً حداقل یک فیلد را تکمیل کنید.');
+        return;
+    }
+
+    // ─── ساخت عنوان خانواده به صورت خودکار ─────────
+    function fullName(obj) {
+        return obj ? [obj.firstName, obj.lastName].filter(Boolean).join(' ') : '';
+    }
+    const autoTitle = fullName(father) || fullName(mother) || fullName(child) || 'مشتری جدید';
+
+    // ─── دکمه loading ────────────────────────────────
+    const saveBtn = document.querySelector(`#inlineAddFamily_${sid} .btn-add-new-family`);
+    const originalBtnHTML = saveBtn?.innerHTML;
+    if (saveBtn) {
+        saveBtn.disabled = true;
+        saveBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> در حال ثبت...';
+    }
+
+    const hasChild = child && (child.firstName || child.lastName || child.birthDate);
+
+    // ─── ساخت command برای API ───────────────────────
+    const createFamilyCommand = {
+        id: null,
+        title: autoTitle,
+        requireSettlementForMediaApproval: true,
+        active: true,
+        isFromFastRegister: true,
+
+        children: hasChild ? [{
+            firstName: child.firstName,
+            lastName: child.lastName,
+            gender: parseInt(child.gender) === 2 ? 1 : 2,
+            birthDate: child.birthDate
+        }] : null,
+
+        mother: mother ? {
+            firstName: mother.firstName,
+            lastName: mother.lastName,
+            mobile: mother.mobile,
+            gender: 1
+        } : null,
+
+        father: father ? {
+            firstName: father.firstName,
+            lastName: father.lastName,
+            mobile: father.mobile,
+            gender: 2
+        } : null
+    };
+
+    ajaxAuthCall('POST', '/Family/CreateFamilyWithDetails', createFamilyCommand, function (res) {
+        if (!res.success) {
+            toastr.error(res.message);
+            if (saveBtn && originalBtnHTML) {
+                saveBtn.disabled = false;
+                saveBtn.innerHTML = originalBtnHTML;
+            }
+            return;
+        }
+
+        const newId = res.data;
+        if (!newId) {
+            toastr.error('شناسه مشتری دریافت نشد');
+            if (saveBtn && originalBtnHTML) {
+                saveBtn.disabled = false;
+                saveBtn.innerHTML = originalBtnHTML;
+            }
+            return;
+        }
+
+        closeNewFamilyPopup(selectorId);
+        activeSelectorId = null;
+
+        const displayEl = document.getElementById(selectorId + 'Display');
+        const popupEl = document.getElementById(selectorId + 'popupBox');
+        const listEl = document.getElementById(selectorId + 'List');
+
+        if (displayEl) {
+            displayEl.value = autoTitle;
+            displayEl.setAttribute('data-id', newId);
+            displayEl.setAttribute('data-family-title', autoTitle);
+        }
+        if (popupEl) popupEl.style.display = 'none';
+        if (listEl) listEl.innerHTML = '';
+
+        const tagsContainer = document.getElementById(selectorId + 'Tags');
+        if (tagsContainer) renderFamilyTags(tagsContainer, String(newId));
+
+        const reg = getSelectorRegistry()[selectorId];
+        if (reg?.onSelectedItemChange) reg.onSelectedItemChange();
+
+        toastr.success('مشتری جدید با موفقیت ثبت شد.');
+    }, function () {
+        if (saveBtn && originalBtnHTML) {
+            saveBtn.disabled = false;
+            saveBtn.innerHTML = originalBtnHTML;
+        }
+        toastr.error('خطا در ارتباط با سرور');
+    });
+}
+
+function isLikelyPhoneNumber(str) {
+    if (!str) return false;
+    const cleaned = str.replace(/[\s\-()]/g, '');
+    return /^0?9\d{9}$/.test(cleaned);
+}
+// ═══════════════════════════════════════════════════
+//  Registry
+// ═══════════════════════════════════════════════════
+const _selectorRegistry = {};
+function getSelectorRegistry() { return _selectorRegistry; }
+
+// ═══════════════════════════════════════════════════
+//  setupFamilySelector
+// ═══════════════════════════════════════════════════
+function setupFamilySelector(familySelectorId, currentItemId, onSelectedItemChange) {
+    currentItemId = currentItemId || '';
+    const display = document.getElementById(familySelectorId + 'Display');
+    const popup = document.getElementById(familySelectorId + 'popupBox');
+    const list = document.getElementById(familySelectorId + 'List');
+    const buttonDel = document.getElementById(familySelectorId + 'RemoveButton');
+
+    if (!display || !popup || !list) {
+        console.error('setupFamilySelector: elements not found for', familySelectorId);
+        return;
+    }
+
+    // ══════════════════════════════════════════════════════════
+    //  ثبت در registry
+    // ══════════════════════════════════════════════════════════
+    _selectorRegistry[familySelectorId] = {
+        display,
+        popup,
+        list,
+        onSelectedItemChange
+    };
+
+    // ══════════════════════════════════════════════════════════
+    //  ریست اولیه
+    // ══════════════════════════════════════════════════════════
+    list.innerHTML = '';
+    display.value = '';
+    display.setAttribute('data-id', '');
+    display.setAttribute('data-family-title', '');
+    const tagsContainer = document.getElementById(familySelectorId + 'Tags');
+    if (tagsContainer) {
+        renderFamilyTags(tagsContainer, '0');
+    }
+
+    // ══════════════════════════════════════════════════════════
+    //  Clone برای حذف event listeners قدیمی
+    // ══════════════════════════════════════════════════════════
+    const freshList = list.cloneNode(false);
+    list.parentNode.replaceChild(freshList, list);
+
+    const freshDisplay = display.cloneNode(true);
+    display.parentNode.replaceChild(freshDisplay, display);
+
+    const freshPopup = popup; // از popup فعلی استفاده می‌کنیم
+
+    // ══════════════════════════════════════════════════════════
+    //  کلیک روی آیتم لیست (انتخاب مشتری)
+    // ══════════════════════════════════════════════════════════
+    freshList.onclick = function (e) {
+        const li = e.target.closest('li');
+
+        // اگر دکمه "افزودن مشتری جدید" کلیک شد → نادیده بگیر
+        if (!li || li.classList.contains('new-family-add-btn')) {
+            return;
+        }
+
+        // پر کردن فیلد انتخابگر با مشتری انتخاب‌شده
+        freshDisplay.value = li.getAttribute('data-family-title') || li.textContent;
+        freshDisplay.setAttribute('data-id', li.getAttribute('data-id'));
+        freshDisplay.setAttribute('data-family-title', li.getAttribute('data-family-title'));
+
+        // بستن dropdown نتایج
+        freshPopup.style.display = 'none';
+
+        // رندر تگ‌های شماره تماس
+        const tagsContainer = document.getElementById(familySelectorId + 'Tags');
+        if (tagsContainer) {
+            renderFamilyTags(tagsContainer, li.getAttribute('data-id'));
+        }
+
+        // فراخوانی callback تغییر انتخاب
+        if (onSelectedItemChange) {
+            onSelectedItemChange();
+        }
+    };
+
+    // ══════════════════════════════════════════════════════════
+    //  ورودی کاربر (تایپ در فیلد جستجو)
+    // ══════════════════════════════════════════════════════════
+    freshDisplay.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        // ریست کردن ID مشتری هنگام تایپ
+        freshDisplay.setAttribute('data-id', '');
+        freshDisplay.setAttribute('data-family-title', '');
+
+        const term = freshDisplay.value.trim();
+        // اگر فیلد خالی شد → بستن dropdown
+        if (term.length === 0) {
+            freshPopup.style.display = 'none';
+            freshList.innerHTML = '';
+            return;
+        }
+
+        // نمایش dropdown و جستجو
+        freshPopup.style.display = 'block';
+        searchFamilies(familySelectorId, term);
+    });
+
+    // ══════════════════════════════════════════════════════════
+    //  دکمه حذف (پاک کردن انتخاب)
+    // ══════════════════════════════════════════════════════════
+    if (buttonDel) {
+        buttonDel.onclick = () => {
+            // پاک کردن فیلد و ریست data attributes
+            freshDisplay.value = '';
+            freshDisplay.setAttribute('data-id', '');
+            freshDisplay.setAttribute('data-family-title', '');
+
+            // پاک کردن تگ‌های شماره تماس
+            const tagsContainer = document.getElementById(familySelectorId + 'Tags');
+            if (tagsContainer) {
+                tagsContainer.innerHTML = '';
+            }
+
+            // بستن dropdown
+            freshPopup.style.display = 'none';
+            freshList.innerHTML = '';
+
+            // فراخوانی callback (اختیاری)
+            if (onSelectedItemChange) {
+                onSelectedItemChange();
+            }
+        };
+    }
+
+    // ══════════════════════════════════════════════════════════
+    //  مدیریت کلیک خارج از dropdown و فرم inline
+    // ══════════════════════════════════════════════════════════
+    const outsideClickHandler = (e) => {
+        // ────────────────────────────────────────────────────
+        // ۱) بررسی فرم inline افزودن مشتری
+        // ────────────────────────────────────────────────────
+        const inlineForm = document.getElementById('inlineAddFamily_' + familySelectorId);
+
+        if (inlineForm) {
+            const isInsideForm = inlineForm.contains(e.target);
+            const isInsideDisplay = freshDisplay.contains(e.target) || e.target === freshDisplay;
+
+            // اگر کلیک خارج از فرم و فیلد جستجو بود → بستن فرم
+            if (!isInsideForm && !isInsideDisplay) {
+                closeNewFamilyPopup(familySelectorId);
+            }
+
+            // در هر صورت، اگر فرم باز است → dropdown نتایج رو نبند
+            return;
+        }
+
+        // ────────────────────────────────────────────────────
+        // ۲) بررسی dropdown نتایج جستجو
+        // ────────────────────────────────────────────────────
+        const isInsidePopup = freshPopup.contains(e.target);
+        const isInsideDisplay = freshDisplay.contains(e.target) || e.target === freshDisplay;
+
+        // اگر کلیک خارج از dropdown و فیلد جستجو بود → بستن dropdown
+        if (!isInsidePopup && !isInsideDisplay) {
+            freshPopup.style.display = 'none';
+            freshList.innerHTML = '';
+        }
+    };
+
+    // حذف listener قبلی (اگر وجود داشته) و اضافه کردن جدید
+    document.removeEventListener('click', outsideClickHandler);
+    document.addEventListener('click', outsideClickHandler);
+
+    // ══════════════════════════════════════════════════════════
+    //  بارگذاری اولیه (اگر مشتری از قبل انتخاب شده)
+    // ══════════════════════════════════════════════════════════
+    if (currentItemId && currentItemId !== '0') {
+        document.getElementById(familySelectorId + 'Display').setAttribute('data-id', currentItemId)
+        searchFamilies(familySelectorId, '');
+    }
+}
+
+// ═══════════════════════════════════════════════════
+//  searchFamilies
+// ═══════════════════════════════════════════════════
+let _lastSearchTerm = '';
+let _lastFamilySelectorId = '';
+
+function searchFamilies(familySelectorId, searchTerm) {
+    searchTerm = searchTerm || '';
+
+    const list = document.getElementById(familySelectorId + 'List');
+    if (!list) return;
+
+    _lastSearchTerm = searchTerm;
+    _lastFamilySelectorId = familySelectorId;
+
+    if (!searchTerm || searchTerm.trim() === '') {
+        closeNewFamilyPopup(familySelectorId);
+    }
+
+    list.innerHTML = '<li style="padding:8px;color:#999;">در حال جستجو...</li>';
+
+    const currentItemId = document.getElementById(familySelectorId + 'Display')
+        ?.getAttribute('data-id') || '0';
+
+    ajaxGet(
+        `/Family/GetAllFamilies?search=${encodeURIComponent(searchTerm)}&filterFamilyId=${currentItemId}`,
+        function (families) {
+            list.innerHTML = '';
+
+            if (!Array.isArray(families) || families.length === 0) {
+                list.innerHTML = ''; // پاک کردن لیست
+
+                // فقط اگر searchTerm وجود داشته باشد، فرم افزودن را نمایش بده
+                if (searchTerm && searchTerm.trim() !== '') {
+                    openNewFamilyPopup(familySelectorId, searchTerm);
+                }
+                return;
+            }
+            closeNewFamilyPopup(familySelectorId);
+            families.forEach(function (family) {
+                const li = document.createElement('li');
+                li.textContent = family.title;
+                li.setAttribute('data-id', family.id);
+                li.setAttribute('data-family-title', family.familyTitle || family.title);
+                li.style.cursor = 'pointer';
+                list.appendChild(li);
+            });
+
+            // انتخاب خودکار آیتم جاری
+            if (currentItemId && currentItemId !== '0') {
+                const target = list.querySelector(`li[data-id="${currentItemId}"]`);
+                if (target) target.click();
+            }
+        }
+    );
+}
+
+function refreshSearchResults(familySelectorId, searchTerm) {
+    searchFamilies(familySelectorId, searchTerm !== undefined ? searchTerm : _lastSearchTerm);
+}
+
+// ═══════════════════════════════════════════════════
+//  renderFamilyTags
+// ═══════════════════════════════════════════════════
+function renderFamilyTags(container, familyId) {
+    container.innerHTML = '';
+    if (!familyId || familyId === '0') return;
+
+    ajaxAuthCall('GET', `/Tag/GetByFamily?familyId=${familyId}`, null, function (items) {
+        if (!Array.isArray(items)) return;
+
+        items.forEach(function (item, i) {
+            const span = document.createElement('span');
+            span.className = 'family-tag';
+            span.textContent = item.tagTitle;
+            span.style.backgroundColor = item.groupColor;
+            span.style.animationDelay = `${i * 0.05}s`;
+            span.title = item.tagTitle;
+            container.appendChild(span);
+        });
+    });
+}

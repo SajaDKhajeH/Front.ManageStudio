@@ -4,18 +4,13 @@
 
 /.vs
 /packages
-/Bin/Serilog.dll.refresh
-/Bin/Serilog.Sinks.File.dll.refresh
-/Bin/Serilog.Sinks.File.xml
-/Bin/Serilog.xml
-/Bin/System.Diagnostics.DiagnosticSource.dll.refresh
-/Bin/System.Diagnostics.DiagnosticSource.xml
-/Bin/System.Threading.Channels.dll.refresh
-/Bin/System.Threading.Channels.xml
+/Bin/*.dll.refresh
+/Bin/*.xml
 /logs
 /Bin/Debug
+/Bin/roslyn
 *.user
 /website.publishproj
 /.idea
 /PrecompiledWeb
-/App_Data/PublishProfiles/FolderProfile.pubxml
+/.gitea/workflows/deploy.yml

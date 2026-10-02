@@ -316,7 +316,7 @@
                                     <span>صفحه فعلی: <span id="pageIndex" class="fw-bold">1</span></span>
                                     <span>تعداد کل رکوردها: <span id="countAllTable" class="fw-bold">0</span></span>
                                     <span>
-                                        <select data-control="select" class="form-select" id="s_pageSize" onchange="loadTableDataFacotrs()">
+                                        <select data-control="select" class="form-select" id="s_pageSize" onchange="loadTableDataFamily()">
                                             <%Response.Write(PublicMethod.Pagination()); %>
                                         </select>
                                     </span>

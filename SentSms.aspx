@@ -118,8 +118,26 @@
                                 </div>
                             </div>
                             <div class="col-md-2">
-                                <select id="filter_Family" data-dropdown-parent="#kt_post" data-control="select2" class="form-select form-select-solid select2-hidden-accessible" data-placeholder="انتخاب مشتری">
-                                </select>
+                                <%--    <select id="filter_Family" data-dropdown-parent="#kt_post" data-control="select2" class="form-select form-select-solid select2-hidden-accessible" data-placeholder="انتخاب مشتری">
+                                </select>--%>
+
+                                <div class="family-selector-container" id="div_selector_family">
+                                    <div class="family-display" id="selector_familyDisplay">انتخاب مشتری</div>
+                                    <button class="select-button" id="selector_familyButton">انتخاب</button>
+                                    <button class="btn remove-family-btn" id="selector_familyRemoveButton">
+                                            <i class="fas fa-times"></i>
+                                            <!-- آیکون ضربدر -->
+                                    </button>
+                                    <div class="popup-box-family" id="selector_familypopupBox">
+                                        <div class="search-container">
+                                            <input type="text" placeholder="جستجوی مشتری..." id="selector_familysearchBox">
+                                        </div>
+                                        <ul class="family-list" id="selector_familyList">
+                                            <!-- داده‌ها از دیتابیس اضافه می‌شود -->
+                                        </ul>
+                                    </div>
+                                </div>
+
                             </div>
                             <div class="col-md-2">
                                 <select id="filter_Causer">
@@ -190,19 +208,10 @@
             pageIndex = 0;
             loadTableDataSMS();
         });
-        async function fillFamiliesAsync() {
-            const defaultOption = '<option value="0">انتخاب مشتری</option>';
-            await ajaxGet('/Family/GetAllFamilies', function (families) {
-                const options = families.map(family =>
-                    `<option value="${family.id}">${family.title}</option>`
-                ).join('');
-                $('#filter_Family').html(defaultOption + options);
-            });
-        }
         function loadTableDataSMS() {
             let filter_From_Date = $("#filter_From_Date").val();
             let filter_To_Date = $("#filter_To_Date").val();
-            let filter_Family = $("#filter_Family").val();
+            let filter_Family = $("#selector_familyDisplay").attr('data-id');
             let filter_Causer = $("#filter_Causer").val();
             let OnlyQueued = $("#filter_OnlyQueued").prop("checked");
             let searchText = $("#filterInput").val();
@@ -322,8 +331,8 @@
             $("#master_PageTitle").text("پیام های ارسالی");
             $("#s_pageSize").val("5");
             fillInvoiceCreatorsCMBAsync('filter_Causer', false);
-            fillFamiliesAsync();
             loadTableDataSMS();
+            setupFamilySelector('selector_family');
             $('#filter_From_Date').persianDatepicker({
                 format: 'YYYY/MM/DD',
                 initialValue: false,

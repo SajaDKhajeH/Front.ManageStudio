@@ -129,8 +129,27 @@
                                 <input type="text" id="filterInput" class="form-control" placeholder="جستجو...">
                             </div>
                             <div class="col-md-2">
-                                <select id="filter_Family" data-dropdown-parent="#kt_post" data-control="select2" class="form-select form-select-solid select2-hidden-accessible" data-placeholder="انتخاب مشتری">
-                                </select>
+                                <%--  <select id="filter_Family" data-dropdown-parent="#kt_post" data-control="select2" class="form-select form-select-solid select2-hidden-accessible" data-placeholder="انتخاب مشتری">
+                                </select>--%>
+
+                                <div class="family-selector-container" id="div_videoProcess_family">
+                                    <div class="family-display" id="videoProcess_familyDisplay">انتخاب مشتری</div>
+                                    <button class="select-button" id="videoProcess_familyButton">انتخاب</button>
+                                    <button class="btn remove-family-btn" id="videoProcess_familyRemoveButton">
+                                        <i class="fas fa-times"></i>
+                                        <!-- آیکون ضربدر -->
+                                    </button>
+                                    <div class="popup-box-family" id="videoProcess_familypopupBox">
+                                        <div class="search-container">
+                                            <input type="text" placeholder="جستجوی مشتری..." id="videoProcess_familysearchBox">
+                                        </div>
+                                        <ul class="family-list" id="videoProcess_familyList">
+                                            <!-- داده‌ها از دیتابیس اضافه می‌شود -->
+                                        </ul>
+                                    </div>
+                                </div>
+
+
                             </div>
                             <div class="col-md-2">
                                 <select id="filter_Causer">
@@ -145,14 +164,14 @@
                                 <select id="filter_Editor">
                                 </select>
                             </div>
-                           <div class="col-md-4">
+                            <div class="col-md-4">
                                 <div class="d-flex flex-stack" style="margin: 3px">
                                     <label class="form-check form-switch form-check-custom form-check-solid">
-                                     <span class="form-check-label fw-bold text-dark">روز گذشته از ماندن در آخرین مرحله:</span>
-                                     <input type="text" id="filter_DayPastFromLastStep" class="form-control" placeholder="تعداد روز">
+                                        <span class="form-check-label fw-bold text-dark">روز گذشته از ماندن در آخرین مرحله:</span>
+                                        <input type="text" id="filter_DayPastFromLastStep" class="form-control" placeholder="تعداد روز">
                                     </label>
                                 </div>
-                                
+
                             </div>
                             <div class="col-md-2">
                                 <div class="d-flex flex-stack" style="margin: 3px">
@@ -175,42 +194,42 @@
             </div>
         </div>
     </div>
-  <div class="modal fade" id="smsModal" tabindex="-1" aria-hidden="true">
-      <div class="modal-dialog">
-          <div class="modal-content">
-              <div class="modal-header">
-                  <h5 class="modal-title">ارسال پیامک به خانواده‌ها</h5>
-                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button>
-              </div>
-              <div class="modal-body">
-                  <textarea id="txtMessageText" class="form-control" rows="4" placeholder="متن پیامک را وارد کنید..."></textarea>
-                  <label class="fs-6 fw-bold mb-2" id="lbl_message_keyword">{{عنوان خانواده}}-{{مبلغ بدهی}}-{{لینک پرداخت}}</label>
-                  <div class="fv-row mb-7">
-                      <div class="col-md-6 fv-row">
-                          <div class="d-flex flex-stack" style="margin: 3px">
-                              <label class="form-check form-switch form-check-custom form-check-solid">
-                                  <input id="chkFather" class="form-check-input" type="checkbox" />
-                                  <span class="form-check-label fw-bold text-dark">ارسال به آقا</span>
-                              </label>
-                          </div>
-                      </div>
-                      <div class="col-md-6 fv-row">
-                          <div class="d-flex flex-stack" style="margin: 3px">
-                              <label class="form-check form-switch form-check-custom form-check-solid">
-                                  <input id="chkMother" class="form-check-input" type="checkbox" />
-                                  <span class="form-check-label fw-bold text-dark">ارسال به خانم</span>
-                              </label>
-                          </div>
-                      </div>
-                  </div>
-              </div>
-              <div class="modal-footer">
-                  <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">بستن</button>
-                  <button type="button" onclick="btnSendMessageClicked(this);" class="btn btn-primary">ارسال</button>
-              </div>
-          </div>
-      </div>
-  </div>
+    <div class="modal fade" id="smsModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">ارسال پیامک به مشتریان</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button>
+                </div>
+                <div class="modal-body">
+                    <textarea id="txtMessageText" class="form-control" rows="4" placeholder="متن پیامک را وارد کنید..."></textarea>
+                    <label class="fs-6 fw-bold mb-2" id="lbl_message_keyword">{{عنوان خانواده}}-{{مبلغ بدهی}}-{{لینک پرداخت}}</label>
+                    <div class="fv-row mb-7">
+                        <div class="col-md-6 fv-row">
+                            <div class="d-flex flex-stack" style="margin: 3px">
+                                <label class="form-check form-switch form-check-custom form-check-solid">
+                                    <input id="chkFather" class="form-check-input" type="checkbox" />
+                                    <span class="form-check-label fw-bold text-dark">ارسال به آقا</span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-6 fv-row">
+                            <div class="d-flex flex-stack" style="margin: 3px">
+                                <label class="form-check form-switch form-check-custom form-check-solid">
+                                    <input id="chkMother" class="form-check-input" type="checkbox" />
+                                    <span class="form-check-label fw-bold text-dark">ارسال به خانم</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">بستن</button>
+                    <button type="button" onclick="btnSendMessageClicked(this);" class="btn btn-primary">ارسال</button>
+                </div>
+            </div>
+        </div>
+    </div>
     <div class="modal fade" id="videoModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-xl">
             <div class="modal-content">
@@ -434,9 +453,9 @@
             //card.setAttribute('data-id', item.id || Math.random());
             card.setAttribute('data-id', item.id);
             card.innerHTML = `
-        <div class="project-days">${(item.remindDays > 0 ? '+' : item.remindDays < 0 ? '-' : '')}${item.remindDays}</div>
+        <div class="project-days">${item.code}</div>
         <h6>${item.title}</h6>
-        <p>خانواده ${item.family}</p>
+        <p>مشتری ${item.family}</p>
         <p>تاریخ شروع: ${item.date}</p>
         ${item.urgent ? '<span class="urgent-label">فوری</span>' : ''}
         <div class="project-footer d-flex flex-column gap-2">
@@ -495,11 +514,26 @@
         <div class="kanban-header" style="background-color: ${status.color};">
             <h5>${label} (${items.length})</h5>
             ${sendSmsHtml}
-            <select class="form-select form-select-sm mt-2 sort-select">
-                <option value="">مرتب‌سازی</option>
-                <option value="asc">قدیمی‌ترین</option>
-                <option value="desc">جدیدترین</option>
-            </select>
+            <div class="row g-9">
+               <div class="col-md-6">
+                    <select class="form-select form-select-sm mt-2 sort-select">
+                        <option value="desc">جدیدترین پروژه</option>
+                        <option value="asc">قدیمی‌ترین پروژه</option>
+                        <option value="desc">بیشترین مبلغ بدهی</option>
+                        <option value="desc">آخرین تغییرات داده شده</option>
+                    </select>
+               </div>
+               <div class="col-md-6">
+                     <select class="form-select form-select-sm mt-2 sort-select">
+                         <option value="50">نمایش 50 پروژه</option>
+                         <option value="100">نمایش 100 پروژه</option>
+                         <option value="500">نمایش 500 پروژه</option>
+                         <option value="1000">نمایش 1000 پروژه</option>
+                         <option value="5000">نمایش 5000 پروژه</option>
+                         <option value="-1">نمایش همه پروژه ها</option>
+                     </select>
+                </div>
+            </div>
         </div>
         <div class="kanban-content p-2 overflow-auto" style="background-color: #f0f0f0; min-height: 150px;"></div>
     `;
@@ -677,24 +711,24 @@
             const tbody = document.getElementById('videoTableBody');
             tbody.innerHTML = '';
 
-        //    sampleVideos.forEach((video, index) => {
-        //        const tr = document.createElement('tr');
+            //    sampleVideos.forEach((video, index) => {
+            //        const tr = document.createElement('tr');
 
-        //        tr.innerHTML = `
-        //    <td>${video.code}</td>
-        //    <td>${video.description}</td>
-        //    <td>
-        //        <input type="file" class="form-control form-control-sm" accept="image/*"
-        //            onchange="handleImageUpload(this, ${index})">
-        //    </td>
-        //    <td id="preview-${index}">—</td>
-        //    <td>
-        //        <button class="btn btn-danger btn-sm d-none" id="deleteBtn-${index}" onclick="deletePreview(${index})">
-        //            <i class="bi bi-trash"></i> حذف
-        //        </button>
-        //    </td>
-        //`;
-        //    tbody.appendChild(tr);
+            //        tr.innerHTML = `
+            //    <td>${video.code}</td>
+            //    <td>${video.description}</td>
+            //    <td>
+            //        <input type="file" class="form-control form-control-sm" accept="image/*"
+            //            onchange="handleImageUpload(this, ${index})">
+            //    </td>
+            //    <td id="preview-${index}">—</td>
+            //    <td>
+            //        <button class="btn btn-danger btn-sm d-none" id="deleteBtn-${index}" onclick="deletePreview(${index})">
+            //            <i class="bi bi-trash"></i> حذف
+            //        </button>
+            //    </td>
+            //`;
+            //    tbody.appendChild(tr);
             //});
 
 
@@ -778,7 +812,7 @@
             if (input) input.value = '';
         }
     </script>
-   
+
 
     <%--اسکریپت چک لیست--%>
     <script>
@@ -913,15 +947,6 @@
                 $('#filter_Editor').html(defaultOption + options);
             });
         }
-        async function fillFamiliesAsync() {
-            const defaultOption = '<option value="0">انتخاب مشتری</option>';
-            await ajaxGet('/Family/GetAllFamilies', function (families) {
-                const options = families.map(family =>
-                    `<option value="${family.id}">${family.title}</option>`
-                ).join('');
-                $('#filter_Family').html(defaultOption + options);
-            });
-        }
         async function getWorkerStepsAsync() {
             let route = '/ProjectWorker/GetEditorStepsWithDetail';
             await ajaxGet(route, function (res) {
@@ -947,7 +972,6 @@
         async function fillAllFiltersAsync() {
             fillInvoiceCreatorsCMBAsync('filter_Causer', false);
             await Promise.all([
-                fillFamiliesAsync(),
                 fillEditorsAsync()
             ]);
         }
@@ -963,305 +987,308 @@
 
             await getWorkerStepsAsync();
 
-            await loadPageAsync();
+            await loadPageAsync(false);
 
             hideProgress();
         });
     </script>
 
-       <script>
-           function setPageQuery() {
-               let params = new URLSearchParams(document.location.search);
+    <script>
+        function setPageQuery() {
+            let params = new URLSearchParams(document.location.search);
 
 
-               let searchText = params.get("searchText");
-               if (searchText) {
-                   $('#filterInput').val(searchText);
-               }
+            let searchText = params.get("searchText");
+            if (searchText) {
+                $('#filterInput').val(searchText);
+            }
 
-               let familyId = params.get("familyId");
-               if (familyId) {
-                   $('#filter_Family').val(familyId);
-               }
+            let familyId = params.get("familyId");
+            setupFamilySelector(
+                'videoProcess_family',
+                familyId);
 
-               let editorId = params.get("editorId");
-               if (editorId) {
-                   $('#filter_Editor').val(editorId);
-               }
-
-
-               let creatorId = params.get("creatorId");
-               if (creatorId) {
-                   $('#filter_Causer').val(creatorId);
-               }
-
-               let onlyForce = params.get("onlyForce");
-               if (onlyForce) {
-                   $('#filter_ProjectForce').attr('checked', 'checked');
-               }
-
-               let lastStepChangeDaysGone = params.get("lastStepChangeDaysGone");
-               if (lastStepChangeDaysGone) {
-                   $('#filter_DayPastFromLastStep').val(lastStepChangeDaysGone);
-               }
-           }
-
-           function getPageQuery() {
-               let query = '?a=1';
-
-               let searchText = $('#filterInput').val();
-               if (searchText) {
-                   query += `&searchText=${searchText}`;
-               }
-
-               let familyId = $('#filter_Family').val();
-               if (familyId && familyId != '0') {
-                   query += `&familyId=${familyId}`;
-               }
-
-               let editorId = $('#filter_Editor').val();
-               if (editorId) {
-                   query += `&editorId=${editorId}`;
-               }
+            let editorId = params.get("editorId");
+            if (editorId) {
+                $('#filter_Editor').val(editorId);
+            }
 
 
-               let creatorId = $('#filter_Causer').val();
-               if (creatorId) {
-                   query += `&creatorId=${creatorId}`;
-               }
+            let creatorId = params.get("creatorId");
+            if (creatorId) {
+                $('#filter_Causer').val(creatorId);
+            }
 
-               let onlyForce = $('#filter_ProjectForce').is(':checked');
-               if (onlyForce) {
-                   query += `&onlyForce=${true}`;
-               }
+            let onlyForce = params.get("onlyForce");
+            if (onlyForce) {
+                $('#filter_ProjectForce').attr('checked', 'checked');
+            }
 
-               let lastStepChangeDaysGone = $('#filter_DayPastFromLastStep').val();
-               if (lastStepChangeDaysGone) {
-                   query += `&lastStepChangeDaysGone=${lastStepChangeDaysGone}`;
-               }
+            let lastStepChangeDaysGone = params.get("lastStepChangeDaysGone");
+            if (lastStepChangeDaysGone) {
+                $('#filter_DayPastFromLastStep').val(lastStepChangeDaysGone);
+            }
+        }
 
-               return query;
-           }
-       </script>
-        <script>
-            let sourceId;
-            let targetId;
+        function getPageQuery() {
+            let query = '?a=1';
 
-            async function loadPageAsync() {
-                // Initialize kanbanData keys
-                statuses.forEach(status => {
-                    if (!kanbanData[status.key]) {
-                        kanbanData[status.key] = [];
-                    } else {
-                        kanbanData[status.key].length = 0; // Clear previous items
-                    }
-                });
+            let searchText = $('#filterInput').val();
+            if (searchText) {
+                query += `&searchText=${searchText}`;
+            }
 
+            let familyId = $("#videoProcess_familyDisplay").attr('data-id');
+            if (familyId && familyId != '0') {
+                query += `&familyId=${familyId}`;
+            }
+
+            let editorId = $('#filter_Editor').val();
+            if (editorId) {
+                query += `&editorId=${editorId}`;
+            }
+
+
+            let creatorId = $('#filter_Causer').val();
+            if (creatorId) {
+                query += `&creatorId=${creatorId}`;
+            }
+
+            let onlyForce = $('#filter_ProjectForce').is(':checked');
+            if (onlyForce) {
+                query += `&onlyForce=${true}`;
+            }
+
+            let lastStepChangeDaysGone = $('#filter_DayPastFromLastStep').val();
+            if (lastStepChangeDaysGone) {
+                query += `&lastStepChangeDaysGone=${lastStepChangeDaysGone}`;
+            }
+
+            return query;
+        }
+    </script>
+    <script>
+        let sourceId;
+        let targetId;
+
+        async function loadPageAsync(isReload) {
+            // Initialize kanbanData keys
+            statuses.forEach(status => {
+                if (!kanbanData[status.key]) {
+                    kanbanData[status.key] = [];
+                } else {
+                    kanbanData[status.key].length = 0; // Clear previous items
+                }
+            });
+
+            if (!isReload) {
                 setPageQuery();
-                const query = getPageQuery();
-                let route = '/ProjectWorker/GetAllProjectsWithDetailForEditor';
-                await ajaxGet(route + query, function (res) {
+            }
 
-                    if (!res.success) {
-                        ShowError(res.message);
-                        return;
-                    }
-                    const data = res.data;
+            const query = getPageQuery();
+            let route = '/ProjectWorker/GetAllProjectsWithDetailForEditor';
+            await ajaxGet(route + query, function (res) {
 
-                    data.forEach((item) => {
+                if (!res.success) {
+                    ShowError(res.message);
+                    return;
+                }
+                const data = res.data;
 
-                        if (item.statusId != 0) {
-                            try {
-                                kanbanData[item.statusId].push(item);
-                            } catch (err) {
-                                console.log(err);
-                            }
+                data.forEach((item) => {
+
+                    if (item.statusId != 0) {
+                        try {
+                            kanbanData[item.statusId].push(item);
+                        } catch (err) {
+                            console.log(err);
                         }
-                    });
-
-
-                    const container = document.getElementById('kanban-container');
-                    container.innerHTML = ''; // Clear previous columns
-
-                    statuses.forEach(statusObj => {
-                        const label = statusObj?.label || statusObj.key;
-                        container.appendChild(createColumn(statusObj.key, label, kanbanData[statusObj.key]));
-                    });
+                    }
                 });
 
 
+                const container = document.getElementById('kanban-container');
+                container.innerHTML = ''; // Clear previous columns
+
+                statuses.forEach(statusObj => {
+                    const label = statusObj?.label || statusObj.key;
+                    container.appendChild(createColumn(statusObj.key, label, kanbanData[statusObj.key]));
+                });
+            });
 
 
 
 
 
-                setupChecklistModal();
-
-                // فرض بر اینه که sortable ها توی تابع createColumn ساخته شدن و گروه shared دارند.
-                // اینجا به همه sortable ها اضافه می‌کنیم که هنگام انتقال کارت، مودال باز بشه.
-
-                const allProjectLists = document.querySelectorAll('.project-list');
-
-                allProjectLists.forEach(list => {
-                    new Sortable(list, {
-                        group: 'shared',
-                        animation: 150,
-                        onStart: evt => {
-
-                            draggedCard = evt.item;
-                            fromColumn = evt.from;
-                        },
-                        onAdd: evt => {
-                            draggedCard = evt.item;
-                            toColumn = evt.to;
-                            fromColumn = evt.from;
-
-                            const targetCoolumn = evt.item.closest('.kanban-column');
-                            const sourceColumn = fromColumn.closest('.kanban-column');
-
-                            const sourceInfo = statuses.find(s => s.key === sourceColumn.dataset.status);
-
-                            const targetInfo = statuses.find(s => s.key === targetCoolumn.dataset.status);
-
-                            let projectId = $(draggedCard).attr('data-id');
-                            sourceId = sourceColumn.dataset.status;
-                            targetId = targetCoolumn.dataset.status;
 
 
-                            // حذف کارت از ستون جدید (تا وقتی چک لیست تایید نشده)
-                            toColumn.removeChild(draggedCard);
+            setupChecklistModal();
 
-                            // ذخیره نسخه کپی کارت (در صورت نیاز به برگردوندن)
-                            clonedCard = draggedCard.cloneNode(true); // نسخه کپی برای برگردوندن
-                            //اگر ستون چک لیست داشت نمایش بده در غیر اینصوررت جابجا بشه
+            // فرض بر اینه که sortable ها توی تابع createColumn ساخته شدن و گروه shared دارند.
+            // اینجا به همه sortable ها اضافه می‌کنیم که هنگام انتقال کارت، مودال باز بشه.
 
-                            let isGoingNext = targetInfo.sort > sourceInfo.sort;
-                            let isGoingPre = !isGoingNext;
+            const allProjectLists = document.querySelectorAll('.project-list');
 
-                            if (isGoingNext && !sourceInfo.canGoNext) {
-                                toastr.warning('شما مجوز این تغییر را ندارید!');
-                                $(checklistCancel).trigger('click');
+            allProjectLists.forEach(list => {
+                new Sortable(list, {
+                    group: 'shared',
+                    animation: 150,
+                    onStart: evt => {
+
+                        draggedCard = evt.item;
+                        fromColumn = evt.from;
+                    },
+                    onAdd: evt => {
+                        draggedCard = evt.item;
+                        toColumn = evt.to;
+                        fromColumn = evt.from;
+
+                        const targetCoolumn = evt.item.closest('.kanban-column');
+                        const sourceColumn = fromColumn.closest('.kanban-column');
+
+                        const sourceInfo = statuses.find(s => s.key === sourceColumn.dataset.status);
+
+                        const targetInfo = statuses.find(s => s.key === targetCoolumn.dataset.status);
+
+                        let projectId = $(draggedCard).attr('data-id');
+                        sourceId = sourceColumn.dataset.status;
+                        targetId = targetCoolumn.dataset.status;
+
+
+                        // حذف کارت از ستون جدید (تا وقتی چک لیست تایید نشده)
+                        toColumn.removeChild(draggedCard);
+
+                        // ذخیره نسخه کپی کارت (در صورت نیاز به برگردوندن)
+                        clonedCard = draggedCard.cloneNode(true); // نسخه کپی برای برگردوندن
+                        //اگر ستون چک لیست داشت نمایش بده در غیر اینصوررت جابجا بشه
+
+                        let isGoingNext = targetInfo.sort > sourceInfo.sort;
+                        let isGoingPre = !isGoingNext;
+
+                        if (isGoingNext && !sourceInfo.canGoNext) {
+                            toastr.warning('شما مجوز این تغییر را ندارید!');
+                            $(checklistCancel).trigger('click');
+                            return;
+                        }
+
+                        if (isGoingPre && !sourceInfo.canGoPre) {
+                            toastr.warning('شما مجوز این تغییر را ندارید!');
+                            $(checklistCancel).trigger('click');
+                            return;
+                        }
+
+                        let failedAction = function () {
+                            $(checklistCancel).trigger('click');
+                            hideProgress();
+                        };
+
+                        let changeEditorStepCommand =
+                        {
+                            id: projectId,
+                            targetStepId: targetId
+                        };
+
+                        showProgress();
+                        let route = '/ProjectWorker/ChangeEditorStep';
+                        ajaxAuthCall('PATCH', route, changeEditorStepCommand, function (res) {
+                            if (!res.success) {
+                                ShowError(res.message);
+                                failedAction();
                                 return;
                             }
 
-                            if (isGoingPre && !sourceInfo.canGoPre) {
-                                toastr.warning('شما مجوز این تغییر را ندارید!');
-                                $(checklistCancel).trigger('click');
-                                return;
-                            }
+                            let data = res.data;
 
-                            let failedAction = function () {
-                                $(checklistCancel).trigger('click');
-                                hideProgress();
-                            };
-
-                            let changeEditorStepCommand =
-                            {
-                                id: projectId,
-                                targetStepId: targetId
-                            };
-
-                            showProgress();
-                            let route = '/ProjectWorker/ChangeEditorStep';
-                            ajaxAuthCall('PATCH', route, changeEditorStepCommand, function (res) {
-                                if (!res.success) {
-                                    ShowError(res.message);
-                                    failedAction();
-                                    return;
-                                }
-
-                                let data = res.data;
-
-                                if (data.hasUnDoneCheckList && isGoingNext) {
-                                    // ریست چک‌لیست
-                                    let htmlCheckList = data.checkList.map(item =>
-                                        `
+                            if (data.hasUnDoneCheckList && isGoingNext) {
+                                // ریست چک‌لیست
+                                let htmlCheckList = data.checkList.map(item =>
+                                    `
                               <div class="d-flex align-items-center mb-2" style="font-size: 14px;">
                                   <input type="checkbox" id="${item.itemId}" ${(item.isDone ? "checked" : "")} class="form-check-input me-2" style="width: 16px; height: 16px;">
                                   <label for="${item.itemId}" class="form-check-label">${item.title}</label>
                               </div>
                           `
-                                    ).join('');
+                                ).join('');
 
-                                    $('#checklistForm').attr('projectId', projectId);
-                                    $('#checklistForm').attr('currentStep', sourceId);
-                                    $('#checklistForm').attr('targetStep', targetId);
-                                    $('#checklistForm').html(htmlCheckList);
+                                $('#checklistForm').attr('projectId', projectId);
+                                $('#checklistForm').attr('currentStep', sourceId);
+                                $('#checklistForm').attr('targetStep', targetId);
+                                $('#checklistForm').html(htmlCheckList);
 
-                                    const checklistForm = document.getElementById('checklistForm');
-                                    checklistForm.reset();
-                                    document.getElementById('checklistSubmit').disabled = true;
+                                const checklistForm = document.getElementById('checklistForm');
+                                checklistForm.reset();
+                                document.getElementById('checklistSubmit').disabled = true;
 
-                                    const checklistModal = new bootstrap.Modal(document.getElementById('checklistModal'));
-                                    checklistModal.show();
+                                const checklistModal = new bootstrap.Modal(document.getElementById('checklistModal'));
+                                checklistModal.show();
+                            } else {
+                                toColumn.appendChild(draggedCard); // کارت اصلی رو اضافه کن
+                                onCardDrop(draggedCard, fromColumn, toColumn);
+
+                                reloadColumnHeader(sourceId, getItemsByStatus(sourceId));
+                                reloadColumnHeader(targetId, getItemsByStatus(targetId));
+
+
+                                if (targetId == 0) {
+                                    $('#btn-desc-' + projectId).attr('hidden', 'hidden');
                                 } else {
-                                    toColumn.appendChild(draggedCard); // کارت اصلی رو اضافه کن
-                                    onCardDrop(draggedCard, fromColumn, toColumn);
-
-                                    reloadColumnHeader(sourceId, getItemsByStatus(sourceId));
-                                    reloadColumnHeader(targetId, getItemsByStatus(targetId));
-
-
-                                    if (targetId == 0) {
-                                        $('#btn-desc-' + projectId).attr('hidden', 'hidden');
-                                    } else {
-                                        $('#btn-desc-' + projectId).removeAttr('hidden');
-                                    }
+                                    $('#btn-desc-' + projectId).removeAttr('hidden');
                                 }
-                                hideProgress();
-                            }, function (err) {
-                                console.log(err);
-                                toastr.error('خطایی در ارسال درخواست رخ داده!');
-                                failedAction();
-                            });
-                        }
-                    });
+                            }
+                            hideProgress();
+                        }, function (err) {
+                            console.log(err);
+                            toastr.error('خطایی در ارسال درخواست رخ داده!');
+                            failedAction();
+                        });
+                    }
                 });
+            });
+        }
+
+
+        async function reloadPageAsync() {
+            const container = document.getElementById('kanban-container');
+            container.innerHTML = '';
+            showProgress();
+            await loadPageAsync(true);
+            hideProgress();
+        }
+    </script>
+
+
+
+
+    <%--اسکریپت لاگ ها--%>
+    <script>
+
+        function openLogsModal(projectId) {
+            $('#logsModal').attr('projectId', projectId);
+
+            renderLogs();
+            new bootstrap.Modal(document.getElementById('logsModal')).show();
+        }
+
+        function renderLogs() {
+            const tbody = document.getElementById('logsTableBody');
+            tbody.innerHTML = '';
+
+            let projectId = $('#logsModal').attr('projectId');
+            if (!projectId) {
+                toastr.error('شناسه پروژه سمت کلاینت یافت نشد!');
+                return;
             }
 
-
-            async function reloadPageAsync() {
-                const container = document.getElementById('kanban-container');
-                container.innerHTML = '';
-                showProgress();
-                await loadPageAsync();
-                hideProgress();
-            }
-        </script>
-
-
-
-    
-  <%--اسکریپت لاگ ها--%>
-  <script>
-
-      function openLogsModal(projectId) {
-          $('#logsModal').attr('projectId', projectId);
-
-          renderLogs();
-          new bootstrap.Modal(document.getElementById('logsModal')).show();
-      }
-
-      function renderLogs() {
-          const tbody = document.getElementById('logsTableBody');
-          tbody.innerHTML = '';
-
-          let projectId = $('#logsModal').attr('projectId');
-          if (!projectId) {
-              toastr.error('شناسه پروژه سمت کلاینت یافت نشد!');
-              return;
-          }
-
-          let query = `?ProjectId=${projectId}`
-          ajaxGet('/ProjectWorker/GetAllWorkerDesc' + query, function (res) {
-              if (!res.success) {
-                  toastr.error(res.message);
-                  return;
-              }
-              let projectLogs = res.data;
-              projectLogs.forEach(log => {
-                  const tr = document.createElement('tr');
-                  tr.innerHTML = `
+            let query = `?ProjectId=${projectId}`
+            ajaxGet('/ProjectWorker/GetAllWorkerDesc' + query, function (res) {
+                if (!res.success) {
+                    toastr.error(res.message);
+                    return;
+                }
+                let projectLogs = res.data;
+                projectLogs.forEach(log => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
     <td>${log.creator}</td>
     <td>${convertEnglishToPersianNumbers(log.createTime)}</td>
     <td>
@@ -1271,64 +1298,64 @@
       ${log.desc.length > 50 ? `<button class="btn btn-link p-0" onclick="showFullDescription('${escapeHtml(log.desc)}')">مشاهده کامل</button>` : ''}
     </td>
 `;
-                  tbody.appendChild(tr);
-              });
+                    tbody.appendChild(tr);
+                });
 
-          }, function (err) {
-              ajaxCallErrorLog(err);
-          });
+            }, function (err) {
+                ajaxCallErrorLog(err);
+            });
 
-      }
+        }
 
-      function addLogEntry(button) {
-          const text = document.getElementById('newLogText').value.trim();
-          if (!text) return toastr.warning("لطفاً توضیح را وارد کنید");
+        function addLogEntry(button) {
+            const text = document.getElementById('newLogText').value.trim();
+            if (!text) return toastr.warning("لطفاً توضیح را وارد کنید");
 
-          let projectId = $('#logsModal').attr('projectId');
-          if (!projectId) {
-              toastr.error('شناسه پروژه سمت کلاینت یافت نشد!');
-              return;
-          }
+            let projectId = $('#logsModal').attr('projectId');
+            if (!projectId) {
+                toastr.error('شناسه پروژه سمت کلاینت یافت نشد!');
+                return;
+            }
 
 
 
-          let btn = $(button);
-          let defaultText = btn.html();
-          function setDisable() {
-              btn.attr('disabled', 'disabed');
-              btn.html('لطفاً منتظر بمانید ...');
-          }
-          function setEnable(success) {
-              btn.removeAttr('disabled');
-              btn.html(defaultText);
-          }
-          setDisable();
+            let btn = $(button);
+            let defaultText = btn.html();
+            function setDisable() {
+                btn.attr('disabled', 'disabed');
+                btn.html('لطفاً منتظر بمانید ...');
+            }
+            function setEnable(success) {
+                btn.removeAttr('disabled');
+                btn.html(defaultText);
+            }
+            setDisable();
 
-          let method = 'POST';
-          let route = '/ProjectWorker/CreateWorkerDesc';
+            let method = 'POST';
+            let route = '/ProjectWorker/CreateWorkerDesc';
 
-          let createWorkerDesc =
-          {
-              projectId: projectId,
-              desc: text
-          };
+            let createWorkerDesc =
+            {
+                projectId: projectId,
+                desc: text
+            };
 
-          ajaxAuthCall(method, route, createWorkerDesc, function (res) {
-              if (res.success) {
-                  setEnable();
-                  document.getElementById('newLogText').value = '';
-                  renderLogs();
-              } else {
-                  ShowError(res.message);
-                  setEnable();
-              }
-          }, function (err) {
-              console.log(err);
-              setEnable();
-          });
-      }
+            ajaxAuthCall(method, route, createWorkerDesc, function (res) {
+                if (res.success) {
+                    setEnable();
+                    document.getElementById('newLogText').value = '';
+                    renderLogs();
+                } else {
+                    ShowError(res.message);
+                    setEnable();
+                }
+            }, function (err) {
+                console.log(err);
+                setEnable();
+            });
+        }
 
-  </script>
+    </script>
 
 
 </asp:Content>

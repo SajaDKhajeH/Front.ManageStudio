@@ -87,13 +87,207 @@
                 color: #555;
             }
     </style>
+
+        <style>
+/* کارت */
+.filter-card {
+     display: block;
+    width: fit-content;     /* کارت به اندازه محتوا جمع می‌شه */
+    max-width: 100%;        /* جلوگیری از اسکرول افقی */
+    margin-left: auto;
+    margin-right: 0;     /* در RTL و LTR کارت رو به چپ هل می‌ده */
+    padding: 16px 20px;
+    border-radius: 12px;
+    margin-top: 10px;
+    border: 1px solid #eaeaf0;
+    
+  
+}
+/* هدر: عنوان و دکمه چسبیده به هم، سمت راست */
+.filter-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 16px;
+}
+
+.filter-title {
+    font-size: 15px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #181c32;
+}
+
+.filter-title i {
+    color: #f1bc00;
+}
+
+#filterBtn {
+    border-radius: 8px;
+}
+
+/* بدنه */
+.filter-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* هر دو ردیف: flex با عرض ثابت فیلدها */
+.filter-row-main,
+.filter-row-secondary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+/* عرض استاندارد فیلدها */
+.filter-row-main input,
+.filter-row-main select,
+.filter-row-secondary select {
+    width: 175px;
+    flex: 0 0 175px;
+    font-size: 13px;
+}
+
+/* فیلد مشتری */
+.family-selector-container {
+    width: 210px;
+    flex: 0 0 210px;
+}
+
+/* سوئیچ‌ها به شکل قرص (pill) */
+.filter-row-secondary .form-check.form-switch {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0;
+    padding: 6px 12px;
+    background: #f4f4f7;
+    border-radius: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+    min-height: 33px;
+}
+
+.filter-row-secondary .form-check.form-switch span {
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.filter-row-secondary .form-check-input {
+    margin: 0;
+    cursor: pointer;
+}
+
+@media (max-width: 768px) {
+    /* کارت تمام‌عرض می‌شه */
+    .filter-card {
+        width: 100%;
+        padding: 14px;
+    }
+
+    /* هدر: عنوان بالا، دکمه تمام‌عرض پایین */
+    .filter-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    #filterBtn { width: 100%; }
+
+    /* همه ردیف‌ها تک‌ستونه می‌شن */
+    .filter-row-main,
+    .filter-row-secondary {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    /* همه فیلدها تمام‌عرض و بدون عرض ثابت */
+    .filter-row-main input,
+    .filter-row-main select,
+    .filter-row-secondary select,
+    .family-selector-container {
+        width: 100%;
+        flex: 1 1 100%;
+    }
+
+    /* سوئیچ‌ها تمام‌عرض با فاصله بین متن و دکمه */
+    .filter-row-secondary .form-check.form-switch {
+        flex: 1 1 100%;
+        justify-content: space-between;
+    }
+}
+
+
+    </style>
+
+
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
     <div class="d-flex-column-auto flex-fill" id="kt_post">
         <div id="kt_content_container">
             <div class="card">
                 <div class="card-body pt-0">
-                    <div class="container mt-5">
+                  <div class="card filter-card mb-4">
+
+                    <!-- HEADER -->
+                    <div class="filter-header">
+                        <div class="filter-title">
+                            <i class="bi bi-funnel-fill"></i>
+                            <span>فیلتر مشتریان</span>
+                        </div>
+                        <button id="filterBtn"
+                                onclick="reloadPageAsync();"
+                                class="btn btn-warning btn-sm fw-bold px-4">
+                            اعمال فیلتر
+                        </button>
+                    </div>
+
+                    <!-- BODY -->
+                    <div class="filter-body">
+
+                    <!-- ROW 1 -->
+                    <div class="filter-row-main">
+                        <input type="text" id="filterInput"
+                               class="form-control form-control-sm"
+                               placeholder="جستجو (Enter)">
+
+                        <input id="filter_From_Date"
+                               class="form-control form-control-sm datepicker"
+                               placeholder="از تاریخ">
+
+                        <input id="filter_To_Date"
+                               class="form-control form-control-sm datepicker"
+                               placeholder="تا تاریخ">
+
+                      
+
+                    </div>
+
+                    <!-- ROW 2 -->
+                    <div class="filter-row-secondary">
+                          <select id="filter_InviteType" class="form-select form-select-sm">
+                          </select>
+
+                          <label class="form-check form-switch">
+                             <input id="filter_Archive" class="form-check-input" type="checkbox">
+                             <span>فقط افراد غیرفعال</span>
+                         </label>
+                          <select id="filter_Causer" class="form-select form-select-sm">
+                          </select>
+                          <select id="filter_Hospital" class="form-select form-select-sm">
+                          </select>
+
+                    </div>
+
+                        </div>
+                </div>
+                   <%-- <div class="container-fluid mt-5">
                         <div class="row mb-3">
                             <div class="col-md-2">
                                 <input type="text" id="filterInput" class="form-control" placeholder="جستجو...">
@@ -104,10 +298,7 @@
                             <div class="col-md-2">
                                 <input class="form-control datepicker" placeholder="تا تاریخ" id="filter_To_Date">
                             </div>
-                            <div class="col-md-3">
-                                <select id="filter_InviteType">
-                                </select>
-                            </div>
+                            
                             <div class="col-md-2">
                                 <button id="filterBtn" class="btn btn-bg-warning w-100">اعمال فیلتر</button>
                             </div>
@@ -130,7 +321,7 @@
                                 </select>
                             </div>
                         </div>
-                    </div>
+                    </div>--%>
                     <div class="row mt-3">
                         <table class="table table-striped table-hover table-bordered">
                             <thead class="table-primary">
