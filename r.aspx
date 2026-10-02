@@ -304,14 +304,14 @@
 
 <script>
     function redirectToLoginOrLogoutPage() {
-        let customerLoginJson = getLocalStorage('login-customer');
-        if (customerLoginJson) {
-            let customerLogin = JSON.parse(customerLoginJson);
-            if (customerLogin.token) {
-                location.href = 'Panels/Customer/CustomerPanel.aspx';
-                return;
-            }
-        }
+        // let customerLoginJson = getLocalStorage('login-customer');
+        // if (customerLoginJson) {
+        //     let customerLogin = JSON.parse(customerLoginJson);
+        //     if (customerLogin.token) {
+        //         location.href = 'Panels/Customer/CustomerPanel.aspx';
+        //         return;
+        //     }
+        // }
 
         let adminLoginJson = getLocalStorage('login-admin');
         if (adminLoginJson) {
