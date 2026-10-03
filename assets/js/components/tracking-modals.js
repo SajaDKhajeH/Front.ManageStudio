@@ -870,10 +870,10 @@ function CreateTrack() {
 function AddEdittrackDetail(finished) {
     var td_nextResponsible = $("#td_nextResponsible").val();
     var td_Desc = $("#td_Desc").val();
-    var td_Date = $("#td_Date").val();
+    var td_Date = convertPersianToEnglishNumbers($("#td_Date").val());
     var td_Time = $("#td_Time").val();
     var td_NextTime = $("#td_NextTime").val();
-    var td_NextDate = $("#td_NextDate").val();
+    var td_NextDate = convertPersianToEnglishNumbers($("#td_NextDate").val());
     if (!String(td_Desc || "").trim()) { trackingNotifyWarning("لطفاً توضیحات پیگیری را وارد کنید."); $("#td_Desc").trigger("focus"); return; }
     if (!td_Date) { trackingNotifyWarning("لطفاً تاریخ پیگیری را مشخص کنید."); $("#td_Date").trigger("focus"); return; }
     if (!td_Time) { trackingNotifyWarning("لطفاً ساعت پیگیری را مشخص کنید."); $("#td_Time").trigger("focus"); return; }
