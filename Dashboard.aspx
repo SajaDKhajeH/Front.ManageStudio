@@ -1478,7 +1478,7 @@ async function printHallSchedule(hallId) {
     if (query) {
 
         await ajaxGet(
-            `/Dashboard/GetScheduleFamilyInfo?ids=${encodeURIComponent(query)}`,
+            `/Dashboard/GetScheduleFamilyInfo?scheduleIds=${encodeURIComponent(query)}`,
             function(items) {
 
                 families =

@@ -266,7 +266,6 @@ function trackingDemoReopenMyFollowups() {
     myFollowupsSetBadge(myFollowupsItems.length);
     renderMyFollowups(myFollowupsItems);
 }
-
 function trackingDemoNextDetailId() {
     var highest = 900;
     trackingDemoCases.forEach(function (item) { (item.History || []).forEach(function (detail) { highest = Math.max(highest, Number(detail.DetailId) || 0); }); });
