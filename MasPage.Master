@@ -1854,7 +1854,7 @@
                         </div>
                         <div class="tracking-form-grid">
                             <div class="form-group tracking-form-group">
-                                <label for="td_Date">تاریخ پیگیری <span class="tracking-required-mark">*</span></label><input type="text" class="form-control tracking-control datepicker" id="td_Date" placeholder="انتخاب تاریخ" autocomplete="off">
+                                <label for="td_Date">تاریخ پیگیری <span class="tracking-required-mark">*</span></label><input type="text" class="form-control tracking-control datepicker selectedShamsiDate" id="td_Date" placeholder="انتخاب تاریخ" autocomplete="off">
                             </div>
                             <div class="form-group tracking-form-group">
                                 <label for="td_Time">ساعت پیگیری <span class="tracking-required-mark">*</span></label><input type="text" id="td_Time" class="form-control tracking-control" placeholder="انتخاب ساعت" autocomplete="off">
@@ -1868,7 +1868,7 @@
                         </div>
                         <div class="tracking-form-grid">
                             <div class="form-group tracking-form-group">
-                                <label for="td_NextDate">تاریخ پیگیری بعدی</label><input type="text" class="form-control tracking-control datepicker" id="td_NextDate" placeholder="انتخاب تاریخ" autocomplete="off">
+                                <label for="td_NextDate">تاریخ پیگیری بعدی</label><input type="text" class="form-control tracking-control datepicker selectedShamsiDate" id="td_NextDate" placeholder="انتخاب تاریخ" autocomplete="off">
                             </div>
                             <div class="form-group tracking-form-group">
                                 <label for="td_NextTime">ساعت پیگیری بعدی</label><input type="text" id="td_NextTime" class="form-control tracking-control" placeholder="انتخاب ساعت" autocomplete="off">
@@ -2024,10 +2024,6 @@
             </div>
         </div>
     </div>
-
-
-
-
 
 
     <script src="assets/js/main.js"></script>
