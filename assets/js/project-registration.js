@@ -10,6 +10,7 @@ let nextClientId = 1;           // monotonic client-side id generator
 let currentUserRole = '';
 let projectId = '';
 let scheduleId = '';
+let prefillProjectTypeId = '';  // projectTypeId from query string for pre-selection
 
 
 // caches for combo data (loaded once)
@@ -47,6 +48,7 @@ document.addEventListener('DOMContentLoaded', async function () {
     prefillDate = params.get('date') || '';
     prefillTime = params.get('time') || '';
     prefillFamilyId = params.get('familyId') || null;
+    prefillProjectTypeId = params.get('projectTypeId') || '';
 
 
     initializeShortcuts();
@@ -2416,6 +2418,16 @@ async function loadInitialDataAsync() {
         await ajaxGet(col.endpoint, function (users) {
             cacheUsersByRole[col.key] = users || [];
         });
+    }
+
+    // Pre-select projectTypeId from query string if provided
+    if (prefillProjectTypeId) {
+        const select = $('#projectTypeSelect');
+        // select2 val() expects an array for multi-select
+        const typeIds = prefillProjectTypeId.split(',').map(id => id.trim()).filter(id => id);
+        if (typeIds.length > 0) {
+            select.val(typeIds).trigger('change');
+        }
     }
 }
 let TeamRoleInfo = [];
