@@ -3384,8 +3384,8 @@
         //}
         function getCurrency() {
             //this is for more security (script injection)
-            if (currency == 'ریال' || currency == 'تومان') {
-                return currency;
+            if (AppConfig.currency == 'ریال' || AppConfig.currency == 'تومان') {
+                return AppConfig.currency;
             }
             return '';
         }
@@ -3740,14 +3740,14 @@
             if (isScheduleDeposit) {
                 notificationKey = 'SchedulePayUrl';
                 $('#reminderCheckbox').parent().removeAttr('hidden', 'hidden');
-                $('.lbl-beiane-price').each(function () {
-                    this.innerHTML = `مبلغ بیعانه (${currency})`;
+                $('.lbl-beiane-price').each(function() {
+                    this.innerHTML = `مبلغ بیعانه (${getCurrency()})`;
                 });
             } else {
                 notificationKey = 'InvoicePayUrl';
                 $('#reminderCheckbox').parent().attr('hidden', 'hidden');
-                $('.lbl-beiane-price').each(function () {
-                    this.innerHTML = `مبلغ (${currency})`;
+                $('.lbl-beiane-price').each(function() {
+                    this.innerHTML = `مبلغ (${getCurrency()})`;
                 });
             }
 
