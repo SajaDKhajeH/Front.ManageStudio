@@ -9,6 +9,7 @@ let albumInfo = null;
 let nextClientId = 1;           // monotonic client-side id generator
 let currentUserRole = '';
 let projectId = '';
+let scheduleId = '';
 
 
 // caches for combo data (loaded once)
