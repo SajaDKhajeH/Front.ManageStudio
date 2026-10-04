@@ -834,16 +834,36 @@
                 // ثبت aptId روی منو
                 menu.dataset.apptId = apptId;
 
-                // اتصال رویدادها
+                // پیدا کردن اطلاعات نوبت
+                const a = findAppt(apptId);
+                const hasProject = a && a.projectId;
+
+                // دکمه‌های منو
+                const menuProjectBtn = document.getElementById('menuProject');
+
+                if (hasProject) {
+                    // نوبت پروژه دارد: تغییر "ثبت پروژه" به "مشاهده پروژه"
+                    menuProjectBtn.innerHTML = `<i class="fa-solid fa-folder-open"></i><span>مشاهده پروژه</span>`;
+                    menuProjectBtn.onclick = (e) => {
+                        e.stopPropagation();
+                        closeAllMenus();
+                        window.location.href = `AddEditProject.aspx?id=${a.projectId}`;
+                    };
+                } else {
+                    // نوبت پروژه ندارد: نمایش "ثبت پروژه"
+                    menuProjectBtn.innerHTML = `<i class="fa-solid fa-folder-plus"></i><span>ثبت پروژه</span>`;
+                    menuProjectBtn.onclick = (e) => {
+                        e.stopPropagation();
+                        closeAllMenus();
+                        registerProject(apptId);
+                    };
+                }
+
+                // اتصال رویدادهای دیگر
                 document.getElementById('menuEdit').onclick = (e) => {
                     e.stopPropagation();
                     closeAllMenus();
                     editAppointment(apptId);
-                };
-                document.getElementById('menuProject').onclick = (e) => {
-                    e.stopPropagation();
-                    closeAllMenus();
-                    registerProject(apptId);
                 };
                 document.getElementById('menuDeposit').onclick = (e) => {
                     e.stopPropagation();
