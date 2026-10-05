@@ -2546,6 +2546,8 @@
 
     <script>
         function onBtnSetProjectForAllTurnClicked(button) {
+            alert('این قسمت در دست توسعه است!');
+            return;
             const payload = {
                 date: state.selectedDateShamsi,
                 hallId: state.selectedHallId
