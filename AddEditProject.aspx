@@ -140,9 +140,9 @@
 
                          <!-- نمایش بدهی مشتری در وسط -->
                         <div class="card-toolbar-center d-none" id="customerBalanceDisplay">
-                            <span class="badge badge-light-danger fs-5 fw-bold py-3 px-5">
+                            <span class="badge badge-light-danger fs-5 fw-bold py-3 px-5 currency-text">
                                 <i class="fas fa-money-bill-wave me-2"></i>
-                                مانده بدهی: <span id="balanceAmount">0</span> تومان
+                                مانده بدهی: <span id="balanceAmount">0</span> <span class="currency-label"></span>
                             </span>
                         </div>
 
@@ -305,15 +305,15 @@
                                             <div class="invoice-summary mt-4">
                                                 <div class="summary-row">
                                                     <span>جمع فاکتورها</span>
-                                                    <span class="fw-bold" id="sumInvoices">۰ تومان</span>
+                                                    <span class="fw-bold" id="sumInvoices">۰</span>
                                                 </div>
                                                 <div class="summary-row">
                                                     <span>تخفیف‌ها</span>
-                                                    <span class="fw-bold text-danger" id="sumDiscounts">۰ تومان</span>
+                                                    <span class="fw-bold text-danger" id="sumDiscounts">۰</span>
                                                 </div>
                                                 <div class="summary-row total">
                                                     <span>قابل پرداخت</span>
-                                                    <span class="fw-bold text-success" id="sumPayable">۰ تومان</span>
+                                                    <span class="fw-bold text-success" id="sumPayable">۰</span>
                                                 </div>
                                             </div>
                                         </div>
@@ -337,11 +337,11 @@
                                             <div class="payment-summary mt-4">
                                                 <div class="summary-row">
                                                     <span>جمع پرداختی‌ها</span>
-                                                    <span class="fw-bold text-primary" id="sumPayments">۰ تومان</span>
+                                                    <span class="fw-bold text-primary" id="sumPayments">۰</span>
                                                 </div>
                                                 <div class="summary-row total">
                                                     <span>مانده بدهکاری</span>
-                                                    <span class="fw-bold text-danger" id="remainingDebt">۰ تومان</span>
+                                                    <span class="fw-bold text-danger" id="remainingDebt">۰</span>
                                                 </div>
                                             </div>
                                         </div>
@@ -609,5 +609,10 @@
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="End" runat="Server">
     <script src="assets/js/project-registration.js?v=<%Response.Write(Constants.Version); %>"></script>
+    <script>
+        $(document).ready(() => {
+            $('#customerBalanceDisplay .currency-label').text(getCurrency());
+        });
+    </script>
 </asp:Content>
 

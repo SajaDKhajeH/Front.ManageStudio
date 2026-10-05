@@ -275,8 +275,8 @@
             selectedHallId: null,
             selectedHall: null,   // full hall object {id,title,color,defaultProjectTypeId,...}
             selectedDateShamsi: '',
-            shift1: null,//{workStart: '08:00',workEnd: '22:00',slotDuration: 60}
-            shift2: null//{workStart: '08:00',workEnd: '22:00',slotDuration: 60}
+            shift1: null,//{workStart: '08:00',workEnd: '22:00',slotDuration: 60,staffNames:''}
+            shift2: null//{workStart: '08:00',workEnd: '22:00',slotDuration: 60,staffNames:''}
         };
         let weekDates = [];
         // ─── Live data caches (populated from API) ─────────────────
@@ -834,16 +834,36 @@
                 // ثبت aptId روی منو
                 menu.dataset.apptId = apptId;
 
-                // اتصال رویدادها
+                // پیدا کردن اطلاعات نوبت
+                const a = findAppt(apptId);
+                const hasProject = a && a.projectId;
+
+                // دکمه‌های منو
+                const menuProjectBtn = document.getElementById('menuProject');
+
+                if (hasProject) {
+                    // نوبت پروژه دارد: تغییر "ثبت پروژه" به "مشاهده پروژه"
+                    menuProjectBtn.innerHTML = `<i class="fa-solid fa-folder-open"></i><span>مشاهده پروژه</span>`;
+                    menuProjectBtn.onclick = (e) => {
+                        e.stopPropagation();
+                        closeAllMenus();
+                        window.location.href = `AddEditProject.aspx?id=${a.projectId}`;
+                    };
+                } else {
+                    // نوبت پروژه ندارد: نمایش "ثبت پروژه"
+                    menuProjectBtn.innerHTML = `<i class="fa-solid fa-folder-plus"></i><span>ثبت پروژه</span>`;
+                    menuProjectBtn.onclick = (e) => {
+                        e.stopPropagation();
+                        closeAllMenus();
+                        registerProject(apptId);
+                    };
+                }
+
+                // اتصال رویدادهای دیگر
                 document.getElementById('menuEdit').onclick = (e) => {
                     e.stopPropagation();
                     closeAllMenus();
                     editAppointment(apptId);
-                };
-                document.getElementById('menuProject').onclick = (e) => {
-                    e.stopPropagation();
-                    closeAllMenus();
-                    registerProject(apptId);
                 };
                 document.getElementById('menuDeposit').onclick = (e) => {
                     e.stopPropagation();
@@ -1232,17 +1252,30 @@
                 if (shiftInfo) {
                     const shiftCount = shiftInfo.shiftCount ?? 1;
                     const shift1Data = shiftInfo.shift1;
+
+                    var staffList = shiftInfo.shift1.staff || shiftInfo.shift1.Staff || [];
+                    var staffNames = staffList.map(s => s.name || s.Name).filter(Boolean);
+                    var staffText = staffNames.length > 0 ? staffNames.join('، ') : 'بدون پرسنل';
+
+
                     state.shift1 = {
                         slotDuration: shift1Data.slotDuration,
                         workStart: shift1Data.startTime,
-                        workEnd: shift1Data.endTime
+                        workEnd: shift1Data.endTime,
+                        staffNames: staffText
                     };
                     if (shiftCount === 2) {
                         const shift2Data = shiftInfo.shift2;
+                        staffText = "";
+                        staffList = shiftInfo.shift2.staff || shiftInfo.shift2.Staff || [];
+                        staffNames = staffList.map(s => s.name || s.Name).filter(Boolean);
+                        staffText = staffNames.length > 0 ? staffNames.join('، ') : 'بدون پرسنل';
+
                         state.shift2 = {
                             slotDuration: shift2Data.slotDuration,
                             workStart: shift2Data.startTime,
-                            workEnd: shift2Data.endTime
+                            workEnd: shift2Data.endTime,
+                            staffNames: staffText
                         };
                     }
                 }
@@ -1381,248 +1414,320 @@
         }
 
 
-async function printHallSchedule(hallId) {
+        async function printHallSchedule(hallId) {
 
-    let families = [];
+            let families = [];
 
-    // -----------------------------------------
-    // سالن موردنظر را انتخاب کن
-    // -----------------------------------------
-    const previousHallId = state.selectedHall?.id;
-    let switched = false;
+            // -----------------------------------------
+            // سالن موردنظر را انتخاب کن
+            // -----------------------------------------
+            const previousHallId = state.selectedHall?.id;
+            let switched = false;
 
-    if (hallId !== previousHallId) {
-        selectHall(hallId);
-        switched = true;
+            if (hallId !== previousHallId) {
+                selectHall(hallId);
+                switched = true;
 
-        await new Promise(resolve => setTimeout(resolve, 150));
-    }
-
-    // -----------------------------------------
-    // اطلاعات سالن
-    // -----------------------------------------
-    const hallInfo = hallsData.find(h => h.id === hallId);
-
-    const hallTitle =
-        state.selectedHall?.title ??
-        hallInfo?.title ??
-        '';
-
-    const hallColor =
-        hallInfo?.color ||
-        '#4a90d9';
-
-
-    // -----------------------------------------
-    // تاریخ انتخاب شده
-    // -----------------------------------------
-    const dayIdx = state.selectedDayIndex;
-
-    const selectedDateStr =
-        toLatinNum(weekDates[dayIdx]);
-
-    const parts =
-        selectedDateStr.split('/');
-
-    const monthName =
-        jalaliMonthNames[
-        parseInt(parts[1], 10) - 1
-        ];
-
-    const dateFull =
-        `${toPersianNum(parts[2])} ${monthName} ${toPersianNum(parts[0])}`;
-
-    const weekday =
-        dayNames[dayIdx];
-
-
-    // -----------------------------------------
-    // نوبت‌های همین سالن
-    // -----------------------------------------
-    const appts = [...daySchedules]
-        .sort(
-            (a, b) =>
-                timeToMinutes(a.time) -
-                timeToMinutes(b.time)
-        );
-
-
-    // -----------------------------------------
-    // ID نوبت‌ها
-    // -----------------------------------------
-    const scheduleIds = appts
-        .map(a => a.scheduleId ?? a.id)
-        .filter(
-            id =>
-                id !== null &&
-                id !== undefined &&
-                id !== ''
-        )
-        .map(id => String(id));
-
-
-    // حذف ID های تکراری
-    const uniqueScheduleIds =
-        [...new Set(scheduleIds)];
-
-    const query =
-        uniqueScheduleIds.join(',');
-
-
-    // -----------------------------------------
-    // گرفتن اطلاعات خانواده
-    //
-    // دقت کن:
-    // پارامتر API = ids
-    // -----------------------------------------
-    if (query) {
-
-        await ajaxGet(
-            `/Dashboard/GetScheduleFamilyInfo?ids=${encodeURIComponent(query)}`,
-            function(items) {
-
-                families =
-                    Array.isArray(items)
-                        ? items
-                        : [];
-
+                await new Promise(resolve => setTimeout(resolve, 150));
             }
-        );
-    }
 
 
-    // -----------------------------------------
-    // برای تست در Console
-    // -----------------------------------------
-    console.log('APPOINTMENTS:', appts);
+            // -----------------------------------------
+            // اطلاعات سالن
+            // -----------------------------------------
+            const hallInfo = hallsData.find(h => h.id === hallId);
 
-    console.log(
-        'SCHEDULE IDS:',
-        uniqueScheduleIds
-    );
+            const hallTitle =
+                state.selectedHall?.title ??
+                hallInfo?.title ??
+                '';
 
-    console.log(
-        'FAMILIES:',
-        families
-    );
+            const hallColor =
+                hallInfo?.color ||
+                '#4a90d9';
 
 
-    // -----------------------------------------
-    // Map اطلاعات خانواده بر اساس scheduleId
-    // -----------------------------------------
-    const familyMap = new Map();
+            // -----------------------------------------
+            // تاریخ انتخاب شده
+            // -----------------------------------------
+            const dayIdx = state.selectedDayIndex;
 
-    families.forEach(family => {
+            const selectedDateStr =
+                toLatinNum(weekDates[dayIdx]);
 
-        if (
-            family &&
-            family.scheduleId !== null &&
-            family.scheduleId !== undefined
-        ) {
-            familyMap.set(
-                String(family.scheduleId),
-                family
+            const parts =
+                selectedDateStr.split('/');
+
+            const monthName =
+                jalaliMonthNames[
+                parseInt(parts[1], 10) - 1
+                ];
+
+            const dateFull =
+                `${toPersianNum(parts[2])} ${monthName} ${toPersianNum(parts[0])}`;
+
+            const weekday =
+                dayNames[dayIdx];
+
+
+            // -----------------------------------------
+            // اطلاعات شیفت 1
+            // -----------------------------------------
+            const shift1 = state.shift1 ?? {};
+
+            const shift1Start =
+                shift1.workStart ?? '';
+
+            const shift1End =
+                shift1.workEnd ?? '';
+
+            const shift1Staff =
+                shift1.staffNames ?? '';
+
+
+            // -----------------------------------------
+            // اطلاعات شیفت 2
+            // -----------------------------------------
+            const shift2 = state.shift2 ?? {};
+
+            const shift2Start =
+                shift2.workStart ?? '';
+
+            const shift2End =
+                shift2.workEnd ?? '';
+
+            const shift2Staff =
+                shift2.staffNames ?? '';
+
+
+            // -----------------------------------------
+            // نوبت‌های همین سالن
+            // -----------------------------------------
+            const appts = [...daySchedules]
+                .sort(
+                    (a, b) =>
+                        timeToMinutes(a.time) -
+                        timeToMinutes(b.time)
+                );
+
+
+            // -----------------------------------------
+            // ID نوبت‌ها
+            // -----------------------------------------
+            const scheduleIds =
+                appts
+                    .map(a => a.scheduleId ?? a.id)
+                    .filter(
+                        id =>
+                            id !== null &&
+                            id !== undefined &&
+                            id !== ''
+                    )
+                    .map(id => String(id));
+
+
+            // -----------------------------------------
+            // حذف ID های تکراری
+            // -----------------------------------------
+            const uniqueScheduleIds =
+                [...new Set(scheduleIds)];
+
+            const query =
+                uniqueScheduleIds.join(',');
+
+
+            // -----------------------------------------
+            // گرفتن اطلاعات خانواده
+            // -----------------------------------------
+            if (query) {
+
+                await ajaxGet(
+                    `/Dashboard/GetScheduleFamilyInfo?scheduleIds=${encodeURIComponent(query)}`,
+                    function (items) {
+
+                        families =
+                            Array.isArray(items)
+                                ? items
+                                : [];
+
+                    }
+                );
+            }
+
+
+            // -----------------------------------------
+            // برای تست در Console
+            // -----------------------------------------
+            console.log('APPOINTMENTS:', appts);
+
+            console.log(
+                'SCHEDULE IDS:',
+                uniqueScheduleIds
             );
-        }
 
-    });
+            console.log(
+                'FAMILIES:',
+                families
+            );
 
+            console.log(
+                'SHIFT 1:',
+                shift1
+            );
 
-    // -----------------------------------------
-    // محاسبه سن شمسی
-    // -----------------------------------------
-    function calculateJalaliAge(
-        birthDate,
-        referenceDate
-    ) {
-
-        if (!birthDate || !referenceDate) {
-            return '';
-        }
-
-        const birthParts =
-            String(birthDate)
-                .replace(/[۰-۹]/g, d =>
-                    '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)
-                )
-                .split('/');
-
-        const refParts =
-            String(referenceDate)
-                .replace(/[۰-۹]/g, d =>
-                    '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)
-                )
-                .split('/');
+            console.log(
+                'SHIFT 2:',
+                shift2
+            );
 
 
-        if (
-            birthParts.length !== 3 ||
-            refParts.length !== 3
-        ) {
-            return '';
-        }
+            // -----------------------------------------
+            // Map اطلاعات خانواده بر اساس scheduleId
+            // -----------------------------------------
+            const familyMap =
+                new Map();
+
+            families.forEach(family => {
+
+                if (
+                    family &&
+                    family.scheduleId !== null &&
+                    family.scheduleId !== undefined
+                ) {
+
+                    familyMap.set(
+                        String(family.scheduleId),
+                        family
+                    );
+
+                }
+
+            });
 
 
-        const birthYear =
-            parseInt(birthParts[0], 10);
+            // -----------------------------------------
+            // محاسبه سن شمسی
+            // -----------------------------------------
+            function calculateJalaliAge(
+                birthDate,
+                referenceDate
+            ) {
 
-        const birthMonth =
-            parseInt(birthParts[1], 10);
-
-        const birthDay =
-            parseInt(birthParts[2], 10);
-
-
-        const refYear =
-            parseInt(refParts[0], 10);
-
-        const refMonth =
-            parseInt(refParts[1], 10);
-
-        const refDay =
-            parseInt(refParts[2], 10);
+                if (
+                    !birthDate ||
+                    !referenceDate
+                ) {
+                    return '';
+                }
 
 
-        if (
-            isNaN(birthYear) ||
-            isNaN(birthMonth) ||
-            isNaN(birthDay) ||
-            isNaN(refYear) ||
-            isNaN(refMonth) ||
-            isNaN(refDay)
-        ) {
-            return '';
-        }
+                const birthParts =
+                    String(birthDate)
+                        .replace(
+                            /[۰-۹]/g,
+                            d =>
+                                '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)
+                        )
+                        .split('/');
 
 
-        let age =
-            refYear - birthYear;
+                const refParts =
+                    String(referenceDate)
+                        .replace(
+                            /[۰-۹]/g,
+                            d =>
+                                '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)
+                        )
+                        .split('/');
 
 
-        // هنوز تولد نرسیده
-        if (
-            refMonth < birthMonth ||
-            (
-                refMonth === birthMonth &&
-                refDay < birthDay
-            )
-        ) {
-            age--;
-        }
+                if (
+                    birthParts.length !== 3 ||
+                    refParts.length !== 3
+                ) {
+                    return '';
+                }
 
 
-        if (age < 0) {
-            return '';
-        }
+                const birthYear =
+                    parseInt(
+                        birthParts[0],
+                        10
+                    );
 
-        return age;
-    }
+                const birthMonth =
+                    parseInt(
+                        birthParts[1],
+                        10
+                    );
+
+                const birthDay =
+                    parseInt(
+                        birthParts[2],
+                        10
+                    );
 
 
-    // -----------------------------------------
-    // HTML Excel
-    // -----------------------------------------
-    const excelTemplate = `
+                const refYear =
+                    parseInt(
+                        refParts[0],
+                        10
+                    );
+
+                const refMonth =
+                    parseInt(
+                        refParts[1],
+                        10
+                    );
+
+                const refDay =
+                    parseInt(
+                        refParts[2],
+                        10
+                    );
+
+
+                if (
+                    isNaN(birthYear) ||
+                    isNaN(birthMonth) ||
+                    isNaN(birthDay) ||
+                    isNaN(refYear) ||
+                    isNaN(refMonth) ||
+                    isNaN(refDay)
+                ) {
+                    return '';
+                }
+
+
+                let age =
+                    refYear - birthYear;
+
+
+                // هنوز تولد نرسیده
+                if (
+                    refMonth < birthMonth ||
+                    (
+                        refMonth === birthMonth &&
+                        refDay < birthDay
+                    )
+                ) {
+                    age--;
+                }
+
+
+                if (age < 0) {
+                    return '';
+                }
+
+
+                return age;
+            }
+
+
+            // -----------------------------------------
+            // HTML Excel
+            // -----------------------------------------
+            const excelTemplate = `
 <html xmlns:o="urn:schemas-microsoft-com:office:office"
       xmlns:x="urn:schemas-microsoft-com:office:excel"
       xmlns="http://www.w3.org/TR/REC-html40">
@@ -1632,29 +1737,40 @@ async function printHallSchedule(hallId) {
     <meta http-equiv="Content-Type"
           content="text/html; charset=utf-8">
 
+
     <!--[if gte mso 9]>
     <xml>
+
         <x:ExcelWorkbook>
+
             <x:ExcelWorksheets>
+
                 <x:ExcelWorksheet>
 
                     <x:Name>${hallTitle}</x:Name>
 
                     <x:WorksheetOptions>
+
                         <x:DisplayRightToLeft/>
+
                     </x:WorksheetOptions>
 
                 </x:ExcelWorksheet>
+
             </x:ExcelWorksheets>
+
         </x:ExcelWorkbook>
     </xml>
     <![endif]-->
+
 
     <style>
 
         table {
             border-collapse: collapse;
+            width: 100%;
         }
+
 
         th {
             background: #f0f0f0;
@@ -1665,6 +1781,7 @@ async function printHallSchedule(hallId) {
             white-space: nowrap;
         }
 
+
         td {
             border: 1px solid #ccc;
             padding: 6px;
@@ -1672,18 +1789,37 @@ async function printHallSchedule(hallId) {
             font-size: 13px;
         }
 
+
+        .shift-title {
+            font-weight: bold;
+            text-align: center;
+            background: #f0f0f0;
+        }
+
+
+        .shift-info {
+            text-align: center;
+            background: #fafafa;
+            font-size: 13px;
+        }
+
     </style>
 
 </head>
+
 
 <body dir="rtl">
 
 <table>
 
-    <!-- عنوان سالن -->
+
+    <!-- -----------------------------------------
+         عنوان سالن
+         ----------------------------------------- -->
     <tr>
 
-        <td colspan="11"
+        <td
+            colspan="10"
             style="
                 background:${hallColor};
                 padding:15px;
@@ -1691,7 +1827,8 @@ async function printHallSchedule(hallId) {
                 color:#fff;
                 font-size:18px;
                 font-weight:bold;
-            ">
+            "
+        >
 
             ${hallTitle}
 
@@ -1700,16 +1837,21 @@ async function printHallSchedule(hallId) {
     </tr>
 
 
-    <!-- تاریخ -->
+    <!-- -----------------------------------------
+         تاریخ
+         ----------------------------------------- -->
     <tr>
 
-        <td colspan="11"
+        <td
+            colspan="10"
             style="
                 text-align:center;
                 padding:8px;
                 font-size:13px;
                 background:#f9f9f9;
-            ">
+                font-weight:bold;
+            "
+        >
 
             ${weekday} - ${dateFull}
 
@@ -1718,213 +1860,376 @@ async function printHallSchedule(hallId) {
     </tr>
 
 
-    <!-- فاصله -->
+    <!-- -----------------------------------------
+         شیفت 1
+         ----------------------------------------- -->
     <tr>
-        <td colspan="11"></td>
+
+        <td
+            colspan="3"
+            class="shift-title"
+        >
+
+            شیفت ۱
+
+        </td>
+
+
+        <td
+            colspan="3"
+            class="shift-info"
+        >
+
+            ساعت:
+            ${shift1Start}
+            تا
+            ${shift1End}
+
+        </td>
+
+
+        <td
+            colspan="4"
+            class="shift-info"
+        >
+
+            پرسنل:
+            ${shift1Staff}
+
+        </td>
+
     </tr>
 
 
-    <!-- هدر -->
+    <!-- -----------------------------------------
+         شیفت 2
+         ----------------------------------------- -->
     <tr>
 
-        <th>ساعت نوبت</th>
+        <td
+            colspan="3"
+            class="shift-title"
+        >
 
-        <th>مدت زمان</th>
+            شیفت ۲
 
-        <th>نام مشتری</th>
+        </td>
 
-        <th>نام فرزند</th>
 
-        <th>شماره پدر</th>
+        <td
+            colspan="3"
+            class="shift-info"
+        >
 
-        <th>شماره مادر</th>
+            ساعت:
+            ${shift2Start}
+            تا
+            ${shift2End}
 
-        <th>سن فرزند</th>
+        </td>
 
-        <th>شماره همراه</th>
 
-        <th>مبلغ بیعانه</th>
+        <td
+            colspan="4"
+            class="shift-info"
+        >
 
-        <th>توضیحات</th>
+            پرسنل:
+            ${shift2Staff}
 
-        <th>کاربر ثبت‌کننده</th>
+        </td>
 
     </tr>
 
 
-    <!-- اطلاعات -->
+    <!-- -----------------------------------------
+         فاصله
+         ----------------------------------------- -->
+    <tr>
+
+        <td colspan="10"></td>
+
+    </tr>
+
+
+    <!-- -----------------------------------------
+         هدر جدول
+         ----------------------------------------- -->
+    <tr>
+
+        <th>
+            ساعت نوبت
+        </th>
+
+
+        <th>
+            مدت زمان
+        </th>
+
+
+        <th>
+            نام مشتری
+        </th>
+
+
+        <th>
+            نام فرزند
+        </th>
+
+
+        <th>
+            شماره آقا
+        </th>
+
+
+        <th>
+            شماره خانم
+        </th>
+
+
+        <th>
+            سن فرزند
+        </th>
+
+
+        <th>
+            مبلغ بیعانه
+        </th>
+
+
+        <th>
+            توضیحات
+        </th>
+
+
+        <th>
+            کاربر ثبت‌کننده
+        </th>
+
+    </tr>
+
+
+    <!-- -----------------------------------------
+         اطلاعات نوبت‌ها
+         ----------------------------------------- -->
     <tbody>
 
         ${appts.map(a => {
 
-        // -----------------------------------------
-        // ID همین نوبت
-        // -----------------------------------------
-        const scheduleId =
-            String(
-                a.scheduleId ??
-                a.id ??
-                ''
-            );
+                // -----------------------------------------
+                // ID همین نوبت
+                // -----------------------------------------
+                const scheduleId =
+                    String(
+                        a.scheduleId ??
+                        a.id ??
+                        ''
+                    );
 
 
-        // -----------------------------------------
-        // خانواده همین نوبت
-        // -----------------------------------------
-        const family =
-            familyMap.get(scheduleId);
+                // -----------------------------------------
+                // خانواده همین نوبت
+                // -----------------------------------------
+                const family =
+                    familyMap.get(
+                        scheduleId
+                    );
 
 
-        // -----------------------------------------
-        // پدر و مادر
-        // -----------------------------------------
-        const fatherMobile =
-            family?.fatherMobile ??
-            '';
-
-        const motherMobile =
-            family?.motherMobile ??
-            '';
+                // -----------------------------------------
+                // شماره آقا
+                // -----------------------------------------
+                const fatherMobile =
+                    String(
+                        family?.fatherMobile ??
+                        ''
+                    );
 
 
-        // -----------------------------------------
-        // بچه‌ها
-        // -----------------------------------------
-        const children =
-            Array.isArray(family?.children)
-                ? family.children
-                : [];
+                // -----------------------------------------
+                // شماره خانم
+                // -----------------------------------------
+                const motherMobile =
+                    String(
+                        family?.motherMobile ??
+                        ''
+                    );
 
 
-        // -----------------------------------------
-        // نام بچه‌ها
-        // -----------------------------------------
-        const childNames =
-            children
-                .map(child =>
-                    child?.firstName
-                )
-                .filter(Boolean)
-                .join('، ');
+                // -----------------------------------------
+                // بچه‌ها
+                // -----------------------------------------
+                const children =
+                    Array.isArray(
+                        family?.children
+                    )
+                        ? family.children
+                        : [];
 
 
-        // -----------------------------------------
-        // سن بچه‌ها
-        // -----------------------------------------
-        const childAges =
-            children
-                .map(child => {
-
-                    const age =
-                        calculateJalaliAge(
-                            child?.birthDate,
-                            selectedDateStr
-                        );
-
-                    if (
-                        age === '' ||
-                        age === null ||
-                        age === undefined
-                    ) {
-                        return '';
-                    }
-
-                    return `${toPersianNum(age)} سال`;
-
-                })
-                .filter(Boolean)
-                .join('، ');
+                // -----------------------------------------
+                // نام بچه‌ها
+                //
+                // مثال:
+                // جواد، محمد
+                // -----------------------------------------
+                const childNames =
+                    children
+                        .map(
+                            child =>
+                                child?.firstName
+                        )
+                        .filter(Boolean)
+                        .join('، ');
 
 
-        // -----------------------------------------
-        // بیعانه
-        // -----------------------------------------
-        const depositVal =
-            Number(a.PaidPrice) || 0;
+                // -----------------------------------------
+                // سن هر بچه همراه با نام
+                //
+                // مثال:
+                // جواد ۱۰ سال، محمد ۱۵ سال
+                // -----------------------------------------
+                const childAges =
+                    children
+                        .map(child => {
+
+                            const name =
+                                child?.firstName ??
+                                '';
 
 
-        // -----------------------------------------
-        // خروجی هر ردیف
-        // -----------------------------------------
-        return `
+                            const age =
+                                calculateJalaliAge(
+                                    child?.birthDate,
+                                    selectedDateStr
+                                );
+
+
+                            // اگر سن قابل محاسبه نبود
+                            if (
+                                age === '' ||
+                                age === null ||
+                                age === undefined
+                            ) {
+
+                                return name;
+
+                            }
+
+
+                            return `${name} ${toPersianNum(age)} سال`;
+
+                        })
+                        .filter(Boolean)
+                        .join('، ');
+
+
+                // -----------------------------------------
+                // بیعانه
+                // -----------------------------------------
+                const depositVal =
+                    Number(
+                        a.PaidPrice
+                    ) || 0;
+
+
+                // -----------------------------------------
+                // خروجی ردیف
+                // -----------------------------------------
+                return `
 
                 <tr>
 
-                    <!-- 1. ساعت -->
+
+                    <!-- 1. ساعت نوبت -->
                     <td
                         style="
                             text-align:center;
-                            mso-number-format:'\\\\@';
                         "
                     >
+
                         ${a.time ?? ''}
+
                     </td>
 
 
-                    <!-- 2. مدت -->
-                    <td style="text-align:center;">
+                    <!-- 2. مدت زمان -->
+                    <td
+                        style="
+                            text-align:center;
+                        "
+                    >
 
                         ${toPersianNum(
-            a.duration ?? ''
-        )}
+                    a.duration ?? ''
+                )}
 
                         دقیقه
 
                     </td>
 
 
-                    <!-- 3. مشتری -->
+                    <!-- 3. نام مشتری -->
                     <td>
+
                         ${a.client ?? ''}
+
                     </td>
 
 
-                    <!-- 4. فرزند -->
+                    <!-- 4. نام فرزند -->
                     <td>
+
                         ${childNames}
+
                     </td>
 
 
-                    <!-- 5. پدر -->
+                    <!-- 5. شماره آقا -->
                     <td
                         style="
                             text-align:center;
-                            mso-number-format:'\\\\@';
                         "
                     >
-                        ${fatherMobile}
+                        <span
+                            style="
+                                mso-number-format:'@';
+                            "
+                        >
+                            ${fatherMobile}
+                        </span>
                     </td>
 
 
-                    <!-- 6. مادر -->
+                    <!-- 6. شماره خانم -->
                     <td
                         style="
                             text-align:center;
-                            mso-number-format:'\\\\@';
                         "
                     >
-                        ${motherMobile}
+                        <span
+                            style="
+                                mso-number-format:'@';
+                            "
+                        >
+                            ${motherMobile}
+                        </span>
                     </td>
 
 
-                    <!-- 7. سن -->
-                    <td style="text-align:center;">
+                    <!-- 7. سن فرزند -->
+                    <td
+                        style="
+                            text-align:center;
+                        "
+                    >
+
                         ${childAges}
+
                     </td>
 
 
-                    <!-- 8. شماره مشتری -->
-                    <td
-                        style="
-                            text-align:center;
-                            mso-number-format:'\\\\@';
-                        "
-                    >
-                        ${a.phone ?? ''}
-                    </td>
-
-
-                    <!-- 9. بیعانه -->
+                    <!-- 8. مبلغ بیعانه -->
                     <td
                         style="
                             text-align:center;
@@ -1933,33 +2238,46 @@ async function printHallSchedule(hallId) {
                     >
 
                         ${depositVal > 0
-                ? depositVal.toLocaleString('en-US')
-                : ''
-            }
+                        ? depositVal.toLocaleString(
+                            'en-US'
+                        )
+                        : ''
+                    }
 
                     </td>
 
 
-                    <!-- 10. توضیحات -->
+                    <!-- 9. توضیحات -->
                     <td>
+
                         ${a.note ?? ''}
+
                     </td>
 
 
-                    <!-- 11. کاربر -->
-                    <td style="text-align:center;">
+                    <!-- 10. کاربر ثبت‌کننده -->
+                    <td
+                        style="
+                            text-align:center;
+                        "
+                    >
+
                         ${a.registeredBy ?? ''}
+
                     </td>
+
 
                 </tr>
 
             `;
 
-    }).join('')}
+            }).join('')}
 
     </tbody>
 
+
 </table>
+
 
 </body>
 
@@ -1967,54 +2285,57 @@ async function printHallSchedule(hallId) {
 `;
 
 
-    // -----------------------------------------
-    // ساخت فایل
-    // -----------------------------------------
-    const blob = new Blob(
-        ['\ufeff' + excelTemplate],
-        {
-            type:
-                'application/vnd.ms-excel;charset=utf-8;'
-        }
-    );
+            // -----------------------------------------
+            // ساخت فایل
+            // -----------------------------------------
+            const blob =
+                new Blob(
+                    ['\ufeff' + excelTemplate],
+                    {
+                        type:
+                            'application/vnd.ms-excel;charset=utf-8;'
+                    }
+                );
 
 
-    const link =
-        document.createElement('a');
+            const link =
+                document.createElement('a');
 
 
-    const safeDate =
-        selectedDateStr.replace(/\//g, '-');
+            const safeDate =
+                selectedDateStr.replace(
+                    /\//g,
+                    '-'
+                );
 
 
-    link.download =
-        `schedule-${hallTitle}-${safeDate}.xls`;
+            link.download =
+                `schedule-${hallTitle}-${safeDate}.xls`;
 
 
-    link.href =
-        URL.createObjectURL(blob);
+            link.href =
+                URL.createObjectURL(blob);
 
 
-    document.body.appendChild(link);
+            document.body.appendChild(link);
 
-    link.click();
+            link.click();
 
-    document.body.removeChild(link);
+            document.body.removeChild(link);
 
-    URL.revokeObjectURL(link.href);
+            URL.revokeObjectURL(
+                link.href
+            );
 
 
-    // -----------------------------------------
-    // بازگشت به سالن قبلی
-    // -----------------------------------------
-    if (switched) {
-        selectHall(previousHallId);
+            // -----------------------------------------
+            // بازگشت به سالن قبلی
+            // -----------------------------------------
+            if (switched) {
+                selectHall(previousHallId);
             }
+
         }
-
-
-
-
 
         // ─── Select Handlers ─────────────────────────────────────────
         async function selectLocation(locationId) {
@@ -2225,6 +2546,8 @@ async function printHallSchedule(hallId) {
 
     <script>
         function onBtnSetProjectForAllTurnClicked(button) {
+            alert('این قسمت در دست توسعه است!');
+            return;
             const payload = {
                 date: state.selectedDateShamsi,
                 hallId: state.selectedHallId

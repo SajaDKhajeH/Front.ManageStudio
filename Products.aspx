@@ -503,8 +503,8 @@
            
         };
         $(document).ready(function () {
-            $("#buyPriceLabel").text(`قیمت خرید(${currency})`);
-            $("#sellPriceLabel").text(`قیمت فروش(${currency})`);
+            $("#buyPriceLabel").text(`قیمت خرید(${getCurrency() })`);
+            $("#sellPriceLabel").text(`قیمت فروش(${getCurrency() })`);
             $("#master_PageTitle").text("کالاها");
             $("#s_pageSize").val("5");
             fillProductGroupsAsync();

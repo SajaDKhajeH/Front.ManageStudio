@@ -154,7 +154,7 @@
                                         <th class="min-w-100px">بابت</th>
                                         <th id="lblPrice" class="min-w-100px">مبلغ</th>
                                         <th class="min-w-70px">نوع پرداخت</th>
-<%--                                        <th class="min-w-70px">پیگیری</th>--%>
+                                        <%--                                        <th class="min-w-70px">پیگیری</th>--%>
                                         <th class="min-w-100px">پرداخت به</th>
                                         <th class="min-w-120px">توضیحات</th>
                                         <th class="min-w-100px">ثبت کننده</th>
@@ -471,7 +471,7 @@
             fillPayTypes();
         }
         $(document).ready(function () {
-            $("#lblPrice").text(`مبلغ(${currency})`);
+            $("#lblPrice").text(`مبلغ(${getCurrency()})`);
             fillInfo();
             $("#master_PageTitle").text("هزینه ها");
             $("#s_pageSize").val("5");
@@ -574,7 +574,7 @@
                         </tr>
                     `);
                 });
-                $("#sumPriceCost").text(PersianCurrencyFormatted(sumPrice) + ' ' + currency);
+                $("#sumPriceCost").text(PersianCurrencyFormatted(sumPrice) + ' ' + getCurrency());
 
                 // بروزرسانی صفحه فعلی
                 $("#pageIndex").text(pageIndex + 1);
