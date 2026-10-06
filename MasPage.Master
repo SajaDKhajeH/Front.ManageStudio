@@ -1024,7 +1024,7 @@
                         <div class="row mb-3">
                             <div class="col-md-6">
                                 <label>تاریخ</label>
-                                <input class="form-control datepicker selectedShamsiDate" id="pay_Date">
+                                <input class="form-control datepicker selectedShamsiDate" onchange="InputTextConvertNumberFromFarsiToEnglish(this)" id="pay_Date">
                             </div>
                             <div class="col-md-6">
                                 <label>ساعت</label>
@@ -1201,7 +1201,7 @@
                     <div class="row mb-3">
                         <div class="col-md-6">
                             <label for="appointmentDate">تاریخ</label>
-                            <input class="form-control datepicker selectedShamsiDate" id="turn_Date">
+                            <input class="form-control datepicker selectedShamsiDate" onchange="InputTextConvertNumberFromFarsiToEnglish(this)" id="turn_Date">
                         </div>
                         <div class="col-md-6">
                             <label for="appointmentTime">ساعت</label>
@@ -2264,7 +2264,7 @@
                         loadTableDataFacotrs();
                     }
                     else if (location.href.includes("Dashboard")) {
-                        loadAppointments(currentIndex);
+                        loadAppointments(0);
                     }
                     else if (location.href.includes("RequestStatus")) {
                         GetFactors();
@@ -2280,9 +2280,10 @@
 
         }
         function loadAppointments(i) {
-
+            if (turnSaveSuccessAction) {
+                turnSaveSuccessAction();
+            }
         }
-
         function updateEndTime() {
             var timeInput = document.getElementById('turn_Time');
             var durationEl = document.getElementById('turn_Duration');
@@ -2507,7 +2508,6 @@
                     if (turnSaveSuccessAction) {
                         turnSaveSuccessAction();
                     }
-                    loadAppointments(0);
                     if (openGetDeposit == 1) {
                         const scheduleId = isInsert ? res.data : createScheduleCommand.id;
                         showModalBeiane(
@@ -2520,6 +2520,7 @@
                             true
                         );
                     }
+                    loadAppointments(0);
                 }
                 else {
                     ShowError(res.message);
@@ -3065,6 +3066,19 @@
             }
         }
 
+
+        function InputTextConvertNumberFromFarsiToEnglish(e) {
+            try {
+                // گرفتن مقدار ورودی و حذف فاصله‌های اضافی
+                let inputValue = $(e).val().trim();
+                // تبدیل اعداد فارسی به انگلیسی
+                inputValue = convertPersianToEnglishNumbers(inputValue);
+                // تنظیم مقدار جدید در input
+                $(e).val(inputValue);
+            } catch (error) {
+                console.error("خطا در فرمت کردن مقدار:", error);
+            }
+        }
 
         function exportExcel(button) {
             let btn = $(button);
