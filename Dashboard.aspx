@@ -626,7 +626,7 @@
                     <!-- ۲. اطلاعات زمان‌بندی و مالی -->
                     <div class="appt-card-meta" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: #4b5563; font-size: 12px; margin-bottom: 6px;">
                         <span class="appt-meta-item" style="display: inline-flex; align-items: center; gap: 4px;">
-                            <i class="fa-regular fa-clock" style="color: #6b7280;"></i> ${timeStr}
+                            <i class="fa-regular fa-clock" style="color: #6b7280;"></i> ${toPersianNum(timeStr)}
                         </span>
                         <span class="appt-meta-item" style="display: inline-flex; align-items: center; gap: 4px;">
                             <i class="fa-solid fa-hourglass-half" style="color: #6b7280;"></i> ${toPersianNum(appt.duration)} دقیقه
@@ -2046,6 +2046,16 @@
                     );
 
 
+            // -----------------------------------------
+            // ثبت کننده
+            // -----------------------------------------
+            const creatorName =
+                String(
+                    family?.creatorName ??
+                    ''
+                );
+
+
                 // -----------------------------------------
                 // شماره خانم
                 // -----------------------------------------
@@ -2262,7 +2272,7 @@
                         "
                     >
 
-                        ${a.registeredBy ?? ''}
+                        ${creatorName ?? ''}
 
                     </td>
 
