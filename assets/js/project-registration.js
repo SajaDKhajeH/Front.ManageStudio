@@ -325,7 +325,7 @@ function renderProjectTime(timeData) {
                 ${renderCollapsibleSection(cid, 'photosActive', timeData.id, 'photo', 'عکس‌ها', 'image', `
                     <div class="photo-inline-form" id="photoForm_${cid}">
                         <div class="row g-2">
-                            <div class="col-md-3">
+                            <div class="col-md-2">
                                 <label class="form-label">طراح</label>
                                 <select class="form-select" id="photoDesigner_${cid}" disabled>
                                     <option value="">انتخاب طراح...</option>
@@ -343,9 +343,15 @@ function renderProjectTime(timeData) {
                                 <label class="form-label">تعداد تم</label>
                                 <input type="number" oninput="updateTimeSummary()" class="form-control" id="photoThemeCount_${cid}" disabled>
                             </div>
-                            <div class="col-md-3">
+                            <div class="col-md-2">
                                 <label class="form-label">تعداد شات</label>
                                 <input type="number" oninput="updateTimeSummary()" class="form-control" id="photoShootCount_${cid}" disabled>
+                            </div>
+                             <div class="col-md-2">
+                                <label class="form-label">تاریخ تحویل</label>
+                                <input class="form-control datepicker selectedDateWithoutInitialValue"
+                                       id="photoDeliveryDate_${cid}"
+                                       placeholder="۱۴۰۵/۰۴/۰۳" />
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label">کد عکس‌ها</label>
@@ -393,7 +399,7 @@ function renderProjectTime(timeData) {
                 ${renderCollapsibleSection(cid, 'albumActive', timeData.id, 'album', 'اطلاعات آلبوم', 'book', `
                     <div class="album-inline-form" id="albumForm_${cid}">
                         <div class="row g-2">
-                            <div class="col-md-3">
+                            <div class="col-md-2">
                                 <label class="form-label">طراح آلبوم</label>
                                 <select class="form-select" id="albumDesigner_${cid}" disabled>
                                     <option value="">انتخاب طراح...</option>
@@ -405,7 +411,7 @@ function renderProjectTime(timeData) {
                                     <option value="">انتخاب سایز...</option>
                                 </select>
                             </div>
-                            <div class="col-md-3">
+                            <div class="col-md-2">
                                 <label class="form-label">نوع آلبوم</label>
                                 <select class="form-select" id="albumType_${cid}" disabled>
                                     <option value="">انتخاب نوع...</option>
@@ -418,6 +424,12 @@ function renderProjectTime(timeData) {
                             <div class="col-md-2">
                                 <label class="form-label">برگ اضافی</label>
                                 <input type="number" oninput="updateTimeSummary()" class="form-control" id="albumExtraPage_${cid}" disabled>
+                            </div>
+                             <div class="col-md-2">
+                                <label class="form-label">تاریخ تحویل آلبوم</label>
+                                <input class="form-control datepicker selectedDateWithoutInitialValue"
+                                       id="albumDeliveryDate_${cid}"
+                                       placeholder="۱۴۰۵/۰۴/۰۳" />
                             </div>
                             <div class="col-12">
                                 <label class="form-label">توضیحات طراح آلبوم</label>
@@ -988,14 +1000,20 @@ function openVideoModal(cid) {
                     </div>
                     <div class="modal-body">
                         <div class="row g-3">
-                            <div class="col-md-6">
+                            <div class="col-md-5">
                                 <label class="form-label required">عنوان فیلم</label>
                                 <input type="text" id="videoCode_${cid}" class="form-control" />
                             </div>
-                            <div class="col-md-6">
+                            <div class="col-md-5">
                                 <label class="form-label">تدوینگر</label>
                                 <select id="videoEditor_${cid}" class="form-select">
                                 </select>
+                            </div>
+                             <div class="col-md-2">
+                                <label class="form-label">تاریخ تحویل فیلم</label>
+                                <input class="form-control datepicker selectedDateWithoutInitialValue"
+                                       id="videoDeliveryDate_${cid}"
+                                       placeholder="۱۴۰۵/۰۴/۰۳" />
                             </div>
                             <div class="col-md-4">
                                 <label class="form-label">مدت زمان فیلمبرداری (دقیقه)</label>
