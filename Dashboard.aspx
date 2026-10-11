@@ -1532,17 +1532,17 @@
             const uniqueScheduleIds =
                 [...new Set(scheduleIds)];
 
-            const query =
-                uniqueScheduleIds.join(',');
-
 
             // -----------------------------------------
             // گرفتن اطلاعات خانواده
             // -----------------------------------------
-            if (query) {
+            if (uniqueScheduleIds.length > 0) {
+
+                const params = new URLSearchParams();
+                uniqueScheduleIds.forEach(id => params.append('scheduleIds', id));
 
                 await ajaxGet(
-                    `/Dashboard/GetScheduleFamilyInfo?scheduleIds=${encodeURIComponent(query)}`,
+                    `/Dashboard/GetScheduleFamilyInfo?${params.toString()}`,
                     function (items) {
 
                         families =

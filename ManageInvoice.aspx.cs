@@ -28,10 +28,14 @@ namespace AdakStudio
                 //     Message = relativePath == null ? "خطا درچاپ" : "ذخیره فاکتور با موفقیت انجام شد",
                 //     Url = relativePath
                 // };
-                
+
                 string route = $"/Invoice/GetForPrint?guid={invoiceId}";
                 //string jwtToken = HttpContext.Current.Request.Headers["X-CSRF-Token"];
                 string origin = $"https://{HttpContext.Current.Request.Url.Host}";
+                if (origin.Contains("localhost") && !origin.Contains("localhost:"))
+                {
+                    origin = $"{origin}:{HttpContext.Current.Request.Url.Port}";
+                }
 
                 var res =
                     Task.Run(async () => await MyHttpClient
@@ -103,7 +107,6 @@ namespace AdakStudio
                     { "StudioName", studio.Title },
                     { "StudioPhone", studio.Tel },
                     { "StudioAddress", studio.Address }
-
                 };
                 //string url = $"files/temp/{Guid.NewGuid().ToString("N")}.jpg";
                 string url = $"Files/Factors/{invoiceId}.jpg";
