@@ -82,6 +82,7 @@ jobs:
             Files/**
             Stimulsoft/**
             bin/roslyn/**
+            react-app/**
             bin/Extention.dll
             bin/Kavenegar.dll
             bin/Microsoft.AspNet.FriendlyUrls.dll
