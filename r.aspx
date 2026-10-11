@@ -224,21 +224,17 @@
         sendRequest(route, token, function (res) {
             if (res.success) {
                 if (res.data.type === 'RulesAcceptance') {
-                    setTimeout(function () {
-                        window.location.href = `Panels/Customer/ProjectRules.aspx?t=${token}`;
-                    }, 256);
+                    window.location.href = `Panels/Customer/ProjectRules.aspx?t=${token}`;
                     return;
                 } else {
                     let data = res.data;
 
                     if (data.redirectUrl) {
-                        setTimeout(function () {
-                            window.location.href = data.redirectUrl;
-                        }, 256);
+                        window.location.href = data.redirectUrl;
                         return;
                     } else {
                         $('#lblTitle').html(data.title);
-                        $('#lblPrice').html(PersianCurrencyFormatted(data.price) + ' ' + data.priceUnitText);
+                        $('#lblPrice').html(data.priceUnitText);
                     }
 
                 }
@@ -286,8 +282,8 @@
                 if (res.Result) {
                     setTimeout(function () {
                         hideProgress();
-                        window.location = '/' + res.Url;
                     }, 110);
+                    window.location = '/' + res.Url;
                 } else {
                     toastr.error(res.Message, "خطا");
                     hideProgress();
@@ -423,9 +419,7 @@
         let route = baseUrl + `/PaymentGateway/Create`;
         sendRequest(route, token, function (res) {
             if (res.success) {
-                setTimeout(function () {
-                    window.location.href = res.data;
-                }, 256);
+                window.location.href = res.data;
             } else {
                 alert(res.message);
             }
