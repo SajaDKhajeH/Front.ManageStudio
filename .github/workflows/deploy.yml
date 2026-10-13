@@ -60,11 +60,13 @@ jobs:
 
       # آپلود با Exclude
       - name: Deploy via FTP (with excludes)
-        uses: SamKirkland/FTP-Deploy-Action@4.3.3
+        uses: SamKirkland/FTP-Deploy-Action@4.3.5
         with:
           server:   ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME_Stage }}
           password: ${{ secrets.FTP_PASSWORD_Stage }}
+          protocol: ftp
+          timeout: 600000
           dangerous-clean-slate: false
           local-dir: ./publish/
           server-dir: /
