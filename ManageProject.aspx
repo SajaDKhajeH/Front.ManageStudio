@@ -954,7 +954,7 @@
        
         <div class="project-footer">
           ثبت توسط: ${item.creator} - ${item.creationDate} ساعت ${item.creationTime}
-         ${item.debt ? `<span class="badge bg-danger" data-amount="${item.debtAmount}">${`بدهی: ${Number(item.debtAmount).toLocaleString()} تومان`}</span>` : ''}
+         ${item.debt ? `<span class="badge bg-danger" data-amount="${item.debtAmount}">${`بدهی: ${Number(item.debtAmount).toLocaleString()} ${getCurrency()}`}</span>` : ''}
             <div class="d-flex align-items-center gap-2 flex-nowrap">
                 <button onclick="btnChecklistClicked('${item.id}');" class="btn btn-sm btn-light-info">
                     <i class="bi bi-check2"></i> چک لیست
