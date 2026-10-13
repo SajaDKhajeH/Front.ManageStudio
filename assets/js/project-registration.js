@@ -2607,7 +2607,7 @@ async function loadPaymentsAsync() {
 function renderInvoices(invoices) {
     const total = invoices.reduce((s, i) => s + (Number(i.price) || 0), 0);
     const discount = invoices.reduce((s, i) => s + (Number(i.discount) || 0), 0);
-    const payable = total - discount;
+    const payable = invoices.reduce((s, i) => s + (Number(i.finalPrice) || 0), 0);
     setCurrencyText('sumInvoices', total);
     setCurrencyText('sumDiscounts', discount);
     setCurrencyText('sumPayable', payable);
@@ -2623,8 +2623,8 @@ function renderInvoices(invoices) {
                 <small class="text-muted ms-2">${escapeHtml(convertEnglishToPersianNumbers(inv.date || ''))}</small>
             </div>
             <div class="d-flex align-items-center gap-2">
-                <span class="fw-bold">${toToman(inv.price)}</span>
-                ${Number(inv.discount) > 0 ? `<span class="badge bg-danger">تخفیف ${toToman(inv.discount)}</span>` : ''}
+                <span class="fw-bold">${toValidCurrency(inv.price)}</span>
+                ${Number(inv.discount) > 0 ? `<span class="badge bg-danger">تخفیف ${toValidCurrency(inv.discount)}</span>` : ''}
 
             <button type="button" class="btn btn-icon btn-sm btn-light-info w-25px h-25px" onclick="showInvoiceDetail(${inv.id})" title="جزئیات">
                 <i class="bi bi-eye fs-7"></i>
@@ -2659,8 +2659,8 @@ function showInvoiceDetail(id) {
             <tr>
                 <td>${item.productTitle}</td>
                 <td>${item.count}</td>
-                <td>${toToman(item.price)}</td>
-                <td>${toToman(item.count * item.price)}</td>
+                <td>${toValidCurrency(item.price)}</td>
+                <td>${toValidCurrency(item.count * item.price)}</td>
             </tr>
         `).join('');
 
@@ -2675,7 +2675,11 @@ function showInvoiceDetail(id) {
                 <thead><tr><th>شرح</th><th>تعداد</th><th>قیمت واحد</th><th>جمع</th></tr></thead>
                 <tbody>${rows}</tbody>
             </table>
-            <div class="text-end"><strong>مبلغ نهایی: ${toToman(sumInvoice - inv.sumDiscount)}</strong></div>
+            ${(
+            inv.taxPercent == 0 ?
+                `<div class="text-end"><strong>مبلغ نهایی: ${toValidCurrency(sumInvoice - inv.sumDiscount)}</strong></div>` :
+                `<div class="text-end"><strong>مبلغ نهایی با احتساب مالیات: ${toValidCurrency(inv.finalPrice)}</strong></div>`
+            )}
         `);
         // }).fail(function () {
         //     $('#invoiceDetailBody').html('<div class="alert alert-danger">خطا در دریافت اطلاعات</div>');
@@ -2697,7 +2701,7 @@ function renderPayments(payments) {
     list.innerHTML = payments.map(p => `
         <li class="d-flex justify-content-between align-items-center py-2 border-bottom">
             <div>
-                <span class="fw-bold">${toToman(p.price)}</span>
+                <span class="fw-bold">${toValidCurrency(p.price)}</span>
                 <small class="text-muted ms-2">${escapeHtml(p.payType || '')}</small>
                 ${p.trackingCode ? `<small class="text-muted">کد: ${escapeHtml(p.trackingCode)}</small>` : ''}
                 <small class="text-muted d-block">${escapeHtml(convertEnglishToPersianNumbers(p.dateTime || ''))} · ${escapeHtml(p.creator || '')}</small>
@@ -3012,16 +3016,16 @@ async function loadSmsAsync() {
 
 function setCurrencyText(id, val) {
     const el = document.getElementById(id);
-    if (el) el.textContent = toToman(val);
+    if (el) el.textContent = toValidCurrency(val);
 }
 
 
 function onFamilyChanged() {
 
 }
-function toToman(value) {
+function toValidCurrency(value) {
     const n = Number(value) || 0;
-    return n.toLocaleString('fa-IR') + ' تومان';
+    return n.toLocaleString('fa-IR') + ` ${getCurrency()}`;
 }
 function toggleEmpty(emptyId, show, msg) {
     const el = document.getElementById(emptyId);
