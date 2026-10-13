@@ -2607,7 +2607,7 @@ async function loadPaymentsAsync() {
 function renderInvoices(invoices) {
     const total = invoices.reduce((s, i) => s + (Number(i.price) || 0), 0);
     const discount = invoices.reduce((s, i) => s + (Number(i.discount) || 0), 0);
-    const payable = total - discount;
+    const payable = invoices.reduce((s, i) => s + (Number(i.finalPrice) || 0), 0);
     setCurrencyText('sumInvoices', total);
     setCurrencyText('sumDiscounts', discount);
     setCurrencyText('sumPayable', payable);
@@ -2675,7 +2675,11 @@ function showInvoiceDetail(id) {
                 <thead><tr><th>شرح</th><th>تعداد</th><th>قیمت واحد</th><th>جمع</th></tr></thead>
                 <tbody>${rows}</tbody>
             </table>
-            <div class="text-end"><strong>مبلغ نهایی: ${toToman(sumInvoice - inv.sumDiscount)}</strong></div>
+            ${(
+            inv.taxPercent == 0 ?
+                `<div class="text-end"><strong>مبلغ نهایی: ${toToman(sumInvoice - inv.sumDiscount)}</strong></div>` :
+                `<div class="text-end"><strong>مبلغ نهایی با احتساب مالیات: ${toToman(inv.finalPrice)}</strong></div>`
+            )}
         `);
         // }).fail(function () {
         //     $('#invoiceDetailBody').html('<div class="alert alert-danger">خطا در دریافت اطلاعات</div>');
