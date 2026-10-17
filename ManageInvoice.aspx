@@ -302,9 +302,9 @@
                                     <th class="min-w-80px">شماره فاکتور</th>
                                     <th class="min-w-130px">عنوان مشتری</th>
                                     <th class="min-w-80px">تاریخ ثبت</th>
-                                    <th class="min-w-100px">مجموع فاکتور</th>
-                                    <th class="min-w-100px">مجموع تخفیف</th>
-                                    <th class="min-w-100px">مبلغ قابل پرداخت</th>
+                                    <th class="min-w-100px" id="col-i-sum">مجموع فاکتور</th>
+                                    <th class="min-w-100px" id="col-i-discount">مجموع تخفیف</th>
+                                    <th class="min-w-100px" id="col-i-payable">مبلغ قابل پرداخت</th>
                                     <th class="min-w-150px">وضعیت مالی</th>
                                     <th class="min-w-130px">عملیات</th>
                                 </tr>
@@ -520,12 +520,16 @@
             GetInfoForEditFactor(invoiceId);
         }
         function onInvoiceSaveChange() {
-            setTimeout(function() {
+            setTimeout(function () {
                 loadTableDataFacotrs();
             }, 14);
         }
 
         function fillInfo() {
+            const c = getCurrency();
+            $('#col-i-sum').html(`مجموع فاکتور(${c})`);
+            $('#col-i-discount').html(`مجموع تخفیف(${c})`);
+            $('#col-i-payable').html(`مبلغ قابل پرداخت(${c})`);
             fillInvoiceCreatorsCMBAsync('filter_Causer', false);
             setupFamilySelector('selector_family');
         }
