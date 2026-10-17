@@ -602,7 +602,7 @@
                         const depositHtml = deposit > 0
                             ? `<span class="appt-deposit-badge" style="display: inline-flex; align-items: center; gap: 4px; background: #dcfce7; color: #15803d; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 600;">
                          <i class="fa-solid fa-receipt" style="font-size: 10px;"></i>
-                         ${toPersianNum(deposit.toLocaleString('en-US').replace(/,/g, '٬'))} تومان
+                         ${toPersianNum(deposit.toLocaleString('en-US').replace(/,/g, '٬'))} ${getCurrency()}
                        </span>`
                             : '';
 
