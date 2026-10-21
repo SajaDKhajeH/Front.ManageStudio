@@ -7,7 +7,7 @@
     <div class="d-flex-column-auto flex-fill">
         <div id="kt_content_container">
             <div class="card">
-                <div class="card mb-5 shadow-sm">
+                <div class="card mb-5 shadow-sm d-none" id="project-status-time-line">
                     <div class="card-body p-8">
                         <!-- نوار تب‌ها -->
                         <ul class="nav nav-pills nav-pills-custom mb-5 d-flex flex-nowrap gap-2 justify-content-center"
@@ -602,6 +602,32 @@
                 </div>
             </form>
 
+        </div>
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     مودال چک‌لیست انتقال مرحله آماده‌سازی (پورت از AddEditProject_Old)
+     ══════════════════════════════════════════════════════════ -->
+<div class="modal fade" id="checklistModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">تکمیل چک‌لیست انتقال کارت</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button>
+            </div>
+            <div class="modal-body">
+                <form id="checklistForm">
+                    <div class="d-flex align-items-center mb-2" style="font-size: 14px;">
+                        <input type="checkbox" id="item1" class="form-check-input me-2" style="width: 16px; height: 16px;">
+                        <label for="item1" class="form-check-label">بررسی صحت اطلاعات</label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="checklistCancel" class="btn btn-secondary" data-bs-dismiss="modal">لغو</button>
+                <button type="button" id="checklistSubmit" class="btn btn-primary" data-bs-dismiss="modal" disabled>ثبت</button>
+            </div>
         </div>
     </div>
 </div>

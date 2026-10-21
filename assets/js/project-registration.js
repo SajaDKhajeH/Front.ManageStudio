@@ -79,6 +79,7 @@ document.addEventListener('DOMContentLoaded', async function () {
     }
     applyRoleBasedVisibility();
     wireLogModal();
+    setupChecklistModal();
     hideProgress();
 });
 
@@ -2904,6 +2905,21 @@ async function loadProjectAsync() {
 }
 
 function fillFormFromProject(d) {
+    $('#project-status-time-line').removeClass('d-none');
+    getStatusesAsync(d.projectStatusId);
+    if (d.showDesignerSteps) {
+        $('#tabnav_photo').removeClass('d-none');
+        getStepsAsync(d.designerStepId, 'photo_status_timeline', DesignerSteps);
+    }
+    if (d.showEditorSteps) {
+        $('#tabnav_film').removeClass('d-none');
+        getStepsAsync(d.editorStepId, 'film_status_timeline', EditorSteps);
+    }
+    if (d.showAlbumDesignerSteps) {
+        $('#tabnav_album').removeClass('d-none');
+        getStepsAsync(d.albumDesignerStepId, 'album_status_timeline', AlbumSteps);
+    }
+
     // re-init family selector with the project's family
     setupFamilySelector('project_family', d.familyId, onFamilyChanged);
 
@@ -3074,4 +3090,441 @@ function fillAlbumTypeSelect(cid) {
     if (!sel) return;
     sel.querySelectorAll('option:not([value=""])').forEach(o => o.remove());
     cacheAlbumTypes.forEach(x => sel.appendChild(new Option(x.title, x.id)));
+}
+
+
+// ════════════════════════════════════════════════════════════════════
+//  تایم‌لاین وضعیت پروژه و مراحل آماده‌سازی (پورت از AddEditProject_Old)
+//  تغییر وضعیت پروژه: PATCH /Project/ChangeStatus
+//  تغییر مرحله آماده‌سازی: PATCH /ProjectWorker/Change{Designer|Editor|Album}Step
+// ════════════════════════════════════════════════════════════════════
+const DesignerSteps = '120';
+const EditorSteps = '130';
+const AlbumSteps = '140';
+
+let statusColors = [];
+let stepColors = [];
+let currentStepId = 0;
+
+function changeProjectStatus(statusId, number, isClicked) {
+    if (isClicked) {
+        showProgress();
+        let changeProjectStatusCommand =
+        {
+            id: projectId,
+            statusId: statusId
+        };
+
+        let route = '/Project/ChangeStatus';
+        ajaxAuthCall('PATCH', route, changeProjectStatusCommand, function (res) {
+            hideProgress();
+            if (!res.success) {
+                ShowError(res.message);
+                return;
+            }
+            toastr.success('تغییر وضعیت پروژه ذخیره شد');
+            showChangeProjectStatus(number);
+            setTimeout(function () {
+                window.location.reload();
+            }, 59);
+        });
+    } else {
+        showChangeProjectStatus(number);
+    }
+}
+
+function showChangeProjectStatus(number) {
+    const allSteps = document.querySelectorAll('.status-step');
+    const selectedStep = document.querySelector(`.status-step[data-status="${number}"]`);
+    const selectedOrder = parseInt(selectedStep.getAttribute('data-order'));
+
+    // ریست همه
+    allSteps.forEach(step => {
+        step.classList.remove('active', 'completed');
+        const circle = step.querySelector('.status-circle');
+        const title = step.querySelector('h6');
+        const number = circle.querySelector('span');
+
+        circle.style.width = '50px';
+        circle.style.height = '50px';
+        circle.style.background = step.color;
+        number.style.color = '#A1A5B7';
+        title.style.color = '#A1A5B7';
+    });
+
+    // علامت‌گذاری مراحل گذشته
+    allSteps.forEach(step => {
+        const order = parseInt(step.getAttribute('data-order'));
+        const circle = step.querySelector('.status-circle');
+        const number = circle.querySelector('span');
+        const title = step.querySelector('h6');
+
+        if (order < selectedOrder) {
+            step.classList.add('completed');
+            circle.style.background = step.color;
+            number.style.color = 'white';
+            title.style.color = step.color;
+        }
+    });
+
+    // فعال کردن وضعیت فعلی
+    selectedStep.classList.add('active');
+    const activeCircle = selectedStep.querySelector('.status-circle');
+    const activeNumber = activeCircle.querySelector('span');
+    const activeTitle = selectedStep.querySelector('h6');
+    let selectedItem = statusColors[number - 1];
+
+    activeCircle.style.background = selectedItem.color;
+    activeNumber.style.color = 'white';
+    activeTitle.style.color = '#181C32';
+
+    // به‌روزرسانی خط پیشرفت
+    const progressLine = document.getElementById('progress_line');
+    const progressPercent = ((selectedOrder - 1) / (allSteps.length - 1)) * 100;
+    progressLine.style.width = progressPercent + '%';
+
+    // تغییر رنگ خط پیشرفت بر اساس وضعیت
+    if (selectedItem.failed) {
+        progressLine.style.background = selectedItem.color;
+    } else if (selectedItem.isSuccess) {
+        progressLine.style.background = selectedItem.color;
+    } else {
+        progressLine.style.background = 'linear-gradient(to left, ' + selectedItem.color + ', #50CD89)';
+    }
+}
+
+async function getStatusesAsync(projectStatusId) {
+    let html =
+        `
+ <!-- خط پیشرفت پس‌زمینه -->
+ <div class="position-absolute top-50 start-0 translate-middle-y" style="height: 6px; background: #E4E6EF; z-index: 0; width: calc(100% - 80px); right: 40px;"></div>
+
+ <!-- خط پیشرفت رنگی (تا وضعیت فعلی) -->
+ <div class="position-absolute top-50 start-0 translate-middle-y" id="progress_line" style="height: 6px; background: linear-gradient(to left, #3E97FF, #50CD89); z-index: 0; width: 0%; right: 40px; transition: width 0.5s ease;"></div>
+            `;
+
+
+    $('#project_status_timeline').html('');
+    let route = '/ProjectStatus/GetAllProjectStatuses';
+    await ajaxGet(route, function (items) {
+        statusColors = items;
+        for (var i = 0; i < items.length; i++) {
+            const number = i + 1;
+            var item = items[i];
+            html +=
+                `
+ <div class="status-step text-center position-relative" data-status="${number}" data-order="${number}" onclick="changeProjectStatus(${item.id},${number}, true)" style="z-index: 1; flex: 1;">
+     <div class="status-circle mx-auto mb-3 d-flex align-items-center justify-content-center"
+         style="width: 50px; height: 50px; border-radius: 50%; background: ${item.color}; border: 4px solid #fff; cursor: pointer; transition: all 0.3s; box-shadow: 0 2px 8px rgba(0,0,0,0.15);">
+         <span class="text-white fw-bold fs-5">${number}</span>
+     </div>
+     <h6 class="fw-semibold text-gray-800 mb-0">${item.title}</h6>
+ </div>
+                `;
+        }
+        $('#project_status_timeline').html(html);
+
+        setTimeout(function () {
+            if (projectStatusId) {
+                for (var i = 0; i < items.length; i++) {
+                    var item = items[i];
+                    if (projectStatusId && item.id === projectStatusId) {
+                        changeProjectStatus(projectStatusId, i + 1, false);
+                    }
+                }
+            } else {
+                if (items && items.length > 0) {
+                    changeProjectStatus(items[0].id, 1, false);
+                }
+            }
+        }, 512);
+    });
+}
+
+async function getStepsAsync(stepId, htmlId, stepTypeId) {
+    if (currentStepId == 0) {
+        currentStepId = stepId;
+    }
+
+    let html =
+        `
+<!-- خط پیشرفت پس‌زمینه -->
+<div class="position-absolute top-50 start-0 translate-middle-y" style="height: 6px; background: #E4E6EF; z-index: 0; width: calc(100% - 80px); right: 40px;"></div>
+
+<!-- خط پیشرفت رنگی (تا وضعیت فعلی) -->
+<div class="position-absolute top-50 start-0 translate-middle-y" id="progress_step_line_${stepTypeId}" style="height: 6px; background: linear-gradient(to left, #3E97FF, #50CD89); z-index: 0; width: 0%; right: 40px; transition: width 0.5s ease;"></div>
+           `;
+
+
+    $(`#${htmlId}`).html('');
+    let route;
+    if (stepTypeId === DesignerSteps) {
+        route = '/ProjectWorker/GetDesignerStepsWithDetail';
+    } else if (stepTypeId === EditorSteps) {
+        route = '/ProjectWorker/GetEditorStepsWithDetail';
+    } else if (stepTypeId === AlbumSteps) {
+        route = '/ProjectWorker/GetAlbumDesignerStepsWithDetail';
+    }
+
+    await ajaxGet(route, function (res) {
+        var items = res.data;
+        stepColors = items;
+        for (var i = 0; i < items.length; i++) {
+            const number = i + 1;
+            var item = items[i];
+            html +=
+                `
+<div class="worker-step_${stepTypeId} text-center position-relative" data-status="${number}" data-order="${number}" onclick="changeStep(${item.id},${stepTypeId},${number}, true)" style="z-index: 1; flex: 1;">
+    <div class="status-circle mx-auto mb-3 d-flex align-items-center justify-content-center"
+        style="width: 50px; height: 50px; border-radius: 50%; background: ${item.color}; border: 4px solid #fff; cursor: pointer; transition: all 0.3s; box-shadow: 0 2px 8px rgba(0,0,0,0.15);">
+        <span class="text-white fw-bold fs-5">${number}</span>
+    </div>
+    <h6 class="fw-semibold text-gray-800 mb-0">${item.title}</h6>
+</div>
+               `;
+        }
+        $(`#${htmlId}`).html(html);
+
+        setTimeout(function () {
+            if (stepId) {
+                for (var i = 0; i < items.length; i++) {
+                    var item = items[i];
+                    if (stepId && item.id === stepId) {
+                        changeStep(stepId, stepTypeId, i + 1, false);
+                    }
+                }
+            } else {
+                if (items && items.length > 0) {
+                    changeStep(items[0].id, stepTypeId, 1, false);
+                }
+            }
+        }, 512);
+    });
+}
+
+function changeStep(targetStepId, stepTypeId, number, isClicked) {
+    if (isClicked) {
+        showProgress();
+        let changeStepCommand =
+        {
+            id: projectId,
+            targetStepId: targetStepId
+        };
+
+        let route;
+
+        if (stepTypeId == DesignerSteps) {
+            route = '/ProjectWorker/ChangeDesignerStep';
+        } else if (stepTypeId == EditorSteps) {
+            route = '/ProjectWorker/ChangeEditorStep';
+        } else if (stepTypeId == AlbumSteps) {
+            route = '/ProjectWorker/ChangeAlbumStep';
+        }
+        ajaxAuthCall('PATCH', route, changeStepCommand, function (res) {
+            hideProgress();
+            if (!res.success) {
+                ShowError(res.message);
+                return;
+            }
+
+
+            let data = res.data;
+            let isGoingNext = true;
+
+            if (data.hasUnDoneCheckList && isGoingNext) {
+                // ریست چک‌لیست
+                let htmlCheckList = data.checkList.map(item =>
+                    `
+                                <div class="d-flex align-items-center mb-2" style="font-size: 14px;">
+                                    <input type="checkbox" id="${item.itemId}" ${(item.isDone ? "checked" : "")} class="form-check-input me-2" style="width: 16px; height: 16px;">
+                                    <label for="${item.itemId}" class="form-check-label">${item.title}</label>
+                                </div>
+                            `
+                ).join('');
+
+                $('#checklistForm').attr('projectId', projectId);
+                $('#checklistForm').attr('number', number);
+                $('#checklistForm').attr('stepTypeId', stepTypeId);
+                $('#checklistForm').attr('currentStep', currentStepId);
+                $('#checklistForm').attr('targetStep', targetStepId);
+
+                $('#checklistForm').html(htmlCheckList);
+
+                const checklistForm = document.getElementById('checklistForm');
+                checklistForm.reset();
+                document.getElementById('checklistSubmit').disabled = true;
+
+                const checklistModal = new bootstrap.Modal(document.getElementById('checklistModal'));
+                checklistModal.show();
+            } else {
+                currentStepId = targetStepId;
+                let msg = '';
+                if (stepTypeId == DesignerSteps) {
+                    msg = 'مرحله آماده سازی عکس تغییر کرد';
+                } else if (stepTypeId == EditorSteps) {
+                    msg = 'مرحله آماده سازی فیلم تغییر کرد';
+                } else if (stepTypeId == AlbumSteps) {
+                    msg = 'مرحله آماده سازی آلبوم تغییر کرد';
+                }
+                toastr.success(msg);
+                showChangeStep(number, stepTypeId);
+            }
+
+        });
+    } else {
+        showChangeStep(number, stepTypeId);
+    }
+}
+
+function showChangeStep(number, stepTypeId) {
+    const allSteps = document.querySelectorAll(`.worker-step_${stepTypeId}`);
+    const selectedStep = document.querySelector(`.worker-step_${stepTypeId}[data-status="${number}"]`);
+    const selectedOrder = parseInt(selectedStep.getAttribute('data-order'));
+
+    // ریست همه
+    allSteps.forEach(step => {
+        step.classList.remove('active', 'completed');
+        const circle = step.querySelector('.status-circle');
+        const title = step.querySelector('h6');
+        const number = circle.querySelector('span');
+
+        circle.style.width = '50px';
+        circle.style.height = '50px';
+        circle.style.background = step.color;
+        number.style.color = '#A1A5B7';
+        title.style.color = '#A1A5B7';
+    });
+
+    // علامت‌گذاری مراحل گذشته
+    allSteps.forEach(step => {
+        const order = parseInt(step.getAttribute('data-order'));
+        const circle = step.querySelector('.status-circle');
+        const number = circle.querySelector('span');
+        const title = step.querySelector('h6');
+
+        if (order < selectedOrder) {
+            step.classList.add('completed');
+            circle.style.background = step.color;
+            number.style.color = 'white';
+            title.style.color = step.color;
+        }
+    });
+
+    // فعال کردن وضعیت فعلی
+    selectedStep.classList.add('active');
+    const activeCircle = selectedStep.querySelector('.status-circle');
+    const activeNumber = activeCircle.querySelector('span');
+    const activeTitle = selectedStep.querySelector('h6');
+    let selectedItem = stepColors[number - 1];
+
+    activeCircle.style.background = selectedItem.color;
+    activeNumber.style.color = 'white';
+    activeTitle.style.color = '#181C32';
+
+    // به‌روزرسانی خط پیشرفت
+    const progressLine = document.getElementById(`progress_step_line_${stepTypeId}`);
+    const progressPercent = ((selectedOrder - 1) / (allSteps.length - 1)) * 100;
+    progressLine.style.width = progressPercent + '%';
+
+
+    progressLine.style.background = selectedItem.color;
+    progressLine.style.background = 'linear-gradient(to left, ' + selectedItem.color + ', #50CD89)';
+}
+
+function setupChecklistModal() {
+    const checklistModal = new bootstrap.Modal(document.getElementById('checklistModal'));
+    const checklistSubmit = document.getElementById('checklistSubmit');
+    const checklistCancel = document.getElementById('checklistCancel');
+    const checklistForm = document.getElementById('checklistForm');
+
+    // بررسی وضعیت چک‌باکس‌ها برای فعال/غیرفعال کردن دکمه ثبت
+    checklistForm.addEventListener('change', () => {
+        const allChecked = [...checklistForm.querySelectorAll('input[type="checkbox"]')].every(chk => chk.checked);
+        checklistSubmit.disabled = !allChecked;
+    });
+
+    checklistSubmit.addEventListener('click', () => {
+
+        let projectId = $('#checklistForm').attr('projectId');
+        if (!projectId) {
+            toastr.error('شناسه پروژه سمت کلاینت یافت نشد!');
+            return;
+        }
+        let data = [];
+        $('#checklistForm input').each(function () {
+
+            data.push({
+                id: this.id,
+                isDone: $(this).is(':checked')
+            });
+        });
+
+        let currentStep = $('#checklistForm').attr('currentStep');
+        let targetStep = $('#checklistForm').attr('targetStep');
+        let stepTypeId = $('#checklistForm').attr('stepTypeId');
+        let number = $('#checklistForm').attr('number');
+
+
+        let checkListDoneCommand =
+        {
+            items: data,
+            projectId: projectId,
+            currentStep: currentStep,
+            targetStep: targetStep
+        };
+
+        let btn = $(checklistSubmit);
+        let defaultText = btn.html();
+        function setDisable() {
+            btn.attr('disabled', 'disabed');
+            btn.html('لطفاً منتظر بمانید ...');
+        }
+        function setEnable(success) {
+            btn.removeAttr('disabled');
+            btn.html(defaultText);
+            if (success) {
+                showChangeStep(number, stepTypeId);
+            } else {
+                $(checklistCancel).trigger('click');
+            }
+        }
+        setDisable();
+
+        let method = 'PUT';
+        let route;
+
+        if (stepTypeId == DesignerSteps) {
+            route = '/ProjectWorker/DesignerSetCheckListDone';
+        } else if (stepTypeId == EditorSteps) {
+            route = '/ProjectWorker/EditorSetCheckListDone';
+        } else if (stepTypeId == AlbumSteps) {
+            route = '/ProjectWorker/AlbumDesignerSetCheckListDone';
+        }
+
+        ajaxAuthCall(method, route, checkListDoneCommand, function (res) {
+            if (res.success) {
+                currentStepId = targetStep;
+                setEnable(true);
+                $('#checklistModal').modal('hide');
+                toastr.success("ذخیره چک لیست با موفقیت انجام شد");
+
+            } else {
+                ShowError(res.message);
+                setEnable(false);
+            }
+        }, function (err) {
+            console.log(err);
+            setEnable(false);
+        });
+
+    });
+
+    checklistCancel.addEventListener('click', () => {
+
+    });
+
+    // اگه مودال بسته بشه بدون ثبت هم کارت برگرده
+    document.getElementById('checklistModal').addEventListener('hidden.bs.modal', () => {
+
+    });
 }
