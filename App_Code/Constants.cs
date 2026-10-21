@@ -9,5 +9,5 @@ public class Constants
             return ConfigurationSettings.AppSettings["ApiBaseUrl"];
         }
     }
-    public static string Version = "2026.10.13.2";
+    public static string Version = "2026.10.21.1";
 }
