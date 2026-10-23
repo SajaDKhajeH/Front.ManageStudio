@@ -1253,10 +1253,6 @@ function saveProject() {
                 projectId = String(newProjectId);
                 // assign server time ids are unknown; uploads already happened inline for new files
                 // (for a brand-new project, files are uploaded after first save below)
-
-                //TODO:
-                // await uploadPendingFilesForAllTimes();
-                // ajaxAuthCall('PATCH', `/Project/SetProjectSubmitStatus?id=${projectId}`, null, () => { });
             }
             showNotification('success', 'پروژه با موفقیت ذخیره شد');
             if (isUpdate) {
