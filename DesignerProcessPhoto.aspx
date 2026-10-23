@@ -1401,6 +1401,7 @@
             $('#logsModal').attr('projectId', projectId);
 
             renderLogs();
+            new bootstrap.Modal(document.getElementById('logsModal')).show();
         }
 
         function renderLogs() {
@@ -1435,7 +1436,6 @@
                     tbody.appendChild(tr);
                 });
 
-                new bootstrap.Modal(document.getElementById('logsModal')).show();
 
             }, function (err) {
                 ajaxCallErrorLog(err);
