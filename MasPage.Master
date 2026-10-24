@@ -4161,7 +4161,7 @@
              <td>${item.productGroupTitle}-${item.productTitle}</td>
              <td><input type="number" value="${item.count}" min="1" max="100" onchange="updateCount(${index}, this.value)"></td>
              <td><input type="text" value="${CurrencyFormatted(item.price)}" onkeyup="TextFormatPrice(this)" onchange="updateFee(${index}, this.value)" min="1" max="100000000"></td>
-             <td><input type="text" value="${""/*item.desc*/}"></td>
+             <td><input type="text" value="${(item.desc || '').replaceAll('"', '&quot;')}" onchange="updateDesc(${index}, this.value)"></td>
              <td><button class="btn btn-danger" onclick="removeItem(${index})">حذف</button></td>
          `;
                 tbody.appendChild(row);
@@ -4221,6 +4221,9 @@
             price = price.replaceAll(",", "");
             Productitems[index].price = parseFloat(price, 10000000000);
             updateTable();
+        }
+        function updateDesc(index, desc) {
+            Productitems[index].desc = desc;
         }
 
         function updateProductPrice(index, price) {
