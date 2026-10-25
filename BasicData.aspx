@@ -391,6 +391,33 @@
                 </div>
             </div>
         </div>
+        <%--مدال پیام‌های اختصاصی نوع پروژه--%>
+        <div class="modal fade" id="kt_modal_projecttype_messages" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+                <div class="modal-content">
+                    <!-- Modal Header -->
+                    <div class="modal-header bg-light border-bottom-0">
+                        <h5 class="modal-title font-weight-bold" id="projecttypeMessagesTitle">پیام‌های اختصاصی نوع پروژه</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+
+                    <!-- Modal Body -->
+                    <div class="modal-body px-4" id="projecttypeMessagesContainer">
+                        <div class="text-muted text-center py-5">در حال دریافت اطلاعات ...</div>
+                    </div>
+
+                    <!-- Modal Footer -->
+                    <div class="modal-footer bg-light d-flex justify-content-between border-top-0 px-4">
+                        <button onclick="saveProjectTypeMessages(this);" type="button" class="btn btn-primary py-2 px-4 rounded-pill">
+                            ذخیره پیام‌ها
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary py-2 px-4 rounded-pill" data-bs-dismiss="modal">
+                            لغو
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
         <%-- مدال تقویم ساعت کاری سالن --%>
         <!-- Modal: Studio Shift & Schedule Planner -->
         <div class="modal fade" id="studioShiftScheduleModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
@@ -1255,6 +1282,7 @@
                         otherActions += `<button class='btnDataTable btnDataTable-edit' data-bs-toggle='modal' data-bs-target='#kt_modal_check_list' onclick='showCheckList(${row.id})' title='چک لیست'>📋</button>`;
                         if (filter_typeId === ProjectType) {
                             otherActions += `<button class='btnDataTable btnDataTable-edit' data-bs-toggle='modal' data-bs-target='#kt_modal_rules' onclick='showRules(${row.id})' title='قوانین'>📜</button>`;
+                            otherActions += `<button class='btnDataTable btnDataTable-edit' data-bs-toggle='modal' data-bs-target='#kt_modal_projecttype_messages' onclick='showProjectTypeMessages(${row.id})' title='پیام‌های اختصاصی این نوع پروژه'>🔔</button>`;
                         }
                     }
                     if (filter_typeId === Hall) {
@@ -1683,6 +1711,133 @@
         }
     </script>
 
+    <%--پیام‌های اختصاصی نوع پروژه--%>
+    <script>
+        let projectTypeMessages = [];
+        let projectTypeMessagesTypeId = 0;
+
+        function showProjectTypeMessages(id) {
+            let row = dataTableRows.find(r => r.id === id);
+            if (!row) return;
+
+            projectTypeMessagesTypeId = id;
+            $('#projecttypeMessagesTitle').text(`پیام‌های اختصاصی «${row.title}»`);
+            $('#projecttypeMessagesContainer')
+                .html('<div class="text-muted text-center py-5">در حال دریافت اطلاعات ...</div>');
+
+            let query = `?projectTypeId=${id}`;
+            ajaxGet('/NotificationTemplate/GetProjectTypeTemplates' + query, function (res) {
+                if (!res.success) {
+                    ShowError(res.message);
+                    return;
+                }
+
+                projectTypeMessages = res.data || [];
+                renderProjectTypeMessages();
+            }, function (err) {
+                ShowError("خطا در دریافت اطلاعات");
+            });
+        }
+
+        function renderProjectTypeMessages() {
+            const container = $('#projecttypeMessagesContainer');
+            container.empty();
+
+            projectTypeMessages.forEach((item, index) => {
+                const useCustom = item.customActive === true;
+                const customText = item.customText || item.globalText || '';
+
+                const keywordsHtml = (item.keywords || '')
+                    .split(',')
+                    .filter(k => k && k.trim())
+                    .map(k => `<span class="badge bg-secondary">${k.trim()}</span>`)
+                    .join(' ');
+
+                const div = $(`
+                    <div class="border rounded p-3 mb-3" id="ptm_${index}">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div>
+                                <span class="fw-bold fs-6">${item.title}</span>
+                                ${item.globalActive
+                                    ? '<span class="badge badge-light-success ms-2">سراسری: فعال</span>'
+                                    : '<span class="badge badge-light-danger ms-2">سراسری: غیرفعال</span>'}
+                            </div>
+                            <label class="form-check form-switch form-check-custom form-check-solid">
+                                <input class="form-check-input ptm-active" type="checkbox" ${useCustom ? 'checked' : ''} />
+                                <span class="form-check-label fw-bold text-dark">متن اختصاصی این نوع پروژه</span>
+                            </label>
+                        </div>
+                        <div class="text-muted fs-8 mb-2">کلیدواژه‌ها: ${keywordsHtml}</div>
+                        <div class="text-muted fs-8 mb-2 border-dashed border p-2 rounded" style="white-space: pre-wrap;">
+                            متن سراسری: ${item.globalText || '-'}
+                        </div>
+                        <textarea class="form-control shadow-sm ptm-text" rows="3"
+                            style="font-size: 0.9rem; border-radius: 6px;"
+                            placeholder="متن اختصاصی برای این نوع پروژه (در صورت فعال بودن، جای متن سراسری استفاده می شود)">${customText}</textarea>
+                    </div>
+                `);
+
+                container.append(div);
+            });
+        }
+
+        function saveProjectTypeMessages(button) {
+            let btn = $(button);
+            let defaultText = btn.html();
+            function setDisable() {
+                btn.attr('disabled', 'disabled');
+                btn.html('لطفاً منتظر بمانید ...');
+            }
+            function setEnable() {
+                setTimeout(() => {
+                    btn.removeAttr('disabled');
+                    btn.html(defaultText);
+                }, 256);
+            }
+
+            setDisable();
+
+            const saves = [];
+            projectTypeMessages.forEach((item, index) => {
+                const active = $(`#ptm_${index} .ptm-active`).is(':checked');
+                const text = $(`#ptm_${index} .ptm-text`).val();
+
+                // اگر متن اختصاصی فعال نیست و ردیف اختصاصی هم قبلا ساخته نشده، نیازی به ذخیره نیست
+                if (!active && !item.customTemplateId) {
+                    return;
+                }
+
+                saves.push(ajaxAuthCall('PUT', '/NotificationTemplate/UpsertProjectTypeTemplate', {
+                    key: item.key,
+                    projectTypeId: projectTypeMessagesTypeId,
+                    text: text,
+                    active: active
+                }));
+            });
+
+            if (saves.length === 0) {
+                toastr.info('تغییری برای ذخیره وجود ندارد');
+                setEnable();
+                return;
+            }
+
+            Promise.all(saves)
+                .then(responses => {
+                    const failed = responses.filter(r => r && r.success === false);
+                    if (failed.length > 0) {
+                        ShowError(failed[0].message || 'خطا در ذخیره پیام‌ها');
+                    } else {
+                        toastr.success('پیام‌های اختصاصی این نوع پروژه ذخیره شد', "موفق");
+                        $('#kt_modal_projecttype_messages').modal('hide');
+                    }
+                })
+                .catch(err => {
+                    console.log(err);
+                    ShowError('خطا در ذخیره پیام‌ها');
+                })
+                .finally(setEnable);
+        }
+    </script>
 
     <script>
         function openStudioShiftScheduleModal(hallId) {
