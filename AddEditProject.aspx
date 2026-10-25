@@ -138,7 +138,7 @@
                     <div class="card-header">
                         <h3 class="card-title">ثبت پروژه جدید</h3>
 
-                         <!-- نمایش بدهی مشتری در وسط -->
+                        <!-- نمایش بدهی مشتری در وسط -->
                         <div class="card-toolbar-center d-none" id="customerBalanceDisplay">
                             <span class="badge badge-light-danger fs-5 fw-bold py-3 px-5 currency-text">
                                 <i class="fas fa-money-bill-wave me-2"></i>
@@ -171,7 +171,47 @@
                                         <!-- مشتری -->
                                         <div class="col-md-4">
                                             <label class="form-label required">مشتری</label>
+
                                             <div class="family-selector-container" id="div_project_family">
+                                                <div class="family-search-row">
+                                                    <input type="text"
+                                                        id="project_familyDisplay"
+                                                        class="form-control"
+                                                        placeholder="نام یا شماره موبایل مشتری را بنویسید و Enter را بزنید"
+                                                        autocomplete="off"
+                                                        tabindex="1" 
+                                                        enterkeyhint="search"
+                                                        aria-describedby="trackingCustomerHelp"
+                                                        aria-controls="project_familyList"
+                                                        aria-autocomplete="list"
+                                                        aria-expanded="false"
+                                                        aria-label="نام یا شماره موبایل مشتری" />
+
+                                                    <button type="button"
+                                                        id="project_familySearchButton"
+                                                        class="family-search-button"
+                                                        aria-label="جستجوی مشتری"
+                                                        title="جستجوی مشتری">
+                                                        <i class="fa-solid fa-magnifying-glass"
+                                                            aria-hidden="true"></i>
+                                                        <span>جستجو</span>
+                                                    </button>
+                                                </div>
+
+                                                <div class="family-tags-container"
+                                                    id="project_familyTags">
+                                                </div>
+
+                                                <div class="popup-box-family"
+                                                    id="project_familypopupBox">
+                                                    <ul class="family-list"
+                                                        id="project_familyList">
+                                                    </ul>
+                                                </div>
+                                            </div>
+
+
+                                            <%--<div class="family-selector-container" id="div_project_family">
                                                 <input type="text" id="project_familyDisplay"
                                                     class="form-control"
                                                     placeholder="نام مشتری را بنویسید..."
@@ -181,7 +221,7 @@
                                                 <div class="popup-box-family" id="project_familypopupBox">
                                                     <ul class="family-list" id="project_familyList"></ul>
                                                 </div>
-                                            </div>
+                                            </div>--%>
                                         </div>
 
                                         <!-- نوع پروژه -->
@@ -260,13 +300,13 @@
                                 </button>
                             </div>
 
-                            <div id="projectTimesSummary" class="time-summary-bar" style="display:none;"></div>
+                            <div id="projectTimesSummary" class="time-summary-bar" style="display: none;"></div>
                             <!-- لیست تایم‌ها -->
                             <div id="projectTimesContainer" class="mt-4">
                                 <!-- تایم‌ها به صورت داینامیک اضافه می‌شوند -->
                             </div>
 
-                            
+
 
                             <div class="empty-state text-center py-10" id="emptyTimesState">
                                 <i class="fas fa-calendar-alt fs-3x text-muted mb-3"></i>
@@ -283,7 +323,7 @@
                             <div class="section-title">
                                 <span class="badge badge-light-info badge-lg">مرحله 3</span>
                                 <h4 class="ms-3 mb-0">مالی</h4>
-                                <h4 class="ms-3 mb-0"  id="save-project-alert-step-3" style="color:red">(ابتدا پروژه را ذخیره کنید)</h4>
+                                <h4 class="ms-3 mb-0" id="save-project-alert-step-3" style="color: red">(ابتدا پروژه را ذخیره کنید)</h4>
                             </div>
 
                             <div id="div-step-3" class="row g-4 mt-2 d-none">
@@ -352,11 +392,11 @@
                         </div>
 
                         <div class="section-wrapper mt-4">
-                             <div class="section-title">
-                                 <span class="badge badge-light-warning badge-lg">مرحله 4</span>
-                                 <h4 class="ms-3 mb-0">اطلاعات بیشتر</h4>
-                                <h4 class="ms-3 mb-0" id="save-project-alert-step-4" style="color:red">(ابتدا پروژه را ذخیره کنید)</h4>
-                             </div>
+                            <div class="section-title">
+                                <span class="badge badge-light-warning badge-lg">مرحله 4</span>
+                                <h4 class="ms-3 mb-0">اطلاعات بیشتر</h4>
+                                <h4 class="ms-3 mb-0" id="save-project-alert-step-4" style="color: red">(ابتدا پروژه را ذخیره کنید)</h4>
+                            </div>
                             <div id="div-step-4" class="row g-4 d-none">
                                 <!-- لاگ‌های پروژه -->
                                 <div class="col-md-6">
@@ -555,82 +595,81 @@
     <!-- ══════════════════════════════════════════════════════════
      مودال ثبت لاگ جدید (ساده‌شده)
      ══════════════════════════════════════════════════════════ -->
-<div class="modal fade" id="kt_modal_add_log" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered mw-500px">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3 class="modal-title">
-                    <i class="fas fa-plus-circle text-warning me-2"></i>
-                    ثبت لاگ
-                </h3>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
+    <div class="modal fade" id="kt_modal_add_log" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered mw-500px">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title">
+                        <i class="fas fa-plus-circle text-warning me-2"></i>
+                        ثبت لاگ
+                    </h3>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
 
-            <form id="kt_modal_add_log_form">
-                <div class="modal-body">
-                    
-                    <!-- توضیحات -->
-                    <div class="mb-3">
-                        <label class="form-label required">توضیحات</label>
-                        <textarea 
-                            class="form-control" 
-                            name="logText" 
-                            id="logText" 
-                            rows="6" 
-                            placeholder="توضیحات خود را وارد کنید..."
-                            required></textarea>
-                        <div class="form-text">حداقل ۱۰ کاراکتر</div>
-                        <div class="invalid-feedback">توضیحات را وارد کنید (حداقل ۱۰ کاراکتر)</div>
+                <form id="kt_modal_add_log_form">
+                    <div class="modal-body">
+
+                        <!-- توضیحات -->
+                        <div class="mb-3">
+                            <label class="form-label required">توضیحات</label>
+                            <textarea
+                                class="form-control"
+                                name="logText"
+                                id="logText"
+                                rows="6"
+                                placeholder="توضیحات خود را وارد کنید..."
+                                required></textarea>
+                            <div class="form-text">حداقل ۱۰ کاراکتر</div>
+                            <div class="invalid-feedback">توضیحات را وارد کنید (حداقل ۱۰ کاراکتر)</div>
+                        </div>
+
                     </div>
 
-                </div>
-
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">
-                        انصراف
-                    </button>
-                    <button type="submit" class="btn btn-warning" id="kt_modal_add_log_submit">
-                        <span class="indicator-label">
-                            <i class="fas fa-check me-2"></i>
-                            ثبت
-                        </span>
-                        <span class="indicator-progress d-none">
-                            در حال ثبت...
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">
+                            انصراف
+                        </button>
+                        <button type="submit" class="btn btn-warning" id="kt_modal_add_log_submit">
+                            <span class="indicator-label">
+                                <i class="fas fa-check me-2"></i>
+                                ثبت
+                            </span>
+                            <span class="indicator-progress d-none">در حال ثبت...
                             <span class="spinner-border spinner-border-sm align-middle ms-2"></span>
-                        </span>
-                    </button>
-                </div>
-            </form>
-
-        </div>
-    </div>
-</div>
-
-<!-- ══════════════════════════════════════════════════════════
-     مودال چک‌لیست انتقال مرحله آماده‌سازی (پورت از AddEditProject_Old)
-     ══════════════════════════════════════════════════════════ -->
-<div class="modal fade" id="checklistModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">تکمیل چک‌لیست انتقال کارت</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button>
-            </div>
-            <div class="modal-body">
-                <form id="checklistForm">
-                    <div class="d-flex align-items-center mb-2" style="font-size: 14px;">
-                        <input type="checkbox" id="item1" class="form-check-input me-2" style="width: 16px; height: 16px;">
-                        <label for="item1" class="form-check-label">بررسی صحت اطلاعات</label>
+                            </span>
+                        </button>
                     </div>
                 </form>
-            </div>
-            <div class="modal-footer">
-                <button type="button" id="checklistCancel" class="btn btn-secondary" data-bs-dismiss="modal">لغو</button>
-                <button type="button" id="checklistSubmit" class="btn btn-primary" data-bs-dismiss="modal" disabled>ثبت</button>
+
             </div>
         </div>
     </div>
-</div>
+
+    <!-- ══════════════════════════════════════════════════════════
+     مودال چک‌لیست انتقال مرحله آماده‌سازی (پورت از AddEditProject_Old)
+     ══════════════════════════════════════════════════════════ -->
+    <div class="modal fade" id="checklistModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">تکمیل چک‌لیست انتقال کارت</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="checklistForm">
+                        <div class="d-flex align-items-center mb-2" style="font-size: 14px;">
+                            <input type="checkbox" id="item1" class="form-check-input me-2" style="width: 16px; height: 16px;">
+                            <label for="item1" class="form-check-label">بررسی صحت اطلاعات</label>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" id="checklistCancel" class="btn btn-secondary" data-bs-dismiss="modal">لغو</button>
+                    <button type="button" id="checklistSubmit" class="btn btn-primary" data-bs-dismiss="modal" disabled>ثبت</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="End" runat="Server">

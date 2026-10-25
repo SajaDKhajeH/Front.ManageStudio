@@ -774,3 +774,212 @@
         transition: none;
     }
 }
+
+
+/* ============================================================
+   Studio family selector — touch-friendly search (Metronic/RTL)
+   تمام IDهای قدیمی بدون تغییر باقی مانده‌اند.
+   ============================================================ */
+.family-selector-container {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    width: 100%;
+    max-width: 480px;
+    margin: 0;
+    padding: 7px;
+    box-sizing: border-box;
+    position: relative;
+    border: 1px solid var(--bs-gray-300, #dfe3eb);
+    border-radius: 12px;
+    background: var(--bs-body-bg, #fff);
+    box-shadow: 0 2px 10px rgba(30, 42, 66, 0.04);
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.family-selector-container:hover,
+.family-selector-container:focus-within {
+    transform: none;
+    border-color: var(--bs-primary, #009ef7);
+    box-shadow: 0 0 0 3px rgba(0, 158, 247, 0.09);
+}
+
+.family-search-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    direction: rtl;
+    width: 100%;
+    min-width: 0;
+}
+
+.family-search-row > .form-control,
+.family-search-row > .family-display {
+    flex: 1 1 auto;
+    display: block;
+    width: 1%;
+    min-width: 0;
+    height: 44px;
+    padding: 10px 12px;
+    margin: 0;
+    border: 1px solid var(--bs-gray-300, #e3e7ef);
+    border-radius: 9px;
+    background-color: var(--bs-gray-100, #f9fafb);
+    color: var(--bs-gray-800, #303546);
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 22px;
+    text-align: right;
+    direction: rtl;
+    box-shadow: none;
+    outline: none;
+}
+
+.family-search-row > .form-control:focus,
+.family-search-row > .family-display:focus {
+    border-color: var(--bs-primary, #009ef7);
+    background: var(--bs-body-bg, #fff);
+    box-shadow: 0 0 0 2px rgba(0, 158, 247, 0.08);
+}
+
+.family-search-row > .form-control::placeholder {
+    color: var(--bs-gray-500, #9298aa);
+    opacity: 1;
+}
+
+.family-search-button {
+    appearance: none;
+    -webkit-appearance: none;
+    height: 44px;
+    min-width: 44px;
+    padding: 0 15px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex: 0 0 auto;
+    border: 1px solid var(--bs-primary, #009ef7);
+    border-radius: 9px;
+    background: var(--bs-primary, #009ef7);
+    color: #fff;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: filter 0.15s ease, transform 0.15s ease;
+}
+
+.family-search-button i { font-size: 15px; }
+.family-search-button:hover { color: #fff; filter: brightness(0.94); transform: none; }
+.family-search-button:active { transform: scale(0.97); }
+.family-search-button:focus-visible {
+    outline: 3px solid rgba(0, 158, 247, 0.25);
+    outline-offset: 2px;
+}
+
+/* نتایج روی عرض واقعی selector بنشینند، نه عرض ثابت 400px */
+.family-selector-container > .popup-box-family {
+    position: absolute;
+    top: calc(100% + 4px);
+    right: 0;
+    left: 0;
+    width: 100%;
+    max-width: 100%;
+    max-height: min(320px, 48vh);
+    margin: 0;
+    overflow-y: auto;
+    box-sizing: border-box;
+    border: 1px solid var(--bs-gray-300, #e2e8f0);
+    border-radius: 11px;
+    background: var(--bs-body-bg, #fff);
+    box-shadow: 0 14px 32px rgba(16, 24, 40, 0.15);
+    z-index: 1080;
+    direction: rtl;
+    display: none;
+    overscroll-behavior: contain;
+}
+
+.family-selector-container .family-list {
+    margin: 0;
+    padding: 4px;
+    list-style: none;
+}
+.family-selector-container .family-list li {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    padding: 10px 12px;
+    margin: 1px 0;
+    border: 0;
+    border-radius: 7px;
+    font-size: 13px;
+    line-height: 1.7;
+    text-align: right;
+    overflow-wrap: anywhere;
+    transition: background-color .12s ease;
+}
+.family-selector-container .family-list li[data-id]:hover,
+.family-selector-container .family-list li[data-id]:active {
+    background: var(--bs-primary-light, #eef8ff);
+    color: var(--bs-primary, #009ef7);
+}
+.family-selector-container .family-list .family-search-status {
+    color: var(--bs-gray-600, #7b8296);
+    cursor: default !important;
+}
+.family-selector-container > .family-tags-container {
+    margin-top: 1px;
+    padding: 0 2px;
+}
+
+/* اصلاح کادر فرم inline برای عرض موبایل و تم RTL */
+.inline-add-family--accordion {
+    width: 100%;
+    min-width: 0;
+    max-width: 480px;
+}
+.inline-add-family--accordion .add-new-family-footer {
+    border-top: 1px solid #e2e8f0;
+}
+
+@media (max-width: 575.98px) {
+    .family-selector-container {
+        width: 100%;
+        max-width: 100%;
+        padding: 6px;
+        border-radius: 11px;
+    }
+    .family-search-row { gap: 6px; }
+    .family-search-row > .form-control,
+    .family-search-row > .family-display {
+        height: 46px;
+        font-size: 16px; /* جلوگیری از zoom خودکار مرورگر iOS */
+        padding: 10px;
+    }
+    .family-search-button {
+        height: 46px;
+        width: 46px;
+        min-width: 46px;
+        padding: 0;
+        border-radius: 9px;
+    }
+    .family-search-button span { display: none; }
+    .family-selector-container > .popup-box-family {
+        max-height: min(300px, 44vh);
+    }
+    .inline-add-family--accordion {
+        max-width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .family-selector-container,
+    .family-search-button,
+    .family-selector-container .family-list li {
+        transition: none;
+    }
+}
