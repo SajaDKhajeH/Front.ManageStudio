@@ -33,366 +33,764 @@
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2); /* Adds a subtle shadow for effect */
         }
     </style>
+<style>
+/* SMS Template Manager • Metronic/Bootstrap 5 • scoped to #kt_modal_projecttype_messages */
+#kt_modal_projecttype_messages {
+    --stm-primary: #2563eb;
+    --stm-primary-light: #eff6ff;
+    --stm-dark: #17243d;
+    --stm-muted: #8290a5;
+    --stm-border: #e8edf4;
+    --stm-surface: #f7f9fd;
+    --stm-success: #059669;
+    font-family: inherit;
+    color: var(--stm-dark);
+    text-align: right;
+}
+#kt_modal_projecttype_messages *, #kt_modal_projecttype_messages *::before, #kt_modal_projecttype_messages *::after { box-sizing: border-box; }
+#kt_modal_projecttype_messages .stm-dialog { max-width: 1090px; width: calc(100% - 32px); margin-inline: auto; }
+#kt_modal_projecttype_messages .stm-content {
+    height: min(820px, calc(100dvh - 48px));
+    max-height: calc(100dvh - 48px);
+    min-height: 0;
+    border: 1px solid #edf0f6;
+    border-radius: 20px;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 24px 80px rgba(18, 36, 73, .20);
+    display: flex;
+    flex-direction: column;
+}
+#kt_modal_projecttype_messages button, #kt_modal_projecttype_messages textarea, #kt_modal_projecttype_messages select { font: inherit; }
+#kt_modal_projecttype_messages .stm-header {
+    border-bottom: 1px solid var(--stm-border);
+    padding: 20px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex: 0 0 auto;
+    background: #fff;
+}
+#kt_modal_projecttype_messages .stm-header-main { display: flex; align-items: center; gap: 13px; min-width: 0; }
+#kt_modal_projecttype_messages .stm-brand-icon {
+    display: grid; place-items: center; flex: 0 0 48px; width: 48px; height: 48px;
+    border-radius: 14px; background: linear-gradient(135deg, #397cf8, #2558db); color: #fff;
+    box-shadow: 0 7px 15px rgba(37, 99, 235, .18);
+}
+#kt_modal_projecttype_messages .stm-brand-icon svg { width: 24px; height: 24px; }
+#kt_modal_projecttype_messages .stm-title { margin: 0; font-size: 19px; font-weight: 800; line-height: 1.6; color: var(--stm-dark); }
+#kt_modal_projecttype_messages .stm-subtitle { margin: 2px 0 0; font-size: 12px; line-height: 1.75; color: var(--stm-muted); }
+#kt_modal_projecttype_messages .stm-icon-button {
+    width: 36px; height: 36px; display: grid; place-items: center; flex: 0 0 auto;
+    border: 0; border-radius: 10px; background: #f2f5f9; color: #7e8a9b; cursor: pointer;
+    transition: .15s ease;
+}
+#kt_modal_projecttype_messages .stm-icon-button:hover { background: #fee2e2; color: #dc2626; }
+#kt_modal_projecttype_messages .stm-icon-button svg { width: 19px; height: 19px; }
+#kt_modal_projecttype_messages .stm-toolbar {
+    background: #fff; flex: 0 0 auto; min-height: 84px; padding: 13px 24px;
+    display: flex; gap: 20px; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid var(--stm-border);
+}
+#kt_modal_projecttype_messages .stm-project-picker { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+#kt_modal_projecttype_messages .stm-project-picker > label { color: #65758e; font-size: 12px; font-weight: 700; white-space: nowrap; }
+#kt_modal_projecttype_messages .stm-select-wrap { width: min(280px, 50vw); position: relative; }
+#kt_modal_projecttype_messages .stm-select-wrap > svg:first-child { width: 18px; height: 18px; position: absolute; right: 13px; top: 50%; transform: translateY(-50%); pointer-events: none; color: #607594; }
+#kt_modal_projecttype_messages .stm-select-wrap .stm-select-chevron { width: 17px; height: 17px; position: absolute; left: 12px; top: 50%; transform: translateY(-50%); pointer-events: none; color: #607594; }
+#kt_modal_projecttype_messages #stmProjectSelect {
+    width: 100%; height: 44px; padding: 7px 40px 7px 38px;
+    border: 1px solid #dce5f1; border-radius: 10px;
+    color: var(--stm-dark); font-size: 13px; font-weight: 700;
+    background: var(--stm-surface); outline: 0; appearance: none;
+    box-shadow: none; cursor: pointer;
+}
+#kt_modal_projecttype_messages #stmProjectSelect:focus { border-color: #93b4ff; box-shadow: 0 0 0 3px rgba(37, 99, 235, .10); }
+#kt_modal_projecttype_messages .stm-toolbar-status { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+#kt_modal_projecttype_messages .stm-count-badge { display: inline-flex; gap: 9px; align-items: center; border-radius: 30px; background: #ebfaf3; color: #08794f; padding: 9px 12px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+#kt_modal_projecttype_messages .stm-status-dot { width: 7px; height: 7px; border-radius: 50%; background: #10b981; }
+#kt_modal_projecttype_messages .stm-dirty-label { color: #d97706; font-size: 11px; font-weight: 700; }
+#kt_modal_projecttype_messages .stm-body { padding: 0 !important; flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 270px minmax(0, 1fr); overflow: hidden; }
+#kt_modal_projecttype_messages .stm-sidebar { background: #fbfcff; border-left: 1px solid var(--stm-border); display: flex; flex-direction: column; min-height: 0; padding: 20px 13px 16px; }
+#kt_modal_projecttype_messages .stm-sidebar-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 0 10px 14px; color: #60718b; font-weight: 800; font-size: 12px; }
+#kt_modal_projecttype_messages .stm-sidebar-count { background: #eef2f7; color: #7a8ba1; font-size: 10px; border-radius: 6px; padding: 4px 8px; }
+#kt_modal_projecttype_messages .stm-message-nav { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 7px; padding: 2px; scrollbar-width: thin; }
+#kt_modal_projecttype_messages .stm-nav-item {
+    text-align: right; width: 100%; position: relative; display: flex; align-items: center; gap: 10px;
+    border: 1px solid transparent; border-radius: 11px; background: transparent; padding: 11px 10px;
+    min-height: 57px; color: #60718b; cursor: pointer; transition: background .15s, color .15s, border-color .15s;
+}
+#kt_modal_projecttype_messages .stm-nav-item:hover { background: #f1f5fb; }
+#kt_modal_projecttype_messages .stm-nav-item.is-selected { background: var(--stm-primary-light); color: #2359c7; border-color: #cfe0ff; }
+#kt_modal_projecttype_messages .stm-nav-item.is-selected::before { content: ""; width: 3px; height: 26px; border-radius: 4px; background: var(--stm-primary); position: absolute; right: -2px; top: 50%; transform: translateY(-50%); }
+#kt_modal_projecttype_messages .stm-nav-symbol { display: grid; place-items: center; flex: 0 0 36px; height: 36px; border-radius: 10px; background: #eef2f7; color: #8b9aaf; }
+#kt_modal_projecttype_messages .stm-nav-symbol svg { width: 18px; height: 18px; }
+#kt_modal_projecttype_messages .stm-nav-item.is-selected .stm-nav-symbol { color: #2563eb; background: #dce9ff; }
+#kt_modal_projecttype_messages .stm-nav-copy { display: flex; flex-direction: column; min-width: 0; flex: 1; gap: 4px; }
+#kt_modal_projecttype_messages .stm-nav-name { font-weight: 800; font-size: 12px; line-height: 1.5; }
+#kt_modal_projecttype_messages .stm-nav-state { display: flex; align-items: center; gap: 5px; color: #a2acba; font-size: 10px; }
+#kt_modal_projecttype_messages .stm-nav-state::before { content: ""; width: 6px; height: 6px; background: #c8ced9; border-radius: 50%; }
+#kt_modal_projecttype_messages .stm-nav-item.is-enabled .stm-nav-state { color: #0b9566; }
+#kt_modal_projecttype_messages .stm-nav-item.is-enabled .stm-nav-state::before { background: #10b981; }
+#kt_modal_projecttype_messages .stm-sidebar-note { display: flex; gap: 8px; color: #73849b; background: #f1f5fb; font-size: 10px; line-height: 1.9; padding: 13px; border-radius: 10px; margin-top: 13px; }
+#kt_modal_projecttype_messages .stm-sidebar-note svg { flex: 0 0 16px; width: 16px; height: 16px; margin-top: 2px; }
+#kt_modal_projecttype_messages .stm-editor { overflow-y: auto; overscroll-behavior: contain; min-width: 0; min-height: 0; padding: 26px 30px 35px; scrollbar-width: thin; }
+#kt_modal_projecttype_messages .stm-editor-intro { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 19px; }
+#kt_modal_projecttype_messages .stm-eyebrow { color: var(--stm-primary); font-size: 11px; font-weight: 800; }
+#kt_modal_projecttype_messages .stm-editor-title { color: var(--stm-dark); font-size: 19px; font-weight: 800; margin: 5px 0 3px; }
+#kt_modal_projecttype_messages .stm-editor-description { color: var(--stm-muted); font-size: 11px; margin: 0; line-height: 1.8; }
+#kt_modal_projecttype_messages .stm-editor-status { border: 1px solid #e5eaf0; border-radius: 20px; padding: 6px 11px; color: #8995a8; background: #f6f8fb; font-size: 11px; font-weight: 800; white-space: nowrap; }
+#kt_modal_projecttype_messages .stm-editor-status.is-enabled { background: #e9faf1; border-color: #cbf4df; color: #059669; }
+#kt_modal_projecttype_messages .stm-settings-card, #kt_modal_projecttype_messages .stm-composer-card, #kt_modal_projecttype_messages .stm-preview-card { border: 1px solid var(--stm-border); border-radius: 14px; background: #fff; margin-bottom: 16px; }
+#kt_modal_projecttype_messages .stm-settings-card { padding: 19px 20px; }
+#kt_modal_projecttype_messages .stm-setting-line { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+#kt_modal_projecttype_messages .stm-setting-copy, #kt_modal_projecttype_messages .stm-field-heading { display: flex; flex-direction: column; gap: 5px; }
+#kt_modal_projecttype_messages .stm-setting-copy strong, #kt_modal_projecttype_messages .stm-field-heading strong { font-size: 13px; font-weight: 800; color: #273750; }
+#kt_modal_projecttype_messages .stm-setting-copy span, #kt_modal_projecttype_messages .stm-field-heading span { font-size: 11px; line-height: 1.8; color: #8a98a9; }
+#kt_modal_projecttype_messages .stm-card-divider { border-top: 1px solid var(--stm-border); margin: 19px 0; }
+#kt_modal_projecttype_messages .stm-switch { display: inline-block; width: 46px; height: 26px; position: relative; flex: 0 0 46px; cursor: pointer; }
+#kt_modal_projecttype_messages .stm-switch input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+#kt_modal_projecttype_messages .stm-switch-track { background: #cbd4e0; border-radius: 50px; position: absolute; inset: 0; pointer-events: none; transition: background .18s; }
+#kt_modal_projecttype_messages .stm-switch-track::after { content: ""; position: absolute; width: 20px; height: 20px; border-radius: 50%; top: 3px; left: 3px; background: #fff; box-shadow: 0 1px 4px #0002; transition: transform .18s; }
+#kt_modal_projecttype_messages .stm-switch input:checked + .stm-switch-track { background: #10b981; }
+#kt_modal_projecttype_messages .stm-switch input:checked + .stm-switch-track::after { transform: translateX(20px); }
+#kt_modal_projecttype_messages .stm-switch input:focus-visible + .stm-switch-track { outline: 3px solid #93b4ff; outline-offset: 2px; }
+#kt_modal_projecttype_messages .stm-recipient-group { display: flex; justify-content: space-between; align-items: center; gap: 18px; }
+#kt_modal_projecttype_messages .stm-recipient-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); min-width: 315px; gap: 8px; }
+#kt_modal_projecttype_messages .stm-recipient-option { margin: 0; cursor: pointer; position: relative; }
+#kt_modal_projecttype_messages .stm-recipient-option input { position: absolute; width: 100%; height: 100%; inset: 0; opacity: 0; cursor: pointer; }
+#kt_modal_projecttype_messages .stm-recipient-option > span { display: flex; align-items: center; justify-content: center; gap: 6px; height: 41px; padding: 7px 12px; border-radius: 9px; color: #6c7e97; background: #f8fafc; font-weight: 700; font-size: 12px; border: 1px solid #e5ebf2; white-space: nowrap; transition: .15s; }
+#kt_modal_projecttype_messages .stm-recipient-option svg { width: 16px; height: 16px; }
+#kt_modal_projecttype_messages .stm-recipient-option input:checked + span { color: #1d5ad2; background: #eff6ff; border-color: #aacbff; box-shadow: inset 0 0 0 1px #e0ebff; }
+#kt_modal_projecttype_messages .stm-recipient-option input:focus-visible + span { outline: 3px solid #93b4ff; outline-offset: 2px; }
+#kt_modal_projecttype_messages .stm-composer-card { padding: 20px; }
+#kt_modal_projecttype_messages .stm-composer-head, #kt_modal_projecttype_messages .stm-keyword-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+#kt_modal_projecttype_messages .stm-composer-head label { color: #273750; font-size: 13px; font-weight: 800; }
+#kt_modal_projecttype_messages .stm-char-count, #kt_modal_projecttype_messages .stm-token-selection { color: #8e9bad; font-size: 11px; white-space: nowrap; }
+#kt_modal_projecttype_messages .stm-message-input { resize: vertical; min-height: 143px; width: 100%; margin-top: 11px; border: 1px solid #dce4ee; background: #fbfcff; border-radius: 10px; padding: 15px; color: #293c55; line-height: 2; font-size: 13px; transition: border-color .15s, box-shadow .15s; }
+#kt_modal_projecttype_messages .stm-message-input:focus { outline: 0; border-color: #90b6fd; box-shadow: 0 0 0 3px rgba(37,99,235,.08); }
+#kt_modal_projecttype_messages .stm-message-input::placeholder { color: #abb5c3; }
+#kt_modal_projecttype_messages .stm-keyword-head { margin: 19px 0 11px; }
+#kt_modal_projecttype_messages .stm-keyword-head > div { display: flex; flex-direction: column; gap: 5px; }
+#kt_modal_projecttype_messages .stm-keyword-head strong { color: #273750; font-size: 12px; font-weight: 800; }
+#kt_modal_projecttype_messages .stm-keyword-head span { color: #9aa8b8; font-size: 10px; line-height: 1.6; }
+#kt_modal_projecttype_messages .stm-tokens { display: flex; flex-wrap: wrap; gap: 8px; }
+#kt_modal_projecttype_messages .stm-token {
+    display: inline-flex; gap: 6px; align-items: center; justify-content: center;
+    padding: 7px 10px; min-height: 32px; border-radius: 8px;
+    background: #f6f8fb; color: #687b96; border: 1px dashed #d6e0ec;
+    font-size: 11px; font-weight: 700; cursor: pointer; transition: .16s;
+}
+#kt_modal_projecttype_messages .stm-token:hover { background: #eaf3ff; border-color: #9fc2fa; color: #245bc4; }
+#kt_modal_projecttype_messages .stm-token.is-active { color: #1f5ccb; border: 1px solid #9fc2ff; background: #ecf4ff; }
+#kt_modal_projecttype_messages .stm-token-symbol { width: 15px; height: 15px; display: grid; place-items: center; font-weight: 900; font-size: 14px; line-height: 1; }
+#kt_modal_projecttype_messages .stm-preview-card { padding: 19px 20px; background: #f8fbff; border-color: #e4edf9; margin-bottom: 0; }
+#kt_modal_projecttype_messages .stm-preview-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 13px; }
+#kt_modal_projecttype_messages .stm-preview-title { display: inline-flex; gap: 8px; align-items: center; color: #263c5b; }
+#kt_modal_projecttype_messages .stm-preview-title svg { width: 18px; height: 18px; color: #2e69d6; }
+#kt_modal_projecttype_messages .stm-preview-title strong { font-size: 12px; font-weight: 800; }
+#kt_modal_projecttype_messages .stm-preview-header > span { color: #8192aa; font-size: 10px; }
+#kt_modal_projecttype_messages .stm-sms-bubble { font-size: 12px; color: #34435d; white-space: pre-wrap; overflow-wrap: anywhere; background: #fff; line-height: 2.1; padding: 15px 17px; border-radius: 13px 13px 4px 13px; border: 1px solid #e6edf7; box-shadow: 0 5px 12px rgba(40,73,121,.04); min-height: 65px; }
+#kt_modal_projecttype_messages .stm-sms-bubble.is-empty { color: #a1adbb; }
+#kt_modal_projecttype_messages .stm-preview-footnote { color: #8495aa; font-size: 10px; line-height: 1.8; margin: 10px 0 0; }
+#kt_modal_projecttype_messages .stm-footer { flex: 0 0 auto; padding: 14px 24px; display: flex; justify-content: space-between; gap: 12px; align-items: center; border-top: 1px solid var(--stm-border); background: #fff; }
+#kt_modal_projecttype_messages .stm-footer-note { font-size: 11px; color: #8190a5; line-height: 1.7; }
+#kt_modal_projecttype_messages .stm-footer-actions { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; }
+#kt_modal_projecttype_messages .stm-btn-cancel, #kt_modal_projecttype_messages .stm-btn-save { border-radius: 10px; min-height: 42px; padding: 9px 17px; font-size: 12px; font-weight: 800; border: 1px solid transparent; display: inline-flex; align-items: center; justify-content: center; gap: 8px; line-height: 1.4; }
+#kt_modal_projecttype_messages .stm-btn-cancel { color: #667790; background: #f0f3f8; }
+#kt_modal_projecttype_messages .stm-btn-cancel:hover { background: #e8eef6; color: #475569; }
+#kt_modal_projecttype_messages .stm-btn-save { color: #fff; background: var(--stm-primary); box-shadow: 0 5px 14px rgba(37,99,235,.22); }
+#kt_modal_projecttype_messages .stm-btn-save:hover { color: #fff; background: #1d4ed8; }
+#kt_modal_projecttype_messages .stm-btn-save:disabled { opacity: .65; cursor: progress; box-shadow: none; }
+#kt_modal_projecttype_messages .stm-btn-save svg { width: 16px; height: 16px; }
+#kt_modal_projecttype_messages .stm-content.is-loading .stm-body { opacity: .5; pointer-events: none; }
+#kt_modal_projecttype_messages .stm-content.is-loading select { pointer-events: none; }
+@media (max-width: 991.98px) {
+    #kt_modal_projecttype_messages .stm-dialog { max-width: calc(100% - 24px); width: calc(100% - 24px); }
+    #kt_modal_projecttype_messages .stm-body { grid-template-columns: 230px minmax(0, 1fr); }
+    #kt_modal_projecttype_messages .stm-editor { padding: 22px 20px 30px; }
+    #kt_modal_projecttype_messages .stm-recipient-group { flex-direction: column; align-items: stretch; }
+    #kt_modal_projecttype_messages .stm-recipient-options { min-width: 0; }
+}
+@media (max-width: 767.98px) {
+    #kt_modal_projecttype_messages .stm-dialog.modal-dialog {
+        width: calc(100% - 12px) !important; max-width: calc(100% - 12px) !important;
+        height: calc(100vh - 12px); height: calc(100dvh - 12px);
+        margin: 6px auto !important; min-height: 0 !important; align-items: flex-start !important;
+    }
+    #kt_modal_projecttype_messages .stm-content {
+        height: calc(100vh - 12px); height: calc(100dvh - 12px);
+        max-height: calc(100vh - 12px); max-height: calc(100dvh - 12px);
+        border-radius: 13px;
+    }
+    #kt_modal_projecttype_messages .stm-header { padding: 12px 14px; }
+    #kt_modal_projecttype_messages .stm-brand-icon { flex-basis: 39px; width: 39px; height: 39px; border-radius: 11px; }
+    #kt_modal_projecttype_messages .stm-brand-icon svg { width: 20px; height: 20px; }
+    #kt_modal_projecttype_messages .stm-title { font-size: 14px; }
+    #kt_modal_projecttype_messages .stm-subtitle { font-size: 10px; line-height: 1.5; }
+    #kt_modal_projecttype_messages .stm-toolbar { min-height: auto; padding: 10px 13px; gap: 8px; flex-wrap: wrap; }
+    #kt_modal_projecttype_messages .stm-project-picker { flex: 1 1 200px; justify-content: space-between; gap: 8px; }
+    #kt_modal_projecttype_messages .stm-select-wrap { flex: 1 1 135px; width: auto; max-width: 250px; }
+    #kt_modal_projecttype_messages #stmProjectSelect { height: 38px; font-size: 12px; }
+    #kt_modal_projecttype_messages .stm-count-badge { padding: 6px 9px; font-size: 10px; }
+    #kt_modal_projecttype_messages .stm-toolbar-status { gap: 6px; }
+    #kt_modal_projecttype_messages .stm-body {
+        display: flex; flex-direction: column; min-height: 0;
+        overflow-y: auto !important; overflow-x: hidden !important;
+        -webkit-overflow-scrolling: touch;
+    }
+    #kt_modal_projecttype_messages .stm-sidebar { padding: 11px 12px 8px; flex: 0 0 auto; border-left: 0; border-bottom: 1px solid var(--stm-border); display: block; min-height: 0; }
+    #kt_modal_projecttype_messages .stm-sidebar-head { padding: 0 2px 8px; font-size: 11px; }
+    #kt_modal_projecttype_messages .stm-sidebar-note { display: none; }
+    #kt_modal_projecttype_messages .stm-message-nav { overflow-x: auto; overflow-y: hidden; display: flex; flex-direction: row; gap: 7px; padding: 2px 0 7px; scrollbar-width: thin; }
+    #kt_modal_projecttype_messages .stm-nav-item { flex: 0 0 auto; min-width: 133px; max-width: 208px; min-height: 48px; padding: 7px 9px; border-radius: 9px; }
+    #kt_modal_projecttype_messages .stm-nav-symbol { flex-basis: 29px; height: 29px; border-radius: 8px; }
+    #kt_modal_projecttype_messages .stm-nav-symbol svg { width: 15px; height: 15px; }
+    #kt_modal_projecttype_messages .stm-nav-name { font-size: 10px; }
+    #kt_modal_projecttype_messages .stm-nav-state { font-size: 9px; }
+    #kt_modal_projecttype_messages .stm-editor { padding: 15px 13px 22px; overflow: visible; flex: 0 0 auto; }
+    #kt_modal_projecttype_messages .stm-editor-intro { margin-bottom: 11px; }
+    #kt_modal_projecttype_messages .stm-editor-title { font-size: 16px; margin-top: 3px; }
+    #kt_modal_projecttype_messages .stm-settings-card, #kt_modal_projecttype_messages .stm-composer-card, #kt_modal_projecttype_messages .stm-preview-card { margin-bottom: 12px; }
+    #kt_modal_projecttype_messages .stm-settings-card, #kt_modal_projecttype_messages .stm-composer-card, #kt_modal_projecttype_messages .stm-preview-card { padding: 15px 13px; }
+    #kt_modal_projecttype_messages .stm-setting-copy strong, #kt_modal_projecttype_messages .stm-field-heading strong { font-size: 12px; }
+    #kt_modal_projecttype_messages .stm-setting-copy span, #kt_modal_projecttype_messages .stm-field-heading span { font-size: 10px; }
+    #kt_modal_projecttype_messages .stm-card-divider { margin: 14px 0; }
+    #kt_modal_projecttype_messages .stm-recipient-group { gap: 12px; }
+    #kt_modal_projecttype_messages .stm-recipient-option > span { height: 39px; font-size: 11px; padding: 7px 5px; }
+    #kt_modal_projecttype_messages .stm-message-input { font-size: 16px; min-height: 126px; padding: 12px; } /* iOS: prevent zoom */
+    #kt_modal_projecttype_messages .stm-footer { padding: 10px 12px; gap: 7px; }
+    #kt_modal_projecttype_messages .stm-footer-note { font-size: 10px; }
+    #kt_modal_projecttype_messages .stm-btn-cancel, #kt_modal_projecttype_messages .stm-btn-save { min-height: 41px; padding: 9px 13px; font-size: 11px; }
+}
+@media (max-width: 410px) {
+    #kt_modal_projecttype_messages .stm-header { padding: 10px 11px; }
+    #kt_modal_projecttype_messages .stm-brand-icon { display: none; }
+    #kt_modal_projecttype_messages .stm-toolbar-status { width: 100%; }
+    #kt_modal_projecttype_messages .stm-footer-note { display: none; }
+    #kt_modal_projecttype_messages .stm-footer-actions { width: 100%; display: grid; grid-template-columns: 1fr 1.4fr; }
+    #kt_modal_projecttype_messages .stm-editor-status { padding: 5px 7px; font-size: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    #kt_modal_projecttype_messages .stm-switch-track, #kt_modal_projecttype_messages .stm-switch-track::after,
+    #kt_modal_projecttype_messages .stm-nav-item, #kt_modal_projecttype_messages .stm-token { transition: none; }
+}
+
+</style>
 </asp:Content>
 <asp:Content ID="Content1" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
-    <div class="post d-flex flex-column-fluid" id="kt_post">
-        <!--begin::Container-->
-        <div id="kt_content_container" class="container-xxl">
-            <div class="card">
-                <div class="card-body pt-0">
-                    <div class="container">
-                        <div class="container mt-5">
-                            <div class="row mb-3">
-                                <div class="col-md-2">
-                                    <input type="text" onkeyup="refreshData()" id="filterInput" class="form-control" placeholder="جستجو...">
-                                </div>
-                                <div class="col-md-3">
-                                    <select onchange="refreshData()" id="filter_typeId" class="form-select">
-                                    </select>
-                                </div>
-                                <%--  <div class="col-md-2">
+    <%--<div class="post d-flex flex-column-fluid" id="kt_post">--%>
+    <!--begin::Container-->
+    <div id="kt_content_container" class="container-xxl">
+        <div class="card">
+            <div class="card-body pt-0">
+                <div class="container">
+                    <div class="container mt-5">
+                        <div class="row mb-3">
+                            <div class="col-md-2">
+                                <input type="text" onkeyup="refreshData()" id="filterInput" class="form-control" placeholder="جستجو...">
+                            </div>
+                            <div class="col-md-3">
+                                <select onchange="refreshData()" id="filter_typeId" class="form-select">
+                                </select>
+                            </div>
+                            <%--  <div class="col-md-2">
                                    <button id="filterBtn" class="btn btn-bg-warning w-100">اعمال فیلتر</button>
                                </div>--%>
-                                <div class="col-md-3">
-                                    <select onchange="loadTableDataBasicData()" id="filter_tagGroupId" class="form-select d-none">
-                                    </select>
-                                </div>
-                                <div class="col-md-2">
-                                    `
+                            <div class="col-md-3">
+                                <select onchange="loadTableDataBasicData()" id="filter_tagGroupId" class="form-select d-none">
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                `
                                     <button class="btn btn-primary me-2 open-modal-btn" onclick="ResetFeilds()" data-bs-toggle="modal" data-bs-target="#kt_modal_add_customer">افزودن اطلاعات</button>
-                                </div>
-                                <table class="table table-striped table-hover table-bordered">
-                                    <thead class="table-primary">
-                                        <tr>
-                                            <th class="min-w-150px">عنوان</th>
-                                            <th class="min-w-150px">اولویت نمایش</th>
-                                            <th class="min-w-130px">وضعیت</th>
-                                            <th class="min-w-130px">عملیات</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="dt_BasicData">
-                                        <!-- داده‌ها به صورت داینامیک اضافه می‌شوند -->
-                                    </tbody>
-                                </table>
-
-                                <div class="d-flex justify-content-between align-items-center">
-                                    <button id="prevPageBtn" class="btn btn-secondary">صفحه قبل</button>
-                                    <span>صفحه فعلی: <span id="pageIndex" class="fw-bold">1</span></span>
-                                    <span>تعداد کل رکوردها: <span id="countAllTable" class="fw-bold">0</span></span>
-                                    <span>
-                                        <select data-control="select" class="form-select" id="s_pageSize" onchange="loadTableDataBasicData()">
-                                            <%Response.Write(PublicMethod.Pagination()); %>
-                                        </select>
-                                    </span>
-                                    <button id="nextPageBtn" class="btn btn-secondary">صفحه بعد</button>
-                                </div>
                             </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="modal fade" id="kt_modal_add_customer" tabindex="-1" aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered mw-650px">
-                <div class="modal-content">
-                    <div class="modal-header" id="kt_modal_add_customer_header">
-                        <h2 class="fw-bolder" id="model_basicDataHeader">افزون اطلاعات</h2>
-                        <div id="btn_close" class="btn btn-icon btn-sm btn-active-icon-primary">
-                            <span class="svg-icon svg-icon-1">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
-                                    <rect opacity="0.5" x="6" y="17.3137" width="16" height="2" rx="1" transform="rotate(-45 6 17.3137)" fill="black" />
-                                    <rect x="7.41422" y="6" width="16" height="2" rx="1" transform="rotate(45 7.41422 6)" fill="black" />
-                                </svg>
-                            </span>
-                            <!--end::Svg Icon-->
-                        </div>
-                        <!--end::Close-->
-                    </div>
-                    <div class="modal-body py-10 px-lg-17">
-                        <!--begin::Scroll-->
-                        <div class="scroll-y me-n7 pe-7" id="kt_modal_add_customer_scroll" data-kt-scroll="true" data-kt-scroll-activate="{default: false, lg: true}" data-kt-scroll-max-height="auto" data-kt-scroll-dependencies="#kt_modal_add_customer_header" data-kt-scroll-wrappers="#kt_modal_add_customer_scroll" data-kt-scroll-offset="300px">
-                            <div class="d-flex flex-column mb-7 fv-row">
-                                <div id="div_typeData">
-                                    <label class="fs-6 fw-bold mb-2">
-                                        <span class="required">انتخاب نوع</span>
-                                    </label>
-                                    <select id="d_Typeid">
+                            <table class="table table-striped table-hover table-bordered">
+                                <thead class="table-primary">
+                                    <tr>
+                                        <th class="min-w-150px">عنوان</th>
+                                        <th class="min-w-150px">اولویت نمایش</th>
+                                        <th class="min-w-130px">وضعیت</th>
+                                        <th class="min-w-130px">عملیات</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dt_BasicData">
+                                    <!-- داده‌ها به صورت داینامیک اضافه می‌شوند -->
+                                </tbody>
+                            </table>
+
+                            <div class="d-flex justify-content-between align-items-center">
+                                <button id="prevPageBtn" class="btn btn-secondary">صفحه قبل</button>
+                                <span>صفحه فعلی: <span id="pageIndex" class="fw-bold">1</span></span>
+                                <span>تعداد کل رکوردها: <span id="countAllTable" class="fw-bold">0</span></span>
+                                <span>
+                                    <select data-control="select" class="form-select" id="s_pageSize" onchange="loadTableDataBasicData()">
+                                        <%Response.Write(PublicMethod.Pagination()); %>
                                     </select>
-                                </div>
-                            </div>
-                            <div id="div_tagSelectRadio" class="color-picker-container" hidden="hidden" style="display: flex; gap: 20px; align-items: center;">
-                                <div>
-                                    <input type="radio" id="tagSelectRadioForProject" name="tagGroup" value="1" checked="checked">
-                                    <label for="tagSelectRadioForProject" class="label">گروه تگ برای پروژه</label>
-                                </div>
-                                <div>
-                                    <input type="radio" id="tagSelectRadioForFamily" name="tagGroup" value="2">
-                                    <label for="tagSelectRadioForFamily" class="label">گروه تگ برای خانواده</label>
-                                </div>
-
-
-                            </div>
-                            <div class="fv-row mb-7">
-                                <label class="required fs-6 fw-bold mb-2">عنوان</label>
-                                <input type="text" id="d_title" class="form-control form-control-solid" placeholder="" name="name" />
-                            </div>
-                            <div class="fv-row mb-7">
-                                <div class="d-flex flex-stack">
-                                    <label class="form-check form-switch form-check-custom form-check-solid">
-                                        <input id="d_active" class="form-check-input" name="billing" type="checkbox" value="1" checked="checked" />
-                                        <span class="form-check-label fw-bold text-muted">وضعیت</span>
-                                    </label>
-                                </div>
-                            </div>
-                            <div class="fv-row mb-7">
-                                <div class="d-flex flex-stack d-none" id="div_customer_agreement">
-                                    <label class="form-check form-switch form-check-custom form-check-solid">
-                                        <input id="d_customer_agreement" class="form-check-input" type="checkbox" value="0" />
-                                        <span class="form-check-label fw-bold text-muted">تأیید مشتری</span>
-                                    </label>
-                                </div>
-                            </div>
-                            <div class="fv-row mb-7" id="div_priority">
-                                <label class="required fs-6 fw-bold mb-2">اولویت نمایش</label>
-                                <input type="text" id="d_pariority" class="form-control form-control-solid" placeholder="اولویت" />
-                            </div>
-                            <select id="cmbProjectStatusSteps" class="d-none">
-                                <option value="0">-</option>
-                                <option value="1">آماده برای طراحی یا تدوین</option>
-                                <option value="4">آماده برای آلبوم</option>
-                                <option value="2">اتمام پروژه و موفق</option>
-                                <option value="3">اتمام پروژه و ناموفق</option>
-                            </select>
-
-                            <div id="divColorPicker" class="color-picker-container" hidden="hidden">
-                                <label for="colorPicker" class="label">انتخاب رنگ</label>
-                                <input type="color" id="colorPicker">
-                            </div>
-
-                            <div class="fv-row mb-7" id="div_hall_location" hidden="hidden">
-                                <label class="required fs-6 fw-bold mb-2">لوکیشن</label>
-                                <select id="d_hall_location" class="form-select form-select-solid">
-                                </select>
-                            </div>
-
-                            <div class="fv-row mb-7" id="div_hall_projecttype" hidden="hidden">
-                                <label class="fs-6 fw-bold mb-2">نوع پروژه پیش‌فرض</label>
-                                <select id="d_hall_projecttype" class="form-select form-select-solid">
-                                </select>
-                            </div>
-
-                            <div id="div_tagColorPicker" class="color-picker-container" hidden="hidden">
-                                <label for="tagColorPicker" class="label">انتخاب رنگ گروه تگ</label>
-                                <input type="color" id="tagColorPicker">
-                            </div>
-
-                            <div class="fv-row mb-7" id="div_tagGroupForTag" style="display: none;">
-                                <label class="required fs-6 fw-bold mb-2">گروه تگ</label>
-                                <select id="d_tagGroupId" class="form-select form-select-solid">
-                                </select>
-                            </div>
-
-                            <div class="fv-row mb-15" id="div_defaultsms">
-                                <label id="descTitle" class="fs-6 fw-bold mb-2">متن پیش فرض</label>
-                                <textarea type="text" id="d_defaultsms" class="form-control form-control-solid" placeholder="" name="description"></textarea>
-                                <label class="fs-6 fw-bold mb-2" id="d_KeywordSMS"></label>
-                            </div>
-                            <div class="fv-row mb-7" id="div_Show_SendFor_Men_Or_Women">
-                                <div class="col-md-6 fv-row">
-                                    <div class="d-flex flex-stack" style="margin: 3px">
-                                        <label class="form-check form-switch form-check-custom form-check-solid">
-                                            <input id="d_SendForMen" class="form-check-input" type="checkbox" />
-                                            <span class="form-check-label fw-bold text-dark">ارسال به آقا</span>
-                                        </label>
-                                    </div>
-                                </div>
-                                <div class="col-md-6 fv-row">
-                                    <div class="d-flex flex-stack" style="margin: 3px">
-                                        <label class="form-check form-switch form-check-custom form-check-solid">
-                                            <input id="d_SendForWomen" class="form-check-input" type="checkbox" />
-                                            <span class="form-check-label fw-bold text-dark">ارسال به خانم</span>
-                                        </label>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="fv-row mb-7" id="div_DurationForSend">
-                                <label class="fs-6 fw-bold mb-2" id="d_lbl_DusrationForSend"></label>
-                                <input type="number" id="d_DurationForSend" maxlength="365" class="form-control form-control-solid" placeholder="مدت زمان" />
-                            </div>
-                            <div class="fv-row mb-15" id="div_DescForUser">
-                                <label class="fs-6 fw-bold mb-2">توضیحات برای کاربر</label>
-                                <textarea id="d_DescForUser" class="form-control form-control-solid" placeholder="" name="description" disabled></textarea>
+                                </span>
+                                <button id="nextPageBtn" class="btn btn-secondary">صفحه بعد</button>
                             </div>
                         </div>
-                    </div>
-                    <div class="modal-footer flex-center">
-                        <button id="btn_submitdata" class="btn btn-primary">
-                            <span class="indicator-label">ثبت اطلاعات</span>
-                        </button>
-                        <button type="reset" id="btncancel" class="btn btn-light me-3">انصراف</button>
-
                     </div>
                 </div>
             </div>
         </div>
-
-        <!-- Modal Structure -->
-        <div class="modal fade" id="kt_modal_check_list" tabindex="-1" aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered mw-650px">
-                <div class="modal-content">
-                    <div class="modal-header" id="kt_modal_check_list_header">
-                        <h2 class="fw-bolder" id="model_CheckListDataHeader"></h2>
-                        <div onclick="closeModalCheckList();" class="btn btn-icon btn-sm btn-active-icon-primary">
-                            <span class="svg-icon svg-icon-1">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
-                                    <rect opacity="0.5" x="6" y="17.3137" width="16" height="2" rx="1" transform="rotate(-45 6 17.3137)" fill="black" />
-                                    <rect x="7.41422" y="6" width="16" height="2" rx="1" transform="rotate(45 7.41422 6)" fill="black" />
-                                </svg>
-                            </span>
-                            <!--end::Svg Icon-->
-                        </div>
-                        <!--end::Close-->
+    </div>
+    <div class="modal fade" id="kt_modal_add_customer" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered mw-650px">
+            <div class="modal-content">
+                <div class="modal-header" id="kt_modal_add_customer_header">
+                    <h2 class="fw-bolder" id="model_basicDataHeader">افزون اطلاعات</h2>
+                    <div id="btn_close" class="btn btn-icon btn-sm btn-active-icon-primary">
+                        <span class="svg-icon svg-icon-1">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                <rect opacity="0.5" x="6" y="17.3137" width="16" height="2" rx="1" transform="rotate(-45 6 17.3137)" fill="black" />
+                                <rect x="7.41422" y="6" width="16" height="2" rx="1" transform="rotate(45 7.41422 6)" fill="black" />
+                            </svg>
+                        </span>
+                        <!--end::Svg Icon-->
                     </div>
-                    <div class="modal-body py-10 px-lg-17">
-                        <h3>افزودن موارد چک‌لیست</h3>
-                        <div id="checklistItemsContainer">
-                            <div class="row">
-                                <input type="text" class="checklist-input" placeholder="عنوان" />
-                                <input type="text" class="checklist-input" placeholder="اولویت" />
+                    <!--end::Close-->
+                </div>
+                <div class="modal-body py-10 px-lg-17">
+                    <!--begin::Scroll-->
+                    <div class="scroll-y me-n7 pe-7" id="kt_modal_add_customer_scroll" data-kt-scroll="true" data-kt-scroll-activate="{default: false, lg: true}" data-kt-scroll-max-height="auto" data-kt-scroll-dependencies="#kt_modal_add_customer_header" data-kt-scroll-wrappers="#kt_modal_add_customer_scroll" data-kt-scroll-offset="300px">
+                        <div class="d-flex flex-column mb-7 fv-row">
+                            <div id="div_typeData">
+                                <label class="fs-6 fw-bold mb-2">
+                                    <span class="required">انتخاب نوع</span>
+                                </label>
+                                <select id="d_Typeid">
+                                </select>
                             </div>
                         </div>
-                        <button class="btn btn-add" onclick="addChecklistRow()">➕ افزودن</button>
-
-                    </div>
-                    <div class="modal-footer flex-center">
-                        <button onclick="saveChecklist();" class="btn btn-primary">
-                            <span class="indicator-label">ثبت اطلاعات</span>
-                        </button>
-                        <button type="button" onclick="closeModalCheckList();" class="btn btn-light me-3">انصراف</button>
-                    </div>
-                </div>
-            </div>
-        </div>
+                        <div id="div_tagSelectRadio" class="color-picker-container" hidden="hidden" style="display: flex; gap: 20px; align-items: center;">
+                            <div>
+                                <input type="radio" id="tagSelectRadioForProject" name="tagGroup" value="1" checked="checked">
+                                <label for="tagSelectRadioForProject" class="label">گروه تگ برای پروژه</label>
+                            </div>
+                            <div>
+                                <input type="radio" id="tagSelectRadioForFamily" name="tagGroup" value="2">
+                                <label for="tagSelectRadioForFamily" class="label">گروه تگ برای خانواده</label>
+                            </div>
 
 
-        <!-- Modal Message -->
-        <div class="modal fade" id="kt_modal_message" tabindex="-1" aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered mw-650px">
-                <div class="modal-content">
-                    <div class="modal-header" id="kt_modal_message_header">
-                        <h2 class="fw-bolder" id="modal_message_data_header">ارسال پیامک به مشتری</h2>
-                        <div onclick="closeModalMessage();" class="btn btn-icon btn-sm btn-active-icon-primary">
-                            <span class="svg-icon svg-icon-1">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
-                                    <rect opacity="0.5" x="6" y="17.3137" width="16" height="2" rx="1" transform="rotate(-45 6 17.3137)" fill="black" />
-                                    <rect x="7.41422" y="6" width="16" height="2" rx="1" transform="rotate(45 7.41422 6)" fill="black" />
-                                </svg>
-                            </span>
-                            <!--end::Svg Icon-->
                         </div>
-                        <!--end::Close-->
-                    </div>
-                    <div class="modal-body py-10 px-lg-17">
-                        <div class="fv-row mb-15">
+                        <div class="fv-row mb-7">
+                            <label class="required fs-6 fw-bold mb-2">عنوان</label>
+                            <input type="text" id="d_title" class="form-control form-control-solid" placeholder="" name="name" />
+                        </div>
+                        <div class="fv-row mb-7">
                             <div class="d-flex flex-stack">
                                 <label class="form-check form-switch form-check-custom form-check-solid">
-                                    <input id="message_active" class="form-check-input" type="checkbox" />
-                                    <span class="form-check-label fw-bold text-muted">ارسال پیامک فعال شود؟</span>
+                                    <input id="d_active" class="form-check-input" name="billing" type="checkbox" value="1" checked="checked" />
+                                    <span class="form-check-label fw-bold text-muted">وضعیت</span>
                                 </label>
                             </div>
-                            <label class="fs-6 fw-bold mb-2">متن پیش فرض</label>
-                            <textarea type="text" id="txt_message" class="form-control form-control-solid" placeholder="" name="description"></textarea>
-                            <label class="fs-6 fw-bold mb-2" id="lbl_message_keyword"></label>
-                            <%--<select id="cmb_select_personel"></select>--%>
-                            <div class="fv-row mb-7">
-                                <div class="col-md-6 fv-row">
-                                    <div class="d-flex flex-stack" style="margin: 3px">
-                                        <label class="form-check form-switch form-check-custom form-check-solid">
-                                            <input id="chkFather" class="form-check-input" type="checkbox" />
-                                            <span class="form-check-label fw-bold text-dark">ارسال به آقا</span>
-                                        </label>
-                                    </div>
+                        </div>
+                        <div class="fv-row mb-7">
+                            <div class="d-flex flex-stack d-none" id="div_customer_agreement">
+                                <label class="form-check form-switch form-check-custom form-check-solid">
+                                    <input id="d_customer_agreement" class="form-check-input" type="checkbox" value="0" />
+                                    <span class="form-check-label fw-bold text-muted">تأیید مشتری</span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="fv-row mb-7" id="div_priority">
+                            <label class="required fs-6 fw-bold mb-2">اولویت نمایش</label>
+                            <input type="text" id="d_pariority" class="form-control form-control-solid" placeholder="اولویت" />
+                        </div>
+                        <select id="cmbProjectStatusSteps" class="d-none">
+                            <option value="0">-</option>
+                            <option value="1">آماده برای طراحی یا تدوین</option>
+                            <option value="4">آماده برای آلبوم</option>
+                            <option value="2">اتمام پروژه و موفق</option>
+                            <option value="3">اتمام پروژه و ناموفق</option>
+                        </select>
+
+                        <div id="divColorPicker" class="color-picker-container" hidden="hidden">
+                            <label for="colorPicker" class="label">انتخاب رنگ</label>
+                            <input type="color" id="colorPicker">
+                        </div>
+
+                        <div class="fv-row mb-7" id="div_hall_location" hidden="hidden">
+                            <label class="required fs-6 fw-bold mb-2">لوکیشن</label>
+                            <select id="d_hall_location" class="form-select form-select-solid">
+                            </select>
+                        </div>
+
+                        <div class="fv-row mb-7" id="div_hall_projecttype" hidden="hidden">
+                            <label class="fs-6 fw-bold mb-2">نوع پروژه پیش‌فرض</label>
+                            <select id="d_hall_projecttype" class="form-select form-select-solid">
+                            </select>
+                        </div>
+
+                        <div id="div_tagColorPicker" class="color-picker-container" hidden="hidden">
+                            <label for="tagColorPicker" class="label">انتخاب رنگ گروه تگ</label>
+                            <input type="color" id="tagColorPicker">
+                        </div>
+
+                        <div class="fv-row mb-7" id="div_tagGroupForTag" style="display: none;">
+                            <label class="required fs-6 fw-bold mb-2">گروه تگ</label>
+                            <select id="d_tagGroupId" class="form-select form-select-solid">
+                            </select>
+                        </div>
+
+                        <div class="fv-row mb-15" id="div_defaultsms">
+                            <label id="descTitle" class="fs-6 fw-bold mb-2">متن پیش فرض</label>
+                            <textarea type="text" id="d_defaultsms" class="form-control form-control-solid" placeholder="" name="description"></textarea>
+                            <label class="fs-6 fw-bold mb-2" id="d_KeywordSMS"></label>
+                        </div>
+                        <div class="fv-row mb-7" id="div_Show_SendFor_Men_Or_Women">
+                            <div class="col-md-6 fv-row">
+                                <div class="d-flex flex-stack" style="margin: 3px">
+                                    <label class="form-check form-switch form-check-custom form-check-solid">
+                                        <input id="d_SendForMen" class="form-check-input" type="checkbox" />
+                                        <span class="form-check-label fw-bold text-dark">ارسال به آقا</span>
+                                    </label>
                                 </div>
-                                <div class="col-md-6 fv-row">
-                                    <div class="d-flex flex-stack" style="margin: 3px">
-                                        <label class="form-check form-switch form-check-custom form-check-solid">
-                                            <input id="chkMother" class="form-check-input" type="checkbox" />
-                                            <span class="form-check-label fw-bold text-dark">ارسال به خانم</span>
-                                        </label>
-                                    </div>
+                            </div>
+                            <div class="col-md-6 fv-row">
+                                <div class="d-flex flex-stack" style="margin: 3px">
+                                    <label class="form-check form-switch form-check-custom form-check-solid">
+                                        <input id="d_SendForWomen" class="form-check-input" type="checkbox" />
+                                        <span class="form-check-label fw-bold text-dark">ارسال به خانم</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="fv-row mb-7" id="div_DurationForSend">
+                            <label class="fs-6 fw-bold mb-2" id="d_lbl_DusrationForSend"></label>
+                            <input type="number" id="d_DurationForSend" maxlength="365" class="form-control form-control-solid" placeholder="مدت زمان" />
+                        </div>
+                        <div class="fv-row mb-15" id="div_DescForUser">
+                            <label class="fs-6 fw-bold mb-2">توضیحات برای کاربر</label>
+                            <textarea id="d_DescForUser" class="form-control form-control-solid" placeholder="" name="description" disabled></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer flex-center">
+                    <button id="btn_submitdata" class="btn btn-primary">
+                        <span class="indicator-label">ثبت اطلاعات</span>
+                    </button>
+                    <button type="reset" id="btncancel" class="btn btn-light me-3">انصراف</button>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Structure -->
+    <div class="modal fade" id="kt_modal_check_list" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered mw-650px">
+            <div class="modal-content">
+                <div class="modal-header" id="kt_modal_check_list_header">
+                    <h2 class="fw-bolder" id="model_CheckListDataHeader"></h2>
+                    <div onclick="closeModalCheckList();" class="btn btn-icon btn-sm btn-active-icon-primary">
+                        <span class="svg-icon svg-icon-1">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                <rect opacity="0.5" x="6" y="17.3137" width="16" height="2" rx="1" transform="rotate(-45 6 17.3137)" fill="black" />
+                                <rect x="7.41422" y="6" width="16" height="2" rx="1" transform="rotate(45 7.41422 6)" fill="black" />
+                            </svg>
+                        </span>
+                        <!--end::Svg Icon-->
+                    </div>
+                    <!--end::Close-->
+                </div>
+                <div class="modal-body py-10 px-lg-17">
+                    <h3>افزودن موارد چک‌لیست</h3>
+                    <div id="checklistItemsContainer">
+                        <div class="row">
+                            <input type="text" class="checklist-input" placeholder="عنوان" />
+                            <input type="text" class="checklist-input" placeholder="اولویت" />
+                        </div>
+                    </div>
+                    <button class="btn btn-add" onclick="addChecklistRow()">➕ افزودن</button>
+
+                </div>
+                <div class="modal-footer flex-center">
+                    <button onclick="saveChecklist();" class="btn btn-primary">
+                        <span class="indicator-label">ثبت اطلاعات</span>
+                    </button>
+                    <button type="button" onclick="closeModalCheckList();" class="btn btn-light me-3">انصراف</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Modal Message -->
+    <div class="modal fade" id="kt_modal_message" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered mw-650px">
+            <div class="modal-content">
+                <div class="modal-header" id="kt_modal_message_header">
+                    <h2 class="fw-bolder" id="modal_message_data_header">ارسال پیامک به مشتری</h2>
+                    <div onclick="closeModalMessage();" class="btn btn-icon btn-sm btn-active-icon-primary">
+                        <span class="svg-icon svg-icon-1">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                <rect opacity="0.5" x="6" y="17.3137" width="16" height="2" rx="1" transform="rotate(-45 6 17.3137)" fill="black" />
+                                <rect x="7.41422" y="6" width="16" height="2" rx="1" transform="rotate(45 7.41422 6)" fill="black" />
+                            </svg>
+                        </span>
+                        <!--end::Svg Icon-->
+                    </div>
+                    <!--end::Close-->
+                </div>
+                <div class="modal-body py-10 px-lg-17">
+                    <div class="fv-row mb-15">
+                        <div class="d-flex flex-stack">
+                            <label class="form-check form-switch form-check-custom form-check-solid">
+                                <input id="message_active" class="form-check-input" type="checkbox" />
+                                <span class="form-check-label fw-bold text-muted">ارسال پیامک فعال شود؟</span>
+                            </label>
+                        </div>
+                        <label class="fs-6 fw-bold mb-2">متن پیش فرض</label>
+                        <textarea type="text" id="txt_message" class="form-control form-control-solid" placeholder="" name="description"></textarea>
+                        <label class="fs-6 fw-bold mb-2" id="lbl_message_keyword"></label>
+                        <%--<select id="cmb_select_personel"></select>--%>
+                        <div class="fv-row mb-7">
+                            <div class="col-md-6 fv-row">
+                                <div class="d-flex flex-stack" style="margin: 3px">
+                                    <label class="form-check form-switch form-check-custom form-check-solid">
+                                        <input id="chkFather" class="form-check-input" type="checkbox" />
+                                        <span class="form-check-label fw-bold text-dark">ارسال به آقا</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-6 fv-row">
+                                <div class="d-flex flex-stack" style="margin: 3px">
+                                    <label class="form-check form-switch form-check-custom form-check-solid">
+                                        <input id="chkMother" class="form-check-input" type="checkbox" />
+                                        <span class="form-check-label fw-bold text-dark">ارسال به خانم</span>
+                                    </label>
                                 </div>
                             </div>
                         </div>
                     </div>
-                    <div class="modal-footer flex-center">
-                        <button onclick="saveNotificationTemplate();" class="btn btn-primary">
-                            <span class="indicator-label">ثبت اطلاعات</span>
-                        </button>
-                        <button type="button" onclick="closeModalMessage();" class="btn btn-light me-3">انصراف</button>
-                    </div>
+                </div>
+                <div class="modal-footer flex-center">
+                    <button onclick="saveNotificationTemplate();" class="btn btn-primary">
+                        <span class="indicator-label">ثبت اطلاعات</span>
+                    </button>
+                    <button type="button" onclick="closeModalMessage();" class="btn btn-light me-3">انصراف</button>
                 </div>
             </div>
         </div>
-        <%--مدال قوانین--%>
-        <div class="modal fade" id="kt_modal_rules" tabindex="-1" aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered modal-lg">
-                <div class="modal-content">
-                    <!-- Modal Header -->
-                    <div class="modal-header bg-light border-bottom-0">
-                        <h5 class="modal-title font-weight-bold">تعریف قوانین پروژه</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                    </div>
+    </div>
+    <%--مدال قوانین--%>
+    <div class="modal fade" id="kt_modal_rules" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <!-- Modal Header -->
+                <div class="modal-header bg-light border-bottom-0">
+                    <h5 class="modal-title font-weight-bold">تعریف قوانین پروژه</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
 
-                    <!-- Modal Body -->
-                    <div class="modal-body px-4">
-                        <!-- SMS Notification Section -->
-                        <div class="mb-4">
-                            <label for="smsTemplate" class="form-label text-muted" style="font-size: 1rem;">
-                                متن پیامک اطلاع‌رسانی <span class="text-danger">*</span>
-                            </label>
-                            <textarea
-                                id="smsTemplate"
-                                class="form-control shadow-sm"
-                                rows="3"
-                                placeholder="لطفاً متن پیامک را وارد کنید. مثال: پروژه {نوع پروژه} در تاریخ {تاریخ پروژه} ثبت شد."
-                                style="font-size: 0.9rem; border-radius: 6px;"></textarea>
-                            <small class="text-muted d-block mt-2">کلیدواژه‌های موجود: 
+                <!-- Modal Body -->
+                <div class="modal-body px-4">
+                    <!-- SMS Notification Section -->
+                    <div class="mb-4">
+                        <label for="smsTemplate" class="form-label text-muted" style="font-size: 1rem;">
+                            متن پیامک اطلاع‌رسانی <span class="text-danger">*</span>
+                        </label>
+                        <textarea
+                            id="smsTemplate"
+                            class="form-control shadow-sm"
+                            rows="3"
+                            placeholder="لطفاً متن پیامک را وارد کنید. مثال: پروژه {نوع پروژه} در تاریخ {تاریخ پروژه} ثبت شد."
+                            style="font-size: 0.9rem; border-radius: 6px;"></textarea>
+                        <small class="text-muted d-block mt-2">کلیدواژه‌های موجود: 
             <span class="badge bg-secondary">{نوع پروژه}</span>
-                                <span class="badge bg-secondary">{تاریخ پروژه}</span>
-                                <span class="badge bg-secondary">{لینک قوانین}</span>
-                                <span class="badge bg-secondary">{عنوان خانواده}</span>
-                            </small>
-                        </div>
-
-                        <!-- Rules Section -->
-                        <div class="mb-4">
-                            <label for="txt_desc" class="form-label text-muted" style="font-size: 1rem;">
-                                متن کامل قوانین نوع پروژه <span class="text-danger">*</span>
-                            </label>
-                            <textarea
-                                id="txt_desc"
-                                class="form-control shadow-sm"
-                                rows="6"
-                                placeholder="قوانین خاص این پروژه را در این قسمت وارد کنید."
-                                style="font-size: 0.9rem; border-radius: 6px; padding: 10px;"></textarea>
-                        </div>
+                            <span class="badge bg-secondary">{تاریخ پروژه}</span>
+                            <span class="badge bg-secondary">{لینک قوانین}</span>
+                            <span class="badge bg-secondary">{عنوان خانواده}</span>
+                        </small>
                     </div>
 
-                    <!-- Modal Footer -->
-                    <div class="modal-footer bg-light d-flex justify-content-between border-top-0 px-4">
-                        <button onclick="saveRules(this);" type="button" class="btn btn-primary py-2 px-4 rounded-pill">
-                            ذخیره قوانین
-                        </button>
-                        <button type="button" class="btn btn-outline-secondary py-2 px-4 rounded-pill" data-bs-dismiss="modal">
-                            لغو
-                        </button>
-
+                    <!-- Rules Section -->
+                    <div class="mb-4">
+                        <label for="txt_desc" class="form-label text-muted" style="font-size: 1rem;">
+                            متن کامل قوانین نوع پروژه <span class="text-danger">*</span>
+                        </label>
+                        <textarea
+                            id="txt_desc"
+                            class="form-control shadow-sm"
+                            rows="6"
+                            placeholder="قوانین خاص این پروژه را در این قسمت وارد کنید."
+                            style="font-size: 0.9rem; border-radius: 6px; padding: 10px;"></textarea>
                     </div>
+                </div>
+
+                <!-- Modal Footer -->
+                <div class="modal-footer bg-light d-flex justify-content-between border-top-0 px-4">
+                    <button onclick="saveRules(this);" type="button" class="btn btn-primary py-2 px-4 rounded-pill">
+                        ذخیره قوانین
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary py-2 px-4 rounded-pill" data-bs-dismiss="modal">
+                        لغو
+                    </button>
+
                 </div>
             </div>
         </div>
-        <%--مدال پیام‌های اختصاصی نوع پروژه--%>
-        <div class="modal fade" id="kt_modal_projecttype_messages" tabindex="-1" aria-hidden="true">
+    </div>
+
+    <div class="modal fade stm-modal" id="kt_modal_projecttype_messages" tabindex="-1"
+        aria-labelledby="stmModalTitle" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable stm-dialog">
+            <div class="modal-content stm-content" dir="rtl">
+
+                <div class="modal-header stm-header">
+                    <div class="stm-header-main">
+                        <div class="stm-brand-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="5" width="18" height="14" rx="3" />
+                                <path d="M4 7.5 12 13l8-5.5" />
+                                <path d="M16 3.5h4M18 1.5v4" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h2 id="stmModalTitle" class="stm-title">تنظیمات پیامک نوبت‌دهی</h2>
+                            <p class="stm-subtitle">متن و گیرندگان هر پیامک را برای هر نوع پروژه مشخص کنید</p>
+                        </div>
+                    </div>
+                    <button type="button" class="stm-icon-button" data-bs-dismiss="modal" aria-label="بستن">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                            <path d="M6 6l12 12M18 6 6 18" />
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="stm-toolbar">
+                    <div class="stm-project-picker">
+                        <label for="stmProjectSelect">نوع پروژه</label>
+                        <div class="stm-select-wrap">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M4 6h16v14H4zM8 6V4h8v2M4 10h16" />
+                            </svg>
+                            <select id="stmProjectSelect" class="form-select" aria-label="انتخاب نوع پروژه"></select>
+                            <svg class="stm-select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="m7 10 5 5 5-5" />
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="stm-toolbar-status" aria-live="polite">
+                        <span class="stm-count-badge"><span class="stm-status-dot"></span><span id="stmEnabledCount">۰ از ۷ پیامک فعال</span></span>
+                        <span class="stm-dirty-label" id="stmDirtyLabel"></span>
+                    </div>
+                </div>
+
+                <div class="modal-body stm-body">
+                    <aside class="stm-sidebar" aria-label="فهرست انواع پیامک">
+                        <div class="stm-sidebar-head">
+                            <span>پیامک‌های اطلاع‌رسانی</span>
+                            <span class="stm-sidebar-count">۷ مورد</span>
+                        </div>
+                        <nav id="stmMessageNav" class="stm-message-nav" aria-label="انتخاب پیامک"></nav>
+                        <div class="stm-sidebar-note">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="12" cy="12" r="9" />
+                                <path d="M12 11v5M12 7.5h.01" />
+                            </svg>
+                            <span>تنظیمات هر پروژه مستقل است. می‌توانید متن پیامک غیرفعال را هم ویرایش کنید.</span>
+                        </div>
+                    </aside>
+
+                    <section class="stm-editor" aria-labelledby="stmMessageTitle">
+                        <div class="stm-editor-intro">
+                            <div>
+                                <span class="stm-eyebrow">ویرایش پیامک</span>
+                                <h3 id="stmMessageTitle" class="stm-editor-title">یادآوری نوبت</h3>
+                                <p id="stmMessageDescription" class="stm-editor-description">تنظیم متن و گیرندگان پیامک</p>
+                            </div>
+                            <span id="stmEditorStatus" class="stm-editor-status">غیرفعال</span>
+                        </div>
+
+                        <div class="stm-settings-card">
+                            <div class="stm-setting-line">
+                                <div class="stm-setting-copy">
+                                    <strong>ارسال این پیامک</strong>
+                                    <span>در صورت فعال بودن، هنگام وقوع رویداد ارسال شود.</span>
+                                </div>
+                                <label class="stm-switch" for="stmEnabled" title="فعال یا غیرفعال کردن پیامک">
+                                    <input id="stmEnabled" type="checkbox" role="switch" aria-label="فعال بودن ارسال پیامک" />
+                                    <span class="stm-switch-track" aria-hidden="true"></span>
+                                </label>
+                            </div>
+                            <div class="stm-card-divider"></div>
+                            <div class="stm-recipient-group">
+                                <div class="stm-field-heading">
+                                    <strong>گیرندگان پیامک</strong>
+                                    <span>پیامک برای چه کسی ارسال شود؟</span>
+                                </div>
+                                <div class="stm-recipient-options" role="radiogroup" aria-label="گیرندگان پیامک">
+                                    <label class="stm-recipient-option">
+                                        <input type="radio" name="stmRecipient" value="both" checked><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="3" /><circle cx="17" cy="9" r="2.5" /><path d="M2.5 19v-1a5.5 5.5 0 0 1 11 0v1M14 14.3a4.5 4.5 0 0 1 7 3.7v1" /></svg>
+                                            هر دو</span></label>
+                                    <label class="stm-recipient-option">
+                                        <input type="radio" name="stmRecipient" value="female"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4" /><path d="M12 12v8m-4-4h8" /></svg>
+                                            خانم</span></label>
+                                    <label class="stm-recipient-option">
+                                        <input type="radio" name="stmRecipient" value="male"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="14" r="4" /><path d="m13 11 7-7m-5 0h5v5" /></svg>
+                                            آقا</span></label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="stm-composer-card">
+                            <div class="stm-composer-head">
+                                <label for="stmMessageText">متن پیامک</label>
+                                <span id="stmCharCount" class="stm-char-count">۰ کاراکتر</span>
+                            </div>
+                            <textarea id="stmMessageText" class="stm-message-input" rows="5" dir="rtl"
+                                placeholder="متن پیامک را بنویسید و با کلیدواژه‌ها شخصی‌سازی کنید..."></textarea>
+                            <div class="stm-keyword-head">
+                                <div>
+                                    <strong>کلیدواژه‌های هوشمند</strong>
+                                    <span>برای افزودن یا حذف، روی هر کلیدواژه بزنید.</span>
+                                </div>
+                                <span class="stm-token-selection" id="stmTokenSelection">۰ انتخاب‌شده</span>
+                            </div>
+                            <div class="stm-tokens" id="stmKeywordList" role="group" aria-label="کلیدواژه‌های مجاز این پیامک"></div>
+                        </div>
+
+                        <div class="stm-preview-card">
+                            <div class="stm-preview-header">
+                                <div class="stm-preview-title">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <rect x="6" y="2" width="12" height="20" rx="3" />
+                                        <path d="M10 18h4" />
+                                    </svg>
+                                    <strong>پیش‌نمایش پیامک</strong>
+                                </div>
+                                <span>با اطلاعات نمونه</span>
+                            </div>
+                            <div class="stm-sms-bubble" id="stmPreview" dir="rtl">متن پیامک در این قسمت نمایش داده می‌شود.</div>
+                            <p class="stm-preview-footnote">نمایش نمونه است؛ اطلاعات واقعی هنگام ارسال جایگزین کلیدواژه‌ها می‌شود.</p>
+                        </div>
+                    </section>
+                </div>
+
+                <div class="modal-footer stm-footer">
+                    <span class="stm-footer-note" id="stmFooterNote" role="status" aria-live="polite">تنظیمات مربوط به پروژه انتخاب‌شده است.</span>
+                    <div class="stm-footer-actions">
+                        <button type="button" class="btn stm-btn-cancel" data-bs-dismiss="modal">بستن</button>
+                        <button type="button" id="stmSaveButton" class="btn stm-btn-save">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M5 4h12l3 3v13H4V4h1zM8 4v6h8V4M8 20v-7h8v7" />
+                            </svg>
+                            <span id="stmSaveLabel">ذخیره تنظیمات</span>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <%--مدال پیام‌های اختصاصی نوع پروژه--%>
+    <%--<div class="modal fade" id="kt_modal_projecttype_messages" tabindex="-1" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
                 <div class="modal-content">
                     <!-- Modal Header -->
@@ -417,202 +815,202 @@
                     </div>
                 </div>
             </div>
-        </div>
-        <%-- مدال تقویم ساعت کاری سالن --%>
-        <!-- Modal: Studio Shift & Schedule Planner -->
-        <div class="modal fade" id="studioShiftScheduleModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
-            <div class="modal-dialog modal-fullscreen-lg-down modal-xl modal-dialog-centered modal-dialog-scrollable">
-                <div class="modal-content studio-schedule-modal">
+        </div>--%>
+    <%-- مدال تقویم ساعت کاری سالن --%>
+    <!-- Modal: Studio Shift & Schedule Planner -->
+    <div class="modal fade" id="studioShiftScheduleModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+        <div class="modal-dialog modal-fullscreen-lg-down modal-xl modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content studio-schedule-modal">
 
-                    <!-- Modal Header -->
-                    <div class="modal-header pb-0 border-0 justify-content-between align-items-center">
-                        <div class="d-flex align-items-center gap-3">
-                            <div class="symbol symbol-45px symbol-circle bg-light-primary">
-                                <i class="ki-duotone ki-calendar-8 fs-2 text-primary">
-                                    <span class="path1"></span><span class="path2"></span><span class="path3"></span><span class="path4"></span><span class="path5"></span><span class="path6"></span>
-                                </i>
-                            </div>
-                            <div>
-                                <h3 class="modal-title fw-bold text-gray-900 fs-4 mb-1">تنظیم تقویم و شیفت‌های کاری سالن</h3>
-                                <span class="text-muted fs-7 fw-semibold" id="modalSalonSubtitle">-</span>
-                            </div>
+                <!-- Modal Header -->
+                <div class="modal-header pb-0 border-0 justify-content-between align-items-center">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="symbol symbol-45px symbol-circle bg-light-primary">
+                            <i class="ki-duotone ki-calendar-8 fs-2 text-primary">
+                                <span class="path1"></span><span class="path2"></span><span class="path3"></span><span class="path4"></span><span class="path5"></span><span class="path6"></span>
+                            </i>
                         </div>
-
-                        <div class="d-flex align-items-center gap-2">
-                            <button type="button" class="btn btn-sm btn-icon btn-active-light-primary" data-bs-dismiss="modal">
-                                <i class="ki-duotone ki-cross fs-2"><span class="path1"></span><span class="path2"></span></i>
-                            </button>
+                        <div>
+                            <h3 class="modal-title fw-bold text-gray-900 fs-4 mb-1">تنظیم تقویم و شیفت‌های کاری سالن</h3>
+                            <span class="text-muted fs-7 fw-semibold" id="modalSalonSubtitle">-</span>
                         </div>
                     </div>
 
-                    <!-- Modal Body -->
-                    <div class="modal-body py-5 px-lg-8">
+                    <div class="d-flex align-items-center gap-2">
+                        <button type="button" class="btn btn-sm btn-icon btn-active-light-primary" data-bs-dismiss="modal">
+                            <i class="ki-duotone ki-cross fs-2"><span class="path1"></span><span class="path2"></span></i>
+                        </button>
+                    </div>
+                </div>
 
-                        <!-- Section 1: Top Bar (Year/Month & Friday Toggle) -->
-                        <div class="card bg-light-secondary border border-gray-300 mb-4">
-                            <div class="card-body p-4">
-                                <div class="row g-3 align-items-center justify-content-between">
+                <!-- Modal Body -->
+                <div class="modal-body py-5 px-lg-8">
 
-                                    <!-- Date Selector -->
-                                    <div class="col-12 col-md-5 d-flex gap-2">
-                                        <div class="w-50">
-                                            <label class="fs-8 fw-bold text-gray-700 mb-1">سال</label>
-                                            <select id="scheduleYearSelect" class="form-select form-select-sm form-select-solid">
-                                                <option value="1403" selected>۱۴۰۳</option>
-                                                <option value="1404">۱۴۰۴</option>
-                                                <option value="1405">۱۴۰۵</option>
-                                            </select>
+                    <!-- Section 1: Top Bar (Year/Month & Friday Toggle) -->
+                    <div class="card bg-light-secondary border border-gray-300 mb-4">
+                        <div class="card-body p-4">
+                            <div class="row g-3 align-items-center justify-content-between">
+
+                                <!-- Date Selector -->
+                                <div class="col-12 col-md-5 d-flex gap-2">
+                                    <div class="w-50">
+                                        <label class="fs-8 fw-bold text-gray-700 mb-1">سال</label>
+                                        <select id="scheduleYearSelect" class="form-select form-select-sm form-select-solid">
+                                            <option value="1403" selected>۱۴۰۳</option>
+                                            <option value="1404">۱۴۰۴</option>
+                                            <option value="1405">۱۴۰۵</option>
+                                        </select>
+                                    </div>
+                                    <div class="w-50">
+                                        <label class="fs-8 fw-bold text-gray-700 mb-1">ماه</label>
+                                        <select id="scheduleMonthSelect" class="form-select form-select-sm form-select-solid">
+                                            <option value="1">فروردین</option>
+                                            <option value="2">اردیبهشت</option>
+                                            <option value="3">خرداد</option>
+                                            <option value="4">تیر</option>
+                                            <option value="5">مرداد</option>
+                                            <option value="6">شهریور</option>
+                                            <option value="7" selected>مهر</option>
+                                            <option value="8">آبان</option>
+                                            <option value="9">آذر</option>
+                                            <option value="10">دی</option>
+                                            <option value="11">بهمن</option>
+                                            <option value="12">اسفند</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <!-- Fast Friday Toggle -->
+                                <div class="col-12 col-md-4 text-md-end">
+                                    <button type="button" id="btnToggleAllFridays" class="btn btn-sm btn-light-danger">
+                                        <i class="ki-duotone ki-calendar-remove fs-4 me-1"><span class="path1"></span><span class="path2"></span></i>
+                                        تعطیلی تمام جمعه‌ها
+                                    </button>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 2: Inline Quick Setup Toolbar -->
+                    <div class="card border border-primary border-dashed bg-light-primary bg-opacity-20 mb-6">
+                        <div class="card-body p-4">
+
+                            <!-- سربرگ نوار ابزار -->
+                            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-4 pb-3 border-bottom border-primary border-opacity-10">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="badge badge-primary fs-7 px-3 py-2">
+                                        <i class="ki-duotone ki-magic-star text-white fs-5"><span class="path1"></span><span class="path2"></span></i>
+                                        الگوی سریع کل ماه
+                                    </span>
+                                    <span class="text-muted fs-8 d-none d-lg-inline">این الگو روی تمام روزهای ماه اعمال می‌شود</span>
+                                </div>
+
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="fs-8 fw-bold text-gray-700">تعداد شیفت روزانه:</span>
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <button type="button" class="btn btn-light btn-inline-shift-count" data-count="1">تک شیفت</button>
+                                        <button type="button" class="btn btn-primary btn-inline-shift-count" data-count="2">۲ شیفت</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row g-3" id="inlineQuickSetupRow">
+
+                                <!-- کارت تنظیم شیفت ۱ -->
+                                <div class="col-12 col-lg-6" id="inlineShift1Box">
+                                    <div class="bg-white rounded border p-3 h-100">
+                                        <div class="d-flex align-items-center justify-content-between mb-3">
+                                            <span class="badge badge-light-primary fw-bold fs-8">شیفت ۱ (صبح / اصلی)</span>
+                                            <div class="d-flex align-items-center gap-1">
+                                                <input type="time" id="inlineShift1Start" class="form-control form-control-sm form-control-solid time-input" value="09:00">
+                                                <span class="fs-8 text-muted">تا</span>
+                                                <input type="time" id="inlineShift1End" class="form-control form-control-sm form-control-solid time-input" value="14:00">
+                                            </div>
                                         </div>
-                                        <div class="w-50">
-                                            <label class="fs-8 fw-bold text-gray-700 mb-1">ماه</label>
-                                            <select id="scheduleMonthSelect" class="form-select form-select-sm form-select-solid">
-                                                <option value="1">فروردین</option>
-                                                <option value="2">اردیبهشت</option>
-                                                <option value="3">خرداد</option>
-                                                <option value="4">تیر</option>
-                                                <option value="5">مرداد</option>
-                                                <option value="6">شهریور</option>
-                                                <option value="7" selected>مهر</option>
-                                                <option value="8">آبان</option>
-                                                <option value="9">آذر</option>
-                                                <option value="10">دی</option>
-                                                <option value="11">بهمن</option>
-                                                <option value="12">اسفند</option>
-                                            </select>
+
+                                        <!-- انتخاب پرسنل شیفت ۱ -->
+                                        <div class="dropdown" id="inlineStaff1Dropdown">
+                                            <button type="button" class="btn btn-sm btn-light btn-active-light-primary w-100 d-flex align-items-center justify-content-between" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+                                                <span><i class="ki-duotone ki-people fs-5 text-primary me-1"><span class="path1"></span><span class="path2"></span><span class="path3"></span></i>پرسنل شیفت ۱</span>
+                                                <span class="badge badge-primary badge-inline-staff-count" data-shift="1">۰ نفر</span>
+                                            </button>
+                                            <ul class="dropdown-menu w-100 p-2" id="inlineStaff1Menu">
+                                                <!-- JS می‌سازد -->
+                                            </ul>
                                         </div>
                                     </div>
+                                </div>
 
-                                    <!-- Fast Friday Toggle -->
-                                    <div class="col-12 col-md-4 text-md-end">
-                                        <button type="button" id="btnToggleAllFridays" class="btn btn-sm btn-light-danger">
-                                            <i class="ki-duotone ki-calendar-remove fs-4 me-1"><span class="path1"></span><span class="path2"></span></i>
-                                            تعطیلی تمام جمعه‌ها
+                                <!-- کارت تنظیم شیفت ۲ -->
+                                <div class="col-12 col-lg-6" id="inlineShift2Box">
+                                    <div class="bg-white rounded border p-3 h-100">
+                                        <div class="d-flex align-items-center justify-content-between mb-3">
+                                            <span class="badge badge-light-success fw-bold fs-8">شیفت ۲ (عصر / شب)</span>
+                                            <div class="d-flex align-items-center gap-1">
+                                                <input type="time" id="inlineShift2Start" class="form-control form-control-sm form-control-solid time-input" value="16:00">
+                                                <span class="fs-8 text-muted">تا</span>
+                                                <input type="time" id="inlineShift2End" class="form-control form-control-sm form-control-solid time-input" value="21:00">
+                                            </div>
+                                        </div>
+
+                                        <!-- انتخاب پرسنل شیفت ۲ -->
+                                        <div class="dropdown" id="inlineStaff2Dropdown">
+                                            <button type="button" class="btn btn-sm btn-light btn-active-light-success w-100 d-flex align-items-center justify-content-between" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+                                                <span><i class="ki-duotone ki-people fs-5 text-success me-1"><span class="path1"></span><span class="path2"></span><span class="path3"></span></i>پرسنل شیفت ۲</span>
+                                                <span class="badge badge-success badge-inline-staff-count" data-shift="2">۰ نفر</span>
+                                            </button>
+                                            <ul class="dropdown-menu w-100 p-2" id="inlineStaff2Menu">
+                                                <!-- JS می‌سازد -->
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- گزینه‌ها و دکمه اعمال -->
+                                <div class="col-12">
+                                    <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 bg-light rounded p-3">
+                                        <div class="form-check form-switch form-check-custom form-check-solid mb-0">
+                                            <input class="form-check-input h-20px w-35px" type="checkbox" id="inlineApplyToHolidays">
+                                            <label class="form-check-label fs-8 text-gray-700 fw-semibold" for="inlineApplyToHolidays">
+                                                روی روزهای تعطیل هم اعمال شود
+                                            </label>
+                                        </div>
+                                        <button type="button" class="btn btn-sm btn-primary px-6 text-nowrap" id="btnExecuteApplyMonthly">
+                                            <i class="ki-duotone ki-check-circle fs-5 me-1"><span class="path1"></span><span class="path2"></span></i>
+                                            اعمال الگو روی تمام روزها
                                         </button>
                                     </div>
-
                                 </div>
+
                             </div>
                         </div>
-
-                        <!-- Section 2: Inline Quick Setup Toolbar -->
-                        <div class="card border border-primary border-dashed bg-light-primary bg-opacity-20 mb-6">
-                            <div class="card-body p-4">
-
-                                <!-- سربرگ نوار ابزار -->
-                                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-4 pb-3 border-bottom border-primary border-opacity-10">
-                                    <div class="d-flex align-items-center gap-2">
-                                        <span class="badge badge-primary fs-7 px-3 py-2">
-                                            <i class="ki-duotone ki-magic-star text-white fs-5"><span class="path1"></span><span class="path2"></span></i>
-                                            الگوی سریع کل ماه
-                                        </span>
-                                        <span class="text-muted fs-8 d-none d-lg-inline">این الگو روی تمام روزهای ماه اعمال می‌شود</span>
-                                    </div>
-
-                                    <div class="d-flex align-items-center gap-2">
-                                        <span class="fs-8 fw-bold text-gray-700">تعداد شیفت روزانه:</span>
-                                        <div class="btn-group btn-group-sm" role="group">
-                                            <button type="button" class="btn btn-light btn-inline-shift-count" data-count="1">تک شیفت</button>
-                                            <button type="button" class="btn btn-primary btn-inline-shift-count" data-count="2">۲ شیفت</button>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="row g-3" id="inlineQuickSetupRow">
-
-                                    <!-- کارت تنظیم شیفت ۱ -->
-                                    <div class="col-12 col-lg-6" id="inlineShift1Box">
-                                        <div class="bg-white rounded border p-3 h-100">
-                                            <div class="d-flex align-items-center justify-content-between mb-3">
-                                                <span class="badge badge-light-primary fw-bold fs-8">شیفت ۱ (صبح / اصلی)</span>
-                                                <div class="d-flex align-items-center gap-1">
-                                                    <input type="time" id="inlineShift1Start" class="form-control form-control-sm form-control-solid time-input" value="09:00">
-                                                    <span class="fs-8 text-muted">تا</span>
-                                                    <input type="time" id="inlineShift1End" class="form-control form-control-sm form-control-solid time-input" value="14:00">
-                                                </div>
-                                            </div>
-
-                                            <!-- انتخاب پرسنل شیفت ۱ -->
-                                            <div class="dropdown" id="inlineStaff1Dropdown">
-                                                <button type="button" class="btn btn-sm btn-light btn-active-light-primary w-100 d-flex align-items-center justify-content-between" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
-                                                    <span><i class="ki-duotone ki-people fs-5 text-primary me-1"><span class="path1"></span><span class="path2"></span><span class="path3"></span></i>پرسنل شیفت ۱</span>
-                                                    <span class="badge badge-primary badge-inline-staff-count" data-shift="1">۰ نفر</span>
-                                                </button>
-                                                <ul class="dropdown-menu w-100 p-2" id="inlineStaff1Menu">
-                                                    <!-- JS می‌سازد -->
-                                                </ul>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <!-- کارت تنظیم شیفت ۲ -->
-                                    <div class="col-12 col-lg-6" id="inlineShift2Box">
-                                        <div class="bg-white rounded border p-3 h-100">
-                                            <div class="d-flex align-items-center justify-content-between mb-3">
-                                                <span class="badge badge-light-success fw-bold fs-8">شیفت ۲ (عصر / شب)</span>
-                                                <div class="d-flex align-items-center gap-1">
-                                                    <input type="time" id="inlineShift2Start" class="form-control form-control-sm form-control-solid time-input" value="16:00">
-                                                    <span class="fs-8 text-muted">تا</span>
-                                                    <input type="time" id="inlineShift2End" class="form-control form-control-sm form-control-solid time-input" value="21:00">
-                                                </div>
-                                            </div>
-
-                                            <!-- انتخاب پرسنل شیفت ۲ -->
-                                            <div class="dropdown" id="inlineStaff2Dropdown">
-                                                <button type="button" class="btn btn-sm btn-light btn-active-light-success w-100 d-flex align-items-center justify-content-between" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
-                                                    <span><i class="ki-duotone ki-people fs-5 text-success me-1"><span class="path1"></span><span class="path2"></span><span class="path3"></span></i>پرسنل شیفت ۲</span>
-                                                    <span class="badge badge-success badge-inline-staff-count" data-shift="2">۰ نفر</span>
-                                                </button>
-                                                <ul class="dropdown-menu w-100 p-2" id="inlineStaff2Menu">
-                                                    <!-- JS می‌سازد -->
-                                                </ul>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <!-- گزینه‌ها و دکمه اعمال -->
-                                    <div class="col-12">
-                                        <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 bg-light rounded p-3">
-                                            <div class="form-check form-switch form-check-custom form-check-solid mb-0">
-                                                <input class="form-check-input h-20px w-35px" type="checkbox" id="inlineApplyToHolidays">
-                                                <label class="form-check-label fs-8 text-gray-700 fw-semibold" for="inlineApplyToHolidays">
-                                                    روی روزهای تعطیل هم اعمال شود
-                                                </label>
-                                            </div>
-                                            <button type="button" class="btn btn-sm btn-primary px-6 text-nowrap" id="btnExecuteApplyMonthly">
-                                                <i class="ki-duotone ki-check-circle fs-5 me-1"><span class="path1"></span><span class="path2"></span></i>
-                                                اعمال الگو روی تمام روزها
-                                            </button>
-                                        </div>
-                                    </div>
-
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Section 3: Month Days Schedule Container -->
-                        <div class="days-schedule-container" id="daysScheduleContainer">
-                            <!-- Cards will be rendered dynamically -->
-                        </div>
-
                     </div>
 
-                    <!-- Modal Footer -->
-                    <div class="modal-footer bg-light py-3 px-6 d-flex justify-content-between align-items-center">
-                        <div class="text-muted fs-7">
-                            مجموع روزهای کاری فعال: <span class="fw-bold text-success" id="activeDaysCount">۰</span> روز
-                        </div>
-                        <div class="d-flex gap-2">
-                            <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">انصراف</button>
-                            <button type="button" class="btn btn-sm btn-primary px-6" id="btnSaveSchedule">
-                                <i class="ki-duotone ki-check fs-5 me-1"><span class="path1"></span><span class="path2"></span></i>
-                                ثبت و ذخیره تقویم
-                            </button>
-                        </div>
+                    <!-- Section 3: Month Days Schedule Container -->
+                    <div class="days-schedule-container" id="daysScheduleContainer">
+                        <!-- Cards will be rendered dynamically -->
                     </div>
 
                 </div>
+
+                <!-- Modal Footer -->
+                <div class="modal-footer bg-light py-3 px-6 d-flex justify-content-between align-items-center">
+                    <div class="text-muted fs-7">
+                        مجموع روزهای کاری فعال: <span class="fw-bold text-success" id="activeDaysCount">۰</span> روز
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">انصراف</button>
+                        <button type="button" class="btn btn-sm btn-primary px-6" id="btnSaveSchedule">
+                            <i class="ki-duotone ki-check fs-5 me-1"><span class="path1"></span><span class="path2"></span></i>
+                            ثبت و ذخیره تقویم
+                        </button>
+                    </div>
+                </div>
+
             </div>
         </div>
+    </div>
 </asp:Content>
 <asp:Content ID="Content7" ContentPlaceHolderID="End" runat="Server">
     <script src="assets/js/components/hall-calendar.js?v=<%Response.Write(Constants.Version); %>"></script>
@@ -1712,7 +2110,7 @@
     </script>
 
     <%--پیام‌های اختصاصی نوع پروژه--%>
-    <script>
+    <%--<script>
         let projectTypeMessages = [];
         let projectTypeMessagesTypeId = 0;
 
@@ -1759,8 +2157,8 @@
                             <div>
                                 <span class="fw-bold fs-6">${item.title}</span>
                                 ${item.globalActive
-                                    ? '<span class="badge badge-light-success ms-2">سراسری: فعال</span>'
-                                    : '<span class="badge badge-light-danger ms-2">سراسری: غیرفعال</span>'}
+                        ? '<span class="badge badge-light-success ms-2">سراسری: فعال</span>'
+                        : '<span class="badge badge-light-danger ms-2">سراسری: غیرفعال</span>'}
                             </div>
                             <label class="form-check form-switch form-check-custom form-check-solid">
                                 <input class="form-check-input ptm-active" type="checkbox" ${useCustom ? 'checked' : ''} />
@@ -1837,7 +2235,7 @@
                 })
                 .finally(setEnable);
         }
-    </script>
+    </script>--%>
 
     <script>
         function openStudioShiftScheduleModal(hallId) {
@@ -1849,4 +2247,470 @@
             $('#studioShiftScheduleModal').modal('show');
         }
     </script>
+
+    <%--پیام های اختصاصی نوع پروژه جواد--%>
+    <script>
+        // داده‌های نمایشی صرفاً برای اینکه طراحی را با متن واقعی ببینید.
+        window.SmsTemplatesAdapter = {
+            async load(id) {
+                const local = localStorage.getItem('stm-preview:' + id);
+                if (local) return JSON.parse(local);
+                return {
+                    templates: [
+                        { type: 'appointmentReminder', enabled: true, recipient: 'both', text: '{{CustomerTitle}} عزیز\nیادآوری نوبت شما: {{Date}} ساعت {{Time}}\nموضوع: {{AppointmentSubject}}\n{{Description}}' },
+                        { type: 'afterBooking', enabled: true, recipient: 'female', text: '{{CustomerTitle}} عزیز، نوبت شما برای {{Date}} ساعت {{Time}} ثبت شد.' },
+                        { type: 'depositReminder', enabled: true, recipient: 'both', text: '{{CustomerTitle}} گرامی، لطفاً بیعانه به مبلغ {{Amount}} را از لینک زیر پرداخت کنید:\n{{PaymentLink}}' },
+                        { type: 'appointmentConfirmed', enabled: true, recipient: 'both', text: '{{CustomerTitle}} عزیز، نوبت شما در تاریخ {{Date}} ساعت {{Time}} قطعی شد.' }
+                    ]
+                };
+            },
+            async save(payload) {
+                localStorage.setItem('stm-preview:' + payload.projectId, JSON.stringify(payload));
+                return { success: true };
+            }
+        };
+        // چون فایل آفلاین به Bootstrap احتیاج ندارد، بستن را شبیه‌سازی می‌کنیم.
+        document.addEventListener('click', function (e) {
+            if (e.target.closest('[data-bs-dismiss="modal"]')) {
+                const m = document.getElementById('kt_modal_projecttype_messages');
+                m.style.display = 'none'; m.classList.remove('show');
+            }
+        });
+</script>
+    <script>
+        /* SMS Template Manager — Metronic / Bootstrap 5 — ES2019+
+           مقداردهی واقعی نوع پروژه: kt_modal_projecttype_messages.setProjects([{id: 12, title: 'بارداری'}, ...])
+           بازکردن: kt_modal_projecttype_messages.open(12)
+           قرارداد API و مثال اتصال سرور در README-FA.md آمده است.
+        */
+        (function (window, document) {
+            'use strict';
+
+            const MODAL_ID = 'kt_modal_projecttype_messages';
+            const BASE_KEYS = ['CustomerTitle', 'Date', 'Time', 'AppointmentSubject', 'Description'];
+            const PAYMENT_KEYS = [...BASE_KEYS, 'PaymentLink', 'Amount'];
+
+            const KEYWORDS = {
+                CustomerTitle: { label: 'عنوان مشتری', sample: 'خانواده احمدی' },
+                Date: { label: 'تاریخ', sample: '۱۴۰۵/۰۸/۱۲' },
+                Time: { label: 'ساعت', sample: '۱۶:۳۰' },
+                AppointmentSubject: { label: 'موضوع نوبت', sample: 'عکاسی بارداری' },
+                Description: { label: 'توضیحات', sample: 'لطفاً ۱۵ دقیقه زودتر تشریف بیاورید.' },
+                PaymentLink: { label: 'لینک', sample: 'https://example.com/pay/123' },
+                Amount: { label: 'مبلغ', sample: '۱٬۵۰۰٬۰۰۰ تومان' }
+            };
+
+            const TYPES = [
+                { key: 'appointmentReminder', title: 'یادآوری نوبت', hint: 'پیش از زمان نوبت', icon: 'bell', keywords: BASE_KEYS },
+                { key: 'afterBooking', title: 'پس از رزرو نوبت', hint: 'پس از ثبت اولیه', icon: 'calendar', keywords: BASE_KEYS },
+                { key: 'depositReminder', title: 'یادآور پرداخت بیعانه', hint: 'یادآوری پرداخت', icon: 'credit', keywords: PAYMENT_KEYS },
+                { key: 'depositExpiredCancellation', title: 'لغو نوبت و منقضی شدن لینک پرداخت بیعانه', hint: 'لغو به‌دلیل پایان مهلت', icon: 'clock', keywords: BASE_KEYS },
+                { key: 'appointmentConfirmed', title: 'قطعی شدن نوبت', hint: 'پس از تأیید نهایی', icon: 'check', keywords: BASE_KEYS },
+                { key: 'appointmentRescheduled', title: 'تغییر زمان نوبت', hint: 'پس از تغییر تاریخ یا ساعت', icon: 'repeat', keywords: BASE_KEYS },
+                { key: 'appointmentPaymentLink', title: 'لینک پرداخت نوبت', hint: 'ارسال لینک پرداخت', icon: 'link', keywords: PAYMENT_KEYS }
+            ];
+
+            const SVG_PATHS = {
+                bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>',
+                calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/>',
+                credit: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>',
+                clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+                check: '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+                repeat: '<path d="M18 8H5l3-3M6 16h13l-3 3M5 8a7 7 0 0 0-1 8M19 16a7 7 0 0 0 1-8"/>',
+                link: '<path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 1 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/>'
+            };
+            const iconSvg = (key) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SVG_PATHS[key] || SVG_PATHS.bell}</svg>`;
+            const tokenOf = (key) => `{{${key}}}`;
+
+            // داده‌های نمونه برای نمایش اولیه؛ در سامانه واقعی با setProjects جایگزین شوند.
+            const INITIAL_PROJECTS = [
+                { id: 'demo-pregnancy', title: 'بارداری' },
+                { id: 'demo-newborn', title: 'نوزادی' },
+                { id: 'demo-engagement', title: 'عقد' }
+            ];
+
+            // حالت آزمایشی: تا زمانی که SmsTemplatesAdapter تعریف نشود فقط مرورگر خودتان ذخیره می‌کند.
+            const DEMO_ADAPTER = {
+                async load(projectId) {
+                    const raw = window.localStorage.getItem('stm-demo:' + projectId);
+                    return raw ? JSON.parse(raw) : null;
+                },
+                async save(payload) {
+                    window.localStorage.setItem('stm-demo:' + payload.projectId, JSON.stringify(payload));
+                    return { success: true };
+                }
+            };
+
+            const state = {
+                root: null, els: {}, initialized: false,
+                projects: INITIAL_PROJECTS.slice(), projectId: null,
+                messageKey: TYPES[0].key, cache: new Map(), dirty: new Set(),
+                loading: false, saving: false, loadFailed: false, requestVersion: 0,
+                toastTimer: null
+            };
+
+            function el(id) { return document.getElementById(id); }
+            function fa(num) { return Number(num).toLocaleString('fa-IR'); }
+            function getAdapter() { return window.SmsTemplatesAdapter || DEMO_ADAPTER; }
+            function newDefaults() {
+                const result = {};
+                TYPES.forEach(type => { result[type.key] = { enabled: false, recipient: 'both', text: '' }; });
+                return result;
+            }
+            function normalize(raw) {
+                const normalized = newDefaults();
+                const source = raw && (raw.templates || raw.messages || raw);
+                TYPES.forEach(type => {
+                    let incoming = null;
+                    if (Array.isArray(source)) incoming = source.find(x => x && (x.type === type.key || x.key === type.key));
+                    else if (source && typeof source === 'object') incoming = source[type.key];
+                    if (!incoming) return;
+                    normalized[type.key] = {
+                        enabled: incoming.enabled === true || incoming.enabled === 1,
+                        recipient: ['both', 'female', 'male'].includes(incoming.recipient) ? incoming.recipient : 'both',
+                        text: typeof incoming.text === 'string' ? incoming.text : ''
+                    };
+                });
+                return normalized;
+            }
+            function currentTemplate() {
+                const project = state.cache.get(String(state.projectId));
+                return project ? project[state.messageKey] : null;
+            }
+            function currentType() { return TYPES.find(x => x.key === state.messageKey) || TYPES[0]; }
+            function markDirty() {
+                if (state.projectId === null) return;
+                state.dirty.add(String(state.projectId));
+                paintDirty();
+            }
+            function paintDirty() {
+                const isDirty = state.dirty.has(String(state.projectId));
+                state.els.dirty.textContent = isDirty ? '● تغییرات ذخیره‌نشده' : '';
+                state.els.footerNote.textContent = isDirty
+                    ? 'تغییرات این پروژه هنوز ذخیره نشده است.'
+                    : 'تنظیمات مربوط به پروژه انتخاب‌شده است.';
+            }
+            function flash(msg, kind) {
+                if (window.toastr && typeof window.toastr[kind] === 'function') {
+                    window.toastr[kind](msg);
+                } else {
+                    state.els.footerNote.textContent = msg;
+                    state.els.footerNote.style.color = kind === 'error' ? '#dc2626' : '#059669';
+                    window.clearTimeout(state.toastTimer);
+                    state.toastTimer = window.setTimeout(() => {
+                        state.els.footerNote.style.color = '';
+                        paintDirty();
+                    }, 4800);
+                }
+            }
+            function setBusy(busy, saving) {
+                state.loading = busy && !saving;
+                state.saving = busy && !!saving;
+                state.root.querySelector('.stm-content').classList.toggle('is-loading', busy);
+                state.els.save.disabled = busy || state.loadFailed || state.projectId == null;
+                state.els.saveLabel.textContent = state.saving ? 'در حال ذخیره...' : 'ذخیره تنظیمات';
+                state.els.project.disabled = state.loading || state.saving;
+            }
+            function renderProjects() {
+                const select = state.els.project;
+                select.replaceChildren();
+                state.projects.forEach(project => {
+                    const option = document.createElement('option');
+                    option.value = String(project.id);
+                    option.textContent = project.title;
+                    select.appendChild(option);
+                });
+                if (state.projectId !== null) select.value = String(state.projectId);
+                select.disabled = state.projects.length === 0;
+            }
+            function createNav() {
+                state.els.nav.replaceChildren();
+                TYPES.forEach(type => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'stm-nav-item';
+                    btn.dataset.messageKey = type.key;
+                    btn.setAttribute('aria-label', type.title);
+                    btn.innerHTML = `<span class="stm-nav-symbol">${iconSvg(type.icon)}</span><span class="stm-nav-copy"><span class="stm-nav-name"></span><span class="stm-nav-state"></span></span>`;
+                    btn.querySelector('.stm-nav-name').textContent = type.title;
+                    btn.addEventListener('click', () => selectMessage(type.key));
+                    state.els.nav.appendChild(btn);
+                });
+            }
+            function paintNav() {
+                const templates = state.cache.get(String(state.projectId)) || newDefaults();
+                state.els.nav.querySelectorAll('.stm-nav-item').forEach(btn => {
+                    const type = btn.dataset.messageKey;
+                    const selected = type === state.messageKey;
+                    const enabled = !!templates[type].enabled;
+                    btn.classList.toggle('is-selected', selected);
+                    btn.classList.toggle('is-enabled', enabled);
+                    btn.setAttribute('aria-current', selected ? 'true' : 'false');
+                    btn.querySelector('.stm-nav-state').textContent = enabled ? 'فعال' : 'غیرفعال';
+                });
+                const enabledCount = TYPES.filter(t => templates[t.key].enabled).length;
+                state.els.enabledCount.textContent = `${fa(enabledCount)} از ${fa(TYPES.length)} پیامک فعال`;
+            }
+            function paintTokens() {
+                const template = currentTemplate();
+                if (!template) return;
+                const allowed = currentType().keywords;
+                state.els.tokens.replaceChildren();
+                let active = 0;
+                allowed.forEach(key => {
+                    const found = template.text.includes(tokenOf(key));
+                    if (found) active++;
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.className = 'stm-token' + (found ? ' is-active' : '');
+                    button.setAttribute('aria-pressed', String(found));
+                    button.title = found ? 'حذف از متن' : 'افزودن به متن';
+                    button.innerHTML = `<span class="stm-token-symbol" aria-hidden="true">${found ? '✓' : '+'}</span><span></span>`;
+                    button.querySelector('span:last-child').textContent = KEYWORDS[key].label;
+                    button.addEventListener('click', () => toggleToken(key));
+                    state.els.tokens.appendChild(button);
+                });
+                state.els.tokenSelection.textContent = `${fa(active)} انتخاب‌شده`;
+            }
+            function paintPreview() {
+                const template = currentTemplate();
+                if (!template) return;
+                let text = template.text;
+                for (const [key, item] of Object.entries(KEYWORDS)) {
+                    const replacement = key === 'AppointmentSubject'
+                        ? (state.projects.find(x => String(x.id) === String(state.projectId))?.title || item.sample)
+                        : item.sample;
+                    text = text.split(tokenOf(key)).join(replacement);
+                }
+                const empty = text.trim().length === 0;
+                state.els.preview.textContent = empty ? 'هنوز متنی برای این پیامک نوشته نشده است.' : text;
+                state.els.preview.classList.toggle('is-empty', empty);
+                state.els.charCount.textContent = `${fa(template.text.length)} کاراکتر`;
+            }
+            function paintEditor() {
+                const template = currentTemplate();
+                if (!template) return;
+                const type = currentType();
+                state.els.messageTitle.textContent = type.title;
+                state.els.messageDescription.textContent = type.hint;
+                state.els.enabled.checked = template.enabled;
+                state.els.editorStatus.textContent = template.enabled ? 'فعال' : 'غیرفعال';
+                state.els.editorStatus.classList.toggle('is-enabled', template.enabled);
+                state.els.text.value = template.text;
+                state.root.querySelectorAll('input[name="stmRecipient"]').forEach(radio => {
+                    radio.checked = radio.value === template.recipient;
+                });
+                paintTokens();
+                paintPreview();
+                paintNav();
+                paintDirty();
+            }
+            function selectMessage(messageKey) {
+                if (state.loading || state.saving) return;
+                if (!TYPES.some(t => t.key === messageKey)) return;
+                state.messageKey = messageKey;
+                paintEditor();
+                const active = state.els.nav.querySelector('.stm-nav-item.is-selected');
+                if (active && window.matchMedia('(max-width: 767.98px)').matches) {
+                    active.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+                }
+            }
+            function toggleToken(key) {
+                const template = currentTemplate();
+                const type = currentType();
+                if (!template || !type.keywords.includes(key)) return;
+                const token = tokenOf(key);
+                const textarea = state.els.text;
+                const previous = textarea.value;
+                let newText;
+                let cursor;
+                if (previous.includes(token)) {
+                    // حذف همه تکرارهای دقیق این کلیدواژه، بدون تغییر باقی متن
+                    newText = previous.split(token).join('').replace(/[ \t]{2,}/g, ' ').trim();
+                    cursor = newText.length;
+                } else {
+                    const from = Number.isInteger(textarea.selectionStart) ? textarea.selectionStart : previous.length;
+                    const to = Number.isInteger(textarea.selectionEnd) ? textarea.selectionEnd : previous.length;
+                    const before = previous.slice(0, from);
+                    const after = previous.slice(to);
+                    const prefix = before && !/[\s(\[«]/.test(before.slice(-1)) ? ' ' : '';
+                    const suffix = after && !/[\s)\]،,.;:!?]/.test(after[0]) ? ' ' : '';
+                    newText = before + prefix + token + suffix + after;
+                    cursor = (before + prefix + token).length;
+                }
+                if (newText === previous) return;
+                template.text = newText;
+                textarea.value = newText;
+                textarea.focus({ preventScroll: true });
+                textarea.setSelectionRange(cursor, cursor);
+                markDirty();
+                paintTokens();
+                paintPreview();
+            }
+            function onTextInput() {
+                const template = currentTemplate();
+                if (!template) return;
+                if (template.text !== state.els.text.value) {
+                    template.text = state.els.text.value;
+                    markDirty();
+                }
+                paintTokens();
+                paintPreview();
+            }
+            async function loadProject(projectId, force) {
+                if (projectId === null || projectId === undefined) return;
+                const id = String(projectId);
+                state.projectId = id;
+                state.els.project.value = id;
+                const version = ++state.requestVersion;
+                if (!force && state.cache.has(id)) {
+                    paintEditor();
+                    return;
+                }
+                state.loadFailed = false;
+                setBusy(true, false);
+                try {
+                    const raw = await getAdapter().load(id);
+                    if (version !== state.requestVersion) return;
+                    state.cache.set(id, normalize(raw));
+                    if (force) state.dirty.delete(id);
+                    paintEditor();
+                } catch (err) {
+                    if (version !== state.requestVersion) return;
+                    console.error('SMS template load error:', err);
+                    // خطای دریافت را با تنظیمات خالی جایگزین نکنیم تا داده‌ها تصادفاً پاک نشوند.
+                    state.loadFailed = true;
+                    // برای نمایش موقت فرم از پیش‌فرض استفاده می‌کنیم، ولی ذخیره تا بارگذاری مجدد غیرفعال است.
+                    if (!state.cache.has(id)) state.cache.set(id, newDefaults());
+                    paintEditor();
+                    flash('دریافت تنظیمات با خطا روبه‌رو شد. لطفاً دوباره تلاش کنید.', 'error');
+                } finally {
+                    if (version === state.requestVersion) setBusy(false, false);
+                }
+            }
+            function getPayload(projectId) {
+                const id = projectId === undefined ? state.projectId : projectId;
+                if (id == null) return null;
+                const templates = state.cache.get(String(id)) || newDefaults();
+                return {
+                    projectId: String(id),
+                    templates: TYPES.map(type => ({
+                        type: type.key,
+                        enabled: !!templates[type.key].enabled,
+                        recipient: templates[type.key].recipient,
+                        text: templates[type.key].text
+                    }))
+                };
+            }
+            async function save() {
+                if (state.saving || state.loading || state.projectId === null) return;
+                const savingId = String(state.projectId);
+                const payload = getPayload(savingId);
+                setBusy(true, true);
+                try {
+                    const result = await getAdapter().save(payload);
+                    if (result === false || (result && result.success === false)) {
+                        throw new Error((result && result.message) || 'سرور ذخیره را تأیید نکرد.');
+                    }
+                    state.dirty.delete(savingId);
+                    paintDirty();
+                    flash('تنظیمات پیامک با موفقیت ذخیره شد.', 'success');
+                    state.root.dispatchEvent(new CustomEvent('sms-templates:saved', { detail: payload }));
+                } catch (err) {
+                    console.error('SMS template save error:', err);
+                    flash('ذخیره تنظیمات انجام نشد: ' + (err.message || 'خطای نامشخص'), 'error');
+                } finally {
+                    setBusy(false, false);
+                }
+            }
+            function setProjects(items) {
+                if (!Array.isArray(items)) throw new TypeError('projects must be an array');
+                state.projects = items.filter(item => item && item.id !== undefined && item.id !== null)
+                    .map(item => ({ id: String(item.id), title: String(item.title ?? item.name ?? item.id) }));
+                if (!state.initialized) return;
+                const selectedStillExists = state.projects.some(p => p.id === String(state.projectId));
+                const target = selectedStillExists ? String(state.projectId) : (state.projects[0]?.id || null);
+                renderProjects();
+                if (target !== null) loadProject(target);
+                else {
+                    state.projectId = null;
+                    state.els.save.disabled = true;
+                    state.els.footerNote.textContent = 'ابتدا انواع پروژه را معرفی کنید.';
+                }
+            }
+            function init() {
+                if (state.initialized) return true;
+                state.root = el(MODAL_ID);
+                if (!state.root) return false;
+                state.els = {
+                    project: el('stmProjectSelect'), nav: el('stmMessageNav'),
+                    messageTitle: el('stmMessageTitle'), messageDescription: el('stmMessageDescription'),
+                    enabled: el('stmEnabled'), editorStatus: el('stmEditorStatus'),
+                    text: el('stmMessageText'), tokens: el('stmKeywordList'),
+                    enabledCount: el('stmEnabledCount'), charCount: el('stmCharCount'),
+                    tokenSelection: el('stmTokenSelection'), preview: el('stmPreview'),
+                    dirty: el('stmDirtyLabel'), footerNote: el('stmFooterNote'),
+                    save: el('stmSaveButton'), saveLabel: el('stmSaveLabel')
+                };
+                state.initialized = true;
+                createNav();
+                renderProjects();
+                state.els.project.addEventListener('change', () => loadProject(state.els.project.value));
+                state.els.enabled.addEventListener('change', () => {
+                    const template = currentTemplate();
+                    if (!template) return;
+                    template.enabled = state.els.enabled.checked;
+                    markDirty();
+                    paintNav();
+                    state.els.editorStatus.textContent = template.enabled ? 'فعال' : 'غیرفعال';
+                    state.els.editorStatus.classList.toggle('is-enabled', template.enabled);
+                });
+                state.root.querySelectorAll('input[name="stmRecipient"]').forEach(radio => {
+                    radio.addEventListener('change', () => {
+                        const template = currentTemplate();
+                        if (!template || !radio.checked) return;
+                        template.recipient = radio.value;
+                        markDirty();
+                    });
+                });
+                state.els.text.addEventListener('input', onTextInput);
+                state.els.save.addEventListener('click', save);
+                if (state.projects.length) loadProject(state.projects[0].id);
+                return true;
+            }
+            async function open(projectId) {
+                if (!init()) {
+                    console.error('kt_modal_projecttype_messages element not found');
+                    return;
+                }
+                if (projectId !== undefined && projectId !== null) {
+                    const id = String(projectId);
+                    if (state.projects.some(p => p.id === id)) await loadProject(id);
+                    else console.warn('Project id not in setProjects list:', id);
+                }
+                if (window.bootstrap && window.bootstrap.Modal) {
+                    window.bootstrap.Modal.getOrCreateInstance(state.root).show();
+                } else {
+                    // فقط برای پیش‌نمایش مستقل؛ در محصول اصلی Bootstrap 5 را لود کنید.
+                    state.root.style.display = 'block';
+                    state.root.classList.add('show');
+                    state.root.removeAttribute('aria-hidden');
+                    state.root.setAttribute('aria-modal', 'true');
+                }
+            }
+            window.kt_modal_projecttype_messages = Object.freeze({
+                init, open, setProjects, getPayload,
+                reload() { if (state.projectId !== null) return loadProject(state.projectId, true); },
+                getTypes() { return TYPES.map(({ key, title, keywords }) => ({ key, title, keywords: keywords.slice() })); },
+                getKeywords() { return Object.fromEntries(Object.entries(KEYWORDS).map(([key, value]) => [key, value.label])); }
+            });
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', init, { once: true });
+            } else {
+                init();
+            }
+        })(window, document);
+
+</script>
+
 </asp:Content>
