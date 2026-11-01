@@ -466,6 +466,8 @@ function renderProjectTime(timeData) {
     fillAlbumInfo(timeData);
     initDatepicker(`#time_date_${cid}`);
     $(`#time_date_${cid}`).val(timeData.date);
+    initDatepicker(`#photoDeliveryDate_${cid}`);
+    initDatepicker(`#albumDeliveryDate_${cid}`);
 
     initPhotoTagInput(timeData);
     initTeamForm(cid);
@@ -495,6 +497,7 @@ function fillPhotoInfo(timeData) {
         document.getElementById(`photoSelectedCount_${cid}`).value = photo.selectCount;
         document.getElementById(`photoThemeCount_${cid}`).value = photo.themeCount;
         document.getElementById(`photoShootCount_${cid}`).value = photo.shotCount;
+        document.getElementById(`photoDeliveryDate_${cid}`).value = photo.deliveryDate || '';
         document.getElementById(`photoDesignerNote_${cid}`).value = photo.designerDescription;
     }
 }
@@ -516,6 +519,7 @@ function fillAlbumInfo(timeData) {
         document.getElementById(`albumType_${cid}`).value = album.type?.id;
         document.getElementById(`albumPageCount_${cid}`).value = album.sheetCount;
         document.getElementById(`albumExtraPage_${cid}`).value = album.extraSheetCount;
+        document.getElementById(`albumDeliveryDate_${cid}`).value = album.deliveryDate || '';
         document.getElementById(`albumDesignerNote_${cid}`).value = album.designerDescription;
     }
 }
@@ -1054,6 +1058,7 @@ function openVideoModal(cid) {
 
     fillVideoEditorSelect(cid);
     fillClipTypeSelect(cid);
+    initDatepicker(`#videoDeliveryDate_${cid}`);
 
 }
 function addVideo(cid) {
@@ -1080,7 +1085,8 @@ function addVideo(cid) {
         clipType: ct,
         videoDuration: parseInt(document.getElementById(`videoShootDuration_${cid}`).value) || 0,
         videoLength: parseInt(document.getElementById(`videoFinalDuration_${cid}`).value) || 0,
-        description: document.getElementById(`videoNotes_${cid}`).value
+        description: document.getElementById(`videoNotes_${cid}`).value,
+        deliveryDate: document.getElementById(`videoDeliveryDate_${cid}`)?.value || ''
     };
 
     time.videos.push(video);
@@ -1116,6 +1122,7 @@ function renderVideos(cid) {
                         ${video.editor?.title ? `<span><i class="fas fa-user"></i> ${video.editor.title}</span>` : ''}
                         ${video.videoLength ? `<span><i class="fas fa-clock"></i> ${video.videoLength} دقیقه</span>` : ''}
                         ${video.clipType?.title ? `<span><i class="fas fa-film"></i> ${video.clipType?.title} کلیپ</span>` : ''}
+                        ${video.deliveryDate ? `<span><i class="fas fa-calendar-day"></i> تحویل: ${video.deliveryDate}</span>` : ''}
                     </div>
                 </div>
             </div>
@@ -1345,6 +1352,7 @@ function buildPayload(typeIds, familyId, code) {
                 themeCount: p.themeCount,
                 shotCount: p.shotCount,
                 designerDescription: p.designerDescription || '',
+                deliveryDate: p.deliveryDate || '',
             })) : null,
             videosActive: t.videosActive,
             videos: t.videosActive ? t.videos.map(v => ({
@@ -1354,13 +1362,15 @@ function buildPayload(typeIds, familyId, code) {
                 clipType: v.clipType,
                 videoDuration: v.videoDuration,
                 videoLength: v.videoLength,
-                description: v.description
+                description: v.description,
+                deliveryDate: v.deliveryDate || ''
             })) : null,
             albumActive: t.albumActive,
             albums: t.albums.map(f => ({
                 designer: f.designer, size: f.size, type: f.type,
                 sheetCount: f.sheetCount, extraSheetCount: f.extraSheetCount,
-                designerDescription: f.designerDescription
+                designerDescription: f.designerDescription,
+                deliveryDate: f.deliveryDate || ''
             }))
         }))
     };
@@ -1518,6 +1528,7 @@ function setPhotoFormData(time) {
         themeCount: themeCount ? Number(themeCount) : null,
         shotCount: shotCount ? Number(shotCount) : null,
         designerDescription: document.getElementById(`photoDesignerNote_${cid}`)?.value,
+        deliveryDate: document.getElementById(`photoDeliveryDate_${cid}`)?.value || '',
         codes: window[`photoTags_${cid}`]
     });
 }
@@ -1559,7 +1570,8 @@ function setAlbumFormData(time) {
         type: typeId ? { id: Number(typeId), title: '' } : null,
         sheetCount: sheetCount ? Number(sheetCount) : null,
         extraSheetCount: extraSheetCount ? Number(extraSheetCount) : null,
-        designerDescription: document.getElementById(`albumDesignerNote_${timeId}`)?.value
+        designerDescription: document.getElementById(`albumDesignerNote_${timeId}`)?.value,
+        deliveryDate: document.getElementById(`albumDeliveryDate_${timeId}`)?.value || ''
     });
 }
 
@@ -2973,6 +2985,7 @@ function fillFormFromProject(d) {
                 themeCount: p.themeCount,
                 shotCount: p.shotCount,
                 designerDescription: p.designerDescription || '',
+                deliveryDate: p.deliveryDate || '',
             })),
             videosActive: pt.videosActive,
             videos: (pt.videos || []).map(v => ({
@@ -2982,13 +2995,15 @@ function fillFormFromProject(d) {
                 clipType: v.clipType,
                 videoDuration: v.videoDuration,
                 videoLength: v.videoLength,
-                description: v.description
+                description: v.description,
+                deliveryDate: v.deliveryDate || ''
             })),
             albumActive: pt.albumActive,
             albums: (pt.albums || []).map(f => ({
                 designer: f.designer, size: f.size, type: f.type,
                 sheetCount: f.sheetCount, extraSheetCount: f.extraSheetCount,
-                designerDescription: f.designerDescription
+                designerDescription: f.designerDescription,
+                deliveryDate: f.deliveryDate || ''
             }))
         };
 

@@ -184,14 +184,6 @@ function buildFatherSection(sid) {
 
 
 // ═══════════════════════════════════════════════════
-//  تشخیص نوع ورودی
-// ═══════════════════════════════════════════════════
-function isLikelyPhoneNumber(text) {
-    const cleaned = text.replace(/[\s\-]/g, '');
-    return /^09\d{9}$/.test(cleaned);
-}
-
-// ═══════════════════════════════════════════════════
 //  باز کردن پاپ‌آپ افزودن مشتری
 // ═══════════════════════════════════════════════════
 function openNewFamilyPopup(selectorId, prefillText) {
@@ -201,26 +193,23 @@ function openNewFamilyPopup(selectorId, prefillText) {
     if (popupBox) popupBox.style.display = 'none';
 
     const existing = document.getElementById('inlineAddFamily_' + selectorId);
-    if (existing) { existing.remove(); return; }
+    if (existing) return; // فرم فعلی هنگام رسیدن مجدد نتیجه جستجو بسته نشود
 
     const displayEl = document.getElementById(selectorId + 'Display');
     const container = displayEl?.closest('.family-selector-container');
     if (!container) return;
 
     const sid = selectorId;
-    let childIsFirst = false;
-    let motherIsFirst = false;
-    let fatherIsFirst = false;
+    const activeItems = AppConfig.getOrderedActiveSections();
+    const firstSectionKey = activeItems.length ? activeItems[0].key : null;
+
     function renderAccordion(sid) {
         // لود بخش‌های فعال و مرتب شده
-        const activeItems = AppConfig.getOrderedActiveSections();
 
         if (activeItems.length === 0) {
             return '<div class="alert alert-warning">هیچ فرزندی یا والدی انتخاب نشده است.</div>';
         }
   
-
-        const firstKey = activeItems[0].key;
 
         return activeItems.map((item, idx) => `
         <div class="nf-accordion-item ${item.isCollapsed ? '' : 'nf-accordion-item--open'}"
@@ -274,23 +263,29 @@ function openNewFamilyPopup(selectorId, prefillText) {
 
     container.insertAdjacentElement('afterend', form);
 
-    // prefill
+    // مقدار اولیه نام یا موبایل بر اساس اولین بخش فعال در تنظیمات آتلیه
     if (prefillText?.trim()) {
         const clean = prefillText.trim();
-        if (isLikelyPhoneNumber(clean)) {
-            const t = fatherIsFirst
-                ? document.getElementById('nfFatherPhone_' + sid)
-                : motherIsFirst ? document.getElementById('nfMotherPhone_' + sid) :
-                    document.getElementById('nfChildFirst_' + sid);
-            if (t) t.value = clean;
+        const isPhone = isLikelyPhoneNumber(clean);
+        let targetIds;
+
+        if (isPhone) {
+            // شماره تماس فقط در فیلد تلفن مادر یا پدر درج شود، نه نام کودک.
+            targetIds = firstSectionKey === 'father'
+                ? ['nfFatherPhone_', 'nfMotherPhone_']
+                : ['nfMotherPhone_', 'nfFatherPhone_'];
         } else {
-            const t = fatherIsFirst
-                ? document.getElementById('nfFatherFirst_' + sid)
-                : motherIsFirst
-                    ? document.getElementById('nfMotherFirst_' + sid)
-                    : document.getElementById('nfChildFirst_' + sid);
-            if (t) t.value = clean;
+            targetIds = firstSectionKey === 'father'
+                ? ['nfFatherFirst_', 'nfMotherFirst_', 'nfChildFirst_']
+                : firstSectionKey === 'mother'
+                    ? ['nfMotherFirst_', 'nfFatherFirst_', 'nfChildFirst_']
+                    : ['nfChildFirst_', 'nfMotherFirst_', 'nfFatherFirst_'];
         }
+
+        const target = targetIds
+            .map(prefix => document.getElementById(prefix + sid))
+            .find(Boolean);
+        if (target) target.value = isPhone ? normalizeFamilySearchDigits(clean) : clean;
     }
 
     form.querySelectorAll('.new-family-input').forEach(input => {
@@ -308,12 +303,6 @@ function openNewFamilyPopup(selectorId, prefillText) {
 // ─── ساخت فیلدهای داخل هر بخش ─────────────────────────────
 function buildSectionFields(key, sid, idx) {
     if (key === 'child') {
-        if (idx === 0) {
-            fatherIsFirst = false;
-            motherIsFirst = false;
-            childIsFirst = true;
-        }
-
         return `
         <div class="nf-fields-row">
             <div class="nf-field">
@@ -362,12 +351,6 @@ function buildSectionFields(key, sid, idx) {
     }
 
     if (key === 'mother') {
-        if (idx === 0) {
-            fatherIsFirst = false;
-            motherIsFirst = true;
-            childIsFirst = false;
-        }
-
         return `
         <div class="nf-fields-row">
             <div class="nf-field">
@@ -396,12 +379,6 @@ function buildSectionFields(key, sid, idx) {
     }
 
     if (key === 'father') {
-        if (idx === 0) {
-            fatherIsFirst = true;
-            motherIsFirst = false;
-            childIsFirst = false;
-        }
-
         return `
         <div class="nf-fields-row">
             <div class="nf-field">
@@ -602,9 +579,15 @@ function saveNewFamily(selectorId) {
     });
 }
 
+function normalizeFamilySearchDigits(value) {
+    return String(value || '')
+        .replace(/[۰-۹]/g, ch => String(ch.charCodeAt(0) - 1776))
+        .replace(/[٠-٩]/g, ch => String(ch.charCodeAt(0) - 1632));
+}
+
 function isLikelyPhoneNumber(str) {
     if (!str) return false;
-    const cleaned = str.replace(/[\s\-()]/g, '');
+    const cleaned = normalizeFamilySearchDigits(str).replace(/[\s\-()]/g, '');
     return /^0?9\d{9}$/.test(cleaned);
 }
 // ═══════════════════════════════════════════════════
@@ -622,212 +605,216 @@ function setupFamilySelector(familySelectorId, currentItemId, onSelectedItemChan
     const popup = document.getElementById(familySelectorId + 'popupBox');
     const list = document.getElementById(familySelectorId + 'List');
     const buttonDel = document.getElementById(familySelectorId + 'RemoveButton');
+    const searchButton = document.getElementById(familySelectorId + 'SearchButton');
 
     if (!display || !popup || !list) {
         console.error('setupFamilySelector: elements not found for', familySelectorId);
         return;
     }
 
-    // ══════════════════════════════════════════════════════════
-    //  ثبت در registry
-    // ══════════════════════════════════════════════════════════
-    _selectorRegistry[familySelectorId] = {
-        display,
-        popup,
-        list,
-        onSelectedItemChange
-    };
+    // جلوگیری از انباشته شدن رویدادهای document در راه‌اندازی مجدد
+    const previous = _selectorRegistry[familySelectorId];
+    if (previous?.outsideClickHandler) {
+        document.removeEventListener('click', previous.outsideClickHandler);
+    }
+    invalidateFamilySearch(familySelectorId);
 
-    // ══════════════════════════════════════════════════════════
-    //  ریست اولیه
-    // ══════════════════════════════════════════════════════════
     list.innerHTML = '';
     display.value = '';
     display.setAttribute('data-id', '');
     display.setAttribute('data-family-title', '');
-    const tagsContainer = document.getElementById(familySelectorId + 'Tags');
-    if (tagsContainer) {
-        renderFamilyTags(tagsContainer, '0');
-    }
 
-    // ══════════════════════════════════════════════════════════
-    //  Clone برای حذف event listeners قدیمی
-    // ══════════════════════════════════════════════════════════
+    const tagsContainer = document.getElementById(familySelectorId + 'Tags');
+    if (tagsContainer) renderFamilyTags(tagsContainer, '0');
+
+    // همان روش قبلی برای حذف رویدادهای قدیمی هنگام initialize مجدد
     const freshList = list.cloneNode(false);
     list.parentNode.replaceChild(freshList, list);
-
     const freshDisplay = display.cloneNode(true);
     display.parentNode.replaceChild(freshDisplay, display);
 
-    const freshPopup = popup; // از popup فعلی استفاده می‌کنیم
+    const container = freshDisplay.closest('.family-selector-container');
 
-    // ══════════════════════════════════════════════════════════
-    //  کلیک روی آیتم لیست (انتخاب مشتری)
-    // ══════════════════════════════════════════════════════════
-    freshList.onclick = function (e) {
-        const li = e.target.closest('li');
+    function notifySelectionChanged() {
+        if (typeof onSelectedItemChange === 'function') onSelectedItemChange();
+    }
 
-        // اگر دکمه "افزودن مشتری جدید" کلیک شد → نادیده بگیر
-        if (!li || li.classList.contains('new-family-add-btn')) {
+    function clearCurrentSelection(notify = true) {
+        const hadSelection = !!freshDisplay.getAttribute('data-id') &&
+            freshDisplay.getAttribute('data-id') !== '0';
+        freshDisplay.setAttribute('data-id', '');
+        freshDisplay.setAttribute('data-family-title', '');
+        if (tagsContainer) renderFamilyTags(tagsContainer, '0');
+        if (hadSelection && notify) notifySelectionChanged();
+    }
+
+    function runSearch() {
+        const term = freshDisplay.value.trim();
+        if (!term) {
+            invalidateFamilySearch(familySelectorId);
+            popup.style.display = 'none';
+            freshList.innerHTML = '';
+            closeNewFamilyPopup(familySelectorId);
+            freshDisplay.focus();
             return;
         }
 
-        // پر کردن فیلد انتخابگر با مشتری انتخاب‌شده
+        clearCurrentSelection();
+        closeNewFamilyPopup(familySelectorId);
+        popup.style.display = 'block';
+        searchFamilies(familySelectorId, term);
+    }
+
+    // نتایج: فقط ردیف‌های دارای data-id قابلیت انتخاب دارند.
+    freshList.onclick = function (e) {
+        const li = e.target.closest('li[data-id]');
+        if (!li || !freshList.contains(li)) return;
+
+        invalidateFamilySearch(familySelectorId);
         freshDisplay.value = li.getAttribute('data-family-title') || li.textContent;
         freshDisplay.setAttribute('data-id', li.getAttribute('data-id'));
         freshDisplay.setAttribute('data-family-title', li.getAttribute('data-family-title'));
+        popup.style.display = 'none';
+        freshList.innerHTML = '';
+        closeNewFamilyPopup(familySelectorId);
 
-        // بستن dropdown نتایج
-        freshPopup.style.display = 'none';
-
-        // رندر تگ‌های شماره تماس
-        const tagsContainer = document.getElementById(familySelectorId + 'Tags');
-        if (tagsContainer) {
-            renderFamilyTags(tagsContainer, li.getAttribute('data-id'));
-        }
-
-        // فراخوانی callback تغییر انتخاب
-        if (onSelectedItemChange) {
-            onSelectedItemChange();
-        }
+        if (tagsContainer) renderFamilyTags(tagsContainer, li.getAttribute('data-id'));
+        notifySelectionChanged();
     };
 
-    // ══════════════════════════════════════════════════════════
-    //  ورودی کاربر (تایپ در فیلد جستجو)
-    // ══════════════════════════════════════════════════════════
-    freshDisplay.addEventListener('keydown', function (e) {
-        if (e.key !== 'Enter') return;
-        e.preventDefault();
-        // ریست کردن ID مشتری هنگام تایپ
-        freshDisplay.setAttribute('data-id', '');
-        freshDisplay.setAttribute('data-family-title', '');
-
-        const term = freshDisplay.value.trim();
-        // اگر فیلد خالی شد → بستن dropdown
-        if (term.length === 0) {
-            freshPopup.style.display = 'none';
-            freshList.innerHTML = '';
-            return;
-        }
-
-        // نمایش dropdown و جستجو
-        freshPopup.style.display = 'block';
-        searchFamilies(familySelectorId, term);
+    // وقتی انتخاب قبلی ویرایش می‌شود، شناسه قدیمی نباید باقی بماند.
+    freshDisplay.addEventListener('input', function () {
+        invalidateFamilySearch(familySelectorId);
+        clearCurrentSelection();
+        freshList.innerHTML = '';
+        popup.style.display = 'none';
+        closeNewFamilyPopup(familySelectorId);
     });
 
-    // ══════════════════════════════════════════════════════════
-    //  دکمه حذف (پاک کردن انتخاب)
-    // ══════════════════════════════════════════════════════════
-    if (buttonDel) {
-        buttonDel.onclick = () => {
-            // پاک کردن فیلد و ریست data attributes
-            freshDisplay.value = '';
-            freshDisplay.setAttribute('data-id', '');
-            freshDisplay.setAttribute('data-family-title', '');
+    // دسکتاپ: Enter / کیبورد موبایل: دکمه Search در صورت موجود بودن
+    freshDisplay.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' || e.isComposing) return;
+        e.preventDefault();
+        runSearch();
+    });
 
-            // پاک کردن تگ‌های شماره تماس
-            const tagsContainer = document.getElementById(familySelectorId + 'Tags');
-            if (tagsContainer) {
-                tagsContainer.innerHTML = '';
-            }
-
-            // بستن dropdown
-            freshPopup.style.display = 'none';
-            freshList.innerHTML = '';
-
-            // فراخوانی callback (اختیاری)
-            if (onSelectedItemChange) {
-                onSelectedItemChange();
-            }
+    // دکمه لمسی: بدون نیاز به Enter، و در عین حال سازگار با selectorهای قدیمی
+    if (searchButton) {
+        searchButton.onclick = function (e) {
+            e.preventDefault();
+            runSearch();
+            // بعد از جستجو، صفحه‌کلید نرم‌افزاری موبایل مانع دیدن نتایج نشود.
+            freshDisplay.blur();
         };
     }
 
-    // ══════════════════════════════════════════════════════════
-    //  مدیریت کلیک خارج از dropdown و فرم inline
-    // ══════════════════════════════════════════════════════════
-    const outsideClickHandler = (e) => {
-        // ────────────────────────────────────────────────────
-        // ۱) بررسی فرم inline افزودن مشتری
-        // ────────────────────────────────────────────────────
+    if (buttonDel) {
+        buttonDel.onclick = function (e) {
+            e.preventDefault();
+            invalidateFamilySearch(familySelectorId);
+            const hadSelection = !!freshDisplay.getAttribute('data-id') &&
+                freshDisplay.getAttribute('data-id') !== '0';
+            freshDisplay.value = '';
+            clearCurrentSelection(false);
+            popup.style.display = 'none';
+            freshList.innerHTML = '';
+            closeNewFamilyPopup(familySelectorId);
+            if (hadSelection) notifySelectionChanged();
+        };
+    }
+
+    const outsideClickHandler = function (e) {
         const inlineForm = document.getElementById('inlineAddFamily_' + familySelectorId);
+        const insideSelector = !!container && container.contains(e.target);
+        const insidePopup = popup.contains(e.target);
 
+        // کلیک روی خود دکمه جستجو هم کلیک «داخل selector» حساب می‌شود.
         if (inlineForm) {
-            const isInsideForm = inlineForm.contains(e.target);
-            const isInsideDisplay = freshDisplay.contains(e.target) || e.target === freshDisplay;
-
-            // اگر کلیک خارج از فرم و فیلد جستجو بود → بستن فرم
-            if (!isInsideForm && !isInsideDisplay) {
+            if (!inlineForm.contains(e.target) && !insideSelector) {
                 closeNewFamilyPopup(familySelectorId);
             }
-
-            // در هر صورت، اگر فرم باز است → dropdown نتایج رو نبند
             return;
         }
 
-        // ────────────────────────────────────────────────────
-        // ۲) بررسی dropdown نتایج جستجو
-        // ────────────────────────────────────────────────────
-        const isInsidePopup = freshPopup.contains(e.target);
-        const isInsideDisplay = freshDisplay.contains(e.target) || e.target === freshDisplay;
-
-        // اگر کلیک خارج از dropdown و فیلد جستجو بود → بستن dropdown
-        if (!isInsidePopup && !isInsideDisplay) {
-            freshPopup.style.display = 'none';
+        if (!insidePopup && !insideSelector) {
+            popup.style.display = 'none';
             freshList.innerHTML = '';
         }
     };
 
-    // حذف listener قبلی (اگر وجود داشته) و اضافه کردن جدید
-    document.removeEventListener('click', outsideClickHandler);
     document.addEventListener('click', outsideClickHandler);
+    _selectorRegistry[familySelectorId] = {
+        display: freshDisplay,
+        popup,
+        list: freshList,
+        searchButton,
+        outsideClickHandler,
+        onSelectedItemChange
+    };
 
-    // ══════════════════════════════════════════════════════════
-    //  بارگذاری اولیه (اگر مشتری از قبل انتخاب شده)
-    // ══════════════════════════════════════════════════════════
-    if (currentItemId && currentItemId !== '0') {
-        document.getElementById(familySelectorId + 'Display').setAttribute('data-id', currentItemId)
+    // بارگذاری آیتم از قبل انتخاب‌شده، مطابق قرارداد قبلی
+    if (currentItemId && String(currentItemId) !== '0') {
+        freshDisplay.setAttribute('data-id', String(currentItemId));
         searchFamilies(familySelectorId, '');
     }
 }
 
 // ═══════════════════════════════════════════════════
-//  searchFamilies
+//  searchFamilies + محافظت در برابر پاسخ‌های قدیمی AJAX
 // ═══════════════════════════════════════════════════
 let _lastSearchTerm = '';
 let _lastFamilySelectorId = '';
+const _familySearchVersions = Object.create(null);
+
+function invalidateFamilySearch(familySelectorId) {
+    _familySearchVersions[familySelectorId] =
+        (_familySearchVersions[familySelectorId] || 0) + 1;
+}
 
 function searchFamilies(familySelectorId, searchTerm) {
-    searchTerm = searchTerm || '';
-
+    const originalTerm = String(searchTerm || '').trim();
+    const normalizedTerm = normalizeFamilySearchDigits(originalTerm);
     const list = document.getElementById(familySelectorId + 'List');
-    if (!list) return;
+    const popup = document.getElementById(familySelectorId + 'popupBox');
+    const display = document.getElementById(familySelectorId + 'Display');
+    if (!list || !display || !popup) return;
 
-    _lastSearchTerm = searchTerm;
+    _lastSearchTerm = originalTerm;
     _lastFamilySelectorId = familySelectorId;
+    invalidateFamilySearch(familySelectorId);
+    const version = _familySearchVersions[familySelectorId];
+    const currentItemId = display.getAttribute('data-id') || '0';
 
-    if (!searchTerm || searchTerm.trim() === '') {
-        closeNewFamilyPopup(familySelectorId);
+    function isStillCurrent() {
+        return _familySearchVersions[familySelectorId] === version &&
+            document.getElementById(familySelectorId + 'List') === list &&
+            document.getElementById(familySelectorId + 'Display') === display;
     }
 
-    list.innerHTML = '<li style="padding:8px;color:#999;">در حال جستجو...</li>';
-
-    const currentItemId = document.getElementById(familySelectorId + 'Display')
-        ?.getAttribute('data-id') || '0';
+    if (originalTerm) {
+        list.innerHTML = '<li class="family-search-status" role="status">در حال جستجو...</li>';
+        popup.style.display = 'block';
+    } else {
+        // حالت اولیه برای currentItemId: درخواستی بدون بازکردن نتایج
+        list.innerHTML = '';
+        popup.style.display = 'none';
+    }
 
     ajaxGet(
-        `/Family/GetAllFamilies?search=${encodeURIComponent(searchTerm)}&filterFamilyId=${currentItemId}`,
+        `/Family/GetAllFamilies?search=${encodeURIComponent(normalizedTerm)}&filterFamilyId=${encodeURIComponent(currentItemId)}`,
         function (families) {
+            if (!isStillCurrent()) return;
             list.innerHTML = '';
 
             if (!Array.isArray(families) || families.length === 0) {
-                list.innerHTML = ''; // پاک کردن لیست
-
-                // فقط اگر searchTerm وجود داشته باشد، فرم افزودن را نمایش بده
-                if (searchTerm && searchTerm.trim() !== '') {
-                    openNewFamilyPopup(familySelectorId, searchTerm);
+                popup.style.display = 'none';
+                if (originalTerm) {
+                    // فقط بعد از جستجوی صریح، فرم ثبت مشتری جدید ظاهر شود.
+                    openNewFamilyPopup(familySelectorId, originalTerm);
                 }
                 return;
             }
+
             closeNewFamilyPopup(familySelectorId);
             families.forEach(function (family) {
                 const li = document.createElement('li');
@@ -838,10 +825,13 @@ function searchFamilies(familySelectorId, searchTerm) {
                 list.appendChild(li);
             });
 
-            // انتخاب خودکار آیتم جاری
-            if (currentItemId && currentItemId !== '0') {
-                const target = list.querySelector(`li[data-id="${currentItemId}"]`);
-                if (target) target.click();
+            if (originalTerm) {
+                popup.style.display = 'block';
+            } else if (currentItemId && currentItemId !== '0') {
+                // انتخاب خودکار آیتم جاری در مرحله مقداردهی اولیه
+                const match = Array.from(list.querySelectorAll('li[data-id]'))
+                    .find(li => li.getAttribute('data-id') === String(currentItemId));
+                if (match) match.click();
             }
         }
     );
@@ -856,10 +846,12 @@ function refreshSearchResults(familySelectorId, searchTerm) {
 // ═══════════════════════════════════════════════════
 function renderFamilyTags(container, familyId) {
     container.innerHTML = '';
-    if (!familyId || familyId === '0') return;
+    const token = String(Number(container.dataset.familyTagsToken || 0) + 1);
+    container.dataset.familyTagsToken = token;
+    if (!familyId || String(familyId) === '0') return;
 
-    ajaxAuthCall('GET', `/Tag/GetByFamily?familyId=${familyId}`, null, function (items) {
-        if (!Array.isArray(items)) return;
+    ajaxAuthCall('GET', `/Tag/GetByFamily?familyId=${encodeURIComponent(familyId)}`, null, function (items) {
+        if (container.dataset.familyTagsToken !== token || !Array.isArray(items)) return;
 
         items.forEach(function (item, i) {
             const span = document.createElement('span');

@@ -871,8 +871,189 @@
                 color: white;
             }
     </style>
+    <%--تغییرات مربوط به مدال ثبت نوبت--%>
+    <style>
+        
+/* ==========================================
+   Appointment Modal - Responsive Fix
+   Metronic / Bootstrap
+   ========================================== */
 
+/* ساختار اصلی مدال */
+#appointmentModal .modal-content {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
 
+/* هدر و فوتر نباید با اسکرول جابه‌جا شوند */
+#appointmentModal .modal-header,
+#appointmentModal .modal-footer {
+    flex-shrink: 0;
+}
+
+/* بخش داخلی قابل اسکرول */
+#appointmentModal .modal-body {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* ==========================================
+   Mobile / Tablet
+   ========================================== */
+
+@media (max-width: 767.98px) {
+
+    /* مدال از بالای صفحه شروع شود */
+    #appointmentModal .modal-dialog {
+        width: calc(100% - 16px) !important;
+        max-width: calc(100% - 16px) !important;
+
+        margin: 8px auto !important;
+
+        min-height: 0 !important;
+
+        align-items: flex-start !important;
+
+        height: calc(100vh - 16px);
+        height: calc(100dvh - 16px);
+    }
+
+    /* جلوگیری از خارج شدن مدال از صفحه */
+    #appointmentModal .modal-content {
+        width: 100%;
+
+        max-height: calc(100vh - 16px);
+        max-height: calc(100dvh - 16px);
+
+        min-height: 0;
+
+        display: flex;
+        flex-direction: column;
+
+        overflow: hidden;
+
+        border-radius: 14px;
+    }
+
+    /* هدر همیشه در بالای مدال باقی بماند */
+    #appointmentModal .modal-header {
+        flex-shrink: 0;
+
+        padding: 14px 16px !important;
+
+        background: var(--bs-modal-bg, #fff);
+
+        border-bottom: 1px solid #eff2f5;
+    }
+
+    #appointmentModal .modal-header h2 {
+        font-size: 17px !important;
+        margin: 0;
+    }
+
+    /* فقط این قسمت اسکرول شود */
+    #appointmentModal .modal-body {
+        flex: 1 1 auto;
+
+        min-height: 0;
+
+        overflow-y: auto !important;
+        overflow-x: hidden;
+
+        padding: 16px !important;
+
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-y: contain;
+    }
+
+    /* فوتر پایین مدال */
+    #appointmentModal .modal-footer {
+        flex-shrink: 0;
+
+        padding: 12px !important;
+
+        display: flex;
+        flex-wrap: wrap;
+
+        gap: 8px;
+
+        justify-content: center;
+
+        background: var(--bs-modal-bg, #fff);
+
+        border-top: 1px solid #eff2f5;
+    }
+
+    /* فرم جستجوی مشتری */
+    #appointmentModal .family-selector-container {
+        width: 100%;
+        max-width: 100%;
+
+        box-sizing: border-box;
+    }
+
+    /* فرم مشتری جدید */
+    #appointmentModal .inline-add-family {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+
+        box-sizing: border-box;
+    }
+
+    #appointmentModal .inline-add-family--accordion {
+        min-width: 0 !important;
+        max-width: 100% !important;
+    }
+
+    /* لیست نتایج مشتری */
+    #appointmentModal .popup-box-family {
+        width: 100%;
+        max-width: 100%;
+
+        max-height: 220px;
+        overflow-y: auto;
+    }
+
+}
+
+/* ==========================================
+   Small Mobile
+   ========================================== */
+
+@media (max-width: 480px) {
+
+    #appointmentModal .modal-dialog {
+        margin: 6px auto !important;
+
+        width: calc(100% - 12px) !important;
+        max-width: calc(100% - 12px) !important;
+
+        height: calc(100vh - 12px);
+        height: calc(100dvh - 12px);
+    }
+
+    #appointmentModal .modal-content {
+        max-height: calc(100vh - 12px);
+        max-height: calc(100dvh - 12px);
+
+        border-radius: 12px;
+    }
+
+    #appointmentModal .modal-body {
+        padding: 12px !important;
+    }
+
+    #appointmentModal .modal-footer {
+        padding: 10px !important;
+    }
+
+}
+
+    </style>
     <asp:ContentPlaceHolder ID="Head" runat="server"></asp:ContentPlaceHolder>
     <!--end::Global Stylesheets Bundle-->
 </head>
@@ -1186,18 +1367,42 @@
                     </div>
                 </div>
                 <div class="modal-body py-10 px-lg-20">
+
                     <div id="div_Family_For_Request" style="margin: 3px">
                         <div class="family-selector-container">
-                            <input type="text" id="factorFamilyForTurnDisplay"
-                                class="form-control"
-                                placeholder="بنویسید و Enter را بزنید"
-                                autocomplete="off" />
-                            <div class="family-tags-container" id="factorFamilyForTurnTags"></div>
-                            <div class="popup-box-family" id="factorFamilyForTurnpopupBox">
-                                <ul class="family-list" id="factorFamilyForTurnList"></ul>
+                            <div class="family-search-row">
+                                <input type="text"
+                                    id="factorFamilyForTurnDisplay"
+                                    class="form-control"
+                                    placeholder="نام یا شماره موبایل مشتری را بنویسید و Enter را بزنید"
+                                    autocomplete="off"
+                                    enterkeyhint="search"
+                                    aria-label="نام یا شماره موبایل مشتری" />
+
+                                <button type="button"
+                                    id="factorFamilyForTurnSearchButton"
+                                    class="family-search-button"
+                                    aria-label="جستجوی مشتری"
+                                    title="جستجوی مشتری">
+                                    <i class="fa-solid fa-magnifying-glass"
+                                        aria-hidden="true"></i>
+                                    <span>جستجو</span>
+                                </button>
+                            </div>
+
+                            <div class="family-tags-container"
+                                id="factorFamilyForTurnTags">
+                            </div>
+
+                            <div class="popup-box-family"
+                                id="factorFamilyForTurnpopupBox">
+                                <ul class="family-list"
+                                    id="factorFamilyForTurnList">
+                                </ul>
                             </div>
                         </div>
                     </div>
+
                     <div class="row mb-3">
                         <div class="col-md-6">
                             <label for="appointmentDate">تاریخ</label>
@@ -1276,7 +1481,7 @@
     </div>
     <%-- مدال ثبت خانواده --%>
     <div class="modal fade" id="modal_addedit_family">
-        <div class="modal-dialog modal-dialog-centered mw-950px">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable mw-650px">
             <div class="modal-content">
                 <div class="modal-header">
                     <h2 class="fw-bolder">افزون اطلاعات</h2>
@@ -1602,7 +1807,45 @@
                                 </span>
                             </div>
 
-                            <div class="family-selector-container">
+                             <div class="family-selector-container">
+                                 <div class="family-search-row">
+                                     <input type="text"
+                                         id="factorFamilyForTrackingDisplay"
+                                         class="form-control"
+                                         placeholder="نام یا شماره موبایل مشتری را بنویسید و Enter را بزنید"
+                                         autocomplete="off"
+                                         enterkeyhint="search"
+                                         aria-describedby="trackingCustomerHelp"
+                                         aria-controls="factorFamilyForTrackingList"
+                                         aria-autocomplete="list"
+                                         aria-expanded="false"
+                                         aria-label="نام یا شماره موبایل مشتری" />
+
+                                     <button type="button"
+                                         id="factorFamilyForTrackingSearchButton"
+                                         class="family-search-button"
+                                         aria-label="جستجوی مشتری"
+                                         title="جستجوی مشتری">
+                                         <i class="fa-solid fa-magnifying-glass"
+                                             aria-hidden="true"></i>
+                                         <span>جستجو</span>
+                                     </button>
+                                 </div>
+
+                                 <div class="family-tags-container"
+                                     id="factorFamilyForTrackingTags">
+                                 </div>
+
+                                 <div class="popup-box-family"
+                                     id="factorFamilyForTrackingpopupBox">
+                                     <ul class="family-list"
+                                         id="factorFamilyForTrackingList">
+                                     </ul>
+                                 </div>
+                             </div>
+
+
+                           <%-- <div class="family-selector-container">
                                 <input type="text"
                                     id="factorFamilyForTrackingDisplay"
                                     class="form-control"
@@ -1618,7 +1861,7 @@
                                 <div class="popup-box-family" id="factorFamilyForTrackingpopupBox" aria-hidden="true">
                                     <ul class="family-list" id="factorFamilyForTrackingList"></ul>
                                 </div>
-                            </div>
+                            </div>--%>
 
                             <small id="trackingCustomerHelp">با انتخاب مشتری، اطلاعات خانواده و پرونده‌های باز او نمایش داده می‌شود.</small>
                         </div>
@@ -3751,13 +3994,13 @@
             if (isScheduleDeposit) {
                 notificationKey = 'SchedulePayUrl';
                 $('#reminderCheckbox').parent().removeAttr('hidden', 'hidden');
-                $('.lbl-beiane-price').each(function() {
+                $('.lbl-beiane-price').each(function () {
                     this.innerHTML = `مبلغ بیعانه (${getCurrency()})`;
                 });
             } else {
                 notificationKey = 'InvoicePayUrl';
                 $('#reminderCheckbox').parent().attr('hidden', 'hidden');
-                $('.lbl-beiane-price').each(function() {
+                $('.lbl-beiane-price').each(function () {
                     this.innerHTML = `مبلغ (${getCurrency()})`;
                 });
             }
@@ -4140,7 +4383,7 @@
                     productId: Id,
                     FCId: 0,
                     productGroupTitle: gtitle,
-                    desc:""
+                    desc: ""
                 });
             }
             updateTable();
@@ -4157,7 +4400,7 @@
              <td>${item.productGroupTitle}-${item.productTitle}</td>
              <td><input type="number" value="${item.count}" min="1" max="100" onchange="updateCount(${index}, this.value)"></td>
              <td><input type="text" value="${CurrencyFormatted(item.price)}" onkeyup="TextFormatPrice(this)" onchange="updateFee(${index}, this.value)" min="1" max="100000000"></td>
-             <td><input type="text" value="${""/*item.desc*/}"></td>
+             <td><input type="text" value="${(item.desc || '').replaceAll('"', '&quot;')}" onchange="updateDesc(${index}, this.value)"></td>
              <td><button class="btn btn-danger" onclick="removeItem(${index})">حذف</button></td>
          `;
                 tbody.appendChild(row);
@@ -4217,6 +4460,9 @@
             price = price.replaceAll(",", "");
             Productitems[index].price = parseFloat(price, 10000000000);
             updateTable();
+        }
+        function updateDesc(index, desc) {
+            Productitems[index].desc = desc;
         }
 
         function updateProductPrice(index, price) {
@@ -4306,7 +4552,7 @@
                     productId: item.productId,
                     price: item.price,
                     count: item.count,
-                    desc:item.desc
+                    desc: item.desc
                 }))
             };
             let method = 'POST';
