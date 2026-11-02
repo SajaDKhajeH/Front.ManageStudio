@@ -506,17 +506,12 @@
     <script>
 
         function onModalInvoiceClicked(invoiceId, familyId) {
+            startInvoiceLoading();
             $('#btn_SetFactor').attr('familyId', familyId);
+            $("#factor_discountAmount").val(0);
 
-            factorId_factor = 0;
-            $('#btn_SetFactor').attr('invoiceId', factorId_factor);
+            $('#btn_SetFactor').attr('invoiceId', invoiceId);
 
-            $('#modalInvoiceHeader').html('ثبت فاکتور');
-            $('#modalInvoiceBody').removeAttr('hidden');
-            $('#modalInvoiceFooter').removeAttr('hidden');
-
-            factorId_factor = invoiceId;
-            $('#btn_SetFactor').attr('invoiceId', factorId_factor);
             GetInfoForEditFactor(invoiceId);
         }
         function onInvoiceSaveChange() {

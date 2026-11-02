@@ -962,7 +962,7 @@
                 <button class="btn btn-sm btn-light-primary" onclick="modalBeianeClicked(${item.familyId},${item.id},'${item.debtAmount}','${item.family}');">
                     <i class="bi bi-currency-dollar"></i> ${item.debt ? `پرداختی بدهی` : `بیعانه`}
                 </button>
-                <button class="btn btn-sm btn-light-primary" data-bs-toggle="modal" data-bs-target="#kt_modal_add_factor" onclick="onModalInvoiceClicked(${item.id},${item.familyId},'${item.creationDate}');" onclick="window.open('AddEditFactor.aspx?projectId=${item.id}&familyId=${item.familyId}&date=${encodeURIComponent(item.date)}', '_blank'); ">
+                <button class="btn btn-sm btn-light-primary" data-bs-toggle="modal" data-bs-target="#kt_modal_add_factor" onclick="onModalInvoiceClickedAsync(${item.id},${item.familyId},'${item.creationDate}');" onclick="window.open('AddEditFactor.aspx?projectId=${item.id}&familyId=${item.familyId}&date=${encodeURIComponent(item.date)}', '_blank'); ">
                     <i class="bi bi-list"></i> ثبت فاکتور
                 </button>
                 
@@ -1912,12 +1912,14 @@
         }
     </script>
     <script>
-        function onModalInvoiceClicked(projectId, familyId, date) {
+        async function onModalInvoiceClickedAsync(projectId, familyId, date) {
             if (!projectId) {
                 toastr.warning('لطفاً ابتدا پروژه را ثبت کنید', 'پروژه');
                 return;
             }
+            startInvoiceLoading();
 
+            $("#factor_discountAmount").val(0);
             $('#btn_SetFactor').attr('familyId', familyId);
             $('#btn_SetFactor').attr('projectId', projectId);
 
@@ -1926,9 +1928,10 @@
             $('#modalInvoiceHeader').html('ثبت فاکتور');
             $('#modalInvoiceBody').removeAttr('hidden');
             $('#modalInvoiceFooter').removeAttr('hidden');
-            showTaxPercentAsync();
+            await showTaxPercentAsync();
 
             $('#factor_Date').val(date);
+            finishInvoiceLoading(false);
 
         }
 
