@@ -2635,8 +2635,11 @@ function renderInvoices(invoices) {
                 <span class="fw-bold">${toValidCurrency(inv.price)}</span>
                 ${Number(inv.discount) > 0 ? `<span class="badge bg-danger">تخفیف ${toValidCurrency(inv.discount)}</span>` : ''}
 
-            <button type="button" class="btn btn-icon btn-sm btn-light-info w-25px h-25px" onclick="showInvoiceDetail(${inv.id})" title="جزئیات">
+            <button type="button" class="btn btn-icon btn-sm btn-light-info w-25px h-25px" onclick="showInvoiceDetailAsync(${inv.id})" title="جزئیات">
                 <i class="bi bi-eye fs-7"></i>
+            </button>
+            <button type="button" class="btn btn-icon btn-sm btn-light-info w-25px h-25px" onclick="onModalInvoiceClicked(${inv.id})" title="ویرایش">
+                <i class="bi bi-pencil fs-7"></i>
             </button>
 
                 <button class="btn btn-icon btn-sm btn-light-danger" onclick="deleteInvoice(${inv.id})" title="حذف">
@@ -2648,14 +2651,13 @@ function renderInvoices(invoices) {
 }
 
 
-
-function showInvoiceDetail(id) {
+async function showInvoiceDetailAsync(id) {
 
     $('#invoiceDetailBody').html('<div class="text-center"><span class="spinner-border"></span></div>');
     new bootstrap.Modal('#modalInvoiceDetail').show();
 
     const query = `?id=${id}`;
-    ajaxGet('/Invoice/Get' + query, function (res) {
+    await ajaxGet('/Invoice/Get' + query, function (res) {
 
         if (!res.success) {
             ShowError(res.message);
@@ -2725,27 +2727,32 @@ function renderPayments(payments) {
 //    We set the projectId/familyId on #btn_SetFactor, reset the line-items, then the
 //    master SetFactor() posts to /Invoice/Create and calls onInvoiceSaveChange() —
 //    which we override below to refresh via AJAX (no full page reload). ──
-function onModalInvoiceClicked(invoiceId) {
+async function onModalInvoiceClicked(invoiceId) {
     if (!projectId) { showNotification('warning', 'ابتدا پروژه را ذخیره کنید'); return; }
     const familyId = $('#project_familyDisplay').attr('data-id');
     if (!familyId) { showNotification('warning', 'مشتری را انتخاب کنید'); return; }
-
+    startInvoiceLoading();
     $('#btn_SetFactor').attr('familyId', familyId);
     $('#btn_SetFactor').attr('projectId', projectId);
     $('#btn_SetFactor').attr('invoiceId', invoiceId || 0);
     $('#factor_Date').val(getTodayShamsi());
+    $("#factor_discountAmount").val(0);
+    if ((invoiceId || 0) > 0) {
+        $('#modalInvoiceHeader').html('ویرایش فاکتور');
+    } else {
+        $('#modalInvoiceHeader').html('ثبت فاکتور');
+    }
 
     if (typeof Productitems !== 'undefined') { Productitems = []; if (typeof updateTable === 'function') updateTable(); }
     $('#factor_Desc').val('');
+    $('#kt_modal_add_factor').modal('show');
 
     if (invoiceId && typeof GetInfoForEditFactor === 'function') {
         GetInfoForEditFactor(invoiceId);
+    } else {
+        await showTaxPercentAsync();
+        finishInvoiceLoading(false);
     }
-
-    if (typeof showTaxPercentAsync === 'function') {
-        showTaxPercentAsync();
-    }
-    $('#kt_modal_add_factor').modal('show');
 }
 
 // Called by the master SetFactor() after a successful invoice create/update.

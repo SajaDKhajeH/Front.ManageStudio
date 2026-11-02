@@ -873,186 +873,154 @@
     </style>
     <%--تغییرات مربوط به مدال ثبت نوبت--%>
     <style>
-        
-/* ==========================================
+        /* ==========================================
    Appointment Modal - Responsive Fix
    Metronic / Bootstrap
    ========================================== */
 
-/* ساختار اصلی مدال */
-#appointmentModal .modal-content {
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-}
+        /* ساختار اصلی مدال */
+        #appointmentModal .modal-content {
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
 
-/* هدر و فوتر نباید با اسکرول جابه‌جا شوند */
-#appointmentModal .modal-header,
-#appointmentModal .modal-footer {
-    flex-shrink: 0;
-}
+        /* هدر و فوتر نباید با اسکرول جابه‌جا شوند */
+        #appointmentModal .modal-header,
+        #appointmentModal .modal-footer {
+            flex-shrink: 0;
+        }
 
-/* بخش داخلی قابل اسکرول */
-#appointmentModal .modal-body {
-    min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    -webkit-overflow-scrolling: touch;
-}
+        /* بخش داخلی قابل اسکرول */
+        #appointmentModal .modal-body {
+            min-height: 0;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
+        }
 
-/* ==========================================
+        /* ==========================================
    Mobile / Tablet
    ========================================== */
 
-@media (max-width: 767.98px) {
+        @media (max-width: 767.98px) {
 
-    /* مدال از بالای صفحه شروع شود */
-    #appointmentModal .modal-dialog {
-        width: calc(100% - 16px) !important;
-        max-width: calc(100% - 16px) !important;
+            /* مدال از بالای صفحه شروع شود */
+            #appointmentModal .modal-dialog {
+                width: calc(100% - 16px) !important;
+                max-width: calc(100% - 16px) !important;
+                margin: 8px auto !important;
+                min-height: 0 !important;
+                align-items: flex-start !important;
+                height: calc(100vh - 16px);
+                height: calc(100dvh - 16px);
+            }
 
-        margin: 8px auto !important;
+            /* جلوگیری از خارج شدن مدال از صفحه */
+            #appointmentModal .modal-content {
+                width: 100%;
+                max-height: calc(100vh - 16px);
+                max-height: calc(100dvh - 16px);
+                min-height: 0;
+                display: flex;
+                flex-direction: column;
+                overflow: hidden;
+                border-radius: 14px;
+            }
 
-        min-height: 0 !important;
+            /* هدر همیشه در بالای مدال باقی بماند */
+            #appointmentModal .modal-header {
+                flex-shrink: 0;
+                padding: 14px 16px !important;
+                background: var(--bs-modal-bg, #fff);
+                border-bottom: 1px solid #eff2f5;
+            }
 
-        align-items: flex-start !important;
+                #appointmentModal .modal-header h2 {
+                    font-size: 17px !important;
+                    margin: 0;
+                }
 
-        height: calc(100vh - 16px);
-        height: calc(100dvh - 16px);
-    }
+            /* فقط این قسمت اسکرول شود */
+            #appointmentModal .modal-body {
+                flex: 1 1 auto;
+                min-height: 0;
+                overflow-y: auto !important;
+                overflow-x: hidden;
+                padding: 16px !important;
+                -webkit-overflow-scrolling: touch;
+                overscroll-behavior-y: contain;
+            }
 
-    /* جلوگیری از خارج شدن مدال از صفحه */
-    #appointmentModal .modal-content {
-        width: 100%;
+            /* فوتر پایین مدال */
+            #appointmentModal .modal-footer {
+                flex-shrink: 0;
+                padding: 12px !important;
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px;
+                justify-content: center;
+                background: var(--bs-modal-bg, #fff);
+                border-top: 1px solid #eff2f5;
+            }
 
-        max-height: calc(100vh - 16px);
-        max-height: calc(100dvh - 16px);
+            /* فرم جستجوی مشتری */
+            #appointmentModal .family-selector-container {
+                width: 100%;
+                max-width: 100%;
+                box-sizing: border-box;
+            }
 
-        min-height: 0;
+            /* فرم مشتری جدید */
+            #appointmentModal .inline-add-family {
+                width: 100%;
+                max-width: 100%;
+                min-width: 0;
+                box-sizing: border-box;
+            }
 
-        display: flex;
-        flex-direction: column;
+            #appointmentModal .inline-add-family--accordion {
+                min-width: 0 !important;
+                max-width: 100% !important;
+            }
 
-        overflow: hidden;
+            /* لیست نتایج مشتری */
+            #appointmentModal .popup-box-family {
+                width: 100%;
+                max-width: 100%;
+                max-height: 220px;
+                overflow-y: auto;
+            }
+        }
 
-        border-radius: 14px;
-    }
-
-    /* هدر همیشه در بالای مدال باقی بماند */
-    #appointmentModal .modal-header {
-        flex-shrink: 0;
-
-        padding: 14px 16px !important;
-
-        background: var(--bs-modal-bg, #fff);
-
-        border-bottom: 1px solid #eff2f5;
-    }
-
-    #appointmentModal .modal-header h2 {
-        font-size: 17px !important;
-        margin: 0;
-    }
-
-    /* فقط این قسمت اسکرول شود */
-    #appointmentModal .modal-body {
-        flex: 1 1 auto;
-
-        min-height: 0;
-
-        overflow-y: auto !important;
-        overflow-x: hidden;
-
-        padding: 16px !important;
-
-        -webkit-overflow-scrolling: touch;
-        overscroll-behavior-y: contain;
-    }
-
-    /* فوتر پایین مدال */
-    #appointmentModal .modal-footer {
-        flex-shrink: 0;
-
-        padding: 12px !important;
-
-        display: flex;
-        flex-wrap: wrap;
-
-        gap: 8px;
-
-        justify-content: center;
-
-        background: var(--bs-modal-bg, #fff);
-
-        border-top: 1px solid #eff2f5;
-    }
-
-    /* فرم جستجوی مشتری */
-    #appointmentModal .family-selector-container {
-        width: 100%;
-        max-width: 100%;
-
-        box-sizing: border-box;
-    }
-
-    /* فرم مشتری جدید */
-    #appointmentModal .inline-add-family {
-        width: 100%;
-        max-width: 100%;
-        min-width: 0;
-
-        box-sizing: border-box;
-    }
-
-    #appointmentModal .inline-add-family--accordion {
-        min-width: 0 !important;
-        max-width: 100% !important;
-    }
-
-    /* لیست نتایج مشتری */
-    #appointmentModal .popup-box-family {
-        width: 100%;
-        max-width: 100%;
-
-        max-height: 220px;
-        overflow-y: auto;
-    }
-
-}
-
-/* ==========================================
+        /* ==========================================
    Small Mobile
    ========================================== */
 
-@media (max-width: 480px) {
+        @media (max-width: 480px) {
 
-    #appointmentModal .modal-dialog {
-        margin: 6px auto !important;
+            #appointmentModal .modal-dialog {
+                margin: 6px auto !important;
+                width: calc(100% - 12px) !important;
+                max-width: calc(100% - 12px) !important;
+                height: calc(100vh - 12px);
+                height: calc(100dvh - 12px);
+            }
 
-        width: calc(100% - 12px) !important;
-        max-width: calc(100% - 12px) !important;
+            #appointmentModal .modal-content {
+                max-height: calc(100vh - 12px);
+                max-height: calc(100dvh - 12px);
+                border-radius: 12px;
+            }
 
-        height: calc(100vh - 12px);
-        height: calc(100dvh - 12px);
-    }
+            #appointmentModal .modal-body {
+                padding: 12px !important;
+            }
 
-    #appointmentModal .modal-content {
-        max-height: calc(100vh - 12px);
-        max-height: calc(100dvh - 12px);
-
-        border-radius: 12px;
-    }
-
-    #appointmentModal .modal-body {
-        padding: 12px !important;
-    }
-
-    #appointmentModal .modal-footer {
-        padding: 10px !important;
-    }
-
-}
-
+            #appointmentModal .modal-footer {
+                padding: 10px !important;
+            }
+        }
     </style>
     <asp:ContentPlaceHolder ID="Head" runat="server"></asp:ContentPlaceHolder>
     <!--end::Global Stylesheets Bundle-->
@@ -1807,45 +1775,45 @@
                                 </span>
                             </div>
 
-                             <div class="family-selector-container">
-                                 <div class="family-search-row">
-                                     <input type="text"
-                                         id="factorFamilyForTrackingDisplay"
-                                         class="form-control"
-                                         placeholder="نام یا شماره موبایل مشتری را بنویسید و Enter را بزنید"
-                                         autocomplete="off"
-                                         enterkeyhint="search"
-                                         aria-describedby="trackingCustomerHelp"
-                                         aria-controls="factorFamilyForTrackingList"
-                                         aria-autocomplete="list"
-                                         aria-expanded="false"
-                                         aria-label="نام یا شماره موبایل مشتری" />
+                            <div class="family-selector-container">
+                                <div class="family-search-row">
+                                    <input type="text"
+                                        id="factorFamilyForTrackingDisplay"
+                                        class="form-control"
+                                        placeholder="نام یا شماره موبایل مشتری را بنویسید و Enter را بزنید"
+                                        autocomplete="off"
+                                        enterkeyhint="search"
+                                        aria-describedby="trackingCustomerHelp"
+                                        aria-controls="factorFamilyForTrackingList"
+                                        aria-autocomplete="list"
+                                        aria-expanded="false"
+                                        aria-label="نام یا شماره موبایل مشتری" />
 
-                                     <button type="button"
-                                         id="factorFamilyForTrackingSearchButton"
-                                         class="family-search-button"
-                                         aria-label="جستجوی مشتری"
-                                         title="جستجوی مشتری">
-                                         <i class="fa-solid fa-magnifying-glass"
-                                             aria-hidden="true"></i>
-                                         <span>جستجو</span>
-                                     </button>
-                                 </div>
+                                    <button type="button"
+                                        id="factorFamilyForTrackingSearchButton"
+                                        class="family-search-button"
+                                        aria-label="جستجوی مشتری"
+                                        title="جستجوی مشتری">
+                                        <i class="fa-solid fa-magnifying-glass"
+                                            aria-hidden="true"></i>
+                                        <span>جستجو</span>
+                                    </button>
+                                </div>
 
-                                 <div class="family-tags-container"
-                                     id="factorFamilyForTrackingTags">
-                                 </div>
+                                <div class="family-tags-container"
+                                    id="factorFamilyForTrackingTags">
+                                </div>
 
-                                 <div class="popup-box-family"
-                                     id="factorFamilyForTrackingpopupBox">
-                                     <ul class="family-list"
-                                         id="factorFamilyForTrackingList">
-                                     </ul>
-                                 </div>
-                             </div>
+                                <div class="popup-box-family"
+                                    id="factorFamilyForTrackingpopupBox">
+                                    <ul class="family-list"
+                                        id="factorFamilyForTrackingList">
+                                    </ul>
+                                </div>
+                            </div>
 
 
-                           <%-- <div class="family-selector-container">
+                            <%-- <div class="family-selector-container">
                                 <input type="text"
                                     id="factorFamilyForTrackingDisplay"
                                     class="form-control"
@@ -4313,22 +4281,31 @@
             });
         };
         let factorId_factor = 0;
-        function GetInfoForEditFactor(id) {
+        function startInvoiceLoading() {
             $('#modalInvoiceHeader').html('لطفاً منتظر بمانید ...');
             $('#modalInvoiceBody').attr('hidden', 'hidden');
             $('#modalInvoiceFooter').attr('hidden', 'hidden');
-
+        }
+        function finishInvoiceLoading(isEdit) {
+            if (isEdit) {
+                $('#modalInvoiceHeader').html('ویرایش فاکتور');
+            } else {
+                $('#modalInvoiceHeader').html('ثبت فاکتور');
+            }
+            $('#modalInvoiceBody').removeAttr('hidden');
+            $('#modalInvoiceFooter').removeAttr('hidden');
+        }
+        function GetInfoForEditFactor(id) {
             let query = `?id=${id}`;
-            ajaxGet('/Invoice/Get' + query, function (res) {
+            ajaxGet('/Invoice/Get' + query, async function (res) {
 
                 if (!res.success) {
                     ShowError(res.message);
                     return;
                 }
+                await showTaxPercentAsync();
+                finishInvoiceLoading(true);
 
-                $('#modalInvoiceHeader').html('ویرایش فاکتور');
-                $('#modalInvoiceBody').removeAttr('hidden');
-                $('#modalInvoiceFooter').removeAttr('hidden');
 
                 factorId_factor = id;
 
@@ -4700,7 +4677,7 @@
             updateTable();
         }
 
-    </script>
-    <asp:ContentPlaceHolder ID="End" runat="server"></asp:ContentPlaceHolder>
-</body>
-</html>
+    </script >
+            <asp:ContentPlaceHolder ID="End" runat="server"></asp:ContentPlaceHolder>
+</body >
+</html >
