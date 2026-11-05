@@ -2109,133 +2109,92 @@
         }
     </script>
 
-    <%--پیام‌های اختصاصی نوع پروژه--%>
-    <%--<script>
-        let projectTypeMessages = [];
-        let projectTypeMessagesTypeId = 0;
+    <%--پیامک‌های نوبت‌دهی اختصاصی هر نوع پروژه: اتصال مدال kt_modal_projecttype_messages به API--%>
+    <script>
+        (function () {
+            // Modal message type → backend template key (PerProjectTypeTemplateKeys).
+            const TYPE_TO_KEY = {
+                appointmentReminder: 'ScheduleReminder',
+                afterBooking: 'AfterReservSchedule',
+                depositReminder: 'DepositPaymentReminder',
+                depositExpiredCancellation: 'DepositPaymentExpired',
+                appointmentConfirmed: 'ScheduleFinalized',
+                appointmentRescheduled: 'ScheduleTimeChanged',
+                appointmentPaymentLink: 'SchedulePayUrl'
+            };
+            const KEY_TO_TYPE = Object.fromEntries(Object.entries(TYPE_TO_KEY).map(([type, key]) => [key, type]));
 
-        function showProjectTypeMessages(id) {
-            let row = dataTableRows.find(r => r.id === id);
-            if (!row) return;
+            // Modal keyword → placeholder actually replaced by the backend senders (Studio.Domain/NotifyHelper).
+            // Texts are stored in backend format so the SMS senders can fill them in.
+            const TOKEN_MAP = {
+                '{{CustomerTitle}}': '{{عنوان خانواده}}',
+                '{{Date}}': '{{تاریخ نوبت}}',
+                '{{Time}}': '{{ساعت نوبت}}',
+                '{{AppointmentSubject}}': '{{موضوع نوبت}}',
+                '{{PaymentLink}}': '{{لینک}}',
+                '{{Amount}}': '{{مبلغ}}'
+            };
+            const replaceAll = (text, map) => Object.entries(map)
+                .reduce((acc, [from, to]) => acc.split(from).join(to), text || '');
+            const toBackendText = (text) => replaceAll(text, TOKEN_MAP);
+            const toModalText = (text) => replaceAll(text,
+                Object.fromEntries(Object.entries(TOKEN_MAP).map(([modal, backend]) => [backend, modal])));
 
-            projectTypeMessagesTypeId = id;
-            $('#projecttypeMessagesTitle').text(`پیام‌های اختصاصی «${row.title}»`);
-            $('#projecttypeMessagesContainer')
-                .html('<div class="text-muted text-center py-5">در حال دریافت اطلاعات ...</div>');
-
-            let query = `?projectTypeId=${id}`;
-            ajaxGet('/NotificationTemplate/GetProjectTypeTemplates' + query, function (res) {
-                if (!res.success) {
-                    ShowError(res.message);
-                    return;
-                }
-
-                projectTypeMessages = res.data || [];
-                renderProjectTypeMessages();
-            }, function (err) {
-                ShowError("خطا در دریافت اطلاعات");
-            });
-        }
-
-        function renderProjectTypeMessages() {
-            const container = $('#projecttypeMessagesContainer');
-            container.empty();
-
-            projectTypeMessages.forEach((item, index) => {
-                const useCustom = item.customActive === true;
-                const customText = item.customText || item.globalText || '';
-
-                const keywordsHtml = (item.keywords || '')
-                    .split(',')
-                    .filter(k => k && k.trim())
-                    .map(k => `<span class="badge bg-secondary">${k.trim()}</span>`)
-                    .join(' ');
-
-                const div = $(`
-                    <div class="border rounded p-3 mb-3" id="ptm_${index}">
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <div>
-                                <span class="fw-bold fs-6">${item.title}</span>
-                                ${item.globalActive
-                        ? '<span class="badge badge-light-success ms-2">سراسری: فعال</span>'
-                        : '<span class="badge badge-light-danger ms-2">سراسری: غیرفعال</span>'}
-                            </div>
-                            <label class="form-check form-switch form-check-custom form-check-solid">
-                                <input class="form-check-input ptm-active" type="checkbox" ${useCustom ? 'checked' : ''} />
-                                <span class="form-check-label fw-bold text-dark">متن اختصاصی این نوع پروژه</span>
-                            </label>
-                        </div>
-                        <div class="text-muted fs-8 mb-2">کلیدواژه‌ها: ${keywordsHtml}</div>
-                        <div class="text-muted fs-8 mb-2 border-dashed border p-2 rounded" style="white-space: pre-wrap;">
-                            متن سراسری: ${item.globalText || '-'}
-                        </div>
-                        <textarea class="form-control shadow-sm ptm-text" rows="3"
-                            style="font-size: 0.9rem; border-radius: 6px;"
-                            placeholder="متن اختصاصی برای این نوع پروژه (در صورت فعال بودن، جای متن سراسری استفاده می شود)">${customText}</textarea>
-                    </div>
-                `);
-
-                container.append(div);
-            });
-        }
-
-        function saveProjectTypeMessages(button) {
-            let btn = $(button);
-            let defaultText = btn.html();
-            function setDisable() {
-                btn.attr('disabled', 'disabled');
-                btn.html('لطفاً منتظر بمانید ...');
-            }
-            function setEnable() {
-                setTimeout(() => {
-                    btn.removeAttr('disabled');
-                    btn.html(defaultText);
-                }, 256);
+            function toRecipient(t) {
+                if (t.sendToMother && !t.sendToFather) return 'female';
+                if (t.sendToFather && !t.sendToMother) return 'male';
+                return 'both';
             }
 
-            setDisable();
-
-            const saves = [];
-            projectTypeMessages.forEach((item, index) => {
-                const active = $(`#ptm_${index} .ptm-active`).is(':checked');
-                const text = $(`#ptm_${index} .ptm-text`).val();
-
-                // اگر متن اختصاصی فعال نیست و ردیف اختصاصی هم قبلا ساخته نشده، نیازی به ذخیره نیست
-                if (!active && !item.customTemplateId) {
-                    return;
-                }
-
-                saves.push(ajaxAuthCall('PUT', '/NotificationTemplate/UpsertProjectTypeTemplate', {
-                    key: item.key,
-                    projectTypeId: projectTypeMessagesTypeId,
-                    text: text,
-                    active: active
-                }));
-            });
-
-            if (saves.length === 0) {
-                toastr.info('تغییری برای ذخیره وجود ندارد');
-                setEnable();
-                return;
-            }
-
-            Promise.all(saves)
-                .then(responses => {
-                    const failed = responses.filter(r => r && r.success === false);
-                    if (failed.length > 0) {
-                        ShowError(failed[0].message || 'خطا در ذخیره پیام‌ها');
-                    } else {
-                        toastr.success('پیام‌های اختصاصی این نوع پروژه ذخیره شد', "موفق");
-                        $('#kt_modal_projecttype_messages').modal('hide');
+            window.SmsTemplatesAdapter = {
+                async load(projectTypeId) {
+                    const res = await ajaxAuthCall('GET',
+                        '/NotificationTemplate/GetProjectTypeTemplates?projectTypeId=' + encodeURIComponent(projectTypeId), null);
+                    if (!res || res.success === false) {
+                        throw new Error((res && res.message) || 'دریافت تنظیمات پیامک انجام نشد');
                     }
-                })
-                .catch(err => {
-                    console.log(err);
-                    ShowError('خطا در ذخیره پیام‌ها');
-                })
-                .finally(setEnable);
+                    return {
+                        templates: (res.data.templates || [])
+                            .filter(t => KEY_TO_TYPE[t.key])
+                            .map(t => ({
+                                type: KEY_TO_TYPE[t.key],
+                                enabled: t.active === true,
+                                recipient: toRecipient(t),
+                                text: toModalText(t.text)
+                            }))
+                    };
+                },
+                async save(payload) {
+                    const body = {
+                        projectTypeId: Number(payload.projectId),
+                        templates: payload.templates
+                            .filter(t => TYPE_TO_KEY[t.type])
+                            .map(t => ({
+                                key: TYPE_TO_KEY[t.type],
+                                active: !!t.enabled,
+                                sendToMother: t.recipient !== 'male',
+                                sendToFather: t.recipient !== 'female',
+                                text: toBackendText(t.text)
+                            }))
+                    };
+                    try {
+                        return await ajaxAuthCall('PUT', '/NotificationTemplate/SaveProjectTypeTemplates', body);
+                    } catch (err) {
+                        // Validation errors (400) are already toasted per field by ajaxAuthCall.
+                        throw new Error(getApiErrorMessage(err) || 'خطا در ارتباط با سرور');
+                    }
+                }
+            };
+        })();
+
+        // Called by the 🔔 button of each project type row.
+        function showProjectTypeMessages(id) {
+            const modal = window.kt_modal_projecttype_messages;
+            if (!modal) return;
+            modal.setProjects(dataTableRows.map(r => ({ id: r.id, title: r.title })));
+            modal.open(id);
         }
-    </script>--%>
+    </script>
 
     <script>
         function openStudioShiftScheduleModal(hallId) {
@@ -2248,35 +2207,6 @@
         }
     </script>
 
-    <%--پیام های اختصاصی نوع پروژه جواد--%>
-    <script>
-        // داده‌های نمایشی صرفاً برای اینکه طراحی را با متن واقعی ببینید.
-        window.SmsTemplatesAdapter = {
-            async load(id) {
-                const local = localStorage.getItem('stm-preview:' + id);
-                if (local) return JSON.parse(local);
-                return {
-                    templates: [
-                        { type: 'appointmentReminder', enabled: true, recipient: 'both', text: '{{CustomerTitle}} عزیز\nیادآوری نوبت شما: {{Date}} ساعت {{Time}}\nموضوع: {{AppointmentSubject}}\n{{Description}}' },
-                        { type: 'afterBooking', enabled: true, recipient: 'female', text: '{{CustomerTitle}} عزیز، نوبت شما برای {{Date}} ساعت {{Time}} ثبت شد.' },
-                        { type: 'depositReminder', enabled: true, recipient: 'both', text: '{{CustomerTitle}} گرامی، لطفاً بیعانه به مبلغ {{Amount}} را از لینک زیر پرداخت کنید:\n{{PaymentLink}}' },
-                        { type: 'appointmentConfirmed', enabled: true, recipient: 'both', text: '{{CustomerTitle}} عزیز، نوبت شما در تاریخ {{Date}} ساعت {{Time}} قطعی شد.' }
-                    ]
-                };
-            },
-            async save(payload) {
-                localStorage.setItem('stm-preview:' + payload.projectId, JSON.stringify(payload));
-                return { success: true };
-            }
-        };
-        // چون فایل آفلاین به Bootstrap احتیاج ندارد، بستن را شبیه‌سازی می‌کنیم.
-        document.addEventListener('click', function (e) {
-            if (e.target.closest('[data-bs-dismiss="modal"]')) {
-                const m = document.getElementById('kt_modal_projecttype_messages');
-                m.style.display = 'none'; m.classList.remove('show');
-            }
-        });
-</script>
     <script>
         /* SMS Template Manager — Metronic / Bootstrap 5 — ES2019+
            مقداردهی واقعی نوع پروژه: kt_modal_projecttype_messages.setProjects([{id: 12, title: 'بارداری'}, ...])
@@ -2287,7 +2217,8 @@
             'use strict';
 
             const MODAL_ID = 'kt_modal_projecttype_messages';
-            const BASE_KEYS = ['CustomerTitle', 'Date', 'Time', 'AppointmentSubject', 'Description'];
+            // 'Description' is not offered: no backend sender replaces it (see SmsTemplatesAdapter TOKEN_MAP).
+            const BASE_KEYS = ['CustomerTitle', 'Date', 'Time', 'AppointmentSubject'];
             const PAYMENT_KEYS = [...BASE_KEYS, 'PaymentLink', 'Amount'];
 
             const KEYWORDS = {
@@ -2322,12 +2253,8 @@
             const iconSvg = (key) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SVG_PATHS[key] || SVG_PATHS.bell}</svg>`;
             const tokenOf = (key) => `{{${key}}}`;
 
-            // داده‌های نمونه برای نمایش اولیه؛ در سامانه واقعی با setProjects جایگزین شوند.
-            const INITIAL_PROJECTS = [
-                { id: 'demo-pregnancy', title: 'بارداری' },
-                { id: 'demo-newborn', title: 'نوزادی' },
-                { id: 'demo-engagement', title: 'عقد' }
-            ];
+            // Real project types are supplied by showProjectTypeMessages() via setProjects().
+            const INITIAL_PROJECTS = [];
 
             // حالت آزمایشی: تا زمانی که SmsTemplatesAdapter تعریف نشود فقط مرورگر خودتان ذخیره می‌کند.
             const DEMO_ADAPTER = {
