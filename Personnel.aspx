@@ -624,7 +624,7 @@
             $("#p_mobile").val("");
             $("#p_phone").val("");
             $("#p_username").val("");
-            $("#p_pass").val("");
+            $("#p_pass").val("").attr('placeholder', 'رمز عبور');
             $("#p_maxdiscount").val("");
             $("#p_address").val("");
             personId = "";
@@ -673,7 +673,8 @@
                     $("#p_mobile").val(data.mobile);
                     $("#p_phone").val(data.phone);
                     $("#p_username").val(data.userName);
-                    $("#p_pass").val(data.password);
+                    // Passwords are stored hashed and never returned; leaving the field empty keeps the current one.
+                    $("#p_pass").val('').attr('placeholder', 'برای حفظ رمز فعلی خالی بگذارید');
                     $("#p_maxdiscount").val(data.maxDiscount);
                     $("#p_address").val(data.address);
                     $("#p_active").prop("checked", data.active);

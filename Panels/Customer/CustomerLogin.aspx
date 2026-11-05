@@ -294,7 +294,7 @@
             error: function (xhr) {
                 setEnable();
                 RegenerateCaptchaImage();
-                alert(xhr.responseText);
+                toastr.error(apiErrorMessage(xhr));
             }
         });
     }
@@ -341,10 +341,21 @@
             },
             error: function (xhr) {
                 setEnable();
-                alert(xhr.responseText);
+                toastr.error(apiErrorMessage(xhr));
             }
         });
     };
+
+    // Message from a failed API call: Result envelope (may arrive as 4xx), validation errors or ProblemDetails.
+    function apiErrorMessage(xhr) {
+        const json = xhr && xhr.responseJSON;
+        if (json) {
+            if (json.message) return json.message;
+            if (json.errors) return Object.values(json.errors).flat().join('\n');
+            if (json.title) return json.title;
+        }
+        return 'خطایی در ارسال درخواست رخ داده. لحظاتی دیگر تلاش کنید';
+    }
 
     let jwtToken = '';
     let selectedRole = '';

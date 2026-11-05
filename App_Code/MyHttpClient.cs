@@ -47,13 +47,35 @@
              var model = JsonConvert.DeserializeObject<OperationResult<T>>(content);
              return model;
          }
- 
+
+         // Business failures may come back as 4xx with the same Result envelope; keep the server message.
+         var failure = TryDeserialize<OperationResult<T>>(content);
+         if (failure != null && !string.IsNullOrEmpty(failure.Message))
+         {
+             failure.Success = false;
+             return failure;
+         }
+
          return new OperationResult<T>
          {
              Success = false,
              Message = response.StatusCode.ToString()
          };
      }
+     private static TModel TryDeserialize<TModel>(string json) where TModel : class
+     {
+         if (string.IsNullOrWhiteSpace(json))
+             return null;
+         try
+         {
+             return JsonConvert.DeserializeObject<TModel>(json);
+         }
+         catch (JsonException)
+         {
+             return null;
+         }
+     }
+
      public async Task<T> GetRawAsync<T>(string route)
      {
          var request = new HttpRequestMessage(HttpMethod.Get, route);

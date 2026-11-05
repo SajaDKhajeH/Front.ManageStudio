@@ -409,7 +409,9 @@
                 });
 
                 // بررسی اینکه آیا پاسخ سرور موفقیت‌آمیز بوده است (کدهای سری 200)
-                if (!response.ok) {
+                // Business failures may arrive as 4xx with the Result envelope: let successAction handle `success:false`.
+                const isEnvelope = !response.ok && await response.clone().json().then(j => !!j && j.success === false, () => false);
+                if (!response.ok && !isEnvelope) {
                     throw new Error(`خطای سرور: ${response.status} - ${response.statusText}`);
                 }
 

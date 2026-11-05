@@ -892,7 +892,7 @@
                     setEnable();
                 }
             } catch (e) {
-                toastr.error(e.responseText);
+                toastr.error((e.responseJSON && (e.responseJSON.message || e.responseJSON.title)) || e.responseText);
                 setEnable();
             }
         }
@@ -937,6 +937,7 @@
                     },
                     error: function (err) {
                         console.warn('هنگام آپلود خطایی رخ داد');
+                        if (isResultEnvelope(err.responseJSON)) { toastr.error(err.responseJSON.message); resolve(err.responseJSON); return; }
                         reject(err);
                     }
                 });

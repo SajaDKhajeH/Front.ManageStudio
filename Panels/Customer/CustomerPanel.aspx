@@ -466,7 +466,7 @@
                     body: JSON.stringify(payload)
                 });
 
-                if (!response.ok) {
+                if (!response.ok && !(await isApiEnvelope(response))) {
                     setEnable();
                     throw new Error(`خطای سرور: ${response.status} - ${response.statusText}`);
                 }
@@ -516,7 +516,7 @@
                     }
                 });
 
-                if (!response.ok) {
+                if (!response.ok && !(await isApiEnvelope(response))) {
                     setEnable();
                     throw new Error(`خطای سرور: ${response.status} - ${response.statusText}`);
                 }
@@ -560,13 +560,36 @@
     </script>
 
     <script>
+        // A non-2xx response may still carry the Result envelope (business failure) — let callers parse it
+        // like a normal response. An expired/invalid token (401) ends the customer session.
+        async function isApiEnvelope(response) {
+            if (response.status === 401) {
+                logout();
+                return false;
+            }
+            try {
+                const json = await response.clone().json();
+                return !!json && json.success === false && 'message' in json;
+            } catch (e) {
+                return false;
+            }
+        }
+        function isJwtExpired(token) {
+            try {
+                const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+                return !payload.exp || payload.exp * 1000 <= Date.now();
+            } catch (e) {
+                return true;
+            }
+        }
+
         let jwtToken = '';
         document.addEventListener("DOMContentLoaded", async function () {
             let customerLoginJson = getLocalStorage('login-customer');
             let logout = true;
             if (customerLoginJson) {
                 let customerLogin = JSON.parse(customerLoginJson);
-                if (customerLogin.token) {
+                if (customerLogin.token && !isJwtExpired(customerLogin.token)) {
                     //ok
                     logout = false;
                     jwtToken = customerLogin.token;
@@ -615,7 +638,7 @@
                 });
 
                 // بررسی اینکه آیا پاسخ سرور موفقیت‌آمیز بوده است (کدهای سری 200)
-                if (!response.ok) {
+                if (!response.ok && !(await isApiEnvelope(response))) {
                     throw new Error(`خطای سرور: ${response.status} - ${response.statusText}`);
                 }
 
@@ -787,7 +810,7 @@
                 });
 
                 // بررسی اینکه آیا پاسخ سرور موفقیت‌آمیز بوده است (کدهای سری 200)
-                if (!response.ok) {
+                if (!response.ok && !(await isApiEnvelope(response))) {
                     throw new Error(`خطای سرور: ${response.status} - ${response.statusText}`);
                 }
 
@@ -820,7 +843,7 @@
                 });
 
                 // بررسی اینکه آیا پاسخ سرور موفقیت‌آمیز بوده است (کدهای سری 200)
-                if (!response.ok) {
+                if (!response.ok && !(await isApiEnvelope(response))) {
                     throw new Error(`خطای سرور: ${response.status} - ${response.statusText}`);
                 }
 

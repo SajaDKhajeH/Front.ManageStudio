@@ -244,7 +244,7 @@
             }
             hideProgress();
         }, function (err) {
-            alert(err.responseText);
+            alert((err.responseJSON && (err.responseJSON.message || err.responseJSON.title)) || err.responseText);
             hideProgress();
         });
     });
@@ -426,7 +426,7 @@
             setEnable();
         }, function (err) {
             setEnable();
-            alert(err.responseText);
+            alert((err.responseJSON && (err.responseJSON.message || err.responseJSON.title)) || err.responseText);
         });
     }
 </script>

@@ -239,6 +239,13 @@
                     resolve(res);
                 },
                 error: function (err) {
+                    // Login failures may arrive as 401/403 with the Result envelope body.
+                    const json = err.responseJSON;
+                    if (json && json.success === false && json.message) {
+                        toastr.error(json.message);
+                        resolve(json);
+                        return;
+                    }
                     ajaxCallErrorLog(err);
                     resolve(err.responseText);
                 }
@@ -247,7 +254,9 @@
     }
     function ajaxCallErrorLog(err) {
         console.log(err.responseText);
-        toastr.error('خطایی در ارسال درخواست رخ داده. لحظاتی دیگر تلاش کنید');
+        const json = err.responseJSON;
+        const message = json && (json.message || (json.errors && Object.values(json.errors).flat().join('\n')) || json.title);
+        toastr.error(message || 'خطایی در ارسال درخواست رخ داده. لحظاتی دیگر تلاش کنید');
     }
     let selectedRole = '';
     function redirectPageByRole(role, saveJwt = true) {
@@ -371,6 +380,15 @@
         loginIfSessionNotExpired();
     });
 
+    function isStaleJwt(token) {
+        try {
+            const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+            return !payload.exp || payload.exp * 1000 <= Date.now();
+        } catch (e) {
+            return true;
+        }
+    }
+
     function loginIfSessionNotExpired() {
         let loginJson = getLocalStorage('login');
         if (!loginJson) {
@@ -384,6 +402,12 @@
 
         let role = login.role;
         if (!role) {
+            return;
+        }
+
+        // Tokens now really expire: do not auto-enter the panel with a stale one.
+        if (!login.token || isStaleJwt(login.token)) {
+            localStorage.removeItem('login');
             return;
         }
 

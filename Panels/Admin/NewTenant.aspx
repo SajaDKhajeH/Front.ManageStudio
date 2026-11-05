@@ -334,7 +334,7 @@
                         const validationList = Object.values(responseData.errors).flat();
                         fullErrorMessage = validationList.join('\n');
                     } else {
-                        fullErrorMessage = responseData.title || responseData.detail || responseData || `خطا: ${response.status}`;
+                        fullErrorMessage = responseData.message || responseData.title || responseData.detail || responseData || `خطا: ${response.status}`;
                     }
 
                     // ارسال خطا به صورت یک آبجکت کامل به همراه متن فرمت‌شده

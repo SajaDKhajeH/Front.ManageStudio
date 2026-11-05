@@ -3412,6 +3412,33 @@
     </script>
     <script>
 
+        // ===== API response helpers =====
+        // The backend always answers business failures with the Result envelope { success:false, message, errorType }.
+        // Depending on ApiResponses:MapFailuresToHttpStatusCodes it arrives as HTTP 200 or as 4xx (same body).
+        function isResultEnvelope(json) {
+            return !!json && typeof json === 'object' && json.success === false && 'message' in json;
+        }
+        // Best human-readable message from an API error (Result envelope, ProblemDetails or validation errors).
+        function getApiErrorMessage(err) {
+            const json = err && err.responseJSON;
+            if (json) {
+                if (json.message) return json.message;
+                if (json.errors) return Object.values(json.errors).flat().join('\n');
+                if (json.detail) return json.detail;
+                if (json.title) return json.title;
+            }
+            return null;
+        }
+        // True when a JWT's exp claim is in the past (or the token is unreadable).
+        function isJwtExpired(token) {
+            try {
+                const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+                return !payload.exp || payload.exp * 1000 <= Date.now();
+            } catch (e) {
+                return true;
+            }
+        }
+
         async function ajaxGet(route, success, error) {
             await ajaxAuthCall('GET', route, null, success, error);
         }
@@ -3444,6 +3471,13 @@
                         if (successCallback) successCallback(data);
                     },
                     error: function (err) {
+                        // Business failure returned with a 4xx status: hand it to the caller exactly like the
+                        // legacy HTTP 200 envelope so existing `if (!res.success) ...` logic keeps working.
+                        if (isResultEnvelope(err.responseJSON)) {
+                            resolve(err.responseJSON);
+                            if (successCallback) successCallback(err.responseJSON);
+                            return;
+                        }
                         if (err.status) {
                             if (err.status === 401) {
                                 logout();
@@ -3585,7 +3619,10 @@
             };
             localStorage.setItem(key, JSON.stringify(lsData));
         }
+        let isLoggingOut = false;
         function logout() {
+            if (isLoggingOut) return; // parallel 401s must not trigger multiple redirects
+            isLoggingOut = true;
             localStorage.removeItem('login');
             location.href = 'Logout.aspx';
         }
@@ -3649,7 +3686,7 @@
         $(document).ready(async () => {
             let loginJson = getLocalStorage('login');
             let login = JSON.parse(loginJson);
-            if (login == null || login.token == '') {
+            if (login == null || !login.token || isJwtExpired(login.token)) {
                 logout();
             } else {
                 await AppConfig.init();
@@ -4195,9 +4232,11 @@
 
         function ajaxCallErrorLog(err) {
             console.log(err.responseText);
-            if (err.status !== 400) {
-                toastr.error('خطایی در ارسال درخواست رخ داده. لحظاتی دیگر تلاش کنید');
+            // 400 validation errors (with `errors`) are already toasted per field by ajaxAuthCall.
+            if (err.status === 400 && err.responseJSON && err.responseJSON.errors) {
+                return;
             }
+            toastr.error(getApiErrorMessage(err) || 'خطایی در ارسال درخواست رخ داده. لحظاتی دیگر تلاش کنید');
         }
     </script>
 
