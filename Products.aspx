@@ -166,11 +166,11 @@
                                 <div class="col-md-2">
                                     <button id="filterBtn" class="btn btn-bg-warning w-100">اعمال فیلتر</button>
                                 </div>
-                                <div class="col-md-3">
+                               <%-- <div class="col-md-3">
                                         <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#priceModal">
                                             قیمت گذاری کالاها
                                         </button>
-                                </div>
+                                </div>--%>
                                 <div class="col-md-2">
                                     <button class="btn btn-primary me-2 open-modal-btn" onclick="openModalProduct()" data-bs-toggle="modal" data-bs-target="#addEditProducts" id="openModalBtn">افزودن کالا</button>
                                 </div>
