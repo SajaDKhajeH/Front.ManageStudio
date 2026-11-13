@@ -398,8 +398,47 @@
                                 class="form-control form-control-sm datepicker"
                                 placeholder="تا تاریخ">
 
+                             <div class="family-selector-container" id="div_project_family">
+                                 <div class="family-search-row">
+                                     <input type="text"
+                                         id="mProject_familyDisplay"
+                                         class="form-control"
+                                         placeholder="نام یا شماره موبایل مشتری را بنویسید و Enter را بزنید"
+                                         autocomplete="off"
+                                         tabindex="1" 
+                                         enterkeyhint="search"
+                                         aria-describedby="trackingCustomerHelp"
+                                         aria-controls="mproject_familyList"
+                                         aria-autocomplete="list"
+                                         aria-expanded="false"
+                                         aria-label="نام یا شماره موبایل مشتری" />
 
-                            <div class="family-selector-container" id="div_project_family">
+                                     <button type="button"
+                                         id="mProject_familySearchButton"
+                                         class="family-search-button"
+                                         aria-label="جستجوی مشتری"
+                                         title="جستجوی مشتری">
+                                         <i class="fa-solid fa-magnifying-glass"
+                                             aria-hidden="true"></i>
+                                         <span>جستجو</span>
+                                     </button>
+                                 </div>
+
+                                 <div class="family-tags-container"
+                                     id="mProject_familyTags">
+                                 </div>
+                                  <button class="btn remove-family-btn" id="mProject_familyRemoveButton">
+                                     <i class="fas fa-times"></i>
+                                 </button>
+                                 <div class="popup-box-family"
+                                     id="mProject_familypopupBox">
+                                     <ul class="family-list"
+                                         id="mProject_familyList">
+                                     </ul>
+                                 </div>
+                             </div>
+
+                           <%-- <div class="family-selector-container" id="div_project_family">
                                 <input type="text" id="mProject_familyDisplay"
                                     class="form-control"
                                     placeholder="اسم مشتری را بنویسید..."
@@ -411,7 +450,7 @@
                                 <div class="popup-box-family" id="mProject_familypopupBox">
                                     <ul class="family-list" id="mProject_familyList"></ul>
                                 </div>
-                            </div>
+                            </div>--%>
 
                         </div>
 

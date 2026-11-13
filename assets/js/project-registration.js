@@ -2671,6 +2671,7 @@ async function showInvoiceDetailAsync(id) {
                 <td>${item.productTitle}</td>
                 <td>${item.count}</td>
                 <td>${toValidCurrency(item.price)}</td>
+                <td>${item.desc}</td>
                 <td>${toValidCurrency(item.count * item.price)}</td>
             </tr>
         `).join('');
@@ -2682,8 +2683,9 @@ async function showInvoiceDetailAsync(id) {
 
         $('#invoiceDetailBody').html(`
             <p><strong>فاکتور:</strong> ${inv.invoiceNumber} &nbsp;|&nbsp; <strong>تاریخ:</strong> ${convertEnglishToPersianNumbers(inv.date)}</p>
+            <p><strong>توضیحات:</strong> ${inv.desc}</p>
             <table class="table table-bordered table-sm">
-                <thead><tr><th>شرح</th><th>تعداد</th><th>قیمت واحد</th><th>جمع</th></tr></thead>
+                <thead><tr><th>شرح</th><th>تعداد</th><th>قیمت واحد</th><th>توضیحات</th><th>جمع</th></tr></thead>
                 <tbody>${rows}</tbody>
             </table>
             ${(
