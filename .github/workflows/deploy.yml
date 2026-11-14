@@ -14,15 +14,13 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v3
 
-      # ساخت پوشه خروجی پابلیش
       - name: Prepare publish folder
         run: mkdir "${{ github.workspace }}\publish"
 
-      # بیلد یا کپی فایل‌ها
       - name: Build & publish Web Site (with fallback)
         shell: pwsh
         run: |
-          $projectPath = "${{ github.workspace }}"   # repo root
+          $projectPath = "${{ github.workspace }}"
           $publishPath = "${{ github.workspace }}\publish"
 
           $compilerPaths = @(
@@ -41,24 +39,12 @@ jobs:
             robocopy $projectPath $publishPath /E /XD ".git" "obj" "bin\roslyn" "logs"
           }
 
-      # تایید خروجی پابلیش
       - name: Verify publish folder
         shell: pwsh
         run: |
           Write-Host "📦 Publish folder path: ${{ github.workspace }}\publish"
           Get-ChildItem "${{ github.workspace }}\publish" -Recurse | Select-Object -ExpandProperty FullName
 
-      # # سایت آفلاین
-      # - name: Take site offline
-      #   uses: SamKirkland/FTP-Deploy-Action@4.3.3
-      #   with:
-      #     server:    ${{ secrets.FTP_SERVER }}
-      #     username:  ${{ secrets.FTP_USERNAME }}
-      #     password:  ${{ secrets.FTP_PASSWORD }}
-      #     local-dir: ./app_offline_folder/
-      #     server-dir: /
-
-      # آپلود با Exclude
       - name: Deploy via FTP (with excludes)
         uses: SamKirkland/FTP-Deploy-Action@4.3.3
         with:
@@ -108,19 +94,6 @@ jobs:
             bin/System.Web.Http.WebHost.dll
             bin/WebGrease.dll
 
-      # # سایت آنلاین
-      # - name: Bring site back online
-      #   uses: SamKirkland/FTP-Deploy-Action@4.3.3
-      #   with:
-      #     server:     ${{ secrets.FTP_SERVER }}
-      #     username:   ${{ secrets.FTP_USERNAME }}
-      #     password:   ${{ secrets.FTP_PASSWORD }}
-      #     local-dir:  ./empty/
-      #     server-dir: /
-      #     exclude: "**/*"
-      #     delete: true
-
-      # اعلان موفق
       - name: Notify via Telegram (success)
         if: success()
         shell: pwsh
@@ -136,13 +109,13 @@ jobs:
           #Frontend
           "@
           $body = @{
-            chat_id    = "${{ secrets.TELEGRAM_CHAT_ID }}"
-            text       = $text
-            parse_mode = "Markdown"
+            chat_id             = "${{ secrets.TELEGRAM_CHAT_ID }}"
+            text                = $text
+            parse_mode          = "Markdown"
+            message_thread_id   = "${{ secrets.TELEGRAM_MESSAGE_THREAD_ID }}"
           }
           Invoke-RestMethod -Uri "https://api.telegram.org/bot${{ secrets.TELEGRAM_BOT_TOKEN }}/sendMessage" -Method Post -Body $body
 
-      # اعلان شکست
       - name: Notify via Telegram (failure)
         if: failure()
         shell: pwsh
@@ -157,8 +130,9 @@ jobs:
           #Frontend
           "@
           $body = @{
-            chat_id    = "${{ secrets.TELEGRAM_CHAT_ID }}"
-            text       = $text
-            parse_mode = "Markdown"
+            chat_id             = "${{ secrets.TELEGRAM_CHAT_ID }}"
+            text                = $text
+            parse_mode          = "Markdown"
+            message_thread_id   = "${{ secrets.TELEGRAM_MESSAGE_THREAD_ID }}"
           }
           Invoke-RestMethod -Uri "https://api.telegram.org/bot${{ secrets.TELEGRAM_BOT_TOKEN }}/sendMessage" -Method Post -Body $body
