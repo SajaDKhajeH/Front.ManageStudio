@@ -1,0 +1,83 @@
+﻿<%@ Page Language="C#" AutoEventWireup="true" MasterPageFile="~/MasPage.Master" CodeFile="Settings.aspx.cs" Inherits="AdakStudio.Settings" ResponseEncoding="utf-8" %>
+<%-- IMPORTANT: ContentPlaceHolder1 is a provisional value. Match it to the real MasPage.Master before running. --%>
+<asp:Content ID="SettingsPageContent" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
+    <link rel="stylesheet" type="text/css" href="<%= ResolveUrl("~/assets/css/studio-settings.css") %>" />
+
+    <main class="ss-page" id="studioSettingsRoot" dir="rtl" aria-labelledby="ssPageTitle">
+        <div class="ss-page-head">
+            <div>
+                <div class="ss-breadcrumb">مدیریت سامانه <span> / </span> تنظیمات</div>
+                <h1 id="ssPageTitle">تنظیمات مجموعه <span class="ss-title-mark">⚙</span></h1>
+                <p>رفتار پیش‌فرض بخش‌های پرداخت، نوبت‌دهی و ثبت مشتری را متناسب با شیوه کاری آتلیه تنظیم کنید.</p>
+            </div>
+            <div class="ss-header-actions">
+                <span id="ssDirtyBadge" class="ss-dirty-badge" hidden>تغییرات ذخیره نشده</span>
+                <button id="ssReset" type="button" class="ss-btn ss-btn-subtle">انصراف از تغییرات</button>
+                <button id="ssSave" type="button" class="ss-btn ss-btn-primary" disabled><span class="ss-btn-icon">✓</span> ذخیره تنظیمات</button>
+            </div>
+        </div>
+
+        <div id="ssSystemMessage" class="ss-alert ss-alert-info" role="status" aria-live="polite">
+            <span class="ss-alert-symbol">i</span><span id="ssSystemMessageText">در حال بررسی اتصال تنظیمات...</span>
+        </div>
+
+        <div class="ss-grid">
+            <nav class="ss-nav" aria-label="دسته‌بندی تنظیمات">
+                <div class="ss-nav-title">دسته‌بندی‌ها</div>
+                <a href="#ssFinancial" class="ss-nav-link is-active" data-ss-nav="financial"><span class="ss-nav-glyph ss-financial">﷼</span><span>مالی و پرداخت</span><span class="ss-nav-arrow">‹</span></a>
+                <a href="#ssAppointments" class="ss-nav-link" data-ss-nav="appointments"><span class="ss-nav-glyph ss-appointments">◷</span><span>نوبت‌دهی</span><span class="ss-nav-arrow">‹</span></a>
+                <a href="#ssCustomers" class="ss-nav-link" data-ss-nav="customers"><span class="ss-nav-glyph ss-customers">♧</span><span>ثبت مشتری</span><span class="ss-nav-arrow">‹</span></a>
+                <div class="ss-nav-foot">این ساختار برای افزودن تنظیمات جدید در نسخه‌های بعدی در نظر گرفته شده است.</div>
+            </nav>
+
+            <div class="ss-content">
+                <section class="ss-section" id="ssFinancial" aria-labelledby="ssFinancialTitle">
+                    <div class="ss-section-heading">
+                        <div class="ss-section-icon ss-financial">﷼</div>
+                        <div><h2 id="ssFinancialTitle">تنظیمات مالی و پرداخت</h2><p>مقدار بیعانه، مالیات فاکتور و شیوه پرداخت پیش‌فرض</p></div>
+                    </div>
+                    <div class="ss-card">
+                        <div class="ss-field"><div class="ss-field-copy"><label for="ssDepositAmount">مبلغ بیعانه در حالت بدون بدهی</label><p>اگر هنگام باز شدن پنجره پرداخت، مشتری بدهی نداشت، این مبلغ به‌عنوان پیشنهاد بیعانه قرار بگیرد؛ قابلیت ویرایش مبلغ نهایی مطابق منطق فعلی سامانه حفظ شود.</p></div><div class="ss-control-col"><div class="ss-input-unit"><input id="ssDepositAmount" type="text" inputmode="numeric" autocomplete="off" placeholder="مثلاً 500000" aria-describedby="ssDepositHelp" /><span>واحد پول سامانه</span></div><small id="ssDepositHelp">مبلغ صفر یعنی پیشنهاد بیعانه صفر؛ مقدار خالی یعنی هنوز تنظیم نشده است.</small></div></div>
+                        <div class="ss-divider"></div>
+                        <div class="ss-field"><div class="ss-field-copy"><label for="ssTaxEnabled">محاسبه مالیات روی فاکتور</label><p>در صورت فعال بودن، درصد تعیین‌شده روی اقلام مشمول مالیات فاکتور طبق قوانین موجود سیستم محاسبه شود.</p></div><div class="ss-control-col"><label class="ss-switch-row" for="ssTaxEnabled"><span id="ssTaxEnabledLabel">فعال</span><span class="ss-switch"><input id="ssTaxEnabled" type="checkbox" checked /><span class="ss-slider"></span></span></label><div class="ss-inline-control"><label for="ssTaxRate">درصد مالیات</label><div class="ss-input-unit ss-compact"><input id="ssTaxRate" type="text" inputmode="decimal" value="10" autocomplete="off" aria-describedby="ssTaxHelp" /><span>درصد</span></div></div><small id="ssTaxHelp">مقدار پیش‌فرض پیشنهادی: ۱۰٪؛ بازه مجاز ۰ تا ۱۰۰.</small></div></div>
+                        <div class="ss-divider"></div>
+                        <div class="ss-field"><div class="ss-field-copy"><label for="ssPaymentOnline">تب پیش‌فرض در پنجره پرداخت</label><p>مشخص کنید با باز شدن پنجره پرداخت، کدام تب به‌صورت فعال نمایش داده شود. این گزینه روش دیگر را غیرفعال نمی‌کند.</p></div><div class="ss-control-col"><fieldset class="ss-segment" aria-label="تب پیش‌فرض پرداخت"><legend class="ss-visually-hidden">تب پرداخت</legend><label><input id="ssPaymentOnline" type="radio" name="ssPaymentTab" value="online" checked /><span>پرداخت آنلاین</span></label><label><input id="ssPaymentInPerson" type="radio" name="ssPaymentTab" value="inPerson" /><span>پرداخت حضوری</span></label></fieldset><small>صرفاً تب بازشده را تعیین می‌کند؛ نه دسترسی یا فعال بودن درگاه پرداخت را.</small></div></div>
+                    </div>
+                </section>
+
+                <section class="ss-section" id="ssAppointments" aria-labelledby="ssAppointmentsTitle">
+                    <div class="ss-section-heading"><div class="ss-section-icon ss-appointments">◷</div><div><h2 id="ssAppointmentsTitle">تنظیمات ثبت نوبت</h2><p>مقادیر اولیه فرم ثبت نوبت و رفتار پرداخت بیعانه</p></div></div>
+                    <div class="ss-card">
+                        <div class="ss-field"><div class="ss-field-copy"><label for="ssDefaultDuration">مدت زمان پیش‌فرض نوبت</label><p>هنگام باز شدن پنجره ثبت نوبت جدید، این مدت در فیلد «مدت زمان» انتخاب شود. مقدار ساعت پایان متناسب با آن محاسبه شود.</p></div><div class="ss-control-col"><div class="ss-select-wrap"><select id="ssDefaultDuration"><option value="5">۵ دقیقه</option><option value="10">۱۰ دقیقه</option><option value="15" selected>۱۵ دقیقه</option><option value="20">۲۰ دقیقه</option><option value="30">۳۰ دقیقه</option><option value="45">۴۵ دقیقه</option><option value="60">۶۰ دقیقه</option><option value="90">۹۰ دقیقه</option><option value="120">۱۲۰ دقیقه</option></select></div><small>فهرست زمان‌ها باید با گزینه‌های واقعی فرم نوبت سامانه هماهنگ شود.</small></div></div>
+                        <div class="ss-divider"></div>
+                        <div class="ss-field"><div class="ss-field-copy"><label for="ssRequireDeposit">پرداخت بیعانه الزامی باشد؟</label><p>هنگام ثبت نوبت، اگر این گزینه فعال باشد، ثبت نهایی بدون رعایت شرط پرداخت بیعانه مجاز نباشد. شرط باید در بک‌اند هم کنترل شود.</p></div><div class="ss-control-col"><label class="ss-switch-row" for="ssRequireDeposit"><span id="ssRequireDepositLabel">فعال</span><span class="ss-switch"><input id="ssRequireDeposit" type="checkbox" checked /><span class="ss-slider"></span></span></label><small>این گزینه مستقل از «مبلغ پیش‌فرض بیعانه» است.</small></div></div>
+                    </div>
+                </section>
+
+                <section class="ss-section" id="ssCustomers" aria-labelledby="ssCustomersTitle">
+                    <div class="ss-section-heading"><div class="ss-section-icon ss-customers">♧</div><div><h2 id="ssCustomersTitle">تنظیمات ثبت مشتری جدید</h2><p>ترتیب نمایش اطلاعات کودک، مادر و پدر در پنجره ثبت مشتری</p></div></div>
+                    <div class="ss-card">
+                        <div class="ss-customer-head"><div><h3>ترتیب فرم‌های اطلاعات</h3><p>با فلش‌ها ترتیب را جابه‌جا کنید؛ اولین بخش هنگام باز شدن پنجره ثبت مشتری باز است و بقیه بسته‌اند.</p></div><span class="ss-mini-label">قابل مرتب‌سازی</span></div>
+                        <div id="ssSectionOrder" class="ss-sort-list" aria-label="ترتیب بخش‌های ثبت مشتری"></div>
+                        <div class="ss-preview-label">پیش‌نمایش حالت باز شدن پنجره</div>
+                        <div id="ssAccordionPreview" class="ss-accordion-preview" aria-label="پیش‌نمایش اکسپندرهای ثبت مشتری"></div>
+                    </div>
+                </section>
+
+                <div class="ss-bottom-bar"><div><strong>تغییرات چه زمانی اعمال می‌شوند؟</strong><p>پس از ذخیره موفق در سرور، برای باز شدن بعدی پنجره‌های مربوطه اعمال می‌شوند.</p></div><button id="ssSaveBottom" type="button" class="ss-btn ss-btn-primary" disabled>ذخیره تنظیمات</button></div>
+            </div>
+        </div>
+        <div id="ssToast" class="ss-toast" role="status" aria-live="polite" hidden></div>
+    </main>
+    <script>
+        // Fill actual endpoints + authentication in the existing API layer.
+        // Empty endpoints mean: interactive preview only; persistence is intentionally disabled.
+        window.StudioSettingsConfig = {
+            apiBaseUrl: '<%= Constants.BaseApiUrl %>',
+            readEndpoint: '',
+            saveEndpoint: '',
+            buildHeaders: null
+        };
+    </script>
+    <script src="<%= ResolveUrl("~/assets/js/studio-settings.js") %>"></script>
+</asp:Content>

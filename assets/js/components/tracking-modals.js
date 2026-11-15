@@ -21,6 +21,8 @@ var trackingFinishReturnToMyFollowups = false;
 var trackingModalParents = {};
 /* وقتی پرونده را با «بازگشت به مودال قبلی» دوباره باز می‌کنیم، وضعیت حفظ شود؛ در باز شدن عادی ریست می‌شود. */
 var trackingModalPreserveState = false;
+/* Bridge for ManageTracking.aspx; does not change existing API names or IDs. */
+var trackingManagePageContext = { active: false, closed: false };
 
 
 /*
@@ -414,13 +416,14 @@ function trackingSyncBackButton(modalId) {
     var parentId = trackingModalParents[modalId] || "";
     var $button = $(".tracking-back-button[data-tracking-back-for='" + modalId + "']");
     if (!$button.length) return;
-    if (parentId && document.getElementById(parentId)) {
+    if (parentId && (document.getElementById(parentId) || parentId === "manageTrackingPage")) {
         var labels = {
             trackingModal: "پرونده‌ها و اطلاعات مشتری",
             trackDetailModal: "جزئیات پیگیری",
             newTrackingModal: "ثبت پیگیری",
             FinishedTrackingModal: "بستن پرونده",
-            myFollowupsModal: "پیگیری‌های من"
+            myFollowupsModal: "پیگیری‌های من",
+            manageTrackingPage: "مدیریت پیگیری‌ها"
         };
         $button.attr("title", "بازگشت به " + (labels[parentId] || "مرحله قبل")).show();
     } else {
@@ -446,6 +449,16 @@ function trackingSwitchModal(fromModalId, toModalId, afterShow) {
 /* Return to the modal that launched the current one, preserving the existing workflow. */
 function trackingModalGoBack(currentModalId) {
     var previousModalId = trackingModalParents[currentModalId] || "";
+    if (previousModalId === "manageTrackingPage") {
+        delete trackingModalParents[currentModalId];
+        trackingSyncBackButton(currentModalId);
+        trackingModalHide(currentModalId, function () {
+            trackingManagePageContext.active = false;
+            trackingManagePageContext.closed = false;
+            if (window.ManageTrackingApp && typeof window.ManageTrackingApp.reload === "function") window.ManageTrackingApp.reload();
+        });
+        return;
+    }
     if (!previousModalId || !document.getElementById(previousModalId)) {
         trackingModalHide(currentModalId);
         return;
@@ -514,6 +527,8 @@ function resetTrackingModalState() {
     trackId = 0;
     trackDetailId = 0;
     familyId_ForTracking = "0";
+    trackingManagePageContext.active = false;
+    trackingManagePageContext.closed = false;
 
     var display = document.getElementById("factorFamilyForTrackingDisplay");
     if (display) {
@@ -731,6 +746,21 @@ function loadCaseDetails(caseId, lastTrackBy, sourceModalId) {
     var source = sourceModalId || "trackingModal";
     trackingDetailSourceModal = source;
     myFollowupsReturnAfterSave = (source === "myFollowupsModal");
+    if (source === "manageTrackingPage") {
+        trackingManagePageContext.active = true;
+        trackingClearFollowupForm();
+        trackingModalParents.trackDetailModal = "manageTrackingPage";
+        trackingSyncBackButton("trackDetailModal");
+        $("#trackingDetailCaseTitle").text("سوابق پیگیری پرونده شماره " + trackingText(caseId, "—"));
+        $("#trackingDetailCaseBadge").text(trackingManagePageContext.closed ? "بسته شده" : "در حال پیگیری")
+            .toggleClass("mt-closed-badge", !!trackingManagePageContext.closed);
+        trackingModalShow("trackDetailModal");
+        GetTrackDetails(trackId);
+        return;
+    }
+    trackingManagePageContext.active = false;
+    trackingManagePageContext.closed = false;
+    $("#trackingDetailCaseBadge").removeClass("mt-closed-badge");
     trackingClearFollowupForm();
     $("#trackingDetailCaseTitle").text("سوابق پیگیری پرونده شماره " + trackingText(caseId, "—"));
     $("#trackingDetailCaseBadge").text("در حال پیگیری");
@@ -759,6 +789,8 @@ function GetTrackDetails(currentTrackId) {
         var result = trackingResult(msg);
         var rows = Array.isArray(result) ? result : (result && (result.Items || result.Trackings || result.History || result.Data || result.data)) || [];
         renderCaseTrackings(Array.isArray(rows) ? rows : []);
+        /* Closed cases may be reviewed in management, not edited. */
+        $("#trackDetailModal .NotShowWhenFinishedTrack").prop("hidden", !!(trackingManagePageContext.active && trackingManagePageContext.closed));
     }).fail(function () {
         if (requestToken !== trackingDetailsRequestToken || String(trackId) !== String(requestedTrackId)) return;
         $("#caseTrackingContainer").empty().append($("<div>", { "class": "col-12" }).append(
@@ -815,12 +847,18 @@ function renderCaseTrackings(trackings) {
     });
 }
 function openNewTrackingFromDetail() {
+    if (trackingManagePageContext.active && trackingManagePageContext.closed) {
+        trackingNotifyWarning("پرونده بسته شده است و امکان ثبت پیگیری جدید برای آن وجود ندارد."); return;
+    }
     trackingClearFollowupForm();
     myFollowupsReturnAfterSave = (trackingDetailSourceModal === "myFollowupsModal");
     $("#headernewTrackingModal").text("ثبت پیگیری جدید");
     trackingSwitchModal("trackDetailModal", "newTrackingModal");
 }
 function TrackDetailInfo_ForEdit(detailId) {
+    if (trackingManagePageContext.active && trackingManagePageContext.closed) {
+        trackingNotifyWarning("ویرایش سوابق پرونده بسته‌شده مجاز نیست."); return;
+    }
     trackDetailId = detailId;
     if (!trackingApiReady("getTrackingDetailForEdit")) return;
     myFollowupsReturnAfterSave = (trackingDetailSourceModal === "myFollowupsModal");
@@ -920,6 +958,9 @@ function AddEdittrackDetail(finished) {
 }
 
 function TrackDetailDelete(detailId) {
+    if (trackingManagePageContext.active && trackingManagePageContext.closed) {
+        trackingNotifyWarning("حذف سوابق پرونده بسته‌شده از این صفحه مجاز نیست."); return;
+    }
     if (!window.confirm("از حذف این سابقه پیگیری مطمئن هستید؟")) return;
     if (!trackingApiReady("deleteTrackingDetail")) return;
     var request = trackingCallApi("deleteTrackingDetail", { detailId: detailId });
@@ -976,6 +1017,15 @@ function FinishedTrack() {
         trackingNotifySuccess(result.Message || "پرونده با موفقیت بسته شد.");
         var returnToMyFollowups = trackingFinishReturnToMyFollowups || trackingFinishSourceModal === "myFollowupsModal";
         trackingFinishReturnToMyFollowups = false;
+        if (trackingManagePageContext.active && !returnToMyFollowups) {
+            trackingModalHide("FinishedTrackingModal", function () {
+                trackingManagePageContext.active = false;
+                trackingManagePageContext.closed = false;
+                trackingMaybeRefreshFollowTable();
+                refreshMyFollowupsBadge(true);
+            });
+            return;
+        }
         trackingModalHide("FinishedTrackingModal", function () {
             if (returnToMyFollowups) { trackingModalShow("myFollowupsModal"); loadMyFollowups(false); }
             else if (familyId_ForTracking && String(familyId_ForTracking) !== "0") { loadOpenCases(familyId_ForTracking); trackingModalPreserveState = true; trackingModalShow("trackingModal"); }

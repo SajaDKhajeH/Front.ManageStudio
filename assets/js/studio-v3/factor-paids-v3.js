@@ -1,0 +1,73 @@
+/* Studio payments management V3: preserves existing IDs and /Pay endpoints. */
+var pageIndex = 0;
+var pageSize = 5;
+(function (w, $) {
+  'use strict';
+  if (!$) return;
+  var state = { filters: null, rows: [], total: 0, request: 0, exporting: false, initialized: false };
+  var icons = {
+    info:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>',
+    del:'<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></svg>'
+  };
+  function el(id){return document.getElementById(id);}
+  function setText(id, value){var n=el(id);if(n)n.textContent=String(value==null?'':value);}
+  function show(id,visible){var n=el(id);if(n)n.hidden=!visible;}
+  function text(v){return v==null||v===''?'—':String(v);}
+  function money(n){var num=priceNumber(n);try{return typeof w.PersianCurrencyFormatted==='function'?String(w.PersianCurrencyFormatted(num)):num.toLocaleString('fa-IR');}catch(e){return String(num);}}
+  function date(v){try{return typeof w.convertEnglishToPersianNumbers==='function'?w.convertEnglishToPersianNumbers(text(v)):text(v);}catch(e){return text(v);}}
+  function priceNumber(n){var a=String(n==null?0:n).replace(/,/g,'').replace(/[۰-۹]/g,function(c){return String(c.charCodeAt(0)-1776);}).replace(/[٠-٩]/g,function(c){return String(c.charCodeAt(0)-1632);});var v=Number(a);return Number.isFinite(v)?v:0;}
+  function family(){var d=el('selector_familyDisplay'),id=d?d.getAttribute('data-id')||'':'';return {id:id,title:id?(d.getAttribute('data-family-title')||d.value||'').trim():''};}
+  function readFilters(){var f=family();return {search:$('#filterInput').val().trim(),from:$('#filter_From_Date').val()||'',to:$('#filter_To_Date').val()||'',familyId:f.id,familyTitle:f.title,payTypeId:$('#filter_PaidType').val()||'',payTypeLabel:$('#filter_PaidType option:selected').text()||''};}
+  function makeUrl(f,ix,size){return '/Pay/GetPayments?pageIndex='+encodeURIComponent(ix)+'&pageSize='+encodeURIComponent(size)+'&searchText='+encodeURIComponent(f.search)+'&fromDate='+encodeURIComponent(f.from)+'&toDate='+encodeURIComponent(f.to)+'&familyId='+encodeURIComponent(f.familyId)+'&payTypeId='+encodeURIComponent(f.payTypeId);}
+  function requestPage(f,ix,size,ok,fail){w.ajaxGet(makeUrl(f,ix,size),function(r){if(!r||!Array.isArray(r.items)){fail('پاسخ API پرداختی‌ها نامعتبر است');return;}ok(r);},function(){fail('ارتباط با سرور برقرار نشد');});}
+  function makeCell(value,cls){var td=document.createElement('td');if(cls)td.className=cls;td.textContent=text(value);return td;}
+  function makeActions(r){var area=document.createElement('div');area.className='pay-actions';
+    var details=document.createElement('details');details.className='pay-details';
+    var summary=document.createElement('summary');summary.setAttribute('aria-label','توضیحات پرداخت');summary.setAttribute('title','توضیحات پرداخت');summary.innerHTML=icons.info;details.appendChild(summary);
+    var desc=document.createElement('div');desc.className='pay-details-content';desc.textContent=text(r.desc);details.appendChild(desc);area.appendChild(details);
+    var del=document.createElement('button');del.type='button';del.className='pay-action pay-action-delete';del.setAttribute('title','حذف پرداخت');del.setAttribute('aria-label','حذف پرداخت');del.innerHTML=icons.del;del.addEventListener('click',function(){PaidDelete(r.id);});area.appendChild(del);
+    return area;
+  }
+  function renderTable(rows){var body=el('dt_Paid');if(!body)return;body.replaceChildren();var fragment=document.createDocumentFragment();rows.forEach(function(r,i){var tr=document.createElement('tr');tr.appendChild(makeCell(pageIndex*pageSize+i+1,'pay-index'));tr.appendChild(makeCell(r.family,'pay-family-name'));tr.appendChild(makeCell(money(r.price),'pay-money'));tr.appendChild(makeCell(r.payType));tr.appendChild(makeCell(r.trackingCode));tr.appendChild(makeCell(r.fundAndBank));tr.appendChild(makeCell(date(r.dateTime),'pay-time'));tr.appendChild(makeCell(r.createdBy));tr.appendChild(makeCell(date(r.creationTime),'pay-time'));var last=document.createElement('td');last.appendChild(makeActions(r));tr.appendChild(last);fragment.appendChild(tr);});body.appendChild(fragment);}
+  function cardField(label,value){var wrapper=document.createElement('div'),a=document.createElement('small'),b=document.createElement('span');a.textContent=label;b.textContent=text(value);wrapper.appendChild(a);wrapper.appendChild(b);return wrapper;}
+  function renderMobile(rows){var root=el('paidsV3MobileCards');if(!root)return;root.replaceChildren();rows.forEach(function(r,i){var card=document.createElement('article');card.className='pay-card';var h=document.createElement('div');h.className='pay-card-header';var title=document.createElement('strong');title.textContent=text(r.family);h.appendChild(title);var p=document.createElement('span');p.className='pay-amount';p.textContent=money(r.price)+' '+(typeof w.getCurrency==='function'?w.getCurrency():'');h.appendChild(p);card.appendChild(h);var info=document.createElement('div');info.className='pay-card-info';info.appendChild(cardField('نوع پرداخت',r.payType));info.appendChild(cardField('صندوق / بانک',r.fundAndBank));info.appendChild(cardField('شماره پیگیری',r.trackingCode));info.appendChild(cardField('تاریخ دریافت',date(r.dateTime)));info.appendChild(cardField('ثبت‌کننده',r.createdBy));info.appendChild(cardField('زمان ثبت',date(r.creationTime)));card.appendChild(info);var foot=document.createElement('div');foot.className='pay-card-footer';var index=document.createElement('small');index.textContent='ردیف '+(pageIndex*pageSize+i+1).toLocaleString('fa-IR');foot.appendChild(index);foot.appendChild(makeActions(r));card.appendChild(foot);root.appendChild(card);});}
+  function chips(){var root=el('paidsV3FilterChips');root.replaceChildren();var f=state.filters||readFilters(),a=[];
+    if(f.search)a.push(['filterInput','جستجو: '+f.search]);if(f.from)a.push(['filter_From_Date','از: '+f.from]);if(f.to)a.push(['filter_To_Date','تا: '+f.to]);if(f.familyId)a.push(['selector_familyDisplay','مشتری: '+(f.familyTitle||f.familyId)]);if(f.payTypeId)a.push(['filter_PaidType','پرداخت: '+f.payTypeLabel]);
+    if(!a.length){var s=document.createElement('span');s.className='f2-filter-none';s.textContent='فیلتری اعمال نشده';root.appendChild(s);show('paidsV3ClearFilters',false);return;}
+    a.forEach(function(entry){var chip=document.createElement('span');chip.className='f2-chip';var title=document.createElement('span');title.textContent=entry[1];chip.appendChild(title);var b=document.createElement('button');b.type='button';b.setAttribute('aria-label','حذف '+entry[1]);b.textContent='×';b.addEventListener('click',function(){if(entry[0]==='selector_familyDisplay'){var clear=el('selector_familyRemoveButton');if(clear)clear.click();}else{$('#'+entry[0]).val('');}applyFilters();});chip.appendChild(b);root.appendChild(chip);});show('paidsV3ClearFilters',true);
+  }
+  function stats(){setText('pageIndex',(pageIndex+1).toLocaleString('fa-IR'));setText('countAllTable',state.total.toLocaleString('fa-IR'));setText('paidsV3CountLabel',state.total.toLocaleString('fa-IR'));setText('sumPricePaids',money(state.rows.reduce(function(s,r){return s+priceNumber(r.price);},0)));show('paidsV3Empty',state.total===0);$('#prevPageBtn').prop('disabled',pageIndex===0);$('#nextPageBtn').prop('disabled',(pageIndex+1)*pageSize>=state.total);}
+  function loadTableDataPaids(){var size=parseInt($('#s_pageSize').val(),10);pageSize=Number.isFinite(size)&&size>0?size:5;var f=state.filters||readFilters(),token=++state.request;show('paidsV3Loading',true);show('paidsV3Empty',false);show('paidsV3Error',false);
+    requestPage(f,pageIndex,pageSize,function(r){if(token!==state.request)return;state.rows=r.items;state.total=Number(r.totalCount)||0;if(state.total>0&&state.rows.length===0&&pageIndex>0){pageIndex--;loadTableDataPaids();return;}renderTable(state.rows);renderMobile(state.rows);stats();show('paidsV3Loading',false);},function(message){if(token!==state.request)return;show('paidsV3Loading',false);setText('paidsV3Error',message);show('paidsV3Error',true);});}
+  function applyFilters(){pageIndex=0;state.filters=readFilters();chips();loadTableDataPaids();}
+  function PaidDelete(id){if(!w.confirm('آیا از حذف این سند پرداخت مطمئن هستید؟'))return;w.ajaxDelete('/Pay/Delete?id='+encodeURIComponent(id),function(r){if(r&&r.success){if(w.toastr)w.toastr.success('سند پرداخت حذف شد','موفق');if(state.rows.length===1&&pageIndex>0)pageIndex--;loadTableDataPaids();}else if(typeof w.ShowError==='function')w.ShowError(r&&r.message||'خطا در حذف پرداخت');else alert(r&&r.message||'خطا در حذف پرداخت');},function(){alert('خطا در ارتباط با سرور هنگام حذف');});}
+  function fillPayTypes(){w.ajaxGet('/BasicData/PayTypes',function(items){if(!Array.isArray(items))return;var selected=$('#filter_PaidType').val(),select=el('filter_PaidType');select.replaceChildren();var def=document.createElement('option');def.value='';def.textContent='همه روش‌های پرداخت';select.appendChild(def);items.forEach(function(item){var opt=document.createElement('option');opt.value=String(item.id);opt.textContent=String(item.title);select.appendChild(opt);});$('#filter_PaidType').val(selected||'');},function(){});}
+  function guardSelector(){if(typeof w.studioConfigureFamilySelector==='function')w.studioConfigureFamilySelector('selector_family',{allowCreate:false});
+    // Older shared family-selector.js creates a new family when no results exist.
+    // Suppress it ONLY for this selector; other pages retain their normal behavior.
+    if(w.__paidsV3ViewOnlyFamilyGuard)return;
+    if(typeof w.openNewFamilyPopup==='function'){var original=w.openNewFamilyPopup;w.openNewFamilyPopup=function(id){if(id==='selector_family')return;return original.apply(this,arguments);};w.__paidsV3ViewOnlyFamilyGuard=true;}
+  }
+  function fillInfo(){fillPayTypes();guardSelector();if(typeof w.setupFamilySelector==='function')w.setupFamilySelector('selector_family');}
+  function dates(id){if($.fn.persianDatepicker)$('#'+id).persianDatepicker({format:'YYYY/MM/DD',initialValue:false,autoClose:true,calendar:{persian:{locale:'fa'}}});}
+  function isAdmin(){try{var raw=w.getLocalStorage('login');return JSON.parse(raw||'null')?.role==='Admin';}catch(e){return false;}}
+  function saveExcel(rows){if(!w.StudioPaymentsExcelV3)throw Error('کتابخانه خروجی Excel بارگذاری نشده است');var headings=['ردیف','عنوان مشتری','مبلغ پرداختی','طریقه پرداخت','شماره پیگیری','صندوق/بانک','تاریخ و ساعت دریافت','ثبت‌کننده','تاریخ و ساعت ثبت','توضیحات'];var mapped=rows.map(function(r,i){return [i+1,text(r.family),String(priceNumber(r.price)),text(r.payType),text(r.trackingCode),text(r.fundAndBank),text(r.dateTime),text(r.createdBy),text(r.creationTime),r.desc||''];});w.StudioPaymentsExcelV3.save([headings].concat(mapped),'Payments-'+new Date().toISOString().slice(0,10)+'.xlsx');}
+  function endExport(){state.exporting=false;var b=el('paidsV3ExportBtn');if(b){b.disabled=false;b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 16v4h14v-4"/></svg> خروجی اکسل';}}
+  function exportPayments(mode){if(!isAdmin()||state.exporting)return;show('paidsV3ExportMenu',false);el('paidsV3ExportBtn').setAttribute('aria-expanded','false');if(mode==='page'){if(!state.rows.length){alert('پرداختی برای خروجی وجود ندارد');return;}try{saveExcel(state.rows);}catch(e){alert(e.message);}return;}
+    if(!state.total){alert('پرداختی برای خروجی وجود ندارد');return;}var MAX=20000,BATCH=100;if(state.total>MAX){alert('تعداد نتایج بیشتر از حد ایمن خروجی مرورگر است. فیلتر را محدودتر کنید.');return;}
+    state.exporting=true;el('paidsV3ExportBtn').disabled=true;el('paidsV3ExportBtn').textContent='در حال دریافت...';var expected=state.total,full=[],i=0,f=Object.assign({},state.filters||readFilters());function next(){requestPage(f,i,BATCH,function(r){full.push.apply(full,r.items);if(full.length>=expected){try{saveExcel(full.slice(0,expected));}catch(e){alert(e.message);}finally{endExport();}return;}
+      if(!r.items.length||i>=Math.ceil(expected/BATCH)+1){endExport();alert('همه اطلاعات دریافت نشدند؛ فایل ناقص ایجاد نشد.');return;}i++;next();},function(msg){endExport();alert(msg+'؛ فایل ناقص ایجاد نشد.');});}next();}
+  function wire(){
+    $('#filterBtn').on('click',applyFilters);$('#filterInput').on('keydown',function(e){if(e.key==='Enter'){e.preventDefault();applyFilters();}});
+    $('#prevPageBtn').on('click',function(){if(pageIndex>0){pageIndex--;loadTableDataPaids();}});
+    $('#nextPageBtn').on('click',function(){if((pageIndex+1)*pageSize<state.total){pageIndex++;loadTableDataPaids();}});
+    $('#s_pageSize').on('change',function(){pageIndex=0;loadTableDataPaids();});
+    $('#paidsV3ExpandFilters').on('click',function(){var a=el('paidsV3Advanced'),opened=a.classList.toggle('f2-is-open');this.setAttribute('aria-expanded',String(opened));});
+    $('#paidsV3ClearFilters').on('click',function(){$('#filterInput,#filter_From_Date,#filter_To_Date').val('');$('#filter_PaidType').val('');var b=el('selector_familyRemoveButton');if(b)b.click();applyFilters();});
+    $('#paidsV3ExportBtn').on('click',function(){var panel=el('paidsV3ExportMenu'),newValue=panel.hidden;show('paidsV3ExportMenu',newValue);this.setAttribute('aria-expanded',String(newValue));});
+    $('#paidsV3ExportMenu [data-export]').on('click',function(){exportPayments(this.getAttribute('data-export'));});
+    $(document).on('click',function(e){var box=el('paidsV3ExportWrap');if(box&&!box.contains(e.target)){show('paidsV3ExportMenu',false);el('paidsV3ExportBtn').setAttribute('aria-expanded','false');}});
+  }
+  $(function(){if(!el('studioPaidsV3'))return;$('#master_PageTitle').text('مدیریت پرداختی ها');$('#s_pageSize').val('5');setText('paidsV3Currency',typeof w.getCurrency==='function'?w.getCurrency():'');setText('lblPrice','مبلغ ('+(typeof w.getCurrency==='function'?w.getCurrency():'تومان')+')');wire();fillInfo();dates('filter_From_Date');dates('filter_To_Date');show('paidsV3ExportWrap',isAdmin());state.filters=readFilters();chips();loadTableDataPaids();});
+  w.loadTableDataPaids=loadTableDataPaids;w.PaidDelete=PaidDelete;w.fillPayTypes=fillPayTypes;w.fillInfo=fillInfo;
+})(window,window.jQuery);

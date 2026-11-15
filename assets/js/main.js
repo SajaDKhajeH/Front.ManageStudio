@@ -20,13 +20,15 @@ function convertPersianToEnglishNumbers(persianNumber) {
     return englishNumber;
 };
 function convertEnglishToPersianNumbers(englishNumber) {
-    if (!englishNumber) {
-        return "-";
-    }
-    const persianDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
-    return englishNumber.replace(/\d/g, (digit) => persianDigits[digit]);
-};
+    if (englishNumber == null) return '';
 
+    return String(englishNumber).replace(
+        /[0-9]/g,
+        function (digit) {
+            return '۰۱۲۳۴۵۶۷۸۹'[digit];
+        }
+    );
+}
 
 
 

@@ -1,9 +1,12 @@
-﻿using System;
+using System;
+using System.Web.UI;
 
-public partial class Dashboard : System.Web.UI.Page
+// This class is deliberately independent of Dashboard.aspx.cs.
+// Shared master-page APIs and role authorization remain unchanged.
+public partial class Dashboard : Page
 {
     protected void Page_Load(object sender, EventArgs e)
     {
-
+        // There are no server-side mutations in this page.
     }
 }

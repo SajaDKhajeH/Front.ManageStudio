@@ -1,11 +1,13 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/MasPage.Master" AutoEventWireup="true" CodeFile="Dashboard.aspx.cs" Inherits="Dashboard" %>
+﻿<%@ Page Title="نوبت‌دهی - نسخه جدید" Language="C#" MasterPageFile="~/MasPage.Master" AutoEventWireup="true" CodeFile="Dashboard.aspx.cs" Inherits="Dashboard" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="Head" runat="Server">
     <%--<link href="assets/css/cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/all.min.css" rel="stylesheet" />--%>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <link href="assets/css/dashboard-new.css" rel="stylesheet" />
+    <link href="assets/css/studio-v2/dashboard-base-scoped.css?v=3" rel="stylesheet" />
+    <link href="assets/css/studio-v2/dashboard-studio-v2.css?v=3" rel="stylesheet" />
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="Server">
+    <div class="st2-root" id="st2Root" dir="rtl">
     <div class="dashboard-wrapper">
 
         <!-- PAGE HEADER -->
@@ -17,11 +19,6 @@
                 </div>
             </div>
             <div class="header-actions">
-                <button class="btn btn-ghost" onclick="openHolidaysModal()">
-                    <i class="fa-solid fa-umbrella-beach"></i>
-                    تعطیلات
-               
-                </button>
                 <button class="btn btn-ghost" onclick="openWorkHoursModal()">
                     <i class="fa-regular fa-clock"></i>
                     تنظیم ساعات کاری
@@ -100,7 +97,12 @@
             </div>
         </div>
 
-        <br />
+        <section id="st2Capacity" class="st2-capacity" aria-label="ظرفیت روز انتخاب‌شده">
+          <div class="st2-capacity-label"><i class="fa-solid fa-chart-simple"></i><div><b>ظرفیت نوبت‌دهی این روز</b><small id="st2CapacityContext">براساس سالن و شیفت انتخاب‌شده</small></div></div>
+          <div class="st2-capacity-numbers" id="st2CapacityNumbers" aria-live="polite"><span>در حال دریافت اطلاعات...</span></div>
+          <div class="st2-capacity-progress" aria-hidden="true"><span id="st2CapacityFill"></span></div>
+        </section>
+        <div id="st2SetupNotice" class="st2-setup-notice" role="status" hidden></div>
         <!-- WEEK NAVIGATION -->
         <div class="week-nav">
             <div class="week-nav-center">
@@ -116,7 +118,7 @@
                 <!-- برو به تاریخ با پاپ‌اور -->
                 <button class="btn btn-ghost btn-sm" id="btnSetProjectForAllTurn" onclick="onBtnSetProjectForAllTurnClicked(this);">
                     <i class="fa-regular fa-add"></i>
-                    <span>ثبت پروژه برای نوبت ها</span>
+                    <span>ثبت پروژه برای همه نوبت‌ها</span>
                 </button>
                 <div class="goto-date-wrapper">
                     <button class="btn btn-ghost btn-sm" id="gotoDateBtn" onclick="toggleGotoDatePopover(event)">
@@ -260,6 +262,31 @@
             </div>
         </div>
     </div>
+
+    <!-- نوبت‌های روز و وضعیت پروژه‌های ثبت‌شده، با داده واقعی API -->
+    <div class="modal-overlay" id="st2DayProjectsModal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="st2DayProjectsTitle" onclick="if(event.target===this)st2CloseDayProjects()">
+        <div class="modal-box st2-day-projects-box" dir="rtl">
+            <div class="st2-dp-modal-header">
+                <div><h3 id="st2DayProjectsTitle"><i class="fa-solid fa-folder-open"></i> پروژه‌های نوبت‌های روز</h3>
+                <p id="st2DayProjectsSubtitle"></p></div>
+                <button type="button" class="st2-dp-close" onclick="st2CloseDayProjects()" aria-label="بستن"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="st2-day-projects-stats" id="st2DayProjectsStats" aria-live="polite"></div>
+            <div class="st2-dp-toolbar">
+                <label><input type="checkbox" id="st2DayProjectsOnlyMissing" onchange="st2RenderDayProjects()" /> فقط نوبت‌های فاقد پروژه</label>
+                <button type="button" onclick="st2ReloadDayProjects()"><i class="fa-solid fa-rotate"></i> به‌روزرسانی</button>
+            </div>
+            <div class="st2-day-projects-list" id="st2DayProjectsList" role="list" aria-live="polite"></div>
+            <div class="st2-dp-modal-footer">
+                <span>ثبت هر پروژه از مسیر اصلی «ثبت پروژه» انجام می‌شود.</span>
+                <div class="st2-dp-footer-buttons">
+                    <button type="button" class="st2-dp-dismiss" onclick="st2CloseDayProjects()">بستن</button>
+                    <button type="button" class="st2-dp-bulk" id="st2CreateAllProjectsBtn" onclick="st2CreateAllDayProjects()" disabled>ثبت گروهی پروژه‌ها</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    </div> <!-- /st2Root -->
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="End" runat="Server">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -782,6 +809,7 @@
                 menu = document.createElement('div');
                 menu.id = 'globalApptMenu';
                 menu.className = 'appt-menu-dropdown';
+                menu.style.display = 'none'; // V4: عنصر خارج از st2-root است؛ پیش‌فرض واقعاً مخفی باشد
                 menu.innerHTML = `
         <button class="appt-menu-item" id="menuEdit">
             <i class="fa-solid fa-pen-to-square"></i><span>ویرایش</span>
@@ -801,13 +829,26 @@
     `;
                 document.body.appendChild(menu);
 
-                // بستن با کلیک بیرون
-                document.addEventListener('click', function (e) {
-                    if (!e.target.closest('.appt-menu-btn') &&
-                        !e.target.closest('#globalApptMenu')) {
+                function closeOnOutside(e) {
+                    const path = e.composedPath();
+
+                    const isInsideMenu = path.includes(menu);
+
+                    const isMenuButton = path.some(el =>
+                        el?.classList?.contains('appt-menu-btn')
+                    );
+
+                    if (!isInsideMenu && !isMenuButton) {
                         closeAllMenus();
                     }
-                });
+                }
+
+                window.addEventListener('pointerdown', closeOnOutside, true);
+                window.addEventListener('click', closeOnOutside, true);
+
+                window.addEventListener('keydown', function (e) {
+                    if (e.key === 'Escape') closeAllMenus();
+                }, true);
 
                 document.addEventListener('scroll', closeAllMenus, true);
             }
@@ -816,7 +857,10 @@
 
         function closeAllMenus() {
             const menu = document.getElementById('globalApptMenu');
-            if (menu) menu.classList.remove('show');
+            if (menu) {
+                menu.classList.remove('show');
+                menu.style.display = 'none'; // V4: حذف show به‌تنهایی با CSS نسخه V2 کافی نیست
+            }
         }
 
         function toggleApptMenu(event, apptId) {
@@ -886,6 +930,7 @@
                 menu.style.top = (rect.bottom + 4) + 'px';
                 menu.style.left = rect.left + 'px';
                 menu.classList.add('show');
+                menu.style.display = 'block'; // V4: فقط هنگام بازشدن منو نمایش داده شود
             }
         }
 
@@ -1149,6 +1194,18 @@
             renderSchedule();
         }
 
+        // مستقل از توابع صفحه مستر؛ جلوگیری از توقف تقویم در صورت تغییر اسکریپت‌های مستر.
+        function dashboardToJalaliDate(date) {
+            const parts = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
+                year: 'numeric', month: '2-digit', day: '2-digit'
+            }).formatToParts(date);
+            const part = type => parts.find(x => x.type === type)?.value || '';
+            const year = toLatinNum(part('year'));
+            const month = toLatinNum(part('month')).padStart(2, '0');
+            const day = toLatinNum(part('day')).padStart(2, '0');
+            return toPersianNum(`${year}/${month}/${day}`);
+        }
+
         // ─── getWeekDates (کمکی برای changeWeek) ─────────────────────────────────
         // برمی‌گرداند آرایه ۷ تاریخ جلالی از شنبه تا جمعه
         function getWeekDates(weekOffset) {
@@ -1161,7 +1218,7 @@
             for (let i = 0; i < 7; i++) {
                 const d = new Date(saturday);
                 d.setDate(saturday.getDate() + i);
-                dates.push(toJalaliDate(d)); // مثلاً "۱۴۰۵/۰۴/۰۷"
+                dates.push(dashboardToJalaliDate(d)); // مثلاً "۱۴۰۵/۰۴/۰۷"
             }
             return dates;
         }
@@ -2555,22 +2612,177 @@
     </script>
 
     <script>
-        function onBtnSetProjectForAllTurnClicked(button) {
-            alert('این قسمت در دست توسعه است!');
-            return;
-            const payload = {
-                date: state.selectedDateShamsi,
-                hallId: state.selectedHallId
-            }
-            const route = '/Project/CreateProjectsForDaySchedules';
-            ajaxPost(route, payload, async function (res) {
-                if (!res.success) {
-                    toastr.error(res.message);
-                    return;
-                }
+        // نوبت‌های روز و سالن انتخاب‌شده؛ فقط داده‌های واقعی API نمایش داده می‌شود.
+        let st2ProjectRows = [];
+        let st2ProjectContext = null;
+        let st2ProjectRequestVersion = 0;
 
+        function st2Escape(value) {
+            return String(value == null ? '' : value)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+        function st2NotifyProject(type, message) {
+            if (window.toastr && typeof window.toastr[type] === 'function') window.toastr[type](message);
+            else if (type === 'error') window.alert(message);
+        }
+        function st2ReadDayProjectRows(context) {
+            return new Promise((resolve, reject) => {
+                const url = '/Dashboard/DaySchedules?hallId=' + encodeURIComponent(context.hallId)
+                    + '&date=' + encodeURIComponent(context.date);
+                try {
+                    ajaxGet(url, res => {
+                        if (!res || res.success === false || !Array.isArray(res.data?.days)) {
+                            reject(new Error(res?.message || 'اطلاعات نوبت‌های روز دریافت نشد'));
+                            return;
+                        }
+                        resolve(res.data.days.filter(x => Number(x.hall?.id) === Number(context.hallId)).map(x => ({
+                            id: Number(x.id) || 0,
+                            client: String(x.family?.title || 'بدون عنوان مشتری'),
+                            familyId: Number(x.family?.id) || 0,
+                            projectId: Number(x.projectId) || 0,
+                            type: String(x.projectType?.title || '—'),
+                            typeId: Number(x.projectType?.id) || 0,
+                            time: String(x.time || '—'),
+                            duration: Number(x.duration) || 0,
+                            hall: String(x.hall?.title || context.hallName)
+                        })).filter(x => x.id > 0).sort((a,b) => a.time.localeCompare(b.time)));
+                    }, err => reject(err instanceof Error ? err : new Error('خطا در ارتباط با سرور')));
+                } catch(e) { reject(e); }
             });
         }
+        function onBtnSetProjectForAllTurnClicked() {
+            if (!state.selectedHallId || !state.selectedDateShamsi) {
+                st2NotifyProject('warning', 'ابتدا یک روز و سالن را انتخاب کنید.');
+                return;
+            }
+            st2ProjectContext = {
+                hallId: Number(state.selectedHallId),
+                hallName: state.selectedHall?.title || 'سالن انتخاب‌شده',
+                date: toLatinNum(state.selectedDateShamsi)
+            };
+            const modal = document.getElementById('st2DayProjectsModal');
+            document.getElementById('st2DayProjectsSubtitle').textContent =
+                st2ProjectContext.date + ' • ' + st2ProjectContext.hallName;
+            document.getElementById('st2DayProjectsOnlyMissing').checked = false;
+            modal.classList.add('open');
+            modal.setAttribute('aria-hidden', 'false');
+            document.body.classList.add('st2-day-projects-open');
+            st2ReloadDayProjects();
+        }
+        function st2CloseDayProjects() {
+            st2ProjectRequestVersion++;
+            const modal = document.getElementById('st2DayProjectsModal');
+            modal.classList.remove('open');
+            modal.setAttribute('aria-hidden', 'true');
+            document.body.classList.remove('st2-day-projects-open');
+        }
+        async function st2ReloadDayProjects() {
+            if (!st2ProjectContext) return;
+            const requestVersion = ++st2ProjectRequestVersion;
+            const list = document.getElementById('st2DayProjectsList');
+            const action = document.getElementById('st2CreateAllProjectsBtn');
+            action.disabled = true;
+            list.innerHTML = '<div class="st2-day-projects-empty"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span> در حال دریافت نوبت‌های روز...</div>';
+            try {
+                const rows = await st2ReadDayProjectRows(st2ProjectContext);
+                if (requestVersion !== st2ProjectRequestVersion) return;
+                st2ProjectRows = rows;
+                st2RenderDayProjects();
+            } catch(e) {
+                if (requestVersion !== st2ProjectRequestVersion) return;
+                st2ProjectRows = [];
+                document.getElementById('st2DayProjectsStats').textContent = 'اطلاعات قابل نمایش نیست';
+                list.innerHTML = '<div class="st2-day-projects-error">' + st2Escape(e.message || 'خطا در دریافت نوبت‌ها') + '</div>';
+                st2NotifyProject('error', e.message || 'خطا در دریافت نوبت‌ها');
+            }
+        }
+        function st2RenderDayProjects() {
+            const all = st2ProjectRows;
+            const registered = all.filter(x => x.projectId > 0).length;
+            const missing = all.length - registered;
+            document.getElementById('st2DayProjectsStats').innerHTML =
+                '<span>کل نوبت‌ها: <b>' + toPersianNum(all.length) + '</b></span>' +
+                '<span class="st2-dp-success">پروژه ثبت‌شده: <b>' + toPersianNum(registered) + '</b></span>' +
+                '<span class="st2-dp-pending">فاقد پروژه: <b>' + toPersianNum(missing) + '</b></span>';
+            const filtered = document.getElementById('st2DayProjectsOnlyMissing').checked ? all.filter(x => !x.projectId) : all;
+            const list = document.getElementById('st2DayProjectsList');
+            const action = document.getElementById('st2CreateAllProjectsBtn');
+            action.disabled = !missing;
+            action.textContent = 'ثبت گروهی پروژه‌ها (' + toPersianNum(missing) + ')';
+            if (!filtered.length) {
+                list.innerHTML = '<div class="st2-day-projects-empty">' +
+                    (all.length ? 'همه نوبت‌ها دارای پروژه هستند.' : 'برای این روز و سالن نوبتی ثبت نشده است.') + '</div>';
+                return;
+            }
+            list.innerHTML = filtered.map(row => {
+                const has = row.projectId > 0;
+                const valid = has || (row.familyId && row.typeId);
+                return '<div class="st2-dp-row" role="listitem">' +
+                    '<div class="st2-dp-clock"><i class="fa-regular fa-clock"></i> ' + st2Escape(row.time) + '</div>' +
+                    '<div class="st2-dp-person"><strong>' + st2Escape(row.client) + '</strong><small>' + st2Escape(row.type) + ' · ' +
+                    toPersianNum(row.duration) + ' دقیقه</small></div>' +
+                    '<span class="st2-dp-status ' + (has ? 'st2-dp-status-has' : 'st2-dp-status-no') + '">' +
+                    (has ? 'پروژه ثبت شده' : 'فاقد پروژه') + '</span>' +
+                    '<button type="button" class="st2-dp-row-btn" data-schedule="' + row.id + '"' +
+                    (!valid ? ' disabled title="اطلاعات مشتری یا نوع پروژه ناقص است"' : '') + '>' +
+                    (has ? 'مشاهده پروژه' : 'ثبت پروژه') + ' <i class="fa-solid fa-arrow-up-left-from-square"></i></button></div>';
+            }).join('');
+        }
+        function st2OpenProjectForDayRow(id) {
+            const row = st2ProjectRows.find(x => x.id === id);
+            if (!row) return;
+            if (row.projectId) {
+                window.location.href = 'AddEditProject.aspx?id=' + encodeURIComponent(row.projectId);
+            } else if (row.familyId && row.typeId) {
+                // همان مسیر ثبت پروژه از منوی تک‌نوبت، بدون تغییر قرارداد API.
+                window.location.href = 'AddEditProject.aspx?scheduleId=' + encodeURIComponent(row.id)
+                    + '&projectTypeId=' + encodeURIComponent(row.typeId)
+                    + '&familyId=' + encodeURIComponent(row.familyId);
+            }
+        }
+        async function st2CreateAllDayProjects() {
+            if (!st2ProjectContext || !st2ProjectRows.length) return;
+            const missing = st2ProjectRows.filter(x => !x.projectId).length;
+            if (!missing) return;
+            // API شناخته‌شده پروژه‌ها فقط date و hallId می‌پذیرد؛ هیچ API جدید یا مصنوعی ساخته نمی‌شود.
+            const confirmed = window.confirm('برای ' + toPersianNum(missing) +
+                ' نوبت فاقد پروژه، درخواست ثبت گروهی به سرور ارسال شود؟\n' +
+                'توجه: جلوگیری از ایجاد پروژه تکراری باید در API سمت سرور انجام شود.');
+            if (!confirmed) return;
+            const btn = document.getElementById('st2CreateAllProjectsBtn');
+            btn.disabled = true;
+            btn.textContent = 'در حال ثبت...';
+            try {
+                await new Promise((resolve,reject) => {
+                    ajaxPost('/Project/CreateProjectsForDaySchedules', {
+                        date: st2ProjectContext.date,
+                        hallId: st2ProjectContext.hallId
+                    }, res => {
+                        if (res?.success) resolve(res);
+                        else reject(new Error(res?.message || 'ثبت گروهی توسط API انجام نشد'));
+                    }, () => reject(new Error('ارتباط با API ثبت گروهی برقرار نشد')));
+                });
+                st2NotifyProject('success', 'درخواست ثبت گروهی با موفقیت انجام شد.');
+                await st2ReloadDayProjects();
+                if (typeof showSchedulesAsync === 'function') await showSchedulesAsync();
+            } catch(e) {
+                st2NotifyProject('error', e.message || 'ثبت گروهی انجام نشد');
+                st2RenderDayProjects();
+            }
+        }
+        document.getElementById('st2DayProjectsList').addEventListener('click', e => {
+            const btn = e.target.closest('[data-schedule]');
+            if (btn && !btn.disabled) st2OpenProjectForDayRow(Number(btn.dataset.schedule));
+        });
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape' && document.getElementById('st2DayProjectsModal')?.classList.contains('open')) {
+                st2CloseDayProjects();
+            }
+        });
     </script>
+<script src="assets/js/studio-v2/family-selector-options.js?v=2"></script>
+<script src="assets/js/studio-v2/family-title-priority.js?v=2"></script>
+<script src="assets/js/studio-v2/dashboard-studio-v2.js?v=3"></script>
 </asp:Content>
 

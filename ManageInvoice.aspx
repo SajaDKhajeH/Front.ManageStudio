@@ -1,533 +1,91 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/MasPage.Master" AutoEventWireup="true" CodeFile="ManageInvoice.aspx.cs" Inherits="AdakStudio.ManageInvoice" %>
-
+﻿<%@ Page Title="" Language="C#" MasterPageFile="~/MasPage.Master" AutoEventWireup="true" CodeFile="ManageInvoice.aspx.cs" Inherits="AdakStudio.ManageInvoice" ResponseEncoding="utf-8" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="Head" runat="server">
-
-    <style>
-        .filter-bar {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 15px;
-        }
-
-            .filter-bar input {
-                flex: 1;
-                padding: 8px;
-                border: 1px solid #ccc;
-                border-radius: 5px;
-                font-size: 14px;
-                margin-right: 10px;
-            }
-
-            .filter-bar button {
-                padding: 8px 12px;
-                background-color: #007bff;
-                color: white;
-                border: none;
-                border-radius: 5px;
-                cursor: pointer;
-                font-size: 14px;
-            }
-
-                .filter-bar button:hover {
-                    background-color: #0056b3;
-                }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 15px;
-        }
-
-            table th, table td {
-                padding: 10px;
-                text-align: center;
-                border: 1px solid #dddddd;
-            }
-
-            table th {
-                background-color: #f4f4f4;
-                color: #333;
-            }
-
-            table tr:nth-child(even) {
-                background-color: #f9f9f9;
-            }
-
-            table tr:hover {
-                background-color: #f1f1f1;
-            }
-
-        .pagination {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 10px;
-        }
-
-            .pagination button {
-                padding: 8px 12px;
-                border: 1px solid #ddd;
-                background-color: #fff;
-                border-radius: 5px;
-                cursor: pointer;
-                font-size: 14px;
-            }
-
-                .pagination button:hover {
-                    background-color: #f4f4f4;
-                }
-
-                .pagination button:disabled {
-                    background-color: #e0e0e0;
-                    cursor: not-allowed;
-                }
-
-            .pagination span {
-                font-size: 14px;
-                color: #555;
-            }
-    </style>
-
-    <style>
-        /* کارت */
-        .filter-card {
-            display: block;
-            width: fit-content; /* کارت به اندازه محتوا جمع می‌شه */
-            max-width: 100%; /* جلوگیری از اسکرول افقی */
-            margin-left: auto;
-            margin-top: 10px;
-            margin-right: 0; /* در RTL و LTR کارت رو به چپ هل می‌ده */
-            padding: 16px 20px;
-            border-radius: 12px;
-            border: 1px solid #eaeaf0;
-        }
-        /* هدر: عنوان و دکمه چسبیده به هم، سمت راست */
-        .filter-header {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            margin-bottom: 16px;
-        }
-
-        .filter-title {
-            font-size: 15px;
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            color: #181c32;
-        }
-
-            .filter-title i {
-                color: #f1bc00;
-            }
-
-        #filterBtn {
-            border-radius: 8px;
-        }
-
-        /* بدنه */
-        .filter-body {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        /* هر دو ردیف: flex با عرض ثابت فیلدها */
-        .filter-row-main,
-        .filter-row-secondary {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 10px;
-        }
-
-            /* عرض استاندارد فیلدها */
-            .filter-row-main input,
-            .filter-row-main select,
-            .filter-row-secondary select {
-                width: 175px;
-                flex: 0 0 175px;
-                font-size: 13px;
-            }
-
-            /* سوئیچ‌ها به شکل قرص (pill) */
-            .filter-row-secondary .form-check.form-switch {
-                display: flex;
-                align-items: center;
-                gap: 7px;
-                margin: 0;
-                padding: 6px 12px;
-                background: #f4f4f7;
-                border-radius: 8px;
-                cursor: pointer;
-                white-space: nowrap;
-                min-height: 33px;
-            }
-
-                .filter-row-secondary .form-check.form-switch span {
-                    font-size: 13px;
-                    font-weight: 500;
-                }
-
-            .filter-row-secondary .form-check-input {
-                margin: 0;
-                cursor: pointer;
-            }
-
-        @media (max-width: 768px) {
-            /* کارت تمام‌عرض می‌شه */
-            .filter-card {
-                width: 100%;
-                padding: 14px;
-            }
-
-            /* هدر: عنوان بالا، دکمه تمام‌عرض پایین */
-            .filter-header {
-                flex-direction: column;
-                align-items: stretch;
-                gap: 10px;
-            }
-
-            #filterBtn {
-                width: 100%;
-            }
-
-            /* همه ردیف‌ها تک‌ستونه می‌شن */
-            .filter-row-main,
-            .filter-row-secondary {
-                flex-direction: column;
-                align-items: stretch;
-                gap: 10px;
-            }
-
-                /* همه فیلدها تمام‌عرض و بدون عرض ثابت */
-                .filter-row-main input,
-                .filter-row-main select,
-                .filter-row-secondary select,
-                .family-selector-container {
-                    width: 100%;
-                    flex: 1 1 100%;
-                }
-
-                /* سوئیچ‌ها تمام‌عرض با فاصله بین متن و دکمه */
-                .filter-row-secondary .form-check.form-switch {
-                    flex: 1 1 100%;
-                    justify-content: space-between;
-                }
-        }
-    </style>
-
-
+    <link rel="stylesheet" href="/assets/css/studio-v3/studio-admin.css?v=3" />
+    <link rel="stylesheet" href="/assets/css/studio-v3/manage-invoice-v3.css?v=1" />
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
-    <div class="d-flex-column-auto flex-fill">
-        <div id="kt_content_container">
-            <div class="card">
-                <div class="card-body pt-0">
-                    <div class="card filter-card mb-4">
-
-                        <!-- HEADER -->
-                        <div class="filter-header">
-                            <div class="filter-title">
-                                <i class="bi bi-funnel-fill"></i>
-                                <span>فیلتر فاکتورها</span>
-                            </div>
-                            <button id="filterBtn"
-                                onclick="loadTableDataFacotrs();"
-                                class="btn btn-warning btn-sm fw-bold px-4">
-                                اعمال فیلتر
-                            </button>
-                        </div>
-
-                        <!-- BODY -->
-                        <div class="filter-body">
-
-                            <!-- ROW 1 -->
-                            <div class="filter-row-main">
-                                <input type="text" id="filterInput"
-                                    class="form-control form-control-sm"
-                                    placeholder="جستجو (Enter)">
-
-                                <input id="filter_From_Date"
-                                    class="form-control form-control-sm datepicker"
-                                    placeholder="از تاریخ">
-
-                                <input id="filter_To_Date"
-                                    class="form-control form-control-sm datepicker"
-                                    placeholder="تا تاریخ">
-                            </div>
-
-                            <!-- ROW 2 -->
-                            <div class="filter-row-secondary">
-                                <select id="filter_Causer" class="form-select form-select-sm">
-                                </select>
-
-                                <div class="family-selector-container" id="div_selector_family">
-                                    <input type="text" id="selector_familyDisplay"
-                                        class="form-control"
-                                        placeholder="اسم مشتری را بنویسید..."
-                                        autocomplete="off" />
-                                    <div class="family-tags-container" id="project_familyTags"></div>
-                                    <button class="btn remove-family-btn" id="selector_familyRemoveButton">
-                                        <i class="fas fa-times"></i>
-                                    </button>
-                                    <div class="popup-box-family" id="selector_familypopupBox">
-                                        <ul class="family-list" id="selector_familyList"></ul>
-                                    </div>
-                                    <%-- <div class="family-display" id="selector_familyDisplay">انتخاب مشتری</div>
-                                    <button class="select-button" id="selector_familyButton">انتخاب</button>
-                                    <button class="btn remove-family-btn" id="selector_familyRemoveButton">
-                                        <i class="fas fa-times"></i>
-                                        <!-- آیکون ضربدر -->
-                                    </button>
-                                    <div class="popup-box-family" id="selector_familypopupBox">
-                                        <div class="search-container">
-                                            <input type="text" placeholder="جستجوی مشتری..." id="selector_familysearchBox">
-                                        </div>
-                                        <ul class="family-list" id="selector_familyList">
-                                            <!-- داده‌ها از دیتابیس اضافه می‌شود -->
-                                        </ul>
-                                    </div>--%>
-                                </div>
-
-                            </div>
-
-                        </div>
-                    </div>
-                    <div class="row mt-3">
-                        <table class="table table-striped table-hover table-bordered">
-                            <thead class="table-primary">
-                                <tr>
-                                    <th class="min-w-80px">شماره فاکتور</th>
-                                    <th class="min-w-130px">عنوان مشتری</th>
-                                    <th class="min-w-80px">تاریخ ثبت</th>
-                                    <th class="min-w-100px" id="col-i-sum">مجموع فاکتور</th>
-                                    <th class="min-w-100px" id="col-i-discount">مجموع تخفیف</th>
-                                    <th class="min-w-100px" id="col-i-payable">مبلغ قابل پرداخت</th>
-                                    <th class="min-w-150px">وضعیت مالی</th>
-                                    <th class="min-w-130px">عملیات</th>
-                                </tr>
-                            </thead>
-                            <tbody id="dt_Invoice">
-                                <!-- داده‌ها به صورت داینامیک اضافه می‌شوند -->
-                            </tbody>
-                        </table>
-                        <div class="d-flex justify-content-between align-items-center">
-                            <button id="prevPageBtn" class="btn btn-secondary">صفحه قبل</button>
-                            <span>صفحه فعلی: <span id="pageIndex" class="fw-bold">1</span></span>
-                            <span>تعداد کل رکوردها: <span id="countAllTable" class="fw-bold">0</span></span>
-                            <span>
-                                <select data-control="select" class="form-select" id="s_pageSize" onchange="loadTableDataFacotrs()">
-                                    <%Response.Write(PublicMethod.Pagination()); %>
-                                </select>
-                            </span>
-                            <button id="nextPageBtn" class="btn btn-secondary">صفحه بعد</button>
-                        </div>
-                    </div>
-
-                </div>
+<div class="post d-flex flex-column-fluid" id="kt_post">
+  <div id="kt_content_container" class="container-fluid">
+    <div class="studio-admin studio-invoice-v3" id="studioInvoiceV3" dir="rtl">
+      <div class="f2-container">
+        <header class="f2-heading">
+          <div class="f2-heading-title">
+            <span class="f2-heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="2.8" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
+            <div><h1>مدیریت فاکتورها</h1><p>جستجو، مشاهده و پیگیری وضعیت مالی فاکتورهای آتلیه</p></div>
+          </div>
+          <div class="f2-heading-actions">
+            <div id="invoiceV3ExportWrap" class="f2-export-wrap" hidden>
+              <button type="button" id="invoiceV3ExportBtn" class="f2-btn f2-btn-outline" aria-haspopup="true" aria-expanded="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 16v4h14v-4"/></svg> خروجی اکسل
+              </button>
+              <div id="invoiceV3ExportMenu" class="f2-export-menu" hidden>
+                <button type="button" data-export="page">خروجی صفحه فعلی</button>
+                <button type="button" data-export="all">تمام نتایج فیلترشده</button>
+              </div>
             </div>
-        </div>
+          </div>
+        </header>
+
+        <section class="f2-filter" aria-label="فیلتر فاکتورها">
+          <div class="f2-filter-top">
+            <div class="f2-filter-text"><span class="f2-filter-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h16l-6.5 7.5V20l-3-1.7v-5.8z"/></svg></span><div><h2>فیلتر فاکتورها</h2><p>شرایط جستجو را مشخص کرده و روی اعمال فیلتر بزنید</p></div></div>
+            <button type="button" id="invoiceV3ExpandFilters" class="f2-btn f2-btn-plain" aria-expanded="false" aria-controls="invoiceV3Advanced">فیلترهای بیشتر <span aria-hidden="true">⌄</span></button>
+          </div>
+          <div class="f2-searchrow">
+            <div class="f2-field f2-grow"><label for="filterInput">جستجوی فاکتور</label><div class="f2-input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg><input type="search" id="filterInput" class="form-control" placeholder="شماره فاکتور یا عبارت جستجو" autocomplete="off" enterkeyhint="search" /></div></div>
+            <button type="button" id="filterBtn" class="f2-btn f2-btn-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg> اعمال فیلتر</button>
+          </div>
+          <div id="invoiceV3Advanced" class="f2-advanced">
+            <div class="f2-filters-grid">
+              <div class="f2-field"><label for="filter_From_Date">از تاریخ ثبت</label><input id="filter_From_Date" class="form-control datepicker" placeholder="مثلاً ۱۴۰۵/۰۸/۰۱" autocomplete="off" /></div>
+              <div class="f2-field"><label for="filter_To_Date">تا تاریخ ثبت</label><input id="filter_To_Date" class="form-control datepicker" placeholder="مثلاً ۱۴۰۵/۰۸/۳۰" autocomplete="off" /></div>
+              <div class="f2-field"><label for="filter_Causer">ثبت‌کننده</label><select id="filter_Causer" class="form-select"><option value="">انتخاب ثبت‌کننده</option></select><small class="inv-creator-hint">در API فعلی، پارامتر این فیلتر ارسال نمی‌شود.</small></div>
+              <div class="f2-field inv-family-field"><label for="selector_familyDisplay">مشتری</label>
+                <div class="family-selector-container inv-family-selector" id="div_selector_family">
+                  <div class="inv-family-search-row">
+                    <input type="text" id="selector_familyDisplay" class="form-control" placeholder="نام یا شماره همراه مشتری" autocomplete="off" enterkeyhint="search" aria-label="جستجوی مشتری" />
+                    <button type="button" id="selector_familySearchButton" class="inv-search-btn" title="جستجوی مشتری" aria-label="جستجوی مشتری"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg><span>جستجو</span></button>
+                    <button type="button" class="inv-clear-btn" id="selector_familyRemoveButton" title="حذف مشتری انتخاب‌شده" aria-label="پاک کردن مشتری"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+                  </div>
+                  <div class="family-tags-container" id="project_familyTags"></div>
+                  <div class="popup-box-family" id="selector_familypopupBox"><ul class="family-list" id="selector_familyList"></ul></div>
+                </div>
+                <small class="inv-family-hint">در این صفحه فقط انتخاب مشتری فعال است؛ امکان ثبت مشتری جدید وجود ندارد.</small>
+              </div>
+            </div>
+          </div>
+          <div class="f2-applied"><div class="f2-filter-chips" id="invoiceV3FilterChips"><span class="f2-filter-none">فیلتری اعمال نشده</span></div><button type="button" id="invoiceV3ClearFilters" class="f2-clear" hidden>پاک‌کردن همه</button></div>
+        </section>
+
+        <section class="f2-results" aria-label="فهرست فاکتورها">
+          <div class="f2-results-head"><div><h2>فهرست فاکتورها</h2><p id="invoiceV3ResultsDescription">فاکتورهای ثبت‌شده بر اساس فیلتر انتخاب‌شده</p></div><span class="f2-count"><span id="invoiceV3CountLabel">۰</span> فاکتور</span></div>
+          <div id="invoiceV3Loading" class="f2-loading" hidden>در حال دریافت فاکتورها...</div>
+          <div id="invoiceV3Error" class="f2-error" role="alert" hidden></div>
+          <div id="invoiceV3Empty" class="f2-empty" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 9h6M9 13h6"/></svg><h3>فاکتوری پیدا نشد</h3><p>فیلترها را تغییر دهید و دوباره جستجو کنید.</p></div>
+          <div class="f2-tablewrap inv-tablewrap"><table class="f2-table inv-table" aria-label="لیست فاکتورهای ثبت‌شده">
+            <colgroup><col style="width:9%"/><col style="width:18%"/><col style="width:10%"/><col style="width:12%"/><col style="width:12%"/><col style="width:13%"/><col style="width:12%"/><col style="width:14%"/></colgroup>
+            <thead><tr>
+              <th>شماره فاکتور</th><th>عنوان مشتری</th><th>تاریخ ثبت</th>
+              <th id="col-i-sum">مجموع فاکتور</th><th id="col-i-discount">مجموع تخفیف</th><th id="col-i-payable">مبلغ قابل پرداخت</th><th>وضعیت مالی</th><th>عملیات</th>
+            </tr></thead><tbody id="dt_Invoice"></tbody>
+          </table></div>
+          <div id="invoiceV3MobileCards" class="f2-mobile-cards inv-mobile-cards" aria-label="فاکتورها"></div>
+          <div class="f2-pagination">
+            <button type="button" id="prevPageBtn" class="f2-btn f2-btn-light">صفحه قبل</button>
+            <div class="f2-pages"><span>صفحه <b id="pageIndex">1</b></span><span>کل رکوردها: <b id="countAllTable">0</b></span></div>
+            <label class="f2-pagesize" for="s_pageSize">تعداد نمایش <select data-control="select" class="form-select" id="s_pageSize"><% Response.Write(PublicMethod.Pagination()); %></select></label>
+            <button type="button" id="nextPageBtn" class="f2-btn f2-btn-light">صفحه بعد</button>
+          </div>
+        </section>
+        <p class="f2-footnote">ویرایش فاکتور و دریافت وجه از مدال‌های مشترک Master Page استفاده می‌کنند؛ چاپ با قالب اختصاصی آتلیه انجام می‌شود.</p>
+      </div>
     </div>
+  </div>
+</div>
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="End" runat="server">
-    <script src="assets/js/basic-data/forcmb.js"></script>
-    <script src="assets/js/users/forcmb.js"></script>
-    <script>
-        let pageIndex = 0;
-        let pageSize = 5;
-
-
-        // صفحه بعد
-        $("#nextPageBtn").click(function () {
-            pageIndex++;
-            loadTableDataFacotrs();
-        });
-
-        // صفحه قبل
-        $("#prevPageBtn").click(function () {
-            pageIndex--;
-            loadTableDataFacotrs();
-        });
-
-        // اعمال فیلتر
-        $("#filterBtn").click(function () {
-            pageIndex = 0;
-            loadTableDataFacotrs();
-        });
-
-        function FactorDelete(id) {
-            const userResponse = confirm("آیا از حذف فاکتور مطمئن هستید؟");
-            if (userResponse) {
-                let query = `?id=${id}`;
-                ajaxDelete('/Invoice/Delete' + query, function (res) {
-                    if (res.success) {
-                        toastr.success("فاکتور حذف شد", "موفق");
-                        loadTableDataFacotrs();
-                    }
-                    else {
-                        ShowError(res.message);
-                    }
-                }, function (err) {
-                    console.log(err);
-                    alert("error");
-                });
-            }
-        }
-
-        function PrintFactor(invoiceId) {
-            // let loginJson = getLocalStorage('login');
-            // let login = JSON.parse(loginJson);
-            showProgress();
-            $.ajax({
-                type: "POST",
-                url: "ManageInvoice.aspx/PrintInvoice",
-                data: JSON.stringify({
-                    invoiceId: invoiceId
-                }),
-                // headers: {
-                //     'X-CSRF-Token': login.token
-                // },
-                contentType: "application/json; charset=utf-8",
-                dataType: "json",
-                success: function (msg) {
-                    var res = msg.d;
-                    if (res.Result) {
-                        setTimeout(function () {
-                            window.open(res.Url, '_blank').focus();
-                            hideProgress();
-                        }, 110);
-                    } else {
-                        toastr.error(res.Message, "خطا");
-                        hideProgress();
-                    }
-                },
-                error: function () {
-                    toastr.error("خطا در دریافت اطلاعات", "خطا");
-                    hideProgress();
-                }
-            });
-        }
-        function GoToAddEditFactor(id) {
-            window.open("AddEditFactor.aspx?id=" + id, '_blank');
-        }
-        $(document).ready(function () {
-            fillInfo();
-            $("#master_PageTitle").text("مدیریت فاکتور");
-            $("#s_pageSize").val("5");
-            loadTableDataFacotrs();
-            $('#filter_From_Date').persianDatepicker({
-                format: 'YYYY/MM/DD',
-                initialValue: false,
-                autoClose: true,
-                calendar: {
-                    persian: {
-                        locale: 'fa'
-                    }
-                }
-            });
-            $('#filter_To_Date').persianDatepicker({
-                format: 'YYYY/MM/DD',
-                initialValue: false,
-                autoClose: true,
-                calendar: {
-                    persian: {
-                        locale: 'fa'
-                    }
-                }
-            });
-        });
-    </script>
-
-
-
-    <script>
-        function loadTableDataFacotrs() {
-            var filter_From_Date = $("#filter_From_Date").val();
-            var filter_To_Date = $("#filter_To_Date").val();
-            var familyId = $("#selector_familyDisplay").attr('data-id');
-            var filter_Causer = $("#filter_Causer").val();
-            var searchText = $("#filterInput").val();
-
-            const tbody = $("#dt_Invoice");
-            tbody.empty();
-            pageSize = parseInt($("#s_pageSize").val());
-            let query = `?pageIndex=${pageIndex}&pageSize=${pageSize}&searchText=${searchText}`;
-            query += `&fromDate=${filter_From_Date}&toDate=${filter_To_Date}`;
-            query += `&familyId=${familyId}`;
-            ajaxGet('/Invoice/GetInvoices' + query, function (res) {
-                const data = res.items;
-                const totalRecords = res.totalCount;
-
-
-                // اضافه کردن داده‌های جدید
-                data.forEach(row => {
-
-                    let payTitle = `${(row.debitPrice > 0 ? 'دریافت بدهی از ' : 'دریافت بیعانه از ')}${row.familyTitle}`;
-                    let payOnClick = `showModalBeiane(${row.familyId},0,${row.id},${row.debitPrice},"${payTitle}")`;
-
-                    let actions =
-                        `
-                <div class='action-buttons'>
-                        <button class='btnDataTable btnDataTable-print' data-bs-toggle='modal' data-bs-target='#m_SetPaidPrice' onclick='${payOnClick}' title='پرداخت'>💰</button>
-                        <button class='btnDataTable btnDataTable-print' onclick='PrintFactor("${row.guid}")' title='چاپ'>🖨</button>
-                        <button class='btnDataTable btnDataTable-edit' data-bs-toggle="modal" data-bs-target="#kt_modal_add_factor" onclick='onModalInvoiceClicked("${row.id}","${row.familyId}")' title='ویرایش'>✎</button>
-                        <button class='btnDataTable btnDataTable-delete' onclick='FactorDelete("${row.id}")' title='حذف'>🗑</button>
-                </div>
-                        `;
-                    let familyTitle = `<a style='color: blue;text-decoration: underline;cursor: pointer' onclick='HideBtnAdd_Family("${row.familyId}")' data-bs-toggle='modal' data-bs-target='#modal_addedit_family'>${row.familyTitle}</a>`;
-                    tbody.append(`
-                <tr>
-                    <td>${row.invoiceNumber}</td>
-                    <td>${familyTitle}</td>
-                    <td>${convertEnglishToPersianNumbers(row.date)}</td>
-                    <td>${PersianCurrencyFormatted(row.sumPrice)}</td>
-                    <td>${PersianCurrencyFormatted(row.sumDiscount)}</td>
-                    <td>${PersianCurrencyFormatted(row.finalPrice)}</td>
-                    <td>${row.finanStatus}</td>
-                    <td>${actions}</td>
-                </tr>
-            `);
-                });
-
-                // بروزرسانی صفحه فعلی
-                $("#pageIndex").text(pageIndex + 1);
-                $("#countAllTable").text(totalRecords);
-                // غیرفعال کردن دکمه‌های صفحه‌بندی در صورت نیاز
-                $("#prevPageBtn").prop("disabled", pageIndex === 0);
-                $("#nextPageBtn").prop("disabled", (pageIndex + 1) * pageSize >= totalRecords);
-            },
-                function () {
-                    alert("خطا در دریافت داده‌ها");
-                });
-        }
-    </script>
-    <script>
-
-        function onModalInvoiceClicked(invoiceId, familyId) {
-            startInvoiceLoading();
-            $('#btn_SetFactor').attr('familyId', familyId);
-            $("#factor_discountAmount").val(0);
-
-            $('#btn_SetFactor').attr('invoiceId', invoiceId);
-
-            GetInfoForEditFactor(invoiceId);
-        }
-        function onInvoiceSaveChange() {
-            setTimeout(function () {
-                loadTableDataFacotrs();
-            }, 14);
-        }
-
-        function fillInfo() {
-            const c = getCurrency();
-            $('#col-i-sum').html(`مجموع فاکتور(${c})`);
-            $('#col-i-discount').html(`مجموع تخفیف(${c})`);
-            $('#col-i-payable').html(`مبلغ قابل پرداخت(${c})`);
-            fillInvoiceCreatorsCMBAsync('filter_Causer', false);
-            setupFamilySelector('selector_family');
-        }
-
-    </script>
+  <script src="assets/js/basic-data/forcmb.js"></script>
+  <script src="assets/js/users/forcmb.js"></script>
+  <script src="/assets/js/studio-v3/invoice-excel-v3.js?v=1"></script>
+  <script src="/assets/js/studio-v3/manage-invoice-v3.js?v=1"></script>
 </asp:Content>

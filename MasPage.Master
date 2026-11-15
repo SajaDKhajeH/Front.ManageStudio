@@ -21,9 +21,12 @@
     <link href="assets/css/all.min.css" rel="stylesheet" type="text/css" media="print" onload="this.media='all'" />
     <link href="assets/css/components/family-selector.css?v=<%Response.Write(Constants.Version); %>" rel="stylesheet" />
     <link href="assets/css/components/tracking.css?v=<%Response.Write(Constants.Version); %>" rel="stylesheet" />
+    <link href="assets/css/components/tracking-ui-v3-patch.css?v=<%Response.Write(Constants.Version); %>" rel="stylesheet" />
     <link href="assets/css/components/tag-selector.css?v=<%Response.Write(Constants.Version); %>" rel="stylesheet" />
 
     <link href="assets/css/progress.threedot.css" rel="stylesheet" />
+    <%-- Studio Navigation V4: separate scoped CSS, original modals remain unchanged --%>
+    <link href="assets/css/components/studio-master-navigation.css?v=<%Response.Write(Constants.Version); %>" rel="stylesheet" type="text/css" />
     <style>
         @font-face {
             font-family: 'ISW';
@@ -1023,7 +1026,689 @@
         }
     </style>
     <asp:ContentPlaceHolder ID="Head" runat="server"></asp:ContentPlaceHolder>
+
+    <%-- فاکتور V2: استایل اختصاصی و ریسپانسیو، بدون وابستگی به فایل جدید --%>
+    <style>
+/* Studio Invoice Modal v2 — isolated from Metronic and other modals.
+   Mobile-first; no global .btn/.modal/.form-control overrides. */
+#kt_modal_add_factor.invoice-v2 {
+  --iv-primary:#4659d8; --iv-primary-soft:#eef0ff; --iv-ink:#1a2943;
+  --iv-muted:#697891; --iv-border:#e1e7f0; --iv-bg:#f6f8fc;
+  --iv-radius:14px; color:var(--iv-ink); text-align:right;
+}
+#kt_modal_add_factor .invoice-v2-dialog {
+  width:calc(100% - 12px); max-width:1160px; margin:6px auto;
+  height:calc(100vh - 12px); height:calc(100dvh - 12px);
+  min-height:0; align-items:center;
+}
+#kt_modal_add_factor .invoice-v2-content {
+  max-height:calc(100vh - 12px); max-height:calc(100dvh - 12px);
+  border:1px solid var(--iv-border); border-radius:16px;
+  background:#fff; box-shadow:0 22px 65px rgba(18,38,83,.19);
+  overflow:hidden; min-height:0; display:flex; flex-direction:column;
+}
+#kt_modal_add_factor .invoice-v2-header {
+  flex:0 0 auto; display:flex; justify-content:space-between; align-items:center;
+  padding:15px 16px !important; border-bottom:1px solid var(--iv-border);
+  background:#fff; margin:0;
+}
+#kt_modal_add_factor .invoice-v2-heading{display:flex; align-items:center; gap:11px; min-width:0;}
+#kt_modal_add_factor .invoice-v2-heading-icon{
+  display:flex; flex-shrink:0; align-items:center; justify-content:center;
+  width:42px;height:42px;border-radius:12px;background:var(--iv-primary-soft);
+  color:var(--iv-primary);font-size:20px;
+}
+#kt_modal_add_factor #modalInvoiceHeader{font-size:17px; color:var(--iv-ink); margin:0;line-height:1.5;}
+#kt_modal_add_factor .invoice-v2-heading p{margin:2px 0 0;color:var(--iv-muted);font-size:11px;line-height:1.6;}
+#kt_modal_add_factor .invoice-v2-close{
+  width:40px;height:40px;flex-shrink:0;border:1px solid var(--iv-border);border-radius:11px;
+  color:#697891;background:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;
+}
+#kt_modal_add_factor .invoice-v2-close:hover{background:#f1f4fa;color:var(--iv-ink);}
+#kt_modal_add_factor .invoice-v2-body{
+  margin:0 !important;padding:14px !important;min-height:0;flex:1 1 auto;
+  overflow:auto !important;overflow-x:hidden !important;overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;background:var(--iv-bg);
+}
+#kt_modal_add_factor .invoice-v2-panel{
+  background:#fff;border:1px solid var(--iv-border);border-radius:var(--iv-radius);
+  padding:16px;margin-bottom:12px;min-width:0;
+}
+#kt_modal_add_factor .invoice-v2-section-heading{
+  display:flex;align-items:center;gap:10px;margin-bottom:16px; min-width:0;
+}
+#kt_modal_add_factor .invoice-v2-section-heading strong{display:block;font-size:14px;color:var(--iv-ink);line-height:1.4;}
+#kt_modal_add_factor .invoice-v2-section-heading small{display:block;color:var(--iv-muted);font-size:11px;margin-top:3px;line-height:1.5;}
+#kt_modal_add_factor .invoice-v2-step{
+  display:flex;align-items:center;justify-content:center;width:34px;height:34px;
+  border-radius:10px;background:var(--iv-primary-soft);color:var(--iv-primary);font-weight:800;flex-shrink:0;
+}
+#kt_modal_add_factor .invoice-v2-form-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:13px;align-items:end;}
+#kt_modal_add_factor .invoice-v2-field{display:flex;flex-direction:column;gap:6px;min-width:0;}
+#kt_modal_add_factor .invoice-v2-field label,#kt_modal_add_factor .invoice-v2-discount-label{
+  margin:0;font-size:12px;font-weight:700;color:#3c4b65;
+}
+#kt_modal_add_factor .invoice-v2-optional{font-size:10px;color:#9ba6b9;font-weight:500;}
+#kt_modal_add_factor .invoice-v2-field .form-control{
+  height:46px;min-height:46px;width:100%;max-width:100%;margin:0 !important;
+  background:#fff;border:1px solid #d8e0ed;border-radius:10px;
+  text-align:right;color:var(--iv-ink);font:inherit;font-size:14px;padding:10px 12px;
+  box-shadow:none;
+}
+#kt_modal_add_factor .invoice-v2-field .form-control:focus{
+  border-color:var(--iv-primary);box-shadow:0 0 0 3px rgba(70,89,216,.10);
+}
+#kt_modal_add_factor .invoice-v2-tax-control{
+  display:flex !important; flex-direction:row; justify-content:space-between;align-items:center;
+  min-height:46px;border:1px solid var(--iv-border);border-radius:10px;padding:10px 12px;
+  background:#f9faff;cursor:pointer;gap:12px;margin:0 !important;
+}
+#kt_modal_add_factor .invoice-v2-tax-control .form-check{margin:0;padding:0;min-height:0;}
+#kt_modal_add_factor .invoice-v2-tax-control input[type="checkbox"]{width:38px !important;min-width:38px;margin:0 !important;}
+#kt_modal_add_factor .invoice-v2-products-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start;}
+#kt_modal_add_factor .invoice-v2-catalog,#kt_modal_add_factor .invoice-v2-lines{min-width:0;}
+#kt_modal_add_factor .invoice-v2-subheading{
+  display:flex;align-items:center;gap:8px;color:#40516d;font-size:13px;
+  margin:0 0 9px;line-height:1.5;
+}
+#kt_modal_add_factor .invoice-v2-subheading i{color:var(--iv-primary);}
+#kt_modal_add_factor #divProductGroups{
+  width:100%;max-height:230px;overflow:auto;border:1px solid var(--iv-border);
+  background:#fafbff;border-radius:12px;padding:9px;margin:0;
+}
+#kt_modal_add_factor #divProductGroups > button.button{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  width:100%;min-height:43px;margin:0 0 6px;padding:8px 12px;
+  border:1px solid var(--iv-border);border-radius:9px;background:#fff;
+  color:var(--iv-ink);font-size:12px;font-weight:700;text-align:right;
+  box-shadow:none;cursor:pointer;
+}
+#kt_modal_add_factor #divProductGroups > button.button::after{
+  content:'+';font-size:18px;font-weight:500;color:var(--iv-primary);
+}
+#kt_modal_add_factor #divProductGroups > button.button:hover{
+  border-color:#aab5f8;background:#f4f5ff;
+}
+#kt_modal_add_factor #divProductGroups .child-buttons{
+  margin:0 5px 10px;padding:7px 8px;border-inline-start:2px solid #d9deff;
+}
+#kt_modal_add_factor #divProductGroups .child-button{
+  display:block;width:100%;min-height:39px;margin:0 0 5px;padding:7px 10px;
+  border:1px solid #dfe8f7;background:#fff;color:#425570;border-radius:8px;
+  text-align:right;font-size:12px;white-space:normal;overflow-wrap:anywhere;
+}
+#kt_modal_add_factor #divProductGroups .child-button:hover{
+  background:var(--iv-primary-soft);border-color:#b6c0f7;color:var(--iv-primary);
+}
+#kt_modal_add_factor .invoice-v2-table-wrap{
+  border:1px solid var(--iv-border);border-radius:12px;background:#fff;
+  margin:0;padding:0;min-width:0;overflow:hidden;
+}
+#kt_modal_add_factor .invoice-v2-table{width:100%;border-collapse:separate;border-spacing:0;margin:0 !important;table-layout:fixed;}
+#kt_modal_add_factor .invoice-v2-table thead{display:none;}
+#kt_modal_add_factor #itemTableBody{display:block;padding:9px;}
+#kt_modal_add_factor #itemTableBody:empty{display:none;}
+#kt_modal_add_factor .invoice-v2-empty-note{
+  display:none;text-align:center;color:var(--iv-muted);font-size:12px;line-height:1.8;
+  margin:0;padding:26px 10px;
+}
+#kt_modal_add_factor .invoice-v2-table:has(#itemTableBody:empty) + .invoice-v2-empty-note{display:block;}
+#kt_modal_add_factor #itemTableBody tr{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;
+  border:1px solid var(--iv-border);padding:11px;border-radius:10px;margin-bottom:8px;
+  background:#fbfcff;
+}
+#kt_modal_add_factor #itemTableBody tr:last-child{margin-bottom:0;}
+#kt_modal_add_factor #itemTableBody td{
+  display:flex;flex-direction:column;align-items:stretch;justify-content:center;
+  border:0 !important;padding:0 !important;min-width:0;text-align:right;font-size:12px;
+  overflow-wrap:anywhere;
+}
+#kt_modal_add_factor #itemTableBody td:first-child{
+  grid-column:1/-1;font-size:13px;font-weight:700;color:#253650;
+  padding-bottom:4px !important;border-bottom:1px solid var(--iv-border) !important;
+}
+#kt_modal_add_factor #itemTableBody td:nth-child(2)::before{content:'تعداد';}
+#kt_modal_add_factor #itemTableBody td:nth-child(3)::before{content:'فی (تومان)';}
+#kt_modal_add_factor #itemTableBody td:nth-child(4)::before{content:'توضیحات';}
+#kt_modal_add_factor #itemTableBody td:nth-child(2)::before,
+#kt_modal_add_factor #itemTableBody td:nth-child(3)::before,
+#kt_modal_add_factor #itemTableBody td:nth-child(4)::before{
+  display:block;font-size:10px;color:var(--iv-muted);margin-bottom:4px;
+}
+#kt_modal_add_factor #itemTableBody td:nth-child(4){grid-column:1/-1;}
+#kt_modal_add_factor #itemTableBody td:nth-child(5){grid-column:1/-1;align-items:flex-end;}
+#kt_modal_add_factor #itemTableBody td input{
+  min-width:0;width:100%;height:40px;min-height:40px;padding:7px 9px;margin:0 !important;
+  border:1px solid #d9e0ed;border-radius:8px;font-size:13px;background:#fff;color:var(--iv-ink);
+}
+#kt_modal_add_factor #itemTableBody td input:focus{border-color:var(--iv-primary);outline:none;}
+#kt_modal_add_factor #itemTableBody td button{
+  width:auto;min-height:36px;padding:6px 12px;margin:0;max-height:none;
+  border:1px solid #fecaca;border-radius:8px;background:#fef2f2 !important;
+  color:#b91c1c !important;font-size:12px;font-weight:700;
+}
+#kt_modal_add_factor .invoice-v2-bottom-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;}
+#kt_modal_add_factor .invoice-v2-discount{
+  background:#fcfcff;border:1px solid var(--iv-border);border-radius:12px;
+  padding:14px;min-width:0;
+}
+#kt_modal_add_factor .invoice-v2-discount-label{display:block !important;margin-bottom:8px;}
+#kt_modal_add_factor .invoice-v2-discount-options{display:flex;gap:8px;margin-bottom:12px;}
+#kt_modal_add_factor .invoice-v2-discount-option{
+  display:flex;flex:1;justify-content:center;align-items:center;gap:7px;
+  border:1px solid #dbe2ee;padding:10px;border-radius:9px;background:#fff;
+  font-size:12px;color:#40516d;font-weight:700;cursor:pointer;margin:0;
+}
+#kt_modal_add_factor .invoice-v2-discount-option:has(input:checked){background:var(--iv-primary-soft);border-color:#8996ef;color:var(--iv-primary);}
+#kt_modal_add_factor .invoice-v2-discount-option input{
+  width:16px !important;height:16px !important;margin:0 !important;flex-shrink:0;
+}
+#kt_modal_add_factor .invoice-v2-input-suffix{position:relative;min-width:0;}
+#kt_modal_add_factor .invoice-v2-input-suffix input{padding-inline-end:65px !important;}
+#kt_modal_add_factor .invoice-v2-input-suffix>span{
+  position:absolute;inset-inline-end:12px;top:50%;transform:translateY(-50%);
+  font-size:12px;color:var(--iv-muted);pointer-events:none;
+}
+#kt_modal_add_factor .invoice-v2-policy-note{
+  display:flex;align-items:center;gap:6px;color:#697891;
+  font-size:10px;line-height:1.75;margin-top:10px;
+}
+#kt_modal_add_factor .invoice-v2-policy-note i{color:#7c8fcb;}
+#kt_modal_add_factor .invoice-v2-summary-area{display:flex;flex-direction:column;gap:9px;min-width:0;}
+#kt_modal_add_factor .summary.invoice-v2-summary,#kt_modal_add_factor .summary.invoice-v2-tax-summary{
+  display:flex;flex-direction:column;gap:0; padding:7px 13px;margin:0 !important;
+  border:1px solid var(--iv-border);border-radius:12px;background:#fff;
+}
+#kt_modal_add_factor .invoice-v2-tax-summary{background:#fafdff !important;}
+#kt_modal_add_factor .invoice-v2-amount-row{
+  width:100%;max-width:none;display:flex;align-items:center;justify-content:space-between;
+  gap:10px;flex:0 0 auto;padding:12px 2px !important;
+  border:0 !important;border-bottom:1px dashed #e0e7f1 !important;
+  font-size:12px;line-height:1.6;border-radius:0 !important;
+}
+#kt_modal_add_factor .invoice-v2-amount-row:last-child{border-bottom:0 !important;}
+#kt_modal_add_factor .invoice-v2-amount-row>span{
+  font-weight:500;color:var(--iv-muted);font-size:12px;
+}
+#kt_modal_add_factor .invoice-v2-amount-row strong{
+  font-size:14px;font-weight:800;color:var(--iv-ink);direction:ltr;unicode-bidi:isolate;
+  font-variant-numeric:tabular-nums;
+}
+#kt_modal_add_factor .invoice-v2-amount-row.invoice-v2-payable{
+  background:var(--iv-primary-soft);border-radius:9px !important;
+  margin:4px -2px 1px;padding:12px 10px !important;width:calc(100% + 4px);
+  border:0 !important;
+}
+#kt_modal_add_factor .invoice-v2-amount-row.invoice-v2-payable>span,
+#kt_modal_add_factor .invoice-v2-amount-row.invoice-v2-payable strong{color:#3544b0;font-weight:800;}
+#kt_modal_add_factor .invoice-v2-footer{
+  display:flex;flex:0 0 auto;align-items:center;flex-direction:column;
+  gap:9px;padding:12px 14px !important;margin:0;background:#fff;
+  border-top:1px solid var(--iv-border);
+}
+#kt_modal_add_factor .invoice-v2-footer-hint{
+  display:none;align-items:center;gap:7px;font-size:11px;color:var(--iv-muted);
+}
+#kt_modal_add_factor .invoice-v2-footer-buttons{display:flex;gap:9px;width:100%;}
+#kt_modal_add_factor .invoice-v2-footer-buttons button{
+  flex:1;min-height:46px;max-height:none !important;margin:0;
+  border-radius:10px;border:1px solid transparent;font-size:13px;font-weight:750;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:9px 14px;
+}
+#kt_modal_add_factor .invoice-v2-footer-buttons .invoice-v2-save{
+  color:#fff !important;background:var(--iv-primary) !important;border-color:var(--iv-primary) !important;
+}
+#kt_modal_add_factor .invoice-v2-footer-buttons .invoice-v2-cancel{
+  color:#40516d !important;background:#f2f4f9 !important;border-color:#e1e7f0 !important;
+}
+#kt_modal_add_factor .invoice-v2-footer-buttons .invoice-v2-save:hover{background:#3548be !important;}
+@media (min-width:600px){
+  #kt_modal_add_factor .invoice-v2-dialog{width:calc(100% - 30px);height:auto;max-height:calc(100dvh - 30px);margin:15px auto;}
+  #kt_modal_add_factor .invoice-v2-content{max-height:calc(100dvh - 30px);}
+  #kt_modal_add_factor .invoice-v2-body{padding:19px !important;}
+  #kt_modal_add_factor .invoice-v2-panel{padding:19px;}
+  #kt_modal_add_factor .invoice-v2-form-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);}
+  #kt_modal_add_factor .invoice-v2-tax-field{grid-column:1/-1;}
+  #kt_modal_add_factor .invoice-v2-footer{flex-direction:row;justify-content:space-between;padding:13px 18px !important;}
+  #kt_modal_add_factor .invoice-v2-footer-hint{display:flex;}
+  #kt_modal_add_factor .invoice-v2-footer-buttons{width:auto;}
+  #kt_modal_add_factor .invoice-v2-footer-buttons button{flex:0 0 auto;min-width:110px;}
+}
+@media (min-width:900px){
+  #kt_modal_add_factor .invoice-v2-heading p{font-size:12px;}
+  #kt_modal_add_factor #modalInvoiceHeader{font-size:19px;}
+  #kt_modal_add_factor .invoice-v2-dialog{max-width:1120px;}
+  #kt_modal_add_factor .invoice-v2-body{padding:20px 22px !important;}
+  #kt_modal_add_factor .invoice-v2-form-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) minmax(0,1fr);}
+  #kt_modal_add_factor .invoice-v2-tax-field{grid-column:auto;}
+  #kt_modal_add_factor .invoice-v2-products-grid{grid-template-columns:minmax(220px,29%) minmax(0,1fr);gap:16px;}
+  #kt_modal_add_factor #divProductGroups{max-height:320px;}
+  #kt_modal_add_factor .invoice-v2-bottom-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);}
+  #kt_modal_add_factor .invoice-v2-table thead{display:table-header-group;}
+  #kt_modal_add_factor .invoice-v2-table thead th{
+    padding:12px 6px;border:0;border-bottom:1px solid var(--iv-border);
+    background:#f5f7fc;color:#677894;font-size:11px;text-align:center;
+  }
+  #kt_modal_add_factor #itemTableBody{display:table-row-group;padding:0;}
+  #kt_modal_add_factor #itemTableBody tr{display:table-row;background:#fff;}
+  #kt_modal_add_factor #itemTableBody td{
+    display:table-cell;vertical-align:middle;text-align:center;padding:9px 5px !important;
+    border-bottom:1px solid var(--iv-border) !important;font-weight:400;font-size:12px;
+  }
+  #kt_modal_add_factor #itemTableBody td:first-child{font-size:12px;font-weight:700;text-align:right;padding-right:12px !important;}
+  #kt_modal_add_factor #itemTableBody td::before{display:none !important;}
+  #kt_modal_add_factor #itemTableBody td input{font-size:12px;}
+  #kt_modal_add_factor .invoice-v2-table th:nth-child(1){width:32%;}
+  #kt_modal_add_factor .invoice-v2-table th:nth-child(2){width:11%;}
+  #kt_modal_add_factor .invoice-v2-table th:nth-child(3){width:19%;}
+  #kt_modal_add_factor .invoice-v2-table th:nth-child(4){width:26%;}
+  #kt_modal_add_factor .invoice-v2-table th:nth-child(5){width:12%;}
+  #kt_modal_add_factor .invoice-v2-table-wrap{overflow-x:auto;}
+}
+@media (max-width:359px){
+  #kt_modal_add_factor .invoice-v2-body{padding:8px !important;}
+  #kt_modal_add_factor .invoice-v2-panel{padding:11px;}
+  #kt_modal_add_factor .invoice-v2-heading p{display:none;}
+  #kt_modal_add_factor .invoice-v2-header{padding:10px 12px !important;}
+}
+@media (prefers-reduced-motion:reduce){
+  #kt_modal_add_factor *{scroll-behavior:auto !important;transition:none !important;}
+}
+
+/* Preserve conditional tax/loading visibility despite scoped flex styles. */
+#kt_modal_add_factor [hidden] {display:none !important;}
+    </style>
     <!--end::Global Stylesheets Bundle-->
+
+    <!-- Studio V6: scoped restoration for shared customer and payment dialogs only -->
+    <style id="studio-shared-modals-v6">
+/* Studio Payment Modal V2 — 100% scoped to #m_SetPaidPrice.
+   Keep Metronic styles, old IDs, API functions and invoice V2 unchanged. */
+#m_SetPaidPrice{
+  --sp-primary:#4659d8;--sp-primary-dark:#3648ba;--sp-soft:#f0f3ff;
+  --sp-text:#182843;--sp-muted:#718098;--sp-line:#e2e9f2;
+  --sp-bg:#f6f8fc;--sp-white:#fff;--sp-radius:14px;
+  direction:rtl;text-align:right;color:var(--sp-text);
+}
+#m_SetPaidPrice .st-pay-dialog{
+  width:calc(100% - 16px);max-width:720px;margin:8px auto;
+  height:calc(100vh - 16px);height:calc(100dvh - 16px);
+  min-height:0;align-items:center;
+}
+#m_SetPaidPrice .st-pay-content{
+  width:100%;max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);
+  min-height:0;overflow:hidden;display:flex;flex-direction:column;
+  background:var(--sp-white);border:1px solid var(--sp-line);
+  border-radius:18px;box-shadow:0 22px 70px rgba(22,40,71,.21);
+}
+#m_SetPaidPrice .st-pay-header{
+  display:flex;justify-content:space-between;align-items:center;
+  flex:0 0 auto;gap:12px;padding:15px 18px !important;
+  margin:0;border-bottom:1px solid var(--sp-line);background:#fff;
+}
+#m_SetPaidPrice .st-pay-heading{display:flex;align-items:center;gap:12px;min-width:0;}
+#m_SetPaidPrice .st-pay-heading-icon{
+  width:43px;height:43px;min-width:43px;display:flex;align-items:center;justify-content:center;
+  background:var(--sp-soft);border-radius:12px;color:var(--sp-primary);font-size:18px;
+}
+#m_SetPaidPrice #header_modalSetPay{
+  font-size:17px;line-height:1.6;margin:0;color:var(--sp-text);font-weight:800;overflow-wrap:anywhere;
+}
+#m_SetPaidPrice .st-pay-heading p{font-size:11px;margin:3px 0 0;line-height:1.65;color:var(--sp-muted);}
+#m_SetPaidPrice .st-pay-close{
+  width:39px;height:39px;min-width:39px;display:flex;align-items:center;justify-content:center;
+  border:1px solid var(--sp-line);background:#fff;color:#6f7e92;border-radius:10px;
+  font-size:24px;line-height:1;cursor:pointer;transition:background .15s;
+}
+#m_SetPaidPrice .st-pay-close:hover{background:var(--sp-bg);color:var(--sp-text);}
+#m_SetPaidPrice .st-pay-body{
+  flex:1 1 auto;min-height:0;margin:0;padding:13px !important;
+  overflow-y:auto !important;overflow-x:hidden !important;overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;background:var(--sp-bg);scrollbar-width:thin;
+}
+#m_SetPaidPrice .st-pay-panel{
+  border:1px solid var(--sp-line);background:#fff;border-radius:var(--sp-radius);
+  padding:14px;margin:0 0 12px;min-width:0;
+}
+#m_SetPaidPrice .st-pay-section-title{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+#m_SetPaidPrice .st-pay-step{
+  height:31px;width:31px;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  border-radius:10px;background:var(--sp-soft);color:var(--sp-primary);font-size:13px;font-weight:800;
+}
+#m_SetPaidPrice .st-pay-section-title strong{display:block;font-weight:800;font-size:13px;color:var(--sp-text);}
+#m_SetPaidPrice .st-pay-section-title small{display:block;font-size:11px;line-height:1.6;color:var(--sp-muted);margin-top:2px;}
+#m_SetPaidPrice .st-pay-modes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;}
+#m_SetPaidPrice .st-pay-mode{
+  min-height:47px;display:flex;align-items:center;justify-content:center;gap:8px;
+  border:1px solid #dbe2ed;border-radius:10px;background:#fff;color:#43526a;
+  font-weight:700;font-size:13px;cursor:pointer;padding:10px;text-align:center;transition:all .15s;
+}
+#m_SetPaidPrice .st-pay-mode i{font-size:15px;color:#8390a5;}
+#m_SetPaidPrice .st-pay-modes .btn-check:checked + .st-pay-mode{
+  background:var(--sp-primary);color:#fff;border-color:var(--sp-primary);box-shadow:0 3px 10px rgba(70,89,216,.2);
+}
+#m_SetPaidPrice .st-pay-modes .btn-check:checked + .st-pay-mode i{color:#fff;}
+#m_SetPaidPrice .btn-check:focus-visible + label{outline:3px solid rgba(70,89,216,.25);outline-offset:2px;}
+#m_SetPaidPrice .st-pay-form-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;}
+#m_SetPaidPrice .st-pay-field{display:flex;flex-direction:column;min-width:0;gap:6px;margin-bottom:13px;}
+#m_SetPaidPrice .st-pay-form-grid .st-pay-field{margin-bottom:0;}
+#m_SetPaidPrice .st-pay-field>label{
+  display:block;font-size:12px;font-weight:700;line-height:1.6;color:#3d4e68;
+  margin:0;padding:0;
+}
+#m_SetPaidPrice .st-pay-required{color:#dc3545;font-size:14px;margin-inline-start:3px;}
+#m_SetPaidPrice .st-pay-optional{font-size:10px;color:#96a3b7;font-weight:400;}
+#m_SetPaidPrice .st-pay-field .form-control,#m_SetPaidPrice .st-pay-field .form-select{
+  min-width:0;width:100%;height:46px;min-height:46px;max-width:100%;margin:0 !important;
+  border:1px solid #d9e1ec;background:#fff;color:var(--sp-text);
+  border-radius:10px;font-size:14px;padding:10px 12px;box-shadow:none;
+  font-family:inherit;text-align:right;
+}
+#m_SetPaidPrice .st-pay-field input[type="time"]{direction:ltr;text-align:center;}
+#m_SetPaidPrice .st-pay-field textarea.form-control{
+  height:auto;min-height:105px;resize:vertical;line-height:1.9;white-space:pre-wrap;
+}
+#m_SetPaidPrice .st-pay-field .form-control:focus,#m_SetPaidPrice .st-pay-field .form-select:focus{
+  border-color:var(--sp-primary);background:#fff;box-shadow:0 0 0 3px rgba(70,89,216,.11);
+}
+#m_SetPaidPrice .st-pay-money-wrap{position:relative;min-width:0;}
+#m_SetPaidPrice .st-pay-money-wrap .form-control{
+  font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;padding-inline-end:62px !important;
+}
+#m_SetPaidPrice .st-pay-money-wrap>span{
+  position:absolute;inset-inline-end:12px;top:50%;transform:translateY(-50%);
+  color:#65738a;background:#f1f3f8;border-radius:6px;padding:3px 7px;font-size:11px;pointer-events:none;
+}
+#m_SetPaidPrice .st-pay-status{
+  display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap;padding:14px;
+  border-radius:12px;border:1px solid #cddfff;margin-bottom:12px;background:#f0f7ff;
+}
+#m_SetPaidPrice #depositPaidInfo{background:#effcf4;border-color:#bfeacc;}
+#m_SetPaidPrice .st-pay-status-icon{font-size:18px;line-height:1.4;}
+#m_SetPaidPrice .st-pay-status .flex-grow-1{min-width:160px;flex:1;}
+#m_SetPaidPrice .st-pay-status p{font-size:11px;line-height:1.7;margin:0;}
+#m_SetPaidPrice .st-pay-status .btn{font-size:11px;min-height:37px;white-space:nowrap;}
+#m_SetPaidPrice .st-pay-sms-field{margin-top:15px;}
+#m_SetPaidPrice .st-pay-token-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:5px;}
+#m_SetPaidPrice .st-pay-token-row span{font-size:10px;color:var(--sp-muted);}
+#m_SetPaidPrice .st-pay-token{
+  border:1px solid #cdd8fa;border-radius:7px;background:#f6f8ff;color:#435bc6;
+  font-size:11px;font-weight:600;padding:4px 9px;cursor:pointer;direction:rtl;
+}
+#m_SetPaidPrice .st-pay-token.is-present{background:#dce5ff;border-color:#7990ef;color:#3148b2;}
+#m_SetPaidPrice #KeyforPaySMSText{min-height:0;margin:0;font-size:11px;line-height:1.6;}
+#m_SetPaidPrice .st-pay-recipient-group{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+#m_SetPaidPrice .st-pay-recipient{
+  display:flex;gap:8px;justify-content:center;align-items:center;min-height:44px;
+  border-radius:9px;border:1px solid var(--sp-line);background:#fff;
+  color:#4b5a70;font-size:13px;font-weight:700;cursor:pointer;
+}
+#m_SetPaidPrice .st-pay-recipient-group .btn-check:checked+.st-pay-recipient{
+  color:#06744b;background:#e8fbf2;border-color:#42be8a;
+}
+#m_SetPaidPrice .st-pay-switch-row{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  margin:0 !important;padding:13px 0 !important;min-height:60px;
+  border-bottom:1px solid var(--sp-line);
+}
+#m_SetPaidPrice .st-pay-switch-row:last-child{border:0;}
+#m_SetPaidPrice .st-pay-switch-row label{
+  cursor:pointer;display:flex;flex:1;flex-direction:column;gap:3px;min-width:0;
+  font-size:12px;line-height:1.5;margin:0;color:#2b3950;
+}
+#m_SetPaidPrice .st-pay-switch-row label strong{font-size:12px;color:var(--sp-text);}
+#m_SetPaidPrice .st-pay-switch-row label small{font-size:11px;line-height:1.6;color:var(--sp-muted);}
+#m_SetPaidPrice .st-pay-switch-row .form-check-input{
+  flex:0 0 auto;margin:0 !important;float:none !important;width:42px;height:23px;
+  cursor:pointer;background-position:left center;
+}
+#m_SetPaidPrice .st-pay-switch-row .form-check-input:checked{background-color:var(--sp-primary);border-color:var(--sp-primary);}
+#m_SetPaidPrice #reminderFields{padding-top:12px;}
+#m_SetPaidPrice .st-pay-reminder-card{
+  border:1px solid var(--sp-line);border-radius:12px;background:#fbfcff;
+  padding:13px;margin:0 0 12px;
+}
+#m_SetPaidPrice .st-pay-expiry-card{background:#fffafa;border-color:#fae1e2;}
+#m_SetPaidPrice .st-pay-miniheading{display:flex;align-items:center;gap:7px;margin-bottom:13px;color:#354b66;font-size:12px;}
+#m_SetPaidPrice .st-pay-order{
+  width:24px;height:24px;border-radius:7px;background:#e6ebff;color:var(--sp-primary);
+  display:inline-flex;align-items:center;justify-content:center;font-weight:800;
+}
+#m_SetPaidPrice .st-pay-date-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;}
+#m_SetPaidPrice .st-pay-hint{font-size:11px;color:#5f74c5;margin-top:3px;}
+#m_SetPaidPrice .st-pay-warning{
+  display:flex;align-items:flex-start;gap:8px;color:#b45309;font-size:11px;line-height:1.8;
+  padding:10px;background:#fff6e8;border:1px solid #f9d9ab;border-radius:9px;
+}
+#m_SetPaidPrice .st-pay-footer{
+  flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:9px;margin:0;padding:12px 14px !important;
+  background:#fff;border-top:1px solid var(--sp-line);
+}
+#m_SetPaidPrice .st-pay-footer-note{display:none;align-items:center;gap:6px;color:var(--sp-muted);font-size:11px;}
+#m_SetPaidPrice .st-pay-footer-actions{display:flex;gap:8px;align-items:center;justify-content:stretch;width:100%;}
+#m_SetPaidPrice .st-pay-footer .btn{
+  border-radius:10px;min-height:44px;line-height:1.5;padding:10px 13px;font-weight:700;
+  font-size:12px;box-shadow:none;margin:0 !important;display:flex;align-items:center;justify-content:center;gap:7px;
+}
+#m_SetPaidPrice .st-pay-footer .st-pay-cancel{border:1px solid var(--sp-line);background:#f5f7fa;color:#65758f;flex:0 0 auto;}
+#m_SetPaidPrice .st-pay-footer .st-pay-submit{flex:1;background:var(--sp-primary);border-color:var(--sp-primary);color:#fff;}
+#m_SetPaidPrice .st-pay-footer .st-pay-submit:hover{background:var(--sp-primary-dark);}
+#m_SetPaidPrice .st-pay-footer [style*="display:none"],#m_SetPaidPrice .st-pay-footer [style*="display: none"]{display:none !important;}
+#m_SetPaidPrice .st-pay-footer .st-pay-submit:disabled{opacity:.55;cursor:not-allowed;}
+/* Mid and larger screens */
+@media(min-width:540px){
+  #m_SetPaidPrice .st-pay-body{padding:18px !important;}
+  #m_SetPaidPrice .st-pay-panel{padding:18px;}
+  #m_SetPaidPrice .st-pay-form-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;}
+  #m_SetPaidPrice .st-pay-full{grid-column:1/-1;}
+  #m_SetPaidPrice .st-pay-date-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+  #m_SetPaidPrice .st-pay-footer-note{display:flex;}
+  #m_SetPaidPrice .st-pay-footer-actions{width:auto;min-width:310px;}
+}
+/* Mobile: top-aligned modal and only its body scrolls, header/footer always visible */
+@media(max-width:575.98px){
+  #m_SetPaidPrice .st-pay-dialog.modal-dialog-centered{
+    margin:6px auto !important;width:calc(100% - 12px) !important;
+    max-width:calc(100% - 12px) !important;
+    height:calc(100vh - 12px);height:calc(100dvh - 12px);
+    align-items:flex-start !important;min-height:0 !important;
+  }
+  #m_SetPaidPrice .st-pay-content{
+    max-height:calc(100vh - 12px);max-height:calc(100dvh - 12px);
+    border-radius:14px;
+  }
+  #m_SetPaidPrice .st-pay-header{padding:11px 12px !important;}
+  #m_SetPaidPrice .st-pay-heading-icon{width:36px;height:36px;min-width:36px;font-size:15px;}
+  #m_SetPaidPrice #header_modalSetPay{font-size:15px;}
+  #m_SetPaidPrice .st-pay-heading p{font-size:10px;}
+  #m_SetPaidPrice .st-pay-body{padding:10px !important;}
+  #m_SetPaidPrice .st-pay-panel{padding:12px;margin-bottom:9px;}
+  #m_SetPaidPrice .st-pay-footer{padding:9px 11px !important;}
+  #m_SetPaidPrice .st-pay-footer-actions{width:100%;}
+  #m_SetPaidPrice .st-pay-mode{font-size:12px;}
+  #m_SetPaidPrice .st-pay-field .form-control,#m_SetPaidPrice .st-pay-field .form-select{font-size:16px;}
+}
+@media(max-width:359.98px){
+  #m_SetPaidPrice .st-pay-mode{padding:8px 6px;font-size:11px;}
+  #m_SetPaidPrice .st-pay-heading p{display:none;}
+  #m_SetPaidPrice .st-pay-footer .btn{padding:9px 10px;font-size:11px;}
+  #m_SetPaidPrice .st-pay-token{font-size:10px;padding:5px 7px;}
+}
+@media(prefers-reduced-motion:reduce){
+  #m_SetPaidPrice .st-pay-mode,#m_SetPaidPrice .st-pay-close{transition:none;}
+}
+
+/* Check payment V3 — strictly scoped to payment modal; Invoice V2 styles unchanged. */
+#m_SetPaidPrice #stChequePanel[hidden],#m_SetPaidPrice #stChequeMessage[hidden]{display:none!important;}
+#m_SetPaidPrice .st-cheque-panel{
+  border:1px solid #cbd7f9;background:linear-gradient(180deg,#fafbff,#fff 82%);
+  border-radius:13px;margin-top:15px;padding:12px;min-width:0;
+}
+#m_SetPaidPrice .st-cheque-head{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:13px;}
+#m_SetPaidPrice .st-cheque-head h3{color:#24355e;font-weight:800;font-size:14px;margin:0 0 4px;display:flex;align-items:center;gap:6px;}
+#m_SetPaidPrice .st-cheque-head p{color:#70819b;font-size:11px;line-height:1.8;margin:0;}
+#m_SetPaidPrice .st-cheque-add{
+  border:1px solid #bccbff;color:#4055ca;background:#edf1ff;font-weight:800;
+  border-radius:10px;min-height:42px;padding:8px 13px;display:inline-flex;gap:7px;align-items:center;justify-content:center;
+  cursor:pointer;font-size:12px;
+}
+#m_SetPaidPrice .st-cheque-add:hover{background:#dfe7ff;}
+#m_SetPaidPrice .st-cheque-add:disabled{opacity:.5;cursor:not-allowed;}
+#m_SetPaidPrice .st-cheque-list{display:grid;gap:12px;min-width:0;}
+#m_SetPaidPrice .st-cheque-card{background:#fff;border:1px solid #dce3ef;border-radius:12px;overflow:hidden;min-width:0;}
+#m_SetPaidPrice .st-cheque-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;
+  border-bottom:1px solid #e8edf5;background:#f6f8fe;}
+#m_SetPaidPrice .st-cheque-card-title{display:flex;align-items:center;gap:6px;font-weight:800;font-size:12px;color:#2b3c6f;}
+#m_SetPaidPrice .st-cheque-remove{display:inline-flex;align-items:center;gap:6px;justify-content:center;border:0;border-radius:8px;background:#fff0f2;color:#b42336;
+  font-size:11px;min-height:34px;padding:6px 9px;cursor:pointer;}
+#m_SetPaidPrice .st-cheque-remove:hover{background:#ffe1e6;}
+#m_SetPaidPrice .st-cheque-fields{padding:12px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;}
+#m_SetPaidPrice .st-cheque-field{min-width:0;display:flex;flex-direction:column;gap:6px;}
+#m_SetPaidPrice .st-cheque-field label{font-weight:700;font-size:12px;line-height:1.6;color:#344663;margin:0;}
+#m_SetPaidPrice .st-cheque-field label span{color:#d92d20;}
+#m_SetPaidPrice .st-cheque-field label em{color:#9aa4b6;font-weight:400;font-size:10px;font-style:normal;}
+#m_SetPaidPrice .st-cheque-field .form-control{width:100%;min-width:0;height:46px;min-height:46px;border-radius:9px;border:1px solid #d9e1ee;
+  margin:0!important;background:#fff;color:#192b48;font-size:16px;font-family:inherit;padding:10px 12px;text-align:right;box-shadow:none;}
+#m_SetPaidPrice .st-cheque-field .form-control:focus{border-color:#4659d8;outline:none;box-shadow:0 0 0 3px #4659d81c;}
+#m_SetPaidPrice .st-cheque-field .form-control::placeholder{color:#a2aec2;font-size:12px;}
+#m_SetPaidPrice .st-cheque-money{position:relative;min-width:0;}
+#m_SetPaidPrice .st-cheque-money small{position:absolute;inset-inline-end:10px;top:50%;transform:translateY(-50%);font-size:10px;
+  padding:4px 6px;border-radius:5px;background:#f0f3f8;color:#697891;pointer-events:none;}
+#m_SetPaidPrice .st-cheque-money .form-control{padding-inline-end:56px!important;font-variant-numeric:tabular-nums;font-weight:800;}
+#m_SetPaidPrice .st-cheque-summary{margin-top:12px;padding:13px;background:#eaf9f3;border:1px solid #b9e6d0;border-radius:11px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+#m_SetPaidPrice .st-cheque-summary-label{display:flex;flex-direction:column;gap:3px;}
+#m_SetPaidPrice .st-cheque-summary-label strong{font-weight:800;color:#176346;font-size:12px;}
+#m_SetPaidPrice .st-cheque-summary-label small{color:#52826e;font-size:11px;}
+#m_SetPaidPrice #stChequeTotal{font-size:17px;font-weight:900;color:#116342;}
+#m_SetPaidPrice .st-cheque-message{margin:10px 0 0;padding:10px 12px;background:#fff2f1;border:1px solid #ffb7b4;color:#ac2620;
+  border-radius:9px;font-size:12px;line-height:1.8;}
+#m_SetPaidPrice .st-cheque-policy{font-size:11px;color:#7d5b23;background:#fff9ec;border:1px solid #f5dfb9;
+  border-radius:9px;padding:10px;margin-top:10px;line-height:1.8;display:flex;align-items:flex-start;gap:7px;}
+#m_SetPaidPrice #pay_PaidPrice[readonly]{background:#f0f4fb!important;color:#4659d8!important;cursor:default;}
+@media(min-width:560px){
+  #m_SetPaidPrice .st-cheque-panel{padding:16px;}
+  #m_SetPaidPrice .st-cheque-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;}
+  #m_SetPaidPrice .st-cheque-description{grid-column:1/-1;}
+}
+@media(max-width:359.98px){
+  #m_SetPaidPrice .st-cheque-head{flex-direction:column;}
+  #m_SetPaidPrice .st-cheque-add{width:100%;}
+  #m_SetPaidPrice .st-cheque-summary{align-items:flex-start;flex-direction:column;}
+}
+/* Date picker must overlay the modal body on narrow screens, not behind it. */
+#m_SetPaidPrice .st-cheque-card input[data-field="dueDate"]{direction:ltr;text-align:center;}
+@media(prefers-reduced-motion:reduce){#m_SetPaidPrice .st-cheque-add{transition:none;}}
+
+/* Studio Family V4 — Scoped to #modal_addedit_family; other pages untouched. */
+#modal_addedit_family{--sf-primary:#4659d8;--sf-ink:#17243a;--sf-muted:#697790;--sf-line:#e2e8f2;--sf-bg:#f7f9fd;--sf-surface:#fff;--sf-radius:16px;color:var(--sf-ink);font-family:inherit;text-align:right;direction:rtl}
+#modal_addedit_family .sf-family-dialog{width:min(920px,calc(100% - 32px));max-width:920px;margin:16px auto}
+#modal_addedit_family .sf-family-content{border:1px solid #e1e7f0;border-radius:19px;box-shadow:0 26px 85px rgba(23,36,58,.2);overflow:hidden;max-height:calc(100dvh - 32px);background:#fff}
+#modal_addedit_family .sf-family-header{padding:16px 22px;display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:12px;background:#fff;border-bottom:1px solid var(--sf-line);flex-shrink:0}
+#modal_addedit_family .sf-family-heading{display:flex;align-items:center;gap:12px;min-width:0}
+#modal_addedit_family .sf-family-heading-icon{width:43px;height:43px;border-radius:13px;background:#edf0ff;color:var(--sf-primary);display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+#modal_addedit_family .sf-family-title{font-size:18px;line-height:1.5;font-weight:800;margin:0;color:var(--sf-ink)}
+#modal_addedit_family .sf-family-subtitle{font-size:11px;line-height:1.6;margin:3px 0 0;color:var(--sf-muted)}
+#modal_addedit_family .sf-family-close{width:38px;height:38px;border:1px solid var(--sf-line);border-radius:10px;background:#fff;color:#7e8aa0;font-size:16px;display:grid;place-items:center;cursor:pointer;flex:none}
+#modal_addedit_family .sf-family-close:hover{background:#f3f6fb;color:#17243a}
+#modal_addedit_family .sf-family-body{min-height:0;flex:1;overflow-x:hidden;overflow-y:auto;padding:18px 22px 22px;background:var(--sf-bg);scrollbar-width:thin}
+#modal_addedit_family .sf-family-section{padding:18px;background:var(--sf-surface);border:1px solid var(--sf-line);border-radius:var(--sf-radius);margin-bottom:14px;box-shadow:0 1px 3px rgba(20,35,58,.025)}
+#modal_addedit_family .sf-family-section:last-child{margin-bottom:0}
+#modal_addedit_family .sf-family-section-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:17px}
+#modal_addedit_family .sf-family-section-head h3{margin:0;font-size:14px;font-weight:800;color:var(--sf-ink);line-height:1.7}
+#modal_addedit_family .sf-family-step{width:25px;height:25px;border-radius:8px;background:#eef1ff;color:var(--sf-primary);font-weight:800;font-size:12px;display:grid;place-items:center;flex:none}
+#modal_addedit_family .sf-required-note,#modal_addedit_family .sf-section-hint{font-size:11px;color:var(--sf-muted);margin-inline-start:auto}
+#modal_addedit_family .sf-required-note{color:#b45309;background:#fff8e9;border-radius:8px;padding:5px 9px}
+#modal_addedit_family .sf-family-grid{display:grid;gap:13px;min-width:0}
+#modal_addedit_family .sf-family-grid--3{grid-template-columns:repeat(3,minmax(0,1fr))}
+#modal_addedit_family .sf-family-grid--2{grid-template-columns:repeat(2,minmax(0,1fr))}
+#modal_addedit_family .sf-field--span2{grid-column:span 2}
+#modal_addedit_family .sf-field--full{grid-column:1/-1}
+#modal_addedit_family .sf-field{min-width:0;display:flex;flex-direction:column;gap:6px}
+#modal_addedit_family .sf-field label{font-size:12px;font-weight:700;color:#34445f;margin:0}
+#modal_addedit_family .sf-star{color:#d92647}
+#modal_addedit_family .sf-field .form-control,#modal_addedit_family .sf-field .form-select{font-family:inherit;font-size:13px;border:1px solid #dce4ef;background:#fff;border-radius:10px;min-height:44px;height:44px;width:100%;padding:9px 12px;line-height:1.7;color:var(--sf-ink);box-shadow:none;text-align:right;min-width:0}
+#modal_addedit_family .sf-field .form-control::placeholder{color:#a1acc0}
+#modal_addedit_family .sf-field .form-control:focus,#modal_addedit_family .sf-field .form-select:focus{border-color:#596de9;box-shadow:0 0 0 3px rgba(70,89,216,.12);outline:0}
+#modal_addedit_family .sf-field .sf-family-textarea{height:auto;min-height:82px;resize:vertical}
+#modal_addedit_family .sf-family-parents{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch}
+#modal_addedit_family .sf-parent-card{min-width:0;border:1px solid var(--sf-line);border-radius:13px;padding:14px;background:#fcfdff}
+#modal_addedit_family .sf-parent-card--mother{border-top:3px solid #ec9cbd}
+#modal_addedit_family .sf-parent-card--father{border-top:3px solid #8fa9e9}
+#modal_addedit_family .sf-parent-title{display:flex;align-items:center;gap:9px;margin-bottom:13px;font-size:13px;color:var(--sf-ink)}
+#modal_addedit_family .sf-parent-title>span:last-child{margin-inline-start:auto;color:var(--sf-muted);font-size:11px}
+#modal_addedit_family .sf-parent-icon{width:29px;height:29px;display:grid;place-items:center;border-radius:9px;font-size:18px;font-weight:800;background:#f8eaf1;color:#ba3b79}
+#modal_addedit_family .sf-parent-card--father .sf-parent-icon{background:#e9f0ff;color:#315caa}
+#modal_addedit_family .sf-family-section-head--with-action{margin-bottom:13px}
+#modal_addedit_family .sf-family-add-child{margin-inline-start:auto;display:inline-flex;gap:7px;justify-content:center;align-items:center;min-height:38px;border:1px solid #cfd9ff;background:#eef1ff;color:var(--sf-primary);border-radius:9px;padding:7px 13px;font-size:12px;font-weight:800;cursor:pointer}
+#modal_addedit_family .sf-family-add-child:hover{background:#e2e9ff}
+#modal_addedit_family .sf-family-child-wrap{overflow-x:auto;max-width:100%}
+#modal_addedit_family #tbChild{border:0;border-collapse:separate;border-spacing:0 6px;width:100%;min-width:0;margin:0}
+#modal_addedit_family #tbChild:not(.sf-has-children){display:none}
+#modal_addedit_family #tbChild th{font-size:11px;background:#f1f4fa;color:#60708b;border:0;text-align:right;font-weight:700;padding:10px}
+#modal_addedit_family #tbChild td{border:0;border-bottom:1px solid #e9edf5;text-align:right;vertical-align:middle;padding:9px 5px}
+#modal_addedit_family #tbChild input.form-control,#modal_addedit_family #tbChild select{width:100%;min-width:0;height:40px;min-height:40px;border:1px solid #dce4ef;border-radius:9px;font-size:12px;padding:6px 9px;text-align:right;background:#fff;color:var(--sf-ink)}
+#modal_addedit_family #tbChild td:first-child{min-width:120px}
+#modal_addedit_family #tbChild td:nth-child(2){min-width:124px}
+#modal_addedit_family #tbChild td:nth-child(3){min-width:126px}
+#modal_addedit_family #tbChild td:nth-child(4){min-width:130px}
+#modal_addedit_family #tbChild td:last-child{width:67px;text-align:center}
+#modal_addedit_family #tbChild .btn-remove{border:0;background:#fff0f2;color:#d62b47;border-radius:8px;padding:9px;font-size:12px;white-space:nowrap}
+#modal_addedit_family .sf-family-empty{padding:20px 10px;background:#fafbfe;border:1px dashed #d6dfeb;border-radius:12px;color:#7b89a1;text-align:center;font-size:12px;margin:0}
+#modal_addedit_family .sf-gender-control{position:relative;display:flex;align-items:stretch;justify-content:center;border:1px solid #dce4ef;border-radius:9px;background:#f0f3f8;padding:3px;min-width:116px;cursor:pointer;margin:0}
+#modal_addedit_family .sf-gender-control input{position:absolute;opacity:0;width:1px;height:1px}
+#modal_addedit_family .sf-gender-control span{display:grid;place-items:center;flex:1;text-align:center;min-height:32px;padding:4px 7px;font-size:12px;color:#66748b;border-radius:7px;transition:background .12s,box-shadow .12s}
+#modal_addedit_family .sf-gender-control input:checked~.sf-gender-girl{background:#fff;color:#b63b78;font-weight:800;box-shadow:0 1px 3px #ccd1de}
+#modal_addedit_family .sf-gender-control input:not(:checked)~.sf-gender-boy{background:#fff;color:#2455a1;font-weight:800;box-shadow:0 1px 3px #ccd1de}
+#modal_addedit_family .sf-gender-control:focus-within{outline:2px solid #8798ff;outline-offset:2px}
+#modal_addedit_family .sf-family-settings{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+#modal_addedit_family .sf-family-toggle-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;border-radius:12px;border:1px solid var(--sf-line);background:#fbfcff;cursor:pointer;min-width:0}
+#modal_addedit_family .sf-family-toggle-row span{display:flex;flex-direction:column;gap:3px;min-width:0}
+#modal_addedit_family .sf-family-toggle-row strong{font-size:12px;font-weight:800;color:var(--sf-ink)}
+#modal_addedit_family .sf-family-toggle-row small{font-size:11px;color:var(--sf-muted);line-height:1.7}
+#modal_addedit_family .sf-family-toggle-row .form-check-input{width:40px;height:22px;flex:none;margin:0;cursor:pointer}
+#modal_addedit_family .sf-family-tags-note{font-size:11px;color:var(--sf-muted);margin-bottom:12px;line-height:1.7}
+#modal_addedit_family #tagSelectorFamily{min-height:34px;text-align:right}
+#modal_addedit_family .sf-family-footer{display:flex;align-items:center;justify-content:flex-start;gap:9px;padding:13px 22px;border-top:1px solid var(--sf-line);background:#fff;flex-shrink:0}
+#modal_addedit_family .sf-family-footer .sf-family-save{min-height:44px;border-radius:10px;background:var(--sf-primary);border:1px solid var(--sf-primary);font-size:13px;font-weight:800;padding:8px 22px;display:inline-flex;align-items:center;gap:8px}
+#modal_addedit_family .sf-family-footer .sf-family-cancel{min-height:44px;border-radius:10px;font-size:13px;padding:8px 17px}
+#modal_addedit_family .sf-invalid{border-color:#db354b!important;box-shadow:0 0 0 3px rgba(219,53,75,.1)!important}
+@media(max-width:991.98px){#modal_addedit_family .sf-family-parents{grid-template-columns:1fr}#modal_addedit_family .sf-family-settings{grid-template-columns:1fr}}
+@media(max-width:575.98px){
+ #modal_addedit_family .sf-family-dialog{max-width:100%;width:100%;margin:0;min-height:100dvh}
+ #modal_addedit_family .sf-family-content{border-radius:0;max-height:100dvh;min-height:100dvh;border:0}
+ #modal_addedit_family .sf-family-header{padding:12px 14px}
+ #modal_addedit_family .sf-family-title{font-size:16px}
+ #modal_addedit_family .sf-family-heading-icon{width:39px;height:39px}
+ #modal_addedit_family .sf-family-body{padding:12px 12px 18px}
+ #modal_addedit_family .sf-family-section{padding:14px 12px;margin-bottom:10px;border-radius:13px}
+ #modal_addedit_family .sf-family-section-head{gap:7px;align-items:center}
+ #modal_addedit_family .sf-family-section-head h3{font-size:13px}
+ #modal_addedit_family .sf-required-note,#modal_addedit_family .sf-section-hint{width:100%;margin:0 34px 0 0;max-width:calc(100% - 34px)}
+ #modal_addedit_family .sf-family-grid--2{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ #modal_addedit_family .sf-family-grid--3{grid-template-columns:1fr;gap:11px}
+ #modal_addedit_family .sf-field--span2{grid-column:auto}
+ #modal_addedit_family .sf-field .form-control,#modal_addedit_family .sf-field .form-select{font-size:16px}
+ #modal_addedit_family .sf-parent-card{padding:11px}
+ #modal_addedit_family .sf-family-add-child{margin-inline-start:auto}
+ #modal_addedit_family #tbChild thead{display:none}
+ #modal_addedit_family #tbChild tbody{display:block}
+ #modal_addedit_family #tbChild tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:11px;background:#fff;border:1px solid #dfe6f1;border-radius:12px;margin:0 0 10px}
+ #modal_addedit_family #tbChild td{display:block;min-width:0!important;width:auto!important;padding:0;border:0;text-align:right!important}
+ #modal_addedit_family #tbChild td:before{content:attr(data-label);display:block;color:#5c6a83;font-size:11px;font-weight:700;margin-bottom:5px}
+ #modal_addedit_family #tbChild td:first-child,#modal_addedit_family #tbChild td:nth-child(4){grid-column:1/-1}
+ #modal_addedit_family #tbChild td:last-child{grid-column:1/-1}
+ #modal_addedit_family #tbChild .btn-remove{width:100%;height:39px}
+ #modal_addedit_family .sf-family-footer{padding:10px 12px calc(10px + env(safe-area-inset-bottom));gap:8px}
+ #modal_addedit_family .sf-family-footer .sf-family-save{flex:1;justify-content:center}
+}
+@media(max-width:340px){#modal_addedit_family .sf-family-grid--2{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){#modal_addedit_family *{scroll-behavior:auto!important;transition:none!important}}
+
+    </style>
 </head>
 <body id="kt_body" class="header-fixed header-tablet-and-mobile-fixed aside-enabled aside-fixed">
     <!--begin::Main-->
@@ -1062,7 +1747,7 @@
             <div class="wrapper d-flex flex-column flex-row-fluid" id="kt_wrapper">
                 <div id="kt_header" style="" class="header align-items-stretch">
                     <div class="container-fluid d-flex align-items-stretch justify-content-between">
-                        <div class="d-flex align-items-center d-lg-none ms-n3 me-1" title="Show aside menu">
+                        <div class="d-flex align-items-center d-lg-none ms-n3 me-1 studio-header-mobile-toggle" title="نمایش منو">
                             <div class="btn btn-icon btn-active-light-primary w-30px h-30px w-md-40px h-md-40px" id="kt_aside_mobile_toggle">
                                 <span class="svg-icon svg-icon-2x mt-1">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
@@ -1072,10 +1757,10 @@
                                 </span>
                             </div>
                         </div>
-                        <div class="d-flex align-items-center flex-grow-1 flex-lg-grow-0">
+                        <div class="d-flex align-items-center flex-grow-1 flex-lg-grow-0 studio-header-empty">
                         </div>
-                        <div class="d-flex align-items-stretch justify-content-between flex-lg-grow-1">
-                            <div class="d-flex align-items-center" id="kt_header_nav">
+                        <div class="d-flex align-items-stretch justify-content-between flex-lg-grow-1 studio-header-content">
+                            <div class="d-flex align-items-center studio-header-nav" id="kt_header_nav">
                                 <div data-kt-swapper="true" data-kt-swapper-mode="prepend" data-kt-swapper-parent="{default: '#kt_content_container', 'lg': '#kt_header_nav'}" class="page-title d-flex align-items-center flex-wrap me-3 mb-5 mb-lg-0">
                                     <h1 class="d-flex align-items-center text-dark fw-bolder fs-3 my-1" id="master_PageTitle">داشبورد</h1>
                                 </div>
@@ -1089,8 +1774,8 @@
 
 
                             </div>
-                            <div class="d-flex align-items-center flex-shrink-0">
-                                <div id="divAdminActions" class="d-flex align-items-center flex-shrink-0">
+                            <div class="d-flex align-items-center flex-shrink-0 studio-header-actions">
+                                <div id="divAdminActions" class="d-flex align-items-center flex-shrink-0 studio-header-actions-bar">
                                     <button hidden="hidden" class="btn btn-success me-2" onclick="exportExcel(this)" id="exportData">خروجی اکسل</button>
 
 
@@ -1106,7 +1791,7 @@
                                         ویرایش درخواست
                                     </button>
                                 </div>
-                                <div class="d-flex align-items-center ms-1 ms-lg-3">
+                                <div class="d-flex align-items-center ms-1 ms-lg-3 studio-header-tools">
                                     <button class="btn btn-icon btn-secondary position-relative me-2" id="btnMyFollowups" onclick="openMyFollowupsModal()" title="پیگیری‌های من">
                                         <i class="fas fa-bell"></i>
                                         <span id="myFuBadge" class="badge badge-circle badge-danger position-absolute top-0 start-100 translate-middle fs-9" style="display: none;">0</span>
@@ -1138,158 +1823,123 @@
             </div>
         </div>
     </div>
-    <div class="modal fade" id="m_SetPaidPrice">
-        <div class="modal-dialog modal-dialog-centered mw-450px">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h2 class="fw-bolder" id="header_modalSetPay">ثبت پرداختی</h2>
-                    <div onclick="CloseModalPayFactor()" class="btn btn-icon btn-sm btn-active-icon-primary">
-                        <span class="svg-icon svg-icon-1">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
-                                <rect opacity="0.5" x="6" y="17.3137" width="16" height="2" rx="1" transform="rotate(-45 6 17.3137)" fill="black" />
-                                <rect x="7.41422" y="6" width="16" height="2" rx="1" transform="rotate(45 7.41422 6)" fill="black" />
-                            </svg>
-                        </span>
+    <div class="modal fade" id="m_SetPaidPrice" tabindex="-1" aria-labelledby="header_modalSetPay" aria-hidden="true" dir="rtl">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable st-pay-dialog">
+            <div class="modal-content st-pay-content">
+                <div class="modal-header st-pay-header">
+                    <div class="st-pay-heading">
+                        <div class="st-pay-heading-icon"><i class="fa-solid fa-wallet" aria-hidden="true"></i></div>
+                        <div>
+                            <h2 class="fw-bolder" id="header_modalSetPay">ثبت پرداختی</h2>
+                            <p>اطلاعات پرداخت را وارد کنید؛ همه مبالغ به تومان هستند.</p>
+                        </div>
                     </div>
+                    <button type="button" onclick="CloseModalPayFactor()" class="st-pay-close" aria-label="بستن پنجره" title="بستن">&#215;</button>
                 </div>
-                <div class="modal-body py-10 px-lg-20">
-
-                    <!-- انتخاب نوع پرداخت -->
-                    <div class="mb-5">
-                        <label class="form-label fw-bold">نحوه پرداخت:</label>
-                        <div class="btn-group w-100" role="group">
+                <div class="modal-body st-pay-body">
+                    <section class="st-pay-panel st-pay-method-panel" aria-label="انتخاب نوع پرداخت">
+                        <div class="st-pay-section-title">
+                            <span class="st-pay-step">۱</span>
+                            <div><strong>نحوه دریافت وجه</strong><small>روش پرداخت را انتخاب کنید</small></div>
+                        </div>
+                        <div class="st-pay-modes" role="group" aria-label="نحوه پرداخت">
                             <input type="radio" class="btn-check" name="paymentType" id="payInPerson" autocomplete="off" checked onclick="togglePaymentFields()">
-                            <label class="btn btn-outline-primary w-50" for="payInPerson">حضوری</label>
-
+                            <label class="st-pay-mode" for="payInPerson"><i class="fa-solid fa-money-bill-wave" aria-hidden="true"></i> پرداخت حضوری</label>
                             <input type="radio" class="btn-check" name="paymentType" id="payOnline" autocomplete="off" onclick="togglePaymentFields()">
-                            <label class="btn btn-outline-primary w-50" for="payOnline">آنلاین</label>
+                            <label class="st-pay-mode" for="payOnline"><i class="fa-solid fa-link" aria-hidden="true"></i> لینک پرداخت آنلاین</label>
                         </div>
+                    </section>
+
+                    <!-- حضوری: original IDs, formatting hooks and dropdown loading unchanged -->
+                    <div id="payInPersonFields" class="st-pay-panel st-pay-fields-panel">
+                        <div class="st-pay-section-title"><span class="st-pay-step">۲</span><div><strong>جزئیات پرداخت حضوری</strong><small>مبلغ، زمان و حساب مقصد را ثبت کنید</small></div></div>
+                        <div class="st-pay-form-grid">
+                            <div class="st-pay-field st-pay-full">
+                                <label class="lbl-beiane-price" for="pay_PaidPrice">مبلغ پرداختی (تومان) <span class="st-pay-required">*</span></label>
+                                <div class="st-pay-money-wrap"><input type="text" inputmode="numeric" class="form-control" maxlength="15" id="pay_PaidPrice" onchange="TextFormatPrice(this)" onkeyup="TextFormatPrice(this)" placeholder="مثلاً ۵٬۰۰۰٬۰۰۰"><span>تومان</span></div>
+                            </div>
+                            <div class="st-pay-field"><label for="pay_Date">تاریخ <span class="st-pay-required">*</span></label><input class="form-control datepicker selectedShamsiDate" onchange="InputTextConvertNumberFromFarsiToEnglish(this)" id="pay_Date" placeholder="۱۴۰۵/۰۸/۲۰"></div>
+                            <div class="st-pay-field"><label for="pay_Time">ساعت <span class="st-pay-required">*</span></label><input type="time" id="pay_Time" class="form-control" placeholder="انتخاب زمان"></div>
+                            <div class="st-pay-field"><label for="pay_PaidType">طریقه پرداخت <span class="st-pay-required">*</span></label><select id="pay_PaidType" data-control="select" data-placeholder="نوع پرداخت" class="form-select form-select-solid fw-bolder"><option value="">انتخاب روش پرداخت</option></select></div>
+                            <div class="st-pay-field"><label for="pay_Cash_A_Bank">صندوق / بانک <span class="st-pay-required">*</span></label><select id="pay_Cash_A_Bank" data-control="select" data-placeholder="صندوق/بانک" class="form-select form-select-solid fw-bolder"><option value="">انتخاب حساب مقصد</option></select></div>
+                            <div class="st-pay-field"><label for="pay_RefNumber">شماره پیگیری <span class="st-pay-optional">اختیاری</span></label><input type="text" maxlength="20" id="pay_RefNumber" class="form-control" placeholder="در صورت وجود"></div>
+                            <div class="st-pay-field"><label for="pay_desc">توضیحات <span class="st-pay-optional">اختیاری</span></label><input type="text" placeholder="توضیح کوتاه درباره پرداخت" maxlength="1001" class="form-control" id="pay_desc"></div>
+                        </div>
+                        <!-- V3: Additional cheque details. Original payment fields and IDs remain unchanged. -->
+                        <section class="st-cheque-panel" id="stChequePanel" aria-label="مشخصات چک‌ها" hidden>
+                            <div class="st-cheque-head">
+                                <div>
+                                    <h3><i class="fa-solid fa-money-check-dollar" aria-hidden="true"></i> مشخصات چک‌های دریافتی</h3>
+                                    <p>برای هر فقره چک، شماره، سررسید، بانک، صاحب و مبلغ را وارد کنید.</p>
+                                </div>
+                                <button type="button" class="st-cheque-add" id="stChequeAdd"><i class="fa-solid fa-plus" aria-hidden="true"></i> افزودن چک دیگر</button>
+                            </div>
+                            <div class="st-cheque-list" id="stChequeList"></div>
+                            <div class="st-cheque-summary" role="status" aria-live="polite">
+                                <div class="st-cheque-summary-label"><strong>جمع مبالغ چک‌ها</strong><small id="stChequeCount">۰ فقره چک</small></div>
+                                <strong id="stChequeTotal">۰ تومان</strong>
+                            </div>
+                            <div class="st-cheque-policy"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> چک‌ها تا زمان وصول، بدهی مشتری را تسویه نمی‌کنند.</div>
+                            <p id="stChequeMessage" class="st-cheque-message" role="alert" hidden></p>
+                        </section>
                     </div>
 
-                    <!-- فرم دریافت حضوری -->
-                    <div id="payInPersonFields">
-                        <label class="fs-6 fw-bold mb-2 lbl-beiane-price">مبلغ پرداختی</label>
-                        <input type="text" class="form-control mb-3" maxlength="15" id="pay_PaidPrice" onchange="TextFormatPrice(this)" onkeyup="TextFormatPrice(this)" placeholder="مبلغ">
-                        <div class="row mb-3">
-                            <div class="col-md-6">
-                                <label>تاریخ</label>
-                                <input class="form-control datepicker selectedShamsiDate" onchange="InputTextConvertNumberFromFarsiToEnglish(this)" id="pay_Date">
+                    <!-- آنلاین: retained original SMS/reminder/cancellation IDs and callbacks -->
+                    <div id="payOnlineFields" style="display:none;">
+                        <div id="infoLabelsContainer" style="display:none;">
+                            <div id="depositSmsInfo" class="alert alert-info st-pay-status" role="status">
+                                <span class="st-pay-status-icon"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></span>
+                                <div class="flex-grow-1"><div class="fw-bold text-info fs-6 mb-1"></div><p class="fw-light text-muted mb-0">برای ارسال دوباره، ابتدا پیامک قبلی را لغو کنید.</p></div>
+                                <button type="button" class="btn btn-sm btn-outline-danger" onclick="cancelScheduleDepositSms(this);">لغو پیامک</button>
                             </div>
-                            <div class="col-md-6">
-                                <label>ساعت</label>
-                                <input type="time" id="pay_Time" class="form-control" placeholder="انتخاب زمان">
+                            <div id="depositPaidInfo" class="alert alert-success st-pay-status" role="status">
+                                <span class="st-pay-status-icon"><i class="fa-solid fa-circle-check" aria-hidden="true"></i></span>
+                                <div class="flex-grow-1"><div class="fw-bold text-success fs-6 mb-1"></div><p class="fw-light text-muted mb-0">پرداخت انجام شده؛ ارسال مجدد لینک غیرفعال است.</p></div>
                             </div>
-                        </div>
-                        <label class="fs-6 fw-bold mb-2">طریقه پرداخت</label>
-                        <select id="pay_PaidType" data-control="select" data-placeholder="نوع پرداخت" class="form-select form-select-solid fw-bolder mb-3">
-                        </select>
-                        <label class="fs-6 fw-bold mb-2">صندوق/بانک</label>
-                        <select id="pay_Cash_A_Bank" data-control="select" data-placeholder="صندوق/بانک" class="form-select form-select-solid fw-bolder mb-3">
-                        </select>
-
-                        <label class="fs-6 fw-bold mb-2">شماره پیگیری</label>
-                        <input type="text" maxlength="20" id="pay_RefNumber" class="form-control mb-3" placeholder="شماره پیگیری">
-
-                        <label class="fs-6 fw-bold mb-2">توضیحات</label>
-                        <input type="text" placeholder="توضیحات" maxlength="1001" class="form-control mb-3" id="pay_desc">
-                        <button onclick="SetPay(this)" id="btn_SetPaid" class="btn btn-success">ثبت پرداختی</button>
-                    </div>
-                    <!-- فرم پرداخت آنلاین -->
-                    <div id="payOnlineFields" style="display: none;">
-                        <div id="infoLabelsContainer" style="display: none;">
-                            <!-- لیبل پیامک بیعانه -->
-                            <div id="depositSmsInfo" class="alert alert-info d-flex align-items-center p-3 mb-3">
-                                <span class="svg-icon svg-icon-2hx text-info me-4">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none">
-                                        <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" />
-                                        <path d="M12 16v-5M12 8h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-                                    </svg>
-                                </span>
-                                <div class="flex-grow-1">
-                                    <div class="fw-bold text-info fs-6 mb-1">
-                                    </div>
-                                    <p class="fw-light text-muted mb-0">در صورت نیاز، می‌توانید عملیات ارسال را لغو کنید و پیامک جدیدی ارسال نمایید.</p>
-                                </div>
-                                <button class="btn btn-sm btn-outline-danger ms-3" onclick="cancelScheduleDepositSms(this);">لغو پیامک</button>
-                            </div>
-
-                            <!-- لیبل اطلاعات بیعانه پرداخت‌شده -->
-                            <div id="depositPaidInfo" class="alert alert-success d-flex align-items-center p-3 mb-3">
-                                <span class="svg-icon svg-icon-2hx text-success me-4">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none">
-                                        <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" />
-                                        <path d="M12 16v-5M12 8h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-                                    </svg>
-                                </span>
-                                <div class="flex-grow-1">
-                                    <div class="fw-bold text-success fs-6 mb-1">
-                                    </div>
-                                    <p class="fw-light text-muted mb-0">پس از پرداخت بیعانه، ارسال پیامک لینک بیعانه غیرفعال شده است.</p>
-                                </div>
-                            </div>
-
                         </div>
                         <div id="sendSMSDepositDiv">
-                            <label class="fs-6 fw-bold mb-2 lbl-beiane-price">مبلغ پرداختی (تومان)</label>
-                            <input type="text" class="form-control mb-3" maxlength="15" id="pay_PaidPriceOnline" onchange="TextFormatPrice(this)" onkeyup="TextFormatPrice(this)" placeholder="مبلغ">
-
-                            <label class="fs-6 fw-bold mb-2">متن پیامک اولیه</label>
-                            <textarea class="form-control mb-3" id="pay_smsMessage" rows="3" placeholder="متن پیامک را وارد کنید..."></textarea>
-
-                            <p class="text-danger fw-bold small" id="KeyforPaySMSText"></p>
-
-                            <label class="fs-6 fw-bold mb-2">ارسال به:</label>
-                            <div class="btn-group w-100 mb-3" role="group">
-                                <input type="radio" class="btn-check" name="sendTo" id="pay_sendToWoman" autocomplete="off">
-                                <label class="btn btn-outline-success w-50" for="pay_sendToWoman">خانم</label>
-                                <input type="radio" class="btn-check" name="sendTo" id="pay_sendToMan" autocomplete="off">
-                                <label class="btn btn-outline-success w-50" for="pay_sendToMan">آقا</label>
-                            </div>
-
-                            <div class="form-check form-switch mb-3">
-                                <input type="checkbox" class="form-check-input" id="termsCheckbox">
-                                <label class="form-check-label" for="termsCheckbox">قبل از پرداخت قوانین تایید شوند؟</label>
-                            </div>
-
-                            <div class="form-check form-switch mb-3">
-                                <input type="checkbox" class="form-check-input" id="reminderCheckbox" onclick="toggleReminderFields()">
-                                <label class="form-check-label" for="reminderCheckbox">ارسال پیامک یادآوری</label>
-                            </div>
-
-                            <div id="reminderFields" style="display: none;">
-                                <label class="fs-6 fw-bold mb-2">اولین پیامک یادآوری تا چه زمانی ارسال شود؟</label>
-                                <div class="row mb-2">
-                                    <div class="col-6">
-                                        <input class="form-control datepicker selectedShamsiDate" id="pay_firstReminderDate">
-                                    </div>
-                                    <div class="col-6">
-                                        <input type="time" id="pay_firstReminderTime" class="form-control" placeholder="انتخاب زمان">
+                            <section class="st-pay-panel st-pay-fields-panel">
+                                <div class="st-pay-section-title"><span class="st-pay-step">۲</span><div><strong>تنظیم لینک پرداخت</strong><small>لینک پرداخت همراه پیامک برای مشتری ارسال می‌شود</small></div></div>
+                                <div class="st-pay-field"><label class="lbl-beiane-price" for="pay_PaidPriceOnline">مبلغ پرداختی (تومان) <span class="st-pay-required">*</span></label><div class="st-pay-money-wrap"><input type="text" inputmode="numeric" class="form-control" maxlength="15" id="pay_PaidPriceOnline" onchange="TextFormatPrice(this)" onkeyup="TextFormatPrice(this)" placeholder="مثلاً ۵٬۰۰۰٬۰۰۰"><span>تومان</span></div></div>
+                                <div class="st-pay-field st-pay-sms-field"><label for="pay_smsMessage">متن پیامک اولیه <span class="st-pay-required">*</span></label><textarea class="form-control" id="pay_smsMessage" rows="4" placeholder="متن پیامک از تنظیمات سامانه بارگذاری می‌شود..."></textarea>
+                                    <div class="st-pay-token-row"><span>کلیدواژه‌ها:</span><button type="button" class="st-pay-token" data-st-pay-token="{{لینک}}">{{لینک}}</button><button type="button" class="st-pay-token" data-st-pay-token="{{مبلغ}}">{{مبلغ}}</button><button type="button" class="st-pay-token" data-st-pay-token="{{عنوان خانواده}}">{{عنوان خانواده}}</button></div>
+                                    <p class="text-danger fw-bold small" id="KeyforPaySMSText"></p>
+                                </div>
+                                <div class="st-pay-field" id="pay_sendSMSToDiv"><label id="pay_sendSMSToLabel">ارسال پیامک به <span class="st-pay-required">*</span></label>
+                                    <div class="st-pay-recipient-group" role="group" aria-label="گیرنده پیامک">
+                                        <input type="radio" class="btn-check" name="sendTo" id="pay_sendToWoman" autocomplete="off"><label for="pay_sendToWoman" class="st-pay-recipient"><i class="fa-solid fa-user" aria-hidden="true"></i> خانم</label>
+                                        <input type="radio" class="btn-check" name="sendTo" id="pay_sendToMan" autocomplete="off"><label for="pay_sendToMan" class="st-pay-recipient"><i class="fa-solid fa-user" aria-hidden="true"></i> آقا</label>
                                     </div>
                                 </div>
-                                <textarea class="form-control mb-3" id="firstReminderMessage" rows="2" placeholder="متن پیامک یادآوری اول را وارد کنید..."></textarea>
-                                <p class="text-info fw-bold small">{{لینک}}</p>
-
-                                <label class="fs-6 fw-bold mb-2">زمانی که پرداخت لغو می‌شود:</label>
-                                <div class="row mb-2">
-                                    <div class="col-6">
-                                        <input class="form-control datepicker selectedShamsiDate" id="pay_secondReminderDate">
+                            </section>
+                            <section class="st-pay-panel st-pay-options-panel">
+                                <div class="st-pay-section-title"><span class="st-pay-step">۳</span><div><strong>قوانین و یادآوری‌ها</strong><small>کنترل تأیید قوانین و زمان پایان لینک</small></div></div>
+                                <div class="st-pay-switch-row form-check form-switch"><label class="form-check-label" for="termsCheckbox"><strong>تأیید قوانین قبل از پرداخت</strong><small>مشتری ابتدا قوانین پروژه را تأیید کند</small></label><input type="checkbox" class="form-check-input" id="termsCheckbox"></div>
+                                <div class="st-pay-switch-row form-check form-switch"><label class="form-check-label" for="reminderCheckbox"><strong>ارسال پیامک یادآوری</strong><small>در صورت پرداخت‌نشدن لینک، پیامک یادآوری و لغو ارسال شود</small></label><input type="checkbox" class="form-check-input" id="reminderCheckbox" onclick="toggleReminderFields()"></div>
+                                <div id="reminderFields" style="display:none;">
+                                    <div class="st-pay-reminder-card">
+                                        <div class="st-pay-miniheading"><span class="st-pay-order">۱</span><strong>یادآوری اول</strong></div>
+                                        <div class="st-pay-field"><label>تاریخ و ساعت ارسال یادآوری</label><div class="st-pay-date-grid"><input class="form-control datepicker selectedShamsiDate" id="pay_firstReminderDate" placeholder="تاریخ یادآوری"><input type="time" id="pay_firstReminderTime" class="form-control" placeholder="ساعت"></div></div>
+                                        <div class="st-pay-field"><label for="firstReminderMessage">متن پیامک یادآوری</label><textarea class="form-control" id="firstReminderMessage" rows="3" placeholder="متن پیامک یادآوری اول را وارد کنید..."></textarea><div class="st-pay-hint">کلیدواژه: {{لینک}}</div></div>
                                     </div>
-                                    <div class="col-6">
-                                        <input type="time" id="pay_secondReminderTime" class="form-control" placeholder="انتخاب زمان">
+                                    <div class="st-pay-reminder-card st-pay-expiry-card">
+                                        <div class="st-pay-miniheading"><span class="st-pay-order">۲</span><strong>پایان مهلت پرداخت و پیامک لغو</strong></div>
+                                        <div class="st-pay-field"><label>تاریخ و ساعت پایان مهلت پرداخت</label><div class="st-pay-date-grid"><input class="form-control datepicker selectedShamsiDate" id="pay_secondReminderDate" placeholder="تاریخ لغو"><input type="time" id="pay_secondReminderTime" class="form-control" placeholder="ساعت"></div></div>
+                                        <div class="st-pay-field"><label for="secondReminderMessage">متن پیامک لغو</label><textarea class="form-control" id="secondReminderMessage" rows="3" placeholder="متن پیامک لغو نوبت را وارد کنید..."></textarea></div>
+                                        <div class="st-pay-warning"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> در صورت عدم پرداخت تا این زمان، نوبت طبق منطق سامانه به‌صورت خودکار لغو می‌شود.</div>
                                     </div>
                                 </div>
-                                <textarea class="form-control mb-3" id="secondReminderMessage" rows="2" placeholder="متن پیامک لغو نوبت را وارد کنید..."></textarea>
-                                <%--<p class="text-info fw-bold small">{{تاریخ نوبت}}-{{ساعت نوبت}}</p>--%>
-                                <p class="text-danger fw-bold small">در صورت عدم پرداخت تا این زمان، نوبت اتوماتیک لغو خواهد شد.</p>
-                            </div>
-
-                            <button class="btn btn-primary w-100" onclick="SendSMSPay(this);">ارسال پیامک</button>
+                            </section>
                         </div>
                     </div>
                 </div>
-                <div class="modal-footer flex-center">
-
-                    <button type="reset" class="btn btn-light me-3" onclick="CloseModalPayFactor()">بستن</button>
+                <div class="modal-footer st-pay-footer">
+                    <div class="st-pay-footer-note"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><span>ثبت امن اطلاعات پرداخت</span></div>
+                    <div class="st-pay-footer-actions">
+                        <button type="button" onclick="CloseModalPayFactor()" class="btn st-pay-cancel">انصراف</button>
+                        <button type="button" onclick="SetPay(this)" id="btn_SetPaid" class="btn btn-success st-pay-submit"><i class="fa-solid fa-check" aria-hidden="true"></i> ثبت پرداخت حضوری</button>
+                        <button type="button" onclick="SendSMSPay(this);" id="btn_SendSMSPay" class="btn btn-primary st-pay-submit" style="display:none;"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i> ارسال پیامک پرداخت</button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -1448,127 +2098,82 @@
         </div>
     </div>
     <%-- مدال ثبت خانواده --%>
-    <div class="modal fade" id="modal_addedit_family">
-        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable mw-650px">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h2 class="fw-bolder">افزون اطلاعات</h2>
-                    <div id="btn_closeFamily" class="btn btn-icon btn-sm btn-active-icon-primary">
-                        <span class="svg-icon svg-icon-1">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
-                                <rect opacity="0.5" x="6" y="17.3137" width="16" height="2" rx="1" transform="rotate(-45 6 17.3137)" fill="black" />
-                                <rect x="7.41422" y="6" width="16" height="2" rx="1" transform="rotate(45 7.41422 6)" fill="black" />
-                            </svg>
-                        </span>
-                    </div>
-                </div>
-                <div class="modal-body py-10 px-lg-17">
-                    <div class="scroll-y me-n7 pe-7" data-kt-scroll="true" data-kt-scroll-activate="{default: false, lg: true}" data-kt-scroll-max-height="auto" data-kt-scroll-offset="300px">
-                        <div class="row g-9 mb-7">
-                            <div class="col-md-3 fv-row">
-                                <input id="m_name" maxlength="20" class="form-control" placeholder="نام خانم" name="firstname" value="" />
-                            </div>
-                            <div class="col-md-3 fv-row">
-                                <input id="m_lastname" maxlength="30" onchange="ChangeTitleFamily()" class="form-control" placeholder="نام خانوادگی خانم" name="lastname" value="" />
-                            </div>
-                            <div class="col-md-3 fv-row">
-                                <input id="m_mobile" maxlength="11" class="form-control" placeholder="شماره همراه خانم" name="lastname" value="" />
-                            </div>
-                            <div class="col-md-3 fv-row">
-                                <input class="form-control datepicker selectedDateWithoutInitialValue" id="m_BirthDate" placeholder="تاریخ تولد خانم">
-                            </div>
-                        </div>
-                        <div class="row g-9 mb-7">
-                            <div class="col-md-3 fv-row">
-                                <input id="f_name" maxlength="20" class="form-control" placeholder="نام آقا" name="firstname" value="" />
-                            </div>
-                            <div class="col-md-3 fv-row">
-                                <input id="f_lastname" maxlength="30" onchange="ChangeTitleFamily()" class="form-control" placeholder="نام خانوادگی آقا" name="lastname" value="" />
-                            </div>
-                            <div class="col-md-3 fv-row">
-                                <input id="f_mobile" maxlength="11" class="form-control" placeholder="شماره همراه آقا" name="lastname" value="" />
-                            </div>
-                            <div class="col-md-3 fv-row">
-                                <input class="form-control datepicker selectedDateWithoutInitialValue" id="f_BirthDate" placeholder="تاریخ تولد آقا">
-                            </div>
-                        </div>
-                        <div class="row g-9 mb-7">
-                            <div class="col-md-4 fv-row">
-                                <input type="text" maxlength="50" id="f_title" class="form-control" placeholder="عنوان مشتری" />
-                            </div>
-                            <div class="col-md-4 fv-row">
-                                <input id="f_phone" maxlength="14" class="form-control" placeholder="شماره منزل" value="" />
-                            </div>
-                            <div class="col-md-4 fv-row">
-                                <input class="form-control datepicker selectedDateWithoutInitialValue" id="f_MarriageDate" placeholder="تاریخ ازدواج">
-                            </div>
-                        </div>
-                        <div class="row g-9 mb-7">
-                            <div class="form-container">
-                                <h3 class="text-center mb-4">افزودن اطلاعات فرزندان</h3>
-                                <!-- دکمه افزودن فرزند -->
-                                <div class="d-flex justify-content-end">
-                                    <button id="addRowButtonChild" class="btn btn-primary" style="margin: 7px">افزودن فرزند</button>
-                                </div>
-
-                                <!-- جدول -->
-                                <table id="tbChild" class="table table-bordered text-center">
-                                    <thead class="table-light">
-                                        <tr>
-                                            <th>نام</th>
-                                            <th>جنسیت</th>
-                                            <th>تاریخ تولد</th>
-                                            <th>بیمارستان</th>
-                                            <th>عملیات</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="childrenTableBody">
-                                        <!-- سطرها به صورت داینامیک اضافه می‌شوند -->
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                        <div class="row g-9 mb-7">
-                            <div class="col-md-4 fv-row">
-                                <div class="d-flex flex-stack">
-                                    <label class="form-check form-switch form-check-custom form-check-solid">
-                                        <input id="f_archive" class="form-check-input" name="billing" type="checkbox" value="1" checked="checked" />
-                                        <span class="form-check-label fw-bold text-muted" for="kt_modal_add_customer_billing">وضعیت</span>
-                                    </label>
-                                </div>
-                            </div>
-                            <div class="col-md-4 fv-row">
-                                <select id="f_InviteType">
-                                </select>
-                            </div>
-                            <div class="col-md-4 fv-row">
-                                <input type="text" id="f_address" class="form-control" placeholder="آدرس منزل" />
-                            </div>
-                        </div>
-                        <div class="row g-9 mb-7">
-                            <div class="col-md-8 fv-row">
-                                <div class="d-flex flex-stack">
-                                    <label class="form-check form-switch form-check-custom form-check-solid">
-                                        <input id="f_ClearingBed_WhenAccpetFromPanel" class="form-check-input" name="billing" type="checkbox" value="1" checked="checked" />
-                                        <span class="form-check-label fw-bold text-muted" for="kt_modal_add_customer_billing">برای تایید عکس و فیلم از طریق پنل مشتری باید تسویه باشند</span>
-                                    </label>
-                                </div>
-                            </div>
-
-                        </div>
-                        <div class="fv-row mb-15">
-                            <textarea type="text" id="f_desc" class="form-control" placeholder="توضیحات" name="description"></textarea>
-                        </div>
-                        <div class="fv-row mb-15">
-                            <div class="tag-selector" id="tagSelectorFamily">
-                                <!-- گروه‌ها اینجا رندر می‌شن -->
-                            </div>
+    <div class="modal fade sf-family-modal" id="modal_addedit_family" tabindex="-1" aria-labelledby="sfFamilyModalTitle" aria-hidden="true" dir="rtl">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable sf-family-dialog">
+            <div class="modal-content sf-family-content">
+                <div class="modal-header sf-family-header">
+                    <div class="sf-family-heading">
+                        <span class="sf-family-heading-icon"><i class="fa-solid fa-user-group" aria-hidden="true"></i></span>
+                        <div>
+                            <h2 id="sfFamilyModalTitle" class="sf-family-title">ثبت مشتری</h2>
+                            <p class="sf-family-subtitle">اطلاعات مشتری و اعضای خانواده را وارد کنید.</p>
                         </div>
                     </div>
+                    <button id="btn_closeFamily" class="sf-family-close" type="button" title="بستن" aria-label="بستن"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
                 </div>
-                <div class="modal-footer flex-center" id="div_btnAddFamily">
-                    <button id="btn_submitdataFamily" class="btn btn-primary">ثبت اطلاعات</button>
-                    <button id="btncancelFamily" class="btn btn-light me-3">انصراف</button>
+                <div class="modal-body sf-family-body">
+                    <section class="sf-family-section" aria-labelledby="sfMainInfoTitle">
+                        <div class="sf-family-section-head"><span class="sf-family-step">۱</span><h3 id="sfMainInfoTitle">اطلاعات اصلی مشتری</h3><span class="sf-required-note">فقط عنوان مشتری الزامی است</span></div>
+                        <div class="sf-family-grid sf-family-grid--3">
+                            <div class="sf-field sf-field--wide-mobile"><label for="f_title">عنوان مشتری <span class="sf-star">*</span></label><input type="text" maxlength="50" id="f_title" class="form-control" placeholder="مثلاً خانواده رضایی" autocomplete="off" aria-required="true" /></div>
+                            <div class="sf-field"><label for="f_phone">شماره منزل</label><input id="f_phone" maxlength="14" class="form-control" placeholder="شماره تماس منزل" inputmode="tel" /></div>
+                            <div class="sf-field"><label for="f_MarriageDate">تاریخ ازدواج</label><input class="form-control datepicker selectedDateWithoutInitialValue" id="f_MarriageDate" placeholder="۱۴۰۵/۰۱/۰۱" autocomplete="off" /></div>
+                        </div>
+                    </section>
+                    <section class="sf-family-section" aria-labelledby="sfParentsTitle">
+                        <div class="sf-family-section-head"><span class="sf-family-step">۲</span><h3 id="sfParentsTitle">اطلاعات والدین / زوجین</h3><span class="sf-section-hint">اختیاری؛ نام و نام خانوادگی باید با هم تکمیل شوند</span></div>
+                        <div class="sf-family-parents">
+                            <div class="sf-parent-card sf-parent-card--mother">
+                                <div class="sf-parent-title"><span class="sf-parent-icon">♀</span><strong>اطلاعات خانم</strong><span>اختیاری</span></div>
+                                <div class="sf-family-grid sf-family-grid--2">
+                                    <div class="sf-field"><label for="m_name">نام خانم</label><input id="m_name" maxlength="20" class="form-control" placeholder="نام" name="firstname" autocomplete="off" /></div>
+                                    <div class="sf-field"><label for="m_lastname">نام خانوادگی خانم</label><input id="m_lastname" maxlength="30" onchange="ChangeTitleFamily()" class="form-control" placeholder="نام خانوادگی" name="lastname" autocomplete="off" /></div>
+                                    <div class="sf-field"><label for="m_mobile">شماره همراه خانم</label><input id="m_mobile" maxlength="11" class="form-control" placeholder="۰۹۱۲..." inputmode="tel" autocomplete="off" /></div>
+                                    <div class="sf-field"><label for="m_BirthDate">تاریخ تولد</label><input class="form-control datepicker selectedDateWithoutInitialValue" id="m_BirthDate" placeholder="تاریخ تولد" autocomplete="off" /></div>
+                                </div>
+                            </div>
+                            <div class="sf-parent-card sf-parent-card--father">
+                                <div class="sf-parent-title"><span class="sf-parent-icon">♂</span><strong>اطلاعات آقا</strong><span>اختیاری</span></div>
+                                <div class="sf-family-grid sf-family-grid--2">
+                                    <div class="sf-field"><label for="f_name">نام آقا</label><input id="f_name" maxlength="20" class="form-control" placeholder="نام" name="firstname" autocomplete="off" /></div>
+                                    <div class="sf-field"><label for="f_lastname">نام خانوادگی آقا</label><input id="f_lastname" maxlength="30" onchange="ChangeTitleFamily()" class="form-control" placeholder="نام خانوادگی" name="lastname" autocomplete="off" /></div>
+                                    <div class="sf-field"><label for="f_mobile">شماره همراه آقا</label><input id="f_mobile" maxlength="11" class="form-control" placeholder="۰۹۱۲..." inputmode="tel" autocomplete="off" /></div>
+                                    <div class="sf-field"><label for="f_BirthDate">تاریخ تولد</label><input class="form-control datepicker selectedDateWithoutInitialValue" id="f_BirthDate" placeholder="تاریخ تولد" autocomplete="off" /></div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                    <section class="sf-family-section" aria-labelledby="sfChildrenTitle">
+                        <div class="sf-family-section-head sf-family-section-head--with-action"><span class="sf-family-step">۳</span><h3 id="sfChildrenTitle">فرزندان</h3><button id="addRowButtonChild" class="sf-family-add-child" type="button"><i class="fa-solid fa-plus" aria-hidden="true"></i> افزودن فرزند</button></div>
+                        <div class="sf-family-child-wrap">
+                            <table id="tbChild" class="table sf-family-child-table">
+                                <thead><tr><th>نام فرزند</th><th>جنسیت</th><th>تاریخ تولد</th><th>بیمارستان</th><th>عملیات</th></tr></thead>
+                                <tbody id="childrenTableBody"></tbody>
+                            </table>
+                            <p id="sfFamilyChildrenEmpty" class="sf-family-empty">هنوز فرزندی اضافه نشده است. در صورت نیاز روی «افزودن فرزند» بزنید.</p>
+                        </div>
+                    </section>
+                    <section class="sf-family-section" aria-labelledby="sfExtraTitle">
+                        <div class="sf-family-section-head"><span class="sf-family-step">۴</span><h3 id="sfExtraTitle">اطلاعات تکمیلی</h3><span class="sf-section-hint">اختیاری</span></div>
+                        <div class="sf-family-grid sf-family-grid--3">
+                            <div class="sf-field"><label for="f_InviteType">نحوه آشنایی</label><select id="f_InviteType" class="form-select"></select></div>
+                            <div class="sf-field sf-field--span2"><label for="f_address">آدرس منزل</label><input type="text" id="f_address" class="form-control" placeholder="آدرس مشتری" /></div>
+                            <div class="sf-field sf-field--full"><label for="f_desc">توضیحات</label><textarea id="f_desc" class="form-control sf-family-textarea" placeholder="توضیحات تکمیلی" name="description" rows="3"></textarea></div>
+                        </div>
+                        <div class="sf-family-settings">
+                            <label class="sf-family-toggle-row" for="f_archive"><span><strong>مشتری فعال</strong><small>وضعیت فعال‌بودن مشتری</small></span><input id="f_archive" class="form-check-input" name="billing" type="checkbox" value="1" checked="checked" /></label>
+                            <label class="sf-family-toggle-row" for="f_ClearingBed_WhenAccpetFromPanel"><span><strong>تسویه قبل از تأیید فایل‌ها</strong><small>تأیید عکس و فیلم در پنل مشتری تنها پس از تسویه انجام شود</small></span><input id="f_ClearingBed_WhenAccpetFromPanel" class="form-check-input" name="billing" type="checkbox" value="1" checked="checked" /></label>
+                        </div>
+                    </section>
+                    <section class="sf-family-section" aria-labelledby="sfTagsTitle">
+                        <div class="sf-family-section-head"><span class="sf-family-step">۵</span><h3 id="sfTagsTitle">برچسب‌های مشتری</h3><span class="sf-section-hint">از اطلاعات پایه تعریف می‌شوند</span></div>
+                        <div class="sf-family-tags-note">تگ‌های تعریف‌شده در دیتابیس در این بخش نمایش داده می‌شوند؛ می‌توانید چند مورد انتخاب کنید.</div>
+                        <div class="tag-selector" id="tagSelectorFamily"></div>
+                    </section>
+                </div>
+                <div class="modal-footer sf-family-footer" id="div_btnAddFamily">
+                    <button id="btn_submitdataFamily" type="button" class="btn btn-primary sf-family-save"><i class="fa-solid fa-check" aria-hidden="true"></i> ثبت اطلاعات</button>
+                    <button id="btncancelFamily" type="button" class="btn btn-light sf-family-cancel">انصراف</button>
                 </div>
             </div>
         </div>
@@ -1603,142 +2208,126 @@
         </div>
     </div>
 
-    <!-- مدال ثبت فاکتور -->
-    <div class="modal fade" id="kt_modal_add_factor" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered modal-xl">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h2 class="fw-bold" id="modalInvoiceHeader">ثبت فاکتور</h2>
-                </div>
-
-                <div id="modalInvoiceBody" class="modal-body scroll-y mx-5 mx-xl-15 my-7">
-                    <div class="row g-10">
-                        <!-- بخش اطلاعات تکمیلی -->
-                        <div class="col-lg-12">
-
-                            <div class="row g-5">
-                                <div class="col-lg-4">
-                                    <label for="factor_Date" class="form-label required">تاریخ فاکتور</label>
-                                    <input class="form-control datepicker selectedShamsiDate" id="factor_Date" />
-                                </div>
-                                <div id="divChkTax" class="col-lg-4 d-none">
-                                    <label class="form-label" for="chkTax">مالیات روی فاکتور محاسبه شود</label>
-                                    <div class="form-check form-switch form-check-custom form-check-solid mt-2">
-                                        <input class="form-check-input" type="checkbox" id="chkTax" onchange="chkTaxChanged();" />
-                                    </div>
-                                </div>
-                                <div class="col-lg-4">
-                                    <label class="form-label">توضیحات</label>
-                                    <input type="text" class="form-control" id="factor_Desc" placeholder="توضیحات" />
-                                </div>
-                            </div>
-                        </div>
-                        <!-- بخش اقلام - فول عرض -->
-                        <div class="col-lg-12">
-                            <div class="row g-12">
-                                <div class="col-lg-3">
-                                    <div id="divProductGroups" class="item-selection">
-                                    </div>
-                                </div>
-                                <div class="col-lg-9">
-                                    <div class="item-table">
-                                        <table>
-                                            <thead>
-                                                <tr>
-                                                    <th class="min-w-80px">عنوان کالا</th>
-                                                    <th class="min-w-30px">تعداد</th>
-                                                    <th class="min-w-30px">فی</th>
-                                                    <th class="min-w-100px">توضیحات</th>
-                                                    <th>حذف</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody id="itemTableBody">
-                                            </tbody>
-                                        </table>
-                                        <div id="div_Pay_A_Discount">
-                                            <div class="row align-items-center">
-                                                <div class="col-lg-3">
-                                                    <label class="fs-6 fw-bold mb-2">نوع تخفیف</label>
-                                                    <div class="d-flex">
-                                                        <div class="form-check me-3">
-                                                            <input
-                                                                class="form-check-input"
-                                                                type="radio"
-                                                                name="discountType"
-                                                                value="percent"
-                                                                id="discountTypePercent"
-                                                                checked
-                                                                onchange="switchDiscountType()" />
-                                                            <label class="form-check-label" for="discountTypePercent">
-                                                                درصدی
-                                                            </label>
-                                                        </div>
-                                                        <div class="form-check">
-                                                            <input
-                                                                class="form-check-input"
-                                                                type="radio"
-                                                                name="discountType"
-                                                                value="amount"
-                                                                id="discountTypeAmount"
-                                                                onchange="switchDiscountType()" />
-                                                            <label class="form-check-label" for="discountTypeAmount">
-                                                                مبلغی
-                                                            </label>
-                                                        </div>
-                                                    </div>
-                                                </div>
-
-                                                <div class="col-lg-3" id="discountPercentContainer">
-                                                    <label class="fs-6 fw-bold mb-2">درصد تخفیف %</label>
-                                                    <input
-                                                        type="number"
-                                                        id="factor_discountPercent"
-                                                        class="form-control"
-                                                        min="0"
-                                                        max="100"
-                                                        placeholder="درصد تخفیف"
-                                                        onchange="updateTable()" />
-                                                </div>
-
-                                                <div class="col-lg-3 d-none" id="discountAmountContainer">
-                                                    <label class="fs-6 fw-bold mb-2">مبلغ تخفیف</label>
-                                                    <input
-                                                        type="number"
-                                                        id="factor_discountAmount"
-                                                        class="form-control"
-                                                        min="0"
-                                                        placeholder="مبلغ تخفیف"
-                                                        onchange="updateTable()" />
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="summary row">
-                                            <div class="col-lg-4">مجموع فاکتور: <span id="totalAmount">0</span></div>
-                                            <div class="col-lg-4">تخفیف: <span id="discountAmount">0</span></div>
-                                            <div class="col-lg-4">قابل پرداخت: <span id="payableAmount">0</span></div>
-                                        </div>
-                                    </div>
-                                    <div class="summary row">
-                                        <div id="divTax" class="col-lg-4 divTax" hidden="hidden">مالیات: <span id="taxPercent">0</span></div>
-                                        <div class="col-lg-4 divTax" hidden="hidden">مجموع فاکتور با احتساب مالیات: <span id="totalAmountWithTax">0</span></div>
-                                        <div class="col-lg-4 divTax" hidden="hidden">قابل پرداخت با احتساب مالیات: <span id="payableAmountWithTax">0</span></div>
-                                    </div>
-                                </div>
-                            </div>
+    <!-- مدال ثبت فاکتور - Studio Invoice V2; تمامی IDها و APIهای قبلی حفظ شده اند -->
+    <div class="modal fade invoice-v2" id="kt_modal_add_factor" tabindex="-1" aria-hidden="true" dir="rtl">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl invoice-v2-dialog">
+            <div class="modal-content invoice-v2-content">
+                <div class="modal-header invoice-v2-header">
+                    <div class="invoice-v2-heading">
+                        <span class="invoice-v2-heading-icon" aria-hidden="true"><i class="fa-solid fa-file-invoice"></i></span>
+                        <div>
+                            <h2 class="fw-bold" id="modalInvoiceHeader">ثبت فاکتور</h2>
+                            <p>انتخاب خدمات، اعمال تخفیف و بررسی مبلغ نهایی</p>
                         </div>
                     </div>
+                    <button type="button" class="invoice-v2-close" data-bs-dismiss="modal" aria-label="بستن"><i class="fa-solid fa-xmark"></i></button>
                 </div>
 
-                <div id="modalInvoiceFooter" class="modal-footer flex-center">
-                    <button type="button" onclick="SetFactor()" class="btn btn-primary" id="btn_SetFactor">
-                        <span class="indicator-label">ذخیره فاکتور</span>
-                    </button>
-                    <button type="button" id="btnModalClose" class="btn btn-light" data-bs-dismiss="modal">لغو</button>
+                <div id="modalInvoiceBody" class="modal-body invoice-v2-body">
+                    <section class="invoice-v2-panel invoice-v2-general" aria-label="اطلاعات فاکتور">
+                        <div class="invoice-v2-section-heading"><span class="invoice-v2-step">۰۱</span><div><strong>اطلاعات فاکتور</strong><small>تاریخ و توضیحات فاکتور</small></div></div>
+                        <div class="invoice-v2-form-grid">
+                            <div class="invoice-v2-field">
+                                <label for="factor_Date" class="form-label required">تاریخ فاکتور</label>
+                                <input class="form-control datepicker selectedShamsiDate" id="factor_Date" autocomplete="off" />
+                            </div>
+                            <div class="invoice-v2-field invoice-v2-field-desc">
+                                <label for="factor_Desc" class="form-label">توضیحات فاکتور <span class="invoice-v2-optional">اختیاری</span></label>
+                                <input type="text" class="form-control" id="factor_Desc" placeholder="مثلاً خدمات عکاسی و چاپ آلبوم" />
+                            </div>
+                            <div id="divChkTax" class="invoice-v2-field invoice-v2-tax-field d-none">
+                                <label class="form-label" for="chkTax">مالیات روی فاکتور</label>
+                                <label class="invoice-v2-tax-control" for="chkTax">
+                                    <span>محاسبه مالیات</span>
+                                    <span class="form-check form-switch form-check-custom form-check-solid">
+                                        <input class="form-check-input" type="checkbox" id="chkTax" onchange="chkTaxChanged();" />
+                                    </span>
+                                </label>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="invoice-v2-panel invoice-v2-products" aria-label="اقلام فاکتور">
+                        <div class="invoice-v2-section-heading"><span class="invoice-v2-step">۰۲</span><div><strong>اقلام فاکتور</strong><small>ابتدا گروه را انتخاب کن، سپس محصول را به فاکتور اضافه کن</small></div></div>
+                        <div class="invoice-v2-products-grid">
+                            <aside class="invoice-v2-catalog">
+                                <div class="invoice-v2-subheading"><i class="fa-solid fa-layer-group" aria-hidden="true"></i><strong>گروه‌ها و محصولات</strong></div>
+                                <div id="divProductGroups" class="item-selection invoice-v2-picker"></div>
+                            </aside>
+                            <div class="invoice-v2-lines">
+                                <div class="invoice-v2-subheading"><i class="fa-solid fa-list-check" aria-hidden="true"></i><strong>محصولات انتخاب‌شده</strong></div>
+                                <div class="item-table invoice-v2-table-wrap">
+                                    <table class="invoice-v2-table">
+                                        <thead><tr>
+                                            <th class="min-w-80px">عنوان کالا</th>
+                                            <th class="min-w-30px">تعداد</th>
+                                            <th class="min-w-30px">فی</th>
+                                            <th class="min-w-100px">توضیحات</th>
+                                            <th>حذف</th>
+                                        </tr></thead>
+                                        <tbody id="itemTableBody"></tbody>
+                                    </table>
+                                    <p class="invoice-v2-empty-note">برای شروع، محصول موردنظر را از گروه‌ها انتخاب کن.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="invoice-v2-panel invoice-v2-billing" aria-label="تخفیف و جمع فاکتور">
+                        <div class="invoice-v2-section-heading"><span class="invoice-v2-step">۰۳</span><div><strong>تخفیف و مبلغ نهایی</strong><small>مبلغ‌ها براساس اقلام انتخاب‌شده محاسبه می‌شوند</small></div></div>
+                        <div class="invoice-v2-bottom-grid">
+                            <div id="div_Pay_A_Discount" class="invoice-v2-discount">
+                                <label class="invoice-v2-discount-label">نوع تخفیف</label>
+                                <div class="invoice-v2-discount-options" role="group" aria-label="نوع تخفیف">
+                                    <label class="invoice-v2-discount-option" for="discountTypePercent">
+                                        <input class="form-check-input" type="radio" name="discountType" value="percent" id="discountTypePercent" checked onchange="switchDiscountType()" />
+                                        <span>درصدی</span>
+                                    </label>
+                                    <label class="invoice-v2-discount-option" for="discountTypeAmount">
+                                        <input class="form-check-input" type="radio" name="discountType" value="amount" id="discountTypeAmount" onchange="switchDiscountType()" />
+                                        <span>مبلغی</span>
+                                    </label>
+                                </div>
+                                <div class="invoice-v2-discount-fields">
+                                    <div id="discountPercentContainer" class="invoice-v2-field">
+                                        <label for="factor_discountPercent">درصد تخفیف</label>
+                                        <div class="invoice-v2-input-suffix"><input type="number" id="factor_discountPercent" class="form-control" min="0" max="100" value="0" placeholder="۰" onchange="updateTable()" /><span>٪</span></div>
+                                    </div>
+                                    <div id="discountAmountContainer" class="invoice-v2-field d-none">
+                                        <label for="factor_discountAmount">مبلغ تخفیف</label>
+                                        <div class="invoice-v2-input-suffix"><input type="number" id="factor_discountAmount" class="form-control" min="0" placeholder="۰" onchange="updateTable()" /><span>تومان</span></div>
+                                    </div>
+                                </div>
+                                <div class="invoice-v2-policy-note"><i class="fa-solid fa-shield-halved"></i><span>سقف تخفیف بر اساس مجوز کاربر کنترل می‌شود.</span></div>
+                            </div>
+                            <div class="invoice-v2-summary-area">
+                                <div class="summary row invoice-v2-summary">
+                                    <div class="col-lg-4 invoice-v2-amount-row"><span>جمع اقلام</span><strong id="totalAmount">0</strong></div>
+                                    <div class="col-lg-4 invoice-v2-amount-row"><span>تخفیف</span><strong id="discountAmount">0</strong></div>
+                                    <div class="col-lg-4 invoice-v2-amount-row invoice-v2-payable"><span>مبلغ قابل پرداخت</span><strong id="payableAmount">0</strong></div>
+                                </div>
+                                <div class="summary row invoice-v2-tax-summary">
+                                    <div id="divTax" class="col-lg-4 divTax invoice-v2-amount-row" hidden="hidden"><span>نرخ مالیات</span><strong id="taxPercent">0</strong></div>
+                                    <div class="col-lg-4 divTax invoice-v2-amount-row" hidden="hidden"><span>مجموع با مالیات</span><strong id="totalAmountWithTax">0</strong></div>
+                                    <div class="col-lg-4 divTax invoice-v2-amount-row invoice-v2-payable" hidden="hidden"><span>قابل پرداخت با مالیات</span><strong id="payableAmountWithTax">0</strong></div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <div id="modalInvoiceFooter" class="modal-footer invoice-v2-footer">
+                    <div class="invoice-v2-footer-hint"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> قبل از ذخیره، اقلام و مبلغ نهایی را بررسی کن.</div>
+                    <div class="invoice-v2-footer-buttons">
+                        <button type="button" id="btnModalClose" class="btn btn-light invoice-v2-cancel" data-bs-dismiss="modal">انصراف</button>
+                        <button type="button" onclick="SetFactor()" class="btn btn-primary invoice-v2-save" id="btn_SetFactor">
+                            <i class="fa-solid fa-check" aria-hidden="true"></i><span class="indicator-label">ذخیره فاکتور</span>
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
-
 
     <!--
   چهار مودال پیگیری - نسخه واقعی متصل به WebMethodهای موجود
@@ -2247,6 +2836,7 @@
     <script src="assets/js/users/forcmb.js"></script>
     <script src="assets/js/components/tag-selector.js?v=<%Response.Write(Constants.Version); %>"></script>
     <script src="assets/js/components/family-selector.js?v=<%Response.Write(Constants.Version); %>"></script>
+    <script src="assets/js/studio-v2/family-birthdates-v2.js?v=<%Response.Write(Constants.Version); %>"></script>
     <script src="assets/js/components/tracking-modals.js?v=<%Response.Write(Constants.Version); %>"></script>
     <script>var hostUrl = "assets/";</script>
     <%--ویرایش رمز عبور--%>
@@ -2366,6 +2956,7 @@
                     }
                 }
                 else {
+                    document.getElementById('pay_sendSMSToDiv').style.display = '';
                     $("#pay_sendSMSToLabel").text("ارسال به:");
                 }
             }, function (err) {
@@ -2373,6 +2964,16 @@
             });
         };
         function SetPay(button) {
+            // Cheques are receivables until cleared; never fall back to legacy /Pay/Create.
+            var selectedPayType = document.getElementById('pay_PaidType');
+            var selectedOption = selectedPayType && selectedPayType.options[selectedPayType.selectedIndex];
+            if (selectedOption && /چ[کك]/.test(selectedOption.textContent || '')) {
+                if (window.StudioChequeV3 && window.StudioChequeV3.isActive()) {
+                    return window.StudioChequeV3.submit(button);
+                }
+                toastr.warning('فرم ثبت چک آماده نیست. فایل JavaScript مربوط به چک را بررسی کنید.');
+                return;
+            }
             var pay_desc = document.getElementById("pay_desc").value;
             var pay_PaidType = document.getElementById('pay_PaidType').value;
             var pay_RefNumber = document.getElementById('pay_RefNumber').value;
@@ -2412,7 +3013,7 @@
                 price = 0;
             }
 
-            if (price === 0) {
+            if (!Number.isFinite(price) || price <= 0) {
                 toastr.warning('لطفاً مبلغ بیعانه را مشخص کنید', 'مبلغ');
                 return;
             }
@@ -2898,52 +3499,25 @@
         });
         function addChildHtml() {
             const newRow = document.createElement('tr');
-            newRow.innerHTML = `
-    <td>
-        <input name="childId" type="text" class="form-control" hidden>
-        <input name="childName" type="text" class="form-control" placeholder="نام فرزند" required>
-    </td>
-    <td>
-        <label class="form-check form-switch form-check-custom form-check-solid">
-            <span class="form-check-label fw-bold text-muted" style="margin: 5px;" for="kt_modal_add_customer_billing">دختر</span>
-            <input class="form-check-input" name="childSex" style="margin: 5px;" type="checkbox" checked="checked" />
-            <span class="form-check-label fw-bold text-muted" style="margin: 5px;" for="kt_modal_add_customer_billing">پسر</span>
-        </label>
-    </td>
-    <td>
-         <input name="childBirthDate" type="text" class="form-control datepicker newdatepicker" placeholder="تاریخ تولد">
-    </td>
-    <td>
-        <select name="childHospital">
-            ${childHospitalsHtml}
-        </select>
-    </td>
-    <td>
-        <button class="btn btn-danger btn-remove">حذف</button>
-    </td>
-`;
+            newRow.innerHTML = studioFamilyChildRowHtml({ id: '', name: '', gender: 1, birthDate: '', hospitalId: null }, childHospitalsHtml);
             childrenTableBody.appendChild(newRow);
-
             $('.newdatepicker').persianDatepicker({
-                format: 'YYYY/MM/DD',
-                initialValue: true,
-                autoClose: true,
-                calendar: {
-                    persian: {
-                        locale: 'fa'
-                    }
-                }
+                format: 'YYYY/MM/DD', initialValue: false, autoClose: true,
+                calendar: { persian: { locale: 'fa' } }
             });
+            studioFamilyUpdateChildrenEmpty();
         }
         // حذف سطر
         childrenTableBody.addEventListener('click', (e) => {
-            if (e.target.classList.contains('btn-remove')) {
+            if (e.target.closest('.btn-remove')) {
                 const row = e.target.closest('tr');
                 row.remove();
+                studioFamilyUpdateChildrenEmpty();
             }
         });
         function ResetFeildsFamily() {
             selectedFamilyIdForEdit = 0;
+            studioFamilyResetUI(false);
             btnAddEdit_ChangeDisable("btn_submitdataFamily", false);
             $("#m_name").val("");
             $("#m_lastname").val("");
@@ -2963,7 +3537,8 @@
             fillFamilyDiscoveryMethodsMaster();
             renderTags_Family(selectedFamilyIdForEdit);
             childrenTableBody.innerHTML = "";
-            document.getElementById("div_btnAddFamily").style.display = "block";
+            studioFamilyUpdateChildrenEmpty();
+            document.getElementById("div_btnAddFamily").style.display = "flex";
         };
         function ChangeTitleFamily() {
             var m_lastname = $("#m_lastname").val();
@@ -2990,6 +3565,7 @@
         });
         async function GetInfoForEditFamily(id) {
             selectedFamilyIdForEdit = id;
+            studioFamilyResetUI(true);
             let query = '?id=' + id;
             await fillFamilyDiscoveryMethodsMaster();
             ajaxGet('/Family/GetFamily' + query, function (res) {
@@ -3042,11 +3618,12 @@
                     }
                     getHospitalsForCMBAsync(false, function (htmlCmb) {
 
-                        childrenTableBody.innerHTML = getChildrenHtml(data.children, htmlCmb);
+                        childrenTableBody.innerHTML = getChildrenHtml(data.children || [], htmlCmb);
+                        studioFamilyUpdateChildrenEmpty();
 
                         $('.datepickerBirthDate').persianDatepicker({
                             format: 'YYYY/MM/DD',
-                            initialValue: true,
+                            initialValue: false,
                             autoClose: true,
                             calendar: {
                                 persian: {
@@ -3054,7 +3631,7 @@
                                 }
                             }
                         });
-                        for (var i = 0; i < data.children.length; i++) {
+                        for (var i = 0; i < (data.children || []).length; i++) {
                             $("#fDate_" + data.children[i].id).val(data.children[i].birthDate);
                         }
                     });
@@ -3066,37 +3643,57 @@
                 alert("error");
             });
         }
+        // خروجی نام‌ها/IDهای قدیمی برای کد ذخیره حفظ شده است.
+        function studioFamilyEscapeHTML(v) {
+            return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        }
+        function studioFamilyChildRowHtml(child, htmlCmb) {
+            const c = child || {};
+            const safeId = studioFamilyEscapeHTML(c.id || '');
+            const selectedHospital = c.hospitalId == null ? '' : String(c.hospitalId);
+            const hospitalSelect = document.createElement('select');
+            hospitalSelect.innerHTML = htmlCmb || '<option value="">انتخاب بیمارستان</option>';
+            if (selectedHospital) {
+                Array.from(hospitalSelect.options).forEach(option => {
+                    if (String(option.value) === selectedHospital) option.setAttribute('selected', 'selected');
+                    else option.removeAttribute('selected');
+                });
+            }
+            const hospitalOptions = hospitalSelect.innerHTML;
+            // gender 1 = دختر (checkbox checked)، gender 2 = پسر.
+            const girlChecked = Number(c.gender) === 1 ? 'checked' : '';
+            return `<td data-label="نام فرزند"><input name="childId" value="${safeId}" type="hidden"><input name="childName" value="${studioFamilyEscapeHTML(c.name || '')}" type="text" class="form-control" placeholder="نام فرزند"></td>
+                <td data-label="جنسیت"><label class="sf-gender-control"><input name="childSex" type="checkbox" ${girlChecked} aria-label="جنسیت فرزند"><span class="sf-gender-girl">دختر</span><span class="sf-gender-boy">پسر</span></label></td>
+                <td data-label="تاریخ تولد"><input ${safeId ? 'id="fDate_'+safeId+'"' : ''} name="childBirthDate" type="text" class="form-control ${safeId ? 'datepickerBirthDate' : 'newdatepicker'}" placeholder="تاریخ تولد"></td>
+                <td data-label="بیمارستان"><select name="childHospital" class="form-select">${hospitalOptions}</select></td>
+                <td data-label="عملیات"><button class="btn btn-danger btn-remove" type="button" title="حذف فرزند"><i class="fa-solid fa-trash" aria-hidden="true"></i><span> حذف</span></button></td>`;
+        }
         function getChildrenHtml(children, htmlCmb) {
-            let html = '';
-            html = children.map(child =>
-                `
-             <tr>
-                 <td>
-                     <input name='childId' value='${child.id}' type='text' class='form - control' hidden>
-                     <input name = 'childName' value='${child.name}' type='text' class='form-control' placeholder='نام فرزند' required>
-                 </td>
-                 <td>
-                     <label class='form-check form-switch form-check-custom form-check-solid'>
-                         <span class='form-check-label fw-bold text-muted' style ='margin: 5px;' for='kt_modal_add_customer_billing'>دختر</span>
-                         <input class='form-check-input' name='childSex' style ='margin: 5px;' type='checkbox' ${(child.gender == 1 ? "checked" : "")} />
-                         <span class='form-check-label fw-bold text-muted' style ='margin: 5px;' for='kt_modal_add_customer_billing'>پسر</span>
-                     </label>
-                 </td>
-                 <td>
-                     <input id='fDate_${child.id}' name='childBirthDate' type='text' class='form-control datepickerBirthDate' placeholder='تاریخ تولد'>
-                 </td>
-                 <td>
-                     <select name='childHospital'>
-                     ${(child.hospitalId ? (htmlCmb.replace("'" + child.hospitalId + "'", "'" + child.hospitalId + "' selected ")) : htmlCmb)}
-                     </select>
-                 </td>
-                 <td>
-                     <button class='btn btn-danger btn-remove'>حذف</button>
-                 </td>
-             </tr>
-                `
-            ).join('');
-            return html;
+            return (children || []).map(child => `<tr>${studioFamilyChildRowHtml(child,htmlCmb)}</tr>`).join('');
+        }
+        function studioFamilyUpdateChildrenEmpty() {
+            const empty = document.getElementById('sfFamilyChildrenEmpty');
+            const table = document.getElementById('tbChild');
+            const hasChildren = !!childrenTableBody.querySelector('tr');
+            if (empty) empty.hidden = hasChildren;
+            if (table) table.classList.toggle('sf-has-children', hasChildren);
+        }
+        function studioFamilyResetUI(isEdit) {
+            const title = document.getElementById('sfFamilyModalTitle');
+            if (title) title.textContent = isEdit ? 'ویرایش مشتری' : 'ثبت مشتری';
+            document.querySelectorAll('#modal_addedit_family .sf-invalid').forEach(x => x.classList.remove('sf-invalid'));
+        }
+        function studioFamilyValidateParentPair(firstId, lastId, label) {
+            const first = document.getElementById(firstId);
+            const last = document.getElementById(lastId);
+            const firstValue = (first?.value || '').trim();
+            const lastValue = (last?.value || '').trim();
+            if (!!firstValue === !!lastValue) return true;
+            const missing = firstValue ? last : first;
+            missing.classList.add('sf-invalid');
+            missing.focus();
+            toastr.warning('نام و نام خانوادگی '+label+' باید با هم تکمیل شوند.');
+            return false;
         }
         function HideBtnAdd_Family(id) {
             document.getElementById("div_btnAddFamily").style.display = "none";
@@ -3114,19 +3711,20 @@
             var childHospitalArray = [];
             var childBirthDateArray = [];
             for (var i = 0; i < childNames.length; i++) {
-                if (childNames[i].value.trim() == "") {
-                    toastr.warning('لطفاً نام فرزند را مشخص کنید', 'نام فرزند');
-                    return;
+                const name = childNames[i].value.trim();
+                const birth = childBirthDates[i].value.trim();
+                const hospital = childHospitals[i].value;
+                const id = childIds[i].value;
+                if (!name && !birth && !id) continue; // ردیف خالی با انتخاب پیش‌فرض بیمارستان ثبت نشود
+                if (!name) {
+                    toastr.warning('برای ثبت اطلاعات این فرزند، نام او را وارد کنید.');
+                    childNames[i].classList.add('sf-invalid'); childNames[i].focus(); return;
                 }
-                if (childBirthDates[i].value.trim() == "") {
-                    toastr.warning('لطفاً تاریخ تولد فرزند را مشخص کنید', 'تاریخ تولد فرزند');
-                    return;
-                }
-                childHospitalArray.push(childHospitals[i].value);
-                childNamesArray.push(childNames[i].value);
+                childHospitalArray.push(hospital);
+                childNamesArray.push(name);
                 childSexArray.push(childSexs[i].checked);
-                childBirthDateArray.push(childBirthDates[i].value);
-                childIdsArray.push(childIds[i].value);
+                childBirthDateArray.push(birth);
+                childIdsArray.push(id);
             }
             var m_id = $("#m_name").attr('m_name_id');
             var m_name = $("#m_name").val();
@@ -3147,10 +3745,13 @@
             var f_MarriageDate = convertPersianToEnglishNumbers($("#f_MarriageDate").val());
             var f_InviteType = $("#f_InviteType").val();
 
-            if (!title) {
+            if (!title || !title.trim()) {
+                $('#f_title').addClass('sf-invalid').focus();
                 toastr.warning('لطفاً عنوان مشتری را وارد کنید', 'عنوان مشتری');
                 return;
             }
+            if (!studioFamilyValidateParentPair('m_name', 'm_lastname', 'خانم')) return;
+            if (!studioFamilyValidateParentPair('f_name', 'f_lastname', 'آقا')) return;
 
 
             btnAddEdit_ChangeDisable("btn_submitdataFamily", true);
@@ -3214,6 +3815,7 @@
         });
 
 
+        $(document).on('input change', '#modal_addedit_family .sf-invalid', function () { this.classList.remove('sf-invalid'); });
     </script>
 
     <script type="text/javascript">
@@ -3785,32 +4387,138 @@
         }
     </script>
     <script>
-        function showMenusAsync() {
-            ajaxGet("/Permission/GetMenus", function (menus) {
-                const menusHtml = menus.map(menu =>
-                    `
-                        <div class='menu-item'>
-                              <a class='menu-link' href='${menu.name}'>
-                                 ${menu.icon}
-                                  <span class='menu-title' id='title_MasterPage'>${menu.title}</span>
-                               </a>
-                         </div>
-                    `
-                ).join('');
-                $("#menu_div").html(menusHtml);
-            });
-            //<span class='menu-icon'>
-            //    <span class='svg-icon svg-icon-2'>
-            //        <svg width='24' height='24' viewBox='0 0 24 24' fill='none'>
-            //            <rect x='2' y='2' width='9' height='9' rx='2' fill='black' />
-            //            <rect opacity='0.3' x='13' y='2' width='9' height='9' rx='2' fill='black' />
-            //            <rect opacity='0.3' x='13' y='13' width='9' height='9' rx='2' fill='black' />
-            //            <rect opacity='0.3' x='2' y='13' width='9' height='9' rx='2' fill='black' />
-            //        </svg>
-            //    </span>
-            //    <!--end::Svg Icon-->
-            //</span>
-        }
+        /* Studio navigation V4 — presentation only. Original permission API is the
+           single source of truth for every non-admin menu. */
+        (function () {
+            'use strict';
+            const navRootId = 'menu_div';
+            const navGroups = [
+                { id: 'overview', title: 'نمای کلی', icon: 'fa-th-large' },
+                { id: 'appointments', title: 'نوبت‌دهی و سالن‌ها', icon: 'fa-calendar-alt' },
+                { id: 'customers', title: 'مشتریان و پیگیری‌ها', icon: 'fa-users' },
+                { id: 'projects', title: 'پروژه‌ها و آماده‌سازی', icon: 'fa-tasks' },
+                { id: 'finance', title: 'مالی و حسابداری', icon: 'fa-wallet' },
+                { id: 'communications', title: 'پیامک و ارتباطات', icon: 'fa-comment-dots' },
+                { id: 'reports', title: 'گزارش‌ها و تحلیل', icon: 'fa-chart-line' },
+                { id: 'administration', title: 'مدیریت سامانه', icon: 'fa-cog' },
+                { id: 'other', title: 'سایر بخش‌ها', icon: 'fa-ellipsis-h' }
+            ];
+            const newAdminPages = [
+                { name: 'ManageCheque.aspx', title: 'مدیریت چک‌ها', icon: '<span class="menu-icon"><i class="fas fa-money-check-alt"></i></span>' },
+                { name: 'ManageTracking.aspx', title: 'مدیریت پیگیری‌ها', icon: '<span class="menu-icon"><i class="fas fa-clipboard-list"></i></span>' },
+                { name: 'QueueSMS.aspx', title: 'صف پیامک', icon: '<span class="menu-icon"><i class="fas fa-hourglass-half"></i></span>' },
+                { name: 'ManagementReports.aspx', title: 'گزارش‌های مدیریتی', icon: '<span class="menu-icon"><i class="fas fa-chart-bar"></i></span>' }
+            ];
+            function pageKey(href) {
+                return String(href || '').split(/[?#]/)[0].replace(/\\/g, '/').split('/').pop().toLowerCase().replace(/\.aspx$/, '').trim();
+            }
+            function textKey(value) {
+                return String(value || '').toLowerCase().replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/[\u200c_\-]/g, ' ').replace(/\s+/g, ' ').trim();
+            }
+            function hasAny(text, parts) { return parts.some(function (p) { return text.includes(p); }); }
+            function groupOf(menu) {
+                const page = pageKey(menu.name);
+                const title = textKey(menu.title);
+                if (hasAny(page, ['managementreports', 'reports', 'report', 'analytics', 'insight', 'statistics']) || hasAny(title, ['گزارش', 'تحلیل', 'آمار'])) return 'reports';
+                if (hasAny(page, ['dashboard', 'home']) || title === 'داشبورد' || title === 'داشبورد مدیریتی') return 'overview';
+                if (hasAny(page, ['managecheque', 'cheque', 'invoice', 'factor', 'payment', 'paid', 'cost', 'expense', 'product', 'goods', 'shop']) || hasAny(title, ['چک', 'فاکتور', 'پرداخت', 'هزینه', 'مالی', 'محصول', 'کالا', 'خدمات', 'قیمت گذاری', 'حسابداری'])) return 'finance';
+                if (hasAny(page, ['managetracking', 'tracking', 'followup', 'family', 'customer', 'lead', 'contact']) || hasAny(title, ['مشتری', 'مشتریان', 'پیگیری', 'خانواده', 'سرنخ'])) return 'customers';
+                if (hasAny(page, ['queuesms', 'sendsms', 'sentsms', 'sms', 'message', 'notification']) || hasAny(title, ['پیامک', 'پیام های', 'پیام‌ها', 'ارسال پیام', 'صف پیام', 'اطلاع رسانی'])) return 'communications';
+                if (hasAny(page, ['manageproject', 'addeditproject', 'designerprocess', 'editorprocess', 'processphoto', 'processfilm', 'processvideo', 'processalbum', 'photoprocess', 'filmprocess', 'videoprocess', 'albumprocess', 'project']) || hasAny(title, ['پروژه', 'آماده سازی', 'آماده‌سازی', 'رتوش', 'روتوش', 'تدوین', 'آلبوم'])) return 'projects';
+                if (hasAny(page, ['appointment', 'schedule', 'calendar', 'reservation', 'booking', 'salon', 'hall', 'shift']) || hasAny(title, ['نوبت', 'تقویم', 'سالن', 'رزرو', 'ساعات کاری'])) return 'appointments';
+                if (hasAny(page, ['personnel', 'staff', 'user', 'setting', 'basicdata', 'basedata', 'permission', 'role', 'branch', 'tenant', 'configuration']) || hasAny(title, ['پرسنل', 'اطلاعات پایه', 'تنظیمات', 'دسترسی', 'کاربران', 'مدیریت سیستم'])) return 'administration';
+                return 'other';
+            }
+            function safeText(value) {
+                return String(value == null ? '' : value).replace(/[&<>"']/g, function (ch) {
+                    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+                });
+            }
+            function safeHref(value) {
+                const href = String(value || '').trim();
+                return /^(javascript|data|vbscript):/i.test(href) ? '#' : safeText(href);
+            }
+            function getLoginRole() {
+                try {
+                    const info = JSON.parse(getLocalStorage('login') || '{}');
+                    return info && info.role || '';
+                } catch (error) { return ''; }
+            }
+            function linkMarkup(menu, activePage) {
+                const isActive = pageKey(menu.name) === activePage && activePage !== '';
+                // The icon markup comes from the same trusted permissions API
+                // which previously rendered menu.icon directly. Do not change it.
+                const iconMarkup = menu.icon || '<span class="menu-icon"><i class="fas fa-circle"></i></span>';
+                return '<div class="menu-item studio-nav-leaf">' +
+                    '<a class="menu-link studio-nav-route' + (isActive ? ' studio-nav-active active' : '') + '" href="' + safeHref(menu.name) + '"' + (isActive ? ' aria-current="page"' : '') + '>' +
+                    iconMarkup + '<span class="menu-title" id="title_MasterPage">' + safeText(menu.title) + '</span></a></div>';
+            }
+            function renderNav(apiMenus) {
+                const root = document.getElementById(navRootId);
+                if (!root) return;
+                const items = Array.isArray(apiMenus) ? apiMenus.slice() : (apiMenus && Array.isArray(apiMenus.data) ? apiMenus.data.slice() : []);
+                // New-page shortcuts: admin-only until they appear in /Permission/GetMenus.
+                // For all other roles, never infer permissions from page URLs or titles.
+                if (getLoginRole() === 'Admin') {
+                    const existing = new Set(items.map(function (m) { return pageKey(m && m.name); }));
+                    newAdminPages.forEach(function (m) {
+                        if (!existing.has(pageKey(m.name))) { items.push(m); existing.add(pageKey(m.name)); }
+                    });
+                }
+                const activePage = pageKey(window.location.pathname);
+                const byGroup = {};
+                navGroups.forEach(function (g) { byGroup[g.id] = []; });
+                items.forEach(function (item) {
+                    if (!item || !item.name) return;
+                    byGroup[groupOf(item)].push(item);
+                });
+                const chunks = [];
+                navGroups.forEach(function (group) {
+                    const entries = byGroup[group.id];
+                    if (!entries || !entries.length) return;
+                    if (group.id === 'overview') {
+                        entries.forEach(function (entry) { chunks.push(linkMarkup(entry, activePage)); });
+                        return;
+                    }
+                    const groupActive = entries.some(function (m) { return pageKey(m.name) === activePage; });
+                    const submenuId = 'studioNavGroup_' + group.id;
+                    chunks.push('<div class="menu-item studio-nav-group' + (groupActive ? ' is-open' : '') + '" data-studio-group="' + group.id + '">' +
+                        '<button type="button" class="menu-link studio-nav-group-toggle" aria-expanded="' + (groupActive ? 'true' : 'false') + '" aria-controls="' + submenuId + '">' +
+                        '<span class="menu-icon"><i class="fas ' + group.icon + '"></i></span><span class="menu-title">' + safeText(group.title) + '</span>' +
+                        '<span class="studio-nav-chevron" aria-hidden="true">⌄</span></button>' +
+                        '<div class="menu-sub studio-nav-submenu" id="' + submenuId + '"' + (groupActive ? '' : ' hidden') + '>' + entries.map(function (m) { return linkMarkup(m, activePage); }).join('') + '</div></div>');
+                });
+                root.innerHTML = chunks.join('');
+                root.classList.add('studio-nav-ready');
+                if (!root.dataset.studioNavBound) {
+                    root.addEventListener('click', function (event) {
+                        const toggle = event.target.closest('.studio-nav-group-toggle');
+                        if (!toggle || !root.contains(toggle)) return;
+                        event.preventDefault();
+                        const group = toggle.closest('.studio-nav-group');
+                        const panel = group && group.querySelector('.studio-nav-submenu');
+                        if (!panel) return;
+                        const shouldOpen = !group.classList.contains('is-open');
+                        root.querySelectorAll('.studio-nav-group.is-open').forEach(function (other) {
+                            if (other === group) return;
+                            other.classList.remove('is-open');
+                            const otherButton = other.querySelector('.studio-nav-group-toggle');
+                            const otherPanel = other.querySelector('.studio-nav-submenu');
+                            if (otherButton) otherButton.setAttribute('aria-expanded', 'false');
+                            if (otherPanel) otherPanel.hidden = true;
+                        });
+                        group.classList.toggle('is-open', shouldOpen);
+                        toggle.setAttribute('aria-expanded', String(shouldOpen));
+                        panel.hidden = !shouldOpen;
+                    });
+                    root.dataset.studioNavBound = 'true';
+                }
+            }
+            window.showMenusAsync = function showMenusAsync() {
+                // Original backend endpoint unchanged. No extra request or server change.
+                ajaxGet('/Permission/GetMenus', function (menus) { renderNav(menus); });
+            };
+        })();
     </script>
     <div class="overlay" style="display: none" id="loader">
         <div class="dot-progress">
@@ -4109,6 +4817,26 @@
             //    alert(remindNotifText);
             //    alert(expireNotifText);
             //}
+
+            // Studio Payment V2: prevent empty/negative amounts and incomplete reminders.
+            // API route and payload below remain unchanged.
+            const payPriceNumber = Number(pay_PaidPrice);
+            if (!Number.isFinite(payPriceNumber) || payPriceNumber <= 0) {
+                toastr.warning('مبلغ پرداخت آنلاین باید بزرگتر از صفر باشد', 'مبلغ');
+                return;
+            }
+            if (!smsText || !smsText.trim()) {
+                toastr.warning('متن پیامک را وارد کنید', 'متن پیامک');
+                return;
+            }
+            if (!sendToMother && !sendToFather) {
+                toastr.warning('گیرنده پیامک را انتخاب کنید', 'گیرنده');
+                return;
+            }
+            if (sendRemindSms && (!remindDate || !remindTime || !expireDate || !expireTime || !remindNotifText.trim() || !expireNotifText.trim())) {
+                toastr.warning('تاریخ، ساعت و متن پیامک‌های یادآوری و لغو را تکمیل کنید', 'یادآوری');
+                return;
+            }
 
             const method = 'POST';
             const route = '/Notification/Create';
@@ -4499,6 +5227,7 @@
     <script>
         const modalSetFactor = document.getElementById('m_SetFactor');
         function SetFactor() {
+            if (typeof invoiceV2ValidateDiscount === 'function' && !invoiceV2ValidateDiscount()) return;
             const projectId_factor = $('#btn_SetFactor').attr('projectId');
             const familyId_factor = $('#btn_SetFactor').attr('familyId');
             const factorId_factor = $('#btn_SetFactor').attr('invoiceId');
@@ -4722,5 +5451,414 @@
 
     </script >
             <asp:ContentPlaceHolder ID="End" runat="server"></asp:ContentPlaceHolder>
+    <%-- فاکتور V2: دستیار رابط کاربری؛ مسیرهای API و محاسبات قبلی بدون تغییر --%>
+    <script>
+/* Scoped invoice UX adapter. No API endpoints, original IDs, or original
+   calculation functions are replaced here.
+   IMPORTANT: backend MUST independently validate permission-based discounts. */
+(function () {
+    'use strict';
+    var modal = document.getElementById('kt_modal_add_factor');
+    if (!modal) return;
+    var tbody = modal.querySelector('#itemTableBody');
+    var note = modal.querySelector('.invoice-v2-empty-note');
+    function syncEmpty() {
+        if (note && tbody) note.style.display = tbody.children.length ? 'none' : 'block';
+    }
+    if (tbody && typeof MutationObserver !== 'undefined') {
+        new MutationObserver(syncEmpty).observe(tbody, { childList: true });
+    }
+    syncEmpty();
+
+    function parseNumber(raw) {
+        if (typeof raw === 'number') return raw;
+        var s = String(raw == null ? '' : raw)
+            .replace(/[۰-۹]/g, function (c) { return String(c.charCodeAt(0) - 1776); })
+            .replace(/[٠-٩]/g, function (c) { return String(c.charCodeAt(0) - 1632); })
+            .replace(/[,\s]/g, '');
+        return Number(s || 0);
+    }
+    function message(text) {
+        if (typeof toastr !== 'undefined' && typeof toastr.warning === 'function') {
+            toastr.warning(text, 'تخفیف فاکتور');
+        } else { alert(text); }
+    }
+    function loginRole() {
+        try {
+            var raw = typeof getLocalStorage === 'function'
+                ? getLocalStorage('login') : localStorage.getItem('login');
+            return JSON.parse(raw || '{}').role || '';
+        } catch (_) { return ''; }
+    }
+    // Optional: fill from the REAL authenticated user permission on server side.
+    // Example: window.StudioInvoiceDiscountPolicy = { maxPercent: 10, maxAmount: 350000 };
+    // Never treat this client-side policy as the sole security check.
+    window.invoiceV2ValidateDiscount = function () {
+        var type = modal.querySelector('input[name="discountType"]:checked');
+        if (!type) return true;
+        var isPercent = type.value === 'percent';
+        var input = modal.querySelector(isPercent ? '#factor_discountPercent' : '#factor_discountAmount');
+        var value = parseNumber(input && input.value);
+        var total = parseNumber(modal.querySelector('#totalAmount')?.textContent);
+        if (!Number.isFinite(value) || value < 0 || (isPercent && value > 100)) {
+            message('مقدار تخفیف باید بین صفر و محدوده مجاز باشد.'); return false;
+        }
+        if (!isPercent && value > total) {
+            message('تخفیف مبلغی نمی‌تواند از جمع اقلام بیشتر باشد.'); return false;
+        }
+        var policy = window.StudioInvoiceDiscountPolicy;
+        var role = loginRole();
+        var hasPercentCap = !!policy && policy.maxPercent != null && Number.isFinite(Number(policy.maxPercent));
+        var hasAmountCap = !!policy && policy.maxAmount != null && Number.isFinite(Number(policy.maxAmount));
+        if (role === 'Secretary' && value > 0 && !hasPercentCap && !hasAmountCap) {
+            message('سقف تخفیف منشی از تنظیمات دسترسی دریافت نشده است؛ برای اعمال تخفیف ابتدا آن را مشخص کنید.');
+            return false;
+        }
+        var requestedAmount = isPercent ? total * value / 100 : value;
+        if (hasPercentCap && requestedAmount > total * Number(policy.maxPercent) / 100 + 0.001) {
+            message('تخفیف واردشده بیشتر از سقف درصدی مجاز شماست.'); return false;
+        }
+        if (hasAmountCap && requestedAmount > Number(policy.maxAmount) + 0.001) {
+            message('تخفیف واردشده بیشتر از سقف مبلغی مجاز شماست.'); return false;
+        }
+        return true;
+    };
+
+    modal.addEventListener('shown.bs.modal', function () {
+        syncEmpty();
+    });
+})();
+
+    </script>
+
+
+    <!-- Studio V6 modal adapters: existing API and IDs are retained -->
+    <script>
+/* Studio Payment V2: visuals only. No endpoint, original ID, or existing function overridden. */
+(function () {
+  'use strict';
+  var modal = document.getElementById('m_SetPaidPrice');
+  if (!modal || modal.dataset.stPayInitialized === '1') return;
+  modal.dataset.stPayInitialized = '1';
+  var onsite = document.getElementById('payInPerson');
+  var online = document.getElementById('payOnline');
+  var onsiteButton = document.getElementById('btn_SetPaid');
+  var onlineButton = document.getElementById('btn_SendSMSPay');
+  var smsWrap = document.getElementById('sendSMSDepositDiv');
+  var sms = document.getElementById('pay_smsMessage');
+
+  function visible(el) {
+    return !!el && getComputedStyle(el).display !== 'none';
+  }
+  function syncUi() {
+    var isOnline = !!online && online.checked;
+    var canSend = visible(smsWrap);
+    modal.setAttribute('data-st-pay-mode', isOnline ? 'online' : 'onsite');
+    if (onsiteButton) onsiteButton.style.display = isOnline ? 'none' : 'inline-flex';
+    if (onlineButton) onlineButton.style.display = isOnline && canSend ? 'inline-flex' : 'none';
+  }
+  function syncTokens() {
+    var value = sms ? sms.value : '';
+    modal.querySelectorAll('.st-pay-token[data-st-pay-token]').forEach(function (button) {
+      var active = value.includes(button.dataset.stPayToken);
+      button.classList.toggle('is-present', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+  }
+  modal.querySelectorAll('.st-pay-token[data-st-pay-token]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      if (!sms) return;
+      var token = button.dataset.stPayToken;
+      var value = sms.value;
+      if (value.includes(token)) {
+        sms.value = value.split(token).join('').replace(/ {2,}/g, ' ').trim();
+      } else {
+        var start = sms.selectionStart == null ? value.length : sms.selectionStart;
+        var end = sms.selectionEnd == null ? value.length : sms.selectionEnd;
+        var left = value.slice(0, start);
+        var right = value.slice(end);
+        var inserted = (left && !/\s$/.test(left) ? ' ' : '') + token + (right && !/^\s/.test(right) ? ' ' : '');
+        sms.value = left + inserted + right;
+        try { sms.setSelectionRange(left.length + inserted.length, left.length + inserted.length); } catch (_) {}
+      }
+      sms.dispatchEvent(new Event('input', { bubbles: true }));
+      sms.focus();
+    });
+  });
+  if (sms) sms.addEventListener('input', syncTokens);
+  if (onsite) onsite.addEventListener('change', syncUi);
+  if (online) online.addEventListener('change', syncUi);
+  modal.addEventListener('shown.bs.modal', function () { syncUi(); syncTokens(); });
+  if (smsWrap && typeof MutationObserver !== 'undefined') {
+    new MutationObserver(syncUi).observe(smsWrap, { attributes: true, attributeFilter: ['style', 'class'] });
+  }
+  syncUi(); syncTokens();
+})();
+
+    </script>
+    <script>
+/* Studio Cheque V3 — additive only; original Pay/Create and all existing IDs unchanged.
+   Pending cheques MUST NOT be counted as collected payments before clearance.
+   New backend contract: POST /Pay/CreateChequeBatch (see BACKEND-SPEC.md).
+*/
+(function (global) {
+  'use strict';
+  var modal = document.getElementById('m_SetPaidPrice');
+  var panel = document.getElementById('stChequePanel');
+  var list = document.getElementById('stChequeList');
+  var addButton = document.getElementById('stChequeAdd');
+  var payType = document.getElementById('pay_PaidType');
+  var payAmount = document.getElementById('pay_PaidPrice');
+  var submitButton = document.getElementById('btn_SetPaid');
+  var totalText = document.getElementById('stChequeTotal');
+  var countText = document.getElementById('stChequeCount');
+  var message = document.getElementById('stChequeMessage');
+  if (!modal || !panel || !list || !payType || !payAmount || !submitButton) return;
+
+  var nextId = 0;
+  var maxCheques = 20;
+  var busy = false;
+  var currentRequestKey = null;
+  var initialSubmitHTML = submitButton.innerHTML;
+  var wasCheque = false;
+  var numberFormatter = new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 0 });
+
+  function digits(value) {
+    return String(value == null ? '' : value)
+      .replace(/[۰-۹]/g, function (c) { return String(c.charCodeAt(0) - 1776); })
+      .replace(/[٠-٩]/g, function (c) { return String(c.charCodeAt(0) - 1632); });
+  }
+  function integerAmount(value) {
+    var normalized = digits(value).replace(/[\s,،٬]/g, '');
+    if (!/^\d+$/.test(normalized)) return NaN;
+    var v = Number(normalized);
+    return Number.isSafeInteger(v) ? v : NaN;
+  }
+  function formatInput(input) {
+    var text = digits(input.value).replace(/\D/g, '').slice(0, 15);
+    input.value = text ? Number(text).toLocaleString('en-US') : '';
+  }
+  function chequeTitle(text) {
+    return digits(text).replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/\u200c/g, '').trim();
+  }
+  function isChequeTypeSelected() {
+    var option = payType.options[payType.selectedIndex];
+    if (!option || !option.value) return false;
+    // Do NOT depend on a guessed database ID.
+    return /چک/.test(chequeTitle(option.textContent || option.label || ''));
+  }
+  function isActive() {
+    return !!document.getElementById('payInPerson')?.checked && isChequeTypeSelected();
+  }
+  function error(text) {
+    if (message) { message.textContent = text || ''; message.hidden = !text; }
+    if (text && global.toastr && typeof global.toastr.warning === 'function') global.toastr.warning(text);
+    else if (text) console.warn('[Studio Cheque]', text);
+  }
+  function formatTotal(amount) { return numberFormatter.format(amount || 0) + ' تومان'; }
+  function rows() { return Array.prototype.slice.call(list.querySelectorAll('.st-cheque-card')); }
+  function sumRows() {
+    return rows().reduce(function (sum, row) {
+      var value = integerAmount(row.querySelector('[data-field="amount"]').value);
+      return sum + (Number.isSafeInteger(value) ? value : 0);
+    }, 0);
+  }
+  function updateTotal() {
+    var items = rows();
+    var sum = sumRows();
+    if (totalText) totalText.textContent = formatTotal(sum);
+    if (countText) countText.textContent = numberFormatter.format(items.length) + ' فقره چک';
+    if (isActive()) {
+      payAmount.value = sum > 0 ? sum.toLocaleString('en-US') : '0';
+      payAmount.readOnly = true;
+      payAmount.setAttribute('aria-readonly', 'true');
+    }
+    if (addButton) addButton.disabled = busy || items.length >= maxCheques;
+  }
+  function initializePersianDate(input) {
+    // Dynamically added date inputs do not participate in the Master's document-ready initializer.
+    if (global.jQuery && global.jQuery.fn && typeof global.jQuery.fn.persianDatepicker === 'function') {
+      try {
+        global.jQuery(input).persianDatepicker({
+          format: 'YYYY/MM/DD', initialValue: false, autoClose: true, responsive: true,
+          calendar: { persian: { locale: 'fa' } }
+        });
+      } catch (err) { console.warn('Cheque datepicker initialization:', err); }
+    }
+  }
+  function addCheque() {
+    if (busy || rows().length >= maxCheques) return;
+    var n = ++nextId;
+    var row = document.createElement('section');
+    row.className = 'st-cheque-card';
+    row.setAttribute('data-cheque-row', String(n));
+    row.innerHTML =
+      '<header class="st-cheque-card-head"><span class="st-cheque-card-title"><i class="fa-regular fa-file-lines" aria-hidden="true"></i> <span data-cheque-label></span></span>' +
+      '<button type="button" class="st-cheque-remove" data-remove-cheque aria-label="حذف چک"><i class="fa-solid fa-trash-can" aria-hidden="true"></i> حذف</button></header>' +
+      '<div class="st-cheque-fields">' +
+      '<div class="st-cheque-field"><label for="stChequeNumber_' + n + '">شماره چک <span>*</span></label><input id="stChequeNumber_' + n + '" data-field="number" class="form-control" type="text" inputmode="numeric" maxlength="64" autocomplete="off" placeholder="شماره درج‌شده روی چک"></div>' +
+      '<div class="st-cheque-field"><label for="stChequeDueDate_' + n + '">تاریخ سررسید شمسی <span>*</span></label><input id="stChequeDueDate_' + n + '" data-field="dueDate" class="form-control" type="text" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="۱۴۰۵/۰۹/۲۰"></div>' +
+      '<div class="st-cheque-field"><label for="stChequeBank_' + n + '">بانک صادرکننده <span>*</span></label><input id="stChequeBank_' + n + '" data-field="bankName" class="form-control" type="text" maxlength="120" autocomplete="off" placeholder="مثلاً بانک ملت"></div>' +
+      '<div class="st-cheque-field"><label for="stChequeOwner_' + n + '">صاحب چک <span>*</span></label><input id="stChequeOwner_' + n + '" data-field="ownerName" class="form-control" type="text" maxlength="200" autocomplete="off" placeholder="نام صاحب حساب"></div>' +
+      '<div class="st-cheque-field"><label for="stChequeAmount_' + n + '">مبلغ چک (تومان) <span>*</span></label><div class="st-cheque-money"><input id="stChequeAmount_' + n + '" data-field="amount" class="form-control" type="text" inputmode="numeric" maxlength="18" autocomplete="off" placeholder="مبلغ هر فقره"><small>تومان</small></div></div>' +
+      '<div class="st-cheque-field st-cheque-description"><label for="stChequeDescription_' + n + '">توضیحات <em>اختیاری</em></label><input id="stChequeDescription_' + n + '" data-field="description" class="form-control" type="text" maxlength="1000" autocomplete="off" placeholder="توضیح این چک"></div>' +
+      '</div>';
+    list.appendChild(row);
+    initializePersianDate(row.querySelector('[data-field="dueDate"]'));
+    updateLabels(); updateTotal(); error('');
+    return row;
+  }
+  function updateLabels() {
+    rows().forEach(function (r, i) {
+      r.querySelector('[data-cheque-label]').textContent = 'چک شماره ' + numberFormatter.format(i + 1);
+    });
+  }
+  function selectMode() {
+    var active = isActive();
+    panel.hidden = !active;
+    if (active && !wasCheque) {
+      payAmount.dataset.stChequePreviousValue = payAmount.value;
+    }
+    if (active && !rows().length) addCheque();
+    if (!active && wasCheque) {
+      payAmount.readOnly = false;
+      payAmount.removeAttribute('aria-readonly');
+      payAmount.value = payAmount.dataset.stChequePreviousValue || '';
+      submitButton.innerHTML = initialSubmitHTML;
+      error('');
+    }
+    if (active) submitButton.innerHTML = '<i class="fa-solid fa-file-circle-check" aria-hidden="true"></i> ثبت چک‌ها (در انتظار وصول)';
+    wasCheque = active;
+    updateTotal();
+  }
+  function normalizeJalali(raw) {
+    return digits(raw).replace(/[-.]/g, '/').replace(/\s+/g, '');
+  }
+  function collectValidated() {
+    var cards = rows();
+    if (!cards.length) throw new Error('حداقل یک فقره چک اضافه کنید.');
+    var seen = new Set();
+    var sum = 0;
+    var cheques = cards.map(function (r, i) {
+      var no = digits(r.querySelector('[data-field="number"]').value).trim();
+      var date = normalizeJalali(r.querySelector('[data-field="dueDate"]').value);
+      var bank = r.querySelector('[data-field="bankName"]').value.trim();
+      var owner = r.querySelector('[data-field="ownerName"]').value.trim();
+      var desc = r.querySelector('[data-field="description"]').value.trim();
+      var amount = integerAmount(r.querySelector('[data-field="amount"]').value);
+      var label = 'چک ' + (i + 1);
+      if (!no) throw new Error('شماره ' + label + ' را وارد کنید.');
+      if (!/^\d{4}\/(0[1-9]|1[0-2])\/(0[1-9]|[12]\d|3[01])$/.test(date)) throw new Error('تاریخ سررسید ' + label + ' معتبر نیست؛ نمونه: ۱۴۰۵/۰۹/۲۰');
+      if (!bank) throw new Error('بانک صادرکننده ' + label + ' را مشخص کنید.');
+      if (!owner) throw new Error('صاحب ' + label + ' را مشخص کنید.');
+      if (!Number.isSafeInteger(amount) || amount <= 0) throw new Error('مبلغ ' + label + ' باید بزرگ‌تر از صفر باشد.');
+      var key = bank.toLocaleLowerCase('fa-IR') + '|' + no;
+      if (seen.has(key)) throw new Error('شماره چک تکراری برای یک بانک مجاز نیست.');
+      seen.add(key);
+      sum += amount;
+      if (!Number.isSafeInteger(sum)) throw new Error('جمع مبالغ چک‌ها بیش از محدوده مجاز است.');
+      return { checkNumber: no, dueDate: date, bankName: bank, ownerName: owner, amount: amount, description: desc };
+    });
+    return { cheques: cheques, total: sum };
+  }
+  function contextId(attribute) {
+    var v = modal.getAttribute(attribute);
+    return !v || v === '0' || v === 'null' ? null : v;
+  }
+  function makeKey() {
+    if (global.crypto && typeof global.crypto.randomUUID === 'function') return global.crypto.randomUUID();
+    return 'cheque-' + Date.now() + '-' + Math.random().toString(36).slice(2);
+  }
+  function submit(button) {
+    if (!isActive()) return false;
+    if (busy) return false;
+    var detail;
+    try { detail = collectValidated(); } catch (e) { error(e.message); return false; }
+    var date = normalizeJalali(document.getElementById('pay_Date').value);
+    var time = digits(document.getElementById('pay_Time').value || '').trim();
+    var typeId = payType.value;
+    var cashBankId = document.getElementById('pay_Cash_A_Bank').value;
+    if (!date || !time) { error('تاریخ و ساعت دریافت چک الزامی هستند.'); return false; }
+    if (!cashBankId) { error('صندوق یا حساب مقصد را مشخص کنید.'); return false; }
+    if (!typeId) { error('نوع پرداخت را انتخاب کنید.'); return false; }
+    if (!contextId('familyId') && !contextId('projectId') && !contextId('invoiceId') && !contextId('scheduleId')) {
+      error('این چک باید به مشتری، نوبت، فاکتور یا پروژه مربوط باشد.'); return false;
+    }
+    if (typeof global.ajaxPost !== 'function') { error('تابع ajaxPost در صفحه بارگذاری نشده است.'); return false; }
+    if (!currentRequestKey) currentRequestKey = makeKey();
+    // New endpoint intentionally DOES NOT call Pay/Create for uncollected cheques.
+    var command = {
+      familyId: contextId('familyId'),
+      projectId: contextId('projectId'),
+      invoiceId: contextId('invoiceId'),
+      scheduleId: contextId('scheduleId'),
+      cashBankId: cashBankId,
+      payTypeId: typeId,
+      price: detail.total,
+      date: date,
+      time: time,
+      desc: document.getElementById('pay_desc').value.trim(),
+      trackingCode: document.getElementById('pay_RefNumber').value.trim(),
+      shortUrlPaymentType: typeof global.getShortUrlPaymentType === 'function' ? global.getShortUrlPaymentType() : null,
+      idempotencyKey: currentRequestKey,
+      checks: detail.cheques
+    };
+    busy = true; button.disabled = true; button.dataset.previousHtml = button.innerHTML;
+    button.textContent = 'در حال ثبت چک‌ها…'; updateTotal(); error('');
+    function release() {
+      busy = false; button.disabled = false;
+      if (button.dataset.previousHtml) button.innerHTML = button.dataset.previousHtml;
+      updateTotal();
+    }
+    global.ajaxPost('/Pay/CreateChequeBatch', command, function (res) {
+      release();
+      if (res && res.success) {
+        if (global.toastr && typeof global.toastr.success === 'function') global.toastr.success('چک‌ها در وضعیت «در انتظار وصول» ثبت شدند.');
+        if (typeof global.CloseModalPayFactor === 'function') global.CloseModalPayFactor();
+        try { global.dispatchEvent(new CustomEvent('studio:cheques:created', { detail: { batch: res.data, source: command } })); } catch (_) { }
+        // Do NOT invoke _actionAfterBeianePaySubmit or mark appointment as paid while pending.
+        if (String(global.location?.pathname || '').includes('Dashboard') && typeof global.loadAppointments === 'function') global.loadAppointments(0);
+      } else { error((res && res.message) || 'ثبت چک انجام نشد.'); }
+    }, function (err) {
+      release();
+      if (typeof global.ajaxCallErrorLog === 'function') global.ajaxCallErrorLog(err);
+      error('ارتباط با سرور برقرار نشد یا ثبت چک ناموفق بود.');
+    });
+    return false;
+  }
+  function reset() {
+    busy = false; currentRequestKey = null; nextId = 0; wasCheque = false;
+    list.innerHTML = ''; error(''); payAmount.readOnly = false; payAmount.removeAttribute('aria-readonly');
+    submitButton.innerHTML = initialSubmitHTML; submitButton.disabled = false;
+    selectMode();
+  }
+  list.addEventListener('input', function (ev) {
+    if (ev.target.matches('[data-field="amount"]')) formatInput(ev.target);
+    updateTotal(); if (message && !message.hidden) error('');
+  });
+  list.addEventListener('click', function (ev) {
+    var target = ev.target.closest('[data-remove-cheque]');
+    if (!target) return;
+    if (busy) return;
+    target.closest('.st-cheque-card').remove();
+    updateLabels(); updateTotal(); error('');
+  });
+  addButton.addEventListener('click', addCheque);
+  payType.addEventListener('change', selectMode);
+  document.getElementById('payInPerson').addEventListener('change', selectMode);
+  document.getElementById('payOnline').addEventListener('change', selectMode);
+  if (global.jQuery) {
+    global.jQuery(payType).on('change.studioCheque', selectMode);
+    global.jQuery(modal).on('show.bs.modal', reset);
+    global.jQuery(modal).on('shown.bs.modal', selectMode);
+  }
+  // Master asynchronously repopulates options via ajaxGet; update conditional UI after options change.
+  new MutationObserver(selectMode).observe(payType, { childList: true });
+  selectMode();
+  global.StudioChequeV3 = { isActive: isActive, addCheque: addCheque, submit: submit, reset: reset, collectValidated: collectValidated };
+})(window);
+
+    </script>
+
 </body >
 </html >

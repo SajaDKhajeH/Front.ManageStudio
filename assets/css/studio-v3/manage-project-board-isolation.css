@@ -1,0 +1,64 @@
+/*
+ Studio ManageProject V3.1 - isolate horizontal Kanban overflow.
+ Load AFTER manage-project-v2.css and manage-project-filter-unified.css.
+ No changes to controls, APIs, events or modal layout.
+*/
+
+/* Let the page's flex item shrink within Metronic's content width. */
+.studio-pm-v2 {
+  min-width: 0 !important;
+  width: 100%;
+  max-width: 100%;
+}
+.studio-pm-v2 #kt_content_container,
+.studio-pm-v2 #kt_content_container > .card-body {
+  box-sizing: border-box;
+  min-width: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+/* Every filter stays within the visible page width, independently of status count. */
+.studio-pm-v2 .pmv3-filter {
+  min-width: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+.studio-pm-v2 .pmv3-filter .pmv3-grid,
+.studio-pm-v2 .pmv3-filter .pmv3-searchrow,
+.studio-pm-v2 .pmv3-filter .pmv3-bottom {
+  min-width: 0 !important;
+  max-width: 100%;
+}
+
+/* Only Kanban is horizontally scrollable.  Avoid Bootstrap .row min-content growth. */
+.studio-pm-v2 #kt_content_container > .card-body > .row.mt-3 {
+  display: block !important;
+  box-sizing: border-box;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+.studio-pm-v2 .kanban-board {
+  box-sizing: border-box;
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  overflow-x: auto !important;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+.studio-pm-v2 .kanban-board #kanban-container {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  width: max-content !important;
+  min-width: 100% !important;
+  max-width: none !important;
+}
+.studio-pm-v2 .kanban-board .kanban-column {
+  flex-shrink: 0 !important;
+}

@@ -727,10 +727,16 @@ function setupFamilySelector(familySelectorId, currentItemId, onSelectedItemChan
         const inlineForm = document.getElementById('inlineAddFamily_' + familySelectorId);
         const insideSelector = !!container && container.contains(e.target);
         const insidePopup = popup.contains(e.target);
+        // Persian Datepicker renders its calendar under <body>, outside the
+        // inline customer form. Clicking a calendar day must NOT close that form.
+        // Keep the normal outside-click behavior for everything else.
+        const calendarPopup = e.target && typeof e.target.closest === 'function'
+            ? e.target.closest('.datepicker-container, .pwt-datepicker-container, .datepicker-plot-area')
+            : null;
 
         // کلیک روی خود دکمه جستجو هم کلیک «داخل selector» حساب می‌شود.
         if (inlineForm) {
-            if (!inlineForm.contains(e.target) && !insideSelector) {
+            if (!inlineForm.contains(e.target) && !insideSelector && !calendarPopup) {
                 closeNewFamilyPopup(familySelectorId);
             }
             return;

@@ -1,0 +1,418 @@
+﻿<%@ Page Language="C#" AutoEventWireup="true" CodeFile="Login.aspx.cs" Inherits="AdakStudio.Login" %>
+
+<!DOCTYPE html>
+
+<html lang="en" direction="rtl" dir="rtl" style="direction: rtl">
+<head>
+    <base href="../../../" />
+    <title>مدیریت آتلیه</title>
+    <meta name="description" content="" />
+    <meta name="keywords" content="آتلیه" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta charset="utf-8" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="مدیریت آتلیه" />
+    <meta property="og:url" content="https://keenthemes.com/metronic" />
+    <meta property="og:site_name" content="Keenthemes | Metronic" />
+    <link rel="canonical" href="https://preview.keenthemes.com/metronic8" />
+    <link rel="shortcut icon" href="<%Response.Write(SpecialStudio.Logo); %>" />
+    <!--begin::Fonts-->
+    <%--<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Poppins:300,400,500,600,700" />--%>
+    <!--end::Fonts-->
+    <!--begin::Global Stylesheets Bundle(used by all pages)-->
+    <link href="assets/plugins/global/plugins.bundle.rtl.css" rel="stylesheet" type="text/css" />
+    <link href="assets/css/style.bundle.rtl.css" rel="stylesheet" type="text/css" />
+    <style>
+        @font-face {
+            font-family: 'ISW_Login';
+            src: url('assets/Fonts/IRANSANSWEB.TTF');
+        }
+
+        body {
+            font-family: 'ISW_Login', Tahoma, sans-serif;
+            background-color: #f5f5f5;
+            direction: rtl;
+            margin: 50px;
+        }
+    </style>
+    <!--end::Global Stylesheets Bundle-->
+    <style>
+        .spinner {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border: 3px solid white;
+            border-radius: 50%;
+            border-top-color: transparent;
+            border-right-color: transparent;
+            animation: spin 1s linear infinite;
+            visibility: hidden;
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+        }
+
+        @keyframes spin {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+<body id="kt_body" class="bg-body">
+    <div class="d-flex flex-column flex-root">
+        <div class="d-flex flex-column flex-column-fluid bgi-position-y-bottom position-x-center bgi-no-repeat bgi-size-contain bgi-attachment-fixed">
+            <div class="d-flex flex-center flex-column flex-column-fluid p-10 pb-lg-20">
+                <a class="mb-15">
+                    <img id="logo" alt="Logo" class="h-150px" />
+                </a>
+                <div class="text-center mb-10">
+                    <h1 id="studioName" class="text-dark mb-3"></h1>
+                </div>
+                <div class="w-lg-500px bg-body rounded shadow-sm p-10 p-lg-15 mx-auto">
+                    <div class="text-center mb-10">
+                        <h1 class="text-dark mb-3">سامانه پرسنل آتلیه</h1>
+                    </div>
+
+
+                    <!-- فرم ورود پرسنل -->
+                    <div id="staff-login" class="user-login">
+                        <div class="fv-row mb-10">
+                            <label class="form-label fs-6 fw-bolder text-dark">نام کاربری</label>
+                            <input class="form-control form-control-lg form-control-solid" type="text" id="username" autocomplete="off" />
+                        </div>
+                        <div class="fv-row mb-10">
+                            <div class="d-flex flex-stack mb-2">
+                                <label class="form-label fw-bolder text-dark fs-6 mb-0">رمز عبور</label>
+                            </div>
+                            <input class="form-control form-control-lg form-control-solid" type="password" id="password" autocomplete="off" />
+                        </div>
+                        <div class="text-center">
+                            <button id="btn_Login" onclick="LoginToPortal()" class="btn btn-lg btn-primary w-100 mb-5">
+                                <span class="button-text">ورود</span>
+                                <span class="spinner" id="spinner"></span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                   <br />
+                        <%Response.Write(SpecialStudio.Enamad.HTML); %>
+                    <br />
+                
+            </div>
+            <div class="d-flex flex-center flex-column-auto p-10">
+                <div class="d-flex align-items-center fw-bold fs-6">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="roleSelectorModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-sm modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">نقش های کاربر</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button>
+                </div>
+                <div class="modal-body">
+
+                    <div class="card shadow-lg border-0 rounded-lg">
+                        <div class="card-header bg-success text-white text-center py-3">
+                            <h5 class="mb-0">نقش مورد نظر را انتخاب نمایید</h5>
+                        </div>
+                        <div class="card-body" id="table-roles">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" data-bs-dismiss="modal">انصراف</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>var hostUrl = "assets/";</script>
+    <script src="assets/plugins/global/plugins.bundle.js"></script>
+    <script src="assets/js/scripts.bundle.js"></script>
+    <script src="assets/js/custom/authentication/sign-in/general.js"></script>
+</body>
+</html>
+<script type="text/javascript">
+    let baseUrl = '<%=Constants.BaseApiUrl%>';
+
+    function LoginToPortal() {
+        var username = $("#username").val();
+        var password = $("#password").val();
+        if (!username) {
+            toastr.warning('لطفاً نام کاربری را وارد نمایید', 'نام کاربری');
+        }
+        else if (!password) {
+            toastr.warning('لطفاً کلمه عبور را وارد نمایید', 'کلمه عبور');
+        } else {
+            loginStaffAsync(username, password);
+        }
+    };
+    async function loginStaffAsync(username, password) {
+
+        const loginButton = document.getElementById('btn_Login');
+        const buttonText = document.querySelector('.button-text');
+        const spinner = document.getElementById('spinner');
+        // Disable button to prevent re-click
+        loginButton.disabled = true;
+
+        // Start loading animation
+        buttonText.style.opacity = '0'; // Hide text
+        spinner.style.visibility = 'visible';
+        spinner.style.opacity = '1';
+
+        let data =
+        {
+            username: username,
+            password: password,
+            selectedRole: selectedRole
+        };
+        await callLoginStaffAsync(data);
+        setTimeout(function () {
+            // Revert button state after some delay (fake response time)
+            loginButton.disabled = false;
+            buttonText.style.opacity = '1'; // Show text again
+            spinner.style.visibility = 'hidden';
+            spinner.style.opacity = '0';
+        }, 2002);
+    }
+    let jwtToken = '';
+    let fullName = '';
+    async function callLoginStaffAsync(data) {
+        jwtToken = '';
+        fullName = '';
+        return new Promise((resolve, reject) => {
+            $.ajax({
+                type: "POST",
+                url: baseUrl + "/Authentication/Login",
+                data: JSON.stringify(data),
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (res) {
+                    if (res.success) {
+                        jwtToken = res.data.token;
+                        fullName = res.data.fullName;
+                        let roles = res.data.roles;
+                        let role = '';
+                        let hasRole = true;
+                        let isMultiRole = false;
+
+                        if (roles.length === 0) {
+                            hasRole = false;
+                        }
+                        else if (roles.length === 1) {
+                            role = roles[0].name;
+                        }
+                        else if (roles.length > 1) {
+                            isMultiRole = true;
+                        }
+
+                        if (!hasRole) {
+                            toastr.warning('هیچ نقشی برای شما در سیستم تعریف نشده', 'نقش کاربر');
+                            resolve(res);
+                            return;
+                        }
+                        if (isMultiRole) {
+                            let html = '';
+                            roles.forEach(x => {
+                                html += `<button onclick="$('#roleSelectorModal').modal('hide');redirectPageByRole('${x.name}');" class="btn btn-secondary" style="margin:10px">${x.title}</button>`;
+                            });
+                            $('#table-roles').html(html);
+                            $('#roleSelectorModal').modal('show');
+                            resolve(res);
+                            return;
+                        }
+
+                        redirectPageByRole(role);
+
+                    } else {
+                        toastr.error(res.message);
+                    }
+                    resolve(res);
+                },
+                error: function (err) {
+                    // Login failures may arrive as 401/403 with the Result envelope body.
+                    const json = err.responseJSON;
+                    if (json && json.success === false && json.message) {
+                        toastr.error(json.message);
+                        resolve(json);
+                        return;
+                    }
+                    ajaxCallErrorLog(err);
+                    resolve(err.responseText);
+                }
+            });
+        });
+    }
+    function ajaxCallErrorLog(err) {
+        console.log(err.responseText);
+        const json = err.responseJSON;
+        const message = json && (json.message || (json.errors && Object.values(json.errors).flat().join('\n')) || json.title);
+        toastr.error(message || 'خطایی در ارسال درخواست رخ داده. لحظاتی دیگر تلاش کنید');
+    }
+    let selectedRole = '';
+    function redirectPageByRole(role, saveJwt = true) {
+        if (!jwtToken) {
+            selectedRole = role;
+            LoginToPortal();
+            return;
+        }
+
+        if (saveJwt) {
+            if (role === 'SystemAdmin') {
+                saveLocalStorage('login-admin', JSON.stringify({
+                    token: jwtToken,
+                    role: role,
+                    fullName: fullName
+                }), 90000);
+            } else {
+                saveLocalStorage('login', JSON.stringify({
+                    token: jwtToken,
+                    role: role,
+                    fullName: fullName
+                }), 90000);
+            }
+
+        }
+
+
+        let redirectPage = '';
+        if (role == 'SystemAdmin') {
+            redirectPage = 'Panels/Admin/ManageTenants.aspx';
+        }
+        else if (role == 'Admin') {
+            redirectPage = 'Dashboard.aspx';
+        } else if (role == 'Secretary') {
+            //GoToPage = AdakDB.Db.usp_Page_Select(LoginId).ToList().Where(x => (x.P_ShowOnMenu ?? false) && x.HasPermission == 1).ToList().OrderBy(b => b.P_Sort).FirstOrDefault().P_Url;
+        } else if (role == 'Photographer') {
+            redirectPage = 'AddFamilyFromHospital.aspx';
+        } else if (isDesignTeam(role)) {
+            redirectPage = 'DesignerProcessPhoto.aspx';
+        } else if (isEditTeam(role)) {
+            redirectPage = 'EditorProcessVideo.aspx';
+        }
+        location.href = redirectPage;
+    }
+    function isDesignTeam(role) {
+        return (role == 'Designer' || role == "DesignSupervisor");
+    }
+    function isEditTeam(role) {
+        return (role == 'Editor' || role == "EditorSupervisor");
+    }
+    function isStaffTeam(role) {
+        return (role == 'Admin' || role == "Secretary");
+    }
+    let cachePreKey = '';
+    function saveLocalStorage(key, data, expireAfterSec) {
+    <%--    if (cachePreKey == '') {
+            cachePreKey = '<%Response.Write(DefaultId.Causer);%>';
+         }--%>
+        const expireDate = new Date();
+        if (!expireAfterSec)
+            expireAfterSec = 90
+        expireDate.setSeconds(expireDate.getSeconds() + expireAfterSec);
+        var lsData = {
+            data: data,
+            expire: expireDate.toUTCString()
+        };
+        if (cachePreKey != '') {
+            key = cachePreKey + '_' + key;
+        }
+        localStorage.setItem(key, JSON.stringify(lsData));
+    }
+    function getLocalStorage(key) {
+        let cache = localStorage.getItem(key);
+        if (cache == null)
+            return null;
+        let data = JSON.parse(cache);
+        return data.data;
+        //const now = new Date() ;
+        //if (data.expire < now.toUTCString()) {
+        //    return null;
+        //}
+        //else {
+        //    return data.data;
+        //}
+    }
+    function getStudioName() {
+        let hostName = window.location.hostname;
+
+        if (hostName.startsWith("www."))
+            hostName = hostName.replace("www.", "");
+
+        $('#logo').attr('src', `Files/${hostName}/Logo/logo.png`);
+        let name = getLocalStorage('studioName');
+        if (!name) {
+            ajaxGet('/Setting/StudioName', function (res) {
+                name = res;
+                saveLocalStorage('studioName', name, 1);
+                $('#studioName').html(name);
+            });
+            return;
+        }
+        $('#studioName').html(name);
+
+    }
+    function ajaxGet(route, success, error) {
+        $.ajax({
+            type: 'GET',
+            url: baseUrl + route,
+            success: success,
+            error: function (err) {
+                ajaxCallErrorLog(err);
+            }
+        });
+    }
+    $(document).ready(function () {
+        getStudioName();
+        $("#username").val("");
+        $("#password").val("");
+
+
+        loginIfSessionNotExpired();
+    });
+
+    function isStaleJwt(token) {
+        try {
+            const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+            return !payload.exp || payload.exp * 1000 <= Date.now();
+        } catch (e) {
+            return true;
+        }
+    }
+
+    function loginIfSessionNotExpired() {
+        let loginJson = getLocalStorage('login');
+        if (!loginJson) {
+            return;
+        }
+
+        let login = JSON.parse(loginJson);
+        if (!login) {
+            return;
+        }
+
+        let role = login.role;
+        if (!role) {
+            return;
+        }
+
+        // Tokens now really expire: do not auto-enter the panel with a stale one.
+        if (!login.token || isStaleJwt(login.token)) {
+            localStorage.removeItem('login');
+            return;
+        }
+
+        jwtToken = login.token;
+
+        redirectPageByRole(role, false);
+    }
+</script>

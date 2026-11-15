@@ -277,70 +277,73 @@
 }
 
 </style>
+    <link href="assets/css/studio-v3/basicdata-v3.css?v=<%Response.Write(Constants.Version); %>" rel="stylesheet" />
 </asp:Content>
 <asp:Content ID="Content1" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
-    <%--<div class="post d-flex flex-column-fluid" id="kt_post">--%>
-    <!--begin::Container-->
-    <div id="kt_content_container" class="container-xxl">
-        <div class="card">
-            <div class="card-body pt-0">
-                <div class="container">
-                    <div class="container mt-5">
-                        <div class="row mb-3">
-                            <div class="col-md-2">
-                                <input type="text" onkeyup="refreshData()" id="filterInput" class="form-control" placeholder="جستجو...">
-                            </div>
-                            <div class="col-md-3">
-                                <select onchange="refreshData()" id="filter_typeId" class="form-select">
-                                </select>
-                            </div>
-                            <%--  <div class="col-md-2">
-                                   <button id="filterBtn" class="btn btn-bg-warning w-100">اعمال فیلتر</button>
-                               </div>--%>
-                            <div class="col-md-3">
-                                <select onchange="loadTableDataBasicData()" id="filter_tagGroupId" class="form-select d-none">
-                                </select>
-                            </div>
-                            <div class="col-md-2">
-                                `
-                                    <button class="btn btn-primary me-2 open-modal-btn" onclick="ResetFeilds()" data-bs-toggle="modal" data-bs-target="#kt_modal_add_customer">افزودن اطلاعات</button>
-                            </div>
-                            <table class="table table-striped table-hover table-bordered">
-                                <thead class="table-primary">
-                                    <tr>
-                                        <th class="min-w-150px">عنوان</th>
-                                        <th class="min-w-150px">اولویت نمایش</th>
-                                        <th class="min-w-130px">وضعیت</th>
-                                        <th class="min-w-130px">عملیات</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="dt_BasicData">
-                                    <!-- داده‌ها به صورت داینامیک اضافه می‌شوند -->
-                                </tbody>
-                            </table>
-
-                            <div class="d-flex justify-content-between align-items-center">
-                                <button id="prevPageBtn" class="btn btn-secondary">صفحه قبل</button>
-                                <span>صفحه فعلی: <span id="pageIndex" class="fw-bold">1</span></span>
-                                <span>تعداد کل رکوردها: <span id="countAllTable" class="fw-bold">0</span></span>
-                                <span>
-                                    <select data-control="select" class="form-select" id="s_pageSize" onchange="loadTableDataBasicData()">
-                                        <%Response.Write(PublicMethod.Pagination()); %>
-                                    </select>
-                                </span>
-                                <button id="nextPageBtn" class="btn btn-secondary">صفحه بعد</button>
-                            </div>
-                        </div>
+    <!-- BasicData V3 — independent redesign; legacy IDs and API methods preserved -->
+    <div id="kt_content_container" class="container-fluid bdv3-shell" dir="rtl">
+        <main id="bdv3-root" class="bdv3-app">
+            <div class="bdv3-topbar">
+                <div class="bdv3-heading">
+                    <span class="bdv3-title-icon" aria-hidden="true">▦</span>
+                    <div>
+                        <h1 class="bdv3-title">مدیریت اطلاعات پایه</h1>
+                        <p class="bdv3-subtitle">مدیریت تنظیمات، وضعیت‌ها، سالن‌ها و داده‌های مرجع آتلیه</p>
                     </div>
                 </div>
+                <button type="button" id="bdv3AddButton" class="btn bdv3-btn-primary open-modal-btn" onclick="ResetFeilds()" data-bs-toggle="modal" data-bs-target="#kt_modal_add_customer">
+                    <span class="bdv3-add-mark" aria-hidden="true">＋</span> افزودن اطلاعات
+                </button>
             </div>
-        </div>
+            <section class="bdv3-panel bdv3-filter-panel" aria-label="فیلتر اطلاعات پایه">
+                <div class="bdv3-panel-title">
+                    <div class="bdv3-panel-heading"><span class="bdv3-panel-icon" aria-hidden="true">⌕</span><div><strong>جستجو و فیلتر</strong><small>نوع اطلاعات را انتخاب کنید تا عملیات مخصوص همان نوع نمایش داده شود.</small></div></div>
+                    <span class="bdv3-panel-kicker">فیلترها</span>
+                </div>
+                <div class="bdv3-filter-grid">
+                    <div class="bdv3-field bdv3-type-field">
+                        <label for="filter_typeId">نوع اطلاعات پایه</label>
+                        <select onchange="refreshData()" id="filter_typeId" class="form-select"></select>
+                    </div>
+                    <div class="bdv3-field bdv3-search-field">
+                        <label for="filterInput">جستجو در عنوان</label>
+                        <input type="search" oninput="bdv3QueueSearch()" id="filterInput" class="form-control" placeholder="عنوان اطلاعات موردنظر را وارد کنید…" autocomplete="off" />
+                    </div>
+                    <div class="bdv3-field bdv3-tag-filter">
+                        <label for="filter_tagGroupId">گروه تگ</label>
+                        <select onchange="loadTableDataBasicData()" id="filter_tagGroupId" class="form-select d-none"></select>
+                    </div>
+                </div>
+                <div class="bdv3-type-hint" id="bdv3-type-hint" role="note"><span aria-hidden="true">ⓘ</span><span id="bdv3-type-hint-text">برای مشاهده اطلاعات و عملیات وابسته، نوع اطلاعات پایه را مشخص کنید.</span></div>
+            </section>
+            <section class="bdv3-panel bdv3-list-panel" aria-label="فهرست اطلاعات پایه">
+                <div class="bdv3-list-header">
+                    <div class="bdv3-panel-heading"><span class="bdv3-panel-icon" aria-hidden="true">≡</span><div><strong>فهرست اطلاعات</strong><small id="bdv3-list-subtitle">برای ویرایش یا مشاهده عملیات تخصصی هر ردیف از بخش عملیات استفاده کنید.</small></div></div>
+                    <span class="bdv3-count-chip"><strong id="bdv3-count-visual">۰</strong> رکورد</span>
+                </div>
+                <div class="bdv3-table-scroll">
+                    <table class="table bdv3-table" aria-label="فهرست اطلاعات پایه">
+                        <thead><tr><th scope="col">عنوان</th><th scope="col">اولویت نمایش</th><th scope="col">وضعیت</th><th scope="col">عملیات</th></tr></thead>
+                        <tbody id="dt_BasicData"></tbody>
+                    </table>
+                </div>
+                <div id="bdv3-mobile-list" class="bdv3-mobile-list" aria-label="فهرست کارت‌های اطلاعات پایه"></div>
+                <div id="bdv3-empty" class="bdv3-empty" hidden="hidden"><span class="bdv3-empty-icon" aria-hidden="true">▤</span><strong>موردی برای نمایش وجود ندارد</strong><p>برای این نوع اطلاعات پایه هنوز موردی ثبت نشده است یا نتیجه‌ای با جستجوی شما مطابقت ندارد.</p></div>
+                <div class="bdv3-pagination">
+                    <button type="button" id="prevPageBtn" class="btn bdv3-page-button">صفحه قبل</button>
+                    <span class="bdv3-page-label">صفحه <strong id="pageIndex">1</strong></span>
+                    <span class="bdv3-total-label">تعداد کل: <strong id="countAllTable">0</strong></span>
+                    <div class="bdv3-pagesize"><label for="s_pageSize">نمایش</label><select data-control="select" class="form-select" id="s_pageSize" onchange="refreshData()"><%Response.Write(PublicMethod.Pagination()); %></select></div>
+                    <button type="button" id="nextPageBtn" class="btn bdv3-page-button">صفحه بعد</button>
+                </div>
+            </section>
+        </main>
     </div>
     <div class="modal fade" id="kt_modal_add_customer" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered mw-650px">
             <div class="modal-content">
                 <div class="modal-header" id="kt_modal_add_customer_header">
-                    <h2 class="fw-bolder" id="model_basicDataHeader">افزون اطلاعات</h2>
+                    <h2 class="fw-bolder" id="model_basicDataHeader">افزودن اطلاعات</h2>
                     <div id="btn_close" class="btn btn-icon btn-sm btn-active-icon-primary">
                         <span class="svg-icon svg-icon-1">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
@@ -354,6 +357,7 @@
                 </div>
                 <div class="modal-body py-10 px-lg-17">
                     <!--begin::Scroll-->
+                    <div id="bdv3-modal-context" class="bdv3-modal-context" role="note">نوع اطلاعات را انتخاب کنید تا تنظیمات مربوط به آن نمایش داده شود.</div>
                     <div class="scroll-y me-n7 pe-7" id="kt_modal_add_customer_scroll" data-kt-scroll="true" data-kt-scroll-activate="{default: false, lg: true}" data-kt-scroll-max-height="auto" data-kt-scroll-dependencies="#kt_modal_add_customer_header" data-kt-scroll-wrappers="#kt_modal_add_customer_scroll" data-kt-scroll-offset="300px">
                         <div class="d-flex flex-column mb-7 fv-row">
                             <div id="div_typeData">
@@ -470,7 +474,7 @@
                     </div>
                 </div>
                 <div class="modal-footer flex-center">
-                    <button id="btn_submitdata" class="btn btn-primary">
+                    <button type="button" id="btn_submitdata" class="btn btn-primary">
                         <span class="indicator-label">ثبت اطلاعات</span>
                     </button>
                     <button type="reset" id="btncancel" class="btn btn-light me-3">انصراف</button>
@@ -1295,7 +1299,6 @@
                 $(divColorPicker).removeAttr('hidden');
                 $("#descTitle").html('توضیحات');
                 $("#d_KeywordSMS").text("-");
-                $("#d_defaultsms").val(``);
 
                 if (typeId == DesignerSteps || typeId == EditorSteps || typeId == AlbumSteps) {
                     $("#div_customer_agreement").removeClass("d-none");
@@ -1650,7 +1653,7 @@
             pageSize = parseInt($("#s_pageSize").val());
             var filter_typeId = $("#filter_typeId").val();
             let route = '';
-            let query = `?pageIndex=${pageIndex}&pageSize=${pageSize}&searchText=${searchText}&category=${filter_typeId}`;
+            let query = `?pageIndex=${pageIndex}&pageSize=${pageSize}&searchText=${encodeURIComponent(searchText || '')}&category=${filter_typeId}`;
             if (filter_typeId == NotificationTemplate) {
                 route = '/NotificationTemplate/GetTemplates';
             } else if (filter_typeId == ProjectStatus) {
@@ -1711,14 +1714,14 @@
 
                     let priority = '';
                     if (row.color) {
-                        priority = `<div class="circle" style="background-color:${row.color}">${row.priority}</div>`;
+                        priority = `<div class="circle" style="background-color:${bdv3SafeColor(row.color)}">${row.priority}</div>`;
                     } else {
                         priority = row.priority ? row.priority : (row.priority == 0 ? '0' : '-');
                     }
 
                     tbody.append(`
                         <tr>
-                            <td>${row.title}</td>
+                            <td>${bdv3EscapeText(row.title)}</td>
                             <td>${priority}</td>
                             <td>${status}</td>
                             <td>${actions}</td>
@@ -1750,14 +1753,14 @@
                         </div>`;
                     let priority = '';
                     if (row.color) {
-                        priority = `<div class="circle" style="background-color:${row.color}">${row.priority}</div>`;
+                        priority = `<div class="circle" style="background-color:${bdv3SafeColor(row.color)}">${row.priority}</div>`;
                     } else {
                         priority = row.priority != null ? row.priority : '-';
                     }
                     let tagCountBadge = `<span class="badge badge-light-info">${row.tagCount} تگ</span>`;
                     tbody.append(`
                         <tr>
-                            <td>${row.title} ${tagCountBadge}</td>
+                            <td>${bdv3EscapeText(row.title)} ${tagCountBadge}</td>
                             <td>${priority}</td>
                             <td>-</td>
                             <td>${actions}</td>
@@ -1790,11 +1793,11 @@
                     let groupBadge = '';
                     if (row.groupTitle) {
                         let bgColor = row.groupColor || '#6c757d';
-                        groupBadge = `<span class="badge" style="background-color:${bgColor};color:#fff;margin-right:5px;">${row.groupTitle}</span>`;
+                        groupBadge = `<span class="badge" style="background-color:${bdv3SafeColor(bgColor)};color:#fff;margin-right:5px;">${bdv3EscapeText(row.groupTitle)}</span>`;
                     }
                     tbody.append(`
                         <tr>
-                            <td>${row.title} ${groupBadge}</td>
+                            <td>${bdv3EscapeText(row.title)} ${groupBadge}</td>
                             <td>${priority}</td>
                             <td>-</td>
                             <td>${actions}</td>
@@ -2007,7 +2010,7 @@
             const container = document.getElementById("checklistItemsContainer");
             container.innerHTML = '';
             const modalHeader = document.getElementById("model_CheckListDataHeader");
-            modalHeader.innerHTML = `چک لیست ${row.title}`;
+            modalHeader.textContent = `چک لیست ${row.title}`;
 
 
             let query = `?id=${currentProjectTypeId}`;
@@ -2640,4 +2643,5 @@
 
 </script>
 
+    <script src="assets/js/studio-v3/basicdata-v3.js?v=<%Response.Write(Constants.Version); %>"></script>
 </asp:Content>

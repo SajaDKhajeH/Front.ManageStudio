@@ -1,0 +1,103 @@
+/* Cost V3 — scoped additions to the shared Studio Admin V3 design system. */
+.studio-cost-v3{width:100%;min-width:0;overflow:clip;}
+.studio-cost-v3 .f2-container{max-width:1660px;margin:0 auto;}
+.studio-cost-v3 .f2-filter,.studio-cost-v3 .f2-results{min-width:0;}
+.studio-cost-v3 #costV3ExpandFilters{display:none}
+.studio-cost-v3 .f2-filters-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.studio-cost-v3 .f2-input-icon>svg{pointer-events:none}
+.studio-cost-v3 .cost-v3-table{min-width:1420px;table-layout:fixed}
+.studio-cost-v3 .cost-v3-table th:nth-child(1){width:160px}
+.studio-cost-v3 .cost-v3-table th:nth-child(2){width:112px}
+.studio-cost-v3 .cost-v3-table th:nth-child(3){width:145px}
+.studio-cost-v3 .cost-v3-table th:nth-child(4){width:140px}
+.studio-cost-v3 .cost-v3-table th:nth-child(5){width:125px}
+.studio-cost-v3 .cost-v3-table th:nth-child(6){width:146px}
+.studio-cost-v3 .cost-v3-table th:nth-child(7){width:200px}
+.studio-cost-v3 .cost-v3-table th:nth-child(8){width:130px}
+.studio-cost-v3 .cost-v3-table th:nth-child(9){width:148px}
+.studio-cost-v3 .cost-v3-table th:nth-child(10){width:114px}
+.studio-cost-v3 .cost-v3-table td{font-size:12px;white-space:nowrap;max-width:240px}
+.studio-cost-v3 .cost-v3-table td:nth-child(7){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.studio-cost-v3 .cost-v3-money{font-weight:800;color:#263a62;font-variant-numeric:tabular-nums;white-space:nowrap}
+.studio-cost-v3 .cost-v3-date{white-space:nowrap;direction:ltr;unicode-bidi:isolate;display:inline-block}
+.studio-cost-v3 .cost-v3-summary{display:flex;align-items:center;justify-content:space-between;gap:10px;border-radius:12px;padding:14px 16px;margin-top:15px;background:#f4f7ff;border:1px solid #e2e8ff}
+.studio-cost-v3 .cost-v3-summary>div{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.studio-cost-v3 .cost-v3-summary span{font-size:12px;color:#5d6e8a}
+.studio-cost-v3 .cost-v3-summary strong{font-size:16px;color:#4256cb;direction:ltr;unicode-bidi:isolate}
+.studio-cost-v3 .cost-v3-summary small{font-size:11px;color:#94a0b5}
+.studio-cost-v3 .cost-v3-amount-note{font-size:11px;color:#7487a0}
+.studio-cost-v3 .f2-mobile-cards{display:none}
+.studio-cost-v3 .cost-v3-card{background:#fff;border:1px solid #e2e8f2;border-radius:13px;padding:13px;min-width:0;box-shadow:0 2px 12px #1a2d4a06}
+.studio-cost-v3 .cost-v3-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:11px;border-bottom:1px dashed #e4eaf4}
+.studio-cost-v3 .cost-v3-card-top h3{font-size:14px;color:#1a2d4a;font-weight:800;overflow-wrap:anywhere}
+.studio-cost-v3 .cost-v3-card-top small{display:block;font-size:11px;color:#91a0b5;margin-top:3px}
+.studio-cost-v3 .cost-v3-card .cost-v3-amount{font-size:16px;white-space:nowrap;color:#4659d8;font-weight:850}
+.studio-cost-v3 .cost-v3-card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:13px 0}
+.studio-cost-v3 .cost-v3-card-grid>div{min-width:0}
+.studio-cost-v3 .cost-v3-card-grid small{display:block;color:#94a0b4;margin-bottom:4px;font-size:10px}
+.studio-cost-v3 .cost-v3-card-grid span{display:block;color:#344560;font-size:12px;overflow-wrap:anywhere}
+.studio-cost-v3 .cost-v3-card-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px dashed #e4eaf4;padding-top:11px}
+.studio-cost-v3 .cost-v3-card-foot>small{font-size:10px;color:#8898ad}
+.studio-cost-v3 .cost-v3-no-break{white-space:nowrap}
+.studio-cost-v3 .cost-v3-search-icon{width:18px}
+@media(min-width:980px){.studio-cost-v3 .f2-filters-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:767px){
+ .studio-cost-v3 #costV3ExpandFilters{display:inline-flex;padding:7px 10px;font-size:11px}
+ .studio-cost-v3 .f2-filters-grid{grid-template-columns:1fr}
+ .studio-cost-v3 .f2-advanced:not(.f2-is-open){display:none}
+ .studio-cost-v3 .f2-tablewrap{display:none}
+ .studio-cost-v3 .f2-mobile-cards{display:grid;gap:11px}
+ .studio-cost-v3 .f2-heading-actions{gap:6px;flex-wrap:wrap;justify-content:flex-end}
+ .studio-cost-v3 .f2-heading-actions .f2-btn{font-size:11px;min-height:40px;padding:9px}
+ .studio-cost-v3 .f2-heading-actions .f2-btn svg{width:15px;height:15px}
+ .studio-cost-v3 .cost-v3-summary{align-items:flex-start;flex-direction:column;padding:12px}
+ .studio-cost-v3 .cost-v3-summary strong{font-size:14px}
+ .studio-cost-v3 .cost-v3-card-top{flex-wrap:wrap}
+}
+@media(max-width:350px){.studio-cost-v3 .f2-heading{flex-wrap:wrap}.studio-cost-v3 .f2-heading-actions{width:100%;justify-content:flex-start}.studio-cost-v3 .cost-v3-card-grid{grid-template-columns:1fr 1fr}}
+
+/* Mobile-first, self-contained expense modal. Never override other Metronic modals. */
+#model_AddEditCost .studio-cost-dialog{width:min(calc(100% - 22px),690px);max-width:690px;margin:10px auto;}
+#model_AddEditCost .modal-content{height:auto;max-height:calc(100dvh - 20px);min-height:0;display:flex;flex-direction:column;overflow:hidden;border:1px solid #dce5f2;border-radius:17px;box-shadow:0 24px 70px #0e25504d;direction:rtl;color:#1a2c47}
+#model_AddEditCost .modal-header{flex:none;display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid #e9eef6;gap:12px}
+#model_AddEditCost .cost-v3-modal-title{display:flex;align-items:center;gap:10px;min-width:0}
+#model_AddEditCost .cost-v3-modal-icon{display:grid;place-items:center;border-radius:11px;background:#ecf1ff;color:#4659d8;width:39px;height:39px;flex:none}
+#model_AddEditCost svg{width:19px;height:19px;display:block;flex:none}
+#model_AddEditCost .cost-v3-modal-title h2{font-size:17px;font-weight:800;margin:0;color:#162944;line-height:1.6}
+#model_AddEditCost .cost-v3-modal-title p{margin:2px 0 0;color:#8998ad;font-size:11px}
+#model_AddEditCost .cost-v3-modal-close{border:1px solid #e3e9f4;background:#fff;border-radius:10px;display:grid;place-items:center;width:36px;height:36px;flex:none;color:#7789a2}
+#model_AddEditCost .cost-v3-modal-close:hover{background:#f4f6fb}
+#model_AddEditCost .modal-body{padding:0;min-height:0;overflow-y:auto;overscroll-behavior:contain;flex:1}
+#model_AddEditCost .cost-v3-modal-scroll{padding:17px 18px 22px;overflow:visible}
+#model_AddEditCost .cost-v3-section-head{display:flex;align-items:center;gap:10px;margin-bottom:15px}
+#model_AddEditCost .cost-v3-section-head h3{font-size:14px;font-weight:800;margin:0;color:#233755}
+#model_AddEditCost .cost-v3-section-head p{font-size:11px;color:#8a9bb1;margin:4px 0 0}
+#model_AddEditCost .cost-v3-step{display:grid;place-items:center;background:#eef2ff;color:#485cd5;border-radius:10px;width:32px;height:32px;flex:none;font-weight:850}
+#model_AddEditCost .cost-v3-extra-head{margin-top:23px;padding-top:19px;border-top:1px solid #e7edf6}
+#model_AddEditCost .cost-v3-form-grid{display:grid;grid-template-columns:1fr;gap:14px}
+#model_AddEditCost .cost-v3-field{min-width:0}
+#model_AddEditCost .cost-v3-field label{font-size:12px;font-weight:700;color:#4d5f7b;margin:0 0 7px;display:block}
+#model_AddEditCost .cost-v3-field label b{font-weight:800;color:#d83d50;margin-right:3px}
+#model_AddEditCost .cost-v3-help{font-size:10px;font-weight:500;color:#8b9bb0}
+#model_AddEditCost .cost-v3-field .form-control,#model_AddEditCost .cost-v3-field .form-select{width:100%;min-width:0;min-height:46px;border:1px solid #d9e2f0;border-radius:10px;padding:10px 12px;font-size:13px;color:#223751;background-color:#fff;box-shadow:none;margin:0!important}
+#model_AddEditCost .cost-v3-field .form-control:focus,#model_AddEditCost .cost-v3-field .form-select:focus{outline:none;border-color:#8ba0ff;box-shadow:0 0 0 3px #edf1ff}
+#model_AddEditCost .cost-v3-field textarea{resize:vertical;min-height:92px}
+#model_AddEditCost .cost-v3-price-wrap{position:relative}
+#model_AddEditCost .cost-v3-price-wrap input{padding-left:65px;direction:ltr;text-align:right;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+#model_AddEditCost .cost-v3-price-wrap>span{position:absolute;left:10px;top:50%;transform:translateY(-50%);border-radius:6px;padding:4px 7px;background:#f0f3f8;font-size:10px;color:#657690}
+#model_AddEditCost .cost-v3-invalid{display:block;color:#c83348;font-size:11px;margin-top:6px}
+#model_AddEditCost .cost-v3-invalid[hidden]{display:none!important}
+#model_AddEditCost .cost-v3-field .cost-v3-has-error{border-color:#de4b5d!important;background:#fffafb!important}
+#model_AddEditCost .modal-footer{display:flex;align-items:center;justify-content:flex-end;flex-direction:row;gap:9px;flex:none;border-top:1px solid #e9eef6;background:#fff;padding:12px 18px}
+#model_AddEditCost .cost-v3-save,#model_AddEditCost .cost-v3-cancel{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;min-height:43px;border-radius:10px;font-size:13px;font-weight:800;padding:10px 17px;white-space:nowrap}
+#model_AddEditCost .cost-v3-save{color:#fff;background:#4659d8;box-shadow:0 3px 8px #4659d826}
+#model_AddEditCost .cost-v3-save:disabled{opacity:.5;cursor:wait}
+#model_AddEditCost .cost-v3-cancel{background:#f0f3f8;color:#52647c}
+@media(min-width:620px){#model_AddEditCost .studio-cost-dialog{margin:22px auto}#model_AddEditCost .modal-content{max-height:calc(100dvh - 44px)}#model_AddEditCost .cost-v3-form-grid{grid-template-columns:1fr 1fr;gap:16px 18px}#model_AddEditCost .cost-v3-span{grid-column:1/-1}#model_AddEditCost .cost-v3-modal-scroll{padding:22px 24px}#model_AddEditCost .modal-header{padding:17px 23px}#model_AddEditCost .modal-footer{padding:14px 23px}}
+@media(max-width:619px){#model_AddEditCost.modal{padding:0!important}#model_AddEditCost .studio-cost-dialog{width:calc(100% - 12px);margin:6px auto;}#model_AddEditCost .modal-content{max-height:calc(100dvh - 12px);border-radius:14px}#model_AddEditCost .cost-v3-modal-scroll{padding:14px}#model_AddEditCost .modal-footer{padding:11px 14px}#model_AddEditCost .cost-v3-save{flex:1}#model_AddEditCost .cost-v3-cancel{min-width:85px}#model_AddEditCost .cost-v3-modal-title h2{font-size:15px}}
+/* Keep actions visible when the wide desktop table scrolls horizontally. */
+@media(min-width:768px){
+ .studio-cost-v3 .cost-v3-table th:last-child,
+ .studio-cost-v3 .cost-v3-table td:last-child { position:sticky; left:0;z-index:2;background:#fff;box-shadow:6px 0 12px #243d5a0a; }
+ .studio-cost-v3 .cost-v3-table th:last-child { z-index:3;background:#f3f6fb; }
+}
