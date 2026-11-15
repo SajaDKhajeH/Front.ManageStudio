@@ -429,6 +429,19 @@
             setDisable();
 
             await fetchData('/Tenant/Create', data, function(res) {
+                // A failed Result can arrive with HTTP 200 (envelope): show it instead of navigating away.
+                if (res && res.success === false) {
+                    alert(res.message || 'ثبت مستأجر ناموفق بود');
+                    setEnable();
+                    return;
+                }
+                // SEC-A07: the first admin's one-time password is returned only once — show it before leaving.
+                var d = (res && res.data) || {};
+                if (d.adminUserName && d.adminPassword) {
+                    alert('مستأجر ساخته شد.\n\nنام کاربری مدیر: ' + d.adminUserName +
+                          '\nرمز عبور موقت: ' + d.adminPassword +
+                          '\n\nاین رمز فقط همین یک بار نمایش داده می‌شود. آن را یادداشت و به مدیر مستأجر تحویل دهید؛ مدیر باید پس از اولین ورود آن را تغییر دهد.');
+                }
                 window.open("ManageTenants.aspx");
             }, function(err) {
                 alert(err.message);
