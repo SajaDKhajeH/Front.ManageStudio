@@ -1,0 +1,275 @@
+# TaskList — Studio Frontend (Web Forms) Architectural & Code-Quality Audit
+
+Audit date: 2026-11-15 · Scope: `../frontend` (ASP.NET Web Forms Web Site, .NET Framework 4.8) · Standard: `CLAUDE.md` (architectural constitution) + `CRITICAL_FIXES_TRACKER.md`.
+Prior work: the original `ARCHITECTURE_AND_CODE_AUDIT.md` is **not present in this folder**, so every item below was re-verified against the code. IDs already referenced in `CLAUDE.md` keep their `FE-*` number; findings not referenced there are marked **NEW**.
+
+**No source code was modified.** This file is the remediation backlog.
+
+## Summary
+
+**18 tasks** — CRITICAL 3 · HIGH 7 · MEDIUM 6 · LOW 2 (no duplicate reports merged — Appendix A).
+
+| Area | CRITICAL | HIGH | MEDIUM | LOW |
+|---|---|---|---|---|
+| Security | 3 | 3 | 2 | 0 |
+| Deploy & Config | 0 | 2 | 0 | 0 |
+| API Integration | 0 | 2 | 3 | 0 |
+| Server Helpers (`App_Code`) | 0 | 0 | 1 | 0 |
+| Architecture | 0 | 0 | 0 | 2 |
+
+Baseline at audit time: ⚠️ `aspnet_compiler` not run (read-only audit) · no automated tests exist · no files changed except `CRITICAL_FIXES_TRACKER.md`.
+
+### Recommended order of work
+1. **Stop the bleeding (CRITICAL):** FE-CRIT-01 anonymous upload handler (delete on the server too) → FE-CRIT-02 reflected XSS on `PayResult.aspx` → FE-CRIT-03 cracked Stimulsoft licence (owner decision).
+2. **Shared foundations (HIGH):** FE-HIGH-01 shared `escapeHtml` → FE-HIGH-02 toastr `escapeHtml: true` → FE-HIGH-03 `safeRedirect` → FE-HIGH-04 deploy pipeline (otherwise no JS/CSS fix reaches production) → FE-HIGH-05 `web.config` hardening → FE-HIGH-06 / FE-HIGH-07 broken API / WebMethod calls.
+3. **Central helpers & public pages (MEDIUM):** `ajaxAuthCall` (FE-MED-01/02), FE-MED-10 before the backend enables `MapFailuresToHttpStatusCodes=true`, storage expiry (FE-MED-09), logging (FE-MED-03), `SpecialStudio` sync calls (FE-MED-04).
+4. **Hygiene (LOW):** duplicated helpers, dead demo assets and code.
+
+For every fix: run `aspnet_compiler -p . -v / ..\frontend-publish` when server-side files change, `node --check` on edited scripts, verify in the browser against a local `Studio.Api` with a tenant origin from `base.Tenant`, bump `Constants.Version` for JS/CSS changes, and record backend counterparts in `../backend/CRITICAL_FIXES_TRACKER.md`.
+
+### Reading a task
+IDs: `FE-CRIT-*` critical, `FE-HIGH-*` high, `FE-MED-*` medium, `FE-LOW-*` low. Numbering gaps (FE-MED-05…08) are IDs from the original audit not reproduced in this tracker. **NEW** marks a finding not already referenced in `CLAUDE.md`. "Needs confirmation" marks a finding that depends on production server state not visible in the repo (the production `web.config` and deployed files are hand-maintained).
+
+---
+
+## [CRITICAL]
+
+### Security
+
+- [ ] **[FE-CRIT-01]** (**NEW**): `Handler.ashx` is an anonymous upload endpoint with no extension allow-list → remote code execution
+  - **Priority & Layer**: [CRITICAL] — Server (anonymous HTTP handler)
+  - **Files & Lines**: `Handler.ashx` (saves `Guid + Path.GetExtension(FileName)` into `Files/{host}/`); `Files/` (no `web.config` blocking handlers); `.github/workflows/deploy.yml` (`dangerous-clean-slate: false`)
+  - **Problem Analysis**: CLAUDE.md forbids anonymous server endpoints; uploads must go through the API (`UploadController`). The handler has no auth and accepts any extension into a web-served folder, so uploading `x.aspx` / `x.ashx` executes code on the web server. It is not referenced by any page (dead) but is compiled and deployed by CI, and because CI never deletes server files it **will survive** a redeploy unless removed by hand.
+  - **Exact Refactoring Plan**:
+    1. Delete `Handler.ashx` from the repo **and** from the production server.
+    2. Defense in depth: add `Files/web.config` removing all handlers except `StaticFile`.
+    3. Inspect server logs and `Files/**` for unexpected `.aspx` / `.ashx` / `.config` files.
+  - **Backend Impact**: None — uploads already exist via `UploadController`.
+  - **Status**: ⚠️ **Action required** — delete the file on the server too (CI won't remove it).
+  - **Related**: FE-HIGH-04, FE-HIGH-05
+
+- [ ] **[FE-CRIT-02]** (**NEW**): Reflected DOM XSS on the anonymous `PayResult.aspx` page
+  - **Priority & Layer**: [CRITICAL] — Public page (payment result)
+  - **Files & Lines**: `PayResult.aspx` — query params `t`, `Authority` and `res.message` rendered into `$('#divMain').html(...)` unescaped
+  - **Problem Analysis**: A crafted link reaches the page anonymously; the failure branch runs for any invalid `t`, so attacker-controlled query text is executed as HTML. It runs on the tenant origin, where staff tokens live in `localStorage`, so it can steal sessions.
+  - **Exact Refactoring Plan**:
+    1. Build the result DOM with `textContent`; never echo query params into HTML.
+    2. First consumer of the shared `escapeHtml` (FE-HIGH-01).
+    3. Fix together with FE-MED-10 (envelope handling on 4xx).
+  - **Backend Impact**: None.
+  - **Related**: FE-HIGH-01, FE-MED-10
+
+- [ ] **[FE-CRIT-03]** (**NEW**): Cracked Stimulsoft licence committed and copied at runtime
+  - **Priority & Layer**: [CRITICAL] — Security / Legal
+  - **Files & Lines**: `Stimulsoft/license.key`, `Stimulsoft/account.dat`, `Files/Reports/StiCrack/`, `App_Code/AdakStiReport.cs` (copies `Files/Reports/StiCrack/license.key` at runtime)
+  - **Problem Analysis**: CLAUDE.md forbids licence/crack files in the repo. `AdakStiReport` is dead code (FE-LOW-02), so the crack provides no value while creating legal exposure.
+  - **Exact Refactoring Plan**:
+    1. Delete the licence files and the dead report class.
+    2. Purge them from git history.
+    3. Buy a licence, or drop Stimulsoft if reports are served by the API.
+  - **Backend Impact**: Needs confirmation — whether reports are (or should be) rendered by `Studio.Api`.
+  - **Status**: ⚠️ **Owner decision** — licence purchase or removal.
+  - **Related**: FE-LOW-02
+
+---
+
+## [HIGH]
+
+### Security
+
+- [ ] **[FE-HIGH-01]**: No shared `escapeHtml`; API data is interpolated into HTML across the app → stored XSS against staff
+  - **Priority & Layer**: [HIGH] — Client (all pages)
+  - **Files & Lines**: `assets/js/main.js` (helper missing; copy lives in `project-registration.js:223`); ~500 sinks — heaviest: `MasPage.Master` 62, `project-registration.js` 41, `DesignerProcessPhoto` / `DesignerProcessAlbum` 27 each, `ManageProject` / `EditorProcessVideo` / `Dashboard` 24. Examples: `MasPage.Master:3207-3231` (`${item.title}` in options), `Dashboard.aspx:1430,1457`, `CustomerPanel.aspx:599,738`, `ProjectRules.aspx:176-178`, `r.aspx:236-237`.
+  - **Problem Analysis**: CLAUDE.md requires every API string to be treated as attacker-controlled. Family titles and descriptions come from **anonymous** online booking, so they are rendered as HTML in staff pages (stored XSS) via `.html()`, `innerHTML` and `<option>` strings. v3 modules already use `textContent`.
+  - **Exact Refactoring Plan**:
+    1. Add one `escapeHtml` to `main.js` (move the copy from `project-registration.js:223`).
+    2. Fix public / customer pages first.
+    3. Then the `MasPage.Master` shared modals.
+    4. Then staff pages, page by page.
+  - **Backend Impact**: None (backend output stays raw; escaping is the renderer's job).
+  - **Related**: FE-CRIT-02, FE-LOW-01
+
+- [ ] **[FE-HIGH-02]**: `toastr` renders server messages as HTML
+  - **Priority & Layer**: [HIGH] — Client (global notification settings)
+  - **Files & Lines**: `MasPage.Master:3997`, `Login.aspx`, `Panels/Customer/*.aspx` (`toastr.options` never sets `escapeHtml: true`); `r.aspx` (`alert(res.message)`)
+  - **Problem Analysis**: `res.message` and validation errors are shown as HTML, so any server message containing user data becomes an XSS sink.
+  - **Exact Refactoring Plan**:
+    1. Set `escapeHtml: true` in every `toastr.options` block.
+    2. Keep it on permanently (CLAUDE.md guardrail).
+  - **Backend Impact**: None.
+  - **Related**: FE-HIGH-01
+
+- [ ] **[FE-HIGH-03]** (**NEW**): Unvalidated redirects on the public `r.aspx` page
+  - **Priority & Layer**: [HIGH] — Public page (short links / payment)
+  - **Files & Lines**: `r.aspx:233` (follows `data.redirectUrl`), `r.aspx:422` (follows `res.data`, the payment gateway URL)
+  - **Problem Analysis**: CLAUDE.md requires redirect URLs from the API to be checked (same origin or known payment-gateway hosts). Neither redirect is checked → open redirect / phishing on the tenant origin.
+  - **Exact Refactoring Plan**:
+    1. Add a shared `safeRedirect(url)` helper with a gateway allow-list.
+    2. Allow only same origin + configured gateway hosts.
+  - **Backend Impact**: None.
+
+### Deploy & Config
+
+- [ ] **[FE-HIGH-04]**: CI excludes `assets/**` from deploy, so JS/CSS fixes never reach production
+  - **Priority & Layer**: [HIGH] — Deploy (CI/CD)
+  - **Files & Lines**: `.github/workflows/deploy.yml` (excludes `assets/**`, `Files/**`, `Stimulsoft/**`, `web.config`; FTP not FTPS; `dangerous-clean-slate: false`)
+  - **Problem Analysis**: Every client-side fix in this backlog is blocked on delivery. Production `web.config` is hand-maintained; plain FTP exposes credentials; deleted files (e.g. `Handler.ashx`) stay on the server.
+  - **Exact Refactoring Plan**:
+    1. Deploy `assets/**` (keep `Files/**` excluded).
+    2. Switch to `ftps`.
+    3. Add an explicit cleanup step for removed server files.
+    4. Bump `Constants.Version` (currently `2026.11.02.1`) with each JS change.
+  - **Backend Impact**: None.
+  - **Status**: ⚠️ **Owner decision** — approve deploying `assets/**` from CI.
+  - **Related**: FE-CRIT-01
+
+- [ ] **[FE-HIGH-05]** (**NEW**): Committed `web.config` runs in debug with stack traces and no security headers
+  - **Priority & Layer**: [HIGH] — Config (`web.config`)
+  - **Files & Lines**: `web.config` (`compilation debug="true"`, `customErrors mode="Off"`, no CSP / `X-Content-Type-Options` / `X-Frame-Options` / `Referrer-Policy`, `maxRequestLength` 1 GB)
+  - **Problem Analysis**: YSOD stack traces leak internals; missing headers allow framing and MIME sniffing; 1 GB request limit invites resource abuse. Needs confirmation: the server copy is hand-maintained, so the production state is unknown.
+  - **Exact Refactoring Plan**:
+    1. Set `debug="false"` and `customErrors mode="RemoteOnly"`.
+    2. Add `<httpProtocol><customHeaders>` with the security headers.
+    3. Reduce `maxRequestLength`.
+    4. Verify the production server copy.
+  - **Backend Impact**: None.
+  - **Status**: ⚠️ **Verify server**.
+
+### API Integration
+
+- [ ] **[FE-HIGH-06]**: Pages call API routes that do not exist in `Studio.Api`
+  - **Priority & Layer**: [HIGH] — Client ↔ API contract
+  - **Files & Lines**: `/Pay/CreateChequeBatch` (`MasPage.Master:5813`, `studio-cheque-v3.js:214`); `/Project/GetAlbums` (`DesignerProcessAlbum.aspx:704`, `designer-process-album-v3.js:202`); `/RequestTracking/GetInvoices` (`RequestStatus.aspx:588` — no controller)
+  - **Problem Analysis**: The features silently fail. CLAUDE.md forbids changing contracts from the frontend side, so this is a backend task first. The route check was regex-based over ~100 routes; a full scan may find more.
+  - **Exact Refactoring Plan**:
+    1. Per route: implement in the backend (record in the backend tracker) or remove the UI.
+    2. Run a full route scan against `../backend/Studio.Api/Controllers/*Controller.cs`.
+  - **Backend Impact**: `Breaking Change` (additive) — new endpoints `/Pay/CreateChequeBatch`, `/Project/GetAlbums`, `/RequestTracking/GetInvoices`, recorded in `../backend/CRITICAL_FIXES_TRACKER.md`.
+
+- [ ] **[FE-HIGH-07]** (**NEW**): Dead Web Forms `[WebMethod]` calls leave 11 features silently broken
+  - **Priority & Layer**: [HIGH] — Client (legacy `Page.aspx/Method` calls)
+  - **Files & Lines**: `OnlineAppointmentSettings` (AddEdit/Delete/Edit/ForGrid), `PrivateManageCheque` (all CRUD), `Reports` (Report/ChangeArchive), `RequestStatus` (ChangeFactorStatus), `Pay.aspx` (GoToPayment/SendSMS), `CustomerOrders` (PayOnline stub returns success without paying), `ManageInvoice.aspx/PrintInvoice|PrintFactor` (`r.aspx:271`, `AddEditFactor.aspx:434`, `MasPage.Master:5034`, `manage-invoice-v3.js:92`)
+  - **Problem Analysis**: All `[WebMethod]` / `msg.d` code is dead (CLAUDE.md). The `r.aspx?invoice=` customer link is broken; `btnShowInvoice` uses undefined `guid` / `id`; `CustomerOrders.PayOnline` fakes success.
+  - **Exact Refactoring Plan**:
+    1. Per page: port to the API or delete the page and its menu entry (`/Permission/GetMenus` + `newAdminPages`).
+    2. Invoice print first (customer-facing link).
+  - **Backend Impact**: Port targets need matching API commands (online appointment settings, private cheques, reports archive, factor status, invoice print).
+  - **Status**: ⚠️ **Owner decision** — delete vs. port each page.
+  - **Related**: FE-LOW-02
+
+---
+
+## [MEDIUM]
+
+### Security
+
+- [ ] **[FE-MED-03]** (**NEW**): `console.log` of raw errors and personal data in committed code
+  - **Priority & Layer**: MEDIUM — Client (logging / privacy)
+  - **Files & Lines**: `Login.aspx:311` (`err.responseText`), `CustomerLogin.aspx:430`, `CustomerPanel.aspx:819` (customer data)
+  - **Problem Analysis**: CLAUDE.md forbids logging tokens, personal data or raw errors.
+  - **Exact Refactoring Plan**:
+    1. Remove the calls.
+  - **Backend Impact**: None.
+
+- [ ] **[FE-MED-09]**: Stored token expiry is never enforced; tokens in `localStorage` are exposed to XSS
+  - **Priority & Layer**: MEDIUM — Client (auth storage)
+  - **Files & Lines**: `MasPage.Master:4195` (`getLocalStorage` ignores `expire`), `Login.aspx`, `r.aspx`, `Panels/Customer/*` (own copies of the helper)
+  - **Problem Analysis**: `{data, expire}` is stored but `expire` is never checked. Staff page guard uses `isJwtExpired` (good), but `r.aspx` and customer pages keep their own copies. Any XSS (FE-HIGH-01) can read the tokens.
+  - **Exact Refactoring Plan**:
+    1. One shared storage helper honouring `expire` / JWT `exp` everywhere.
+    2. Long term: HttpOnly cookie (Deferred).
+  - **Backend Impact**: Cookie migration needs backend auth + CORS-credentials changes — record in the backend tracker.
+  - **Related**: FE-HIGH-01, FE-LOW-01
+
+### API Integration
+
+- [ ] **[FE-MED-01]**: `ajaxAuthCall` logs the user out on any 403
+  - **Priority & Layer**: MEDIUM — Client (central API helper; UX / Security)
+  - **Files & Lines**: `MasPage.Master:4055-4104` (logout at `:4086`)
+  - **Problem Analysis**: A policy-protected action ends the session instead of showing "forbidden". Central helper change affecting ~270 call sites.
+  - **Exact Refactoring Plan**:
+    1. 403 → toast with the server message, no logout.
+  - **Backend Impact**: Must be done before the backend enables `ApiResponses:MapFailuresToHttpStatusCodes=true`.
+  - **Related**: FE-MED-02, FE-MED-10
+
+- [ ] **[FE-MED-02]** (**NEW**): `ajaxAuthCall` null-token crash, `"null"` GET body, and broken blob errors
+  - **Priority & Layer**: MEDIUM — Client (central API helper)
+  - **Files & Lines**: `MasPage.Master:4055`
+  - **Problem Analysis**: Dereferences `login.token` without a null check (`TypeError` when `login` is missing); sends a `"null"` body for GET; `isFile` sets `responseType: 'blob'`, which breaks JSON error envelopes.
+  - **Exact Refactoring Plan**:
+    1. Guard a missing token → `logout()`.
+    2. Skip the body on GET.
+    3. Parse blob error responses as JSON.
+  - **Backend Impact**: None.
+  - **Related**: FE-MED-01
+
+- [ ] **[FE-MED-10]**: Public pages use raw `$.ajax` and assume HTTP 200 envelopes
+  - **Priority & Layer**: MEDIUM — Public pages
+  - **Files & Lines**: `PayResult.aspx`, `r.aspx`
+  - **Problem Analysis**: With backend `MapFailuresToHttpStatusCodes=true`, failures fall into the generic `error` branch (`PayResult` shows only "error loading payment info"). Blocks enabling the backend flag.
+  - **Exact Refactoring Plan**:
+    1. Handle envelope 4xx in `error` (reuse `isResultEnvelope`).
+    2. Fix together with FE-CRIT-02.
+  - **Backend Impact**: Keep `ApiResponses:MapFailuresToHttpStatusCodes=false` until this is done.
+  - **Related**: FE-CRIT-02, FE-MED-01
+
+### Server Helpers (`App_Code`)
+
+- [ ] **[FE-MED-04]** (**NEW**): Sync-over-async API calls during page render, uncached failures, `Origin` from client `Host`
+  - **Priority & Layer**: MEDIUM — Server helpers (Tech / Perf)
+  - **Files & Lines**: `App_Code/SpecialStudio.cs` (`StudioName`, `Enamad`), `App_Code/MyHttpClient.cs` (`GetRawSync` → `.GetAwaiter().GetResult()`, 15 s timeout)
+  - **Problem Analysis**: Every page header calls the API synchronously; failures are swallowed by an empty `catch` and not cached, so every render retries while the API is down (thread-pool starvation). `Origin` is built from the client-controlled `Host` header.
+  - **Exact Refactoring Plan**:
+    1. Negative-cache failures.
+    2. Short timeout; log the error.
+    3. Accept only configured hosts.
+  - **Backend Impact**: None.
+
+---
+
+## [LOW]
+
+### Architecture
+
+- [ ] **[FE-LOW-01]**: Duplicated helpers and a 5,864-line master page
+  - **Priority & Layer**: LOW — Client (shared code)
+  - **Files & Lines**: `getLocalStorage` / `ajax` copies in `Login.aspx`, `r.aspx`, customer pages; `escapeHtml` only in `project-registration.js`; `MasPage.Master` (5,864 lines, inline modules; cheque v3 duplicated in `studio-cheque-v3.js`); `main.js`
+  - **Problem Analysis**: CLAUDE.md requires shared code to live once (one escape helper, one digit converter, one Excel writer).
+  - **Exact Refactoring Plan**:
+    1. One shared helper set in `main.js` / a v3 module.
+    2. Incremental, after FE-HIGH-01.
+  - **Backend Impact**: None.
+  - **Status**: Deferred.
+  - **Related**: FE-HIGH-01, FE-MED-09
+
+- [ ] **[FE-LOW-02]**: Dead code and demo assets
+  - **Priority & Layer**: LOW — Client / Server (dead code)
+  - **Files & Lines**: Metronic demo under `assets/custom/**`, `assets/new/*`, `App_Code/AdakStiReport.cs`, empty / commented code-behinds, `CustomerOrders.aspx.cs` legacy code
+  - **Problem Analysis**: Increases attack surface and confusion.
+  - **Exact Refactoring Plan**:
+    1. Delete after the FE-HIGH-07 decisions.
+    2. Remove menu entries for deleted pages.
+  - **Backend Impact**: None (menu entries served by `/Permission/GetMenus` may need cleanup).
+  - **Status**: Deferred.
+  - **Related**: FE-CRIT-03, FE-HIGH-07
+
+---
+
+## Appendix A — Duplicate reports merged
+
+| Reported as | Merged into |
+|---|---|
+| — | — |
+
+None. The tracker's "New critical findings" table repeats FE-CRIT-01/02/03 and FE-HIGH-03/05/07 as a summary; those rows are the same tasks as above. Deferred, not tracked as tasks: moving tokens from `localStorage` to HttpOnly cookies (needs backend auth change); full CSP (blocked by inline scripts and ~90 inline `onclick="…${…}"` handlers — `project-registration.js` 23, `ManageProject` 13, `BasicData` 12, `Dashboard` 6, …; numeric-id cases are low risk but block CSP).
+
+## Appendix B — Audit coverage
+
+Source: `CRITICAL_FIXES_TRACKER.md` (audit of `../frontend`, 2026-11-15), every row re-verified against the code because `ARCHITECTURE_AND_CODE_AUDIT.md` is not present. Scope per area:
+
+- Security: public / customer surface (`r.aspx`, `PayResult.aspx`, `Panels/Customer/*`), `Handler.ashx`, `Stimulsoft/*`, XSS sink count across `*.aspx`, `MasPage.Master`, `assets/js/**`
+- Deploy & Config: `.github/workflows/deploy.yml`, committed `web.config` (production copy not visible — Needs confirmation)
+- API Integration: `ajaxAuthCall` and wrappers in `MasPage.Master`, regex route check of page calls against ~100 `Studio.Api` routes, `Page.aspx/Method` WebMethod calls
+- Server Helpers: `App_Code/SpecialStudio.cs`, `App_Code/MyHttpClient.cs`
+- Architecture: duplicated helpers, dead assets / code-behinds
+- Build/test baseline: `aspnet_compiler` not run (read-only audit); no automated tests. XSS fixes: test with a family title such as `<img src=x onerror=alert(1)>` created via anonymous online booking.

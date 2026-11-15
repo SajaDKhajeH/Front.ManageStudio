@@ -9,6 +9,8 @@
 
     function showMessage(kind, message) {
         if (window.toastr && typeof window.toastr[kind] === 'function') {
+            // Server text is shown as text, never as HTML (FE-HIGH-02).
+            window.toastr.options.escapeHtml = true;
             window.toastr[kind](message);
         } else {
             alert(message);
@@ -79,7 +81,19 @@
     function errorMessage(xhr) {
         // Avoid exposing raw server errors or personally identifying data in the UI.
         if (xhr && xhr.status === 429) { return 'تعداد درخواست‌ها زیاد است؛ کمی بعد دوباره تلاش کنید.'; }
+        var json = xhr && xhr.responseJSON;
+        // Result envelope arriving with a 4xx status (backend MapFailuresToHttpStatusCodes=true, FE-MED-10).
+        if (json && json.success === false && typeof json.message === 'string' && json.message) { return json.message; }
+        // 400 ValidationProblemDetails: first field message.
+        if (json && json.errors) {
+            var first = Object.keys(json.errors).map(function (k) { return json.errors[k]; })
+                .reduce(function (all, x) { return all.concat(x); }, [])[0];
+            if (typeof first === 'string' && first) { return first; }
+        }
         return 'در انجام درخواست مشکلی رخ داد. لطفاً دوباره تلاش کنید.';
+    }
+    function serverMessage(res, fallback) {
+        return (res && typeof res.message === 'string' && res.message) ? res.message : fallback;
     }
     function sendCode(isResend) {
         if (isSubmitting) { return; }
@@ -98,7 +112,8 @@
         postRecovery(config.requestCode, { mobile: entered })
             .done(function (res) {
                 if (!res || res.success !== true) {
-                    showMessage('error', 'ارسال کد انجام نشد. لطفاً دوباره تلاش کنید.');
+                    // e.g. the per-mobile throttle: "لطفاً 30 ثانیه صبر کنید …"
+                    showMessage('error', serverMessage(res, 'ارسال کد انجام نشد. لطفاً دوباره تلاش کنید.'));
                     return;
                 }
                 mobile = entered;
@@ -106,7 +121,7 @@
                 $('#recovery-code').val('');
                 enterStep('otp');
                 beginCooldown();
-                showMessage('success', 'اگر این شماره در سامانه ثبت شده باشد، کد تایید ارسال می‌شود.');
+                showMessage('success', serverMessage(res, 'اگر این شماره در سامانه ثبت شده باشد، کد تایید ارسال می‌شود.'));
             })
             .fail(function (xhr) { showMessage('error', errorMessage(xhr)); })
             .always(function () { setWorking(false, '#recovery-send-code', 'ارسال کد تایید'); });
@@ -123,9 +138,10 @@
         postRecovery(config.verifyAndSendTemporaryPassword, { mobile: mobile, code: code })
             .done(function (res) {
                 if (!res || res.success !== true) {
-                    showMessage('error', 'کد تایید صحیح نیست یا اعتبار آن تمام شده است.');
+                    showMessage('error', serverMessage(res, 'کد تایید صحیح نیست یا اعتبار آن تمام شده است.'));
                     return;
                 }
+                showMessage('success', serverMessage(res, 'رمز موقت برای شما پیامک شد.'));
                 $('#recovery-done-phone').text(mobile);
                 $('#recovery-code').val('');
                 enterStep('done');

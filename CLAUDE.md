@@ -1,0 +1,129 @@
+# Studio Frontend — Architectural Constitution
+
+ASP.NET **Web Forms "Web Site" project** (no .csproj) · .NET Framework 4.8 · Metronic 8 / Bootstrap 5 / jQuery 3.6 · talks to the
+backend **Studio.Api** (`../backend`, ASP.NET Core 8) over HTTP with a JWT. The pages are essentially static shells: every
+`.aspx.cs` code-behind is empty or dead — **all data and all authorization live in the API**.
+
+Remediation work is tracked in `CRITICAL_FIXES_TRACKER.md` (source: `ARCHITECTURE_AND_CODE_AUDIT.md`, IDs `FE-*`).
+Backend-side counterparts are tracked in `../backend/CRITICAL_FIXES_TRACKER.md` / `../backend/TaskList.md`.
+
+## Commands
+
+```powershell
+# Compile-check the whole site (what CI does; fails on C#/markup errors in .aspx, App_Code, Global.asax):
+& "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\aspnet_compiler.exe" -p . -v / ..\frontend-publish
+# Run locally: open the folder in Visual Studio as a Web Site (IIS Express), or point IIS at it.
+# API base URL for local runs: web.config appSettings "ApiBaseUrl" (default https://localhost:44393 = Studio.Api in IIS Express).
+```
+There are no automated tests. Verify changes in the browser against a local Studio.Api (`dotnet run --project ../backend/Studio.Api`),
+using a tenant origin that exists in the `base.Tenant` table (the API resolves the tenant from `Origin`).
+
+## Layout
+
+| Path | What it is |
+|---|---|
+| `MasPage.Master` (5.9k lines) | Shared shell for staff pages: CSS, nav (`/Permission/GetMenus`), **API helpers**, global modals (schedule, cancel, payment/cheque, family, invoice, change password), role-based view toggles. |
+| `*.aspx` (root) | Staff pages. Markup + large inline `<script>` blocks. Code-behinds are empty (or contain only commented-out legacy WebMethods). |
+| `Login.aspx` | Staff login (has its own copies of the storage/ajax helpers). |
+| `r.aspx`, `PayResult.aspx`, `Panels/Customer/*` | **Public / customer surface**: short links, payment result, rules acceptance, customer OTP login and panel. Highest risk. |
+| `Panels/Admin/*` | SystemAdmin tenant provisioning (`ManageTenants`, `NewTenant`). |
+| `assets/js/studio-v2/*`, `assets/js/studio-v3/*` | Newer refactors. v2 = overlays that wrap/monkey-patch legacy globals; v3 = page rewrites (IIFE modules, `textContent`, delegated `data-action` handlers, request serials). **New code goes here (or a new module), not inline.** |
+| `assets/js/components/*` | Shared widgets (family-selector, tag-selector, tracking-modals, studio-invoice-v2). |
+| `assets/js/main.js` | Shared helpers (`convertPersianToEnglishNumbers`, `CurrencyFormatted`, …). |
+| `assets/js/custom/**`, `assets/new/*` | Mostly unused Metronic demo / old copies (see FE-LOW-02). |
+| `App_Code/` | Server helpers compiled at runtime (C# 6): `Constants`, `MyHttpClient` (static HttpClient), `SpecialStudio` (studio name / Enamad / per-host files), `AdakStiReport` (Stimulsoft, dead), models. |
+| `Files/{host}/` | Per-tenant static files (logo, uploads). `Files/Reports/*.mrt` report definitions. |
+| `.github/workflows/deploy.yml` | Build with `aspnet_compiler` + FTP deploy + Telegram notification. |
+
+## Runtime architecture (facts to build on)
+
+- **API base URL**: `web.config` → `appSettings:ApiBaseUrl` → `Constants.BaseApiUrl` → rendered into JS as
+  `let baseUrl = '<%=Constants.BaseApiUrl%>'` (MasPage.Master, Login.aspx). Production `web.config` is maintained **by hand on the
+  server** (CI excludes it) — never assume the committed one is what runs.
+- **API helpers** (MasPage.Master ~4020–4104):
+  - `ajaxAuthCall(method, route, data, onSuccess, onError, isAsync = true, isFile = false)` → Promise.
+    - Adds `Authorization: Bearer <login.token>` and sends a JSON body.
+    - A Result envelope arriving with a 4xx status is passed to `onSuccess`, the same as a 200 envelope.
+    - `401` triggers logout. `403` currently logs out as well (FE-MED-01).
+    - `400 ValidationProblemDetails` shows one toast per field.
+  - Wrappers: `ajaxGet`, `ajaxPost`, `ajaxDelete`.
+  - Other helpers: `isResultEnvelope`, `getApiErrorMessage`, `isJwtExpired`, `ShowError`, `ajaxCallErrorLog`.
+- **Backend contract**:
+  - Commands return `{ success, message, data, errorType }`. Failures currently arrive as **HTTP 200**, because the backend has
+    `ApiResponses:MapFailuresToHttpStatusCodes=false`.
+  - Paged lists return `{ items, totalCount, hasNextPage, hasPreviousPage }`.
+  - Lookups often return bare arrays.
+  - **Do not ask the backend to switch failure mapping on** until FE-MED-10 is done: `PayResult.aspx` and `r.aspx` still assume HTTP 200.
+- **Auth**:
+  - Staff log in via `POST /Authentication/Login {username,password,selectedRole}`.
+  - Multi-role users get a role picker, then log in again with `selectedRole`. A token is issued only for exactly one role.
+  - Customers log in via captcha → `SendCustomerOTP` → `VerifyOTP`.
+  - Tokens live in **localStorage**:
+    - `login` — staff
+    - `login-admin` — SystemAdmin
+    - `login-customer` — customers
+  - Stored shape: `{data, expire}`. The `expire` field is currently never enforced (FE-MED-09).
+  - Role → landing page is decided in `Login.aspx` `redirectPageByRole`.
+  - Menus come from `/Permission/GetMenus`. Role checks in JS (`setViewByRole`, `getLoginRole`) are **cosmetic only**.
+- **Tenancy**:
+  - The API resolves the tenant from the browser `Origin`.
+  - Server-side calls (`SpecialStudio`) build `Origin` from `Request.Url.Host` and cache results 30 min in `HttpRuntime.Cache`.
+  - Per-tenant files live under `Files/{host-without-www}/`.
+- **Cache busting**: `?v=<%=Constants.Version%>` (bump `Constants.Version` when JS/CSS changes).
+- **Dates and numbers**:
+  - Jalali dates are strings (`yyyy/MM/dd`). Times are `HH:mm`; the API rejects anything else and requires duration > 0 ending by midnight.
+  - Normalize Persian/Arabic digits before sending: `convertPersianToEnglishNumbers` in main.js. Do not add another converter.
+- **Money**: amounts are in the tenant's unit. Read `IsToman` (`/Setting/IsToman`, cached in `AppConfig`) and never hard-code «تومان».
+  Invoice totals are computed by the server (`SumPrice` from items) — do not send or trust a client total.
+
+## Guardrails (non-negotiable)
+
+### Security
+- **Never put API or user data into HTML unescaped.** Use `textContent`, `$(el).text(v)`, `new Option(text, value)` or the shared
+  `escapeHtml` (to be created in `main.js`, FE-HIGH-01).
+  - No `${value}` inside `.html()`, `innerHTML`, `insertAdjacentHTML` or `append('<…>')` unless the value is escaped.
+  - Treat **every** string from the API as attacker-controlled. Family titles and descriptions come from **anonymous** online
+    booking and customer self-service.
+- **No data inside inline event handlers** (`onclick="fn('${x}')"`). HTML-escaping does not make a value safe inside a
+  JS-in-attribute context. Use `data-*` attributes plus `addEventListener` or delegated handlers.
+- `toastr.options.escapeHtml = true` must stay on once set (FE-HIGH-02). Don't build toast or SweetAlert messages from raw API text
+  with HTML enabled.
+- Authorization is the API's job. Hiding a button by role is UX only. Anything that must be restricted (exports, discounts,
+  admin data) needs a backend policy; record it in the backend tracker.
+- Never `console.log` tokens, API responses with personal data (mobiles, names, birth dates) or raw errors in committed code.
+- No secrets, licence/crack files, or connection strings in the repo. No new anonymous server endpoints (`.ashx`, `[WebMethod]`).
+- Encode every dynamic URL part: `encodeURIComponent` / `URLSearchParams`.
+- Follow redirect URLs from the API only after checking them: same origin, or the known payment-gateway hosts.
+
+### Architecture
+- **No new Web Forms server code.** No `[WebMethod]`, `Page.aspx/Method` calls, or `msg.d` responses. They are all dead; use the API.
+- Call the API only through `ajaxAuthCall` and its wrappers. File uploads go through `ajaxAuthCall(..., isFile)` or a shared upload
+  helper. Do not re-read the token or redefine `baseUrl` per page.
+- New or reworked page logic goes in `assets/js/studio-v3/<page>-v3.js` (IIFE module):
+  - Expose at most the globals the markup needs.
+  - Don't monkey-patch shared globals (`window.ajaxGet`, `saveNewFamily`). Add a hook or event instead.
+- Lists:
+  - Empty and re-render **inside** the response callback.
+  - Guard with a request serial: `const seq = ++state.seq; … if (seq !== state.seq) return;`.
+  - Page and filter on the server.
+- Submits: disable the button until the response arrives, act on `res.success`, show `res.message`, and always handle the error
+  callback. Never "fire and forget" with a fixed success toast.
+- Shared code lives once. Use one Excel writer, one escape helper and one digit converter (FE-LOW-01).
+- Before calling an endpoint, check that it exists: `../backend/Studio.Api/Controllers/*Controller.cs` and the command/DTO in
+  `../backend/Studio.Application/Features`. Several pages call routes that were never implemented (FE-HIGH-06…).
+
+### Deploy
+- CI (`deploy.yml`) compiles with `aspnet_compiler` and FTPs the output. `web.config`, `assets/**`, `Files/**` and `Stimulsoft/**`
+  are **excluded**, so JS/CSS changes are not deployed automatically today (FE-HIGH-04). Mention this in the PR or commit until it
+  is fixed.
+
+## Working rules for agents
+- Read only the files related to the current tracker item (`grep` first; MasPage.Master and the big pages are huge).
+- After each fix:
+  - Run the `aspnet_compiler` check if any server-side file changed.
+  - Exercise the page against a local API.
+  - Update the tracker row (Status plus Resolution Notes).
+- A fix that needs a backend change: do the backend part in `../backend` following its CLAUDE.md, and record it in both trackers.
+- Don't change API contracts from the frontend side. If the UI needs a new field or endpoint, it is a backend task first.
+- When deleting dead pages, also remove their menu entries (served by `/Permission/GetMenus`, plus the client-side `newAdminPages`
+  list in MasPage.Master).

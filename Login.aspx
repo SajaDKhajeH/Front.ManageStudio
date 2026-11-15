@@ -146,7 +146,7 @@
         </div>
     </div>
 
-    <!-- New modal: recovery flow, independent from current login API -->
+    <!-- Staff password recovery: /Authentication/SendResetPasswordOTP → /Authentication/ResetPasswordByOTP (forgot-password.config.js) -->
     <div class="modal fade" id="forgotPasswordModal" tabindex="-1" aria-labelledby="forgotPasswordTitle" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
             <div class="modal-content">
@@ -192,8 +192,8 @@
     <script src="assets/plugins/global/plugins.bundle.js"></script>
     <script src="assets/js/scripts.bundle.js"></script>
     <script src="assets/js/custom/authentication/sign-in/general.js"></script>
-    <script src="assets/js/custom/authentication/forgot-password.config.js"></script>
-    <script src="assets/js/custom/authentication/forgot-password.js"></script>
+    <script src="assets/js/custom/authentication/forgot-password.config.js?v=<%=Constants.Version%>"></script>
+    <script src="assets/js/custom/authentication/forgot-password.js?v=<%=Constants.Version%>"></script>
 </body>
 </html>
 <script type="text/javascript">

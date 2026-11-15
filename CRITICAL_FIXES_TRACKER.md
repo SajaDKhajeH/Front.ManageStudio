@@ -1,0 +1,99 @@
+# Critical Fixes Tracker
+
+Source: audit of `../frontend` (2026-11-15). IDs follow the `FE-*` scheme referenced by `CLAUDE.md`; the original `ARCHITECTURE_AND_CODE_AUDIT.md` is **not present in this folder**, so every row below was re-verified against the code. Findings not already referenced in `CLAUDE.md` are marked **NEW**.
+Rules: see `CLAUDE.md`. Baseline build (2026-11-15): ⚠️ `aspnet_compiler` not run in this audit (read-only), no automated tests exist.
+
+Ordering: actively exploitable anonymous-surface issues first (server upload handler, public pages), then shared foundations (escape helper, toastr, API helper, deploy pipeline), then the page-by-page fixes built on top of them.
+
+| Order | ID | Category | Issue Summary | Architectural Impact | Target File(s) | Status | Resolution Notes |
+|---|---|---|---|---|---|---|---|
+| 0 | FE-CRIT-01 (**NEW**) | Security | `Handler.ashx` is an **anonymous** upload endpoint: no auth, no extension allow-list (`Guid + Path.GetExtension(FileName)`), saves into the web-served `Files/{host}/` folder. Uploading `x.aspx` / `x.ashx` = **remote code execution** on the web server. Not referenced by any page (dead), but compiled and deployed by CI. | Violates "no anonymous server endpoints". Uploads must go through the API (`UploadController`) only. | `Handler.ashx`, `Files/` (no `web.config` blocking handlers) | Pending | Proposed: delete `Handler.ashx` and remove it from the server on next deploy (CI uses `dangerous-clean-slate: false`, so it **will survive** a redeploy unless deleted by hand). Defense in depth: add `Files/web.config` removing all handlers except `StaticFile`. Check server logs / `Files/**` for unexpected `.aspx/.ashx/.config` files. |
+| 1 | FE-CRIT-02 (**NEW**) | Security | `PayResult.aspx` renders the query params `t` and `Authority` and `res.message` into `$('#divMain').html(...)` unescaped → **reflected DOM XSS** on an anonymous page reachable by a crafted link (failure branch runs for any invalid `t`). Runs on the tenant origin, where staff tokens live in `localStorage`. | First consumer of the shared `escapeHtml` (FE-HIGH-01); rewrite with `textContent`. | `PayResult.aspx` | Pending | Proposed: build the result DOM with `textContent`; never echo query params into HTML. |
+| 2 | FE-CRIT-03 (**NEW**) | Security / Legal | Cracked Stimulsoft licence committed: `Stimulsoft/license.key`, `Stimulsoft/account.dat`, and `AdakStiReport.cs` copies `Files/Reports/StiCrack/license.key` at runtime. | Violates "no licence/crack files in the repo". `AdakStiReport` is dead (see FE-LOW-02). | `Stimulsoft/*`, `Files/Reports/StiCrack/`, `App_Code/AdakStiReport.cs` | Pending | Proposed: delete the files and the dead report class; purge from git history; buy a licence or drop Stimulsoft if reports are served by the API. Owner decision needed. |
+| 3 | FE-HIGH-01 | Security | No shared `escapeHtml`; API data is interpolated into `.html()` / `innerHTML` / `<option>` strings across the app (~500 sinks; heaviest: `MasPage.Master` 62, `project-registration.js` 41, `DesignerProcessPhoto/Album` 27 each, `ManageProject`/`EditorProcessVideo`/`Dashboard` 24). Family titles/descriptions come from **anonymous** online booking → **stored XSS** against staff. Examples: `MasPage.Master:3207-3231` (`${item.title}` in options), `Dashboard.aspx:1430,1457`, `CustomerPanel.aspx:599,738`, `ProjectRules.aspx:176-178`, `r.aspx:236-237`. | Foundation for every page fix: one `escapeHtml` in `main.js`, then migrate sinks page by page (v3 modules already use `textContent`). | `assets/js/main.js` + all pages listed | Pending | Proposed: add `escapeHtml` to `main.js` (move the copy from `project-registration.js:223`), fix public/customer pages first, then `MasPage.Master` shared modals, then staff pages. |
+| 4 | FE-HIGH-02 | Security | `toastr.options` never sets `escapeHtml: true`; server messages (`res.message`, validation errors) are shown as HTML. `alert(res.message)` used on `r.aspx`. | Single global setting in `MasPage.Master`, `Login.aspx`, customer pages. | `MasPage.Master:3997`, `Login.aspx`, `Panels/Customer/*.aspx` | Pending | Proposed: set `escapeHtml: true` in every `toastr.options` block. |
+| 5 | FE-HIGH-03 (**NEW**) | Security | Unvalidated redirects on public pages: `r.aspx:233` follows `data.redirectUrl`, `r.aspx:422` follows `res.data` (payment gateway URL) without checking same-origin / known gateway hosts. | Shared `safeRedirect(url)` helper with gateway allow-list. | `r.aspx` | Pending | Proposed: allow only same origin + configured gateway hosts. |
+| 6 | FE-HIGH-04 | Deploy | CI (`deploy.yml`) excludes `assets/**`, `Files/**`, `Stimulsoft/**`, `web.config` from FTP upload → **JS/CSS fixes are never deployed**; production `web.config` is hand-maintained. FTP (not FTPS) with `dangerous-clean-slate: false` → deleted files (e.g. `Handler.ashx`) stay on the server. | Blocks delivery of every client-side fix in this tracker. | `.github/workflows/deploy.yml` | Pending | Proposed: deploy `assets/**` (keep `Files/**` excluded), switch to `ftps`, add an explicit cleanup step for removed server files. Bump `Constants.Version` (`2026.11.02.1`) with each JS change. |
+| 7 | FE-HIGH-05 (**NEW**) | Security / Config | Committed `web.config` has `compilation debug="true"` and `customErrors mode="Off"` (YSOD stack traces), no security headers (CSP, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`), `maxRequestLength` 1 GB. | Server is hand-maintained, so production state is unknown — needs verification. | `web.config` | Pending | Proposed: `debug="false"`, `customErrors mode="RemoteOnly"`, add `<httpProtocol><customHeaders>`; verify the server copy. |
+| 8 | FE-HIGH-06 | Tech / Logic | Pages call API routes that do not exist in `Studio.Api`: `/Pay/CreateChequeBatch` (`MasPage.Master:5813`, `studio-cheque-v3.js:214`), `/Project/GetAlbums` (`DesignerProcessAlbum.aspx:704`, `designer-process-album-v3.js:202`), `/RequestTracking/GetInvoices` (`RequestStatus.aspx:588` — no controller). | Backend task first (CLAUDE.md: don't change contracts from the frontend side). | listed pages + `../backend` | Pending | Proposed: implement in backend (record in backend tracker) or remove the UI. Route check was regex-based over ~100 routes; a full scan may find more. |
+| 9 | FE-HIGH-07 (**NEW**) | Tech | Dead Web Forms `[WebMethod]` calls (`Page.aspx/Method`, `msg.d`) on 11 files — features silently broken: `OnlineAppointmentSettings` (AddEdit/Delete/Edit/ForGrid), `PrivateManageCheque` (all CRUD), `Reports` (Report/ChangeArchive), `RequestStatus` (ChangeFactorStatus), `Pay.aspx` (GoToPayment/SendSMS), `CustomerOrders` (PayOnline stub returns success without paying), `ManageInvoice.aspx/PrintInvoice|PrintFactor` (`r.aspx:271`, `AddEditFactor.aspx:434`, `MasPage.Master:5034`, `manage-invoice-v3.js:92`). `r.aspx?invoice=` link is broken; `btnShowInvoice` uses undefined `guid`/`id`. | Port each to the API or delete the page and its menu entry (`/Permission/GetMenus` + `newAdminPages`). | listed pages | Pending | Proposed: per page decision; invoice print first (customer-facing link). |
+| 10 | FE-MED-01 | UX / Security | `ajaxAuthCall` logs the user out on any 403 (`MasPage.Master:4086`), so a policy-protected action ends the session instead of showing "forbidden". | Central helper change; affects ~270 call sites. | `MasPage.Master:4055-4104` | Pending | Proposed: 403 → toast with server message, no logout. |
+| 11 | FE-MED-02 (**NEW**) | Tech | `ajaxAuthCall` dereferences `login.token` without a null check (throws `TypeError` when `login` is missing), sends `"null"` body for GET, and `isFile` sets `responseType: 'blob'` which breaks JSON error envelopes. | Central helper. | `MasPage.Master:4055` | Pending | Proposed: guard → `logout()`; skip body on GET; parse blob errors. |
+| 12 | FE-MED-03 (**NEW**) | Security / Privacy | `console.log` of raw errors and personal data in committed code: `Login.aspx:311` (`err.responseText`), `CustomerLogin.aspx:430`, `CustomerPanel.aspx:819` (customer data). | — | listed files | Pending | Proposed: remove. |
+| 13 | FE-MED-04 (**NEW**) | Tech / Perf | `SpecialStudio.StudioName` / `Enamad` call the API synchronously (`GetRawSync` → `.GetAwaiter().GetResult()`, 15 s timeout) during page render; failures are swallowed by empty `catch`, and failures are not cached → every render retries while the API is down (thread-pool starvation). `Origin` is built from the client `Host` header. | Server helper pattern used by every page header. | `App_Code/SpecialStudio.cs`, `App_Code/MyHttpClient.cs` | Pending | Proposed: negative-cache failures, short timeout, log the error; only accept configured hosts. |
+| 14 | FE-MED-09 | Security | Stored `{data, expire}` expiry is never enforced (`getLocalStorage` ignores `expire`); tokens in `localStorage` are exposed to any XSS (FE-HIGH-01). Staff page guard uses `isJwtExpired` (good) but `r.aspx`/customer pages keep their own copies. | One shared storage helper; long-term: HttpOnly cookie (backend change). | `MasPage.Master:4195`, `Login.aspx`, `r.aspx`, `Panels/Customer/*` | Pending | Proposed: honour `expire`/JWT `exp` everywhere; record the cookie migration in the backend tracker. |
+| 15 | FE-MED-10 | Tech | `PayResult.aspx` and `r.aspx` use raw `$.ajax` and assume HTTP 200 envelopes; with backend `MapFailuresToHttpStatusCodes=true` they fall into the generic `error` branch (PayResult shows only "error loading payment info"). | Blocks enabling the backend flag. | `PayResult.aspx`, `r.aspx` | Pending | Proposed: handle envelope 4xx in `error` (reuse `isResultEnvelope`); fix together with FE-CRIT-02. |
+| 16 | FE-LOW-01 | Arch | Duplicated helpers: `getLocalStorage`/`ajax` copies in `Login.aspx`, `r.aspx`, customer pages; `escapeHtml` only in `project-registration.js`; `MasPage.Master` is 5,864 lines with inline modules (cheque v3 duplicated in `studio-cheque-v3.js`). | One shared helper set in `main.js` / a v3 module. | `MasPage.Master`, `main.js`, pages | Pending | Incremental, after FE-HIGH-01. |
+| 17 | FE-LOW-02 | Arch | Dead code/assets: Metronic demo under `assets/custom/**`, `assets/new/*`, `AdakStiReport.cs`, empty/commented code-behinds, `CustomerOrders.aspx.cs` legacy code. | Reduces attack surface and confusion. | listed | Pending | Do after FE-HIGH-07 decisions. |
+
+## Deferred (non-critical, tracked for later)
+FE-LOW-01, FE-LOW-02; moving tokens from `localStorage` to HttpOnly cookies (needs backend auth change); full CSP (blocked by inline scripts/handlers — ~90 inline `onclick="…${…}"` handlers in `project-registration.js` 23, `ManageProject` 13, `BasicData` 12, `Dashboard` 6, …; numeric-id cases are low risk but block CSP).
+
+## Owner decisions (2026-11-15)
+- Pending: delete vs. port each dead WebMethod page (FE-HIGH-07).
+- Pending: Stimulsoft — licence purchase or removal (FE-CRIT-03).
+- Pending: change CI to deploy `assets/**` (FE-HIGH-04) and verify the hand-maintained production `web.config` (FE-HIGH-05).
+
+## New critical findings (2026-11-15, audit session)
+| ID | Category | Issue | Status | Resolution Notes |
+|---|---|---|---|---|
+| FE-CRIT-01 | Security | Anonymous `Handler.ashx` accepts any file type into a web-served folder → RCE. | ⚠️ **Action required** | Delete the file **on the server** too (CI won't remove it). Inspect `Files/**` for planted scripts. |
+| FE-CRIT-02 | Security | Reflected XSS in `PayResult.aspx` via `t` / `Authority` query params. | Pending | See Order 1. |
+| FE-CRIT-03 | Legal / Security | Cracked Stimulsoft licence files in the repo and copied at runtime. | ⚠️ **Owner decision** | See Order 2. |
+| FE-HIGH-03 | Security | Unchecked redirects on `r.aspx`. | Pending | See Order 5. |
+| FE-HIGH-05 | Config | `debug="true"`, `customErrors Off`, no security headers in committed `web.config`. | ⚠️ **Verify server** | See Order 7. |
+| FE-HIGH-07 | Tech | 20+ dead `Page.aspx/Method` calls; invoice print link on `r.aspx` broken; `CustomerOrders.PayOnline` fakes success. | Pending | See Order 9. |
+
+## Testing
+No automated tests. Verification for each fix: `aspnet_compiler -p . -v / ..\frontend-publish` for server-side changes, `node --check` on edited scripts, and manual browser checks against a local `Studio.Api` with a tenant origin from `base.Tenant`. XSS fixes: test with a family title such as `<img src=x onerror=alert(1)>` created via anonymous online booking.
+
+## Backend compatibility (`../backend`)
+- FE-HIGH-06 requires backend endpoints (`/Pay/CreateChequeBatch`, `/Project/GetAlbums`, `/RequestTracking/GetInvoices`) or UI removal — record in `../backend/CRITICAL_FIXES_TRACKER.md`.
+- FE-MED-10 (and FE-MED-01) must be done **before** the backend enables `ApiResponses:MapFailuresToHttpStatusCodes=true`.
+- FE-HIGH-07 port targets need matching API commands (online appointment settings, private cheques, reports archive, factor status, invoice print).
+- Moving tokens to HttpOnly cookies (Deferred) needs backend auth + CORS-credentials changes.
+
+---
+
+## Audit Reconciliation — `FE-*` IDs referenced in `CLAUDE.md` + new findings (3 Critical / 7 High / 6 Medium / 2 Low)
+
+Status per item. "Done" = fixed in code and verified by `aspnet_compiler` + browser check.
+
+| Audit ID | Title | Status | Where / How |
+|---|---|---|---|
+| FE-CRIT-01 | Anonymous upload handler → RCE | **Pending** | Delete `Handler.ashx` (repo + server); lock down `Files/` |
+| FE-CRIT-02 | Reflected XSS on `PayResult.aspx` | **Pending** | `textContent` rendering |
+| FE-CRIT-03 | Cracked Stimulsoft licence | **Pending** | Owner decision |
+| FE-HIGH-01 | No shared escape helper / stored XSS | **Pending** | `main.js` `escapeHtml` + page migration |
+| FE-HIGH-02 | toastr renders HTML | **Pending** | `escapeHtml: true` |
+| FE-HIGH-03 | Open redirects on `r.aspx` | **Pending** | Allow-list helper |
+| FE-HIGH-04 | CI excludes `assets/**` | **Pending** | `deploy.yml` |
+| FE-HIGH-05 | Debug / customErrors / headers | **Pending** | `web.config` + server check |
+| FE-HIGH-06 | Calls to non-existent API routes | **Pending** | Backend first |
+| FE-HIGH-07 | Dead WebMethod calls | **Pending** | Port or delete per page |
+| FE-MED-01 | 403 logs out | **Pending** | `ajaxAuthCall` |
+| FE-MED-02 | `ajaxAuthCall` null token / GET body / blob errors | **Pending** | `ajaxAuthCall` |
+| FE-MED-03 | `console.log` of personal data | **Pending** | Remove |
+| FE-MED-04 | Sync-over-async API calls in page render | **Pending** | `SpecialStudio` / `MyHttpClient` |
+| FE-MED-09 | Storage expiry not enforced | **Pending** | Shared storage helper |
+| FE-MED-10 | Public pages assume HTTP 200 | **Pending** | `PayResult.aspx`, `r.aspx` |
+| FE-LOW-01 | Duplicated helpers | **Pending** | Deferred |
+| FE-LOW-02 | Dead demo assets / code | **Pending** | Deferred |
+
+---
+
+## Final Summary Report
+
+### Fixed (0 of 18)
+- None. This session was an audit only; no code was changed.
+
+### Pending (18 of 18)
+- **Critical (3):** FE-CRIT-01, FE-CRIT-02, FE-CRIT-03
+- **High (7):** FE-HIGH-01 … FE-HIGH-07
+- **Medium (6):** FE-MED-01, FE-MED-02, FE-MED-03, FE-MED-04, FE-MED-09, FE-MED-10
+- **Low (2):** FE-LOW-01, FE-LOW-02 (deferred)
+
+### Still required from the owner before deploying
+Delete `Handler.ashx` from the production server now and check `Files/**` for planted files (FE-CRIT-01); decide on Stimulsoft (FE-CRIT-03); verify the production `web.config` (FE-HIGH-05); approve deploying `assets/**` from CI (FE-HIGH-04) — otherwise none of the client-side fixes reach production; keep backend `MapFailuresToHttpStatusCodes=false` until FE-MED-10 is done.
+
+Verification at end of session: audit only — `aspnet_compiler` not run, no files changed except this tracker.
