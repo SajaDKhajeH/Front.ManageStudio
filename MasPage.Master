@@ -3167,6 +3167,22 @@
             document.getElementById("turn_Type").value = turnType;
             document.getElementById("turn_Duration").value = duration;
             document.getElementById("turn_RequiredGetDeposit").checked = requiredGetDeposit;
+            document.getElementById("turn_RequiredGetDeposit").disabled = false;
+
+            // Settings.aspx defaults, new appointments only (editing keeps the stored values).
+            if (!id || id == 0) {
+                const formDefaults = await getFormDefaultsAsync();
+                if (formDefaults) {
+                    if ((!duration || duration == 0) && formDefaults.defaultDurationMinutes > 0) {
+                        document.getElementById("turn_Duration").value = String(formDefaults.defaultDurationMinutes);
+                    }
+                    if (formDefaults.requireDepositToBook) {
+                        // Also enforced by /Schedule/Create; locked here so the form shows what will be saved.
+                        document.getElementById("turn_RequiredGetDeposit").checked = true;
+                        document.getElementById("turn_RequiredGetDeposit").disabled = true;
+                    }
+                }
+            }
 
 
             // Booking from the dashboard timeline: hall is already known, so hide the
@@ -4128,6 +4144,14 @@
             // متد لود تنظیمات از سرور / LocalStorage
             async init() {
                 let settingJson = getLocalStorage('setting');
+                // getLocalStorage ignores `expire` (FE-MED-09); honour it for this cache so Settings.aspx changes
+                // (customer-section order) reach other browsers within minutes instead of never.
+                try {
+                    const cached = JSON.parse(localStorage.getItem('setting') || 'null');
+                    if (cached && (!cached.expire || new Date(cached.expire).getTime() <= Date.now())) {
+                        settingJson = null;
+                    }
+                } catch (e) { settingJson = null; }
 
                 if (!settingJson) {
                     // تبدیل Callback های قدیمی ajaxGet به Promise برای Clean Code بودن (Async/Await)
@@ -4142,7 +4166,7 @@
                     };
 
                     settingJson = JSON.stringify(configToSave);
-                    saveLocalStorage('setting', settingJson);
+                    saveLocalStorage('setting', settingJson, 300);
                 }
 
                 // Parse و ست کردن State ها
@@ -4407,7 +4431,8 @@
                 { name: 'ManageCheque.aspx', title: 'مدیریت چک‌ها', icon: '<span class="menu-icon"><i class="fas fa-money-check-alt"></i></span>' },
                 { name: 'ManageTracking.aspx', title: 'مدیریت پیگیری‌ها', icon: '<span class="menu-icon"><i class="fas fa-clipboard-list"></i></span>' },
                 { name: 'QueueSMS.aspx', title: 'صف پیامک', icon: '<span class="menu-icon"><i class="fas fa-hourglass-half"></i></span>' },
-                { name: 'ManagementReports.aspx', title: 'گزارش‌های مدیریتی', icon: '<span class="menu-icon"><i class="fas fa-chart-bar"></i></span>' }
+                { name: 'ManagementReports.aspx', title: 'گزارش‌های مدیریتی', icon: '<span class="menu-icon"><i class="fas fa-chart-bar"></i></span>' },
+                { name: 'Settings.aspx', title: 'تنظیمات مجموعه', icon: '<span class="menu-icon"><i class="fas fa-cog"></i></span>' }
             ];
             function pageKey(href) {
                 return String(href || '').split(/[?#]/)[0].replace(/\\/g, '/').split('/').pop().toLowerCase().replace(/\.aspx$/, '').trim();
@@ -4682,6 +4707,39 @@
 
             return `${year}/${month}/${day}`;
         };
+        /**
+         * Settings.aspx defaults for the staff modals: { depositWhenNoDebtAmount, defaultPaymentTab,
+         * defaultDurationMinutes, requireDepositToBook }. Read fresh on every modal open (a saved change applies on
+         * the next open); resolves null when unavailable, so the modals keep their built-in behaviour.
+         */
+        function getFormDefaultsAsync() {
+            return new Promise(function (resolve) {
+                ajaxAuthCall('GET', '/Setting/FormDefaults', undefined, function (res) {
+                    resolve(res && res.success && res.data ? res.data : null);
+                }, function () { resolve(null); }).catch(function () { resolve(null); });
+            });
+        }
+        let _payModalDefaultsSeq = 0;
+        function applyPayModalDefaults(price, invoiceId) {
+            const seq = ++_payModalDefaultsSeq;
+            getFormDefaultsAsync().then(function (d) {
+                if (!d || seq !== _payModalDefaultsSeq) return; // modal reopened meanwhile
+                const tabId = d.defaultPaymentTab === 'online' ? 'payOnline' : 'payInPerson';
+                const tab = document.getElementById(tabId);
+                if (tab && !tab.checked) {
+                    tab.checked = true;
+                    togglePaymentFields();
+                }
+                // No debt to settle (and not paying a specific invoice): suggest the configured deposit,
+                // unless the user already typed an amount.
+                const noDebt = !(Number(convertPersianToEnglishNumbers(String(price || 0)).replace(/,/g, '')) > 0);
+                const untouched = !($('#pay_PaidPrice').val() || '').replace(/[0,]/g, '');
+                if (noDebt && !Number(invoiceId) && d.depositWhenNoDebtAmount > 0 && untouched) {
+                    $('#pay_PaidPrice').val(d.depositWhenNoDebtAmount).change();
+                    $('#pay_PaidPriceOnline').val(d.depositWhenNoDebtAmount).change();
+                }
+            });
+        }
         function showModalBeiane(familyId = 0, projectId = 0, invoiceId = 0, price = 0, title = '', scheduleId = 0, isScheduleDeposit = false, actionAfterBeianePaySubmit = null) {
             _actionAfterBeianePaySubmit = null;
             $('#m_SetPaidPrice').attr('familyId', familyId);
@@ -4705,6 +4763,7 @@
             $("#header_modalSetPay").text(title);
 
             $('#m_SetPaidPrice').modal('show');
+            applyPayModalDefaults(price, invoiceId);
 
             let notificationKey = '';
 

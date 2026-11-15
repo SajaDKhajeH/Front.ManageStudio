@@ -1,4 +1,8 @@
-/* Studio Settings UI — no fake persistence. API routes intentionally configured externally. */
+/*
+ * Studio Settings UI (Settings.aspx) — Studio.Api GET/PUT /Setting/StudioSettings (Admin policy).
+ * Requests go through MasPage.Master ajaxAuthCall (bearer token, 401 → logout, 4xx envelopes → success callback).
+ * Save sends the version from the last read; the server answers Conflict if another admin saved in between.
+ */
 (function () {
     'use strict';
 
@@ -7,16 +11,17 @@
 
     var config = window.StudioSettingsConfig || {};
     var sectionNames = { child: 'اطلاعات کودک', mother: 'اطلاعات مادر', father: 'اطلاعات پدر' };
+    // Same values the server reports when nothing is configured yet (StudioSettingsStore).
     var defaults = {
         financial: {
             depositWhenNoDebtAmount: null,
-            invoiceTaxEnabled: true,
+            invoiceTaxEnabled: false,
             invoiceTaxRatePercent: 10,
-            defaultPaymentTab: 'online'
+            defaultPaymentTab: 'inPerson'
         },
         appointment: {
-            defaultDurationMinutes: 15,
-            requireDepositToBook: true
+            defaultDurationMinutes: 0,
+            requireDepositToBook: false
         },
         customerRegistration: { sectionOrder: ['child', 'mother', 'father'] }
     };
@@ -26,8 +31,15 @@
     var serverVersion = null;
     var busy = false;
     var loaded = false;
-    var connected = !!(config.readEndpoint && config.saveEndpoint);
+    var connected = !!(config.readEndpoint && config.saveEndpoint) && typeof window.ajaxAuthCall === 'function';
     var toastTimer = null;
+    function loginRole() {
+        try {
+            var raw = typeof window.getLocalStorage === 'function' ? window.getLocalStorage('login') : null;
+            var info = raw ? JSON.parse(raw) : null;
+            return (info && info.role) || '';
+        } catch (_) { return ''; }
+    }
 
     function clone(value) { return JSON.parse(JSON.stringify(value)); }
     function byId(id) { return document.getElementById(id); }
@@ -45,8 +57,9 @@
         return Number.isSafeInteger(n) ? n : NaN;
     }
     function parsedPercent(value) {
+        // Invoices store the tax percent as a whole number.
         var txt = normalizeDigits(value);
-        if (!/^\d+(\.\d{1,2})?$/.test(txt)) return NaN;
+        if (!/^\d{1,3}$/.test(txt)) return NaN;
         return Number(txt);
     }
     function currentState() {
@@ -70,7 +83,7 @@
             return 'مبلغ بیعانه باید یک عدد صحیح و نامنفی باشد.';
         }
         if (!Number.isFinite(f.invoiceTaxRatePercent) || f.invoiceTaxRatePercent < 0 || f.invoiceTaxRatePercent > 100) {
-            return 'درصد مالیات باید عددی بین ۰ تا ۱۰۰، با حداکثر دو رقم اعشار باشد.';
+            return 'درصد مالیات باید عدد صحیحی بین ۰ تا ۱۰۰ باشد.';
         }
         if (f.defaultPaymentTab !== 'online' && f.defaultPaymentTab !== 'inPerson') return 'تب پیش‌فرض پرداخت معتبر نیست.';
         if (!Array.from(byId('ssDefaultDuration').options).some(function(o) { return Number(o.value) === settings.appointment.defaultDurationMinutes; })) {
@@ -145,28 +158,24 @@
         box.textContent = text; box.classList.toggle('is-error', !!isError); box.hidden = false;
         toastTimer = setTimeout(function () { box.hidden = true; }, 4600);
     }
-    function buildUrl(endpoint) {
-        if (/^https?:\/\//i.test(endpoint)) return endpoint;
-        var base = (config.apiBaseUrl || '').replace(/\/+$/, '');
-        return base + '/' + endpoint.replace(/^\/+/, '');
-    }
-    async function request(method, endpoint, payload) {
-        var headers = { 'Accept': 'application/json' };
-        if (payload !== undefined) headers['Content-Type'] = 'application/json; charset=utf-8';
-        if (typeof config.buildHeaders === 'function') {
-            var auth = await config.buildHeaders();
-            if (auth && typeof auth === 'object') Object.assign(headers, auth);
+    function apiError(err) {
+        var json = err && err.responseJSON;
+        if (err && err.status === 403) return 'فقط مدیر مجموعه به تنظیمات دسترسی دارد.';
+        if (json && json.errors) {
+            var first = Object.keys(json.errors).map(function (k) { return json.errors[k]; })
+                .reduce(function (all, x) { return all.concat(x); }, [])[0];
+            if (first) return String(first);
         }
-        var response = await fetch(buildUrl(endpoint), {
-            method: method,
-            headers: headers,
-            credentials: 'same-origin',
-            body: payload === undefined ? undefined : JSON.stringify(payload)
+        return 'ارتباط با سرور برقرار نشد' + (err && err.status ? ' (' + err.status + ')' : '') + '.';
+    }
+    // Shared API helper: relative route only; never rebuild the token/base URL here.
+    function request(method, endpoint, payload) {
+        return new Promise(function (resolve, reject) {
+            window.ajaxAuthCall(method, endpoint, payload, function (res) {
+                if (!res || res.success !== true) { reject(new Error((res && res.message) || 'پاسخ نامعتبر از سرور.')); return; }
+                resolve(res);
+            }, function (err) { reject(new Error(apiError(err))); }).catch(function () { /* handled by the error callback */ });
         });
-        var res;
-        try { res = await response.json(); } catch (_) { throw new Error('پاسخ API قابل پردازش نیست.'); }
-        if (!response.ok || res.success !== true) throw new Error((res && res.message) || ('خطای سرور: ' + response.status));
-        return res;
     }
     function validIncoming(data) {
         if (!data || !data.financial || !data.appointment || !data.customerRegistration) return false;
@@ -179,7 +188,13 @@
     async function load() {
         if (!connected) {
             savedState = clone(defaults); loaded = false; fillForm(savedState);
-            message('حالت پیش‌نمایش: صفحه قابل بررسی است، اما هنوز به API تنظیمات مجموعه متصل نشده و هیچ تغییری ذخیره نمی‌شود.', 'info');
+            message('اتصال به API تنظیمات برقرار نیست؛ هیچ تغییری ذخیره نمی‌شود.', 'error');
+            return;
+        }
+        // UX only (the API enforces the Admin policy): a 403 from the shared helper would log the user out (FE-MED-01).
+        if (loginRole() !== 'Admin') {
+            savedState = clone(defaults); loaded = false; fillForm(savedState);
+            message('فقط مدیر مجموعه می‌تواند تنظیمات را مشاهده و ویرایش کند.', 'error');
             return;
         }
         busy = true; updateSaveStatus();
@@ -209,6 +224,8 @@
             if (!validIncoming(data)) throw new Error('پاسخ ذخیره‌سازی کامل نیست؛ برای جلوگیری از اختلاف، صفحه را مجدداً بارگذاری کنید.');
             savedState = clone(data); serverVersion = result.data.version == null ? null : result.data.version;
             fillForm(savedState);
+            // AppConfig caches the customer-section order in localStorage 'setting'; drop it so this browser reloads it.
+            try { localStorage.removeItem('setting'); } catch (_) { /* storage unavailable */ }
             message('تنظیمات با موفقیت روی سرور ذخیره شد.', 'success');
             toast('تنظیمات ذخیره شد.');
         } catch (e) { message('ذخیره انجام نشد: ' + e.message, 'error'); toast(e.message || 'خطا در ذخیره', true); }

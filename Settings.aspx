@@ -1,7 +1,6 @@
 ﻿<%@ Page Language="C#" AutoEventWireup="true" MasterPageFile="~/MasPage.Master" CodeFile="Settings.aspx.cs" Inherits="AdakStudio.Settings" ResponseEncoding="utf-8" %>
-<%-- IMPORTANT: ContentPlaceHolder1 is a provisional value. Match it to the real MasPage.Master before running. --%>
 <asp:Content ID="SettingsPageContent" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
-    <link rel="stylesheet" type="text/css" href="<%= ResolveUrl("~/assets/css/studio-settings.css") %>" />
+    <link rel="stylesheet" type="text/css" href="<%= ResolveUrl("~/assets/css/studio-settings.css") %>?v=<%=Constants.Version%>" />
 
     <main class="ss-page" id="studioSettingsRoot" dir="rtl" aria-labelledby="ssPageTitle">
         <div class="ss-page-head">
@@ -37,9 +36,9 @@
                         <div><h2 id="ssFinancialTitle">تنظیمات مالی و پرداخت</h2><p>مقدار بیعانه، مالیات فاکتور و شیوه پرداخت پیش‌فرض</p></div>
                     </div>
                     <div class="ss-card">
-                        <div class="ss-field"><div class="ss-field-copy"><label for="ssDepositAmount">مبلغ بیعانه در حالت بدون بدهی</label><p>اگر هنگام باز شدن پنجره پرداخت، مشتری بدهی نداشت، این مبلغ به‌عنوان پیشنهاد بیعانه قرار بگیرد؛ قابلیت ویرایش مبلغ نهایی مطابق منطق فعلی سامانه حفظ شود.</p></div><div class="ss-control-col"><div class="ss-input-unit"><input id="ssDepositAmount" type="text" inputmode="numeric" autocomplete="off" placeholder="مثلاً 500000" aria-describedby="ssDepositHelp" /><span>واحد پول سامانه</span></div><small id="ssDepositHelp">مبلغ صفر یعنی پیشنهاد بیعانه صفر؛ مقدار خالی یعنی هنوز تنظیم نشده است.</small></div></div>
+                        <div class="ss-field"><div class="ss-field-copy"><label for="ssDepositAmount">مبلغ بیعانه در حالت بدون بدهی</label><p>اگر هنگام باز شدن پنجره پرداخت، مشتری بدهی نداشت، این مبلغ به‌عنوان پیشنهاد بیعانه قرار بگیرد؛ قابلیت ویرایش مبلغ نهایی مطابق منطق فعلی سامانه حفظ شود.</p></div><div class="ss-control-col"><div class="ss-input-unit"><input id="ssDepositAmount" type="text" inputmode="numeric" autocomplete="off" placeholder="مثلاً 500000" aria-describedby="ssDepositHelp" /><span>واحد پول سامانه</span></div><small id="ssDepositHelp">مقدار خالی یا صفر یعنی پیشنهادی وارد نشود.</small></div></div>
                         <div class="ss-divider"></div>
-                        <div class="ss-field"><div class="ss-field-copy"><label for="ssTaxEnabled">محاسبه مالیات روی فاکتور</label><p>در صورت فعال بودن، درصد تعیین‌شده روی اقلام مشمول مالیات فاکتور طبق قوانین موجود سیستم محاسبه شود.</p></div><div class="ss-control-col"><label class="ss-switch-row" for="ssTaxEnabled"><span id="ssTaxEnabledLabel">فعال</span><span class="ss-switch"><input id="ssTaxEnabled" type="checkbox" checked /><span class="ss-slider"></span></span></label><div class="ss-inline-control"><label for="ssTaxRate">درصد مالیات</label><div class="ss-input-unit ss-compact"><input id="ssTaxRate" type="text" inputmode="decimal" value="10" autocomplete="off" aria-describedby="ssTaxHelp" /><span>درصد</span></div></div><small id="ssTaxHelp">مقدار پیش‌فرض پیشنهادی: ۱۰٪؛ بازه مجاز ۰ تا ۱۰۰.</small></div></div>
+                        <div class="ss-field"><div class="ss-field-copy"><label for="ssTaxEnabled">محاسبه مالیات روی فاکتور</label><p>در صورت فعال بودن، درصد تعیین‌شده روی اقلام مشمول مالیات فاکتور طبق قوانین موجود سیستم محاسبه شود.</p></div><div class="ss-control-col"><label class="ss-switch-row" for="ssTaxEnabled"><span id="ssTaxEnabledLabel">فعال</span><span class="ss-switch"><input id="ssTaxEnabled" type="checkbox" checked /><span class="ss-slider"></span></span></label><div class="ss-inline-control"><label for="ssTaxRate">درصد مالیات</label><div class="ss-input-unit ss-compact"><input id="ssTaxRate" type="text" inputmode="numeric" value="10" autocomplete="off" aria-describedby="ssTaxHelp" /><span>درصد</span></div></div><small id="ssTaxHelp">مقدار پیش‌فرض پیشنهادی: ۱۰٪؛ عدد صحیح بین ۰ تا ۱۰۰.</small></div></div>
                         <div class="ss-divider"></div>
                         <div class="ss-field"><div class="ss-field-copy"><label for="ssPaymentOnline">تب پیش‌فرض در پنجره پرداخت</label><p>مشخص کنید با باز شدن پنجره پرداخت، کدام تب به‌صورت فعال نمایش داده شود. این گزینه روش دیگر را غیرفعال نمی‌کند.</p></div><div class="ss-control-col"><fieldset class="ss-segment" aria-label="تب پیش‌فرض پرداخت"><legend class="ss-visually-hidden">تب پرداخت</legend><label><input id="ssPaymentOnline" type="radio" name="ssPaymentTab" value="online" checked /><span>پرداخت آنلاین</span></label><label><input id="ssPaymentInPerson" type="radio" name="ssPaymentTab" value="inPerson" /><span>پرداخت حضوری</span></label></fieldset><small>صرفاً تب بازشده را تعیین می‌کند؛ نه دسترسی یا فعال بودن درگاه پرداخت را.</small></div></div>
                     </div>
@@ -48,7 +47,7 @@
                 <section class="ss-section" id="ssAppointments" aria-labelledby="ssAppointmentsTitle">
                     <div class="ss-section-heading"><div class="ss-section-icon ss-appointments">◷</div><div><h2 id="ssAppointmentsTitle">تنظیمات ثبت نوبت</h2><p>مقادیر اولیه فرم ثبت نوبت و رفتار پرداخت بیعانه</p></div></div>
                     <div class="ss-card">
-                        <div class="ss-field"><div class="ss-field-copy"><label for="ssDefaultDuration">مدت زمان پیش‌فرض نوبت</label><p>هنگام باز شدن پنجره ثبت نوبت جدید، این مدت در فیلد «مدت زمان» انتخاب شود. مقدار ساعت پایان متناسب با آن محاسبه شود.</p></div><div class="ss-control-col"><div class="ss-select-wrap"><select id="ssDefaultDuration"><option value="5">۵ دقیقه</option><option value="10">۱۰ دقیقه</option><option value="15" selected>۱۵ دقیقه</option><option value="20">۲۰ دقیقه</option><option value="30">۳۰ دقیقه</option><option value="45">۴۵ دقیقه</option><option value="60">۶۰ دقیقه</option><option value="90">۹۰ دقیقه</option><option value="120">۱۲۰ دقیقه</option></select></div><small>فهرست زمان‌ها باید با گزینه‌های واقعی فرم نوبت سامانه هماهنگ شود.</small></div></div>
+                        <div class="ss-field"><div class="ss-field-copy"><label for="ssDefaultDuration">مدت زمان پیش‌فرض نوبت</label><p>هنگام باز شدن پنجره ثبت نوبت جدید، این مدت در فیلد «مدت زمان» انتخاب شود. مقدار ساعت پایان متناسب با آن محاسبه شود.</p></div><div class="ss-control-col"><div class="ss-select-wrap"><select id="ssDefaultDuration"><option value="0" selected>بدون پیش‌فرض (انتخاب دستی)</option><option value="15">۱۵ دقیقه</option><option value="30">۳۰ دقیقه</option><option value="45">۴۵ دقیقه</option><option value="60">۶۰ دقیقه</option><option value="75">۷۵ دقیقه</option><option value="90">۹۰ دقیقه</option><option value="105">۱۰۵ دقیقه</option><option value="120">۱۲۰ دقیقه</option><option value="135">۱۳۵ دقیقه</option><option value="150">۱۵۰ دقیقه</option><option value="165">۱۶۵ دقیقه</option><option value="180">۱۸۰ دقیقه</option></select></div><small>همان گزینه‌های فیلد «مدت زمان» در پنجره ثبت نوبت.</small></div></div>
                         <div class="ss-divider"></div>
                         <div class="ss-field"><div class="ss-field-copy"><label for="ssRequireDeposit">پرداخت بیعانه الزامی باشد؟</label><p>هنگام ثبت نوبت، اگر این گزینه فعال باشد، ثبت نهایی بدون رعایت شرط پرداخت بیعانه مجاز نباشد. شرط باید در بک‌اند هم کنترل شود.</p></div><div class="ss-control-col"><label class="ss-switch-row" for="ssRequireDeposit"><span id="ssRequireDepositLabel">فعال</span><span class="ss-switch"><input id="ssRequireDeposit" type="checkbox" checked /><span class="ss-slider"></span></span></label><small>این گزینه مستقل از «مبلغ پیش‌فرض بیعانه» است.</small></div></div>
                     </div>
@@ -69,15 +68,15 @@
         </div>
         <div id="ssToast" class="ss-toast" role="status" aria-live="polite" hidden></div>
     </main>
+</asp:Content>
+<%-- "End" renders after MasPage.Master's API helpers (ajaxAuthCall, getLocalStorage), which this page needs. --%>
+<asp:Content ID="SettingsPageScripts" ContentPlaceHolderID="End" runat="server">
     <script>
-        // Fill actual endpoints + authentication in the existing API layer.
-        // Empty endpoints mean: interactive preview only; persistence is intentionally disabled.
+        // Studio.Api SettingController (Admin policy). Calls go through MasPage.Master ajaxAuthCall (token, 401 → logout).
         window.StudioSettingsConfig = {
-            apiBaseUrl: '<%= Constants.BaseApiUrl %>',
-            readEndpoint: '',
-            saveEndpoint: '',
-            buildHeaders: null
+            readEndpoint: '/Setting/StudioSettings',
+            saveEndpoint: '/Setting/StudioSettings'
         };
     </script>
-    <script src="<%= ResolveUrl("~/assets/js/studio-settings.js") %>"></script>
+    <script src="<%= ResolveUrl("~/assets/js/studio-settings.js") %>?v=<%=Constants.Version%>"></script>
 </asp:Content>
