@@ -1,6 +1,7 @@
 # Critical Fixes Tracker
 
-Source: audit of `../frontend` (2026-11-15). IDs follow the `FE-*` scheme referenced by `CLAUDE.md`; the original `ARCHITECTURE_AND_CODE_AUDIT.md` is **not present in this folder**, so every row below was re-verified against the code. Findings not already referenced in `CLAUDE.md` are marked **NEW**.
+Source: audit of `../frontend` (2026-11-15). IDs follow the `FE-*` scheme referenced by `CLAUDE.md` and `ARCHITECTURE_AND_CODE_AUDIT.md` (not present when this tracker was written, so every row below was re-verified against the code). Findings not already referenced in `CLAUDE.md` are marked **NEW**.
+Update 2026-11-16: unused pages deleted by the owner — `AddEditFactor`, `AddFamilyFromHospital`, `AdminDashboard`, `Calendar_For_Photographer`, `Calendar_For_Videographer`, `OnlineAppointmentSettings`, `Permission`, `PrivateManageCheque`, `Reports`, plus `RequestStatus` (FE-HIGH-06). Rows FE-HIGH-07 and FE-LOW-02 updated; follow-ups in `TaskList.md` FE-LOW-02.
 Rules: see `CLAUDE.md`. Baseline build (2026-11-15): ⚠️ `aspnet_compiler` not run in this audit (read-only), no automated tests exist.
 
 Ordering: actively exploitable anonymous-surface issues first (server upload handler, public pages), then shared foundations (escape helper, toastr, API helper, deploy pipeline), then the page-by-page fixes built on top of them.
@@ -15,8 +16,8 @@ Ordering: actively exploitable anonymous-surface issues first (server upload han
 | 5 | FE-HIGH-03 (**NEW**) | Security | Unvalidated redirects on public pages: `r.aspx:233` follows `data.redirectUrl`, `r.aspx:422` follows `res.data` (payment gateway URL) without checking same-origin / known gateway hosts. | Shared `safeRedirect(url)` helper with gateway allow-list. | `r.aspx` | Pending | Proposed: allow only same origin + configured gateway hosts. |
 | 6 | FE-HIGH-04 | Deploy | CI (`deploy.yml`) excludes `assets/**`, `Files/**`, `Stimulsoft/**`, `web.config` from FTP upload → **JS/CSS fixes are never deployed**; production `web.config` is hand-maintained. FTP (not FTPS) with `dangerous-clean-slate: false` → deleted files (e.g. `Handler.ashx`) stay on the server. | Blocks delivery of every client-side fix in this tracker. | `.github/workflows/deploy.yml` | Pending | Proposed: deploy `assets/**` (keep `Files/**` excluded), switch to `ftps`, add an explicit cleanup step for removed server files. Bump `Constants.Version` (`2026.11.02.1`) with each JS change. |
 | 7 | FE-HIGH-05 (**NEW**) | Security / Config | Committed `web.config` has `compilation debug="true"` and `customErrors mode="Off"` (YSOD stack traces), no security headers (CSP, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`), `maxRequestLength` 1 GB. | Server is hand-maintained, so production state is unknown — needs verification. | `web.config` | Pending | Proposed: `debug="false"`, `customErrors mode="RemoteOnly"`, add `<httpProtocol><customHeaders>`; verify the server copy. |
-| 8 | FE-HIGH-06 | Tech / Logic | Pages call API routes that do not exist in `Studio.Api`: `/Pay/CreateChequeBatch` (`MasPage.Master:5813`, `studio-cheque-v3.js:214`), `/Project/GetAlbums` (`DesignerProcessAlbum.aspx:704`, `designer-process-album-v3.js:202`), `/RequestTracking/GetInvoices` (`RequestStatus.aspx:588` — no controller). | Backend task first (CLAUDE.md: don't change contracts from the frontend side). | listed pages + `../backend` | Pending | Proposed: implement in backend (record in backend tracker) or remove the UI. Route check was regex-based over ~100 routes; a full scan may find more. |
-| 9 | FE-HIGH-07 (**NEW**) | Tech | Dead Web Forms `[WebMethod]` calls (`Page.aspx/Method`, `msg.d`) on 11 files — features silently broken: `OnlineAppointmentSettings` (AddEdit/Delete/Edit/ForGrid), `PrivateManageCheque` (all CRUD), `Reports` (Report/ChangeArchive), `RequestStatus` (ChangeFactorStatus), `Pay.aspx` (GoToPayment/SendSMS), `CustomerOrders` (PayOnline stub returns success without paying), `ManageInvoice.aspx/PrintInvoice|PrintFactor` (`r.aspx:271`, `AddEditFactor.aspx:434`, `MasPage.Master:5034`, `manage-invoice-v3.js:92`). `r.aspx?invoice=` link is broken; `btnShowInvoice` uses undefined `guid`/`id`. | Port each to the API or delete the page and its menu entry (`/Permission/GetMenus` + `newAdminPages`). | listed pages | Pending | Proposed: per page decision; invoice print first (customer-facing link). |
+| 8 | FE-HIGH-06 | Tech / Logic | Pages call API routes that do not exist in `Studio.Api`: `/Pay/CreateChequeBatch` (`MasPage.Master:5813`, `studio-cheque-v3.js:214`), `/Project/GetAlbums` (`DesignerProcessAlbum.aspx:704`, `designer-process-album-v3.js:202`), `/RequestTracking/GetInvoices` (`RequestStatus.aspx:588` — no controller). | Backend task first (CLAUDE.md: don't change contracts from the frontend side). | listed pages + `../backend` | ✅ Done 2026-11-16 | Full route scan: 10 unresolved → 0. `GetAlbums` added; cheque backend built (6 `Pay/*` routes, migration `AddCheques`); `RequestStatus.aspx` deleted. Details in `TaskList.md` FE-HIGH-06. |
+| 9 | FE-HIGH-07 (**NEW**) | Tech | Dead Web Forms `[WebMethod]` calls (`Page.aspx/Method`, `msg.d`) — features silently broken. Remaining: `Pay.aspx` (GoToPayment/SendSMS_PayLink), `CustomerOrders` (PayOnline stub returns success without paying), `ManageInvoice.aspx/PrintInvoice|PrintFactor` (`r.aspx:271`, `MasPage.Master:5090`, `manage-invoice-v3.js:92`). `r.aspx?invoice=` link is broken; `btnShowInvoice` uses undefined `guid`/`id`. Deleted 2026-11-16: `OnlineAppointmentSettings`, `PrivateManageCheque`, `Reports`, `RequestStatus`, `AddEditFactor`. | Port each to the API or delete the page and its menu entry (`/Permission/GetMenus` + `newAdminPages`). | `Pay.aspx`, `CustomerOrders.aspx`, invoice-print callers | Partial | 4 of 7 pages deleted. Next: invoice print (customer-facing link); owner decision for `Pay.aspx` / `CustomerOrders.aspx`. |
 | 10 | FE-MED-01 | UX / Security | `ajaxAuthCall` logs the user out on any 403 (`MasPage.Master:4086`), so a policy-protected action ends the session instead of showing "forbidden". | Central helper change; affects ~270 call sites. | `MasPage.Master:4055-4104` | Pending | Proposed: 403 → toast with server message, no logout. |
 | 11 | FE-MED-02 (**NEW**) | Tech | `ajaxAuthCall` dereferences `login.token` without a null check (throws `TypeError` when `login` is missing), sends `"null"` body for GET, and `isFile` sets `responseType: 'blob'` which breaks JSON error envelopes. | Central helper. | `MasPage.Master:4055` | Pending | Proposed: guard → `logout()`; skip body on GET; parse blob errors. |
 | 12 | FE-MED-03 (**NEW**) | Security / Privacy | `console.log` of raw errors and personal data in committed code: `Login.aspx:311` (`err.responseText`), `CustomerLogin.aspx:430`, `CustomerPanel.aspx:819` (customer data). | — | listed files | Pending | Proposed: remove. |
@@ -24,13 +25,14 @@ Ordering: actively exploitable anonymous-surface issues first (server upload han
 | 14 | FE-MED-09 | Security | Stored `{data, expire}` expiry is never enforced (`getLocalStorage` ignores `expire`); tokens in `localStorage` are exposed to any XSS (FE-HIGH-01). Staff page guard uses `isJwtExpired` (good) but `r.aspx`/customer pages keep their own copies. | One shared storage helper; long-term: HttpOnly cookie (backend change). | `MasPage.Master:4195`, `Login.aspx`, `r.aspx`, `Panels/Customer/*` | Pending | Proposed: honour `expire`/JWT `exp` everywhere; record the cookie migration in the backend tracker. |
 | 15 | FE-MED-10 | Tech | `PayResult.aspx` and `r.aspx` use raw `$.ajax` and assume HTTP 200 envelopes; with backend `MapFailuresToHttpStatusCodes=true` they fall into the generic `error` branch (PayResult shows only "error loading payment info"). | Blocks enabling the backend flag. | `PayResult.aspx`, `r.aspx` | Pending | Proposed: handle envelope 4xx in `error` (reuse `isResultEnvelope`); fix together with FE-CRIT-02. |
 | 16 | FE-LOW-01 | Arch | Duplicated helpers: `getLocalStorage`/`ajax` copies in `Login.aspx`, `r.aspx`, customer pages; `escapeHtml` only in `project-registration.js`; `MasPage.Master` is 5,864 lines with inline modules (cheque v3 duplicated in `studio-cheque-v3.js`). | One shared helper set in `main.js` / a v3 module. | `MasPage.Master`, `main.js`, pages | Pending | Incremental, after FE-HIGH-01. |
-| 17 | FE-LOW-02 | Arch | Dead code/assets: Metronic demo under `assets/custom/**`, `assets/new/*`, `AdakStiReport.cs`, empty/commented code-behinds, `CustomerOrders.aspx.cs` legacy code. | Reduces attack surface and confusion. | listed | Pending | Do after FE-HIGH-07 decisions. |
+| 17 | FE-LOW-02 | Arch | Dead code/assets: Metronic demo under `assets/custom/**`, `assets/new/*`, `AdakStiReport.cs`, empty/commented code-behinds, `CustomerOrders.aspx.cs` legacy code. | Reduces attack surface and confusion. | listed | Partial | 10 unused pages deleted 2026-11-16. Open: `Login.aspx:351` sends `Photographer` to the deleted `AddFamilyFromHospital.aspx` (404); backend `PageSeed.cs` still seeds `AdminDashboard.aspx` / `Reports.aspx` menu entries; dead `GoToAddEditFactor` references; delete the pages from the server by hand (FE-HIGH-04); demo assets / `AdakStiReport.cs` / commented code-behinds. |
 
 ## Deferred (non-critical, tracked for later)
 FE-LOW-01, FE-LOW-02; moving tokens from `localStorage` to HttpOnly cookies (needs backend auth change); full CSP (blocked by inline scripts/handlers — ~90 inline `onclick="…${…}"` handlers in `project-registration.js` 23, `ManageProject` 13, `BasicData` 12, `Dashboard` 6, …; numeric-id cases are low risk but block CSP).
 
 ## Owner decisions (2026-11-15)
-- Pending: delete vs. port each dead WebMethod page (FE-HIGH-07).
+- Partly decided 2026-11-16: `OnlineAppointmentSettings`, `PrivateManageCheque`, `Reports`, `RequestStatus` deleted. Pending: `Pay.aspx`, `CustomerOrders.aspx` (FE-HIGH-07).
+- Pending: landing page for the `Photographer` role (its old page `AddFamilyFromHospital.aspx` was deleted).
 - Pending: Stimulsoft — licence purchase or removal (FE-CRIT-03).
 - Pending: change CI to deploy `assets/**` (FE-HIGH-04) and verify the hand-maintained production `web.config` (FE-HIGH-05).
 
@@ -42,15 +44,16 @@ FE-LOW-01, FE-LOW-02; moving tokens from `localStorage` to HttpOnly cookies (nee
 | FE-CRIT-03 | Legal / Security | Cracked Stimulsoft licence files in the repo and copied at runtime. | ⚠️ **Owner decision** | See Order 2. |
 | FE-HIGH-03 | Security | Unchecked redirects on `r.aspx`. | Pending | See Order 5. |
 | FE-HIGH-05 | Config | `debug="true"`, `customErrors Off`, no security headers in committed `web.config`. | ⚠️ **Verify server** | See Order 7. |
-| FE-HIGH-07 | Tech | 20+ dead `Page.aspx/Method` calls; invoice print link on `r.aspx` broken; `CustomerOrders.PayOnline` fakes success. | Pending | See Order 9. |
+| FE-HIGH-07 | Tech | 20+ dead `Page.aspx/Method` calls; invoice print link on `r.aspx` broken; `CustomerOrders.PayOnline` fakes success. | Partial | 4 pages deleted 2026-11-16; see Order 9. |
 
 ## Testing
 No automated tests. Verification for each fix: `aspnet_compiler -p . -v / ..\frontend-publish` for server-side changes, `node --check` on edited scripts, and manual browser checks against a local `Studio.Api` with a tenant origin from `base.Tenant`. XSS fixes: test with a family title such as `<img src=x onerror=alert(1)>` created via anonymous online booking.
 
 ## Backend compatibility (`../backend`)
-- FE-HIGH-06 requires backend endpoints (`/Pay/CreateChequeBatch`, `/Project/GetAlbums`, `/RequestTracking/GetInvoices`) or UI removal — record in `../backend/CRITICAL_FIXES_TRACKER.md`.
+- FE-HIGH-06 (done): `/Project/GetAlbums` and the cheque API (`/Pay/CreateChequeBatch`, `GetCheques`, `UpdateCheque`, `ChangeChequeStatus`, `DeleteCheque`, `GetChequeHistory`; migration `AddCheques`) implemented; `/RequestTracking/GetInvoices` removed with `RequestStatus.aspx`.
+- Deleted pages still appear in the backend menu seed (`Seed/PageSeed.cs`: `AdminDashboard.aspx`, `Reports.aspx`) — hide them with a backend migration (FE-LOW-02).
 - FE-MED-10 (and FE-MED-01) must be done **before** the backend enables `ApiResponses:MapFailuresToHttpStatusCodes=true`.
-- FE-HIGH-07 port targets need matching API commands (online appointment settings, private cheques, reports archive, factor status, invoice print).
+- FE-HIGH-07 port targets need matching API commands (invoice print, pay link / SMS, customer online payment).
 - Moving tokens to HttpOnly cookies (Deferred) needs backend auth + CORS-credentials changes.
 
 ---
@@ -69,8 +72,8 @@ Status per item. "Done" = fixed in code and verified by `aspnet_compiler` + brow
 | FE-HIGH-03 | Open redirects on `r.aspx` | **Pending** | Allow-list helper |
 | FE-HIGH-04 | CI excludes `assets/**` | **Pending** | `deploy.yml` |
 | FE-HIGH-05 | Debug / customErrors / headers | **Pending** | `web.config` + server check |
-| FE-HIGH-06 | Calls to non-existent API routes | **Pending** | Backend first |
-| FE-HIGH-07 | Dead WebMethod calls | **Pending** | Port or delete per page |
+| FE-HIGH-06 | Calls to non-existent API routes | **Done** | `GetAlbums`, cheque backend, `RequestStatus.aspx` deleted |
+| FE-HIGH-07 | Dead WebMethod calls | **Partial** | 4 pages deleted; `Pay.aspx`, `CustomerOrders.aspx`, invoice print remain |
 | FE-MED-01 | 403 logs out | **Pending** | `ajaxAuthCall` |
 | FE-MED-02 | `ajaxAuthCall` null token / GET body / blob errors | **Pending** | `ajaxAuthCall` |
 | FE-MED-03 | `console.log` of personal data | **Pending** | Remove |
@@ -78,22 +81,25 @@ Status per item. "Done" = fixed in code and verified by `aspnet_compiler` + brow
 | FE-MED-09 | Storage expiry not enforced | **Pending** | Shared storage helper |
 | FE-MED-10 | Public pages assume HTTP 200 | **Pending** | `PayResult.aspx`, `r.aspx` |
 | FE-LOW-01 | Duplicated helpers | **Pending** | Deferred |
-| FE-LOW-02 | Dead demo assets / code | **Pending** | Deferred |
+| FE-LOW-02 | Dead demo assets / code | **Partial** | 10 pages deleted; follow-ups in `TaskList.md` |
 
 ---
 
 ## Final Summary Report
 
-### Fixed (0 of 18)
-- None. This session was an audit only; no code was changed.
+### Fixed (1 of 18)
+- **High (1):** FE-HIGH-06 (2026-11-16).
 
-### Pending (18 of 18)
+### Partially done (2 of 18)
+- FE-HIGH-07 (4 of 7 dead-WebMethod pages deleted), FE-LOW-02 (10 unused pages deleted).
+
+### Pending (15 of 18)
 - **Critical (3):** FE-CRIT-01, FE-CRIT-02, FE-CRIT-03
-- **High (7):** FE-HIGH-01 … FE-HIGH-07
+- **High (5):** FE-HIGH-01 … FE-HIGH-05
 - **Medium (6):** FE-MED-01, FE-MED-02, FE-MED-03, FE-MED-04, FE-MED-09, FE-MED-10
-- **Low (2):** FE-LOW-01, FE-LOW-02 (deferred)
+- **Low (1):** FE-LOW-01 (deferred)
 
 ### Still required from the owner before deploying
-Delete `Handler.ashx` from the production server now and check `Files/**` for planted files (FE-CRIT-01); decide on Stimulsoft (FE-CRIT-03); verify the production `web.config` (FE-HIGH-05); approve deploying `assets/**` from CI (FE-HIGH-04) — otherwise none of the client-side fixes reach production; keep backend `MapFailuresToHttpStatusCodes=false` until FE-MED-10 is done.
+Delete `Handler.ashx` from the production server now and check `Files/**` for planted files (FE-CRIT-01); decide on Stimulsoft (FE-CRIT-03); verify the production `web.config` (FE-HIGH-05); approve deploying `assets/**` from CI (FE-HIGH-04) — otherwise none of the client-side fixes reach production; keep backend `MapFailuresToHttpStatusCodes=false` until FE-MED-10 is done; delete the 10 removed pages from the production server by hand (CI keeps deleted files); pick a landing page for `Photographer` (FE-LOW-02); apply backend migration `AddCheques` (FE-HIGH-06).
 
-Verification at end of session: audit only — `aspnet_compiler` not run, no files changed except this tracker.
+Verification (2026-11-16): `aspnet_compiler` exit 0 after the page deletion; backend build 0 errors, 330/330 unit tests (FE-HIGH-06).

@@ -1,9 +1,11 @@
 # TaskList — Studio Frontend (Web Forms) Architectural & Code-Quality Audit
 
 Audit date: 2026-11-15 · Scope: `../frontend` (ASP.NET Web Forms Web Site, .NET Framework 4.8) · Standard: `CLAUDE.md` (architectural constitution) + `CRITICAL_FIXES_TRACKER.md`.
-Prior work: the original `ARCHITECTURE_AND_CODE_AUDIT.md` is **not present in this folder**, so every item below was re-verified against the code. IDs already referenced in `CLAUDE.md` keep their `FE-*` number; findings not referenced there are marked **NEW**.
+Prior work: when this list was written, `ARCHITECTURE_AND_CODE_AUDIT.md` was not in this folder, so every item below was re-verified against the code; the report is now present and uses the same IDs. IDs already referenced in `CLAUDE.md` keep their `FE-*` number; findings not referenced there are marked **NEW**.
 
-**No source code was modified.** This file is the remediation backlog.
+This file is the remediation backlog; resolved items carry a **Status** line.
+
+**2026-11-16 — unused pages deleted** (owner): `AddEditFactor`, `AddFamilyFromHospital`, `AdminDashboard`, `Calendar_For_Photographer`, `Calendar_For_Videographer`, `OnlineAppointmentSettings`, `Permission`, `PrivateManageCheque`, `Reports` (`.aspx` + `.aspx.cs`), plus `RequestStatus` (FE-HIGH-06). `aspnet_compiler` still passes. Affected items: FE-HIGH-07 (4 of its pages gone), FE-LOW-02 (follow-ups below). CI does not delete server files (FE-HIGH-04), so these pages stay live on the production server until removed by hand.
 
 ## Summary
 
@@ -137,7 +139,7 @@ IDs: `FE-CRIT-*` critical, `FE-HIGH-*` high, `FE-MED-*` medium, `FE-LOW-*` low. 
 
 ### API Integration
 
-- [ ] **[FE-HIGH-06]**: Pages call API routes that do not exist in `Studio.Api`
+- [x] **[FE-HIGH-06]**: Pages call API routes that do not exist in `Studio.Api`
   - **Priority & Layer**: [HIGH] — Client ↔ API contract
   - **Files & Lines**: `/Pay/CreateChequeBatch` (`MasPage.Master:5813`, `studio-cheque-v3.js:214`); `/Project/GetAlbums` (`DesignerProcessAlbum.aspx:704`, `designer-process-album-v3.js:202`); `/RequestTracking/GetInvoices` (`RequestStatus.aspx:588` — no controller)
   - **Problem Analysis**: The features silently fail. CLAUDE.md forbids changing contracts from the frontend side, so this is a backend task first. The route check was regex-based over ~100 routes; a full scan may find more.
@@ -145,16 +147,22 @@ IDs: `FE-CRIT-*` critical, `FE-HIGH-*` high, `FE-MED-*` medium, `FE-LOW-*` low. 
     1. Per route: implement in the backend (record in the backend tracker) or remove the UI.
     2. Run a full route scan against `../backend/Studio.Api/Controllers/*Controller.cs`.
   - **Backend Impact**: `Breaking Change` (additive) — new endpoints `/Pay/CreateChequeBatch`, `/Project/GetAlbums`, `/RequestTracking/GetInvoices`, recorded in `../backend/CRITICAL_FIXES_TRACKER.md`.
+  - **Status**: ✅ **Resolved 2026-11-16.** Full scan (every `'/Controller/Action'` literal in `*.aspx`, `*.Master`, `assets/js/**` vs. every `[Http*]` action of `Studio.Api/Controllers`) found 10 unresolved calls, not 3; now **0 unresolved** (287 calls / 235 routes).
+    - `/Project/GetAlbums` → new `ProjectController.GetAlbums` (CoreStaffs + DesignTeam, same as the album board) over the existing `GetFilesQuery` album branch; `GetFilesDto` gained album fields (`sizeTitle`, `typeTitle`, `pageCount`, `extraPageCount`, `deliveryDate`, `designerDescription`, `designerName`) read by `designer-process-album-v3.js`; a project without albums returns an empty list instead of a failure. The legacy `showPhotos` table in `DesignerProcessAlbum.aspx` is unreachable (v3 overrides `createCard`).
+    - Cheques (owner decision: build) — `/Pay/CreateChequeBatch` plus the 5 ManageCheque routes the first scan missed (`GetCheques`, `UpdateCheque`, `ChangeChequeStatus`, `DeleteCheque`, `GetChequeHistory`), all on `PayController` (Admin + Secretary). New `Cheque` + `ChequeHistory` tables (migration `AddCheques`, additive). Pending cheques are not payments; clearing records the payment through `PaymentBuilder` (shared with `Pay/Create`) in the same save and sends the payment SMS after commit; Cleared/Returned are final; cleared cheques cannot be edited/deleted, and `Pay/Delete` refuses a cheque's payment. Writes carry `expectedVersion` (Conflict on a stale read), batch create is idempotent per `idempotencyKey`, every change is in the history.
+    - `/RequestTracking/GetInvoices` (owner decision: delete) — `RequestStatus.aspx` (+ `.cs`) deleted: not in any menu, expected server-rendered HTML, every other call was a dead WebMethod (FE-HIGH-07). Its branch in `MasPage.Master` payment-success handler removed.
+    - Verification: backend build 0 errors, 330/330 unit tests; `aspnet_compiler` exit 0. Not exercised against a running API/DB.
 
-- [ ] **[FE-HIGH-07]** (**NEW**): Dead Web Forms `[WebMethod]` calls leave 11 features silently broken
+- [ ] **[FE-HIGH-07]** (**NEW**): Dead Web Forms `[WebMethod]` calls leave features silently broken
   - **Priority & Layer**: [HIGH] — Client (legacy `Page.aspx/Method` calls)
-  - **Files & Lines**: `OnlineAppointmentSettings` (AddEdit/Delete/Edit/ForGrid), `PrivateManageCheque` (all CRUD), `Reports` (Report/ChangeArchive), `RequestStatus` (ChangeFactorStatus), `Pay.aspx` (GoToPayment/SendSMS), `CustomerOrders` (PayOnline stub returns success without paying), `ManageInvoice.aspx/PrintInvoice|PrintFactor` (`r.aspx:271`, `AddEditFactor.aspx:434`, `MasPage.Master:5034`, `manage-invoice-v3.js:92`)
+  - **Files & Lines** (remaining, rescanned 2026-11-16): `Pay.aspx:79,106` (`GoToPayment`, `SendSMS_PayLink`), `Panels/Customer/CustomerOrders.aspx:37` (`PayOnline` stub returns success without paying), `ManageInvoice.aspx/PrintInvoice|PrintFactor` (`r.aspx:271`, `MasPage.Master:5090`, `assets/js/studio-v3/manage-invoice-v3.js:92`)
+    - Removed by the 2026-11-16 page deletion: `OnlineAppointmentSettings` (AddEdit/Delete/Edit/ForGrid), `PrivateManageCheque` (all CRUD — replaced by `ManageCheque.aspx` + the cheque API, FE-HIGH-06), `Reports` (Report/ChangeArchive), `RequestStatus` (ChangeFactorStatus), and the `AddEditFactor.aspx:434` print call.
   - **Problem Analysis**: All `[WebMethod]` / `msg.d` code is dead (CLAUDE.md). The `r.aspx?invoice=` customer link is broken; `btnShowInvoice` uses undefined `guid` / `id`; `CustomerOrders.PayOnline` fakes success.
   - **Exact Refactoring Plan**:
-    1. Per page: port to the API or delete the page and its menu entry (`/Permission/GetMenus` + `newAdminPages`).
-    2. Invoice print first (customer-facing link).
-  - **Backend Impact**: Port targets need matching API commands (online appointment settings, private cheques, reports archive, factor status, invoice print).
-  - **Status**: ⚠️ **Owner decision** — delete vs. port each page.
+    1. Invoice print first (customer-facing link): an API print endpoint, then replace the three `ManageInvoice.aspx/Print*` callers.
+    2. `Pay.aspx` and `CustomerOrders.aspx`: port to the API or delete the page and its menu entry (`/Permission/GetMenus` + `newAdminPages`).
+  - **Backend Impact**: Port targets need matching API commands (invoice print, pay link / SMS, customer online payment).
+  - **Status**: Partially resolved 2026-11-16 — 4 of 7 pages deleted. ⚠️ **Owner decision** still needed for `Pay.aspx` and `CustomerOrders.aspx`.
   - **Related**: FE-LOW-02
 
 ---
@@ -249,9 +257,14 @@ IDs: `FE-CRIT-*` critical, `FE-HIGH-*` high, `FE-MED-*` medium, `FE-LOW-*` low. 
   - **Exact Refactoring Plan**:
     1. Delete after the FE-HIGH-07 decisions.
     2. Remove menu entries for deleted pages.
-  - **Backend Impact**: None (menu entries served by `/Permission/GetMenus` may need cleanup).
-  - **Status**: Deferred.
-  - **Related**: FE-CRIT-03, FE-HIGH-07
+  - **Backend Impact**: `base.Page` menu rows (seeded by `../backend/Studio.Infrastructure.Persistence/Seed/PageSeed.cs`, served by `/Permission/GetMenus`) still list deleted pages — needs a backend migration.
+  - **Status**: Partially done 2026-11-16 — 10 unused pages deleted (see the note at the top). Open follow-ups from that deletion:
+    - ⚠️ **Broken login redirect:** `Login.aspx:351` sends the `Photographer` role to the deleted `AddFamilyFromHospital.aspx` (404 after login). Pick a new landing page. The same stale branch is copied in `r.aspx:349` and `Panels/Customer/CustomerLogin.aspx:379` (not reachable by staff; FE-LOW-01).
+    - ⚠️ **Menu links to deleted pages:** `PageSeed.cs` still seeds `AdminDashboard.aspx` and `Reports.aspx` (`ShowOnMenu = true`), so roles with those pages get 404 menu entries. Hide or delete them with a backend migration.
+    - Dead references: `GoToAddEditFactor` → `AddEditFactor.aspx` in `assets/js/studio-v3/manage-invoice-v3.js:95` (exported, no caller), `Panels/Admin/ManageTenants.aspx:328` (copy), and `Panels/Customer/CustomersFinancialStatus.aspx:246` (calls a function the page never defines). Remove them.
+    - Delete the 10 pages from the production server by hand (FE-HIGH-04).
+    - Still open: Metronic demo assets, `AdakStiReport.cs` (FE-CRIT-03), commented code-behinds, `CustomerOrders.aspx.cs` legacy code.
+  - **Related**: FE-CRIT-03, FE-HIGH-04, FE-HIGH-07
 
 ---
 
@@ -265,7 +278,7 @@ None. The tracker's "New critical findings" table repeats FE-CRIT-01/02/03 and F
 
 ## Appendix B — Audit coverage
 
-Source: `CRITICAL_FIXES_TRACKER.md` (audit of `../frontend`, 2026-11-15), every row re-verified against the code because `ARCHITECTURE_AND_CODE_AUDIT.md` is not present. Scope per area:
+Source: `CRITICAL_FIXES_TRACKER.md` (audit of `../frontend`, 2026-11-15), every row re-verified against the code (`ARCHITECTURE_AND_CODE_AUDIT.md` was not present at the time; it now is). Scope per area:
 
 - Security: public / customer surface (`r.aspx`, `PayResult.aspx`, `Panels/Customer/*`), `Handler.ashx`, `Stimulsoft/*`, XSS sink count across `*.aspx`, `MasPage.Master`, `assets/js/**`
 - Deploy & Config: `.github/workflows/deploy.yml`, committed `web.config` (production copy not visible — Needs confirmation)

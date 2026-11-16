@@ -3079,9 +3079,6 @@
                     else if (location.href.includes("Dashboard")) {
                         loadAppointments(0);
                     }
-                    else if (location.href.includes("RequestStatus")) {
-                        GetFactors();
-                    }
                 }
                 else {
                     ShowError(res.message);

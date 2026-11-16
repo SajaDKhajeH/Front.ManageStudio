@@ -110,7 +110,7 @@ using a tenant origin that exists in the `base.Tenant` table (the API resolves t
   callback. Never "fire and forget" with a fixed success toast.
 - Shared code lives once. Use one Excel writer, one escape helper and one digit converter (FE-LOW-01).
 - Before calling an endpoint, check that it exists: `../backend/Studio.Api/Controllers/*Controller.cs` and the command/DTO in
-  `../backend/Studio.Application/Features`. Several pages call routes that were never implemented (FE-HIGH-06…).
+  `../backend/Studio.Application/Features`. Every route the pages call exists as of 2026-11-16 (FE-HIGH-06); keep it that way.
 
 ### Deploy
 - CI (`deploy.yml`) compiles with `aspnet_compiler` and FTPs the output. `web.config`, `assets/**`, `Files/**` and `Stimulsoft/**`
@@ -125,5 +125,9 @@ using a tenant origin that exists in the `base.Tenant` table (the API resolves t
   - Update the tracker row (Status plus Resolution Notes).
 - A fix that needs a backend change: do the backend part in `../backend` following its CLAUDE.md, and record it in both trackers.
 - Don't change API contracts from the frontend side. If the UI needs a new field or endpoint, it is a backend task first.
-- When deleting dead pages, also remove their menu entries (served by `/Permission/GetMenus`, plus the client-side `newAdminPages`
-  list in MasPage.Master).
+- When deleting a page:
+  - Remove its menu entry. Menus come from the `base.Page` table (seeded in `../backend/Studio.Infrastructure.Persistence/Seed/PageSeed.cs`,
+    changed only through a backend migration) and from the client-side `newAdminPages` list in MasPage.Master.
+  - `grep` for links and redirects to it, including the role → landing page map in `Login.aspx` `redirectPageByRole`.
+  - Run the `aspnet_compiler` check.
+  - Note in the PR that the file must also be deleted on the production server, because CI never removes files (FE-HIGH-04).

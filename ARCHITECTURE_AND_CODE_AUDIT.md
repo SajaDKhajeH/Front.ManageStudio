@@ -15,6 +15,8 @@ This report presents the findings of an architectural audit and code review of t
 
 > IDs use the `FE-*` scheme referenced by `CLAUDE.md` and `CRITICAL_FIXES_TRACKER.md`. Major issues keep their High/Medium sub-level in the ID (`FE-HIGH-*`, `FE-MED-*`). The IDs FE-MED-05…08 were not used in this audit. Line numbers are as of 2026-11-15.
 
+> **Update 2026-11-16.** FE-HIGH-06 is resolved. The owner deleted 10 unused pages: `AddEditFactor`, `AddFamilyFromHospital`, `AdminDashboard`, `Calendar_For_Photographer`, `Calendar_For_Videographer`, `OnlineAppointmentSettings`, `Permission`, `PrivateManageCheque`, `Reports` and `RequestStatus`. Findings below that pointed at those pages are marked *Update*. Current status lives in `CRITICAL_FIXES_TRACKER.md` / `TaskList.md`.
+
 ---
 
 ## Priority 1: Critical Issues
@@ -85,6 +87,7 @@ This report presents the findings of an architectural audit and code review of t
 - **Technical Description:** These actions are missing from `../backend/Studio.Api/Controllers`. The cheque component points at a `BACKEND-SPEC.md` contract that was never implemented. The route cross-check was regex-based over about 100 routes, so more mismatches may exist.
 - **Impact:** Cheque batch entry, the album list for designers and the request-status invoice view fail at runtime (404 → generic error).
 - **Proposed Solution:** Implement the endpoints in the backend first (record them in `../backend/CRITICAL_FIXES_TRACKER.md`) or remove the UI. Add a script that diffs frontend routes against controller actions.
+- **Update 2026-11-16 — resolved.** A full scan found 10 missing routes (the cheque screens also called `GetCheques`, `UpdateCheque`, `ChangeChequeStatus`, `DeleteCheque` and `GetChequeHistory`); it now finds none. `/Project/GetAlbums` and a cheque API (migration `AddCheques`) were added to the backend, and `RequestStatus.aspx` was deleted.
 
 ### [FE-HIGH-07] Dead Web Forms `[WebMethod]` Calls Leave Features Silently Broken
 - **Priority:** Major (High)
@@ -92,6 +95,7 @@ This report presents the findings of an architectural audit and code review of t
 - **Technical Description:** These pages post to `Page.aspx/Method` and read `msg.d`, but the code-behinds are empty or commented out. `CustomerOrders.PayOnline` still exists as a stub that returns `Result = true` without creating a payment. On `r.aspx`, `btnShowInvoice` references the undefined `guid`, `id` and `params`, so the public `?invoice=` link cannot work.
 - **Impact:** Online appointment settings, private cheques, reports archive, factor status changes, invoice printing and the customer payment button are broken. The customer is told "wait for the gateway" while nothing happens.
 - **Proposed Solution:** Decide per page whether to port it to the API (as a backend task) or delete it, and remove deleted pages' menu entries (`/Permission/GetMenus` and the `newAdminPages` list). Start with invoice printing, because customers use it.
+- **Update 2026-11-16 — partially resolved.** `OnlineAppointmentSettings`, `PrivateManageCheque`, `Reports`, `RequestStatus` and `AddEditFactor` were deleted. Remaining: `Pay.aspx:79,106`, `Panels/Customer/CustomerOrders.aspx:37`, and the invoice-print calls at `r.aspx:271`, `MasPage.Master:5090` and `assets/js/studio-v3/manage-invoice-v3.js:92`.
 
 ### [FE-MED-01] HTTP 403 Logs the User Out
 - **Priority:** Major (Medium)
@@ -152,17 +156,22 @@ This report presents the findings of an architectural audit and code review of t
 - **Technical Description:** Metronic demo scripts, old copies and commented-out LINQ-to-SQL code are left in the repo.
 - **Impact:** Larger attack surface and deploy size, and confusion about which code is live.
 - **Proposed Solution:** Delete them after the FE-HIGH-07 decisions are made, together with their menu entries.
+- **Update 2026-11-16 — partially done.** 10 unused pages were deleted. Follow-ups:
+  - `Login.aspx:351` still sends the `Photographer` role to the deleted `AddFamilyFromHospital.aspx`.
+  - The backend menu seed (`Seed/PageSeed.cs`) still lists `AdminDashboard.aspx` and `Reports.aspx`.
+  - `GoToAddEditFactor` references remain in `manage-invoice-v3.js`, `Panels/Admin/ManageTenants.aspx` and `Panels/Customer/CustomersFinancialStatus.aspx`.
+  - CI keeps deleted files on the server (FE-HIGH-04), so the pages must be removed there by hand.
 
 ### [FE-LOW-03] Hardcoded Currency Label «تومان»
 - **Priority:** Minor
-- **Location:** `MasPage.Master` (13 occurrences), `ManageCheque.aspx` (5), `AdminDashboard.aspx` (5), `SendSms.aspx` (2), `Cost.aspx`, `BasicData.aspx`
+- **Location:** `MasPage.Master` (13 occurrences), `ManageCheque.aspx` (5), `SendSms.aspx` (2), `Cost.aspx`, `BasicData.aspx` (*Update 2026-11-16:* `AdminDashboard.aspx` (5) was deleted)
 - **Technical Description:** The unit is hardcoded instead of read from `AppConfig.currency` / `/Setting/IsToman`.
 - **Impact:** Tenants that bill in Rial see wrong labels, so amounts are misread by a factor of 10.
 - **Proposed Solution:** Render the label from `AppConfig.currency` everywhere.
 
 ### [FE-LOW-04] Synchronous AJAX Calls
 - **Priority:** Minor
-- **Location:** `MasPage.Master` (10, e.g. `:5035`), `BasicData.aspx` (5), `AddFamilyFromHospital.aspx` (3), `Products.aspx` (2), `RequestStatus.aspx:386`, `AddEditFactor.aspx:435`
+- **Location:** `MasPage.Master` (10, e.g. `:5035`), `BasicData.aspx` (5), `Products.aspx` (2) (*Update 2026-11-16:* `AddFamilyFromHospital.aspx` (3), `RequestStatus.aspx:386` and `AddEditFactor.aspx:435` were deleted)
 - **Technical Description:** `async: false` (or `isAsync = false`) freezes the UI thread, and browsers have deprecated it.
 - **Impact:** The UI freezes on slow responses, and browsers will eventually remove support.
 - **Proposed Solution:** Convert to Promise-based calls when touching these pages. Most are among the dead WebMethod calls in FE-HIGH-07.
@@ -188,8 +197,8 @@ This report presents the findings of an architectural audit and code review of t
 | 6 | FE-HIGH-03 | `safeRedirect` allow-list on `r.aspx` | 0.5 day | - |
 | 7 | FE-HIGH-04 | Deploy `assets/**`, FTPS, per-env secrets, server cleanup | 1 day | - |
 | 8 | FE-HIGH-05 | Harden `web.config` + verify server copy | 0.5 day | - |
-| 9 | FE-HIGH-06 | Implement or remove missing API routes | 2 days | Backend |
-| 10 | FE-HIGH-07 | Port or delete dead WebMethod pages | 4 days | Backend, owner decision |
+| 9 | FE-HIGH-06 | Implement or remove missing API routes — **done 2026-11-16** | 2 days | Backend |
+| 10 | FE-HIGH-07 | Port or delete dead WebMethod pages — 4 of 7 deleted; `Pay.aspx`, `CustomerOrders.aspx` and invoice print remain | 4 days | Backend, owner decision |
 | 11 | FE-MED-01 | 403 shows message, no logout | 0.5 day | - |
 | 12 | FE-MED-02 | Fix `ajaxAuthCall` token guard / GET body / blob errors | 1 day | FE-MED-01 |
 | 13 | FE-MED-03 | Remove `console.log` of personal data | 0.5 day | - |
