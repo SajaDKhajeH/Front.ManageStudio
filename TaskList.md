@@ -47,7 +47,15 @@ IDs: `FE-CRIT-*` critical, `FE-HIGH-*` high, `FE-MED-*` medium, `FE-LOW-*` low. 
     2. Defense in depth: add `Files/web.config` removing all handlers except `StaticFile`.
     3. Inspect server logs and `Files/**` for unexpected `.aspx` / `.ashx` / `.config` files.
   - **Backend Impact**: None — uploads already exist via `UploadController`.
-  - **Status**: ⚠️ **Action required** — delete the file on the server too (CI won't remove it).
+  - **Status**: ✅ **Repo side done 2026-11-16** · ⚠️ **server steps still required** (the box stays unticked until they are done).
+    - `Handler.ashx` deleted (no page referenced it; `aspnet_compiler` exit 0, no longer in the publish output).
+    - New `Files/web.config`: clears every handler except `StaticFile` (GET/HEAD), so nothing under `Files/` can execute whatever its extension; request filtering refuses server-code, binary and server-only extensions (`.aspx .ashx .asmx .asax .ascx .axd .svc .master .cshtml .vbhtml .asp .shtml .stm .php .cs .vb .config .dll .exe .bat .cmd .ps1 .vbs .key .dat .mrt`). Each rule is `<remove>` + `<add>`, because IIS already lists some of them and a duplicate is a 500.19 for the whole folder.
+    - `deploy.yml`: `Files/**` stays excluded (tenant uploads live there on the server), and a new step uploads exactly `Files/web.config` with `curl` (fails the deploy if missing or if the upload fails).
+    - Verified with IIS Express: before — an `.aspx` placed in `Files/localhost/` executed (`EXECUTED-42`); after — `.aspx` / `.ashx` probes 404, a `.txt` containing `<%= %>` is served as plain text, `license.key` / `.mrt` / `web.config` 404, `logo.png` and the `.ttf` fonts 200, `Login.aspx` unaffected.
+    - **Server steps (owner, by hand — CI never deletes files):**
+      1. Delete `/Handler.ashx` and `/bin/handler.ashx.*.compiled` from the web root (the precompiled handler stays live until both are gone).
+      2. Confirm `/Files/web.config` arrived after the next deploy (or copy it by FTP now), then open `https://<tenant>/Files/<host>/Logo/logo.png` (must load) and any `https://<tenant>/Files/x.aspx` (must 404).
+      3. Look for planted files: `Get-ChildItem <webroot>\Files -Recurse -File | Where-Object { $_.Extension -match '^\.(aspx|ashx|asmx|asax|ascx|svc|cshtml|config|asp|php|dll|exe|bat|cmd|ps1|vbs)$' -and $_.FullName -notlike '*\Files\web.config' }`, and check the IIS logs for `POST /Handler.ashx`. Treat any hit as a compromise: rotate the server's secrets (`web.config` app settings, FTP credentials).
   - **Related**: FE-HIGH-04, FE-HIGH-05
 
 - [ ] **[FE-CRIT-02]** (**NEW**): Reflected DOM XSS on the anonymous `PayResult.aspx` page

@@ -8,7 +8,7 @@ Ordering: actively exploitable anonymous-surface issues first (server upload han
 
 | Order | ID | Category | Issue Summary | Architectural Impact | Target File(s) | Status | Resolution Notes |
 |---|---|---|---|---|---|---|---|
-| 0 | FE-CRIT-01 (**NEW**) | Security | `Handler.ashx` is an **anonymous** upload endpoint: no auth, no extension allow-list (`Guid + Path.GetExtension(FileName)`), saves into the web-served `Files/{host}/` folder. Uploading `x.aspx` / `x.ashx` = **remote code execution** on the web server. Not referenced by any page (dead), but compiled and deployed by CI. | Violates "no anonymous server endpoints". Uploads must go through the API (`UploadController`) only. | `Handler.ashx`, `Files/` (no `web.config` blocking handlers) | Pending | Proposed: delete `Handler.ashx` and remove it from the server on next deploy (CI uses `dangerous-clean-slate: false`, so it **will survive** a redeploy unless deleted by hand). Defense in depth: add `Files/web.config` removing all handlers except `StaticFile`. Check server logs / `Files/**` for unexpected `.aspx/.ashx/.config` files. |
+| 0 | FE-CRIT-01 (**NEW**) | Security | `Handler.ashx` is an **anonymous** upload endpoint: no auth, no extension allow-list (`Guid + Path.GetExtension(FileName)`), saves into the web-served `Files/{host}/` folder. Uploading `x.aspx` / `x.ashx` = **remote code execution** on the web server. Not referenced by any page (dead), but compiled and deployed by CI. | Violates "no anonymous server endpoints". Uploads must go through the API (`UploadController`) only. | `Handler.ashx`, `Files/` (no `web.config` blocking handlers) | Repo done 2026-11-16 · ⚠️ server steps | `Handler.ashx` deleted; `Files/web.config` (static handler only + extension deny list) added and uploaded by a dedicated `deploy.yml` step; verified in IIS Express (an `.aspx` in `Files/` executed before, 404 after; logo/fonts still served). **Owner:** delete `/Handler.ashx` and `/bin/handler.ashx.*.compiled` on the server, check `Files/**` and IIS logs for planted files (commands in `TaskList.md` FE-CRIT-01). |
 | 1 | FE-CRIT-02 (**NEW**) | Security | `PayResult.aspx` renders the query params `t` and `Authority` and `res.message` into `$('#divMain').html(...)` unescaped → **reflected DOM XSS** on an anonymous page reachable by a crafted link (failure branch runs for any invalid `t`). Runs on the tenant origin, where staff tokens live in `localStorage`. | First consumer of the shared `escapeHtml` (FE-HIGH-01); rewrite with `textContent`. | `PayResult.aspx` | Pending | Proposed: build the result DOM with `textContent`; never echo query params into HTML. |
 | 2 | FE-CRIT-03 (**NEW**) | Security / Legal | Cracked Stimulsoft licence committed: `Stimulsoft/license.key`, `Stimulsoft/account.dat`, and `AdakStiReport.cs` copies `Files/Reports/StiCrack/license.key` at runtime. | Violates "no licence/crack files in the repo". `AdakStiReport` is dead (see FE-LOW-02). | `Stimulsoft/*`, `Files/Reports/StiCrack/`, `App_Code/AdakStiReport.cs` | Pending | Proposed: delete the files and the dead report class; purge from git history; buy a licence or drop Stimulsoft if reports are served by the API. Owner decision needed. |
 | 3 | FE-HIGH-01 | Security | No shared `escapeHtml`; API data is interpolated into `.html()` / `innerHTML` / `<option>` strings across the app (~500 sinks; heaviest: `MasPage.Master` 62, `project-registration.js` 41, `DesignerProcessPhoto/Album` 27 each, `ManageProject`/`EditorProcessVideo`/`Dashboard` 24). Family titles/descriptions come from **anonymous** online booking → **stored XSS** against staff. Examples: `MasPage.Master:3207-3231` (`${item.title}` in options), `Dashboard.aspx:1430,1457`, `CustomerPanel.aspx:599,738`, `ProjectRules.aspx:176-178`, `r.aspx:236-237`. | Foundation for every page fix: one `escapeHtml` in `main.js`, then migrate sinks page by page (v3 modules already use `textContent`). | `assets/js/main.js` + all pages listed | Pending | Proposed: add `escapeHtml` to `main.js` (move the copy from `project-registration.js:223`), fix public/customer pages first, then `MasPage.Master` shared modals, then staff pages. |
@@ -39,7 +39,7 @@ FE-LOW-01, FE-LOW-02; moving tokens from `localStorage` to HttpOnly cookies (nee
 ## New critical findings (2026-11-15, audit session)
 | ID | Category | Issue | Status | Resolution Notes |
 |---|---|---|---|---|
-| FE-CRIT-01 | Security | Anonymous `Handler.ashx` accepts any file type into a web-served folder → RCE. | ⚠️ **Action required** | Delete the file **on the server** too (CI won't remove it). Inspect `Files/**` for planted scripts. |
+| FE-CRIT-01 | Security | Anonymous `Handler.ashx` accepts any file type into a web-served folder → RCE. | ⚠️ **Server steps pending** | Repo fixed 2026-11-16 (see Order 0). Delete the file **on the server** too (CI won't remove it). Inspect `Files/**` for planted scripts. |
 | FE-CRIT-02 | Security | Reflected XSS in `PayResult.aspx` via `t` / `Authority` query params. | Pending | See Order 1. |
 | FE-CRIT-03 | Legal / Security | Cracked Stimulsoft licence files in the repo and copied at runtime. | ⚠️ **Owner decision** | See Order 2. |
 | FE-HIGH-03 | Security | Unchecked redirects on `r.aspx`. | Pending | See Order 5. |
@@ -64,7 +64,7 @@ Status per item. "Done" = fixed in code and verified by `aspnet_compiler` + brow
 
 | Audit ID | Title | Status | Where / How |
 |---|---|---|---|
-| FE-CRIT-01 | Anonymous upload handler → RCE | **Pending** | Delete `Handler.ashx` (repo + server); lock down `Files/` |
+| FE-CRIT-01 | Anonymous upload handler → RCE | **Repo done · server pending** | `Handler.ashx` deleted, `Files/web.config` + deploy step; server deletion by owner |
 | FE-CRIT-02 | Reflected XSS on `PayResult.aspx` | **Pending** | `textContent` rendering |
 | FE-CRIT-03 | Cracked Stimulsoft licence | **Pending** | Owner decision |
 | FE-HIGH-01 | No shared escape helper / stored XSS | **Pending** | `main.js` `escapeHtml` + page migration |
@@ -90,16 +90,16 @@ Status per item. "Done" = fixed in code and verified by `aspnet_compiler` + brow
 ### Fixed (1 of 18)
 - **High (1):** FE-HIGH-06 (2026-11-16).
 
-### Partially done (2 of 18)
-- FE-HIGH-07 (4 of 7 dead-WebMethod pages deleted), FE-LOW-02 (10 unused pages deleted).
+### Partially done (3 of 18)
+- FE-CRIT-01 (repo fixed 2026-11-16; server deletion pending), FE-HIGH-07 (4 of 7 dead-WebMethod pages deleted), FE-LOW-02 (10 unused pages deleted).
 
-### Pending (15 of 18)
-- **Critical (3):** FE-CRIT-01, FE-CRIT-02, FE-CRIT-03
+### Pending (14 of 18)
+- **Critical (2):** FE-CRIT-02, FE-CRIT-03
 - **High (5):** FE-HIGH-01 … FE-HIGH-05
 - **Medium (6):** FE-MED-01, FE-MED-02, FE-MED-03, FE-MED-04, FE-MED-09, FE-MED-10
 - **Low (1):** FE-LOW-01 (deferred)
 
 ### Still required from the owner before deploying
-Delete `Handler.ashx` from the production server now and check `Files/**` for planted files (FE-CRIT-01); decide on Stimulsoft (FE-CRIT-03); verify the production `web.config` (FE-HIGH-05); approve deploying `assets/**` from CI (FE-HIGH-04) — otherwise none of the client-side fixes reach production; keep backend `MapFailuresToHttpStatusCodes=false` until FE-MED-10 is done; delete the 10 removed pages from the production server by hand (CI keeps deleted files); pick a landing page for `Photographer` (FE-LOW-02); apply backend migration `AddCheques` (FE-HIGH-06).
+Delete `/Handler.ashx` and `/bin/handler.ashx.*.compiled` from the production server now and check `Files/**` and the IIS logs for planted files (FE-CRIT-01); decide on Stimulsoft (FE-CRIT-03); verify the production `web.config` (FE-HIGH-05); approve deploying `assets/**` from CI (FE-HIGH-04) — otherwise none of the client-side fixes reach production; keep backend `MapFailuresToHttpStatusCodes=false` until FE-MED-10 is done; delete the 10 removed pages from the production server by hand (CI keeps deleted files); pick a landing page for `Photographer` (FE-LOW-02); apply backend migration `AddCheques` (FE-HIGH-06).
 
 Verification (2026-11-16): `aspnet_compiler` exit 0 after the page deletion; backend build 0 errors, 330/330 unit tests (FE-HIGH-06).

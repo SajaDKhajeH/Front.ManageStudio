@@ -32,7 +32,7 @@ using a tenant origin that exists in the `base.Tenant` table (the API resolves t
 | `assets/js/main.js` | Shared helpers (`convertPersianToEnglishNumbers`, `CurrencyFormatted`, …). |
 | `assets/js/custom/**`, `assets/new/*` | Mostly unused Metronic demo / old copies (see FE-LOW-02). |
 | `App_Code/` | Server helpers compiled at runtime (C# 6): `Constants`, `MyHttpClient` (static HttpClient), `SpecialStudio` (studio name / Enamad / per-host files), `AdakStiReport` (Stimulsoft, dead), models. |
-| `Files/{host}/` | Per-tenant static files (logo, uploads). `Files/Reports/*.mrt` report definitions. |
+| `Files/{host}/` | Per-tenant static files (logo, uploads). `Files/Reports/*.mrt` report definitions. `Files/web.config` makes the whole folder static-only (FE-CRIT-01). |
 | `.github/workflows/deploy.yml` | Build with `aspnet_compiler` + FTP deploy + Telegram notification. |
 
 ## Runtime architecture (facts to build on)
@@ -92,6 +92,8 @@ using a tenant origin that exists in the `base.Tenant` table (the API resolves t
   admin data) needs a backend policy; record it in the backend tracker.
 - Never `console.log` tokens, API responses with personal data (mobiles, names, birth dates) or raw errors in committed code.
 - No secrets, licence/crack files, or connection strings in the repo. No new anonymous server endpoints (`.ashx`, `[WebMethod]`).
+- `Files/` is data, never code. Keep `Files/web.config` (static handler only + extension deny list) and its dedicated upload
+  step in `deploy.yml`; never add a handler there or put server code under `Files/`. Uploads go through the API.
 - Encode every dynamic URL part: `encodeURIComponent` / `URLSearchParams`.
 - Follow redirect URLs from the API only after checking them: same origin, or the known payment-gateway hosts.
 

@@ -27,6 +27,7 @@ This report presents the findings of an architectural audit and code review of t
 - **Technical Description:** `Handler : HttpTaskAsyncHandler` accepts `Request.Files["file"]` with no authentication or authorization check and no extension or content-type allow-list. It saves the file as `Guid + Path.GetExtension(FileName)` into `Files/{host}/` (or `Files/{host}/Contracts/`), which IIS serves directly. Nothing in `Files/` stops handlers from running, so an uploaded `.aspx`, `.ashx` or `.config` file runs as server code. The response also returns the full public URL of the file. No page references the handler (it is dead), but `aspnet_compiler` compiles it and CI deploys it.
 - **Impact:** **Unauthenticated remote code execution** on the web server. Through the hand-maintained `web.config` this exposes every tenant's static files and the API base URL and secrets on that server. The handler also has a disk-fill DoS (1 GB quota per host header, and `GetDirectorySize` walks the whole folder recursively on every request).
 - **Proposed Solution:** Delete `Handler.ashx` from the repo **and from the server**. Add `Files/web.config` that removes all handlers except `StaticFileModule` and denies script and config extensions. Send all uploads through the API (`UploadController`). Inspect `Files/**` on the server for unexpected executable files.
+- **Update 2026-11-16 — fixed in the repo; server steps pending.** `Handler.ashx` was deleted. `Files/web.config` was added and is uploaded by its own `deploy.yml` step. A local IIS Express test confirmed the risk and the fix: an `.aspx` in `Files/` executed before the change and returns 404 after it. The handler must still be deleted on the server (`/Handler.ashx`, `/bin/handler.ashx.*.compiled`), and the server checked for planted files (see `TaskList.md`).
 
 ### [FE-CRIT-02] Reflected DOM XSS on Public `PayResult.aspx`
 - **Priority:** Critical
@@ -189,7 +190,7 @@ This report presents the findings of an architectural audit and code review of t
 
 | # | Issue ID | Title | Est. Effort | Dependencies |
 |---|----------|-------|-------------|--------------|
-| 1 | FE-CRIT-01 | **DELETE** `Handler.ashx` (repo + server), lock down `Files/` | 0.5 day | FE-HIGH-04 (server cleanup) |
+| 1 | FE-CRIT-01 | **DELETE** `Handler.ashx` (repo + server), lock down `Files/` — repo done 2026-11-16, server pending | 0.5 day | FE-HIGH-04 (server cleanup) |
 | 2 | FE-CRIT-02 | Escape `PayResult.aspx` output | 0.5 day | FE-HIGH-01 |
 | 3 | FE-CRIT-03 | Remove cracked Stimulsoft licence + dead report class | 0.5 day | Owner decision |
 | 4 | FE-HIGH-01 | Shared `escapeHtml` + sink migration (public → master → staff) | 5 days | - |
