@@ -35,6 +35,7 @@ This report presents the findings of an architectural audit and code review of t
 - **Technical Description:** The page reads `t` and `Authority` from the query string, posts them to `/PaymentGateway/Result`, and builds the output with template strings (`${t}`, `${a}`, `${res.message}`, `${d.price}`, `${d.refId}`) passed to `$('#divMain').html(html)`. The failure branch runs for any invalid `t`, so a crafted link such as `PayResult.aspx?t=x&Authority=<img src=x onerror=…>` runs script without needing a valid transaction.
 - **Impact:** **Script execution on the tenant origin** from a link that anyone can send. Staff, admin and customer JWTs live in `localStorage` on the same origin (`login`, `login-admin`, `login-customer`), so they can be stolen and used to take over sessions.
 - **Proposed Solution:** Build the result DOM with `textContent` / `$(el).text()`. Never echo query parameters into HTML. Fix together with FE-MED-10, because this page also assumes HTTP 200.
+- **Update 2026-11-16 — resolved.** The page now builds its output from DOM nodes with `textContent` only, and handles failures that arrive as 4xx (FE-MED-10 for this page). A headless browser test with a stub API confirmed both sides. The same crafted link ran script on the old page; on the new page it shows as plain text.
 
 ### [FE-CRIT-03] Cracked Stimulsoft Licence Committed and Installed at Runtime
 - **Priority:** Critical
@@ -191,7 +192,7 @@ This report presents the findings of an architectural audit and code review of t
 | # | Issue ID | Title | Est. Effort | Dependencies |
 |---|----------|-------|-------------|--------------|
 | 1 | FE-CRIT-01 | **DELETE** `Handler.ashx` (repo + server), lock down `Files/` — repo done 2026-11-16, server pending | 0.5 day | FE-HIGH-04 (server cleanup) |
-| 2 | FE-CRIT-02 | Escape `PayResult.aspx` output | 0.5 day | FE-HIGH-01 |
+| 2 | FE-CRIT-02 | Escape `PayResult.aspx` output — **done 2026-11-16** | 0.5 day | FE-HIGH-01 |
 | 3 | FE-CRIT-03 | Remove cracked Stimulsoft licence + dead report class | 0.5 day | Owner decision |
 | 4 | FE-HIGH-01 | Shared `escapeHtml` + sink migration (public → master → staff) | 5 days | - |
 | 5 | FE-HIGH-02 | `toastr.options.escapeHtml = true` everywhere | 0.5 day | - |

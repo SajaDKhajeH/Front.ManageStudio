@@ -58,7 +58,7 @@ IDs: `FE-CRIT-*` critical, `FE-HIGH-*` high, `FE-MED-*` medium, `FE-LOW-*` low. 
       3. Look for planted files: `Get-ChildItem <webroot>\Files -Recurse -File | Where-Object { $_.Extension -match '^\.(aspx|ashx|asmx|asax|ascx|svc|cshtml|config|asp|php|dll|exe|bat|cmd|ps1|vbs)$' -and $_.FullName -notlike '*\Files\web.config' }`, and check the IIS logs for `POST /Handler.ashx`. Treat any hit as a compromise: rotate the server's secrets (`web.config` app settings, FTP credentials).
   - **Related**: FE-HIGH-04, FE-HIGH-05
 
-- [ ] **[FE-CRIT-02]** (**NEW**): Reflected DOM XSS on the anonymous `PayResult.aspx` page
+- [x] **[FE-CRIT-02]** (**NEW**): Reflected DOM XSS on the anonymous `PayResult.aspx` page
   - **Priority & Layer**: [CRITICAL] — Public page (payment result)
   - **Files & Lines**: `PayResult.aspx` — query params `t`, `Authority` and `res.message` rendered into `$('#divMain').html(...)` unescaped
   - **Problem Analysis**: A crafted link reaches the page anonymously; the failure branch runs for any invalid `t`, so attacker-controlled query text is executed as HTML. It runs on the tenant origin, where staff tokens live in `localStorage`, so it can steal sessions.
@@ -67,6 +67,14 @@ IDs: `FE-CRIT-*` critical, `FE-HIGH-*` high, `FE-MED-*` medium, `FE-LOW-*` low. 
     2. First consumer of the shared `escapeHtml` (FE-HIGH-01).
     3. Fix together with FE-MED-10 (envelope handling on 4xx).
   - **Backend Impact**: None.
+  - **Status**: ✅ **Resolved 2026-11-16.** `PayResult.aspx` script rewritten as an IIFE.
+    - The result view is built from DOM nodes with `textContent` only (`heading` / `render`). No `.html()`, `innerHTML` or template interpolation is left, so `t`, `Authority`, `res.message` and every `data` field are text.
+    - Step 2 did not apply: the page has no HTML strings left to escape, so it needs no `escapeHtml` (FE-HIGH-01 keeps the shared helper for other pages).
+    - FE-MED-10 for this page: a Result envelope arriving as 4xx is rendered like a 200 failure; `ValidationProblemDetails` shows its first message; any other error shows an in-page message instead of `alert()`.
+    - Verified in headless Edge against IIS Express with a local stub API (no stage traffic), same crafted link (`t` = `<img onerror>`, `Authority` = `<b>`, server message = `<img onerror>`):
+      - old page: script ran (`document.title` = `PWNED-message`), 3 injected elements;
+      - new page: payloads shown as text, 0 elements, title unchanged — for a 200 failure, a 400 envelope, and a success response with markup in `price` / `refId`.
+    - `node --check` OK; `aspnet_compiler` exit 0 on the site without `Back/`. The repo as committed does not compile: `Back/*.aspx` / `Back/MasPage.Master` were committed without code-behinds.
   - **Related**: FE-HIGH-01, FE-MED-10
 
 - [ ] **[FE-CRIT-03]** (**NEW**): Cracked Stimulsoft licence committed and copied at runtime
@@ -227,6 +235,7 @@ IDs: `FE-CRIT-*` critical, `FE-HIGH-*` high, `FE-MED-*` medium, `FE-LOW-*` low. 
     1. Handle envelope 4xx in `error` (reuse `isResultEnvelope`).
     2. Fix together with FE-CRIT-02.
   - **Backend Impact**: Keep `ApiResponses:MapFailuresToHttpStatusCodes=false` until this is done.
+  - **Status**: Partially done 2026-11-16 — `PayResult.aspx` handles 4xx envelopes (with FE-CRIT-02, tested with a 400 envelope). `r.aspx` still pending, so the backend flag must stay `false`.
   - **Related**: FE-CRIT-02, FE-MED-01
 
 ### Server Helpers (`App_Code`)
