@@ -26,6 +26,7 @@
                 <a href="#ssFinancial" class="ss-nav-link is-active" data-ss-nav="financial"><span class="ss-nav-glyph ss-financial">﷼</span><span>مالی و پرداخت</span><span class="ss-nav-arrow">‹</span></a>
                 <a href="#ssAppointments" class="ss-nav-link" data-ss-nav="appointments"><span class="ss-nav-glyph ss-appointments">◷</span><span>نوبت‌دهی</span><span class="ss-nav-arrow">‹</span></a>
                 <a href="#ssCustomers" class="ss-nav-link" data-ss-nav="customers"><span class="ss-nav-glyph ss-customers">♧</span><span>ثبت مشتری</span><span class="ss-nav-arrow">‹</span></a>
+                <a href="#ssLoyaltyClub" class="ss-nav-link" data-ss-nav="loyalty"><span class="ss-nav-glyph">✦</span><span>باشگاه مشتریان</span><span class="ss-nav-arrow">‹</span></a>
                 <div class="ss-nav-foot">این ساختار برای افزودن تنظیمات جدید در نسخه‌های بعدی در نظر گرفته شده است.</div>
             </nav>
 
@@ -63,6 +64,33 @@
                     </div>
                 </section>
 
+
+                <!-- Loyalty club feature gate. New independent IDs; original settings forms untouched. -->
+                <section class="ss-section" id="ssLoyaltyClub" aria-labelledby="ssLoyaltyTitle">
+                    <div class="ss-section-heading"><div class="ss-section-icon ss-appointments">✦</div><div>
+                        <h2 id="ssLoyaltyTitle">باشگاه مشتریان</h2>
+                        <p>فعال‌سازی باشگاه، ثبت معرف در فرم مشتری و نمایش آفرهای مرتبط</p>
+                    </div></div>
+                    <div class="ss-card">
+                        <div class="ss-field"><div class="ss-field-copy">
+                            <label for="ssLoyaltyEnabled">فعال بودن باشگاه مشتریان</label>
+                            <p>با غیرفعال‌سازی، منوها، میانبرهای صفحات، انتخاب معرف و پیش‌نمایش باشگاه پنهان می‌شوند. تراکنش‌های قدیمی حذف نمی‌شوند.</p>
+                        </div><div class="ss-control-col">
+                            <label class="ss-switch-row" for="ssLoyaltyEnabled"><span id="ssLoyaltyEnabledLabel">در حال بررسی...</span>
+                                <span class="ss-switch"><input id="ssLoyaltyEnabled" type="checkbox" disabled /><span class="ss-slider"></span></span>
+                            </label>
+                            <small id="ssLoyaltySupportMessage" role="status">در حال بررسی پشتیبانی تنظیمات در API...</small>
+                            <button type="button" id="ssLoyaltyDemoApply" class="ss-btn ss-btn-primary" hidden>اعمال در پیش‌نمایش آزمایشی</button>
+                        </div></div>
+                        <div class="ss-divider"></div>
+                        <div class="ss-field"><div class="ss-field-copy"><strong>رفتار سیستم هنگام غیرفعال بودن</strong>
+                            <p>هیچ اعتبار، امتیاز یا کد تخفیفی در فاکتور یا پرداخت اعمال نمی‌شود و مشتری جدید نمی‌تواند معرف ثبت کند. تاریخچه قبلی باقی می‌ماند.</p>
+                        </div><div class="ss-control-col"><a class="ss-btn ss-btn-subtle" data-lc-entry href="LoyaltyDashboard.aspx">باز کردن داشبورد باشگاه</a>
+                            <small>در نسخه عملیاتی، غیرفعال بودن باید در API نیز کنترل شود؛ مخفی کردن منو به‌تنهایی مجوز امنیتی نیست.</small>
+                        </div></div>
+                    </div>
+                </section>
+
                 <div class="ss-bottom-bar"><div><strong>تغییرات چه زمانی اعمال می‌شوند؟</strong><p>پس از ذخیره موفق در سرور، برای باز شدن بعدی پنجره‌های مربوطه اعمال می‌شوند.</p></div><button id="ssSaveBottom" type="button" class="ss-btn ss-btn-primary" disabled>ذخیره تنظیمات</button></div>
             </div>
         </div>
@@ -78,5 +106,7 @@
             saveEndpoint: '/Setting/StudioSettings'
         };
     </script>
+    <script src="<%= ResolveUrl("~/assets/js/loyalty/loyalty-config.js") %>?v=<%=Constants.Version%>"></script>
+    <script src="<%= ResolveUrl("~/assets/js/loyalty/loyalty-feature.js") %>?v=<%=Constants.Version%>"></script>
     <script src="<%= ResolveUrl("~/assets/js/studio-settings.js") %>?v=<%=Constants.Version%>"></script>
 </asp:Content>

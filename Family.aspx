@@ -11,6 +11,8 @@
         <div><h1>مدیریت مشتریان</h1><p>جستجو، مشاهده و مدیریت اطلاعات مشتریان آتلیه</p></div>
       </div>
       <div class="f2-heading-actions">
+        <%-- Loyalty Club: safe navigation only; family list and old APIs unchanged --%>
+        <a class="f2-btn f2-btn-outline" href="LoyaltyMembers.aspx" data-lc-entry title="پرونده باشگاه مشتریان">✦ باشگاه مشتریان</a>
         <div id="familyV2ExportWrap" class="f2-export-wrap" hidden>
           <button type="button" id="familyV2ExportBtn" class="f2-btn f2-btn-outline" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 16v4h14v-4"/></svg> خروجی اکسل</button>
           <div id="familyV2ExportMenu" class="f2-export-menu" hidden>

@@ -1,8 +1,4 @@
-/*
- * Studio Settings UI (Settings.aspx) — Studio.Api GET/PUT /Setting/StudioSettings (Admin policy).
- * Requests go through MasPage.Master ajaxAuthCall (bearer token, 401 → logout, 4xx envelopes → success callback).
- * Save sends the version from the last read; the server answers Conflict if another admin saved in between.
- */
+﻿/* Studio Settings UI — no fake persistence. API routes intentionally configured externally. */
 (function () {
     'use strict';
 
@@ -11,17 +7,16 @@
 
     var config = window.StudioSettingsConfig || {};
     var sectionNames = { child: 'اطلاعات کودک', mother: 'اطلاعات مادر', father: 'اطلاعات پدر' };
-    // Same values the server reports when nothing is configured yet (StudioSettingsStore).
     var defaults = {
         financial: {
             depositWhenNoDebtAmount: null,
-            invoiceTaxEnabled: false,
+            invoiceTaxEnabled: true,
             invoiceTaxRatePercent: 10,
-            defaultPaymentTab: 'inPerson'
+            defaultPaymentTab: 'online'
         },
         appointment: {
-            defaultDurationMinutes: 0,
-            requireDepositToBook: false
+            defaultDurationMinutes: 15,
+            requireDepositToBook: true
         },
         customerRegistration: { sectionOrder: ['child', 'mother', 'father'] }
     };
@@ -31,15 +26,13 @@
     var serverVersion = null;
     var busy = false;
     var loaded = false;
-    var connected = !!(config.readEndpoint && config.saveEndpoint) && typeof window.ajaxAuthCall === 'function';
+    var connected = !!(config.readEndpoint && config.saveEndpoint);
     var toastTimer = null;
-    function loginRole() {
-        try {
-            var raw = typeof window.getLocalStorage === 'function' ? window.getLocalStorage('login') : null;
-            var info = raw ? JSON.parse(raw) : null;
-            return (info && info.role) || '';
-        } catch (_) { return ''; }
-    }
+    // True only if existing StudioSettings API explicitly supports the new boolean.
+    var loyaltyFlagSupported = false;
+    function demoLoyalty() { return !!(window.StudioLoyaltyConfig && window.StudioLoyaltyConfig.demo === true); }
+    function loyaltyFeature() { return window.StudioLoyaltyFeature || null; }
+
 
     function clone(value) { return JSON.parse(JSON.stringify(value)); }
     function byId(id) { return document.getElementById(id); }
@@ -57,13 +50,12 @@
         return Number.isSafeInteger(n) ? n : NaN;
     }
     function parsedPercent(value) {
-        // Invoices store the tax percent as a whole number.
         var txt = normalizeDigits(value);
-        if (!/^\d{1,3}$/.test(txt)) return NaN;
+        if (!/^\d+(\.\d{1,2})?$/.test(txt)) return NaN;
         return Number(txt);
     }
     function currentState() {
-        return {
+        var result = {
             financial: {
                 depositWhenNoDebtAmount: parsedMoney(byId('ssDepositAmount').value),
                 invoiceTaxEnabled: byId('ssTaxEnabled').checked,
@@ -76,6 +68,8 @@
             },
             customerRegistration: { sectionOrder: sectionOrder.slice() }
         };
+        if (loyaltyFlagSupported && !demoLoyalty()) result.loyaltyClubEnabled = !!byId('ssLoyaltyEnabled').checked;
+        return result;
     }
     function validate(settings) {
         var f = settings.financial;
@@ -83,7 +77,7 @@
             return 'مبلغ بیعانه باید یک عدد صحیح و نامنفی باشد.';
         }
         if (!Number.isFinite(f.invoiceTaxRatePercent) || f.invoiceTaxRatePercent < 0 || f.invoiceTaxRatePercent > 100) {
-            return 'درصد مالیات باید عدد صحیحی بین ۰ تا ۱۰۰ باشد.';
+            return 'درصد مالیات باید عددی بین ۰ تا ۱۰۰، با حداکثر دو رقم اعشار باشد.';
         }
         if (f.defaultPaymentTab !== 'online' && f.defaultPaymentTab !== 'inPerson') return 'تب پیش‌فرض پرداخت معتبر نیست.';
         if (!Array.from(byId('ssDefaultDuration').options).some(function(o) { return Number(o.value) === settings.appointment.defaultDurationMinutes; })) {
@@ -105,6 +99,22 @@
         byId('ssDefaultDuration').value = String(a.defaultDurationMinutes);
         byId('ssRequireDeposit').checked = !!a.requireDepositToBook;
         sectionOrder = settings.customerRegistration.sectionOrder.slice();
+        if (demoLoyalty()) {
+            loyaltyFlagSupported = false;
+            byId('ssLoyaltyEnabled').disabled = false;
+            byId('ssLoyaltyEnabled').checked = !!(loyaltyFeature() && loyaltyFeature().isEnabled());
+            byId('ssLoyaltyDemoApply').hidden = false;
+            byId('ssLoyaltySupportMessage').textContent = 'پیش‌نمایش: این کلید فقط همین نشست مرورگر را تغییر می‌دهد و در دیتابیس ذخیره نمی‌شود.';
+        } else {
+            loyaltyFlagSupported = typeof settings.loyaltyClubEnabled === 'boolean';
+            byId('ssLoyaltyEnabled').disabled = !loyaltyFlagSupported;
+            byId('ssLoyaltyEnabled').checked = loyaltyFlagSupported ? settings.loyaltyClubEnabled : false;
+            byId('ssLoyaltyDemoApply').hidden = true;
+            byId('ssLoyaltySupportMessage').textContent = loyaltyFlagSupported
+                ? 'این گزینه همراه تنظیمات مجموعه در API ذخیره می‌شود.'
+                : 'API فعلی فیلد loyaltyClubEnabled ندارد؛ فعال‌سازی واقعی تا توسعه بک‌اند در دسترس نیست.';
+        }
+        byId('ssLoyaltyEnabledLabel').textContent = byId('ssLoyaltyEnabled').checked ? 'فعال' : 'غیرفعال';
         renderOrder();
         updateToggleLabels();
         updateSaveStatus();
@@ -158,24 +168,28 @@
         box.textContent = text; box.classList.toggle('is-error', !!isError); box.hidden = false;
         toastTimer = setTimeout(function () { box.hidden = true; }, 4600);
     }
-    function apiError(err) {
-        var json = err && err.responseJSON;
-        if (err && err.status === 403) return 'فقط مدیر مجموعه به تنظیمات دسترسی دارد.';
-        if (json && json.errors) {
-            var first = Object.keys(json.errors).map(function (k) { return json.errors[k]; })
-                .reduce(function (all, x) { return all.concat(x); }, [])[0];
-            if (first) return String(first);
-        }
-        return 'ارتباط با سرور برقرار نشد' + (err && err.status ? ' (' + err.status + ')' : '') + '.';
+    function buildUrl(endpoint) {
+        if (/^https?:\/\//i.test(endpoint)) return endpoint;
+        var base = (config.apiBaseUrl || '').replace(/\/+$/, '');
+        return base + '/' + endpoint.replace(/^\/+/, '');
     }
-    // Shared API helper: relative route only; never rebuild the token/base URL here.
-    function request(method, endpoint, payload) {
-        return new Promise(function (resolve, reject) {
-            window.ajaxAuthCall(method, endpoint, payload, function (res) {
-                if (!res || res.success !== true) { reject(new Error((res && res.message) || 'پاسخ نامعتبر از سرور.')); return; }
-                resolve(res);
-            }, function (err) { reject(new Error(apiError(err))); }).catch(function () { /* handled by the error callback */ });
+    async function request(method, endpoint, payload) {
+        var headers = { 'Accept': 'application/json' };
+        if (payload !== undefined) headers['Content-Type'] = 'application/json; charset=utf-8';
+        if (typeof config.buildHeaders === 'function') {
+            var auth = await config.buildHeaders();
+            if (auth && typeof auth === 'object') Object.assign(headers, auth);
+        }
+        var response = await fetch(buildUrl(endpoint), {
+            method: method,
+            headers: headers,
+            credentials: 'same-origin',
+            body: payload === undefined ? undefined : JSON.stringify(payload)
         });
+        var res;
+        try { res = await response.json(); } catch (_) { throw new Error('پاسخ API قابل پردازش نیست.'); }
+        if (!response.ok || res.success !== true) throw new Error((res && res.message) || ('خطای سرور: ' + response.status));
+        return res;
     }
     function validIncoming(data) {
         if (!data || !data.financial || !data.appointment || !data.customerRegistration) return false;
@@ -188,13 +202,7 @@
     async function load() {
         if (!connected) {
             savedState = clone(defaults); loaded = false; fillForm(savedState);
-            message('اتصال به API تنظیمات برقرار نیست؛ هیچ تغییری ذخیره نمی‌شود.', 'error');
-            return;
-        }
-        // UX only (the API enforces the Admin policy): a 403 from the shared helper would log the user out (FE-MED-01).
-        if (loginRole() !== 'Admin') {
-            savedState = clone(defaults); loaded = false; fillForm(savedState);
-            message('فقط مدیر مجموعه می‌تواند تنظیمات را مشاهده و ویرایش کند.', 'error');
+            message('حالت پیش‌نمایش: صفحه قابل بررسی است، اما هنوز به API تنظیمات مجموعه متصل نشده و هیچ تغییری ذخیره نمی‌شود.', 'info');
             return;
         }
         busy = true; updateSaveStatus();
@@ -222,17 +230,28 @@
             var result = await request('PUT', config.saveEndpoint, { settings: settings, version: serverVersion });
             var data = result.data && result.data.settings;
             if (!validIncoming(data)) throw new Error('پاسخ ذخیره‌سازی کامل نیست؛ برای جلوگیری از اختلاف، صفحه را مجدداً بارگذاری کنید.');
+            if (loyaltyFlagSupported && data.loyaltyClubEnabled !== settings.loyaltyClubEnabled) {
+                throw new Error('سرور تغییر فعال‌سازی باشگاه را تأیید نکرد؛ وضعیت را دوباره دریافت کنید.');
+            }
             savedState = clone(data); serverVersion = result.data.version == null ? null : result.data.version;
             fillForm(savedState);
-            // AppConfig caches the customer-section order in localStorage 'setting'; drop it so this browser reloads it.
-            try { localStorage.removeItem('setting'); } catch (_) { /* storage unavailable */ }
+            if (loyaltyFlagSupported && loyaltyFeature()) loyaltyFeature().refresh();
             message('تنظیمات با موفقیت روی سرور ذخیره شد.', 'success');
             toast('تنظیمات ذخیره شد.');
         } catch (e) { message('ذخیره انجام نشد: ' + e.message, 'error'); toast(e.message || 'خطا در ذخیره', true); }
         finally { busy = false; updateSaveStatus(); }
     }
-    function onFieldChanged() { updateToggleLabels(); updateSaveStatus(); }
-    ['ssDepositAmount', 'ssTaxEnabled', 'ssTaxRate', 'ssPaymentOnline', 'ssPaymentInPerson', 'ssDefaultDuration', 'ssRequireDeposit'].forEach(function (id) {
+    function onFieldChanged() {
+        updateToggleLabels();
+        byId('ssLoyaltyEnabledLabel').textContent = byId('ssLoyaltyEnabled').checked ? 'فعال' : 'غیرفعال';
+        updateSaveStatus();
+    }
+    byId('ssLoyaltyDemoApply').addEventListener('click', function () {
+        if (!demoLoyalty() || !loyaltyFeature()) return;
+        loyaltyFeature().setDemoEnabled(byId('ssLoyaltyEnabled').checked);
+        toast('حالت آزمایشی باشگاه تغییر کرد؛ داده واقعی تغییر نکرده است.');
+    });
+    ['ssDepositAmount', 'ssTaxEnabled', 'ssTaxRate', 'ssPaymentOnline', 'ssPaymentInPerson', 'ssDefaultDuration', 'ssRequireDeposit', 'ssLoyaltyEnabled'].forEach(function (id) {
         var el = byId(id); el.addEventListener('input', onFieldChanged); el.addEventListener('change', onFieldChanged);
     });
     byId('ssSectionOrder').addEventListener('click', function (e) {

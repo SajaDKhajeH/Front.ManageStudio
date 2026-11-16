@@ -47,6 +47,8 @@
                 </div>
             </div>
             <span id="prModeBadge" class="pr-mode-badge">پروژه جدید</span>
+            <%-- Loyalty Club: navigation only. Invoice, payments, project functions remain unmodified. --%>
+            <a href="LoyaltyMembers.aspx" data-lc-entry class="btn btn-sm btn-light-primary" title="بررسی باشگاه مشتریان">✦ باشگاه مشتری</a>
         </header>
 
 <div class="d-flex-column-auto flex-fill">
