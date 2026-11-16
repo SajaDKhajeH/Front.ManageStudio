@@ -1,0 +1,6 @@
+﻿<%@ Page Language="C#" MasterPageFile="~/MasPage.Master" ResponseEncoding="utf-8" %>
+<asp:Content ID="Content1" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
+<section dir="rtl" data-lc-entry style="padding:26px"><h2>گزارش معرفی‌ها جابه‌جا شده است</h2>
+<p>معرف فقط در فرم ثبت مشتری انتخاب می‌شود. گزارش معرفی‌ها در بخش تراکنش‌ها و گزارش‌های باشگاه قرار دارد.</p>
+<a href="LoyaltyTransactions.aspx?tab=referrals" class="btn btn-primary">مشاهده گزارش معرفی‌ها</a></section>
+</asp:Content>

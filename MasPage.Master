@@ -27,6 +27,9 @@
     <link href="assets/css/progress.threedot.css" rel="stylesheet" />
     <%-- Studio Navigation V4: separate scoped CSS, original modals remain unchanged --%>
     <link href="assets/css/components/studio-master-navigation.css?v=<%Response.Write(Constants.Version); %>" rel="stylesheet" type="text/css" />
+    <%-- Loyalty club bridge: informational links only; original modals unchanged --%>
+    <link href="assets/css/loyalty-bridge.css?v=2" rel="stylesheet" />
+    <link href="assets/css/loyalty-shared-v2.css?v=2" rel="stylesheet" />
     <style>
         @font-face {
             font-family: 'ISW';
@@ -2165,6 +2168,24 @@
                             <label class="sf-family-toggle-row" for="f_ClearingBed_WhenAccpetFromPanel"><span><strong>تسویه قبل از تأیید فایل‌ها</strong><small>تأیید عکس و فیلم در پنل مشتری تنها پس از تسویه انجام شود</small></span><input id="f_ClearingBed_WhenAccpetFromPanel" class="form-check-input" name="billing" type="checkbox" value="1" checked="checked" /></label>
                         </div>
                     </section>
+                    <!-- Loyalty V2: referrer belongs to customer registration. Existing family IDs preserved. -->
+                    <section class="sf-family-section lc-referral-family-section" id="lcFamilyReferrerSection" aria-labelledby="lcFamilyReferrerTitle" hidden>
+                        <div class="sf-family-section-head"><span class="sf-family-step">✦</span>
+                            <h3 id="lcFamilyReferrerTitle">معرف مشتری</h3><span class="sf-section-hint">اختیاری؛ فقط خانواده ثبت‌شده در سیستم</span>
+                        </div>
+                        <div class="sf-family-grid sf-family-grid--2">
+                            <div class="sf-field sf-field--span2">
+                                <label for="lcFamilyReferrerSearch">جست‌وجوی معرف با عنوان خانواده یا شماره همراه</label>
+                                <input type="search" class="form-control" id="lcFamilyReferrerSearch" autocomplete="off" placeholder="عنوان خانواده یا شماره همراه معرف" />
+                            </div>
+                            <div class="sf-field sf-field--span2">
+                                <div class="lc-referrer-results" id="lcFamilyReferrerResults" role="listbox" aria-label="فهرست معرف‌های واجد شرایط"></div>
+                                <p class="lc-referrer-hint" id="lcFamilyReferrerHelp" role="status">مشتری معرف باید پیش‌تر در سامانه ثبت شده باشد.</p>
+                                <input type="hidden" id="lcFamilyReferrerId" />
+                                <button type="button" id="lcFamilyReferrerClear" class="lc-referrer-clear" hidden>پاک کردن معرف انتخاب‌شده</button>
+                            </div>
+                        </div>
+                    </section>
                     <section class="sf-family-section" aria-labelledby="sfTagsTitle">
                         <div class="sf-family-section-head"><span class="sf-family-step">۵</span><h3 id="sfTagsTitle">برچسب‌های مشتری</h3><span class="sf-section-hint">از اطلاعات پایه تعریف می‌شوند</span></div>
                         <div class="sf-family-tags-note">تگ‌های تعریف‌شده در دیتابیس در این بخش نمایش داده می‌شوند؛ می‌توانید چند مورد انتخاب کنید.</div>
@@ -3806,6 +3827,15 @@
                     hospitalId: childHospitalArray[index] ? childHospitalArray[index] : null
                 }))
             };
+            // Loyalty V2 integration: additive optional field ONLY when the real
+            // backend supports it. Demo never changes the legacy Family request.
+            // Existing fields and /Family/CreateFamilyWithDetails remain untouched.
+            if (!isEdit && window.StudioLoyaltyConfig && window.StudioLoyaltyConfig.demo === false &&
+                window.StudioLoyaltyFeature && window.StudioLoyaltyFeature.isEnabled() &&
+                window.StudioLoyaltyFamilyReferral) {
+                var selectedReferrerId = window.StudioLoyaltyFamilyReferral.getSelectedReferrerId();
+                if (selectedReferrerId > 0) createFamilyCommand.referredByFamilyId = Number(selectedReferrerId);
+            }
             let method = 'POST';
             let route = '/Family/CreateFamilyWithDetails';
             if (selectedFamilyIdForEdit > 0) {
@@ -4417,6 +4447,7 @@
                 { id: 'overview', title: 'نمای کلی', icon: 'fa-th-large' },
                 { id: 'appointments', title: 'نوبت‌دهی و سالن‌ها', icon: 'fa-calendar-alt' },
                 { id: 'customers', title: 'مشتریان و پیگیری‌ها', icon: 'fa-users' },
+                { id: 'loyalty', title: 'باشگاه مشتریان', icon: 'fa-gift' },
                 { id: 'projects', title: 'پروژه‌ها و آماده‌سازی', icon: 'fa-tasks' },
                 { id: 'finance', title: 'مالی و حسابداری', icon: 'fa-wallet' },
                 { id: 'communications', title: 'پیامک و ارتباطات', icon: 'fa-comment-dots' },
@@ -4429,7 +4460,13 @@
                 { name: 'ManageTracking.aspx', title: 'مدیریت پیگیری‌ها', icon: '<span class="menu-icon"><i class="fas fa-clipboard-list"></i></span>' },
                 { name: 'QueueSMS.aspx', title: 'صف پیامک', icon: '<span class="menu-icon"><i class="fas fa-hourglass-half"></i></span>' },
                 { name: 'ManagementReports.aspx', title: 'گزارش‌های مدیریتی', icon: '<span class="menu-icon"><i class="fas fa-chart-bar"></i></span>' },
-                { name: 'Settings.aspx', title: 'تنظیمات مجموعه', icon: '<span class="menu-icon"><i class="fas fa-cog"></i></span>' }
+                { name: 'Settings.aspx', title: 'تنظیمات مجموعه', icon: '<span class="menu-icon"><i class="fas fa-cog"></i></span>' },
+                { name: 'LoyaltyDashboard.aspx', title: 'داشبورد باشگاه', icon: '<span class="menu-icon"><i class="fas fa-gift"></i></span>' },
+                { name: 'LoyaltyMembers.aspx', title: 'اعضای باشگاه', icon: '<span class="menu-icon"><i class="fas fa-users"></i></span>' },
+                { name: 'LoyaltyCampaigns.aspx', title: 'کمپین‌ها و آفرها', icon: '<span class="menu-icon"><i class="fas fa-tags"></i></span>' },
+                { name: 'LoyaltyTransactions.aspx', title: 'تراکنش‌ها و گزارش‌ها', icon: '<span class="menu-icon"><i class="fas fa-receipt"></i></span>' },
+                { name: 'LoyaltySettings.aspx', title: 'تنظیمات باشگاه', icon: '<span class="menu-icon"><i class="fas fa-cog"></i></span>' },
+                { name: 'LoyaltyGuide.aspx', title: 'راهنمای باشگاه', icon: '<span class="menu-icon"><i class="fas fa-book"></i></span>' }
             ];
             function pageKey(href) {
                 return String(href || '').split(/[?#]/)[0].replace(/\\/g, '/').split('/').pop().toLowerCase().replace(/\.aspx$/, '').trim();
@@ -4442,6 +4479,7 @@
                 const page = pageKey(menu.name);
                 const title = textKey(menu.title);
                 if (hasAny(page, ['managementreports', 'reports', 'report', 'analytics', 'insight', 'statistics']) || hasAny(title, ['گزارش', 'تحلیل', 'آمار'])) return 'reports';
+                if (page.indexOf('loyalty') === 0) return 'loyalty';
                 if (hasAny(page, ['dashboard', 'home']) || title === 'داشبورد' || title === 'داشبورد مدیریتی') return 'overview';
                 if (hasAny(page, ['managecheque', 'cheque', 'invoice', 'factor', 'payment', 'paid', 'cost', 'expense', 'product', 'goods', 'shop']) || hasAny(title, ['چک', 'فاکتور', 'پرداخت', 'هزینه', 'مالی', 'محصول', 'کالا', 'خدمات', 'قیمت گذاری', 'حسابداری'])) return 'finance';
                 if (hasAny(page, ['managetracking', 'tracking', 'followup', 'family', 'customer', 'lead', 'contact']) || hasAny(title, ['مشتری', 'مشتریان', 'پیگیری', 'خانواده', 'سرنخ'])) return 'customers';
@@ -4486,6 +4524,12 @@
                     newAdminPages.forEach(function (m) {
                         if (!existing.has(pageKey(m.name))) { items.push(m); existing.add(pageKey(m.name)); }
                     });
+                }
+                // Feature flag on all roles; permissions API still determines other users' menus.
+                const featureAllowed = !!(window.StudioLoyaltyFeature && window.StudioLoyaltyFeature.isEnabled());
+                for (let n = items.length - 1; n >= 0; n--) {
+                    const key = pageKey(items[n] && items[n].name);
+                    if (key === 'loyaltyreferrals' || (!featureAllowed && key.indexOf('loyalty') === 0)) items.splice(n, 1);
                 }
                 const activePage = pageKey(window.location.pathname);
                 const byGroup = {};
@@ -5916,5 +5960,9 @@
 
     </script>
 
+    <script src="assets/js/loyalty/loyalty-config.js?v=2"></script>
+    <script src="assets/js/loyalty/loyalty-feature.js?v=2"></script>
+    <script src="assets/js/loyalty/loyalty-family.js?v=2"></script>
+    <script src="assets/js/loyalty/loyalty-bridge.js?v=2"></script>
 </body >
 </html >

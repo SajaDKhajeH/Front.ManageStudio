@@ -19,6 +19,8 @@
                 </div>
             </div>
             <div class="header-actions">
+                <%-- Loyalty Club: shortcut only, does not mutate booking logic --%>
+                <a class="btn btn-ghost" href="LoyaltyDashboard.aspx" data-lc-entry title="باشگاه مشتریان">✦ باشگاه مشتریان</a>
                 <button class="btn btn-ghost" onclick="openWorkHoursModal()">
                     <i class="fa-regular fa-clock"></i>
                     تنظیم ساعات کاری
