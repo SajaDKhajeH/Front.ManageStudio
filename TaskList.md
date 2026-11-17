@@ -169,7 +169,7 @@ IDs: `FE-CRIT-*` critical, `FE-HIGH-*` high, `FE-MED-*` medium, `FE-LOW-*` low. 
     - `/RequestTracking/GetInvoices` (owner decision: delete) — `RequestStatus.aspx` (+ `.cs`) deleted: not in any menu, expected server-rendered HTML, every other call was a dead WebMethod (FE-HIGH-07). Its branch in `MasPage.Master` payment-success handler removed.
     - Verification: backend build 0 errors, 330/330 unit tests; `aspnet_compiler` exit 0. Not exercised against a running API/DB.
 
-- [ ] **[FE-HIGH-07]** (**NEW**): Dead Web Forms `[WebMethod]` calls leave features silently broken
+- [x] **[FE-HIGH-07]** (**NEW**): Dead Web Forms `[WebMethod]` calls leave features silently broken
   - **Priority & Layer**: [HIGH] — Client (legacy `Page.aspx/Method` calls)
   - **Files & Lines** (remaining, rescanned 2026-11-16): `Pay.aspx:79,106` (`GoToPayment`, `SendSMS_PayLink`), `Panels/Customer/CustomerOrders.aspx:37` (`PayOnline` stub returns success without paying), `ManageInvoice.aspx/PrintInvoice|PrintFactor` (`r.aspx:271`, `MasPage.Master:5090`, `assets/js/studio-v3/manage-invoice-v3.js:92`)
     - Removed by the 2026-11-16 page deletion: `OnlineAppointmentSettings` (AddEdit/Delete/Edit/ForGrid), `PrivateManageCheque` (all CRUD — replaced by `ManageCheque.aspx` + the cheque API, FE-HIGH-06), `Reports` (Report/ChangeArchive), `RequestStatus` (ChangeFactorStatus), and the `AddEditFactor.aspx:434` print call.
@@ -178,7 +178,19 @@ IDs: `FE-CRIT-*` critical, `FE-HIGH-*` high, `FE-MED-*` medium, `FE-LOW-*` low. 
     1. Invoice print first (customer-facing link): an API print endpoint, then replace the three `ManageInvoice.aspx/Print*` callers.
     2. `Pay.aspx` and `CustomerOrders.aspx`: port to the API or delete the page and its menu entry (`/Permission/GetMenus` + `newAdminPages`).
   - **Backend Impact**: Port targets need matching API commands (invoice print, pay link / SMS, customer online payment).
-  - **Status**: Partially resolved 2026-11-16 — 4 of 7 pages deleted. ⚠️ **Owner decision** still needed for `Pay.aspx` and `CustomerOrders.aspx`.
+  - **Status**: ✅ **Resolved 2026-11-17.** Rescan finds **no** `Page.aspx/Method` call or `[WebMethod]` left (the only `msg.d` is a compatibility parser in `tracking-modals.js`).
+    - **Invoice printing** (customer SMS link `r?invoice={Guid}` from invoice create/update, plus the staff print buttons):
+      - `r.aspx?invoice={guid}` now renders a printable invoice (`#invoiceView`, print CSS, «چاپ فاکتور» button → `window.print()`) from the existing anonymous `GET /Invoice/GetForPrint?guid=`; the unguessable Guid is the access key.
+      - Every value is written with `textContent` (FE-HIGH-01), the Guid is validated before any request, and a 4xx envelope (e.g. 404 not found) shows its message (FE-MED-10).
+      - `MasPage.Master` `PrintFactor` and `manage-invoice-v3.js` `PrintFactor` take the invoice **Guid** and open `r.aspx?invoice=` in a new tab; `Panels/Customer/CustomersFinancialStatus.aspx` now passes `row.guid` instead of `row.id`. The broken `btnShowInvoice` and the missing `#invoice-container` references are gone.
+    - **Backend** (`GetInvoiceForPrintQueryHandler`, additive DTO change):
+      - `AsNoTracking`; adds `invoiceNumber`, `invoiceDate`, `taxPrice`, `taxPercent`, `currencyTitle` (tenant `IsToman`, so the page does not hard-code «تومان»).
+      - `finalPrice` is spelled out as `SumPrice + TaxPrice − SumDiscount`, because `Invoice.FinalPrice` is a C# computed property EF cannot translate (the endpoint had no caller until now). Not-found is `Result.NotFound` with a Persian message.
+    - **Deleted** (owner decision): `Pay.aspx` and `Panels/Customer/CustomerOrders.aspx` (+ `.cs`) — no page, menu or backend-generated link pointed to them; payment links are `r.aspx` short links and customers use `CustomerPanel.aspx`.
+    - **Verification**:
+      - headless Edge against IIS Express with a stub API (no stage traffic): a valid Guid renders the invoice with tax line and «تومان» totals, and markup in the family name / product description shows as text (0 injected elements); an unknown Guid shows the API's «فاکتور یافت نشد»; a non-Guid value is rejected without a request.
+      - `node --check` on the edited script blocks; `aspnet_compiler` exit 0 on the site without `Back/`; backend build 0 errors, 330/330 unit tests.
+      - `GetForPrint` was not run against a real database.
   - **Related**: FE-LOW-02
 
 ---
@@ -235,7 +247,7 @@ IDs: `FE-CRIT-*` critical, `FE-HIGH-*` high, `FE-MED-*` medium, `FE-LOW-*` low. 
     1. Handle envelope 4xx in `error` (reuse `isResultEnvelope`).
     2. Fix together with FE-CRIT-02.
   - **Backend Impact**: Keep `ApiResponses:MapFailuresToHttpStatusCodes=false` until this is done.
-  - **Status**: Partially done 2026-11-16 — `PayResult.aspx` handles 4xx envelopes (with FE-CRIT-02, tested with a 400 envelope). `r.aspx` still pending, so the backend flag must stay `false`.
+  - **Status**: Partially done — `PayResult.aspx` handles 4xx envelopes (2026-11-16, with FE-CRIT-02, tested with a 400 envelope), and so does the new `r.aspx` invoice view (2026-11-17, FE-HIGH-07, tested with a 404 envelope). The `r.aspx` short-link / payment flow (`sendRequest`, `alert()`) is still pending, so the backend flag must stay `false`.
   - **Related**: FE-CRIT-02, FE-MED-01
 
 ### Server Helpers (`App_Code`)
@@ -280,7 +292,7 @@ IDs: `FE-CRIT-*` critical, `FE-HIGH-*` high, `FE-MED-*` medium, `FE-LOW-*` low. 
     - ⚠️ **Menu links to deleted pages:** `PageSeed.cs` still seeds `AdminDashboard.aspx` and `Reports.aspx` (`ShowOnMenu = true`), so roles with those pages get 404 menu entries. Hide or delete them with a backend migration.
     - Dead references: `GoToAddEditFactor` → `AddEditFactor.aspx` in `assets/js/studio-v3/manage-invoice-v3.js:95` (exported, no caller), `Panels/Admin/ManageTenants.aspx:328` (copy), and `Panels/Customer/CustomersFinancialStatus.aspx:246` (calls a function the page never defines). Remove them.
     - Delete the 10 pages from the production server by hand (FE-HIGH-04).
-    - Still open: Metronic demo assets, `AdakStiReport.cs` (FE-CRIT-03), commented code-behinds, `CustomerOrders.aspx.cs` legacy code.
+    - Still open: Metronic demo assets, `AdakStiReport.cs` (FE-CRIT-03), commented code-behinds. (`CustomerOrders.aspx` + `.cs` and `Pay.aspx` deleted 2026-11-17 with FE-HIGH-07; delete them on the server too.)
   - **Related**: FE-CRIT-03, FE-HIGH-04, FE-HIGH-07
 
 ---

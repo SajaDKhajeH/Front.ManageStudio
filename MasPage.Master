@@ -5128,28 +5128,18 @@
                 })
             }
         }
-        function PrintFactor(id) {
-            $.ajax({
-                type: "POST",
-                url: "ManageInvoice.aspx/PrintFactor",
-                async: false,
-                data: JSON.stringify({
-                    id: id
-                }),
-                contentType: "application/json; charset=utf-8",
-                dataType: "json",
-                success: function (msg) {
-                    var res = msg.d;
-                    //if (res.Result) {
-                    //    setTimeout(function () {
-                    //        window.open(res.Url, '_blank').focus();
-                    //    }, 110);
-                    //}
-                },
-                error: function () {
-                    toastr.error("خطا در دریافت اطلاعات", "خطا");
-                }
-            });
+        /**
+         * FE-HIGH-07: opens the printable invoice (r.aspx?invoice={guid}, data from /Invoice/GetForPrint) in a new tab —
+         * the same page the customer gets by SMS. Takes the invoice Guid (InvoiceDto.guid), not the numeric id.
+         */
+        function PrintFactor(invoiceGuid) {
+            const guid = String(invoiceGuid || '').trim();
+            if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(guid)) {
+                toastr.error('شناسه فاکتور برای چاپ معتبر نیست', 'خطا');
+                return;
+            }
+            const tab = window.open('r.aspx?invoice=' + encodeURIComponent(guid), '_blank', 'noopener');
+            if (tab) tab.focus();
         };
         let factorId_factor = 0;
         function startInvoiceLoading() {

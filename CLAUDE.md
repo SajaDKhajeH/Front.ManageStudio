@@ -25,7 +25,7 @@ using a tenant origin that exists in the `base.Tenant` table (the API resolves t
 | `MasPage.Master` (5.9k lines) | Shared shell for staff pages: CSS, nav (`/Permission/GetMenus`), **API helpers**, global modals (schedule, cancel, payment/cheque, family, invoice, change password), role-based view toggles. |
 | `*.aspx` (root) | Staff pages. Markup + large inline `<script>` blocks. Code-behinds are empty (or contain only commented-out legacy WebMethods). |
 | `Login.aspx` | Staff login (has its own copies of the storage/ajax helpers). |
-| `r.aspx`, `PayResult.aspx`, `Panels/Customer/*` | **Public / customer surface**: short links, payment result, rules acceptance, customer OTP login and panel. Highest risk. |
+| `r.aspx`, `PayResult.aspx`, `Panels/Customer/*` | **Public / customer surface**: short links, printable invoice (`r.aspx?invoice={guid}` ← `/Invoice/GetForPrint`, also opened by the staff `PrintFactor(guid)`), payment result, rules acceptance, customer OTP login and panel. Highest risk. |
 | `Panels/Admin/*` | SystemAdmin tenant provisioning (`ManageTenants`, `NewTenant`). |
 | `assets/js/studio-v2/*`, `assets/js/studio-v3/*` | Newer refactors. v2 = overlays that wrap/monkey-patch legacy globals; v3 = page rewrites (IIFE modules, `textContent`, delegated `data-action` handlers, request serials). **New code goes here (or a new module), not inline.** |
 | `assets/js/components/*` | Shared widgets (family-selector, tag-selector, tracking-modals, studio-invoice-v2). |
@@ -98,7 +98,7 @@ using a tenant origin that exists in the `base.Tenant` table (the API resolves t
 - Follow redirect URLs from the API only after checking them: same origin, or the known payment-gateway hosts.
 
 ### Architecture
-- **No new Web Forms server code.** No `[WebMethod]`, `Page.aspx/Method` calls, or `msg.d` responses. They are all dead; use the API.
+- **No new Web Forms server code.** No `[WebMethod]`, `Page.aspx/Method` calls, or `msg.d` responses — none are left (FE-HIGH-07, 2026-11-17); use the API.
 - Call the API only through `ajaxAuthCall` and its wrappers. File uploads go through `ajaxAuthCall(..., isFile)` or a shared upload
   helper. Do not re-read the token or redefine `baseUrl` per page.
 - New or reworked page logic goes in `assets/js/studio-v3/<page>-v3.js` (IIFE module):

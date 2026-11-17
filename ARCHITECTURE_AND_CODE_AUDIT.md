@@ -98,6 +98,9 @@ This report presents the findings of an architectural audit and code review of t
 - **Impact:** Online appointment settings, private cheques, reports archive, factor status changes, invoice printing and the customer payment button are broken. The customer is told "wait for the gateway" while nothing happens.
 - **Proposed Solution:** Decide per page whether to port it to the API (as a backend task) or delete it, and remove deleted pages' menu entries (`/Permission/GetMenus` and the `newAdminPages` list). Start with invoice printing, because customers use it.
 - **Update 2026-11-16 — partially resolved.** `OnlineAppointmentSettings`, `PrivateManageCheque`, `Reports`, `RequestStatus` and `AddEditFactor` were deleted. Remaining: `Pay.aspx:79,106`, `Panels/Customer/CustomerOrders.aspx:37`, and the invoice-print calls at `r.aspx:271`, `MasPage.Master:5090` and `assets/js/studio-v3/manage-invoice-v3.js:92`.
+- **Update 2026-11-17 — resolved.** No dead WebMethod calls remain.
+  - The customer invoice link (`r?invoice={Guid}`, sent by SMS) and the staff print buttons now use a printable invoice view on `r.aspx`. It is built from the existing anonymous `/Invoice/GetForPrint` endpoint, which gained invoice number, tax and currency fields.
+  - `Pay.aspx` and `CustomerOrders.aspx` were deleted: nothing linked to them, and their features exist elsewhere.
 
 ### [FE-MED-01] HTTP 403 Logs the User Out
 - **Priority:** Major (Medium)
@@ -200,7 +203,7 @@ This report presents the findings of an architectural audit and code review of t
 | 7 | FE-HIGH-04 | Deploy `assets/**`, FTPS, per-env secrets, server cleanup | 1 day | - |
 | 8 | FE-HIGH-05 | Harden `web.config` + verify server copy | 0.5 day | - |
 | 9 | FE-HIGH-06 | Implement or remove missing API routes — **done 2026-11-16** | 2 days | Backend |
-| 10 | FE-HIGH-07 | Port or delete dead WebMethod pages — 4 of 7 deleted; `Pay.aspx`, `CustomerOrders.aspx` and invoice print remain | 4 days | Backend, owner decision |
+| 10 | FE-HIGH-07 | Port or delete dead WebMethod pages — **done 2026-11-17** | 4 days | Backend, owner decision |
 | 11 | FE-MED-01 | 403 shows message, no logout | 0.5 day | - |
 | 12 | FE-MED-02 | Fix `ajaxAuthCall` token guard / GET body / blob errors | 1 day | FE-MED-01 |
 | 13 | FE-MED-03 | Remove `console.log` of personal data | 0.5 day | - |
