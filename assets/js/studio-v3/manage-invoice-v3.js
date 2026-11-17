@@ -89,9 +89,10 @@ var pageSize = 5;
   }
   function FactorDelete(id){if(!confirm('آیا از حذف فاکتور مطمئن هستید؟'))return;
     w.ajaxDelete('/Invoice/Delete?id='+encodeURIComponent(id),function(res){if(res.success){if(w.toastr)w.toastr.success('فاکتور حذف شد','موفق');if(state.rows.length===1&&pageIndex>0)pageIndex--;loadTableDataFacotrs();}else if(w.ShowError)w.ShowError(res.message);},function(err){console.error(err);alert('خطا در حذف فاکتور');});}
-  function PrintFactor(invoiceId){if(typeof w.showProgress==='function')w.showProgress();$.ajax({type:'POST',url:'ManageInvoice.aspx/PrintInvoice',data:JSON.stringify({invoiceId:invoiceId}),contentType:'application/json; charset=utf-8',dataType:'json',success:function(msg){
-    var res=msg.d;if(res&&res.Result){setTimeout(function(){var tab=w.open(res.Url,'_blank');if(tab)tab.focus();if(w.hideProgress)w.hideProgress();},110);}else{if(w.toastr)w.toastr.error(res?res.Message:'خطا در چاپ','خطا');if(w.hideProgress)w.hideProgress();}
-  },error:function(){if(w.toastr)w.toastr.error('خطا در دریافت اطلاعات','خطا');if(w.hideProgress)w.hideProgress();}});}
+  // FE-HIGH-07: printable invoice page (r.aspx?invoice={guid}, /Invoice/GetForPrint) — same as MasPage.Master PrintFactor.
+  function PrintFactor(invoiceGuid){var g=String(invoiceGuid||'').trim();
+    if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(g)){if(w.toastr)w.toastr.error('شناسه فاکتور برای چاپ معتبر نیست','خطا');return;}
+    var tab=w.open('r.aspx?invoice='+encodeURIComponent(g),'_blank','noopener');if(tab)tab.focus();}
   function GoToAddEditFactor(id){w.open('AddEditFactor.aspx?id='+encodeURIComponent(id),'_blank');}
   function onModalInvoiceClicked(invoiceId,familyId){w.startInvoiceLoading();$('#btn_SetFactor').attr('familyId',familyId);$('#factor_discountAmount').val(0);$('#btn_SetFactor').attr('invoiceId',invoiceId);w.GetInfoForEditFactor(invoiceId);}
   function onInvoiceSaveChange(){setTimeout(function(){loadTableDataFacotrs();},100);}

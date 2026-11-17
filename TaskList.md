@@ -47,10 +47,18 @@ IDs: `FE-CRIT-*` critical, `FE-HIGH-*` high, `FE-MED-*` medium, `FE-LOW-*` low. 
     2. Defense in depth: add `Files/web.config` removing all handlers except `StaticFile`.
     3. Inspect server logs and `Files/**` for unexpected `.aspx` / `.ashx` / `.config` files.
   - **Backend Impact**: None — uploads already exist via `UploadController`.
-  - **Status**: ⚠️ **Action required** — delete the file on the server too (CI won't remove it).
+  - **Status**: ✅ **Repo side done 2026-11-16** · ⚠️ **server steps still required** (the box stays unticked until they are done).
+    - `Handler.ashx` deleted (no page referenced it; `aspnet_compiler` exit 0, no longer in the publish output).
+    - New `Files/web.config`: clears every handler except `StaticFile` (GET/HEAD), so nothing under `Files/` can execute whatever its extension; request filtering refuses server-code, binary and server-only extensions (`.aspx .ashx .asmx .asax .ascx .axd .svc .master .cshtml .vbhtml .asp .shtml .stm .php .cs .vb .config .dll .exe .bat .cmd .ps1 .vbs .key .dat .mrt`). Each rule is `<remove>` + `<add>`, because IIS already lists some of them and a duplicate is a 500.19 for the whole folder.
+    - `deploy.yml`: `Files/**` stays excluded (tenant uploads live there on the server), and a new step uploads exactly `Files/web.config` with `curl` (fails the deploy if missing or if the upload fails).
+    - Verified with IIS Express: before — an `.aspx` placed in `Files/localhost/` executed (`EXECUTED-42`); after — `.aspx` / `.ashx` probes 404, a `.txt` containing `<%= %>` is served as plain text, `license.key` / `.mrt` / `web.config` 404, `logo.png` and the `.ttf` fonts 200, `Login.aspx` unaffected.
+    - **Server steps (owner, by hand — CI never deletes files):**
+      1. Delete `/Handler.ashx` and `/bin/handler.ashx.*.compiled` from the web root (the precompiled handler stays live until both are gone).
+      2. Confirm `/Files/web.config` arrived after the next deploy (or copy it by FTP now), then open `https://<tenant>/Files/<host>/Logo/logo.png` (must load) and any `https://<tenant>/Files/x.aspx` (must 404).
+      3. Look for planted files: `Get-ChildItem <webroot>\Files -Recurse -File | Where-Object { $_.Extension -match '^\.(aspx|ashx|asmx|asax|ascx|svc|cshtml|config|asp|php|dll|exe|bat|cmd|ps1|vbs)$' -and $_.FullName -notlike '*\Files\web.config' }`, and check the IIS logs for `POST /Handler.ashx`. Treat any hit as a compromise: rotate the server's secrets (`web.config` app settings, FTP credentials).
   - **Related**: FE-HIGH-04, FE-HIGH-05
 
-- [ ] **[FE-CRIT-02]** (**NEW**): Reflected DOM XSS on the anonymous `PayResult.aspx` page
+- [x] **[FE-CRIT-02]** (**NEW**): Reflected DOM XSS on the anonymous `PayResult.aspx` page
   - **Priority & Layer**: [CRITICAL] — Public page (payment result)
   - **Files & Lines**: `PayResult.aspx` — query params `t`, `Authority` and `res.message` rendered into `$('#divMain').html(...)` unescaped
   - **Problem Analysis**: A crafted link reaches the page anonymously; the failure branch runs for any invalid `t`, so attacker-controlled query text is executed as HTML. It runs on the tenant origin, where staff tokens live in `localStorage`, so it can steal sessions.
@@ -59,6 +67,14 @@ IDs: `FE-CRIT-*` critical, `FE-HIGH-*` high, `FE-MED-*` medium, `FE-LOW-*` low. 
     2. First consumer of the shared `escapeHtml` (FE-HIGH-01).
     3. Fix together with FE-MED-10 (envelope handling on 4xx).
   - **Backend Impact**: None.
+  - **Status**: ✅ **Resolved 2026-11-16.** `PayResult.aspx` script rewritten as an IIFE.
+    - The result view is built from DOM nodes with `textContent` only (`heading` / `render`). No `.html()`, `innerHTML` or template interpolation is left, so `t`, `Authority`, `res.message` and every `data` field are text.
+    - Step 2 did not apply: the page has no HTML strings left to escape, so it needs no `escapeHtml` (FE-HIGH-01 keeps the shared helper for other pages).
+    - FE-MED-10 for this page: a Result envelope arriving as 4xx is rendered like a 200 failure; `ValidationProblemDetails` shows its first message; any other error shows an in-page message instead of `alert()`.
+    - Verified in headless Edge against IIS Express with a local stub API (no stage traffic), same crafted link (`t` = `<img onerror>`, `Authority` = `<b>`, server message = `<img onerror>`):
+      - old page: script ran (`document.title` = `PWNED-message`), 3 injected elements;
+      - new page: payloads shown as text, 0 elements, title unchanged — for a 200 failure, a 400 envelope, and a success response with markup in `price` / `refId`.
+    - `node --check` OK; `aspnet_compiler` exit 0 on the site without `Back/`. The repo as committed does not compile: `Back/*.aspx` / `Back/MasPage.Master` were committed without code-behinds.
   - **Related**: FE-HIGH-01, FE-MED-10
 
 - [ ] **[FE-CRIT-03]** (**NEW**): Cracked Stimulsoft licence committed and copied at runtime
@@ -153,7 +169,7 @@ IDs: `FE-CRIT-*` critical, `FE-HIGH-*` high, `FE-MED-*` medium, `FE-LOW-*` low. 
     - `/RequestTracking/GetInvoices` (owner decision: delete) — `RequestStatus.aspx` (+ `.cs`) deleted: not in any menu, expected server-rendered HTML, every other call was a dead WebMethod (FE-HIGH-07). Its branch in `MasPage.Master` payment-success handler removed.
     - Verification: backend build 0 errors, 330/330 unit tests; `aspnet_compiler` exit 0. Not exercised against a running API/DB.
 
-- [ ] **[FE-HIGH-07]** (**NEW**): Dead Web Forms `[WebMethod]` calls leave features silently broken
+- [x] **[FE-HIGH-07]** (**NEW**): Dead Web Forms `[WebMethod]` calls leave features silently broken
   - **Priority & Layer**: [HIGH] — Client (legacy `Page.aspx/Method` calls)
   - **Files & Lines** (remaining, rescanned 2026-11-16): `Pay.aspx:79,106` (`GoToPayment`, `SendSMS_PayLink`), `Panels/Customer/CustomerOrders.aspx:37` (`PayOnline` stub returns success without paying), `ManageInvoice.aspx/PrintInvoice|PrintFactor` (`r.aspx:271`, `MasPage.Master:5090`, `assets/js/studio-v3/manage-invoice-v3.js:92`)
     - Removed by the 2026-11-16 page deletion: `OnlineAppointmentSettings` (AddEdit/Delete/Edit/ForGrid), `PrivateManageCheque` (all CRUD — replaced by `ManageCheque.aspx` + the cheque API, FE-HIGH-06), `Reports` (Report/ChangeArchive), `RequestStatus` (ChangeFactorStatus), and the `AddEditFactor.aspx:434` print call.
@@ -162,7 +178,19 @@ IDs: `FE-CRIT-*` critical, `FE-HIGH-*` high, `FE-MED-*` medium, `FE-LOW-*` low. 
     1. Invoice print first (customer-facing link): an API print endpoint, then replace the three `ManageInvoice.aspx/Print*` callers.
     2. `Pay.aspx` and `CustomerOrders.aspx`: port to the API or delete the page and its menu entry (`/Permission/GetMenus` + `newAdminPages`).
   - **Backend Impact**: Port targets need matching API commands (invoice print, pay link / SMS, customer online payment).
-  - **Status**: Partially resolved 2026-11-16 — 4 of 7 pages deleted. ⚠️ **Owner decision** still needed for `Pay.aspx` and `CustomerOrders.aspx`.
+  - **Status**: ✅ **Resolved 2026-11-17.** Rescan finds **no** `Page.aspx/Method` call or `[WebMethod]` left (the only `msg.d` is a compatibility parser in `tracking-modals.js`).
+    - **Invoice printing** (customer SMS link `r?invoice={Guid}` from invoice create/update, plus the staff print buttons):
+      - `r.aspx?invoice={guid}` now renders a printable invoice (`#invoiceView`, print CSS, «چاپ فاکتور» button → `window.print()`) from the existing anonymous `GET /Invoice/GetForPrint?guid=`; the unguessable Guid is the access key.
+      - Every value is written with `textContent` (FE-HIGH-01), the Guid is validated before any request, and a 4xx envelope (e.g. 404 not found) shows its message (FE-MED-10).
+      - `MasPage.Master` `PrintFactor` and `manage-invoice-v3.js` `PrintFactor` take the invoice **Guid** and open `r.aspx?invoice=` in a new tab; `Panels/Customer/CustomersFinancialStatus.aspx` now passes `row.guid` instead of `row.id`. The broken `btnShowInvoice` and the missing `#invoice-container` references are gone.
+    - **Backend** (`GetInvoiceForPrintQueryHandler`, additive DTO change):
+      - `AsNoTracking`; adds `invoiceNumber`, `invoiceDate`, `taxPrice`, `taxPercent`, `currencyTitle` (tenant `IsToman`, so the page does not hard-code «تومان»).
+      - `finalPrice` is spelled out as `SumPrice + TaxPrice − SumDiscount`, because `Invoice.FinalPrice` is a C# computed property EF cannot translate (the endpoint had no caller until now). Not-found is `Result.NotFound` with a Persian message.
+    - **Deleted** (owner decision): `Pay.aspx` and `Panels/Customer/CustomerOrders.aspx` (+ `.cs`) — no page, menu or backend-generated link pointed to them; payment links are `r.aspx` short links and customers use `CustomerPanel.aspx`.
+    - **Verification**:
+      - headless Edge against IIS Express with a stub API (no stage traffic): a valid Guid renders the invoice with tax line and «تومان» totals, and markup in the family name / product description shows as text (0 injected elements); an unknown Guid shows the API's «فاکتور یافت نشد»; a non-Guid value is rejected without a request.
+      - `node --check` on the edited script blocks; `aspnet_compiler` exit 0 on the site without `Back/`; backend build 0 errors, 330/330 unit tests.
+      - `GetForPrint` was not run against a real database.
   - **Related**: FE-LOW-02
 
 ---
@@ -219,6 +247,7 @@ IDs: `FE-CRIT-*` critical, `FE-HIGH-*` high, `FE-MED-*` medium, `FE-LOW-*` low. 
     1. Handle envelope 4xx in `error` (reuse `isResultEnvelope`).
     2. Fix together with FE-CRIT-02.
   - **Backend Impact**: Keep `ApiResponses:MapFailuresToHttpStatusCodes=false` until this is done.
+  - **Status**: Partially done — `PayResult.aspx` handles 4xx envelopes (2026-11-16, with FE-CRIT-02, tested with a 400 envelope), and so does the new `r.aspx` invoice view (2026-11-17, FE-HIGH-07, tested with a 404 envelope). The `r.aspx` short-link / payment flow (`sendRequest`, `alert()`) is still pending, so the backend flag must stay `false`.
   - **Related**: FE-CRIT-02, FE-MED-01
 
 ### Server Helpers (`App_Code`)
@@ -263,7 +292,7 @@ IDs: `FE-CRIT-*` critical, `FE-HIGH-*` high, `FE-MED-*` medium, `FE-LOW-*` low. 
     - ⚠️ **Menu links to deleted pages:** `PageSeed.cs` still seeds `AdminDashboard.aspx` and `Reports.aspx` (`ShowOnMenu = true`), so roles with those pages get 404 menu entries. Hide or delete them with a backend migration.
     - Dead references: `GoToAddEditFactor` → `AddEditFactor.aspx` in `assets/js/studio-v3/manage-invoice-v3.js:95` (exported, no caller), `Panels/Admin/ManageTenants.aspx:328` (copy), and `Panels/Customer/CustomersFinancialStatus.aspx:246` (calls a function the page never defines). Remove them.
     - Delete the 10 pages from the production server by hand (FE-HIGH-04).
-    - Still open: Metronic demo assets, `AdakStiReport.cs` (FE-CRIT-03), commented code-behinds, `CustomerOrders.aspx.cs` legacy code.
+    - Still open: Metronic demo assets, `AdakStiReport.cs` (FE-CRIT-03), commented code-behinds. (`CustomerOrders.aspx` + `.cs` and `Pay.aspx` deleted 2026-11-17 with FE-HIGH-07; delete them on the server too.)
   - **Related**: FE-CRIT-03, FE-HIGH-04, FE-HIGH-07
 
 ---

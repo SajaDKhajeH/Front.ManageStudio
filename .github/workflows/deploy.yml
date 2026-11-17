@@ -94,6 +94,22 @@ jobs:
             bin/System.Web.Http.WebHost.dll
             bin/WebGrease.dll
 
+      # FE-CRIT-01: Files/** is excluded above (tenant uploads live there on the server), but Files/web.config — which
+      # stops anything under Files/ from executing — must always be present. Upload exactly that one file.
+      - name: Upload Files/web.config (no code execution under Files/)
+        shell: pwsh
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME_Stage }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD_Stage }}
+        run: |
+          $source = Join-Path "${{ github.workspace }}" "Files\web.config"
+          if (-not (Test-Path $source)) { throw "Files/web.config is missing from the repository (FE-CRIT-01)." }
+          curl.exe --fail --silent --show-error --ftp-create-dirs `
+            --user "$($env:FTP_USERNAME):$($env:FTP_PASSWORD)" `
+            -T $source "ftp://$($env:FTP_SERVER)/Files/web.config"
+          if ($LASTEXITCODE -ne 0) { throw "Uploading Files/web.config failed (curl exit $LASTEXITCODE)." }
+
       - name: Notify via Telegram (success)
         if: success()
         shell: pwsh

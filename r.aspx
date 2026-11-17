@@ -127,6 +127,38 @@
                     filter: grayscale(0%);
                     transform: scale(1.1);
                 }
+
+        /* Printable invoice: r.aspx?invoice={guid} (FE-HIGH-07) */
+        .invoice-container {
+            width: 100%;
+            max-width: 820px;
+            margin: 30px auto;
+            padding: 24px;
+            background: #fff;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            color: #37474f;
+        }
+        .invoice-head { display: flex; align-items: center; gap: 16px; border-bottom: 1px solid #ddd; padding-bottom: 14px; margin-bottom: 16px; }
+        .invoice-head img { width: 72px; height: auto; }
+        .invoice-head h1 { font-size: 20px; font-weight: bold; margin: 0; }
+        .invoice-meta { margin-inline-start: auto; text-align: left; font-size: 14px; line-height: 1.9; }
+        .invoice-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 6px 18px; font-size: 14px; margin-bottom: 16px; }
+        .invoice-grid b { font-weight: bold; }
+        .invoice-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        .invoice-table th, .invoice-table td { border: 1px solid #e0e0e0; padding: 8px; text-align: center; }
+        .invoice-table th { background: #f5f7f9; }
+        .invoice-table td.desc { text-align: right; }
+        .invoice-totals { margin-top: 14px; margin-inline-start: auto; max-width: 340px; font-size: 15px; }
+        .invoice-totals div { display: flex; justify-content: space-between; padding: 4px 0; }
+        .invoice-totals .final { border-top: 2px solid #37474f; font-weight: bold; font-size: 17px; margin-top: 6px; padding-top: 8px; }
+        .invoice-actions { text-align: center; margin-top: 20px; }
+        .invoice-message { text-align: center; font-size: 16px; padding: 30px 10px; }
+        @media print {
+            body { background: #fff; }
+            .invoice-container { box-shadow: none; margin: 0; max-width: none; border-radius: 0; }
+            .invoice-actions, #loader, #divMain { display: none !important; }
+        }
     </style>
 </head>
 <body>
@@ -164,6 +196,43 @@
         </div>
 
     </div>--%>
+    <!-- Printable invoice (r.aspx?invoice={guid}); filled with textContent only by showInvoice(). -->
+    <section id="invoiceView" class="invoice-container" hidden aria-live="polite">
+        <div class="invoice-head">
+            <img src="<%Response.Write(SpecialStudio.Logo); %>" alt="لوگوی آتلیه" />
+            <h1><%Response.Write(SpecialStudio.StudioName); %></h1>
+            <div class="invoice-meta">
+                <div>شماره فاکتور: <b id="invNumber"></b></div>
+                <div>تاریخ فاکتور: <b id="invDate"></b></div>
+            </div>
+        </div>
+        <div id="invMessage" class="invoice-message" hidden></div>
+        <div id="invBody" hidden>
+            <div class="invoice-grid">
+                <div>نام خانواده: <b id="invFamily"></b></div>
+                <div>نوع پروژه: <b id="invProjectType"></b></div>
+                <div>نام پدر: <b id="invFather"></b></div>
+                <div>نام مادر: <b id="invMother"></b></div>
+                <div>تاریخ قرارداد: <b id="invContractDate"></b></div>
+                <div>تاریخ شروع پروژه: <b id="invStartDate"></b></div>
+            </div>
+            <table class="invoice-table">
+                <thead>
+                    <tr><th>#</th><th>شرح</th><th>تعداد</th><th id="invColFee">مبلغ واحد</th><th id="invColSum">مبلغ کل</th></tr>
+                </thead>
+                <tbody id="invRows"></tbody>
+            </table>
+            <div class="invoice-totals">
+                <div><span>جمع کل</span><b id="invSum"></b></div>
+                <div id="invTaxRow"><span id="invTaxLabel">مالیات</span><b id="invTax"></b></div>
+                <div><span>تخفیف</span><b id="invDiscount"></b></div>
+                <div class="final"><span>مبلغ قابل پرداخت</span><b id="invFinal"></b></div>
+            </div>
+            <div class="invoice-actions">
+                <button type="button" class="btn btn-primary" id="invPrint">چاپ فاکتور</button>
+            </div>
+        </div>
+    </section>
     <div class="overlay" id="loader">
         <div class="dot-progress">
             <span class="dot"></span>
@@ -203,11 +272,9 @@
         token = params.get('r');
 
         if (!token) {
-            const invoiceId = params.get('invoice');
-            if (invoiceId) {
-                $('#invoice-container').attr('style', 'display: flex');
-                $('#payment-container').attr('style', 'display: none');
-                PrintFactor(invoiceId);
+            const invoiceGuid = params.get('invoice');
+            if (invoiceGuid) {
+                showInvoice(invoiceGuid);
             } else {
                 setTimeout(function () {
                     redirectToLoginOrLogoutPage();
@@ -216,9 +283,6 @@
 
             return;
         }
-
-        $('#invoice-container').attr('style', 'display: none');
-        $('#payment-container').attr('style', 'display: flex');
 
         let route = baseUrl + `/ShortUrl/Click`;
         sendRequest(route, token, function (res) {
@@ -253,48 +317,97 @@
 
 
 <script>
-    function btnShowInvoice() {
-        const invoiceId = params.get('invoice');
-        if (guid && id > 0) {
-            PrintFactor(invoiceId);
-        }
-    }
-</script>
+    /*
+     * Printable invoice — r.aspx?invoice={guid} (FE-HIGH-07). Replaces the dead ManageInvoice.aspx/PrintInvoice WebMethod.
+     * Used by the customer SMS link (backend: InvoiceUrl = {baseUrl}/r?invoice={Guid}) and by the staff print buttons.
+     * Data: GET /Invoice/GetForPrint?guid= (anonymous; the unguessable Guid is the access key).
+     * Public page: every value is written with textContent — never .html() / innerHTML (FE-HIGH-01).
+     */
+    function showInvoice(guid) {
+        const GUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+        const NOT_FOUND = 'فاکتور یافت نشد. لطفاً لینک را بررسی کنید یا با آتلیه تماس بگیرید.';
+        const view = document.getElementById('invoiceView');
+        const loader = document.getElementById('loader');
+        if (loader) loader.style.display = 'none';
+        view.hidden = false;
 
-<script>
-    function PrintFactor(invoiceId) {
-        // let loginJson = getLocalStorage('login');
-        // let login = JSON.parse(loginJson);
-        //showProgress();
+        function set(id, value) {
+            document.getElementById(id).textContent = (value === null || value === undefined || value === '') ? '—' : String(value);
+        }
+        function money(value) {
+            const n = Number(value);
+            return Number.isFinite(n) ? n.toLocaleString('fa-IR', { maximumFractionDigits: 0 }) : '—';
+        }
+        function fullName(first, last) {
+            return [first, last].filter(Boolean).join(' ');
+        }
+        function message(text) {
+            document.getElementById('invBody').hidden = true;
+            const box = document.getElementById('invMessage');
+            box.textContent = text;
+            box.hidden = false;
+        }
+        function render(d) {
+            const unit = d.currencyTitle || '';
+            set('invNumber', d.invoiceNumber);
+            set('invDate', d.invoiceDate);
+            set('invFamily', d.familyTitle);
+            set('invProjectType', d.projectTypeTitle);
+            set('invFather', fullName(d.fatherFirstName, d.fatherLastName));
+            set('invMother', fullName(d.motherFirstName, d.motherLastName));
+            set('invContractDate', d.date);
+            set('invStartDate', d.projectStartDate);
+            set('invColFee', unit ? 'مبلغ واحد (' + unit + ')' : 'مبلغ واحد');
+            set('invColSum', unit ? 'مبلغ کل (' + unit + ')' : 'مبلغ کل');
+
+            const rows = document.getElementById('invRows');
+            rows.replaceChildren();
+            (Array.isArray(d.details) ? d.details : []).forEach(function (item, i) {
+                const tr = document.createElement('tr');
+                [String(i + 1), item.desc || '—', String(item.count ?? '—'), money(item.fee), money(item.sum)].forEach(function (value, col) {
+                    const td = document.createElement('td');
+                    if (col === 1) td.className = 'desc';
+                    td.textContent = value;
+                    tr.appendChild(td);
+                });
+                rows.appendChild(tr);
+            });
+
+            const withUnit = function (v) { return money(v) + (unit ? ' ' + unit : ''); };
+            set('invSum', withUnit(d.sumPrice));
+            set('invDiscount', withUnit(d.discountPrice));
+            set('invFinal', withUnit(d.finalPrice));
+            const hasTax = Number(d.taxPrice) > 0;
+            document.getElementById('invTaxRow').hidden = !hasTax;
+            if (hasTax) {
+                set('invTaxLabel', 'مالیات (' + Number(d.taxPercent).toLocaleString('fa-IR') + '٪)');
+                set('invTax', withUnit(d.taxPrice));
+            }
+            document.getElementById('invMessage').hidden = true;
+            document.getElementById('invBody').hidden = false;
+        }
+
+        if (!GUID_RE.test(String(guid || '').trim())) {
+            message(NOT_FOUND);
+            return;
+        }
+        message('در حال دریافت فاکتور…');
         $.ajax({
-            type: "POST",
-            url: "/ManageInvoice.aspx/PrintInvoice",
-            data: JSON.stringify({
-                invoiceId: invoiceId
-            }),
-            // headers: {
-            //     'X-CSRF-Token': login.token
-            // },
-            contentType: "application/json; charset=utf-8",
-            dataType: "json",
-            success: function (msg) {
-                var res = msg.d;
-                if (res.Result) {
-                    setTimeout(function () {
-                        hideProgress();
-                    }, 110);
-                    window.location = '/' + res.Url;
-                } else {
-                    toastr.error(res.Message, "خطا");
-                    hideProgress();
-                }
+            type: 'GET',
+            url: baseUrl + '/Invoice/GetForPrint?guid=' + encodeURIComponent(String(guid).trim()),
+            dataType: 'json',
+            success: function (res) {
+                if (res && res.success === true && res.data) render(res.data);
+                else message((res && res.message) || NOT_FOUND);
             },
-            error: function () {
-                toastr.error("خطا در دریافت اطلاعات", "خطا");
-                hideProgress();
+            error: function (xhr) {
+                // A Result envelope may arrive with a 4xx status (FE-MED-10).
+                const json = xhr && xhr.responseJSON;
+                message((json && typeof json.message === 'string' && json.message) || NOT_FOUND);
             }
         });
     }
+    document.getElementById('invPrint').addEventListener('click', function () { window.print(); });
 </script>
 
 

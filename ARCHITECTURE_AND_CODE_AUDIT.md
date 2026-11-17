@@ -27,6 +27,7 @@ This report presents the findings of an architectural audit and code review of t
 - **Technical Description:** `Handler : HttpTaskAsyncHandler` accepts `Request.Files["file"]` with no authentication or authorization check and no extension or content-type allow-list. It saves the file as `Guid + Path.GetExtension(FileName)` into `Files/{host}/` (or `Files/{host}/Contracts/`), which IIS serves directly. Nothing in `Files/` stops handlers from running, so an uploaded `.aspx`, `.ashx` or `.config` file runs as server code. The response also returns the full public URL of the file. No page references the handler (it is dead), but `aspnet_compiler` compiles it and CI deploys it.
 - **Impact:** **Unauthenticated remote code execution** on the web server. Through the hand-maintained `web.config` this exposes every tenant's static files and the API base URL and secrets on that server. The handler also has a disk-fill DoS (1 GB quota per host header, and `GetDirectorySize` walks the whole folder recursively on every request).
 - **Proposed Solution:** Delete `Handler.ashx` from the repo **and from the server**. Add `Files/web.config` that removes all handlers except `StaticFileModule` and denies script and config extensions. Send all uploads through the API (`UploadController`). Inspect `Files/**` on the server for unexpected executable files.
+- **Update 2026-11-16 — fixed in the repo; server steps pending.** `Handler.ashx` was deleted. `Files/web.config` was added and is uploaded by its own `deploy.yml` step. A local IIS Express test confirmed the risk and the fix: an `.aspx` in `Files/` executed before the change and returns 404 after it. The handler must still be deleted on the server (`/Handler.ashx`, `/bin/handler.ashx.*.compiled`), and the server checked for planted files (see `TaskList.md`).
 
 ### [FE-CRIT-02] Reflected DOM XSS on Public `PayResult.aspx`
 - **Priority:** Critical
@@ -34,6 +35,7 @@ This report presents the findings of an architectural audit and code review of t
 - **Technical Description:** The page reads `t` and `Authority` from the query string, posts them to `/PaymentGateway/Result`, and builds the output with template strings (`${t}`, `${a}`, `${res.message}`, `${d.price}`, `${d.refId}`) passed to `$('#divMain').html(html)`. The failure branch runs for any invalid `t`, so a crafted link such as `PayResult.aspx?t=x&Authority=<img src=x onerror=…>` runs script without needing a valid transaction.
 - **Impact:** **Script execution on the tenant origin** from a link that anyone can send. Staff, admin and customer JWTs live in `localStorage` on the same origin (`login`, `login-admin`, `login-customer`), so they can be stolen and used to take over sessions.
 - **Proposed Solution:** Build the result DOM with `textContent` / `$(el).text()`. Never echo query parameters into HTML. Fix together with FE-MED-10, because this page also assumes HTTP 200.
+- **Update 2026-11-16 — resolved.** The page now builds its output from DOM nodes with `textContent` only, and handles failures that arrive as 4xx (FE-MED-10 for this page). A headless browser test with a stub API confirmed both sides. The same crafted link ran script on the old page; on the new page it shows as plain text.
 
 ### [FE-CRIT-03] Cracked Stimulsoft Licence Committed and Installed at Runtime
 - **Priority:** Critical
@@ -96,6 +98,9 @@ This report presents the findings of an architectural audit and code review of t
 - **Impact:** Online appointment settings, private cheques, reports archive, factor status changes, invoice printing and the customer payment button are broken. The customer is told "wait for the gateway" while nothing happens.
 - **Proposed Solution:** Decide per page whether to port it to the API (as a backend task) or delete it, and remove deleted pages' menu entries (`/Permission/GetMenus` and the `newAdminPages` list). Start with invoice printing, because customers use it.
 - **Update 2026-11-16 — partially resolved.** `OnlineAppointmentSettings`, `PrivateManageCheque`, `Reports`, `RequestStatus` and `AddEditFactor` were deleted. Remaining: `Pay.aspx:79,106`, `Panels/Customer/CustomerOrders.aspx:37`, and the invoice-print calls at `r.aspx:271`, `MasPage.Master:5090` and `assets/js/studio-v3/manage-invoice-v3.js:92`.
+- **Update 2026-11-17 — resolved.** No dead WebMethod calls remain.
+  - The customer invoice link (`r?invoice={Guid}`, sent by SMS) and the staff print buttons now use a printable invoice view on `r.aspx`. It is built from the existing anonymous `/Invoice/GetForPrint` endpoint, which gained invoice number, tax and currency fields.
+  - `Pay.aspx` and `CustomerOrders.aspx` were deleted: nothing linked to them, and their features exist elsewhere.
 
 ### [FE-MED-01] HTTP 403 Logs the User Out
 - **Priority:** Major (Medium)
@@ -189,8 +194,8 @@ This report presents the findings of an architectural audit and code review of t
 
 | # | Issue ID | Title | Est. Effort | Dependencies |
 |---|----------|-------|-------------|--------------|
-| 1 | FE-CRIT-01 | **DELETE** `Handler.ashx` (repo + server), lock down `Files/` | 0.5 day | FE-HIGH-04 (server cleanup) |
-| 2 | FE-CRIT-02 | Escape `PayResult.aspx` output | 0.5 day | FE-HIGH-01 |
+| 1 | FE-CRIT-01 | **DELETE** `Handler.ashx` (repo + server), lock down `Files/` — repo done 2026-11-16, server pending | 0.5 day | FE-HIGH-04 (server cleanup) |
+| 2 | FE-CRIT-02 | Escape `PayResult.aspx` output — **done 2026-11-16** | 0.5 day | FE-HIGH-01 |
 | 3 | FE-CRIT-03 | Remove cracked Stimulsoft licence + dead report class | 0.5 day | Owner decision |
 | 4 | FE-HIGH-01 | Shared `escapeHtml` + sink migration (public → master → staff) | 5 days | - |
 | 5 | FE-HIGH-02 | `toastr.options.escapeHtml = true` everywhere | 0.5 day | - |
@@ -198,7 +203,7 @@ This report presents the findings of an architectural audit and code review of t
 | 7 | FE-HIGH-04 | Deploy `assets/**`, FTPS, per-env secrets, server cleanup | 1 day | - |
 | 8 | FE-HIGH-05 | Harden `web.config` + verify server copy | 0.5 day | - |
 | 9 | FE-HIGH-06 | Implement or remove missing API routes — **done 2026-11-16** | 2 days | Backend |
-| 10 | FE-HIGH-07 | Port or delete dead WebMethod pages — 4 of 7 deleted; `Pay.aspx`, `CustomerOrders.aspx` and invoice print remain | 4 days | Backend, owner decision |
+| 10 | FE-HIGH-07 | Port or delete dead WebMethod pages — **done 2026-11-17** | 4 days | Backend, owner decision |
 | 11 | FE-MED-01 | 403 shows message, no logout | 0.5 day | - |
 | 12 | FE-MED-02 | Fix `ajaxAuthCall` token guard / GET body / blob errors | 1 day | FE-MED-01 |
 | 13 | FE-MED-03 | Remove `console.log` of personal data | 0.5 day | - |
