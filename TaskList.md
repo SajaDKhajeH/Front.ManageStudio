@@ -205,13 +205,18 @@ IDs: `FE-CRIT-*` critical, `FE-HIGH-*` high, `FE-MED-*` medium, `FE-LOW-*` low. 
 
 ### Security
 
-- [ ] **[FE-MED-03]** (**NEW**): `console.log` of raw errors and personal data in committed code
+- [x] **[FE-MED-03]** (**NEW**): `console.log` of raw errors and personal data in committed code
   - **Priority & Layer**: MEDIUM — Client (logging / privacy)
   - **Files & Lines**: `Login.aspx:311` (`err.responseText`), `CustomerLogin.aspx:430`, `CustomerPanel.aspx:819` (customer data)
   - **Problem Analysis**: CLAUDE.md forbids logging tokens, personal data or raw errors.
   - **Exact Refactoring Plan**:
     1. Remove the calls.
   - **Backend Impact**: None.
+  - **Status**: ✅ **Resolved 2026-11-18.**
+    - Removed the three listed calls: `Login.aspx` `ajaxCallErrorLog` (`err.responseText`), `CustomerLogin.aspx` (raw XHR), and `CustomerPanel.aspx` (customer data).
+    - Also removed the same pattern elsewhere: `MasPage.Master` `ajaxCallErrorLog` (`err.responseText` on every failed staff call), the schedule time debug log, and the `Dashboard.aspx` debug block that dumped appointments, families and shifts.
+    - Remaining `console.*` calls log only fixed developer messages or caught client-side exceptions, not tokens or API payloads. `assets/js/components/OldHallCalendar.js` (payload log) is not loaded by any page, so it is tracked under FE-LOW-02.
+    - `aspnet_compiler` exit 0.
 
 - [ ] **[FE-MED-09]**: Stored token expiry is never enforced; tokens in `localStorage` are exposed to XSS
   - **Priority & Layer**: MEDIUM — Client (auth storage)

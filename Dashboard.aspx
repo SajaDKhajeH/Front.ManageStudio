@@ -1615,32 +1615,6 @@
 
 
             // -----------------------------------------
-            // برای تست در Console
-            // -----------------------------------------
-            console.log('APPOINTMENTS:', appts);
-
-            console.log(
-                'SCHEDULE IDS:',
-                uniqueScheduleIds
-            );
-
-            console.log(
-                'FAMILIES:',
-                families
-            );
-
-            console.log(
-                'SHIFT 1:',
-                shift1
-            );
-
-            console.log(
-                'SHIFT 2:',
-                shift2
-            );
-
-
-            // -----------------------------------------
             // Map اطلاعات خانواده بر اساس scheduleId
             // -----------------------------------------
             const familyMap =

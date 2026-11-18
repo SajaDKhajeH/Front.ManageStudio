@@ -3131,9 +3131,6 @@
             var timeMatch = timeValue.match(/^([01]?[0-9]|2[0-3]):([0-5][0-9])$/);
             var duration = parseInt(durationEl.value || '0', 10);
 
-            // لاگ برای دیباگ: اگه توی کنسول اینا رو دیدی، یعنی شرط برقرار نیست
-            console.log("Time Value:", timeValue, "Match:", timeMatch, "Duration:", duration);
-
             if (!timeMatch || duration <= 0) {
                 container.classList.add('d-none'); // مخفی کردن
                 return;
@@ -5122,7 +5119,6 @@
         });
 
         function ajaxCallErrorLog(err) {
-            console.log(err.responseText);
             // 400 validation errors (with `errors`) are already toasted per field by ajaxAuthCall.
             if (err.status === 400 && err.responseJSON && err.responseJSON.errors) {
                 return;

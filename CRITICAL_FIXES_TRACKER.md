@@ -20,7 +20,7 @@ Ordering: actively exploitable anonymous-surface issues first (server upload han
 | 9 | FE-HIGH-07 (**NEW**) | Tech | Dead Web Forms `[WebMethod]` calls (`Page.aspx/Method`, `msg.d`) — features silently broken. Remaining: `Pay.aspx` (GoToPayment/SendSMS_PayLink), `CustomerOrders` (PayOnline stub returns success without paying), `ManageInvoice.aspx/PrintInvoice|PrintFactor` (`r.aspx:271`, `MasPage.Master:5090`, `manage-invoice-v3.js:92`). `r.aspx?invoice=` link is broken; `btnShowInvoice` uses undefined `guid`/`id`. Deleted 2026-11-16: `OnlineAppointmentSettings`, `PrivateManageCheque`, `Reports`, `RequestStatus`, `AddEditFactor`. | Port each to the API or delete the page and its menu entry (`/Permission/GetMenus` + `newAdminPages`). | `Pay.aspx`, `CustomerOrders.aspx`, invoice-print callers | ✅ Done 2026-11-17 | No WebMethod calls left. Invoice print: `r.aspx?invoice={guid}` renders a printable invoice from `/Invoice/GetForPrint` (textContent only); staff `PrintFactor` opens it by Guid; `GetForPrint` gained invoice number, tax and currency fields. `Pay.aspx` and `CustomerOrders.aspx` deleted (owner decision). Verified in headless Edge with a stub API. |
 | 10 | FE-MED-01 | UX / Security | `ajaxAuthCall` logs the user out on any 403 (`MasPage.Master:4086`), so a policy-protected action ends the session instead of showing "forbidden". | Central helper change; affects ~270 call sites. | `MasPage.Master:4055-4104` | ✅ Done 2026-11-17 | 403 → one «عدم دسترسی» warning with the server's reason (`getForbiddenMessage`), session kept; `ajaxCallErrorLog` doesn't toast it twice. 401 (expired / deactivated session) still logs out. Verified by running the real helpers in Node against stubbed responses. |
 | 11 | FE-MED-02 (**NEW**) | Tech | `ajaxAuthCall` dereferences `login.token` without a null check (throws `TypeError` when `login` is missing), sends `"null"` body for GET, and `isFile` sets `responseType: 'blob'` which breaks JSON error envelopes. | Central helper. | `MasPage.Master:4055` | ✅ Done 2026-11-18 | Missing/corrupt login → logout (no `TypeError`); no body / content type when `data` is null; file requests parse Blob error bodies and never pass a failure envelope to the save-file callback; wrappers return the Promise; `Tenant/ExportData` shows the server's reason. Verified with real jQuery in headless Edge. |
-| 12 | FE-MED-03 (**NEW**) | Security / Privacy | `console.log` of raw errors and personal data in committed code: `Login.aspx:311` (`err.responseText`), `CustomerLogin.aspx:430`, `CustomerPanel.aspx:819` (customer data). | — | listed files | Pending | Proposed: remove. |
+| 12 | FE-MED-03 (**NEW**) | Security / Privacy | `console.log` of raw errors and personal data in committed code: `Login.aspx:311` (`err.responseText`), `CustomerLogin.aspx:430`, `CustomerPanel.aspx:819` (customer data). | — | listed files | ✅ Done 2026-11-18 | Removed the listed calls, plus the `MasPage.Master` `ajaxCallErrorLog` `responseText` log, a schedule debug log, and the `Dashboard.aspx` dump of appointments and families. |
 | 13 | FE-MED-04 (**NEW**) | Tech / Perf | `SpecialStudio.StudioName` / `Enamad` call the API synchronously (`GetRawSync` → `.GetAwaiter().GetResult()`, 15 s timeout) during page render; failures are swallowed by empty `catch`, and failures are not cached → every render retries while the API is down (thread-pool starvation). `Origin` is built from the client `Host` header. | Server helper pattern used by every page header. | `App_Code/SpecialStudio.cs`, `App_Code/MyHttpClient.cs` | Pending | Proposed: negative-cache failures, short timeout, log the error; only accept configured hosts. |
 | 14 | FE-MED-09 | Security | Stored `{data, expire}` expiry is never enforced (`getLocalStorage` ignores `expire`); tokens in `localStorage` are exposed to any XSS (FE-HIGH-01). Staff page guard uses `isJwtExpired` (good) but `r.aspx`/customer pages keep their own copies. | One shared storage helper; long-term: HttpOnly cookie (backend change). | `MasPage.Master:4195`, `Login.aspx`, `r.aspx`, `Panels/Customer/*` | Pending | Proposed: honour `expire`/JWT `exp` everywhere; record the cookie migration in the backend tracker. |
 | 15 | FE-MED-10 | Tech | `PayResult.aspx` and `r.aspx` use raw `$.ajax` and assume HTTP 200 envelopes; with backend `MapFailuresToHttpStatusCodes=true` they fall into the generic `error` branch (PayResult shows only "error loading payment info"). | Blocks enabling the backend flag. | `PayResult.aspx`, `r.aspx` | Partial | `PayResult.aspx` done 2026-11-16 (with FE-CRIT-02). `r.aspx` pending — keep backend `MapFailuresToHttpStatusCodes=false`. |
@@ -76,7 +76,7 @@ Status per item. "Done" = fixed in code and verified by `aspnet_compiler` + brow
 | FE-HIGH-07 | Dead WebMethod calls | **Done** | Invoice print on `r.aspx` via `/Invoice/GetForPrint`; dead pages deleted |
 | FE-MED-01 | 403 logs out | **Done** | `ajaxAuthCall` + `getForbiddenMessage` |
 | FE-MED-02 | `ajaxAuthCall` null token / GET body / blob errors | **Done** | `ajaxAuthCall` + `readBlobAsJson` |
-| FE-MED-03 | `console.log` of personal data | **Pending** | Remove |
+| FE-MED-03 | `console.log` of personal data | **Done** | Calls removed |
 | FE-MED-04 | Sync-over-async API calls in page render | **Pending** | `SpecialStudio` / `MyHttpClient` |
 | FE-MED-09 | Storage expiry not enforced | **Pending** | Shared storage helper |
 | FE-MED-10 | Public pages assume HTTP 200 | **Partial** | `PayResult.aspx` done; `r.aspx` pending |
@@ -87,7 +87,7 @@ Status per item. "Done" = fixed in code and verified by `aspnet_compiler` + brow
 
 ## Final Summary Report
 
-### Fixed (5 of 18)
+### Fixed (7 of 18)
 - **Critical (1):** FE-CRIT-02 (2026-11-16).
 - **High (3):** FE-HIGH-02 (2026-11-18), FE-HIGH-06 (2026-11-16), FE-HIGH-07 (2026-11-17).
 - **Medium (3):** FE-MED-01 (2026-11-17), FE-MED-02 (2026-11-18), FE-MED-03 (2026-11-18).
@@ -95,10 +95,10 @@ Status per item. "Done" = fixed in code and verified by `aspnet_compiler` + brow
 ### Partially done (3 of 18)
 - FE-CRIT-01 (repo fixed 2026-11-16; server deletion pending), FE-MED-10 (`PayResult.aspx` and the `r.aspx` invoice view done; the `r.aspx` short-link flow pending), FE-LOW-02 (12 unused pages deleted).
 
-### Pending (10 of 18)
+### Pending (8 of 18)
 - **Critical (1):** FE-CRIT-03
-- **High (5):** FE-HIGH-01 … FE-HIGH-05
-- **Medium (3):** FE-MED-03, FE-MED-04, FE-MED-09
+- **High (4):** FE-HIGH-01, FE-HIGH-03, FE-HIGH-04, FE-HIGH-05
+- **Medium (2):** FE-MED-04, FE-MED-09
 - **Low (1):** FE-LOW-01 (deferred)
 
 ### Still required from the owner before deploying

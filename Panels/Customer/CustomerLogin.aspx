@@ -428,7 +428,6 @@
             url: baseUrl + route,
             success: success,
             error: function (err) {
-                console.log(err);
                 alert('err');
             }
         });

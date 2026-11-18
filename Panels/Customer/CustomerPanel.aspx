@@ -816,7 +816,6 @@
 
                 // تبدیل پاسخ به فرمت JSON
                 const data = await response.json();
-                console.log("اطلاعات دریافت شده:", data);
 
                 // در اینجا می‌توانید داده‌ها را در صفحه نمایش دهید
                 // document.getElementById('username').textContent = data.name;

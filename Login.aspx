@@ -309,7 +309,6 @@
         });
     }
     function ajaxCallErrorLog(err) {
-        console.log(err.responseText);
         const json = err.responseJSON;
         const message = json && (json.message || (json.errors && Object.values(json.errors).flat().join('\n')) || json.title);
         toastr.error(message || 'خطایی در ارسال درخواست رخ داده. لحظاتی دیگر تلاش کنید');
