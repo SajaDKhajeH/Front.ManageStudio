@@ -74,7 +74,7 @@ IDs: `FE-CRIT-*` critical, `FE-HIGH-*` high, `FE-MED-*` medium, `FE-LOW-*` low. 
     - Verified in headless Edge against IIS Express with a local stub API (no stage traffic), same crafted link (`t` = `<img onerror>`, `Authority` = `<b>`, server message = `<img onerror>`):
       - old page: script ran (`document.title` = `PWNED-message`), 3 injected elements;
       - new page: payloads shown as text, 0 elements, title unchanged — for a 200 failure, a 400 envelope, and a success response with markup in `price` / `refId`.
-    - `node --check` OK; `aspnet_compiler` exit 0 on the site without `Back/`. The repo as committed does not compile: `Back/*.aspx` / `Back/MasPage.Master` were committed without code-behinds.
+    - `node --check` OK; `aspnet_compiler` exit 0 on the site without `Back/` (that folder of backup pages without code-behinds broke the build at the time; it has since been removed and the repo compiles again — 2026-11-17).
   - **Related**: FE-HIGH-01, FE-MED-10
 
 - [ ] **[FE-CRIT-03]** (**NEW**): Cracked Stimulsoft licence committed and copied at runtime
@@ -219,16 +219,30 @@ IDs: `FE-CRIT-*` critical, `FE-HIGH-*` high, `FE-MED-*` medium, `FE-LOW-*` low. 
 
 ### API Integration
 
-- [ ] **[FE-MED-01]**: `ajaxAuthCall` logs the user out on any 403
+- [x] **[FE-MED-01]**: `ajaxAuthCall` logs the user out on any 403
   - **Priority & Layer**: MEDIUM — Client (central API helper; UX / Security)
   - **Files & Lines**: `MasPage.Master:4055-4104` (logout at `:4086`)
   - **Problem Analysis**: A policy-protected action ends the session instead of showing "forbidden". Central helper change affecting ~270 call sites.
   - **Exact Refactoring Plan**:
     1. 403 → toast with the server message, no logout.
   - **Backend Impact**: Must be done before the backend enables `ApiResponses:MapFailuresToHttpStatusCodes=true`.
+  - **Status**: ✅ **Resolved 2026-11-17.**
+    - `ajaxAuthCall` (`MasPage.Master`) on 403 now shows one «عدم دسترسی» warning and keeps the session.
+      - The text comes from new `getForbiddenMessage(err)`: the server's `message` / `detail` when present, else «شما دسترسی لازم برای انجام این عملیات را ندارید.» — never the English ProblemDetails `title` "Forbidden".
+      - The error callback still runs, so pages re-enable their buttons as before.
+      - `ajaxCallErrorLog` skips 403 (as it already did for 400) so the user doesn't get a second, generic toast.
+    - Safe because the backend sends **401**, not 403, for expired tokens and for users/roles deactivated since login (`UserValidationMiddleware`), so those still log out.
+    - A `Result.Forbidden` envelope is unchanged: it still reaches the page's success callback with `res.success === false`.
+    - `CLAUDE.md` runtime notes and the `project-registration.js` comment updated.
+    - Verified by running the real `ajaxAuthCall` / `getForbiddenMessage` / `ajaxCallErrorLog` from `MasPage.Master` in Node against a stubbed `$.ajax`:
+      - 403 with bare ProblemDetails, with `detail`, and with no body → one warning, no logout;
+      - 403 envelope → page callback;
+      - 401 → logout;
+      - 500 → one error toast.
+    - `node --check` OK; `aspnet_compiler` exit 0.
   - **Related**: FE-MED-02, FE-MED-10
 
-- [ ] **[FE-MED-02]** (**NEW**): `ajaxAuthCall` null-token crash, `"null"` GET body, and broken blob errors
+- [x] **[FE-MED-02]** (**NEW**): `ajaxAuthCall` null-token crash, `"null"` GET body, and broken blob errors
   - **Priority & Layer**: MEDIUM — Client (central API helper)
   - **Files & Lines**: `MasPage.Master:4055`
   - **Problem Analysis**: Dereferences `login.token` without a null check (`TypeError` when `login` is missing); sends a `"null"` body for GET; `isFile` sets `responseType: 'blob'`, which breaks JSON error envelopes.
@@ -237,6 +251,19 @@ IDs: `FE-CRIT-*` critical, `FE-HIGH-*` high, `FE-MED-*` medium, `FE-LOW-*` low. 
     2. Skip the body on GET.
     3. Parse blob error responses as JSON.
   - **Backend Impact**: None.
+  - **Status**: ✅ **Resolved 2026-11-18** (`MasPage.Master` `ajaxAuthCall` rewritten; behaviour of every other path unchanged).
+    1. **Missing / corrupt login** (`getLocalStorage('login')` absent, unparsable, or without `token`) → handled like a 401: `logout()`, Promise rejected, error callback called; no request sent, no `TypeError`.
+    2. **Body only when `data` is given**: `null` / `undefined` → no body and no JSON `Content-Type`, so GET/DELETE stop sending `"null"`; `{}` and objects are still sent as JSON. Checked: the only no-data POST (`tracking-modals.js`, `/Track/MyFollowupsForCurrentUser`) sends `{}`.
+    3. **File requests (`isFile`)**:
+       - the native XHR is captured (`xhr:` option) and a Blob error body is parsed back into `err.responseJSON` / `err.responseText` (new `readBlobAsJson`); a plain JSON string body (`BadRequest("…")`) becomes `{ message }`;
+       - a failure envelope — 4xx, or HTTP 200 with `success:false` while the backend keeps `MapFailuresToHttpStatusCodes=false` — goes to the **error** callback, never to the "save the file" callback (before, a 200 envelope would have been saved as the `.xlsx`).
+       - The `Tenant/ExportData` button now shows the server's reason instead of always assuming «امروز یکبار خروجی گرفته‌اید».
+    4. **Wrappers**: `ajaxGet` / `ajaxPost` / `ajaxDelete` all `return` the Promise (only `ajaxGet` awaited it before).
+    - Unchanged: non-file 4xx envelopes still reach the success callback; 401 → logout; 403 → warning without logout (FE-MED-01); 400 validation → one toast per field.
+    - **Verification**:
+      - Node: the real helpers against a stubbed `$.ajax`, 15/15.
+      - Headless Edge with **real jQuery 3.6** against a local echo server, 7/7: GET/DELETE arrive with no body and no content type; POST arrives with a JSON body; the xlsx Blob reaches the success callback; the export's 400 string body is parsed; a 200 envelope on a file request goes to the error callback.
+      - `node --check` OK; `aspnet_compiler` exit 0.
   - **Related**: FE-MED-01
 
 - [ ] **[FE-MED-10]**: Public pages use raw `$.ajax` and assume HTTP 200 envelopes

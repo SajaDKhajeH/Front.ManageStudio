@@ -108,6 +108,10 @@ This report presents the findings of an architectural audit and code review of t
 - **Technical Description:** `ajaxAuthCall` treats any 403 like a 401: it shows "please log in again" and calls `logout()` after one second.
 - **Impact:** Once the backend adds policy-based authorization, any forbidden action ends the whole session. Users lose unsaved work, and the real cause is hidden.
 - **Proposed Solution:** On 403, show the server message (`getApiErrorMessage`) and keep the session. Only 401 logs out.
+- **Update 2026-11-17 — resolved.**
+  - On 403 the session is kept and a single «عدم دسترسی» warning appears. It shows the server's reason when there is one, otherwise a Persian message, never the bare English "Forbidden".
+  - The shared error logger no longer adds a second toast.
+  - 401 still logs out. The backend uses 401 for expired tokens and deactivated users, so nobody is left in a dead session.
 
 ### [FE-MED-02] `ajaxAuthCall` Defects: Missing-Token Crash, GET Body, Blob Errors
 - **Priority:** Major (Medium)
@@ -115,6 +119,12 @@ This report presents the findings of an architectural audit and code review of t
 - **Technical Description:** `JSON.parse(getLocalStorage('login'))` followed by `login.token` throws a `TypeError` inside `beforeSend` when no one is logged in. `data: JSON.stringify(null)` sends `"null"` as the body of GET and DELETE requests. With `isFile`, `responseType: 'blob'` means error responses arrive as a Blob, so `responseJSON` is undefined and envelope or validation handling is skipped. The `ajaxGet` / `ajaxPost` wrappers are inconsistent (only `ajaxGet` is `async` and awaited).
 - **Impact:** Uncaught exceptions instead of a redirect to login, server messages lost on file exports, and unpredictable behaviour across about 270 call sites.
 - **Proposed Solution:** Guard a missing token by calling `logout()`, omit the body when `data == null`, parse Blob error bodies as JSON, and make the wrappers return the Promise consistently.
+- **Update 2026-11-18 — resolved.** All four points are done.
+  - A missing or corrupt login logs out instead of throwing.
+  - GET and DELETE without data send no body.
+  - File requests read the server's error text back, and never hand a failure response to the "save file" step. Before, an HTTP 200 failure would have been saved as the Excel file.
+  - The three wrappers return the Promise.
+  - The backup-export button now shows the server's real reason. Verified with real jQuery in a headless browser.
 
 ### [FE-MED-03] Personal Data and Raw Errors Logged to the Console
 - **Priority:** Major (Medium)
@@ -204,8 +214,8 @@ This report presents the findings of an architectural audit and code review of t
 | 8 | FE-HIGH-05 | Harden `web.config` + verify server copy | 0.5 day | - |
 | 9 | FE-HIGH-06 | Implement or remove missing API routes — **done 2026-11-16** | 2 days | Backend |
 | 10 | FE-HIGH-07 | Port or delete dead WebMethod pages — **done 2026-11-17** | 4 days | Backend, owner decision |
-| 11 | FE-MED-01 | 403 shows message, no logout | 0.5 day | - |
-| 12 | FE-MED-02 | Fix `ajaxAuthCall` token guard / GET body / blob errors | 1 day | FE-MED-01 |
+| 11 | FE-MED-01 | 403 shows message, no logout — **done 2026-11-17** | 0.5 day | - |
+| 12 | FE-MED-02 | Fix `ajaxAuthCall` token guard / GET body / blob errors — **done 2026-11-18** | 1 day | FE-MED-01 |
 | 13 | FE-MED-03 | Remove `console.log` of personal data | 0.5 day | - |
 | 14 | FE-MED-04 | Negative-cache + log `SpecialStudio` calls | 1 day | - |
 | 15 | FE-MED-09 | Shared storage helper enforcing expiry | 1 day | FE-LOW-01 |

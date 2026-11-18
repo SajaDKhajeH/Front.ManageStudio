@@ -42,11 +42,16 @@ using a tenant origin that exists in the `base.Tenant` table (the API resolves t
   server** (CI excludes it) — never assume the committed one is what runs.
 - **API helpers** (MasPage.Master ~4020–4104):
   - `ajaxAuthCall(method, route, data, onSuccess, onError, isAsync = true, isFile = false)` → Promise.
-    - Adds `Authorization: Bearer <login.token>` and sends a JSON body.
-    - A Result envelope arriving with a 4xx status is passed to `onSuccess`, the same as a 200 envelope.
-    - `401` triggers logout. `403` currently logs out as well (FE-MED-01).
+    - Adds `Authorization: Bearer <login.token>`; no stored login/token → handled as a 401 (logout), no request sent.
+    - Sends a JSON body only when `data` is given — pass `null` for GET/DELETE (no `"null"` body); pass `{}` for an empty POST.
+    - A Result envelope arriving with a 4xx status is passed to `onSuccess`, the same as a 200 envelope — **except for
+      `isFile` requests**: there any failure (4xx, or a 200 JSON envelope with `success:false`) goes to `onError`, with the
+      Blob body parsed into `err.responseJSON`, and `onSuccess` only ever receives the file Blob (FE-MED-02).
+    - `401` triggers logout (expired token, or a user/role deactivated since login).
+    - `403` keeps the session and shows a «عدم دسترسی» warning with the server's reason (`getForbiddenMessage`); `ajaxCallErrorLog`
+      does not toast it again (FE-MED-01). A role-hidden button is still UX only — the API decides.
     - `400 ValidationProblemDetails` shows one toast per field.
-  - Wrappers: `ajaxGet`, `ajaxPost`, `ajaxDelete`.
+  - Wrappers: `ajaxGet`, `ajaxPost`, `ajaxDelete` — all return the `ajaxAuthCall` Promise.
   - Other helpers: `isResultEnvelope`, `getApiErrorMessage`, `isJwtExpired`, `ShowError`, `ajaxCallErrorLog`.
 - **Backend contract**:
   - Commands return `{ success, message, data, errorType }`. Failures currently arrive as **HTTP 200**, because the backend has

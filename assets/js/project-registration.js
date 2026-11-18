@@ -2510,7 +2510,7 @@ function updateCustomerBalance(balance) {
 async function loadLogsAsync() {
     // SECURITY GATE: never fetch logs unless the current user is Admin.
     // The server also enforces this ([Authorize(Roles=Admin)] on /Project/GetLogs),
-    // so non-admins get 403 -> auto logout. We avoid even calling it.
+    // so non-admins would get a 403 "no access" toast. We avoid even calling it.
     if (!isAdmin(currentUserRole)) {
         renderLogs([]);
         return;

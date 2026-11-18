@@ -3965,8 +3965,10 @@
                 a.remove();
                 window.URL.revokeObjectURL(url);
             }, function (err) {
-                //ajaxCallErrorLog(err);
-                toastr.warning('شما امروز یکبار خروجی گرفته‌اید و امکان تکرار وجود ندارد.');
+                // FE-MED-02: ajaxAuthCall now parses the Blob error body, so show the server's reason
+                // (e.g. «شما امروز یکبار خروجی گرفته‌اید…») instead of assuming it. 401/403 are already handled there.
+                if (err && (err.status === 401 || err.status === 403)) { setEnable(); return; }
+                toastr.warning(getApiErrorMessage(err) || 'دریافت فایل پشتیبان انجام نشد. لحظاتی دیگر تلاش کنید.');
                 setEnable();
             }, true, true); // isFile = true
         }
@@ -4074,6 +4076,13 @@
             }
             return null;
         }
+        // Message for an HTTP 403 (FE-MED-01): the server's own text when it sent one (Result envelope `message`,
+        // ProblemDetails `detail`); never the bare English ProblemDetails `title` ("Forbidden").
+        function getForbiddenMessage(err) {
+            const json = err && err.responseJSON;
+            const text = json && (json.message || json.detail);
+            return (typeof text === 'string' && text.trim()) ? text : 'شما دسترسی لازم برای انجام این عملیات را ندارید.';
+        }
         // True when a JWT's exp claim is in the past (or the token is unreadable).
         function isJwtExpired(token) {
             try {
@@ -4084,63 +4093,116 @@
             }
         }
 
-        async function ajaxGet(route, success, error) {
-            await ajaxAuthCall('GET', route, null, success, error);
+        // Wrappers return the ajaxAuthCall Promise (FE-MED-02), so `await` / `.then` work the same for all three.
+        function ajaxGet(route, success, error) {
+            return ajaxAuthCall('GET', route, null, success, error);
         }
         function ajaxPost(route, data, success, error) {
-            ajaxAuthCall('POST', route, data, success, error);
+            return ajaxAuthCall('POST', route, data, success, error);
         }
         function ajaxDelete(route, success, error) {
-            ajaxAuthCall('DELETE', route, null, success, error);
+            return ajaxAuthCall('DELETE', route, null, success, error);
         }
         let baseUrl = '<%=Constants.BaseApiUrl%>';
 
+        // FE-MED-02: a Blob body (isFile requests) read back as JSON, or a JSON string wrapped as { message }.
+        function readBlobAsJson(blob) {
+            if (!blob || typeof blob.text !== 'function') return Promise.resolve({ json: undefined, text: '' });
+            return blob.text().then(function (text) {
+                let json;
+                try { json = text ? JSON.parse(text) : undefined; } catch (e) { json = undefined; }
+                if (typeof json === 'string') json = { message: json }; // e.g. BadRequest("…") from Tenant/ExportData
+                return { json: json, text: text };
+            }, function () { return { json: undefined, text: '' }; });
+        }
+
+        /**
+         * The one API helper (CLAUDE.md). FE-MED-02:
+         * - no stored login / token → treated like a 401 (logout), never a TypeError;
+         * - a body (and JSON content type) is sent only when `data` is given — GET/DELETE no longer send "null";
+         * - isFile: the response is a Blob; a JSON error body is parsed back into err.responseJSON, and a failure
+         *   envelope (4xx, or 200 with success:false) goes to errorCallback — never to the "save the file" callback.
+         */
         function ajaxAuthCall(method, route, data, successCallback, errorCallback, isAsync = true, isFile = false) {
-            let loginJson = getLocalStorage('login');
-            let login = JSON.parse(loginJson);
+            let login = null;
+            try { login = JSON.parse(getLocalStorage('login') || 'null'); } catch (e) { login = null; }
 
             return new Promise((resolve, reject) => {
+                function fail(err) {
+                    if (err.status) {
+                        if (err.status === 401) {
+                            logout();
+                        } else if (err.status === 403) {
+                            // FE-MED-01: 403 = "this role may not do this", not "session over" (inactive users and
+                            // invalid sessions get 401 from UserValidationMiddleware). Keep the session and the
+                            // user's unsaved work; show the server's reason when it sent one.
+                            toastr.warning(getForbiddenMessage(err), 'عدم دسترسی');
+                        } else if (err.status === 400) {
+                            if (err.responseJSON) {
+                                let errors = err.responseJSON.errors;
+                                for (const field in errors) {
+                                    toastr.warning(errors[field], field);
+                                }
+                            }
+                        }
+                    }
+                    reject(err);
+                    if (errorCallback) errorCallback(err);
+                }
+
+                if (!login || !login.token) {
+                    fail({ status: 401, statusText: 'No session', responseJSON: undefined, responseText: '' });
+                    return;
+                }
+
+                const hasBody = !isFile && data !== null && data !== undefined;
+                let nativeXhr = null;
                 $.ajax({
                     type: method,
                     url: baseUrl + route,
                     async: isAsync,
-                    data: isFile ? null : JSON.stringify(data), // اگر فایل می‌گیریم، دیتا نفرست
-                    contentType: isFile ? false : "application/json; charset=utf-8",
-                    processData: !isFile,
+                    data: hasBody ? JSON.stringify(data) : undefined,
+                    contentType: hasBody ? "application/json; charset=utf-8" : false,
+                    processData: false,
+                    xhr: function () { nativeXhr = new XMLHttpRequest(); return nativeXhr; },
                     xhrFields: isFile ? { responseType: 'blob' } : {}, // برای فایل خروجی
                     beforeSend: function (request) {
                         request.setRequestHeader("Authorization", "Bearer " + login.token);
                     },
                     success: function (data) {
+                        // A JSON body on a file request is an envelope, not the file (failures arrive as HTTP 200
+                        // while the backend keeps MapFailuresToHttpStatusCodes=false).
+                        if (isFile && data && /json/i.test(data.type || '')) {
+                            readBlobAsJson(data).then(function (parsed) {
+                                if (parsed.json && parsed.json.success === false) {
+                                    fail({ status: (nativeXhr && nativeXhr.status) || 200, responseJSON: parsed.json, responseText: parsed.text });
+                                    return;
+                                }
+                                resolve(parsed.json);
+                                if (successCallback) successCallback(parsed.json);
+                            });
+                            return;
+                        }
                         resolve(data);
                         if (successCallback) successCallback(data);
                     },
                     error: function (err) {
+                        if (isFile && !err.responseJSON && nativeXhr && nativeXhr.response instanceof Blob) {
+                            readBlobAsJson(nativeXhr.response).then(function (parsed) {
+                                err.responseJSON = parsed.json;
+                                if (!err.responseText) err.responseText = parsed.text;
+                                fail(err); // a file request never hands an envelope to the success callback
+                            });
+                            return;
+                        }
                         // Business failure returned with a 4xx status: hand it to the caller exactly like the
                         // legacy HTTP 200 envelope so existing `if (!res.success) ...` logic keeps working.
-                        if (isResultEnvelope(err.responseJSON)) {
+                        if (!isFile && isResultEnvelope(err.responseJSON)) {
                             resolve(err.responseJSON);
                             if (successCallback) successCallback(err.responseJSON);
                             return;
                         }
-                        if (err.status) {
-                            if (err.status === 401) {
-                                logout();
-                            } else if (err.status === 403) {
-                                toastr.warning('شما دسترسی لازم برای مشاهده این صفحه را ندارید! لطفاً مجدد وارد شوید');
-                                setTimeout(logout, 1001);
-                            } else if (err.status === 400) {
-                                if (err.responseJSON) {
-                                    let errors = err.responseJSON.errors;
-                                    for (const field in errors) {
-                                        toastr.warning(errors[field], field);
-                                    }
-                                }
-
-                            }
-                        }
-                        reject(err);
-                        if (errorCallback) errorCallback(err);
+                        fail(err);
                     }
                 });
             });
@@ -5062,6 +5124,10 @@
             console.log(err.responseText);
             // 400 validation errors (with `errors`) are already toasted per field by ajaxAuthCall.
             if (err.status === 400 && err.responseJSON && err.responseJSON.errors) {
+                return;
+            }
+            // 403 is already toasted by ajaxAuthCall (FE-MED-01); don't add a second, generic error.
+            if (err.status === 403) {
                 return;
             }
             toastr.error(getApiErrorMessage(err) || 'خطایی در ارسال درخواست رخ داده. لحظاتی دیگر تلاش کنید');
