@@ -107,7 +107,7 @@ IDs: `FE-CRIT-*` critical, `FE-HIGH-*` high, `FE-MED-*` medium, `FE-LOW-*` low. 
   - **Backend Impact**: None (backend output stays raw; escaping is the renderer's job).
   - **Related**: FE-CRIT-02, FE-LOW-01
 
-- [ ] **[FE-HIGH-02]**: `toastr` renders server messages as HTML
+- [x] **[FE-HIGH-02]**: `toastr` renders server messages as HTML
   - **Priority & Layer**: [HIGH] — Client (global notification settings)
   - **Files & Lines**: `MasPage.Master:3997`, `Login.aspx`, `Panels/Customer/*.aspx` (`toastr.options` never sets `escapeHtml: true`); `r.aspx` (`alert(res.message)`)
   - **Problem Analysis**: `res.message` and validation errors are shown as HTML, so any server message containing user data becomes an XSS sink.
@@ -115,6 +115,12 @@ IDs: `FE-CRIT-*` critical, `FE-HIGH-*` high, `FE-MED-*` medium, `FE-LOW-*` low. 
     1. Set `escapeHtml: true` in every `toastr.options` block.
     2. Keep it on permanently (CLAUDE.md guardrail).
   - **Backend Impact**: None.
+  - **Status**: ✅ **Resolved 2026-11-18.**
+    - `MasPage.Master` `toastr.options` now sets `"escapeHtml": true`. That covers every staff page and every v2/v3 module, because they all load through the master page.
+    - `Login.aspx` and `Panels/Customer/CustomerLogin.aspx` are the only other pages that use toastr. Both now set `toastr.options.escapeHtml = true` at the top of their script.
+    - No toast relies on HTML markup: a scan for `toastr.*(` calls with tags or template strings found none, so nothing renders differently except injected markup.
+    - `r.aspx` `alert(res.message)` is plain text, so it is not an HTML sink; it is replaced with in-page messages under FE-MED-10.
+    - Verified in headless Edge with the bundled toastr 2.1.4: a message and title containing `<img onerror>` / `<b>` are shown as text, with 0 injected elements. `aspnet_compiler` exit 0.
   - **Related**: FE-HIGH-01
 
 - [ ] **[FE-HIGH-03]** (**NEW**): Unvalidated redirects on the public `r.aspx` page

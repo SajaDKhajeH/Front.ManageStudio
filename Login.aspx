@@ -198,6 +198,7 @@
 </html>
 <script type="text/javascript">
     let baseUrl = '<%=Constants.BaseApiUrl%>';
+    toastr.options.escapeHtml = true;
 
     function LoginToPortal() {
         var username = $("#username").val();
