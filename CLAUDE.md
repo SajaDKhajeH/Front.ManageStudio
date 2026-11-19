@@ -138,3 +138,7 @@ using a tenant origin that exists in the `base.Tenant` table (the API resolves t
   - `grep` for links and redirects to it, including the role → landing page map in `Login.aspx` `redirectPageByRole`.
   - Run the `aspnet_compiler` check.
   - Note in the PR that the file must also be deleted on the production server, because CI never removes files (FE-HIGH-04).
+
+## Context & Navigation
+- For deep architectural questions, complex refactoring, or dependency analysis, refer to `../graphify-out/GRAPH_REPORT.md`.
+- Use the map defined in `GRAPH_REPORT.md` to identify which files or modules are relevant to your current task before reading the full codebase.
