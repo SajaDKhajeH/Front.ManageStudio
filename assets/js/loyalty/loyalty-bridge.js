@@ -15,7 +15,7 @@ function getFamilyId(kind){
 function attach(box,kind){if(!box||box.querySelector('.lc-bridge'))return;
  let host=box.querySelector('.modal-header')||box;
  const holder=d.createElement('div');holder.className='lc-bridge';
- holder.innerHTML='<a href="LoyaltyMembers.aspx" aria-label="بازکردن باشگاه مشتریان">✦ '+known[kind].label+'</a><span>بررسی موجودی و اعمال تخفیف، پس از اتصال API باشگاه فعال می‌شود.</span>';
+ holder.innerHTML='<a href="LoyaltyMembers.aspx" aria-label="بازکردن باشگاه مشتریان">✦ '+known[kind].label+'</a><span>موجودی اعتبار و امتیاز در پرونده باشگاه دیده می‌شود (استفاده از اعتبار در فاکتور هنوز فعال نیست).</span>';
  host.insertAdjacentElement('afterend',holder);
  const link=holder.querySelector('a');link.addEventListener('click',function(e){const familyId=getFamilyId(kind);if(familyId){e.preventDefault();w.location.href='LoyaltyMembers.aspx?familyId='+encodeURIComponent(familyId)}});
 }

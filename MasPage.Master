@@ -6017,9 +6017,9 @@
 
     </script>
 
-    <script src="assets/js/loyalty/loyalty-config.js?v=2"></script>
-    <script src="assets/js/loyalty/loyalty-feature.js?v=2"></script>
-    <script src="assets/js/loyalty/loyalty-family.js?v=2"></script>
-    <script src="assets/js/loyalty/loyalty-bridge.js?v=2"></script>
+    <script src="assets/js/loyalty/loyalty-config.js?v=3"></script>
+    <script src="assets/js/loyalty/loyalty-feature.js?v=3"></script>
+    <script src="assets/js/loyalty/loyalty-family.js?v=3"></script>
+    <script src="assets/js/loyalty/loyalty-bridge.js?v=3"></script>
 </body >
 </html >

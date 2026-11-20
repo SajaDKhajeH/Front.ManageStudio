@@ -354,3 +354,18 @@ Source: `CRITICAL_FIXES_TRACKER.md` (audit of `../frontend`, 2026-11-15), every 
 - Server Helpers: `App_Code/SpecialStudio.cs`, `App_Code/MyHttpClient.cs`
 - Architecture: duplicated helpers, dead assets / code-behinds
 - Build/test baseline: `aspnet_compiler` not run (read-only audit); no automated tests. XSS fixes: test with a family title such as `<img src=x onerror=alert(1)>` created via anonymous online booking.
+
+---
+
+## [FEATURE] Customer Loyalty Club pages wired to the API (2026-11-20)
+
+Backend counterpart: `../backend/TaskList.md` **LOY-01…LOY-07**.
+
+- [x] **[FE-LOY-01]** `assets/js/loyalty/loyalty-app.js` rewritten: no sample data / `localStorage`; Dashboard, Members (search/filter/paging + member file), Campaigns (list, wizard create, activate/deactivate), Transactions (ledger + referral report, admin balance adjustment with family search), Settings (load/save) all call `/Loyalty/*` through `ajaxAuthCall`. Request serials on lists, buttons disabled while submitting, API text escaped, delegated `data-action` handlers, currency unit from `getCurrency()`. Admin-only buttons are UX only (API enforces).
+- [x] **[FE-LOY-02]** `loyalty-config.js` → `demo:false`; `loyalty-feature.js` reads `GET /Setting/LoyaltyClubEnabled` (any staff role) instead of the Admin-only `/Setting/StudioSettings`.
+- [x] **[FE-LOY-03]** `loyalty-family.js`: referrer search → `GET /Loyalty/EligibleReferrers` (debounced, serial-guarded); MasPage already sends `referredByFamilyId` on create when the club is on.
+- [x] **[FE-LOY-04]** `Settings.aspx` switch now persists `settings.loyaltyClubEnabled` via `/Setting/StudioSettings` (no frontend change needed; verified against the backend contract).
+- [x] Cache busting: `loyalty-*.js?v=3`, CSS `v=2` (Loyalty pages + MasPage), `Constants.Version` → `2026.11.20.1`. `node --check` passes on all loyalty scripts.
+- [ ] **[FE-LOY-05]** Browser verification against a local `Studio.Api` with the migration applied (not yet done: owner to run pages as Admin and Secretary, create/activate a campaign, adjust a balance, register a family with a referrer).
+- [ ] **[FE-LOY-06]** Deferred with LOY-06: invoice/payment credit redemption UI (bridge links stay read-only), coupon display beyond the member file.
+- [ ] **[FE-LOY-07]** `Guide/LoyaltyGuide.html` still says "نسخه آزمایشی"; update wording once the reward engine ships. Deploy note: `assets/**` is not deployed by CI (FE-HIGH-04) — copy the JS/CSS by hand.
