@@ -292,7 +292,7 @@ IDs: `FE-CRIT-*` critical, `FE-HIGH-*` high, `FE-MED-*` medium, `FE-LOW-*` low. 
 
 ### Server Helpers (`App_Code`)
 
-- [ ] **[FE-MED-04]** (**NEW**): Sync-over-async API calls during page render, uncached failures, `Origin` from client `Host`
+- [x] **[FE-MED-04]** (**NEW**): Sync-over-async API calls during page render, uncached failures, `Origin` from client `Host`
   - **Priority & Layer**: MEDIUM — Server helpers (Tech / Perf)
   - **Files & Lines**: `App_Code/SpecialStudio.cs` (`StudioName`, `Enamad`), `App_Code/MyHttpClient.cs` (`GetRawSync` → `.GetAwaiter().GetResult()`, 15 s timeout)
   - **Problem Analysis**: Every page header calls the API synchronously; failures are swallowed by an empty `catch` and not cached, so every render retries while the API is down (thread-pool starvation). `Origin` is built from the client-controlled `Host` header.
@@ -301,6 +301,7 @@ IDs: `FE-CRIT-*` critical, `FE-HIGH-*` high, `FE-MED-*` medium, `FE-LOW-*` low. 
     2. Short timeout; log the error.
     3. Accept only configured hosts.
   - **Backend Impact**: None.
+  - **Status**: ✅ **Resolved 2026-11-20** (`aspnet_compiler` exit 0). `SpecialStudio`: failures are negative-cached for 2 min (success 30 min) — previously a failed lookup returned `""` and was cached for the full 30 min; Enamad failures were not cached at all. `MyHttpClient.GetRawSync` takes a per-call timeout (5 s for the header lookups, was 15 s) and logs route + exception type via `Trace` (no bodies). Host is validated by `SpecialStudio.IsAllowedHost`: new `appSettings` key `AllowedHosts` (comma list, `*.domain` wildcard); disallowed hosts never reach the API and are not cached. **Server step:** the production `web.config` is hand-maintained — add `AllowedHosts` with the real tenant hosts; until then it falls back to a plain-DNS-name check (so nothing breaks, but the allow-list is not enforced). The blocking `.GetAwaiter().GetResult()` remains (header properties are synchronous) but is now bounded by the 5 s timeout and the cache.
 
 ---
 
