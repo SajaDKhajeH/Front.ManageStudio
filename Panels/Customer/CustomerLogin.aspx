@@ -378,7 +378,7 @@
         } else if (role == 'Secretary') {
             //GoToPage = AdakDB.Db.usp_Page_Select(LoginId).ToList().Where(x => (x.P_ShowOnMenu ?? false) && x.HasPermission == 1).ToList().OrderBy(b => b.P_Sort).FirstOrDefault().P_Url;
         } else if (role == 'Photographer') {
-            redirectPage = 'AddFamilyFromHospital.aspx';
+            redirectPage = 'Dashboard.aspx'; // AddFamilyFromHospital.aspx was deleted (FE-LOW-02)
         } else if (role == 'DesignSupervisor' || role == 'Designer') {
             redirectPage = 'DesignerProcessPhoto.aspx';
         }

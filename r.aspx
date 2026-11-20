@@ -463,7 +463,7 @@
         } else if (isEditTeam(role)) {
             redirectPage = 'EditorProcessVideo.aspx';
         } else if (role == 'Photographer') {
-            redirectPage = 'AddFamilyFromHospital.aspx';
+            redirectPage = 'Dashboard.aspx'; // AddFamilyFromHospital.aspx was deleted (FE-LOW-02)
         } else {
             logout();
             return;

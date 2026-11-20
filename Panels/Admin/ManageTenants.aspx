@@ -326,9 +326,6 @@
             alert('in dev ...');
         }
 
-        function GoToAddEditFactor(id) {
-            window.open("AddEditFactor.aspx?id=" + id, '_blank');
-        }
 
     </script>
 
