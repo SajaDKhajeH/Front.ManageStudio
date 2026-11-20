@@ -159,7 +159,7 @@ IDs: `FE-CRIT-*` critical, `FE-HIGH-*` high, `FE-MED-*` medium, `FE-LOW-*` low. 
     3. Reduce `maxRequestLength`.
     4. Verify the production server copy.
   - **Backend Impact**: None.
-  - **Status**: ⚠️ **Verify server**.
+  - **Status**: ✅ **Repo side done 2026-11-20** · ⚠️ **server step still required** (box stays unticked until done). Committed `web.config`: `debug="false"`, `customErrors="RemoteOnly"`, `enableVersionHeader="false"`, `maxRequestLength` 10 MB (+ `maxAllowedContentLength` 10 MB; uploads go through the API, `Handler.ashx` is gone), `X-Powered-By` removed, headers `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: strict-origin-when-cross-origin`, `Content-Security-Policy: frame-ancestors 'self'`. **Not done on purpose:** a full script CSP (pages rely on inline `<script>` blocks — needs a nonce/refactor first) and HSTS (enable in IIS/host once HTTPS-only is confirmed). **Server step:** `web.config` is excluded from CI, so apply the same values to the hand-maintained production copy (keep its real `ApiBaseUrl`) and confirm with a response-header check.
 
 ### API Integration
 
