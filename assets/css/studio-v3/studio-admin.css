@@ -195,3 +195,6 @@
 }
 .studio-admin .f2-family-table td.f2-phone { direction:ltr; text-align:right!important; }
 .studio-admin .f2-family-table td.f2-timestamp { direction:ltr; text-align:right!important; }
+
+/* Fix: #kt_post is a flex row; without min-width:0 the wide table made the whole page overflow (RTL: off-screen to the left), hiding header/pagination buttons. */
+#kt_post:has(.studio-admin),#kt_content_container:has(.studio-admin){min-width:0;max-width:100%}
