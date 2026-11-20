@@ -369,3 +369,22 @@ Backend counterpart: `../backend/TaskList.md` **LOY-01…LOY-07**.
 - [ ] **[FE-LOY-05]** Browser verification against a local `Studio.Api` with the migration applied (not yet done: owner to run pages as Admin and Secretary, create/activate a campaign, adjust a balance, register a family with a referrer).
 - [ ] **[FE-LOY-06]** Deferred with LOY-06: invoice/payment credit redemption UI (bridge links stay read-only), coupon display beyond the member file.
 - [ ] **[FE-LOY-07]** `Guide/LoyaltyGuide.html` still says "نسخه آزمایشی"; update wording once the reward engine ships. Deploy note: `assets/**` is not deployed by CI (FE-HIGH-04) — copy the JS/CSS by hand.
+
+## [FEATURE] Customer Survey pages wired to the API (started 2026-11-20)
+
+Backend counterpart: `../backend/TaskList.md` **SVY-01…SVY-05** (phase 1) and **SVY-P2-\*/SVY-P3-\*** (not started).
+
+### Phase 1 — Settings, Templates (draft → publish → history), Rules — DONE
+
+- [x] **[FE-SVY-01]** New `assets/js/survey/survey-api.js` (`window.StudioSurveyApi`): thin wrapper over `ajaxAuthCall` for `/SurveySetting/*`, `/SurveyTemplate/*`, `/SurveyRule/*` and `/User/GetAllUsers`; numeric-enum ⇄ UI-key maps; mutations always send a JSON body (`{}` when empty — the API consumes `application/json` only).
+- [x] **[FE-SVY-02]** `survey-app.js` live mode (`demo:false`): `SurveyTemplates`, `SurveyRules`, `SurveySettings` load from the API (serial-guarded loader, loading and retry states), adapt DTOs to the existing view shape, and submit through the API with the button disabled until the response; failures show the server `message`. Demo mode is unchanged. Live state starts empty (never `fresh()` demo data).
+- [x] **[FE-SVY-03]** Settings: follow-up assignee is now a real staff `<select>` (`/User/GetAllUsers`) and saves `followupAssigneeUserId`; client check now also requires `{SurveyLink}` in the reminder text. Version history loads on demand (`GET /SurveyTemplate/GetVersions`). Demo-only controls (invitation tables, «تست گردش‌کار», invitation counts) are hidden in live mode.
+- [x] **[FE-SVY-04]** Pages `Survey{Dashboard,Guide,Reports,Responses,Rules,Settings,Templates}.aspx` load `survey-api.js`; cache bust `survey-*.js?v=3`. `node --check` passes on both scripts.
+- [x] Pages not yet backed by an API (`SurveyDashboard`, `SurveyResponses`, `SurveyReports`) keep the «اتصال API انجام نشده» placeholder — live mode blocks their actions instead of showing demo data.
+- [ ] **[FE-SVY-05]** Browser verification against a local `Studio.Api` with migrations `AddSurveyConfiguration` + `AddSurveyPages` applied, as Admin and Secretary (Secretary must get 403 on Settings save): create template → edit draft → publish → history → create rule → save settings. **Not done — no browser/DB run in this session.**
+- [ ] **[FE-SVY-06]** Grant the new survey pages to roles (permissions screen) so the menu entries appear; `aspnet_compiler` check not run (only `.aspx` script tags changed). Deploy note: `assets/**` is not deployed by CI (FE-HIGH-04) — copy `survey-api.js`, `survey-app.js` by hand.
+
+### Phase 2 / 3 — NOT STARTED (blocked on backend SVY-P2/P3)
+
+- [ ] **[FE-SVY-P2-01]** Wire `SurveyDashboard`, `SurveyResponses` (invitations, approve, show link, follow-ups, answer detail) and the public `Survey.aspx?token=` form (`ajax` without the staff token — needs a public-call helper; do not reuse the staff `ajaxAuthCall`). Remove the demo-only simulate / process-queue buttons.
+- [ ] **[FE-SVY-P3-01]** Wire `SurveyReports` (server-side filters + CSV via `isFile` download).
