@@ -277,11 +277,16 @@
                             return;
                         }
                         if (isMultiRole) {
-                            let html = '';
+                            const rolesBox = $('#table-roles').empty();
                             roles.forEach(x => {
-                                html += `<button onclick="$('#roleSelectorModal').modal('hide');redirectPageByRole('${x.name}');" class="btn btn-secondary" style="margin:10px">${x.title}</button>`;
+                                $('<button type="button" class="btn btn-secondary" style="margin:10px"></button>')
+                                    .text(x.title)
+                                    .on('click', function () {
+                                        $('#roleSelectorModal').modal('hide');
+                                        redirectPageByRole(x.name);
+                                    })
+                                    .appendTo(rolesBox);
                             });
-                            $('#table-roles').html(html);
                             $('#roleSelectorModal').modal('show');
                             resolve(res);
                             return;
@@ -409,11 +414,11 @@
             ajaxGet('/Setting/StudioName', function (res) {
                 name = res;
                 saveLocalStorage('studioName', name, 1);
-                $('#studioName').html(name);
+                $('#studioName').text(name);
             });
             return;
         }
-        $('#studioName').html(name);
+        $('#studioName').text(name);
 
     }
     function ajaxGet(route, success, error) {

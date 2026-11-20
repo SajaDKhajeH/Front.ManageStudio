@@ -297,8 +297,8 @@
                         window.location.href = data.redirectUrl;
                         return;
                     } else {
-                        $('#lblTitle').html(data.title);
-                        $('#lblPrice').html(data.priceUnitText);
+                        $('#lblTitle').text(data.title || '');
+                        $('#lblPrice').text(data.priceUnitText || '');
                     }
 
                 }

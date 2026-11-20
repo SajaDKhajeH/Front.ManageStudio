@@ -938,7 +938,7 @@
             const defaultOption = '<option value="">انتخاب تدوینگر</option>';
             await ajaxGet('/User/GetAllEditors', function (items) {
                 let options = items.map(item =>
-                    `<option value='${item.id}'>${item.title}</option>`
+                    `<option value='${escapeHtml(item.id)}'>${escapeHtml(item.title)}</option>`
                 ).join('');
                 $('#filter_Editor').html(defaultOption + options);
             });

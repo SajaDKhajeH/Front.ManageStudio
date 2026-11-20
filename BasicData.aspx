@@ -1561,7 +1561,7 @@
 
         function fillTagGroupsCombo(selectEl, callback) {
             ajaxGet('/TagGroup/GetAll', function (items) {
-                let opts = items.map(g => `<option value='${g.id}'>${g.title}</option>`).join('');
+                let opts = items.map(g => `<option value='${escapeHtml(g.id)}'>${escapeHtml(g.title)}</option>`).join('');
                 selectEl.html(opts);
                 if (callback) callback();
             });
@@ -1569,7 +1569,7 @@
         function fillHallLocationCombo(selectedId, callback) {
             ajaxGet('/BasicData/Locations', function (items) {
                 let opts = `<option value=''>انتخاب کنید</option>` +
-                    items.map(l => `<option value='${l.id}'>${l.title}</option>`).join('');
+                    items.map(l => `<option value='${escapeHtml(l.id)}'>${escapeHtml(l.title)}</option>`).join('');
                 $('#d_hall_location').html(opts);
                 if (selectedId) $('#d_hall_location').val(selectedId.toString());
                 if (callback) callback();
@@ -1578,7 +1578,7 @@
         function fillHallProjectTypeCombo(selectedId, callback) {
             ajaxGet('/BasicData/ProjectTypes', function (items) {
                 let opts = `<option value=''>ندارد</option>` +
-                    items.map(p => `<option value='${p.id}'>${p.title}</option>`).join('');
+                    items.map(p => `<option value='${escapeHtml(p.id)}'>${escapeHtml(p.title)}</option>`).join('');
                 $('#d_hall_projecttype').html(opts);
                 if (selectedId) $('#d_hall_projecttype').val(selectedId.toString());
                 if (callback) callback();
@@ -1604,17 +1604,17 @@
         function fillCmbCategories(callback) {
             ajaxGet('/BasicData/GetCategories', function (items) {
                 let options = items.map(item =>
-                    `<option value='${item.id}'>${item.title}</option>`
+                    `<option value='${escapeHtml(item.id)}'>${escapeHtml(item.title)}</option>`
                 ).join('');
 
-                options += `<option value='${ProjectStatus}'>وضعیت پروژه</option>`;
+                options += `<option value='${escapeHtml(ProjectStatus)}'>وضعیت پروژه</option>`;
                 $("#d_Typeid").html(options);
 
-                options += `<option value='${TagGroup}'>گروه تگ</option>`;
-                options += `<option value='${TagConst}'>تگ</option>`;
-                options += `<option value='${NotificationTemplate}'>متن پیشفرض پیام ها</option>`;
+                options += `<option value='${escapeHtml(TagGroup)}'>گروه تگ</option>`;
+                options += `<option value='${escapeHtml(TagConst)}'>تگ</option>`;
+                options += `<option value='${escapeHtml(NotificationTemplate)}'>متن پیشفرض پیام ها</option>`;
                 $("#filter_typeId").html(options);
-                let modalOpts = $("#d_Typeid").html() + `<option value='${TagGroup}'>گروه تگ</option>` + `<option value='${TagConst}'>تگ</option>`;
+                let modalOpts = $("#d_Typeid").html() + `<option value='${escapeHtml(TagGroup)}'>گروه تگ</option>` + `<option value='${escapeHtml(TagConst)}'>تگ</option>`;
                 $("#d_Typeid").html(modalOpts);
 
 
@@ -1817,7 +1817,7 @@
             let filterCombo = $('#filter_tagGroupId');
             ajaxGet('/TagGroup/GetAll', function (items) {
                 let opts = `<option value=''>همه گروه‌ها</option>`;
-                opts += items.map(g => `<option value='${g.id}'>${g.title}</option>`).join('');
+                opts += items.map(g => `<option value='${escapeHtml(g.id)}'>${escapeHtml(g.title)}</option>`).join('');
                 filterCombo.html(opts);
             });
         }

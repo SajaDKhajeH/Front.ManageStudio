@@ -220,12 +220,6 @@ function addNewProjectTime() {
         }
     }, 100);
 }
-function escapeHtml(str) {
-    return String(str == null ? '' : str)
-        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-}
-function escapeAttr(str) { return escapeHtml(str); }
 function renderProjectTime(timeData) {
     const container = document.getElementById('projectTimesContainer');
     const index = projectTimes.indexOf(timeData);

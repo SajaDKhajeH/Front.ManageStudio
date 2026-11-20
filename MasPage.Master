@@ -3235,7 +3235,7 @@
         async function fillPhotoTopicsForSchedule() {
             await ajaxGet('/BasicData/ProjectTypes', function (items) {
                 let options = items.map(item =>
-                    `<option value='${item.id}'>${item.title}</option>`
+                    `<option value='${escapeHtml(item.id)}'>${escapeHtml(item.title)}</option>`
                 ).join('');
                 $('#turn_Type').html(options);
             });
@@ -3244,7 +3244,7 @@
             const defaultOption = '<option value="">انتخاب لوکیشن</option>';
             await ajaxGet('/BasicData/Locations', function (items) {
                 let options = items.map(item =>
-                    `<option value='${item.id}'>${item.title}</option>`
+                    `<option value='${escapeHtml(item.id)}'>${escapeHtml(item.title)}</option>`
                 ).join('');
                 $('#turn_Location').html(defaultOption + options);
             });
@@ -3259,7 +3259,7 @@
                 const selectedId = $('#turn_project').attr('selected-id');
                 await ajaxGet(`/Project/GetAllProjects?familyId=${familyId}`, function (items) {
                     let options = items.map(item =>
-                        `<option ${(item.id == selectedId ? 'selected' : '')} value='${item.id}'>${item.title}</option>`
+                        `<option ${(item.id == selectedId ? 'selected' : '')} value='${escapeHtml(item.id)}'>${escapeHtml(item.title)}</option>`
                     ).join('');
                     $('#turn_project').html(defaultOption + options);
                     $('#turn_project').attr('selected-id', 0);
@@ -4385,7 +4385,7 @@
             const defaultOption = '<option value="">انتخاب نحوه آشنایی</option>';
             await ajaxGet('/BasicData/DiscoveryMethods', function (items) {
                 let options = items.map(item =>
-                    `<option value='${item.id}'>${item.title}</option>`
+                    `<option value='${escapeHtml(item.id)}'>${escapeHtml(item.title)}</option>`
                 ).join('');
                 options = defaultOption + options;
                 $('#f_InviteType').html(options);
@@ -4426,7 +4426,7 @@
         function fillPayTypeMaster() {
             ajaxGet('/BasicData/PayTypes', function (items) {
                 let options = items.map(item =>
-                    `<option value='${item.id}'>${item.title}</option>`
+                    `<option value='${escapeHtml(item.id)}'>${escapeHtml(item.title)}</option>`
                 ).join('');
                 $('#pay_PaidType').html(options);
             });
@@ -4434,7 +4434,7 @@
         function fillCashBankMaster() {
             ajaxGet('/BasicData/FundAndBanks', function (items) {
                 let options = items.map(item =>
-                    `<option value='${item.id}'>${item.title}</option>`
+                    `<option value='${escapeHtml(item.id)}'>${escapeHtml(item.title)}</option>`
                 ).join('');
                 $('#pay_Cash_A_Bank').html(options);
             });
@@ -4673,7 +4673,7 @@
             scheduleCancelingId = id;
             await ajaxGet('/BasicData/GetCancelScheduleReasons', function (items) {
                 let options = items.map(item =>
-                    `<option value='${item.id}'>${item.title}</option>`
+                    `<option value='${escapeHtml(item.id)}'>${escapeHtml(item.title)}</option>`
                 ).join('');
                 $('#cmb-cancel-reason').html(options);
             });
@@ -5184,7 +5184,7 @@
                 ajaxGet('/InvoiceChange/GetAll' + query, function (items) {
                     document.getElementById('logList').innerHTML = items.map(item => `
                  <li class='log-item'>
-                         <span class='log-text'>${item.title}</span>
+                         <span class='log-text'>${escapeHtml(item.title)}</span>
                       </li>
                  `).join("");
                     getLogs = true;
@@ -5298,10 +5298,10 @@
                 total += item.price * item.count;
                 const row = document.createElement("tr");
                 row.innerHTML = `
-             <td>${item.productGroupTitle}-${item.productTitle}</td>
-             <td><input type="number" value="${item.count}" min="1" max="100" onchange="updateCount(${index}, this.value)"></td>
-             <td><input type="text" value="${CurrencyFormatted(item.price)}" onkeyup="TextFormatPrice(this)" onchange="updateFee(${index}, this.value)" min="1" max="100000000"></td>
-             <td><input type="text" value="${(item.desc || '').replaceAll('"', '&quot;')}" onchange="updateDesc(${index}, this.value)"></td>
+             <td>${escapeHtml(item.productGroupTitle)}-${escapeHtml(item.productTitle)}</td>
+             <td><input type="number" value="${escapeHtml(item.count)}" min="1" max="100" onchange="updateCount(${index}, this.value)"></td>
+             <td><input type="text" value="${escapeHtml(CurrencyFormatted(item.price))}" onkeyup="TextFormatPrice(this)" onchange="updateFee(${index}, this.value)" min="1" max="100000000"></td>
+             <td><input type="text" value="${escapeHtml(item.desc || '')}" onchange="updateDesc(${index}, this.value)"></td>
              <td><button class="btn btn-danger" onclick="removeItem(${index})">حذف</button></td>
          `;
                 tbody.appendChild(row);
@@ -5490,12 +5490,15 @@
     <script>
         function fillProductGroupsAsync(callback) {
             ajaxGet('/BasicData/ProductGroups', function (items) {
-                const options = items.map(item =>
-                    `<button class='button' onclick='toggleChildButtons(this,"${item.id}")'>${item.title}</button>
-                 <div id='product-group-${item.id}' class='child-buttons'>
-                 </div>`
-                ).join('');
-                $("#divProductGroups").html(options);
+                const box = $("#divProductGroups").empty();
+                items.forEach(item => {
+                    const groupId = String(item.id);
+                    $("<button type='button' class='button'></button>")
+                        .text(item.title)
+                        .on('click', function () { toggleChildButtons(this, groupId); })
+                        .appendTo(box);
+                    $("<div class='child-buttons'></div>").attr('id', 'product-group-' + groupId).appendTo(box);
+                });
                 callback();
             });
         }
@@ -5508,21 +5511,22 @@
             }
 
             if (productsOfGroup.has(groupId)) {
-                $('#product-group-' + groupId).html(productsOfGroup.get(groupId));
+                $(childButtons).empty().append(productsOfGroup.get(groupId));
                 childButtons.style.display = "block";
                 return;
             }
 
-            let groupHtml = '';
             let query = `?groupId=${groupId}`;
             ajaxGet('/Product/GetAllProducts' + query, function (items) {
 
                 hideProgress();
-                groupHtml = items.map(item =>
-                    `<button class='child-button' onclick='addItem("${item.id}",${item.salePrice},"${item.title}","${item.groupTitle}")'>${item.title}</button>`
-                ).join('');
-                productsOfGroup.set(groupId, groupHtml);
-                $('#product-group-' + groupId).html(groupHtml);
+                const buttons = items.map(item =>
+                    $("<button type='button' class='child-button'></button>")
+                        .text(item.title)
+                        .on('click', function () { addItem(String(item.id), Number(item.salePrice) || 0, item.title, item.groupTitle); })
+                );
+                productsOfGroup.set(groupId, buttons);
+                $(childButtons).empty().append(buttons);
                 childButtons.style.display = "block";
             }, function () {
                 hideProgress();

@@ -30,6 +30,18 @@ function convertEnglishToPersianNumbers(englishNumber) {
     );
 }
 
+/*
+ * Shared HTML escape (FE-HIGH-01). Use it for every API / user value that goes into an HTML string
+ * (.html(), innerHTML, insertAdjacentHTML, '<option>…'). Safe in element text and quoted attribute values,
+ * never inside inline event handlers (onclick="…") — use data-* attributes there.
+ */
+function escapeHtml(value) {
+    return String(value == null ? '' : value).replace(/[&<>"'`]/g, function (ch) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;' }[ch];
+    });
+}
+function escapeAttr(value) { return escapeHtml(value); }
+
 
 
 

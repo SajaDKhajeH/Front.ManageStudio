@@ -113,7 +113,7 @@
             </div>
             <div class="divider"></div>
             <h4>متن قوانین:</h4>
-            <p id="rulesText">
+            <p id="rulesText" style="white-space: pre-line">
                 -
             </p>
             <div class="divider"></div>
@@ -173,9 +173,9 @@
             if (res.success) {
                 let data = res.data;
                 if (data.type === 'RulesAcceptance') {
-                    $('#rulesText').html(data.text);
+                    $('#rulesText').text(data.text || '');
                     document.getElementById('customer-name').textContent = data.data.customerName;
-                    $('#studioName').html(data.data.studioName);
+                    $('#studioName').text(data.data.studioName || '');
 
                     if (data.data.accepted) {
                         document.getElementById('agree-checkbox').style.display = 'none';
@@ -185,7 +185,7 @@
                         document.getElementById('acceptance-date').textContent = convertEnglishToPersianNumbers(data.data.acceptedTime);
                     }
                 } else if (data.type === 'Payment') {
-                    window.location.href = `/r?r=${token}`;
+                    window.location.href = '/r?r=' + encodeURIComponent(token);
                 }
             } else {
                 alert(res.message);

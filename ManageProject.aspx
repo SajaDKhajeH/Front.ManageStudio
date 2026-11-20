@@ -664,8 +664,8 @@
 
             // تولید گزینه‌های دراپ‌داون وضعیت
             const statusOptionsHtml = statuses.map(s => `
-        <option value="${s.key}" ${selectedListStatusFilter == s.key ? 'selected' : ''}>
-            ${s.label}
+        <option value="${escapeHtml(s.key)}" ${selectedListStatusFilter == s.key ? 'selected' : ''}>
+            ${escapeHtml(s.label)}
         </option>
     `).join('');
             container.innerHTML = `
@@ -677,7 +677,7 @@
                         <i class="bi bi-funnel text-primary fs-5"></i>
                         <span class="fw-bold text-gray-700 fs-7">فیلتر بر اساس وضعیت:</span>
                         <select class="form-select form-select-sm" style="width: 200px; border-radius: 8px;" onchange="onListStatusFilterChanged(this.value)">
-                            <option value="all" ${selectedListStatusFilter === 'all' ? 'selected' : ''}>همه وضعیت‌ها (${allProjects.length})</option>
+                            <option value="all" ${selectedListStatusFilter === 'all' ? 'selected' : ''}>همه وضعیت‌ها (${escapeHtml(allProjects.length)})</option>
                             ${statusOptionsHtml}
                         </select>
                     </div>
@@ -1288,7 +1288,7 @@
             const defaultOption = '<option value="">انتخاب علت عدم موفقیت</option>';
             ajaxGet('/BasicData/FailedProjectReasons', function (items) {
                 let options = items.map(item =>
-                    `<option value='${item.id}'>${item.title}</option>`
+                    `<option value='${escapeHtml(item.id)}'>${escapeHtml(item.title)}</option>`
                 ).join('');
                 $('#failedReasonSelect').html(defaultOption + options);
             });
@@ -1792,7 +1792,7 @@
             const defaultOption = '<option value="">تدوینگر</option>';
             await ajaxGet('/User/GetAllEditors', function (items) {
                 let options = items.map(item =>
-                    `<option value='${item.id}'>${item.title}</option>`
+                    `<option value='${escapeHtml(item.id)}'>${escapeHtml(item.title)}</option>`
                 ).join('');
                 $('#filter_StepEditorVideo').html(defaultOption + options);
             });
@@ -1801,7 +1801,7 @@
             const defaultOption = '<option value="">مرحله آماده سازی فیلم</option>';
             await ajaxGet('/BasicData/GetEditorSteps', function (items) {
                 const options = items.map(item =>
-                    `<option value="${item.id}">${item.title}</option>`
+                    `<option value="${escapeHtml(item.id)}">${escapeHtml(item.title)}</option>`
                 ).join('');
                 $('#filter_StepVideo').html(defaultOption + options);
             });
@@ -1810,7 +1810,7 @@
             const defaultOption = '<option value="">روتوش کار</option>';
             await ajaxGet('/User/GetAllDesigners', function (items) {
                 let options = items.map(item =>
-                    `<option value='${item.id}'>${item.title}</option>`
+                    `<option value='${escapeHtml(item.id)}'>${escapeHtml(item.title)}</option>`
                 ).join('');
                 $('#filter_StepDesignerPic').html(defaultOption + options);
 
@@ -1822,7 +1822,7 @@
             const defaultOption = '<option value="">مرحله آماده سازی عکس</option>';
             await ajaxGet('/BasicData/GetDesignerSteps', function (items) {
                 const options = items.map(item =>
-                    `<option value="${item.id}">${item.title}</option>`
+                    `<option value="${escapeHtml(item.id)}">${escapeHtml(item.title)}</option>`
                 ).join('');
                 $('#filter_StepPic').html(defaultOption + options);
             });
@@ -1833,7 +1833,7 @@
             const defaultOption = '<option value="">مرحله آماده سازی آلبوم</option>';
             await ajaxGet('/BasicData/GetAlbumSteps', function (items) {
                 const options = items.map(item =>
-                    `<option value="${item.id}">${item.title}</option>`
+                    `<option value="${escapeHtml(item.id)}">${escapeHtml(item.title)}</option>`
                 ).join('');
                 $('#filter_StepAlbum').html(defaultOption + options);
             });
@@ -1843,7 +1843,7 @@
             const defaultOption = '<option value="">انتخاب نوع پروژه</option>';
             await ajaxGet('/BasicData/ProjectTypes', function (items) {
                 let options = items.map(item =>
-                    `<option value='${item.id}'>${item.title}</option>`
+                    `<option value='${escapeHtml(item.id)}'>${escapeHtml(item.title)}</option>`
                 ).join('');
                 $('#filter_ProjectType').html(defaultOption + options);
             });

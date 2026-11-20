@@ -313,6 +313,7 @@
     <script>
         let baseUrl = '<%=Constants.BaseApiUrl%>';
     </script>
+    <script src="../../assets/js/main.js?v=<%=Constants.Version%>"></script>
 
     <script>
         /* ─── Accordion ─── */
@@ -595,8 +596,7 @@
                     jwtToken = customerLogin.token;
                     let customerNameElement = document.getElementById('customerName');
                     if (customerNameElement) {
-                        // استفاده از textContent به جای innerHTML از نظر امنیتی (XSS) پیشنهاد می‌شود
-                        customerNameElement.innerHTML = customerLogin.customerName;
+                        customerNameElement.textContent = customerLogin.customerName || '';
 
                         await getSettingAsync();
 
@@ -678,6 +678,7 @@
                 let html = '';
                 for (var i = 0; i < projects.length; i++) {
                     const project = projects[i];
+                    const projectId = Number(project.id) || 0;
 
                     const picturesHTML = generatePicturesHTML(project);
 
@@ -686,16 +687,16 @@
 <div class="project-card is-open" data-project="1">
      <button class="project-header" onclick="toggleProject(this)">
          <div class="project-info">
-             <div class="project-icon" style="background-color:${project.statusColor}">
+             <div class="project-icon" style="background-color:${escapeHtml(safeColor(project.statusColor))}">
                  <i class="bi bi-camera-fill"></i>
              </div>
              <div class="project-details">
-                 <h5>${project.title}</h5>
-                 <span><i class="bi bi-calendar3"></i>تحویل: ${(project.deliverDate ? convertEnglishToPersianNumbers(project.deliverDate) : 'نامشخص')}</span>
+                 <h5>${escapeHtml(project.title)}</h5>
+                 <span><i class="bi bi-calendar3"></i>تحویل: ${escapeHtml(project.deliverDate ? convertEnglishToPersianNumbers(project.deliverDate) : 'نامشخص')}</span>
              </div>
          </div>
          <div class="project-meta">
-             <span class="status-badge" style="background-color:${project.statusColor}">${project.statusTitle}</span>
+             <span class="status-badge" style="background-color:${escapeHtml(safeColor(project.statusColor))}">${escapeHtml(project.statusTitle)}</span>
              <i class="bi bi-chevron-down toggle-icon"></i>
          </div>
      </button>
@@ -717,15 +718,15 @@
 
          <!-- کامنت کلی -->
          <div id="overall-wrap-1" style="display: none; margin-top: 1rem;">
-             <label class="overall-comment-label" for="overall-${project.id}">
+             <label class="overall-comment-label" for="overall-${projectId}">
                  <i class="bi bi-pencil-square"></i>توضیح کلی برای طراح (اختیاری):
              </label>
-             <textarea class="overall-comment-box" id="overall-${project.id}" placeholder="اگر نکته‌ای دارید اینجا بنویسید…"></textarea>
+             <textarea class="overall-comment-box" id="overall-${projectId}" placeholder="اگر نکته‌ای دارید اینجا بنویسید…"></textarea>
          </div>
 
          <!-- ثبت -->
-         <div id="div-submit-review-${project.id}" class="submit-row d-none">
-             <button class="btn-submit" onclick="submitReview(this, ${project.id})">
+         <div id="div-submit-review-${projectId}" class="submit-row d-none">
+             <button class="btn-submit" onclick="submitReview(this, ${projectId})">
                  <i class="bi bi-send-fill"></i>
                  ثبت نظرات
              </button>
@@ -744,9 +745,10 @@
 
 
         function generatePicturesHTML(project) {
+            const projectId = Number(project.id) || 0;
             let pictures = '';
             if (project.pictures && project.pictures.length > 0) {
-                pictures = `<div class="images-grid" id="grid-${project.id}">`;
+                pictures = `<div class="images-grid" id="grid-${projectId}">`;
                 for (var i = 0; i < project.pictures.length; i++) {
                     const pic = project.pictures[i];
                     let status = '';
@@ -766,18 +768,18 @@
                     }
                     pictures +=
                         `
-                         <div class="image-card ${statusBadge}" data-image="${pic.id}">
+                         <div class="image-card ${statusBadge}" data-image="${escapeHtml(pic.id)}">
                              <div class="image-preview" onclick="openLightbox(this)">
-                                 <img src="${pic.url}" alt="${pic.title}">
+                                 <img src="${escapeHtml(safeImageUrl(pic.url))}" alt="${escapeHtml(pic.title)}">
                                  ${status}
                              </div>
                              <div class="image-actions">
                                  <div class="action-row">
-                                     <button class="btn-action btn-approve" data-project-id="${project.id}" onclick="approveImg(this)"><i class="bi bi-check-lg"></i>تایید</button>
-                                     <button class="btn-action btn-reject" data-project-id="${project.id}" onclick="rejectImg(this)"><i class="bi bi-x-lg"></i>رد</button>
+                                     <button class="btn-action btn-approve" data-project-id="${projectId}" onclick="approveImg(this)"><i class="bi bi-check-lg"></i>تایید</button>
+                                     <button class="btn-action btn-reject" data-project-id="${projectId}" onclick="rejectImg(this)"><i class="bi bi-x-lg"></i>رد</button>
                                  </div>
                                  <div class="reject-reason-box ${(rejectionReason ? 'show' : '')}">
-                                     <textarea oninput="rejectImgReasonChange(${project.id})" placeholder="دلیل رد (اختیاری)…">${rejectionReason}</textarea>
+                                     <textarea oninput="rejectImgReasonChange(${projectId})" placeholder="دلیل رد (اختیاری)…">${escapeHtml(rejectionReason)}</textarea>
                                  </div>
                              </div>
                          </div>
@@ -787,12 +789,26 @@
 
                 pictures += `
                 <!-- نوتیس -->
-                <div class="global-notice info" id="notice-${project.id}">
+                <div class="global-notice info" id="notice-${projectId}">
                     <i class="bi bi-info-circle-fill"></i>
                     <p>لطفاً تمام عکس‌ها را بررسی و تایید یا رد نمایید.</p>
                 </div>`;
             }
             return pictures;
+        }
+
+        function safeColor(value) {
+            const color = String(value || '').trim();
+            return /^(#[0-9a-fA-F]{3,8}|[a-zA-Z]{3,20}|rgba?\([0-9.,\s%]+\))$/.test(color) ? color : 'transparent';
+        }
+
+        function safeImageUrl(value) {
+            try {
+                const url = new URL(String(value || ''), window.location.href);
+                return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : '';
+            } catch (e) {
+                return '';
+            }
         }
 
         async function getPaymentInfo() {
@@ -881,10 +897,6 @@
     </script>
 
     <script>
-        function convertEnglishToPersianNumbers(englishNumber) {
-            const persianDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
-            return englishNumber.replace(/\d/g, (digit) => persianDigits[digit]);
-        };
         function persianCurrencyFormatted(amount) {
             return convertEnglishToPersianNumbers((new Intl.NumberFormat().format(amount)).toString())
         };

@@ -1061,7 +1061,7 @@
             const defaultOption = '<option value="">انتخاب طراح</option>';
             await ajaxGet('/User/GetAllDesigners', function (items) {
                 let options = items.map(item =>
-                    `<option value='${item.id}'>${item.title}</option>`
+                    `<option value='${escapeHtml(item.id)}'>${escapeHtml(item.title)}</option>`
                 ).join('');
                 $('#filter_Designer').html(defaultOption + options);
             });

@@ -663,7 +663,7 @@
             let defaultOption = '<option value="0">انتخاب گروه کالا</option>';
             ajaxGet('/BasicData/ProductGroups', function (items) {
                 const options = items.map(item =>
-                    `<option value="${item.id}">${item.title}</option>`
+                    `<option value="${escapeHtml(item.id)}">${escapeHtml(item.title)}</option>`
                 ).join('');
                 $("#filter_productgroup").html(defaultOption + options);
                 $("#p_productgroup").html(options);

@@ -415,11 +415,11 @@
             ajaxGet('/Setting/StudioName', function (res) {
                 name = res;
                 saveLocalStorage('studioName', name, 60);
-                $('#studioName').html(name);
+                $('#studioName').text(name);
             });
             return;
         }
-        $('#studioName').html(name);
+        $('#studioName').text(name);
 
     }
     function ajaxGet(route, success, error) {

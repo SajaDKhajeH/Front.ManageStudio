@@ -284,7 +284,7 @@
             const defaultOption = '<option value="0">انتخاب مشتری</option>';
             ajaxGet('/Family/GetAllFamilies', function (families) {
                 const options = families.map(family =>
-                    `<option value="${family.id}">${family.title}</option>`
+                    `<option value="${escapeHtml(family.id)}">${escapeHtml(family.title)}</option>`
                 ).join('');
                 $('#filter_Family').html(defaultOption + options);
             });

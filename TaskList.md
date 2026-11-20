@@ -95,7 +95,7 @@ IDs: `FE-CRIT-*` critical, `FE-HIGH-*` high, `FE-MED-*` medium, `FE-LOW-*` low. 
 
 ### Security
 
-- [ ] **[FE-HIGH-01]**: No shared `escapeHtml`; API data is interpolated into HTML across the app → stored XSS against staff
+- [x] **[FE-HIGH-01]**: No shared `escapeHtml`; API data is interpolated into HTML across the app → stored XSS against staff
   - **Priority & Layer**: [HIGH] — Client (all pages)
   - **Files & Lines**: `assets/js/main.js` (helper missing; copy lives in `project-registration.js:223`); ~500 sinks — heaviest: `MasPage.Master` 62, `project-registration.js` 41, `DesignerProcessPhoto` / `DesignerProcessAlbum` 27 each, `ManageProject` / `EditorProcessVideo` / `Dashboard` 24. Examples: `MasPage.Master:3207-3231` (`${item.title}` in options), `Dashboard.aspx:1430,1457`, `CustomerPanel.aspx:599,738`, `ProjectRules.aspx:176-178`, `r.aspx:236-237`.
   - **Problem Analysis**: CLAUDE.md requires every API string to be treated as attacker-controlled. Family titles and descriptions come from **anonymous** online booking, so they are rendered as HTML in staff pages (stored XSS) via `.html()`, `innerHTML` and `<option>` strings. v3 modules already use `textContent`.
@@ -105,6 +105,7 @@ IDs: `FE-CRIT-*` critical, `FE-HIGH-*` high, `FE-MED-*` medium, `FE-LOW-*` low. 
     3. Then the `MasPage.Master` shared modals.
     4. Then staff pages, page by page.
   - **Backend Impact**: None (backend output stays raw; escaping is the renderer's job).
+  - **Status**: ✅ **Resolved 2026-11-20.**
   - **Related**: FE-CRIT-02, FE-LOW-01
 
 - [x] **[FE-HIGH-02]**: `toastr` renders server messages as HTML
