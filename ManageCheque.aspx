@@ -1,4 +1,4 @@
-﻿<%@ Page Title="مدیریت چک‌ها" Language="C#" MasterPageFile="~/MasPage.Master" AutoEventWireup="true" CodeFile="ManageCheque.aspx.cs" Inherits="AdakStudio.ManageCheque" ResponseEncoding="utf-8" %>
+﻿<%@ Page Title="مدیریت چک‌ها" Language="C#" MasterPageFile="~/MasPage.Master" AutoEventWireup="true" ResponseEncoding="utf-8" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="Head" runat="server">
   <link href="assets/css/studio-v3/studio-admin.css?v=3" rel="stylesheet" />
   <link href="assets/css/studio-v3/manage-cheque-v3.css?v=1" rel="stylesheet" />

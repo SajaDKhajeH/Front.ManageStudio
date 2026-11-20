@@ -1,4 +1,4 @@
-﻿<%@ Page Language="C#" AutoEventWireup="true" CodeFile="CustomerPanel.aspx.cs" Inherits="AdakStudio.Panels.Customer.CustomerPanel" %>
+﻿<%@ Page Language="C#" AutoEventWireup="true" %>
 
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">

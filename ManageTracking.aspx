@@ -1,4 +1,4 @@
-﻿<%@ Page Title="مدیریت پیگیری‌ها" Language="C#" MasterPageFile="~/MasPage.Master" AutoEventWireup="true" CodeFile="ManageTracking.aspx.cs" Inherits="AdakStudio.ManageTracking" CodePage="65001" %>
+﻿<%@ Page Title="مدیریت پیگیری‌ها" Language="C#" MasterPageFile="~/MasPage.Master" AutoEventWireup="true" CodePage="65001" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="Head" runat="server">
   <link href="assets/css/studio-v3/studio-admin.css?v=3" rel="stylesheet" />
   <link href="assets/css/studio-v3/manage-tracking-v3.css?v=3" rel="stylesheet" />

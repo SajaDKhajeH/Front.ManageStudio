@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" AutoEventWireup="true" CodeFile="ManageTenants.aspx.cs" Inherits="AdakStudio.Admin.ManageTenants" %>
+﻿<%@ Page Title="" Language="C#" AutoEventWireup="true" %>
 
 
 <!DOCTYPE html>

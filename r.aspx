@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" AutoEventWireup="true" CodeFile="r.aspx.cs" Inherits="AdakStudio.r" %>
+﻿<%@ Page Title="" Language="C#" AutoEventWireup="true" %>
 
 <!DOCTYPE html>
 <html id="html" xmlns="http://www.w3.org/1999/xhtml">

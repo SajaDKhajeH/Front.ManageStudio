@@ -1,4 +1,4 @@
-﻿<%@ Page Language="C#" AutoEventWireup="true" MasterPageFile="~/MasPage.Master" CodeFile="Settings.aspx.cs" Inherits="AdakStudio.Settings" ResponseEncoding="utf-8" %>
+﻿<%@ Page Language="C#" AutoEventWireup="true" MasterPageFile="~/MasPage.Master" ResponseEncoding="utf-8" %>
 <asp:Content ID="SettingsPageContent" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
     <link rel="stylesheet" type="text/css" href="<%= ResolveUrl("~/assets/css/studio-settings.css") %>?v=<%=Constants.Version%>" />
 

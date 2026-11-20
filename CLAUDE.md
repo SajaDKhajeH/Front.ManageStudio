@@ -1,8 +1,9 @@
 # Studio Frontend — Architectural Constitution
 
 ASP.NET **Web Forms "Web Site" project** (no .csproj) · .NET Framework 4.8 · Metronic 8 / Bootstrap 5 / jQuery 3.6 · talks to the
-backend **Studio.Api** (`../backend`, ASP.NET Core 8) over HTTP with a JWT. The pages are essentially static shells: every
-`.aspx.cs` code-behind is empty or dead — **all data and all authorization live in the API**.
+backend **Studio.Api** (`../backend`, ASP.NET Core 8) over HTTP with a JWT. The pages are essentially static shells: the unused
+`.aspx.cs` code-behinds were deleted (2026-11-20; only `Logout`, `ManagementReports` and `Panels/Customer/CustomerLogin` keep one, and none
+has business logic) — **all data and all authorization live in the API**. New pages are markup-only: no `CodeFile`/`Inherits`.
 
 Remediation work is tracked in `CRITICAL_FIXES_TRACKER.md` (source: `ARCHITECTURE_AND_CODE_AUDIT.md`, IDs `FE-*`).
 Backend-side counterparts are tracked in `../backend/CRITICAL_FIXES_TRACKER.md` / `../backend/TaskList.md`.
@@ -23,7 +24,7 @@ using a tenant origin that exists in the `base.Tenant` table (the API resolves t
 | Path | What it is |
 |---|---|
 | `MasPage.Master` (5.9k lines) | Shared shell for staff pages: CSS, nav (`/Permission/GetMenus`), **API helpers**, global modals (schedule, cancel, payment/cheque, family, invoice, change password), role-based view toggles. |
-| `*.aspx` (root) | Staff pages. Markup + large inline `<script>` blocks. Code-behinds are empty (or contain only commented-out legacy WebMethods). |
+| `*.aspx` (root) | Staff pages. Markup + large inline `<script>` blocks. Most have no code-behind (deleted 2026-11-20); a page that still has one must keep `CodeFile` pointing at an existing `.aspx.cs`, or the `aspnet_compiler` check fails. |
 | `Login.aspx` | Staff login (has its own copies of the storage/ajax helpers). |
 | `r.aspx`, `PayResult.aspx`, `Panels/Customer/*` | **Public / customer surface**: short links, printable invoice (`r.aspx?invoice={guid}` ← `/Invoice/GetForPrint`, also opened by the staff `PrintFactor(guid)`), payment result, rules acceptance, customer OTP login and panel. Highest risk. |
 | `Panels/Admin/*` | SystemAdmin tenant provisioning (`ManageTenants`, `NewTenant`). |

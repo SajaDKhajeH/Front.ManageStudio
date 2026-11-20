@@ -1,4 +1,4 @@
-﻿<%@ Master Language="C#" AutoEventWireup="true" CodeFile="MasPage.Master.cs" Inherits="AdakStudio.MasPage" %>
+﻿<%@ Master Language="C#" AutoEventWireup="true" %>
 
 <!DOCTYPE html>
 

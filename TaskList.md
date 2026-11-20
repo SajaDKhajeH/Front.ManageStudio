@@ -331,7 +331,8 @@ IDs: `FE-CRIT-*` critical, `FE-HIGH-*` high, `FE-MED-*` medium, `FE-LOW-*` low. 
     - ⚠️ **Menu links to deleted pages:** `PageSeed.cs` still seeds `AdminDashboard.aspx` and `Reports.aspx` (`ShowOnMenu = true`), so roles with those pages get 404 menu entries. Hide or delete them with a backend migration.
     - Dead references: `GoToAddEditFactor` → `AddEditFactor.aspx` in `assets/js/studio-v3/manage-invoice-v3.js:95` (exported, no caller), `Panels/Admin/ManageTenants.aspx:328` (copy), and `Panels/Customer/CustomersFinancialStatus.aspx:246` (calls a function the page never defines). Remove them.
     - Delete the 10 pages from the production server by hand (FE-HIGH-04).
-    - Still open: Metronic demo assets, `AdakStiReport.cs` (FE-CRIT-03), commented code-behinds. (`CustomerOrders.aspx` + `.cs` and `Pay.aspx` deleted 2026-11-17 with FE-HIGH-07; delete them on the server too.)
+    - ✅ 2026-11-20 (owner): unused `.aspx.cs` code-behinds deleted. Verified: no `.aspx` references a missing `CodeFile`; three remain (`Logout.aspx.cs` cookie clear + redirect, `ManagementReports.aspx.cs` UTF-8 response setup, `Panels/Customer/CustomerLogin.aspx.cs` Enamad info) — real but trivial server code. Delete the removed `.cs` files on the production server too (FE-HIGH-04).
+    - Still open: Metronic demo assets, `AdakStiReport.cs` (FE-CRIT-03). (`CustomerOrders.aspx` + `.cs` and `Pay.aspx` deleted 2026-11-17 with FE-HIGH-07; delete them on the server too.)
   - **Related**: FE-CRIT-03, FE-HIGH-04, FE-HIGH-07
 
 ---
