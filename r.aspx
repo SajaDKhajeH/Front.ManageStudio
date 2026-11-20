@@ -245,6 +245,7 @@
 
 
 <script src="/assets/js/jquery-3.6.0.min.js"></script>
+<script src="/assets/js/safe-redirect.js?v=1"></script>
 
 <script>
     function showProgress() {
@@ -294,8 +295,9 @@
                     let data = res.data;
 
                     if (data.redirectUrl) {
-                        window.location.href = data.redirectUrl;
-                        return;
+                        // FE-HIGH-03: only same-origin / known gateway targets.
+                        if (safeRedirect(data.redirectUrl)) return;
+                        alert('آدرس بازگشتی معتبر نیست.');
                     } else {
                         $('#lblTitle').text(data.title || '');
                         $('#lblPrice').text(data.priceUnitText || '');
@@ -532,7 +534,8 @@
         let route = baseUrl + `/PaymentGateway/Create`;
         sendRequest(route, token, function (res) {
             if (res.success) {
-                window.location.href = res.data;
+                // FE-HIGH-03: only a known payment-gateway host (or same origin) may receive the customer.
+                if (!safeRedirect(res.data)) alert('آدرس درگاه پرداخت معتبر نیست.');
             } else {
                 alert(res.message);
             }

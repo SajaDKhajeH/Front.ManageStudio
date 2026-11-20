@@ -124,7 +124,7 @@ IDs: `FE-CRIT-*` critical, `FE-HIGH-*` high, `FE-MED-*` medium, `FE-LOW-*` low. 
     - Verified in headless Edge with the bundled toastr 2.1.4: a message and title containing `<img onerror>` / `<b>` are shown as text, with 0 injected elements. `aspnet_compiler` exit 0.
   - **Related**: FE-HIGH-01
 
-- [ ] **[FE-HIGH-03]** (**NEW**): Unvalidated redirects on the public `r.aspx` page
+- [x] **[FE-HIGH-03]** (**NEW**): Unvalidated redirects on the public `r.aspx` page
   - **Priority & Layer**: [HIGH] — Public page (short links / payment)
   - **Files & Lines**: `r.aspx:233` (follows `data.redirectUrl`), `r.aspx:422` (follows `res.data`, the payment gateway URL)
   - **Problem Analysis**: CLAUDE.md requires redirect URLs from the API to be checked (same origin or known payment-gateway hosts). Neither redirect is checked → open redirect / phishing on the tenant origin.
@@ -132,6 +132,7 @@ IDs: `FE-CRIT-*` critical, `FE-HIGH-*` high, `FE-MED-*` medium, `FE-LOW-*` low. 
     1. Add a shared `safeRedirect(url)` helper with a gateway allow-list.
     2. Allow only same origin + configured gateway hosts.
   - **Backend Impact**: None.
+  - **Status**: ✅ **Resolved 2026-11-20.** New shared `assets/js/safe-redirect.js` (`safeRedirect`, `isSafeRedirectUrl`, `resolveSafeRedirect`): same origin, or https on `shaparak.ir` / `zarinpal.com` (exact or subdomain); rejects `javascript:`/`data:`, other origins, `//host`, credentials-in-URL and lookalike hosts (node-tested: 5 allowed / 13 blocked cases). `r.aspx` short-link `redirectUrl` and payment `res.data` now go through it and alert when refused. Adding a gateway means adding its host to `GATEWAY_HOSTS`. Deploy note: `assets/**` is not deployed by CI (FE-HIGH-04) — copy `safe-redirect.js` by hand.
 
 ### Deploy & Config
 
