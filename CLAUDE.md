@@ -59,7 +59,9 @@ using a tenant origin that exists in the `base.Tenant` table (the API resolves t
     `ApiResponses:MapFailuresToHttpStatusCodes=false`.
   - Paged lists return `{ items, totalCount, hasNextPage, hasPreviousPage }`.
   - Lookups often return bare arrays.
-  - **Do not ask the backend to switch failure mapping on** until FE-MED-10 is done: `PayResult.aspx` and `r.aspx` still assume HTTP 200.
+  - Every page now accepts a Result envelope on a 4xx as well as on HTTP 200 (FE-MED-10, 2026-11-20): staff pages via `ajaxAuthCall`, public
+    token pages via `assets/js/public-api.js` (`sendRequest`, `apiErrorMessage`). New public calls must use it (or the same rule). Before the
+    backend flips `MapFailuresToHttpStatusCodes=true`, exercise login, short link, payment result and rules acceptance in a browser (FE-MED-10 follow-up).
 - **Auth**:
   - Staff log in via `POST /Authentication/Login {username,password,selectedRole}`.
   - Multi-role users get a role picker, then log in again with `selectedRole`. A token is issued only for exactly one role.

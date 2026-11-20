@@ -280,7 +280,7 @@ IDs: `FE-CRIT-*` critical, `FE-HIGH-*` high, `FE-MED-*` medium, `FE-LOW-*` low. 
       - `node --check` OK; `aspnet_compiler` exit 0.
   - **Related**: FE-MED-01
 
-- [ ] **[FE-MED-10]**: Public pages use raw `$.ajax` and assume HTTP 200 envelopes
+- [x] **[FE-MED-10]**: Public pages use raw `$.ajax` and assume HTTP 200 envelopes
   - **Priority & Layer**: MEDIUM — Public pages
   - **Files & Lines**: `PayResult.aspx`, `r.aspx`
   - **Problem Analysis**: With backend `MapFailuresToHttpStatusCodes=true`, failures fall into the generic `error` branch (`PayResult` shows only "error loading payment info"). Blocks enabling the backend flag.
@@ -288,7 +288,7 @@ IDs: `FE-CRIT-*` critical, `FE-HIGH-*` high, `FE-MED-*` medium, `FE-LOW-*` low. 
     1. Handle envelope 4xx in `error` (reuse `isResultEnvelope`).
     2. Fix together with FE-CRIT-02.
   - **Backend Impact**: Keep `ApiResponses:MapFailuresToHttpStatusCodes=false` until this is done.
-  - **Status**: Partially done — `PayResult.aspx` handles 4xx envelopes (2026-11-16, with FE-CRIT-02, tested with a 400 envelope), and so does the new `r.aspx` invoice view (2026-11-17, FE-HIGH-07, tested with a 404 envelope). The `r.aspx` short-link / payment flow (`sendRequest`, `alert()`) is still pending, so the backend flag must stay `false`.
+  - **Status**: ✅ **Code resolved 2026-11-20** (`aspnet_compiler` exit 0; helper tested with a mocked `$.ajax`). `PayResult.aspx` (2026-11-16) and the `r.aspx` invoice view (2026-11-17) were already envelope-safe. Now also: new shared `assets/js/public-api.js` — `sendRequest` routes a 4xx Result envelope to `success` (as `ajaxAuthCall` does) and `apiErrorMessage` shows the envelope message / first validation error / a Persian fallback instead of raw `responseText` or the English ProblemDetails `title`; used by the `r.aspx` short-link + payment-gateway flow and `Panels/Customer/ProjectRules.aspx` (both had identical inline copies, removed). Audit of every other raw caller: `Login.aspx`, `CustomerLogin.aspx` (`apiErrorMessage`), `CustomerPanel.aspx` (`isApiEnvelope`), `ManageTenants.aspx` and `NewTenant.aspx` already show the envelope `message` on 4xx. **Still open:** exercise the flows in a browser with a local `Studio.Api` that has `MapFailuresToHttpStatusCodes=true` (login failure, expired short link, payment result, rules acceptance) before flipping the flag in production. Deploy note: `assets/**` is not deployed by CI (FE-HIGH-04) — copy `public-api.js` by hand.
   - **Related**: FE-CRIT-02, FE-MED-01
 
 ### Server Helpers (`App_Code`)

@@ -140,6 +140,7 @@
 </html>
 
 <script src="/assets/js/jquery-3.6.0.min.js"></script>
+<script src="/assets/js/public-api.js?v=1"></script>
 
 <script>
     function showProgress() {
@@ -192,27 +193,13 @@
             }
             hideProgress();
         }, function (err) {
-            alert((err.responseJSON && (err.responseJSON.message || err.responseJSON.title)) || err.responseText);
+            alert(apiErrorMessage(err));
             hideProgress();
         });
     });
 </script>
 
 
-<script>
-    function sendRequest(route, token, success, error) {
-        $.ajax({
-            type: 'POST',
-            url: route,
-            async: true,
-            data: JSON.stringify({ token: token }),
-            contentType: "application/json; charset=utf-8",
-            dataType: "json",
-            success: success,
-            error: error
-        });
-    }
-</script>
 
 
 <script>
@@ -234,7 +221,7 @@
             }
             hideProgress();
         }, function (err) {
-            alert((err.responseJSON && (err.responseJSON.message || err.responseJSON.title)) || err.responseText);
+            alert(apiErrorMessage(err));
             hideProgress();
         });
     }
