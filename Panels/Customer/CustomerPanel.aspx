@@ -314,6 +314,7 @@
         let baseUrl = '<%=Constants.BaseApiUrl%>';
     </script>
     <script src="../../assets/js/main.js?v=<%=Constants.Version%>"></script>
+    <script src="../../assets/js/studio-storage.js?v=1"></script>
 
     <script>
         /* ─── Accordion ─── */
@@ -575,14 +576,6 @@
                 return false;
             }
         }
-        function isJwtExpired(token) {
-            try {
-                const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
-                return !payload.exp || payload.exp * 1000 <= Date.now();
-            } catch (e) {
-                return true;
-            }
-        }
 
         let jwtToken = '';
         document.addEventListener("DOMContentLoaded", async function () {
@@ -613,15 +606,6 @@
 
     </script>
 
-    <script>
-        function getLocalStorage(key) {
-            let cache = localStorage.getItem(key);
-            if (cache == null)
-                return null;
-            let data = JSON.parse(cache);
-            return data.data;
-        }
-    </script>
 
     <script>
         async function getProjects() {

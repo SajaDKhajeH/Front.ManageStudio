@@ -190,6 +190,7 @@
 
     <script>var hostUrl = "assets/";</script>
     <script src="assets/plugins/global/plugins.bundle.js"></script>
+    <script src="assets/js/studio-storage.js?v=1"></script>
     <script src="assets/js/scripts.bundle.js"></script>
     <script src="assets/js/custom/authentication/sign-in/general.js"></script>
     <script src="assets/js/custom/authentication/forgot-password.config.js?v=<%=Constants.Version%>"></script>
@@ -369,38 +370,6 @@
     }
     function isStaffTeam(role) {
         return (role == 'Admin' || role == "Secretary");
-    }
-    let cachePreKey = '';
-    function saveLocalStorage(key, data, expireAfterSec) {
-    <%--    if (cachePreKey == '') {
-            cachePreKey = '<%Response.Write(DefaultId.Causer);%>';
-         }--%>
-        const expireDate = new Date();
-        if (!expireAfterSec)
-            expireAfterSec = 90
-        expireDate.setSeconds(expireDate.getSeconds() + expireAfterSec);
-        var lsData = {
-            data: data,
-            expire: expireDate.toUTCString()
-        };
-        if (cachePreKey != '') {
-            key = cachePreKey + '_' + key;
-        }
-        localStorage.setItem(key, JSON.stringify(lsData));
-    }
-    function getLocalStorage(key) {
-        let cache = localStorage.getItem(key);
-        if (cache == null)
-            return null;
-        let data = JSON.parse(cache);
-        return data.data;
-        //const now = new Date() ;
-        //if (data.expire < now.toUTCString()) {
-        //    return null;
-        //}
-        //else {
-        //    return data.data;
-        //}
     }
     function getStudioName() {
         let hostName = window.location.hostname;

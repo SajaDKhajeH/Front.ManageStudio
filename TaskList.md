@@ -220,7 +220,7 @@ IDs: `FE-CRIT-*` critical, `FE-HIGH-*` high, `FE-MED-*` medium, `FE-LOW-*` low. 
     - Remaining `console.*` calls log only fixed developer messages or caught client-side exceptions, not tokens or API payloads.
     - `aspnet_compiler` exit 0.
 
-- [ ] **[FE-MED-09]**: Stored token expiry is never enforced; tokens in `localStorage` are exposed to XSS
+- [x] **[FE-MED-09]**: Stored token expiry is never enforced; tokens in `localStorage` are exposed to XSS
   - **Priority & Layer**: MEDIUM — Client (auth storage)
   - **Files & Lines**: `MasPage.Master:4195` (`getLocalStorage` ignores `expire`), `Login.aspx`, `r.aspx`, `Panels/Customer/*` (own copies of the helper)
   - **Problem Analysis**: `{data, expire}` is stored but `expire` is never checked. Staff page guard uses `isJwtExpired` (good), but `r.aspx` and customer pages keep their own copies. Any XSS (FE-HIGH-01) can read the tokens.
@@ -228,6 +228,7 @@ IDs: `FE-CRIT-*` critical, `FE-HIGH-*` high, `FE-MED-*` medium, `FE-LOW-*` low. 
     1. One shared storage helper honouring `expire` / JWT `exp` everywhere.
     2. Long term: HttpOnly cookie (Deferred).
   - **Backend Impact**: Cookie migration needs backend auth + CORS-credentials changes — record in the backend tracker.
+  - **Status**: ✅ **Resolved 2026-11-20** (`aspnet_compiler` exit 0; inline scripts syntax-checked; helper unit-tested with 14 cases). New shared `assets/js/studio-storage.js` (`getLocalStorage`, `saveLocalStorage`, `removeLocalStorage`, `isJwtExpired`) replaces the copies in `MasPage.Master`, `Login.aspx`, `r.aspx`, `Panels/Customer/{CustomerLogin,CustomerPanel}.aspx`, `Panels/Admin/{ManageTenants,NewTenant}.aspx`. Reads now honour `expire` (expired/unreadable → removed + `null`); the auth keys `login`, `login-admin`, `login-customer` also require a JWT whose `exp` is in the future. Existing TTLs are safe (staff 25 h, customer 30 min, caches minutes). Removed the `MasPage` settings-cache special case and the dead `cachePreKey`. **Deferred (as planned):** HttpOnly-cookie tokens — needs backend auth + CORS-credentials work. Deploy note: `assets/**` is not deployed by CI (FE-HIGH-04) — copy `studio-storage.js` by hand **before** deploying the `.aspx`/`.Master` files, or those pages will have no `getLocalStorage`.
   - **Related**: FE-HIGH-01, FE-LOW-01
 
 ### API Integration

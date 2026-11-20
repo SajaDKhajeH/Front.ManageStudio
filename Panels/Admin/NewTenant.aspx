@@ -297,6 +297,7 @@
         </div>
     </main>
     <script src="../../assets/js/jquery-3.6.0.min.js"></script>
+    <script src="../../assets/js/studio-storage.js?v=1"></script>
 
 
     <script>
@@ -387,15 +388,6 @@
 
     </script>
 
-    <script>
-        function getLocalStorage(key) {
-            let cache = localStorage.getItem(key);
-            if (cache == null)
-                return null;
-            let data = JSON.parse(cache);
-            return data.data;
-        }
-    </script>
 
 
 
