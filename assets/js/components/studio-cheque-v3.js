@@ -70,7 +70,7 @@
     if (totalText) totalText.textContent = formatTotal(sum);
     if (countText) countText.textContent = numberFormatter.format(items.length) + ' فقره چک';
     if (isActive()) {
-      payAmount.value = sum > 0 ? sum.toLocaleString('en-US') : '0';
+      payAmount.value = sum > 0 ? sum.toLocaleString('en-US', { maximumFractionDigits: 0 }) : '0';
       payAmount.readOnly = true;
       payAmount.setAttribute('aria-readonly', 'true');
     }

@@ -8,12 +8,12 @@ const $=id=>root.querySelector('#'+id);
 const icons={chart:'<path d="M4 19V9m6 10V5m5 14v-7m5 7V3"/>',pie:'<path d="M12 3v9h9"/><path d="M21 16a9 9 0 1 1-13-13"/>',filter:'<path d="M4 5h16l-6.5 8v6l-3 1v-7z"/>',search:'<circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/>',download:'<path d="M12 3v13m-5-5 5 5 5-5M4 18v3h16v-3"/>',check:'<path d="m4 12 5 5L20 6"/>',reset:'<path d="M4 11a8 8 0 1 1 2 6M4 4v7h7"/>',print:'<path d="M6 8V3h12v5M6 18H4a2 2 0 0 1-2-2v-5a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/>',table:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16M15 4v16"/>',shield:'<path d="m12 2 9 4v6c0 6-4 9-9 10-5-1-9-4-9-10V6z"/><path d="m8 12 3 3 5-5"/>',left:'<path d="m15 5-7 7 7 7"/>',right:'<path d="m9 5 7 7-7 7"/>'};
 root.querySelectorAll('[data-symbol]').forEach(el=>el.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+(icons[el.dataset.symbol]||icons.chart)+'</svg>');
 const months=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
-const nf=new Intl.NumberFormat('fa-IR',{maximumFractionDigits:1}), colors=['#5d65e8','#2ec3ab','#f6ad59','#9674ee','#58a9f5','#f273a0','#8ec967'];
+const nf=new Intl.NumberFormat('fa-IR',{maximumFractionDigits:1}), nfMoney=new Intl.NumberFormat('fa-IR',{maximumFractionDigits:0}), colors=['#5d65e8','#2ec3ab','#f6ad59','#9674ee','#58a9f5','#f273a0','#8ec967'];
 const isDemo=root.dataset.mode==='demo';
 // A report is live only when the adapter says so (StudioReportsAPI.availability); otherwise the page says why.
 const availability=id=>{if(isDemo)return 'ok';const api=window.StudioReportsAPI;if(!api||typeof api.loadReport!=='function')return 'notConnected';return typeof api.availability==='function'?api.availability(id):'ok'};
 const quote=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const currencyName=()=>{try{return (typeof getCurrency==='function'&&getCurrency())||'تومان'}catch(_){return 'تومان'}};const n=v=>nf.format(Number(v)||0);const fmt=(v,kind)=>v===null||v===undefined||v===''?'—':kind==='money'?n(v)+' '+currencyName():kind==='percentage'?n(v)+'٪':kind==='hours'?n(v)+' ساعت':kind==='number'?n(v):quote(v);
+const currencyName=()=>{try{return (typeof getCurrency==='function'&&getCurrency())||'تومان'}catch(_){return 'تومان'}};const n=v=>nf.format(Number(v)||0);const fmt=(v,kind)=>v===null||v===undefined||v===''?'—':kind==='money'?nfMoney.format(Number(v)||0)+' '+currencyName():kind==='percentage'?n(v)+'٪':kind==='hours'?n(v)+' ساعت':kind==='number'?n(v):quote(v);
 const f=(key,label,options)=>({key,label,options});
 const C=(key,label,kind)=>({key,label,kind});
 const reports=[

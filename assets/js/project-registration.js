@@ -1729,7 +1729,7 @@ function updateCustomerBalance(balance) {
 
     if (balance > 0) {
         // اگر بدهی دارد
-        balanceAmount.textContent = balance.toLocaleString('fa-IR');
+        balanceAmount.textContent = balance.toLocaleString('fa-IR', { maximumFractionDigits: 0 });
         balanceDisplay.classList.remove('d-none');
     } else {
         // تسویه شده - مخفی کن
@@ -2491,7 +2491,7 @@ async function refreshCustomerBalanceAsync() {
 function updateCustomerBalance(balance) {
     const wrap = document.getElementById('customerBalanceDisplay');
     const amount = document.getElementById('balanceAmount');
-    if (amount) amount.textContent = (Number(balance) || 0).toLocaleString('fa-IR');
+    if (amount) amount.textContent = (Number(balance) || 0).toLocaleString('fa-IR', { maximumFractionDigits: 0 });
     if (wrap) {
         if (Number(balance) > 0) wrap.classList.remove('d-none');
         else wrap.classList.add('d-none');
@@ -2733,7 +2733,7 @@ function onFamilyChanged() {
 }
 function toValidCurrency(value) {
     const n = Number(value) || 0;
-    return n.toLocaleString('fa-IR') + ` ${getCurrency()}`;
+    return n.toLocaleString('fa-IR', { maximumFractionDigits: 0 }) + ` ${getCurrency()}`;
 }
 function toggleEmpty(emptyId, show, msg) {
     const el = document.getElementById(emptyId);

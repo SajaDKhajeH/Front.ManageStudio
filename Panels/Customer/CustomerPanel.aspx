@@ -882,7 +882,7 @@
 
     <script>
         function persianCurrencyFormatted(amount) {
-            return convertEnglishToPersianNumbers((new Intl.NumberFormat().format(amount)).toString())
+            return convertEnglishToPersianNumbers((new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 }).format(amount)).toString())
         };
     </script>
 

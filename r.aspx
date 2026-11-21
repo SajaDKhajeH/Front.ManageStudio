@@ -526,7 +526,7 @@
 </script>
 <script>
     function PersianCurrencyFormatted(amount) {
-        return convertEnglishToPersianNumbers((new Intl.NumberFormat().format(amount)).toString())
+        return convertEnglishToPersianNumbers((new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 }).format(amount)).toString())
     };
     function convertEnglishToPersianNumbers(englishNumber) {
         const persianDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];

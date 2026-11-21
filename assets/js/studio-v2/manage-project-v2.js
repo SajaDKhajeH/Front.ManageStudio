@@ -89,7 +89,7 @@
       const album=first(p,['albumDesigner','albumDesignerTitle']);
       const albumStage=first(p,['albumStep','albumStepTitle']);
       const stage=(label,person,step)=> '<span class="pmv2-stage'+(missing(person)?' missing':'')+'">'+esc(label)+': '+esc(missing(person)?'تعیین نشده':person)+(step&&!missing(step)?' · '+esc(step):'')+'</span>';
-      const moneyLabel=isDebt?`بدهی ${debt.toLocaleString('fa-IR')} ${typeof getCurrency==='function'?esc(getCurrency()):''}`:'بدون بدهی ثبت‌شده';
+      const moneyLabel=isDebt?`بدهی ${debt.toLocaleString('fa-IR',{maximumFractionDigits:0})} ${typeof getCurrency==='function'?esc(getCurrency()):''}`:'بدون بدهی ثبت‌شده';
       card.innerHTML=`
         <div class="pmv2-card-top"><span class="pmv2-project-code">#${code}</span><span class="badge ${p.urgent || p.isForce?'bg-light-warning text-warning':'bg-light-primary text-primary'}">${p.urgent || p.isForce?'فوری':'پروژه'}</span></div>
         <div class="pmv2-card-name">${title}</div>
@@ -134,7 +134,7 @@
           <td data-label="مشتری"><strong>${val(p,['family'])}</strong><br><small>آقا: ${val(p,['fatherMobile','fatherPhone'])} · خانم: ${val(p,['motherMobile','motherPhone'])}</small></td>
           <td data-label="خدمات">${esc(types||'—')}<br><small>${val(p,['locationTitle'])} / ${val(p,['hallTitle'])} · ${val(p,['date'])}</small></td>
           <td data-label="وضعیت">${val(p,['statusTitle'])}<br><small>روتوش: ${val(p,['designer'])} · تدوین: ${val(p,['editor'])} · آلبوم: ${val(p,['albumDesigner'])}</small></td>
-          <td data-label="مالی"><strong style="color:${debt>0?'#c03939':'#168056'}">${debt>0?debt.toLocaleString('fa-IR')+' بدهی':'بدون بدهی ثبت‌شده'}</strong></td><td>${actions(p)}</td></tr>`;
+          <td data-label="مالی"><strong style="color:${debt>0?'#c03939':'#168056'}">${debt>0?debt.toLocaleString('fa-IR',{maximumFractionDigits:0})+' بدهی':'بدون بدهی ثبت‌شده'}</strong></td><td>${actions(p)}</td></tr>`;
         }).join(''):'<tr><td colspan="6" class="text-center">هیچ پروژه‌ای یافت نشد.</td></tr>'}</tbody></table></div>
         <div class="pmv2-pagination"><small>نمایش ${total?start+1:0} تا ${Math.min(start+pageSize,total)} از ${total}</small>
         <div class="d-flex gap-2"><button class="btn btn-sm btn-light" ${currentPage<=1?'disabled':''} onclick="changeListPage(${currentPage-1})">قبلی</button><span class="align-self-center">${currentPage} / ${pages}</span><button class="btn btn-sm btn-light" ${currentPage>=pages?'disabled':''} onclick="changeListPage(${currentPage+1})">بعدی</button></div></div></section>`;

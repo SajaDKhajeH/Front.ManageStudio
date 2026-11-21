@@ -3,7 +3,7 @@
     return String(str).replace(/[۰-۹]/g, d => fa.indexOf(d));
 }
 function PersianCurrencyFormatted(amount) {
-    return convertEnglishToPersianNumbers((new Intl.NumberFormat().format(amount)).toString())
+    return convertEnglishToPersianNumbers((new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 }).format(amount)).toString())
 };
 function convertPersianToEnglishNumbers(persianNumber) {
     const persianDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
@@ -81,7 +81,7 @@ function formatPopoverText(text) {
 
 function CurrencyFormatted(number) {
     // تبدیل عدد به فرمت 3 رقم 3 رقم جداشده با کاما
-    return number.toLocaleString("en-US");
+    return Number(number).toLocaleString("en-US", { maximumFractionDigits: 0 });
 }
 
 

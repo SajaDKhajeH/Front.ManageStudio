@@ -767,7 +767,7 @@
                                         ${hasDebt ? `
                                             <div class="badge bg-light-danger text-danger border border-danger-subtle p-2">
                                                 <i class="bi bi-exclamation-circle me-1"></i>
-                                                ${debtValue.toLocaleString('fa-IR')} ریال
+                                                ${debtValue.toLocaleString('fa-IR', { maximumFractionDigits: 0 })} ریال
                                             </div>
                                         ` : `
                                             <span class="badge bg-light-success text-success border border-success-subtle p-2">
@@ -946,7 +946,7 @@
        
         <div class="project-footer">
           ثبت توسط: ${item.creator} - ${item.creationDate} ساعت ${item.creationTime}
-         ${item.debt ? `<span class="badge bg-danger" data-amount="${item.debtAmount}">${`بدهی: ${Number(item.debtAmount).toLocaleString()} ${getCurrency()}`}</span>` : ''}
+         ${item.debt ? `<span class="badge bg-danger" data-amount="${item.debtAmount}">${`بدهی: ${Number(item.debtAmount).toLocaleString(undefined, { maximumFractionDigits: 0 })} ${getCurrency()}`}</span>` : ''}
             <div class="d-flex align-items-center gap-2 flex-nowrap">
                 <button onclick="btnChecklistClicked('${item.id}');" class="btn btn-sm btn-light-info">
                     <i class="bi bi-check2"></i> چک لیست
