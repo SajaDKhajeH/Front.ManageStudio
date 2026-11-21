@@ -4488,6 +4488,11 @@
                 { name: 'LoyaltySettings.aspx', title: 'تنظیمات باشگاه', icon: '<span class="menu-icon"><i class="fas fa-cog"></i></span>' },
                 { name: 'LoyaltyGuide.aspx', title: 'راهنمای باشگاه', icon: '<span class="menu-icon"><i class="fas fa-book"></i></span>' }
             ];
+            // Admin + Secretary shortcuts (the API allows exactly these two roles on /LoginAudit/*). Shown until the page is
+            // seeded in base.Page and arrives through /Permission/GetMenus. Visibility is UX only; the API decides.
+            const coreStaffPages = [
+                { name: 'LoginAuditLogs.aspx', title: 'گزارش ورود کاربران', icon: '<span class="menu-icon"><i class="fas fa-user-shield"></i></span>' }
+            ];
             function pageKey(href) {
                 return String(href || '').split(/[?#]/)[0].replace(/\\/g, '/').split('/').pop().toLowerCase().replace(/\.aspx$/, '').trim();
             }
@@ -4543,6 +4548,12 @@
                     const existing = new Set(items.map(function (m) { return pageKey(m && m.name); }));
                     newAdminPages.forEach(function (m) {
                         if (!existing.has(pageKey(m.name))) { items.push(m); existing.add(pageKey(m.name)); }
+                    });
+                }
+                if (getLoginRole() === 'Admin' || getLoginRole() === 'Secretary') {
+                    const existingCore = new Set(items.map(function (m) { return pageKey(m && m.name); }));
+                    coreStaffPages.forEach(function (m) {
+                        if (!existingCore.has(pageKey(m.name))) { items.push(m); existingCore.add(pageKey(m.name)); }
                     });
                 }
                 // Feature flag on all roles; permissions API still determines other users' menus.
