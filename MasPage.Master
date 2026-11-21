@@ -4479,7 +4479,6 @@
                 { name: 'ManageCheque.aspx', title: 'مدیریت چک‌ها', icon: '<span class="menu-icon"><i class="fas fa-money-check-alt"></i></span>' },
                 { name: 'ManageTracking.aspx', title: 'مدیریت پیگیری‌ها', icon: '<span class="menu-icon"><i class="fas fa-clipboard-list"></i></span>' },
                 { name: 'QueueSMS.aspx', title: 'صف پیامک', icon: '<span class="menu-icon"><i class="fas fa-hourglass-half"></i></span>' },
-                { name: 'ManagementReports.aspx', title: 'گزارش‌های مدیریتی', icon: '<span class="menu-icon"><i class="fas fa-chart-bar"></i></span>' },
                 { name: 'Settings.aspx', title: 'تنظیمات مجموعه', icon: '<span class="menu-icon"><i class="fas fa-cog"></i></span>' },
                 { name: 'LoyaltyDashboard.aspx', title: 'داشبورد باشگاه', icon: '<span class="menu-icon"><i class="fas fa-gift"></i></span>' },
                 { name: 'LoyaltyMembers.aspx', title: 'اعضای باشگاه', icon: '<span class="menu-icon"><i class="fas fa-users"></i></span>' },
@@ -4491,6 +4490,7 @@
             // Admin + Secretary shortcuts (the API allows exactly these two roles on /LoginAudit/*). Shown until the page is
             // seeded in base.Page and arrives through /Permission/GetMenus. Visibility is UX only; the API decides.
             const coreStaffPages = [
+                { name: 'ManagementReports.aspx', title: 'گزارش‌های مدیریتی', icon: '<span class="menu-icon"><i class="fas fa-chart-bar"></i></span>' },
                 { name: 'LoginAuditLogs.aspx', title: 'گزارش ورود کاربران', icon: '<span class="menu-icon"><i class="fas fa-user-shield"></i></span>' }
             ];
             function pageKey(href) {
