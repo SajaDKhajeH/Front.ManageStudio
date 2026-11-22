@@ -2723,8 +2723,7 @@
             if (!missing) return;
             // API شناخته‌شده پروژه‌ها فقط date و hallId می‌پذیرد؛ هیچ API جدید یا مصنوعی ساخته نمی‌شود.
             const confirmed = window.confirm('برای ' + toPersianNum(missing) +
-                ' نوبت فاقد پروژه، درخواست ثبت گروهی به سرور ارسال شود؟\n' +
-                'توجه: جلوگیری از ایجاد پروژه تکراری باید در API سمت سرور انجام شود.');
+                ' نوبت فاقد پروژه، درخواست ثبت گروهی به سرور ارسال شود؟\n');
             if (!confirmed) return;
             const btn = document.getElementById('st2CreateAllProjectsBtn');
             btn.disabled = true;
