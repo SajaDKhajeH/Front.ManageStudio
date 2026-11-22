@@ -3249,7 +3249,13 @@
                 $('#turn_Location').html(defaultOption + options);
             });
         }
+        // openModalTurn loads this list twice (directly, and again when the family selector auto-selects the
+        // appointment's family). A request serial keeps a stale response from overwriting the newer one, and
+        // `selected-id` is NOT reset after a load: the second load must still preselect the appointment's project.
+        // openModalTurn sets `selected-id` on every open, so it cannot leak into the next appointment.
+        let turnProjectsSeq = 0;
         async function fillTurnProjects() {
+            const seq = ++turnProjectsSeq;
             $('#turn_project').html('');
 
             let familyId = $("#factorFamilyForTurnDisplay").attr('data-id') || null;// $('#turn_family').val() || null;
@@ -3257,12 +3263,12 @@
             if (familyId != null) {
                 const defaultOption = '<option value="">انتخاب پروژه</option>';
                 const selectedId = $('#turn_project').attr('selected-id');
-                await ajaxGet(`/Project/GetAllProjects?familyId=${familyId}`, function (items) {
+                await ajaxGet(`/Project/GetAllProjects?familyId=${encodeURIComponent(familyId)}`, function (items) {
+                    if (seq !== turnProjectsSeq) return;
                     let options = items.map(item =>
                         `<option ${(item.id == selectedId ? 'selected' : '')} value='${escapeHtml(item.id)}'>${escapeHtml(item.title)}</option>`
                     ).join('');
                     $('#turn_project').html(defaultOption + options);
-                    $('#turn_project').attr('selected-id', 0);
                 });
             }
         }
