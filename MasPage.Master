@@ -4131,7 +4131,11 @@
                             if (err.responseJSON) {
                                 let errors = err.responseJSON.errors;
                                 for (const field in errors) {
-                                    toastr.warning(errors[field], field);
+                                    // ValidationProblemDetails maps a field to an ARRAY of messages; toastr (escapeHtml)
+                                    // calls .replace() on its message and throws on a non-string, which skipped
+                                    // reject()/errorCallback and left submit buttons disabled.
+                                    const fieldMessage = [].concat(errors[field]).filter(function (m) { return typeof m === 'string' && m; }).join('\n');
+                                    if (fieldMessage) toastr.warning(fieldMessage, field);
                                 }
                             }
                         }

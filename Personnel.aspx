@@ -885,6 +885,7 @@
                 userId: personIdSelectedForSetupRoles
             };
             ajaxPost("/Role/Assign", assignRoleCommand, function (res) {
+                setEnable();
                 if (res.success) {
                     $('#personnelRolesModal').modal('hide');
                     $('#filterBtn').trigger('click');
@@ -892,10 +893,9 @@
                 } else {
                     ShowError(res.message);
                 }
-                setEnable();
             }, (err) => {
-                ajaxCallErrorLog(err.responseText);
                 setEnable();
+                ajaxCallErrorLog(err);
             });
 
         }
