@@ -169,3 +169,76 @@ Other filter+grid pages to copy from: `ManageCheque.aspx` (`f2-*` shared system)
 ## Context & Navigation
 - For deep architectural questions, complex refactoring, or dependency analysis, refer to `../graphify-out/GRAPH_REPORT.md`.
 - Use the map defined in `GRAPH_REPORT.md` to identify which files or modules are relevant to your current task before reading the full codebase.
+
+## Customer Portal Theme
+
+Customer-facing pages live under `Panels/Customer/` but use a standalone responsive shell (no staff `MasPage.Master`). Shared customer styles belong in `assets/css/customer/` and behavior in `assets/js/customer/`; keep ASPX markup presentational and call the API directly through the existing public API conventions. Do not restore the deleted legacy customer pages wholesale.
+
+- **Visual direction:** calm, editorial photography studio; premium and personal rather than dashboard-like. Use generous whitespace, restrained borders, subtle shadows and clear Persian copy. RTL by default and mobile-first; keep important actions reachable above mobile safe-area insets.
+- **Palette:** deep ink `#172f4b`, blue-teal `#244d68` / `#36737a`, warm champagne accent `#e2c99d`, page background `#f5f7fb`, surface `#ffffff`, primary text `#202b3c`, muted text `#8994a4`, border `#e1e7ed`, success `#327b5c`, error `#a84943`. Keep colors scoped to customer styles; do not change staff theme tokens.
+- **Typography:** use the locally bundled Vazirmatn variable font (`assets/Fonts/Vazirmatn[wght].woff2`, SIL Open Font License recorded beside it); no remote font dependency. Body copy 11–13px, labels 11px bold, page heading 20–24px / 800.
+- **Controls:** 48–52px touch targets, 11–12px corner radius, visible keyboard focus, disabled/loading states, accessible labels and `aria-live` feedback. Use inline SVG icons with `currentColor`; avoid emoji as interface icons.
+- **Images:** protect original image URLs and only render media returned by customer-authorized API endpoints. Use `textContent`/DOM APIs for all API-provided text; never interpolate it into HTML. Customer API calls must use the authenticated customer token only where required, and must rely on server-side ownership checks.
+- **Login flow:** `Authentication/GenerateCaptcha` → `SendCustomerOTP` → `VerifyOTP`; never reveal whether an unregistered number exists. Keep captcha single-use, normalize Persian/Arabic digits, respect the API rate limit, and store the customer token only via `studio-storage.js` under `login-customer`.
+
+### Customer Portal Visual System — Required for Every New Customer Page
+
+The customer sign-in page (`Panels/Customer/CustomerLogin.aspx` + `assets/css/customer/customer-auth.css`) is the visual reference. New pages should feel like the next screen in the same private photography experience, not like a staff administration page.
+
+#### Brand and Color Tokens
+
+Use these scoped CSS custom properties (define them on the customer page root or `:root` only on standalone customer pages). Do not introduce a new accent color per screen:
+
+```css
+--cp-ink: #172f4b;          /* dark brand / hero */
+--cp-blue: #244d68;         /* primary blue */
+--cp-teal: #36737a;         /* primary action / teal */
+--cp-champagne: #e2c99d;    /* restrained warm highlight */
+--cp-page: #f5f7fb;         /* page canvas */
+--cp-surface: #ffffff;      /* cards and dialogs */
+--cp-text: #202b3c;         /* primary text */
+--cp-muted: #8994a4;        /* secondary text */
+--cp-border: #e1e7ed;       /* separators and controls */
+--cp-success: #327b5c;
+--cp-error: #a84943;
+--cp-info: #426d80;
+```
+
+Use deep ink for large branded areas, blue/teal for the main action, and champagne only for small decorative emphasis. Keep the main canvas light. Cards are white with a fine border and a soft, broad shadow; avoid heavy dark shadows, saturated gradients across content, neon colors, and repeated colored panels. Status colors communicate state and must always be paired with text or an icon.
+
+#### Type and RTL
+
+- Load the bundled variable font from `assets/Fonts/Vazirmatn[wght].woff2`; its SIL OFL license is `assets/Fonts/Vazirmatn-OFL.txt`. Define `font-weight: 100 900` and `font-display: swap`. No remote font imports.
+- Set `lang="fa"` and `dir="rtl"` on the document. Align Persian copy right; isolate Latin identifiers, phone numbers, OTPs, amounts, and codes with `dir="ltr"` or `unicode-bidi: isolate`.
+- Use a clear hierarchy: page title 20–24px / 750–800; section title 15–18px / 700–800; body 12–14px / 400–500; labels 11–12px / 650–750; helper text 10–11px. Prefer line-height 1.8–2 for Persian body text.
+- Use normal sentence case and concise, human Persian copy. Avoid all-caps labels, English-only errors, overly small legal/help copy, and decorative type that reduces readability.
+
+#### Page Composition and Spacing
+
+- Standalone customer pages do not use `MasPage.Master`. Use a centered content column with a comfortable maximum width (typically 1120–1240px for gallery pages; 420–480px for focused forms), a page gutter of 16–24px, and vertical section gaps of 20–28px.
+- Use a simple page rhythm: compact brand/header → page title and one-line context → primary content → persistent but quiet support/security note. On gallery/detail pages, keep project identity and navigation visible without letting the header dominate the photos.
+- Cards/panels use 16–24px radius, 18–24px internal padding, 1px `--cp-border`, and a restrained shadow (for example `0 16px 48px rgba(23,47,75,.07)`). Avoid nesting card inside card unless the inner surface has a distinct interaction.
+- The sign-in page's desktop split composition is intentional: dark editorial photography panel and a light form panel. At ≤900px hide the editorial panel and show the compact brand above the form; at ≤480px the form becomes a full-height, edge-to-edge mobile surface with safe-area padding. Reuse this breakpoint behavior only for focused authentication flows, not for every content page.
+
+#### Controls and Feedback
+
+- Inputs are 48–52px high, white, 1px `--cp-border`, 10–12px radius, with clear labels above. Focus uses a teal border plus a soft 3px ring; never remove the browser focus indicator without an equally visible replacement.
+- Primary buttons are full-width for authentication and narrow to content width for desktop page actions where appropriate; minimum height 48px, radius 11–12px, bold Vazirmatn label, blue-to-teal treatment, and a clear disabled/loading state. Secondary actions are text or outlined buttons; destructive actions use `--cp-error` and require an explicit confirmation when irreversible.
+- Every async interaction has loading, success, validation/error, and empty states. Put feedback next to the affected content, use `role="status"`/`aria-live="polite"` for dynamic messages, and preserve entered data after recoverable failures. Errors use plain text, never raw HTML or exception text.
+- Make touch targets at least 44×44px, preserve visible hover/focus/pressed/disabled states, label icon-only controls, and support keyboard operation. Respect `prefers-reduced-motion`; transitions are subtle (roughly 150–220ms) and never required to understand state.
+
+#### Photography and Gallery Components
+
+- Photography is the primary visual content: use a quiet neutral surface and consistent image ratios; never stretch an image. Preserve aspect ratio with `object-fit: cover` only for deliberate thumbnail crops and offer a full preview for the original composition.
+- Gallery grids should be responsive and image-led (desktop 3–5 columns depending on available width, tablet 2–3, mobile 2); keep selection, favorite, feedback, and status controls legible over both light and dark areas with a solid/blurred backing surface.
+- Show photo code as a distinct compact LTR chip; preserve its raw string including leading zeroes. Selection/approval states need both visible styling and text/icon labels. Keep bulk actions separate from per-photo actions and announce selection counts.
+- Use skeletons or a restrained spinner while loading, a helpful empty state when no photos exist, and an inline retry state on failure. Lazy-load gallery thumbnails and do not download full-resolution originals until the user opens or requests them.
+- Crop/print controls must show an actual image crop preview, not only a size label. Explain quality warnings in plain language and never imply an unsupported print quality is guaranteed.
+
+#### Customer-Specific Implementation Rules
+
+- Put shared customer tokens and reusable layout primitives in `assets/css/customer/`; page-specific styles use a page prefix and must not leak into staff screens. Keep behavior in `assets/js/customer/<page>.js` as an IIFE.
+- Build dynamic UI with DOM APIs and `textContent`; treat project, photo, customer, and designer text as untrusted. Do not put data in inline event attributes or HTML templates.
+- Customer page API authorization is enforced by backend policies and project/family ownership checks. A hidden button is never an authorization boundary. Never expose staff-only endpoints or public storage paths to make a customer screen work.
+- Keep the customer token in the existing `login-customer` storage entry through `studio-storage.js`; send it only to authenticated API calls. A 401 clears the customer session and returns to login. Do not log tokens, OTPs, personal data, or API payloads.
+- Validate visual changes at 390px and 1440px at minimum, plus keyboard focus and a reduced-motion preference. Keep generated/edited pages consistent with the sign-in reference and this section; update these rules only when the product owner/designer changes the shared visual direction.
