@@ -67,6 +67,6 @@
     <script src="../../assets/plugins/global/plugins.bundle.js"></script>
     <script src="../../assets/js/studio-storage.js?v=1"></script>
     <script src="../../assets/js/public-api.js?v=1"></script>
-    <script src="../../assets/js/customer/customer-auth.js?v=1"></script>
+    <script src="../../assets/js/customer/customer-auth.js?v=2"></script>
 </body>
 </html>

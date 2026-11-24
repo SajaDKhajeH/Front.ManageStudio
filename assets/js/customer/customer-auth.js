@@ -9,43 +9,33 @@
     var toEnglish = function (value) { return String(value || '').replace(/[۰-۹]/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d); }).replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }); };
     function showNotice(message, kind) { notice.textContent = message || 'خطایی رخ داد. دوباره تلاش کنید.'; notice.dataset.kind = kind || 'error'; notice.hidden = false; }
     function clearNotice() { notice.hidden = true; notice.textContent = ''; }
-    function send(path, payload, done, fail) {
-        var request;
+    async function send(path, payload, done, fail) {
+        var response;
         try {
-            request = window.fetch(api + path, {
+            response = await window.fetch(api + path, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json; charset=utf-8', 'Accept': 'application/json' },
                 body: JSON.stringify(payload || {}),
                 credentials: 'omit'
             });
         } catch (_) {
-            fail('مرورگر امکان اتصال به سامانه را ندارد.');
+            fail('ارتباط با سامانه برقرار نشد. اتصال اینترنت و آدرس سرویس را بررسی کنید.');
             return;
         }
-        request.then(function (response) {
-            return response.text().then(function (text) {
-                var body = null;
-                try { body = text ? JSON.parse(text) : null; } catch (_) { body = null; }
-                // The API may return Result envelopes with either 2xx or 4xx status codes.
-                // Successful Result<T> responses may have message=null (e.g. GenerateCaptcha).
-                if (body && typeof body.success === 'boolean') {
-                    done(body);
-                    return;
-                }
-                if (!response.ok && window.apiErrorMessage) {
-                    fail(body && body.title ? body.title : 'درخواست انجام نشد. دوباره تلاش کنید.');
-                    return;
-                }
-                fail('پاسخ معتبری از سامانه دریافت نشد.');
-            });
-        }).catch(function () {
-            fail('ارتباط با سامانه برقرار نشد. اتصال اینترنت و آدرس سرویس را بررسی کنید.');
-        });
+        var body = null;
+        try { var text = await response.text(); body = text ? JSON.parse(text) : null; }
+        catch (_) { body = null; }
+        // The API may return Result envelopes with either 2xx or 4xx status codes.
+        // Successful Result<T> responses may have message=null (e.g. GenerateCaptcha).
+        if (body && typeof body.success === 'boolean') { done(body); return; }
+        if (!response.ok && body && body.title) { fail(body.title); return; }
+        fail('پاسخ معتبری از سامانه دریافت نشد.');
     }
     function busy(button, value) { button.disabled = value; button.setAttribute('aria-busy', value ? 'true' : 'false'); }
-    function loadCaptcha() {
+    function loadCaptcha(preserveNotice) {
         var button = $('refreshCaptcha'); button.disabled = true;
-        $('captchaPlaceholder').textContent = 'در حال دریافت کد امنیتی…'; $('captchaImage').removeAttribute('src'); clearNotice();
+        $('captchaPlaceholder').textContent = 'در حال دریافت کد امنیتی…'; $('captchaImage').removeAttribute('src');
+        if (!preserveNotice) clearNotice();
         send('/Authentication/GenerateCaptcha', {}, function (res) {
             button.disabled = false;
             if (!res || !res.success || !res.data || !res.data.captchaId || !res.data.captchaImage) { captchaId = 0; $('captchaPlaceholder').textContent = 'بارگذاری کپچا ناموفق بود'; showNotice(res && res.message, 'error'); return; }
@@ -68,9 +58,9 @@
         busy(button, true);
         send('/Authentication/SendCustomerOTP', { mobileNumber: mobile, captchaId: captchaId, captchaCode: code, ipAddress: '' }, function (res) {
             busy(button, false); captchaId = 0;
-            if (!res || !res.success) { showNotice(res && res.message, 'error'); loadCaptcha(); return; }
+            if (!res || !res.success) { showNotice(res && res.message, 'error'); loadCaptcha(true); return; }
             $('mobilePreview').textContent = mobile; $('otpCode').value = ''; displayForm(true); startTimer(); showNotice(res.message || 'اگر این شماره در سامانه ثبت باشد، کد ورود برای آن پیامک می‌شود.', 'success'); $('otpCode').focus();
-        }, function (message) { busy(button, false); showNotice(message, 'error'); loadCaptcha(); });
+        }, function (message) { busy(button, false); showNotice(message, 'error'); loadCaptcha(true); });
     }
     mobileForm.addEventListener('submit', function (event) { event.preventDefault(); requestOtp($('sendOtp')); });
     $('resendOtp').addEventListener('click', function () { displayForm(false); $('captchaCode').value = ''; loadCaptcha(); });
