@@ -402,6 +402,10 @@
                                                     <span>تخفیف‌ها</span>
                                                     <span class="fw-bold text-danger" id="sumDiscounts">۰</span>
                                                 </div>
+                                                <div class="summary-row d-none" id="sumTaxRow">
+                                                    <span>مجموع مالیات</span>
+                                                    <span class="fw-bold" id="sumTax">۰</span>
+                                                </div>
                                                 <div class="summary-row total">
                                                     <span>قابل پرداخت</span>
                                                     <span class="fw-bold text-success" id="sumPayable">۰</span>

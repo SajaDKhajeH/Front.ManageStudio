@@ -2266,6 +2266,9 @@ function renderInvoices(invoices) {
     const payable = invoices.reduce((s, i) => s + (Number(i.finalPrice) || 0), 0);
     setCurrencyText('sumInvoices', total);
     setCurrencyText('sumDiscounts', discount);
+    const tax = invoices.reduce((s, i) => s + (Number(i.tax) || 0), 0);
+    setCurrencyText('sumTax', tax);
+    $('#sumTaxRow').toggleClass('d-none', !(tax > 0));
     setCurrencyText('sumPayable', payable);
 
     const list = document.getElementById('invoiceList');
