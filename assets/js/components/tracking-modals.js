@@ -509,11 +509,30 @@ function trackingClearCustomerInfo() {
         )
     );
 }
+/* Current Tehran date (Jalali yyyy/MM/dd) and time (HH:mm), same Intl pattern as the v3 modules. */
+function trackingGetNowParts() {
+    var now = new Date();
+    var date = "", time = "";
+    try {
+        var map = {};
+        new Intl.DateTimeFormat("en-US-u-ca-persian-nu-latn", { timeZone: "Asia/Tehran", year: "numeric", month: "2-digit", day: "2-digit" })
+            .formatToParts(now).forEach(function (p) { map[p.type] = p.value; });
+        date = map.year + "/" + map.month + "/" + map.day;
+        var t = {};
+        new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Tehran", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+            .formatToParts(now).forEach(function (p) { t[p.type] = p.value; });
+        time = t.hour + ":" + t.minute;
+    } catch (e) { /* leave empty; user picks manually */ }
+    return { date: date, time: time };
+}
 function trackingClearFollowupForm() {
     trackDetailId = 0;
+    var nowParts = trackingGetNowParts();
     $("#td_Desc").val("");
-    $("#td_Date").val((typeof currentDateFor_Track !== "undefined" ? currentDateFor_Track : ""));
-    $("#td_Time").val((typeof currentTimeFor_Track !== "undefined" ? currentTimeFor_Track : ""));
+    $("#td_Date").val(nowParts.date);
+    $("#td_Time").val(nowParts.time);
+    var timeEl = document.getElementById("td_Time");
+    if (timeEl && timeEl._flatpickr) timeEl._flatpickr.setDate(nowParts.time, false);
     $("#td_NextDate").val("");
     $("#td_NextTime").val("");
     $("#td_nextResponsible").val((typeof currentUserLogined !== "undefined" ? currentUserLogined : ""));
