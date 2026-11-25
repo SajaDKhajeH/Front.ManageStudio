@@ -631,7 +631,7 @@
                         const depositHtml = deposit > 0
                             ? `<span class="appt-deposit-badge" style="display: inline-flex; align-items: center; gap: 4px; background: #dcfce7; color: #15803d; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 600;">
                          <i class="fa-solid fa-receipt" style="font-size: 10px;"></i>
-                         ${toPersianNum(deposit.toLocaleString('en-US').replace(/,/g, '٬'))} ${getCurrency()}
+                         ${toPersianNum(deposit.toLocaleString('en-US', { maximumFractionDigits: 0 }).replace(/,/g, '٬'))} ${getCurrency()}
                        </span>`
                             : '';
 
@@ -2282,7 +2282,7 @@
 
                         ${depositVal > 0
                         ? depositVal.toLocaleString(
-                            'en-US'
+                            'en-US', { maximumFractionDigits: 0 }
                         )
                         : ''
                     }
@@ -2723,8 +2723,7 @@
             if (!missing) return;
             // API شناخته‌شده پروژه‌ها فقط date و hallId می‌پذیرد؛ هیچ API جدید یا مصنوعی ساخته نمی‌شود.
             const confirmed = window.confirm('برای ' + toPersianNum(missing) +
-                ' نوبت فاقد پروژه، درخواست ثبت گروهی به سرور ارسال شود؟\n' +
-                'توجه: جلوگیری از ایجاد پروژه تکراری باید در API سمت سرور انجام شود.');
+                ' نوبت فاقد پروژه، درخواست ثبت گروهی به سرور ارسال شود؟\n');
             if (!confirmed) return;
             const btn = document.getElementById('st2CreateAllProjectsBtn');
             btn.disabled = true;

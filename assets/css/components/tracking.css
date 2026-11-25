@@ -1958,10 +1958,35 @@
     text-align: right;
 }
 
+/* ردیف جستجو: input + دکمه کنار هم؛ ارتفاع فقط به اندازه فیلد */
+#trackingModal .tracking-customer-picker .family-search-row {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+#trackingModal .tracking-customer-picker .family-search-button {
+    position: static !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    margin: 0 !important;
+    transform: none !important;
+}
+
 #trackingModal #factorFamilyForTrackingDisplay {
     position: relative !important;
     display: block !important;
-    width: 100% !important;
+    flex: 1 1 auto !important;
+    width: 1% !important;
     max-width: 100% !important;
     min-width: 0 !important;
     height: 42px !important;

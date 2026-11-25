@@ -142,6 +142,103 @@ using a tenant origin that exists in the `base.Tenant` table (the API resolves t
   - Run the `aspnet_compiler` check.
   - Note in the PR that the file must also be deleted on the production server, because CI never removes files (FE-HIGH-04).
 
+## Theme & UI Conventions (derived from existing code — build new pages from this, don't re-inspect)
+
+**Reference implementation: `QueueSMS.aspx` + `assets/css/studio-v3/queue-sms-v3.css` + `assets/js/studio-v3/queue-sms-v3.js`; newest example: `LoginAuditLogs.aspx` + `assets/css/studio-v3/login-audit-v3.css` + `assets/js/studio-v3/login-audit-v3.js` (adds KPI cards, bar lists, a CSS chart).**
+Other filter+grid pages to copy from: `ManageCheque.aspx` (`f2-*` shared system), `FactorPaids.aspx`, `ManageTracking.aspx`. Report/KPI precedent: `assets/css/studio-v3/studio-reports-v1.css` (`.sr-kpi*`).
+
+- **Layout shell** (`MasPage.Master`): Metronic 8 RTL (`plugins.bundle.rtl.css`, `style.bundle.rtl.css`), header with page-title `<h1 id="master_PageTitle">` (set it in JS: `$('#master_PageTitle').text('…')`), content in `#kt_content > #kt_post`.
+  A page is markup-only with three placeholders: `Head` (CSS links), `ContentPlaceHolder1` (body), `End` (scripts, after `main.js`, jQuery, toastr, persian-datepicker are loaded).
+  Page body = `<div id="kt_content_container"><main id="…App" class="xx-page" dir="rtl">` (`<%@ Page … MasterPageFile="~/MasPage.Master" AutoEventWireup="true" ResponseEncoding="utf-8" %>`, no code-behind).
+- **Page order**: titlebar (`xx-titlebar`: 44px rounded icon tile + `h1` 20px/800 + 12px muted subtitle + optional status chip) → filter panel → (summary) → list panel. Panels are white, `1px solid #e2e8f3`, radius 16px, shadow `0 5px 20px rgba(27,49,88,.045)`, padding 20px (18px list), 15px gap.
+  Section heading = 34px icon tile + `h2` 14px/800 + 11px muted line; right side holds a pill count-badge or a small text action.
+- **Tokens** (hard-coded per page, scoped under the page class — never global): primary `#465bdd` (hover `#3348d1`), border `#e2e8f3`, ink `#1b2c4d`, muted `#8290aa`, soft-blue tiles `#eef1ff/#eff2ff`, table head `#f0f4fa`, zebra `#fafbfe`, hover row `#f5f8ff`, success `#14956f`/`#11906b`, danger `#dc4760`, warning `#c98512`.
+  The shared alternative is `assets/css/studio-v3/studio-admin.css` (`.studio-admin`, `--f2-blue:#4659d8`, `f2-*` classes; used by Cost, FactorPaids, Family, ManageCheque, ManageInvoice, ManageTracking, Personnel).
+- **Typography**: font `ISW` (IRANSans, `assets/Fonts/IRANSANSWEB.TTF`, set on the master) → pages use `font-family:inherit`. Sizes: body/table 12px, labels 11px/750, headings 14–20px/800, notes 10–11px.
+- **Spacing / controls**: page padding `20px clamp(12px,2vw,30px) 32px`; inputs/selects 42px high, 9px radius, `1px solid #dce5f3`, focus `border #6878e9` + `0 0 0 3px #455bdd14`; buttons 40px, 9px radius, 12px/800 (`primary`, `light`, `danger`); icons are inline SVG (`stroke="currentColor" stroke-width="1.8"`, 18px) — Font Awesome (`fas fa-*`) only in the nav.
+- **Filter panel**: CSS grid of `.xx-field` (label + control), apply button in the last cell, reset text-action in the heading, and a dashed-border "applied filters" line (`aria-live="polite"`) under the grid. Search = input with icon, Enter applies. Reset returns to defaults and reloads.
+- **Date inputs**: `<input class="form-control datepicker">` + `$('#id').persianDatepicker({format:'YYYY/MM/DD', initialValue:false, autoClose:true, calendar:{persian:{locale:'fa'}}})` (plugin loaded by the master: `assets/js/persian-date.min.js`, `assets/plugins/global/persian-datepicker.min.js`). Normalize digits with `convertPersianToEnglishNumbers` (main.js); show digits with `convertEnglishToPersianNumbers` (main.js).
+- **Jalali helper — there is NO single shared one.** Each v3 module formats with `new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn', {timeZone:'Asia/Tehran', year:'numeric', month:'2-digit', day:'2-digit'}).formatToParts(date)` (e.g. `designer-process-album-v3.js`, `manage-cheque-v3.js`, `login-audit-v3.js`). `jalaali-js` (`assets/js/cdn.jsdelivr.net/npm/jalaali-js/dist/jalaali.min.js`, global `jalaali.toJalaali/toGregorian/isValidJalaaliDate`) is **not** on the master — add the `<script>` in the page's `End` placeholder when you need Jalali→Gregorian (`ManageProject.aspx`, `LoginAuditLogs.aspx` do). Server-side lists usually return ready Jalali strings (`…Date`); raw UTC instants (audit log) are converted client-side. Iran has had no DST since 2022 (`+03:30`).
+- **Grid**: `.xx-table-wrap` (border 1px `#e5ebf4`, radius 11px, `overflow-x:auto`) → `table` (`min-width` set, head 11px/750 on `#f0f4fa`, 12–14px cell padding, zebra + hover). ≤600px the table is hidden and a parallel `.xx-mobile-cards` list is rendered from the same rows. Status = pill badge with a 6px dot (`ok/bad/warn/info` tones). Numbers/IPs: `direction:ltr; unicode-bidi:isolate; text-align:right`.
+- **Pagination**: `.xx-pagination` = prev button · «صفحه n از N / تعداد کل رکوردها» · page-size `select` · next button. Server paging; legacy lists use `pageIndex` 0-based `pageSize` and `{items,totalCount,hasNextPage,hasPreviousPage}` (QueueSMS); Loyalty uses 1-based pages; the **LoginAudit** endpoints return `Result<{items,pageIndex,pageSize,totalCount,totalPages,hasPreviousPage,hasNextPage}>` (read `res.success`, then `res.data`).
+- **States** (all inside the page panel, toggled with `hidden`): loading = `.xx-loading` spinner row + text; empty = `.xx-empty` (icon tile, bold title, muted hint); error = `.xx-alert` (red, message + «تلاش دوباره» retry button). Hide the table while loading/error/empty; re-enable buttons in every callback; `toastr.error/warning` only for validation feedback (`toastr.options.escapeHtml` stays on).
+- **JS module pattern** (`assets/js/studio-v3/<page>-v3.js`): one IIFE, early `return` if the root element is missing, `byId` helper, DOM built with `createElement` + `textContent` (never `innerHTML` with API data), delegated listeners, request serial per list (`const seq = ++state.seq; … if (seq !== state.seq) return;`), `ajaxGet(url, onSuccess, onError)` with query strings built via `URLSearchParams`. A Result envelope with `success:false` arrives in `onSuccess` (also on 4xx) — always test it; `onError` is for transport errors / 401 / 403. Set the title in `DOMContentLoaded`. Cache-bust with `?v=N` on the page's own CSS/JS links.
+- **Navigation**: `MasPage.Master` inline script "Studio navigation V4". Items come from `/Permission/GetMenus` (`base.Page` seeded in `../backend/Studio.Infrastructure.Persistence/Seed/PageSeed.cs`). Shortcuts for pages not yet seeded: `newAdminPages` (**Admin only**) and `coreStaffPages` (**Admin + Secretary**) — add `{name:'X.aspx', title, icon:'<span class="menu-icon"><i class="fas fa-…"></i></span>'}`. Group is chosen by `groupOf()` from the page name/title (a title containing «گزارش» lands in «گزارش‌ها و تحلیل»; names starting `loyalty` → loyalty group). Role checks in the nav and `isLoginedUserStaffTeam()` are cosmetic; the API enforces (`[Authorize(Roles = CoreStaffs)]` = Admin + Secretary).
+- **API-adapter pages (ManagementReports)**: the page engine (`assets/js/studio-v3/studio-reports-v1.js`) is data-agnostic and talks only to `window.StudioReportsAPI` (`assets/js/studio-v3/studio-reports-api-v1.js`): `loadReport(req)` → `{kpis:[{key,value}], trend:{labels,values,label}, breakdown:[{label,value}], rows:[one page], total}`, optional `getLookups`, `exportReport` (returns a Blob; build it with `window.StudioReportsEngine.buildXlsx`) and `availability(reportId)` (`ok | notConnected | forbidden`). To connect another report: add its backend endpoint (`../backend/Studio.Api/Controllers/ReportController.cs`), then its route and filter-key → query-name map in the adapter (`ROUTES` / `FILTER_PARAMS`); the report definitions (columns, filter option texts) live in the engine, and the backend compares the fixed option texts as literals (a backend unit test checks them against the engine file). Money units come from `getCurrency()`, never a literal.
+
 ## Context & Navigation
 - For deep architectural questions, complex refactoring, or dependency analysis, refer to `../graphify-out/GRAPH_REPORT.md`.
 - Use the map defined in `GRAPH_REPORT.md` to identify which files or modules are relevant to your current task before reading the full codebase.
+
+## Customer Portal Theme
+
+Customer-facing pages live under `Panels/Customer/` but use a standalone responsive shell (no staff `MasPage.Master`). Shared customer styles belong in `assets/css/customer/` and behavior in `assets/js/customer/`; keep ASPX markup presentational and call the API directly through the existing public API conventions. Do not restore the deleted legacy customer pages wholesale.
+
+- **Visual direction:** calm, editorial photography studio; premium and personal rather than dashboard-like. Use generous whitespace, restrained borders, subtle shadows and clear Persian copy. RTL by default and mobile-first; keep important actions reachable above mobile safe-area insets.
+- **Palette:** deep ink `#172f4b`, blue-teal `#244d68` / `#36737a`, warm champagne accent `#e2c99d`, page background `#f5f7fb`, surface `#ffffff`, primary text `#202b3c`, muted text `#8994a4`, border `#e1e7ed`, success `#327b5c`, error `#a84943`. Keep colors scoped to customer styles; do not change staff theme tokens.
+- **Typography:** use the locally bundled Vazirmatn variable font (`assets/Fonts/Vazirmatn[wght].woff2`, SIL Open Font License recorded beside it); no remote font dependency. Body copy 11–13px, labels 11px bold, page heading 20–24px / 800.
+- **Controls:** 48–52px touch targets, 11–12px corner radius, visible keyboard focus, disabled/loading states, accessible labels and `aria-live` feedback. Use inline SVG icons with `currentColor`; avoid emoji as interface icons.
+- **Images:** protect original image URLs and only render media returned by customer-authorized API endpoints. Use `textContent`/DOM APIs for all API-provided text; never interpolate it into HTML. Customer API calls must use the authenticated customer token only where required, and must rely on server-side ownership checks.
+- **Login flow:** `Authentication/GenerateCaptcha` → `SendCustomerOTP` → `VerifyOTP`; use asynchronous `fetch`/`async` requests only (never synchronous XHR), handle both 2xx and 4xx Result envelopes, and keep submit controls disabled until completion. Never reveal whether an unregistered number exists. Keep captcha single-use, normalize Persian/Arabic digits, respect the API rate limit, and store the customer token only via `studio-storage.js` under `login-customer`. Refreshing a single-use captcha after validation failure must preserve the validation message until the customer dismisses it or starts a new action.
+
+### Customer Portal Visual System — Required for Every New Customer Page
+
+The customer sign-in page (`Panels/Customer/CustomerLogin.aspx` + `assets/css/customer/customer-auth.css`) is the visual reference. New pages should feel like the next screen in the same private photography experience, not like a staff administration page.
+
+#### Brand and Color Tokens
+
+Use these scoped CSS custom properties (define them on the customer page root or `:root` only on standalone customer pages). Do not introduce a new accent color per screen:
+
+```css
+--cp-ink: #172f4b;          /* dark brand / hero */
+--cp-blue: #244d68;         /* primary blue */
+--cp-teal: #36737a;         /* primary action / teal */
+--cp-champagne: #e2c99d;    /* restrained warm highlight */
+--cp-page: #f5f7fb;         /* page canvas */
+--cp-surface: #ffffff;      /* cards and dialogs */
+--cp-text: #202b3c;         /* primary text */
+--cp-muted: #8994a4;        /* secondary text */
+--cp-border: #e1e7ed;       /* separators and controls */
+--cp-success: #327b5c;
+--cp-error: #a84943;
+--cp-info: #426d80;
+```
+
+Use deep ink for large branded areas, blue/teal for the main action, and champagne only for small decorative emphasis. Keep the main canvas light. Cards are white with a fine border and a soft, broad shadow; avoid heavy dark shadows, saturated gradients across content, neon colors, and repeated colored panels. Status colors communicate state and must always be paired with text or an icon.
+
+#### Type and RTL
+
+- Load the bundled variable font from `assets/Fonts/Vazirmatn[wght].woff2`; its SIL OFL license is `assets/Fonts/Vazirmatn-OFL.txt`. Define `font-weight: 100 900` and `font-display: swap`. No remote font imports.
+- Set `lang="fa"` and `dir="rtl"` on the document. Align Persian copy right; isolate Latin identifiers, phone numbers, OTPs, amounts, and codes with `dir="ltr"` or `unicode-bidi: isolate`.
+- Use a clear hierarchy: page title 20–24px / 750–800; section title 15–18px / 700–800; body 12–14px / 400–500; labels 11–12px / 650–750; helper text 10–11px. Prefer line-height 1.8–2 for Persian body text.
+- Use normal sentence case and concise, human Persian copy. Avoid all-caps labels, English-only errors, overly small legal/help copy, and decorative type that reduces readability.
+
+#### Page Composition and Spacing
+
+- Standalone customer pages do not use `MasPage.Master`. Use a centered content column with a comfortable maximum width (typically 1120–1240px for gallery pages; 420–480px for focused forms), a page gutter of 16–24px, and vertical section gaps of 20–28px.
+- Use a simple page rhythm: compact brand/header → page title and one-line context → primary content → persistent but quiet support/security note. On gallery/detail pages, keep project identity and navigation visible without letting the header dominate the photos.
+- Cards/panels use 16–24px radius, 18–24px internal padding, 1px `--cp-border`, and a restrained shadow (for example `0 16px 48px rgba(23,47,75,.07)`). Avoid nesting card inside card unless the inner surface has a distinct interaction.
+- The sign-in page's desktop split composition is intentional: dark editorial photography panel and a light form panel. At ≤900px hide the editorial panel and show the compact brand above the form; at ≤480px the form becomes a full-height, edge-to-edge mobile surface with safe-area padding. Reuse this breakpoint behavior only for focused authentication flows, not for every content page.
+
+#### Controls and Feedback
+
+- Inputs are 48–52px high, white, 1px `--cp-border`, 10–12px radius, with clear labels above. Focus uses a teal border plus a soft 3px ring; never remove the browser focus indicator without an equally visible replacement.
+- Primary buttons are full-width for authentication and narrow to content width for desktop page actions where appropriate; minimum height 48px, radius 11–12px, bold Vazirmatn label, blue-to-teal treatment, and a clear disabled/loading state. Secondary actions are text or outlined buttons; destructive actions use `--cp-error` and require an explicit confirmation when irreversible.
+- Every async interaction has loading, success, validation/error, and empty states. Put feedback next to the affected content, use `role="status"`/`aria-live="polite"` for dynamic messages, and preserve entered data after recoverable failures. Errors use plain text, never raw HTML or exception text.
+- Make touch targets at least 44×44px, preserve visible hover/focus/pressed/disabled states, label icon-only controls, and support keyboard operation. Respect `prefers-reduced-motion`; transitions are subtle (roughly 150–220ms) and never required to understand state.
+
+#### Photography and Gallery Components
+
+- Photography is the primary visual content: use a quiet neutral surface and consistent image ratios; never stretch an image. Preserve aspect ratio with `object-fit: cover` only for deliberate thumbnail crops and offer a full preview for the original composition.
+- Gallery grids should be responsive and image-led (desktop 3–5 columns depending on available width, tablet 2–3, mobile 2); keep selection, favorite, feedback, and status controls legible over both light and dark areas with a solid/blurred backing surface.
+- Show photo code as a distinct compact LTR chip; preserve its raw string including leading zeroes. Selection/approval states need both visible styling and text/icon labels. Keep bulk actions separate from per-photo actions and announce selection counts.
+- Use skeletons or a restrained spinner while loading, a helpful empty state when no photos exist, and an inline retry state on failure. Lazy-load gallery thumbnails and do not download full-resolution originals until the user opens or requests them.
+- Crop/print controls must show an actual image crop preview, not only a size label. Explain quality warnings in plain language and never imply an unsupported print quality is guaranteed.
+
+#### Customer-Specific Implementation Rules
+
+- Put shared customer tokens and reusable layout primitives in `assets/css/customer/`; page-specific styles use a page prefix and must not leak into staff screens. Keep behavior in `assets/js/customer/<page>.js` as an IIFE.
+- Build dynamic UI with DOM APIs and `textContent`; treat project, photo, customer, and designer text as untrusted. Do not put data in inline event attributes or HTML templates.
+- Customer page API authorization is enforced by backend policies and project/family ownership checks. A hidden button is never an authorization boundary. Never expose staff-only endpoints or public storage paths to make a customer screen work.
+- Keep the customer token in the existing `login-customer` storage entry through `studio-storage.js`; send it only to authenticated API calls. A 401 clears the customer session and returns to login. Do not log tokens, OTPs, personal data, or API payloads.
+- Validate visual changes at 390px and 1440px at minimum, plus keyboard focus and a reduced-motion preference. Keep generated/edited pages consistent with the sign-in reference and this section; update these rules only when the product owner/designer changes the shared visual direction.

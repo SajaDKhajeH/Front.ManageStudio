@@ -168,27 +168,16 @@
         box.textContent = text; box.classList.toggle('is-error', !!isError); box.hidden = false;
         toastTimer = setTimeout(function () { box.hidden = true; }, 4600);
     }
-    function buildUrl(endpoint) {
-        if (/^https?:\/\//i.test(endpoint)) return endpoint;
-        var base = (config.apiBaseUrl || '').replace(/\/+$/, '');
-        return base + '/' + endpoint.replace(/^\/+/, '');
-    }
+    // CLAUDE.md: the API is called only through MasPage.Master's ajaxAuthCall (backend base URL, bearer token, 401 → logout).
+    // A raw fetch of a relative path hit the frontend site instead of Studio.Api.
     async function request(method, endpoint, payload) {
-        var headers = { 'Accept': 'application/json' };
-        if (payload !== undefined) headers['Content-Type'] = 'application/json; charset=utf-8';
-        if (typeof config.buildHeaders === 'function') {
-            var auth = await config.buildHeaders();
-            if (auth && typeof auth === 'object') Object.assign(headers, auth);
-        }
-        var response = await fetch(buildUrl(endpoint), {
-            method: method,
-            headers: headers,
-            credentials: 'same-origin',
-            body: payload === undefined ? undefined : JSON.stringify(payload)
-        });
         var res;
-        try { res = await response.json(); } catch (_) { throw new Error('پاسخ API قابل پردازش نیست.'); }
-        if (!response.ok || res.success !== true) throw new Error((res && res.message) || ('خطای سرور: ' + response.status));
+        try {
+            res = await ajaxAuthCall(method, endpoint, payload === undefined ? null : payload);
+        } catch (err) {
+            throw new Error(getApiErrorMessage(err) || ('خطای سرور: ' + ((err && err.status) || 'ارتباط برقرار نشد')));
+        }
+        if (!res || res.success !== true) throw new Error((res && res.message) || 'پاسخ API قابل پردازش نیست.');
         return res;
     }
     function validIncoming(data) {

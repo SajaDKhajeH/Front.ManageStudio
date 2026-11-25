@@ -1,428 +1,72 @@
-﻿<%@ Page Language="C#" AutoEventWireup="true" CodeFile="CustomerLogin.aspx.cs" Inherits="AdakStudio.Panels.Customer.CustomerLogin" %>
-
+﻿<%@ Page Language="C#" AutoEventWireup="true" ResponseEncoding="utf-8" %>
 <!DOCTYPE html>
-
-<html lang="en" direction="rtl" dir="rtl" style="direction: rtl">
+<html lang="fa" dir="rtl">
 <head>
-    <base href="../../../">
-    <title><%Response.Write(EnamadInfo.Title);%></title>
-    <meta name="description" content="" />
-    <meta name="keywords" content="آتلیه" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta charset="utf-8" />
-    <meta property="og:locale" content="en_US" />
-    <meta property="og:type" content="article" />
-    <meta property="og:title" content="<%Response.Write(EnamadInfo.Title);%>" />
-    <%Response.Write(EnamadInfo.MetaTag);%>
-    <meta property="og:url" content="https://keenthemes.com/metronic" />
-    <meta property="og:site_name" content="Keenthemes | Metronic" />
-    <link rel="canonical" href="https://preview.keenthemes.com/metronic8" />
-    <link rel="shortcut icon" href="<%Response.Write(SpecialStudio.Logo); %>" />
-    <!--begin::Fonts-->
-    <%--<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Poppins:300,400,500,600,700" />--%>
-    <!--end::Fonts-->
-    <!--begin::Global Stylesheets Bundle(used by all pages)-->
-    <link href="/assets/plugins/global/plugins.bundle.rtl.css" rel="stylesheet" type="text/css" />
-    <%--TOASTR--%>
-    <link href="/assets/css/style.bundle.rtl.css" rel="stylesheet" type="text/css" />
-    <style>
-        @font-face {
-            font-family: 'ISW_Login';
-            src: url('/assets/Fonts/IRANSANSWEB.TTF');
-        }
-
-        body {
-            font-family: 'ISW_Login', Tahoma, sans-serif;
-            background-color: #f5f5f5;
-            direction: rtl;
-            margin: 50px;
-        }
-    </style>
-    <!--end::Global Stylesheets Bundle-->
-    <style>
-        .spinner {
-            position: absolute;
-            width: 20px;
-            height: 20px;
-            border: 3px solid white;
-            border-radius: 50%;
-            border-top-color: transparent;
-            border-right-color: transparent;
-            animation: spin 1s linear infinite;
-            visibility: hidden;
-            opacity: 0;
-            transition: opacity 0.3s ease-in-out;
-        }
-
-        @keyframes spin {
-            from {
-                transform: rotate(0deg);
-            }
-
-            to {
-                transform: rotate(360deg);
-            }
-        }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f5f7fb" />
+    <title>ورود مشتری | استودیو</title>
+    <link rel="stylesheet" href="../../assets/css/customer/customer-auth.css?v=1" />
 </head>
-<body id="kt_body" class="bg-body">
-    <div class="d-flex flex-column flex-root">
-        <div class="d-flex flex-column flex-column-fluid bgi-position-y-bottom position-x-center bgi-no-repeat bgi-size-contain bgi-attachment-fixed">
-            <div class="d-flex flex-center flex-column flex-column-fluid p-10 pb-lg-20">
-                <a class="mb-15">
-                    <img id="logo" alt="Logo" class="h-150px" />
-                </a>
-                <div class="text-center mb-10">
-                    <h1 id="studioName" class="text-dark mb-3"></h1>
-                </div>
-                <div class="w-lg-500px bg-body rounded shadow-sm p-10 p-lg-15 mx-auto">
-                    <div class="text-center mb-10">
-                        <h1 class="text-dark mb-3">سامانه مشتریان</h1>
-                    </div>
-                    <div id="customer-login" class="user-login">
-                        <div class="fv-row mb-12">
-                            <label class="form-label fs-6 fw-bolder text-dark">شماره موبایل</label>
-                            <input class="form-control form-control-lg form-control-solid" type="text" id="phone" autocomplete="off" />
-                        </div>
-
-                        <div class="fv-row mb-12 CaptchaDiv">
-                            <div class="col-lg-5 col-md-10 col-sm-5 col-10 p-3">
-                                <img id="captcha59" class="border mb-1" ak_id="0" src="/assets/img/placeholder.png" style="max-height: 59px" />
-                                <i id="reGenerate" onclick="RegenerateCaptchaImage();" class="fa fa-sync mr-2 align-middle text-dark"></i>
-                            </div>
-                            <div class="col-lg-5 col-md-10 col-sm-5 col-10 p-3 form-group m-0">
-                                <input type="number" name="capchaCode" pattern="[0-9]*" inputmode="numeric" class="dir-ltr form-control change-align" id="capchaCode" autocomplete="off" placeholder="کد را وارد کنید">
-                            </div>
-                        </div>
-
-                        <div class="text-center CaptchaDiv">
-                            <button id="btn_SendOTP" onclick="btnSendOtpCodeClicked(this);" class="btn btn-lg btn-primary w-100 mb-5">ارسال کد تأیید</button>
-                        </div>
-                    </div>
-
-                    <div class="fv-row mb-10 d-none" id="otp-section">
-                        <%--<label class="form-label fs-6 fw-bolder text-dark">کد تأیید</label>--%>
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <label class="form-label fs-6 fw-bolder text-dark">کد تأیید</label>
-                            <a id="btn-change-mobile" href="javascript:void(0);" onclick="ChangePhoneNumber();" class="text-primary fw-bold small">تغییر شماره موبایل؟</a>
-                        </div>
-                        <input id="otp_code" class="form-control form-control-lg form-control-solid" type="text" autocomplete="off" />
-                        <br />
-                        <div id="timer-section" class="text-center mb-3 d-none">
-                            <span class="text-muted">درخواست مجدد کد تا <span id="timer-countdown" class="fw-bold text-primary">00:00</span> ثانیه دیگر</span>
-                        </div>
-                        <div id="resend-section" class="text-center mb-3 d-none">
-                            <a href="javascript:void(0);" onclick="resendOTP();" class="text-primary fw-bold">ارسال مجدد کد تأیید</a>
-                        </div>
-                        <div class="text-center">
-                            <button id="btn_VerifyOTP" onclick="btnVerifyClicked(this);" class="btn btn-lg btn-primary w-100 mb-5">ورود</button>
-                        </div>
-                    </div>
-                </div>
+<body>
+    <main class="auth-shell" id="customerAuth">
+        <section class="auth-story" aria-label="معرفی پنل مشتری">
+            <a class="brand" href="/" aria-label="صفحه اصلی آتلیه">
+                <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><rect x="4" y="9" width="32" height="24" rx="7"/><circle cx="20" cy="21" r="7"/><path d="M13 9l2-4h10l2 4"/></svg></span>
+                <span class="brand-name">استودیو <small>گالری خاطره‌ها</small></span>
+            </a>
+            <div class="story-copy">
+                <span class="eyebrow"><i></i> فضای اختصاصی شما</span>
+                <h1>خاطره‌هایتان،<br /><em>همیشه نزدیک.</em></h1>
+                <p>وارد پنل خود شوید، عکس‌های پروژه را ببینید و با خیال راحت انتخاب‌هایتان را ثبت کنید.</p>
             </div>
-            <div class="d-flex flex-center flex-column-auto p-10">
-                <div class="d-flex align-items-center fw-bold fs-6">
-                </div>
+            <div class="story-art" aria-hidden="true">
+                <div class="art-glow"></div><div class="photo photo-back"></div><div class="photo photo-front"><span class="photo-sun"></span><span class="photo-hill hill-one"></span><span class="photo-hill hill-two"></span></div>
+                <span class="spark spark-one">✦</span><span class="spark spark-two">✧</span><span class="art-caption">لحظه‌هایی برای ماندن</span>
             </div>
-        </div>
-    </div>
+            <div class="story-foot"><span>خصوصی و امن</span><span class="foot-dot"></span><span>ویژه مشتریان آتلیه</span></div>
+        </section>
 
-    <div class="modal fade" id="roleSelectorModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-sm modal-dialog-scrollable">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">نقش های کاربر</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button>
+        <section class="auth-main">
+            <div class="auth-card">
+                <div class="mobile-brand brand">
+                    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><rect x="4" y="9" width="32" height="24" rx="7"/><circle cx="20" cy="21" r="7"/><path d="M13 9l2-4h10l2 4"/></svg></span>
+                    <span class="brand-name">استودیو <small>گالری خاطره‌ها</small></span>
                 </div>
-                <div class="modal-body">
+                <div class="form-heading">
+                    <span class="heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="8" r="4"/></svg></span>
+                    <div><h2 id="formTitle">ورود به پنل مشتری</h2><p id="formHint">شماره موبایلی که هنگام ثبت پروژه اعلام کردید وارد کنید.</p></div>
+                </div>
 
-                    <div class="card shadow-lg border-0 rounded-lg">
-                        <div class="card-header bg-success text-white text-center py-3">
-                            <h5 class="mb-0">نقش مورد نظر را انتخاب نمایید</h5>
-                        </div>
-                        <div class="card-body" id="table-roles">
-                        </div>
+                <form id="mobileForm" novalidate>
+                    <label for="mobile">شماره موبایل</label>
+                    <div class="input-wrap"><span class="input-icon" aria-hidden="true">＋۹۸</span><input id="mobile" name="mobile" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="15" placeholder="۰۹۱۲۱۲۳۴۵۶۷" required /></div>
+                    <div class="captcha-row">
+                        <div class="captcha-image-wrap"><img id="captchaImage" alt="تصویر کد امنیتی" /><span id="captchaPlaceholder">در حال دریافت کد امنیتی…</span></div>
+                        <button class="icon-button" id="refreshCaptcha" type="button" aria-label="دریافت کپچای تازه" title="کد تازه"><svg viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"/></svg></button>
                     </div>
-                </div>
-                <div class="modal-footer">
-                    <button class="btn btn-secondary" data-bs-dismiss="modal">انصراف</button>
-                </div>
-            </div>
-        </div>
-    </div>
+                    <label for="captchaCode">کد امنیتی تصویر را وارد کنید</label>
+                    <input class="text-input captcha-input" id="captchaCode" name="captchaCode" type="text" autocomplete="off" inputmode="numeric" maxlength="8" placeholder="کد داخل تصویر" required />
+                    <button class="primary-button" id="sendOtp" type="submit"><span>دریافت کد ورود</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+                </form>
 
-    <script>var hostUrl = "assets/";</script>
-    <script src="assets/plugins/global/plugins.bundle.js"></script>
-    <script src="assets/js/studio-storage.js?v=1"></script>
-    <script src="assets/js/scripts.bundle.js"></script>
-    <script src="assets/js/custom/authentication/sign-in/general.js"></script>
+                <form id="otpForm" class="is-hidden" novalidate>
+                    <div class="sent-to"><span class="sent-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.6 2h10.8A2.6 2.6 0 0 1 20 4.6v14.8a2.6 2.6 0 0 1-2.6 2.6H6.6A2.6 2.6 0 0 1 4 19.4V4.6A2.6 2.6 0 0 1 6.6 2Z"/><path d="M10 18h4"/></svg></span><span>کد پیامک‌شده به <b id="mobilePreview" dir="ltr"></b></span></div>
+                    <label for="otpCode">کد تأیید شش‌رقمی</label>
+                    <input class="text-input otp-input" id="otpCode" name="otpCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="ــــــ" required />
+                    <button class="primary-button" id="verifyOtp" type="submit"><span>تأیید و ورود</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+                    <div class="otp-actions"><span id="countdownText">ارسال دوباره تا <b id="countdown" dir="ltr">02:00</b></span><button id="resendOtp" class="text-button is-hidden" type="button">ارسال دوباره کد</button><button id="changeMobile" class="text-button" type="button">تغییر شماره</button></div>
+                </form>
+                <div class="notice" id="notice" role="status" aria-live="polite" hidden></div>
+                <div class="security-note"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>ورود امن با رمز یک‌بارمصرف؛ بدون نیاز به ساخت رمز عبور</span></div>
+            </div>
+            <footer class="page-foot">با ورود، به عکس‌ها و اطلاعات پروژه‌های خود دسترسی خواهید داشت.</footer>
+        </section>
+    </main>
+    <script>window.customerApiBaseUrl = '<%=Constants.BaseApiUrl%>';</script>
+    <script src="../../assets/plugins/global/plugins.bundle.js"></script>
+    <script src="../../assets/js/studio-storage.js?v=1"></script>
+    <script src="../../assets/js/public-api.js?v=1"></script>
+    <script src="../../assets/js/customer/customer-auth.js?v=2"></script>
 </body>
 </html>
-<script type="text/javascript">
-    let baseUrl = '<%=Constants.BaseApiUrl%>';
-    toastr.options.escapeHtml = true;
-
-    let currentCaptchaId = 0;
-    let timerInterval = null;
-    let remainingSeconds = 0;
-
-    //====دریافت مجدد کپچا====\\
-    function RegenerateCaptchaImage() {
-        $.ajax({
-            type: "POST",
-            url: baseUrl + "/Authentication/GenerateCaptcha",
-            contentType: "application/json; charset=utf-8",
-            dataType: "json",
-            success: function (res) {
-                if (res.success) {
-                    currentCaptchaId = res.data.captchaId;
-                    $("#captcha59").attr("src", res.data.captchaImage);
-                    $("#capchaCode").val("");
-                } else {
-                    toastr.error(res.message || 'خطا در بارگذاری کد امنیتی');
-                }
-            },
-            error: function (xhr) {
-                toastr.error('خطا در بارگذاری کد امنیتی');
-            }
-        });
-    }
-
-    function ChangePhoneNumber() {
-        $('#otp-section').addClass('d-none');
-        $('#customer-login').removeClass('d-none');
-        $('#timer-section').addClass('d-none');
-        $('#resend-section').addClass('d-none');
-        stopTimer();
-        RegenerateCaptchaImage();
-    }
-
-    function startTimer(seconds) {
-        remainingSeconds = seconds;
-        $('#timer-section').removeClass('d-none');
-        $('#resend-section').addClass('d-none');
-        $('#btn-change-mobile').addClass('d-none');
-
-        updateTimerDisplay();
-
-        if (timerInterval) {
-            clearInterval(timerInterval);
-        }
-
-        timerInterval = setInterval(function () {
-            remainingSeconds--;
-            if (remainingSeconds <= 0) {
-                stopTimer();
-                $('#timer-section').addClass('d-none');
-                $('#resend-section').removeClass('d-none');
-                $('#btn-change-mobile').removeClass('d-none');
-            } else {
-                updateTimerDisplay();
-            }
-        }, 1000);
-    }
-
-    function stopTimer() {
-        if (timerInterval) {
-            clearInterval(timerInterval);
-            timerInterval = null;
-        }
-    }
-
-    function updateTimerDisplay() {
-        let minutes = Math.floor(remainingSeconds / 60);
-        let seconds = remainingSeconds % 60;
-        $('#timer-countdown').text(
-            (minutes < 10 ? '0' : '') + minutes + ':' +
-            (seconds < 10 ? '0' : '') + seconds
-        );
-    }
-
-    function resendOTP() {
-        btnSendOtpCodeClicked($('#btn_SendOTP')[0]);
-    }
-
-    function btnSendOtpCodeClicked(button) {
-        var phoneNumber = $("#phone").val();
-        var captchaCode = $("#capchaCode").val();
-
-        if (!phoneNumber || phoneNumber.trim() === '') {
-            toastr.error('لطفاً شماره موبایل را وارد کنید');
-            return;
-        }
-
-        if (!captchaCode || captchaCode.trim() === '') {
-            toastr.error('لطفاً کد امنیتی را وارد کنید');
-            return;
-        }
-
-        let btn = $(button);
-        let defaultText = btn.html();
-        function setDisable() {
-            btn.attr('disabled', 'disabed');
-            btn.html('لطفاً منتظر بمانید ...');
-        }
-        function setEnable() {
-            setTimeout(function () {
-                btn.removeAttr('disabled');
-                btn.html(defaultText);
-            }, 256);
-        }
-        setDisable();
-
-        $.ajax({
-            type: "POST",
-            url: baseUrl + "/Authentication/SendCustomerOTP",
-            data: JSON.stringify({
-                mobileNumber: phoneNumber,
-                captchaId: currentCaptchaId,
-                captchaCode: captchaCode,
-                ipAddress: ''
-            }),
-            contentType: "application/json; charset=utf-8",
-            dataType: "json",
-            success: function (res) {
-                setEnable();
-                if (!res.success) {
-                    toastr.error(res.message);
-                    RegenerateCaptchaImage();
-                    return;
-                }
-                $('#otp-section').removeClass('d-none');
-                $('#customer-login').addClass('d-none');
-                startTimer(120);
-                toastr.success(res.message);
-            },
-            error: function (xhr) {
-                setEnable();
-                RegenerateCaptchaImage();
-                toastr.error(apiErrorMessage(xhr));
-            }
-        });
-    }
-
-
-
-    function btnVerifyClicked(button) {
-
-        let btn = $(button);
-        let defaultText = btn.html();
-        function setDisable() {
-            btn.attr('disabled', 'disabed');
-            btn.html('لطفاً منتظر بمانید ...');
-        }
-        function setEnable() {
-            setTimeout(function () {
-                btn.removeAttr('disabled');
-                btn.html(defaultText);
-            }, 256);
-        }
-        setDisable();
-
-        var phoneNumber = $("#phone").val();
-        var otpCode = $("#otp_code").val();
-
-        $.ajax({
-            type: "POST",
-            url: baseUrl + "/Authentication/VerifyOTP",
-            data: JSON.stringify({ mobileNumber: phoneNumber, code: otpCode }),
-            contentType: "application/json; charset=utf-8",
-            dataType: "json",
-            success: function (res) {
-                if (!res.success) {
-                    toastr.error(res.message);
-                    setEnable();
-                    return;
-                }
-                saveLocalStorage('login-customer', JSON.stringify({
-                    token: res.data.token,
-                    customerName: res.data.fullName
-                }), 1800);
-                location.href = 'Panels/Customer/CustomerPanel.aspx';
-                setTimeout(setEnable, 5000);
-            },
-            error: function (xhr) {
-                setEnable();
-                toastr.error(apiErrorMessage(xhr));
-            }
-        });
-    };
-
-    // Message from a failed API call: Result envelope (may arrive as 4xx), validation errors or ProblemDetails.
-    function apiErrorMessage(xhr) {
-        const json = xhr && xhr.responseJSON;
-        if (json) {
-            if (json.message) return json.message;
-            if (json.errors) return Object.values(json.errors).flat().join('\n');
-            if (json.title) return json.title;
-        }
-        return 'خطایی در ارسال درخواست رخ داده. لحظاتی دیگر تلاش کنید';
-    }
-
-    let jwtToken = '';
-    let selectedRole = '';
-    function redirectPageByRole(role) {
-        if (!jwtToken) {
-            selectedRole = role;
-            //LoginToPortal();
-            return;
-        }
-        saveLocalStorage('login', JSON.stringify({
-            token: jwtToken,
-            role: role
-        }), 90000);
-
-        let redirectPage = '';
-        if (role == 'Admin') {
-            redirectPage = 'Dashboard.aspx';
-        } else if (role == 'Secretary') {
-            //GoToPage = AdakDB.Db.usp_Page_Select(LoginId).ToList().Where(x => (x.P_ShowOnMenu ?? false) && x.HasPermission == 1).ToList().OrderBy(b => b.P_Sort).FirstOrDefault().P_Url;
-        } else if (role == 'Photographer') {
-            redirectPage = 'Dashboard.aspx'; // AddFamilyFromHospital.aspx was deleted (FE-LOW-02)
-        } else if (role == 'DesignSupervisor' || role == 'Designer') {
-            redirectPage = 'DesignerProcessPhoto.aspx';
-        }
-        location.href = redirectPage;
-    }
-    let cachePreKey = '';
-    function getStudioName() {
-        $('#logo').attr('src', `Files/${window.location.hostname}/Logo/logo.png`);
-        let name = getLocalStorage('studioName');
-        if (!name) {
-            ajaxGet('/Setting/StudioName', function (res) {
-                name = res;
-                saveLocalStorage('studioName', name, 60);
-                $('#studioName').text(name);
-            });
-            return;
-        }
-        $('#studioName').text(name);
-
-    }
-    function ajaxGet(route, success, error) {
-        $.ajax({
-            type: 'GET',
-            url: baseUrl + route,
-            success: success,
-            error: function (err) {
-                alert('err');
-            }
-        });
-    }
-    $(document).ready(function () {
-        loginIfSessionNotExpired();
-        getStudioName();
-        RegenerateCaptchaImage();
-    });
-
-    function loginIfSessionNotExpired() {
-        let customerLoginJson = getLocalStorage('login-customer');
-        if (customerLoginJson) {
-            let customerLogin = JSON.parse(customerLoginJson);
-            if (customerLogin.token) {
-                location.href = 'Panels/Customer/CustomerPanel.aspx';
-                return;
-            }
-        }
-    }
-</script>

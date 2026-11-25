@@ -3249,7 +3249,13 @@
                 $('#turn_Location').html(defaultOption + options);
             });
         }
+        // openModalTurn loads this list twice (directly, and again when the family selector auto-selects the
+        // appointment's family). A request serial keeps a stale response from overwriting the newer one, and
+        // `selected-id` is NOT reset after a load: the second load must still preselect the appointment's project.
+        // openModalTurn sets `selected-id` on every open, so it cannot leak into the next appointment.
+        let turnProjectsSeq = 0;
         async function fillTurnProjects() {
+            const seq = ++turnProjectsSeq;
             $('#turn_project').html('');
 
             let familyId = $("#factorFamilyForTurnDisplay").attr('data-id') || null;// $('#turn_family').val() || null;
@@ -3257,12 +3263,12 @@
             if (familyId != null) {
                 const defaultOption = '<option value="">انتخاب پروژه</option>';
                 const selectedId = $('#turn_project').attr('selected-id');
-                await ajaxGet(`/Project/GetAllProjects?familyId=${familyId}`, function (items) {
+                await ajaxGet(`/Project/GetAllProjects?familyId=${encodeURIComponent(familyId)}`, function (items) {
+                    if (seq !== turnProjectsSeq) return;
                     let options = items.map(item =>
                         `<option ${(item.id == selectedId ? 'selected' : '')} value='${escapeHtml(item.id)}'>${escapeHtml(item.title)}</option>`
                     ).join('');
                     $('#turn_project').html(defaultOption + options);
-                    $('#turn_project').attr('selected-id', 0);
                 });
             }
         }
@@ -4131,7 +4137,11 @@
                             if (err.responseJSON) {
                                 let errors = err.responseJSON.errors;
                                 for (const field in errors) {
-                                    toastr.warning(errors[field], field);
+                                    // ValidationProblemDetails maps a field to an ARRAY of messages; toastr (escapeHtml)
+                                    // calls .replace() on its message and throws on a non-string, which skipped
+                                    // reject()/errorCallback and left submit buttons disabled.
+                                    const fieldMessage = [].concat(errors[field]).filter(function (m) { return typeof m === 'string' && m; }).join('\n');
+                                    if (fieldMessage) toastr.warning(fieldMessage, field);
                                 }
                             }
                         }
@@ -4479,7 +4489,6 @@
                 { name: 'ManageCheque.aspx', title: 'مدیریت چک‌ها', icon: '<span class="menu-icon"><i class="fas fa-money-check-alt"></i></span>' },
                 { name: 'ManageTracking.aspx', title: 'مدیریت پیگیری‌ها', icon: '<span class="menu-icon"><i class="fas fa-clipboard-list"></i></span>' },
                 { name: 'QueueSMS.aspx', title: 'صف پیامک', icon: '<span class="menu-icon"><i class="fas fa-hourglass-half"></i></span>' },
-                { name: 'ManagementReports.aspx', title: 'گزارش‌های مدیریتی', icon: '<span class="menu-icon"><i class="fas fa-chart-bar"></i></span>' },
                 { name: 'Settings.aspx', title: 'تنظیمات مجموعه', icon: '<span class="menu-icon"><i class="fas fa-cog"></i></span>' },
                 { name: 'LoyaltyDashboard.aspx', title: 'داشبورد باشگاه', icon: '<span class="menu-icon"><i class="fas fa-gift"></i></span>' },
                 { name: 'LoyaltyMembers.aspx', title: 'اعضای باشگاه', icon: '<span class="menu-icon"><i class="fas fa-users"></i></span>' },
@@ -4487,6 +4496,12 @@
                 { name: 'LoyaltyTransactions.aspx', title: 'تراکنش‌ها و گزارش‌ها', icon: '<span class="menu-icon"><i class="fas fa-receipt"></i></span>' },
                 { name: 'LoyaltySettings.aspx', title: 'تنظیمات باشگاه', icon: '<span class="menu-icon"><i class="fas fa-cog"></i></span>' },
                 { name: 'LoyaltyGuide.aspx', title: 'راهنمای باشگاه', icon: '<span class="menu-icon"><i class="fas fa-book"></i></span>' }
+            ];
+            // Admin + Secretary shortcuts (the API allows exactly these two roles on /LoginAudit/*). Shown until the page is
+            // seeded in base.Page and arrives through /Permission/GetMenus. Visibility is UX only; the API decides.
+            const coreStaffPages = [
+                { name: 'ManagementReports.aspx', title: 'گزارش‌های مدیریتی', icon: '<span class="menu-icon"><i class="fas fa-chart-bar"></i></span>' },
+                { name: 'LoginAuditLogs.aspx', title: 'گزارش ورود کاربران', icon: '<span class="menu-icon"><i class="fas fa-user-shield"></i></span>' }
             ];
             function pageKey(href) {
                 return String(href || '').split(/[?#]/)[0].replace(/\\/g, '/').split('/').pop().toLowerCase().replace(/\.aspx$/, '').trim();
@@ -4543,6 +4558,12 @@
                     const existing = new Set(items.map(function (m) { return pageKey(m && m.name); }));
                     newAdminPages.forEach(function (m) {
                         if (!existing.has(pageKey(m.name))) { items.push(m); existing.add(pageKey(m.name)); }
+                    });
+                }
+                if (getLoginRole() === 'Admin' || getLoginRole() === 'Secretary') {
+                    const existingCore = new Set(items.map(function (m) { return pageKey(m && m.name); }));
+                    coreStaffPages.forEach(function (m) {
+                        if (!existingCore.has(pageKey(m.name))) { items.push(m); existingCore.add(pageKey(m.name)); }
                     });
                 }
                 // Feature flag on all roles; permissions API still determines other users' menus.

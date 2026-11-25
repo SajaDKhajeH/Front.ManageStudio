@@ -670,7 +670,7 @@
                 const permissionsHtml = visibleRoles.map(role =>
                     `
                         <div class='form-check custom-checkbox'>
-                           <input class='form-check-input access-checkbox' name='PersonRoleChk' type='checkbox' id='${role.id}' ${(role.hasRole ? "checked" : "")}>
+                           <input class='form-check-input access-checkbox' name='PersonRoleChk' type='checkbox' id='${role.id}' data-role-name='${personnelV2Escape(role.name)}' ${(role.hasRole ? "checked" : "")}>
                            <label class='form-check-label' for='${role.id}'>${personnelV2Escape(role.title)}</label>
                         </div>
                     `
@@ -879,12 +879,14 @@
             }
             setDisable();
 
+            // The API accepts role NAMES only (SEC-A03 validator); the checkbox id stays the numeric role id for the UI checks above.
             let assignRoleCommand =
             {
-                roleIds: Array.from(roleIds),
+                roleIds: Array.from(roles).filter(role => role.checked).map(role => role.dataset.roleName),
                 userId: personIdSelectedForSetupRoles
             };
             ajaxPost("/Role/Assign", assignRoleCommand, function (res) {
+                setEnable();
                 if (res.success) {
                     $('#personnelRolesModal').modal('hide');
                     $('#filterBtn').trigger('click');
@@ -892,10 +894,9 @@
                 } else {
                     ShowError(res.message);
                 }
-                setEnable();
             }, (err) => {
-                ajaxCallErrorLog(err.responseText);
                 setEnable();
+                ajaxCallErrorLog(err);
             });
 
         }
