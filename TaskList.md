@@ -124,7 +124,7 @@ IDs: `FE-CRIT-*` critical, `FE-HIGH-*` high, `FE-MED-*` medium, `FE-LOW-*` low. 
     - Verified in headless Edge with the bundled toastr 2.1.4: a message and title containing `<img onerror>` / `<b>` are shown as text, with 0 injected elements. `aspnet_compiler` exit 0.
   - **Related**: FE-HIGH-01
 
-- [ ] **[FE-HIGH-03]** (**NEW**): Unvalidated redirects on the public `r.aspx` page
+- [x] **[FE-HIGH-03]** (**NEW**): Unvalidated redirects on the public `r.aspx` page
   - **Priority & Layer**: [HIGH] — Public page (short links / payment)
   - **Files & Lines**: `r.aspx:233` (follows `data.redirectUrl`), `r.aspx:422` (follows `res.data`, the payment gateway URL)
   - **Problem Analysis**: CLAUDE.md requires redirect URLs from the API to be checked (same origin or known payment-gateway hosts). Neither redirect is checked → open redirect / phishing on the tenant origin.
@@ -132,6 +132,7 @@ IDs: `FE-CRIT-*` critical, `FE-HIGH-*` high, `FE-MED-*` medium, `FE-LOW-*` low. 
     1. Add a shared `safeRedirect(url)` helper with a gateway allow-list.
     2. Allow only same origin + configured gateway hosts.
   - **Backend Impact**: None.
+  - **Status**: ✅ **Resolved 2026-11-20.** New shared `assets/js/safe-redirect.js` (`safeRedirect`, `isSafeRedirectUrl`, `resolveSafeRedirect`): same origin, or https on `shaparak.ir` / `zarinpal.com` (exact or subdomain); rejects `javascript:`/`data:`, other origins, `//host`, credentials-in-URL and lookalike hosts (node-tested: 5 allowed / 13 blocked cases). `r.aspx` short-link `redirectUrl` and payment `res.data` now go through it and alert when refused. Adding a gateway means adding its host to `GATEWAY_HOSTS`. Deploy note: `assets/**` is not deployed by CI (FE-HIGH-04) — copy `safe-redirect.js` by hand.
 
 ### Deploy & Config
 
@@ -158,7 +159,7 @@ IDs: `FE-CRIT-*` critical, `FE-HIGH-*` high, `FE-MED-*` medium, `FE-LOW-*` low. 
     3. Reduce `maxRequestLength`.
     4. Verify the production server copy.
   - **Backend Impact**: None.
-  - **Status**: ⚠️ **Verify server**.
+  - **Status**: ✅ **Repo side done 2026-11-20** · ⚠️ **server step still required** (box stays unticked until done). Committed `web.config`: `debug="false"`, `customErrors="RemoteOnly"`, `enableVersionHeader="false"`, `maxRequestLength` 10 MB (+ `maxAllowedContentLength` 10 MB; uploads go through the API, `Handler.ashx` is gone), `X-Powered-By` removed, headers `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: strict-origin-when-cross-origin`, `Content-Security-Policy: frame-ancestors 'self'`. **Not done on purpose:** a full script CSP (pages rely on inline `<script>` blocks — needs a nonce/refactor first) and HSTS (enable in IIS/host once HTTPS-only is confirmed). **Server step:** `web.config` is excluded from CI, so apply the same values to the hand-maintained production copy (keep its real `ApiBaseUrl`) and confirm with a response-header check.
 
 ### API Integration
 
@@ -219,7 +220,7 @@ IDs: `FE-CRIT-*` critical, `FE-HIGH-*` high, `FE-MED-*` medium, `FE-LOW-*` low. 
     - Remaining `console.*` calls log only fixed developer messages or caught client-side exceptions, not tokens or API payloads.
     - `aspnet_compiler` exit 0.
 
-- [ ] **[FE-MED-09]**: Stored token expiry is never enforced; tokens in `localStorage` are exposed to XSS
+- [x] **[FE-MED-09]**: Stored token expiry is never enforced; tokens in `localStorage` are exposed to XSS
   - **Priority & Layer**: MEDIUM — Client (auth storage)
   - **Files & Lines**: `MasPage.Master:4195` (`getLocalStorage` ignores `expire`), `Login.aspx`, `r.aspx`, `Panels/Customer/*` (own copies of the helper)
   - **Problem Analysis**: `{data, expire}` is stored but `expire` is never checked. Staff page guard uses `isJwtExpired` (good), but `r.aspx` and customer pages keep their own copies. Any XSS (FE-HIGH-01) can read the tokens.
@@ -227,6 +228,7 @@ IDs: `FE-CRIT-*` critical, `FE-HIGH-*` high, `FE-MED-*` medium, `FE-LOW-*` low. 
     1. One shared storage helper honouring `expire` / JWT `exp` everywhere.
     2. Long term: HttpOnly cookie (Deferred).
   - **Backend Impact**: Cookie migration needs backend auth + CORS-credentials changes — record in the backend tracker.
+  - **Status**: ✅ **Resolved 2026-11-20** (`aspnet_compiler` exit 0; inline scripts syntax-checked; helper unit-tested with 14 cases). New shared `assets/js/studio-storage.js` (`getLocalStorage`, `saveLocalStorage`, `removeLocalStorage`, `isJwtExpired`) replaces the copies in `MasPage.Master`, `Login.aspx`, `r.aspx`, `Panels/Customer/{CustomerLogin,CustomerPanel}.aspx`, `Panels/Admin/{ManageTenants,NewTenant}.aspx`. Reads now honour `expire` (expired/unreadable → removed + `null`); the auth keys `login`, `login-admin`, `login-customer` also require a JWT whose `exp` is in the future. Existing TTLs are safe (staff 25 h, customer 30 min, caches minutes). Removed the `MasPage` settings-cache special case and the dead `cachePreKey`. **Deferred (as planned):** HttpOnly-cookie tokens — needs backend auth + CORS-credentials work. Deploy note: `assets/**` is not deployed by CI (FE-HIGH-04) — copy `studio-storage.js` by hand **before** deploying the `.aspx`/`.Master` files, or those pages will have no `getLocalStorage`.
   - **Related**: FE-HIGH-01, FE-LOW-01
 
 ### API Integration
@@ -278,7 +280,7 @@ IDs: `FE-CRIT-*` critical, `FE-HIGH-*` high, `FE-MED-*` medium, `FE-LOW-*` low. 
       - `node --check` OK; `aspnet_compiler` exit 0.
   - **Related**: FE-MED-01
 
-- [ ] **[FE-MED-10]**: Public pages use raw `$.ajax` and assume HTTP 200 envelopes
+- [x] **[FE-MED-10]**: Public pages use raw `$.ajax` and assume HTTP 200 envelopes
   - **Priority & Layer**: MEDIUM — Public pages
   - **Files & Lines**: `PayResult.aspx`, `r.aspx`
   - **Problem Analysis**: With backend `MapFailuresToHttpStatusCodes=true`, failures fall into the generic `error` branch (`PayResult` shows only "error loading payment info"). Blocks enabling the backend flag.
@@ -286,12 +288,12 @@ IDs: `FE-CRIT-*` critical, `FE-HIGH-*` high, `FE-MED-*` medium, `FE-LOW-*` low. 
     1. Handle envelope 4xx in `error` (reuse `isResultEnvelope`).
     2. Fix together with FE-CRIT-02.
   - **Backend Impact**: Keep `ApiResponses:MapFailuresToHttpStatusCodes=false` until this is done.
-  - **Status**: Partially done — `PayResult.aspx` handles 4xx envelopes (2026-11-16, with FE-CRIT-02, tested with a 400 envelope), and so does the new `r.aspx` invoice view (2026-11-17, FE-HIGH-07, tested with a 404 envelope). The `r.aspx` short-link / payment flow (`sendRequest`, `alert()`) is still pending, so the backend flag must stay `false`.
+  - **Status**: ✅ **Code resolved 2026-11-20** (`aspnet_compiler` exit 0; helper tested with a mocked `$.ajax`). `PayResult.aspx` (2026-11-16) and the `r.aspx` invoice view (2026-11-17) were already envelope-safe. Now also: new shared `assets/js/public-api.js` — `sendRequest` routes a 4xx Result envelope to `success` (as `ajaxAuthCall` does) and `apiErrorMessage` shows the envelope message / first validation error / a Persian fallback instead of raw `responseText` or the English ProblemDetails `title`; used by the `r.aspx` short-link + payment-gateway flow and `Panels/Customer/ProjectRules.aspx` (both had identical inline copies, removed). Audit of every other raw caller: `Login.aspx`, `CustomerLogin.aspx` (`apiErrorMessage`), `CustomerPanel.aspx` (`isApiEnvelope`), `ManageTenants.aspx` and `NewTenant.aspx` already show the envelope `message` on 4xx. **Still open:** exercise the flows in a browser with a local `Studio.Api` that has `MapFailuresToHttpStatusCodes=true` (login failure, expired short link, payment result, rules acceptance) before flipping the flag in production. Deploy note: `assets/**` is not deployed by CI (FE-HIGH-04) — copy `public-api.js` by hand.
   - **Related**: FE-CRIT-02, FE-MED-01
 
 ### Server Helpers (`App_Code`)
 
-- [ ] **[FE-MED-04]** (**NEW**): Sync-over-async API calls during page render, uncached failures, `Origin` from client `Host`
+- [x] **[FE-MED-04]** (**NEW**): Sync-over-async API calls during page render, uncached failures, `Origin` from client `Host`
   - **Priority & Layer**: MEDIUM — Server helpers (Tech / Perf)
   - **Files & Lines**: `App_Code/SpecialStudio.cs` (`StudioName`, `Enamad`), `App_Code/MyHttpClient.cs` (`GetRawSync` → `.GetAwaiter().GetResult()`, 15 s timeout)
   - **Problem Analysis**: Every page header calls the API synchronously; failures are swallowed by an empty `catch` and not cached, so every render retries while the API is down (thread-pool starvation). `Origin` is built from the client-controlled `Host` header.
@@ -300,6 +302,7 @@ IDs: `FE-CRIT-*` critical, `FE-HIGH-*` high, `FE-MED-*` medium, `FE-LOW-*` low. 
     2. Short timeout; log the error.
     3. Accept only configured hosts.
   - **Backend Impact**: None.
+  - **Status**: ✅ **Resolved 2026-11-20** (`aspnet_compiler` exit 0). `SpecialStudio`: failures are negative-cached for 2 min (success 30 min) — previously a failed lookup returned `""` and was cached for the full 30 min; Enamad failures were not cached at all. `MyHttpClient.GetRawSync` takes a per-call timeout (5 s for the header lookups, was 15 s) and logs route + exception type via `Trace` (no bodies). Host is validated by `SpecialStudio.IsAllowedHost`: new `appSettings` key `AllowedHosts` (comma list, `*.domain` wildcard); disallowed hosts never reach the API and are not cached. **Server step:** the production `web.config` is hand-maintained — add `AllowedHosts` with the real tenant hosts; until then it falls back to a plain-DNS-name check (so nothing breaks, but the allow-list is not enforced). The blocking `.GetAwaiter().GetResult()` remains (header properties are synchronous) but is now bounded by the 5 s timeout and the cache.
 
 ---
 
@@ -327,11 +330,12 @@ IDs: `FE-CRIT-*` critical, `FE-HIGH-*` high, `FE-MED-*` medium, `FE-LOW-*` low. 
     2. Remove menu entries for deleted pages.
   - **Backend Impact**: `base.Page` menu rows (seeded by `../backend/Studio.Infrastructure.Persistence/Seed/PageSeed.cs`, served by `/Permission/GetMenus`) still list deleted pages — needs a backend migration.
   - **Status**: Partially done 2026-11-16 — 10 unused pages deleted (see the note at the top). Open follow-ups from that deletion:
-    - ⚠️ **Broken login redirect:** `Login.aspx:351` sends the `Photographer` role to the deleted `AddFamilyFromHospital.aspx` (404 after login). Pick a new landing page. The same stale branch is copied in `r.aspx:349` and `Panels/Customer/CustomerLogin.aspx:379` (not reachable by staff; FE-LOW-01).
-    - ⚠️ **Menu links to deleted pages:** `PageSeed.cs` still seeds `AdminDashboard.aspx` and `Reports.aspx` (`ShowOnMenu = true`), so roles with those pages get 404 menu entries. Hide or delete them with a backend migration.
-    - Dead references: `GoToAddEditFactor` → `AddEditFactor.aspx` in `assets/js/studio-v3/manage-invoice-v3.js:95` (exported, no caller), `Panels/Admin/ManageTenants.aspx:328` (copy), and `Panels/Customer/CustomersFinancialStatus.aspx:246` (calls a function the page never defines). Remove them.
+    - ✅ **Fixed 2026-11-20 — broken login redirect:** `Login.aspx:351` sends the `Photographer` role to the deleted `AddFamilyFromHospital.aspx` (404 after login). Now sends `Photographer` to `Dashboard.aspx` (the default staff landing page; the role needs the Dashboard permission). Same change in `r.aspx:349` and `Panels/Customer/CustomerLogin.aspx:379` (not reachable by staff; FE-LOW-01).
+    - ✅ **Fixed 2026-11-20 (backend repo, migration `HideDeletedFrontendPages`) — menu links to deleted pages:** `PageSeed.cs` still seeds `AdminDashboard.aspx` and `Reports.aspx` (`ShowOnMenu = true`), so roles with those pages get 404 menu entries. Rows 20 and 12 now have `ShowOnMenu = false` (rows + permissions kept). Apply the migration on every environment.
+    - ✅ **Fixed 2026-11-20 — dead references** (removed): `GoToAddEditFactor` → `AddEditFactor.aspx` in `assets/js/studio-v3/manage-invoice-v3.js:95` (exported, no caller), `Panels/Admin/ManageTenants.aspx:328` (copy), and `Panels/Customer/CustomersFinancialStatus.aspx:246` (calls a function the page never defines). `aspnet_compiler` exit 0.
     - Delete the 10 pages from the production server by hand (FE-HIGH-04).
-    - Still open: Metronic demo assets, `AdakStiReport.cs` (FE-CRIT-03), commented code-behinds. (`CustomerOrders.aspx` + `.cs` and `Pay.aspx` deleted 2026-11-17 with FE-HIGH-07; delete them on the server too.)
+    - ✅ 2026-11-20 (owner): unused `.aspx.cs` code-behinds deleted. Verified: no `.aspx` references a missing `CodeFile`; three remain (`Logout.aspx.cs` cookie clear + redirect, `ManagementReports.aspx.cs` UTF-8 response setup, `Panels/Customer/CustomerLogin.aspx.cs` Enamad info) — real but trivial server code. Delete the removed `.cs` files on the production server too (FE-HIGH-04).
+    - Still open (the box stays unticked): Metronic demo assets under `assets/custom/**` / `assets/new/*` (not deleted here: unused-by-grep ≠ safe to delete without a browser pass over every page, and the folder is excluded from CI anyway), `AdakStiReport.cs` (FE-CRIT-03, owner decision), and deleting the removed pages / code-behinds on the production server by hand (FE-HIGH-04). (`CustomerOrders.aspx` + `.cs` and `Pay.aspx` deleted 2026-11-17 with FE-HIGH-07; delete them on the server too.)
   - **Related**: FE-CRIT-03, FE-HIGH-04, FE-HIGH-07
 
 ---
@@ -354,3 +358,37 @@ Source: `CRITICAL_FIXES_TRACKER.md` (audit of `../frontend`, 2026-11-15), every 
 - Server Helpers: `App_Code/SpecialStudio.cs`, `App_Code/MyHttpClient.cs`
 - Architecture: duplicated helpers, dead assets / code-behinds
 - Build/test baseline: `aspnet_compiler` not run (read-only audit); no automated tests. XSS fixes: test with a family title such as `<img src=x onerror=alert(1)>` created via anonymous online booking.
+
+---
+
+## [FEATURE] Customer Loyalty Club pages wired to the API (2026-11-20)
+
+Backend counterpart: `../backend/TaskList.md` **LOY-01…LOY-07**.
+
+- [x] **[FE-LOY-01]** `assets/js/loyalty/loyalty-app.js` rewritten: no sample data / `localStorage`; Dashboard, Members (search/filter/paging + member file), Campaigns (list, wizard create, activate/deactivate), Transactions (ledger + referral report, admin balance adjustment with family search), Settings (load/save) all call `/Loyalty/*` through `ajaxAuthCall`. Request serials on lists, buttons disabled while submitting, API text escaped, delegated `data-action` handlers, currency unit from `getCurrency()`. Admin-only buttons are UX only (API enforces).
+- [x] **[FE-LOY-02]** `loyalty-config.js` → `demo:false`; `loyalty-feature.js` reads `GET /Setting/LoyaltyClubEnabled` (any staff role) instead of the Admin-only `/Setting/StudioSettings`.
+- [x] **[FE-LOY-03]** `loyalty-family.js`: referrer search → `GET /Loyalty/EligibleReferrers` (debounced, serial-guarded); MasPage already sends `referredByFamilyId` on create when the club is on.
+- [x] **[FE-LOY-04]** `Settings.aspx` switch now persists `settings.loyaltyClubEnabled` via `/Setting/StudioSettings` (no frontend change needed; verified against the backend contract).
+- [x] Cache busting: `loyalty-*.js?v=3`, CSS `v=2` (Loyalty pages + MasPage), `Constants.Version` → `2026.11.20.1`. `node --check` passes on all loyalty scripts.
+- [ ] **[FE-LOY-05]** Browser verification against a local `Studio.Api` with the migration applied (not yet done: owner to run pages as Admin and Secretary, create/activate a campaign, adjust a balance, register a family with a referrer).
+- [ ] **[FE-LOY-06]** Deferred with LOY-06: invoice/payment credit redemption UI (bridge links stay read-only), coupon display beyond the member file.
+- [ ] **[FE-LOY-07]** `Guide/LoyaltyGuide.html` still says "نسخه آزمایشی"; update wording once the reward engine ships. Deploy note: `assets/**` is not deployed by CI (FE-HIGH-04) — copy the JS/CSS by hand.
+
+## [FEATURE] Customer Survey pages wired to the API (started 2026-11-20)
+
+Backend counterpart: `../backend/TaskList.md` **SVY-01…SVY-05** (phase 1) and **SVY-P2-\*/SVY-P3-\*** (not started).
+
+### Phase 1 — Settings, Templates (draft → publish → history), Rules — DONE
+
+- [x] **[FE-SVY-01]** New `assets/js/survey/survey-api.js` (`window.StudioSurveyApi`): thin wrapper over `ajaxAuthCall` for `/SurveySetting/*`, `/SurveyTemplate/*`, `/SurveyRule/*` and `/User/GetAllUsers`; numeric-enum ⇄ UI-key maps; mutations always send a JSON body (`{}` when empty — the API consumes `application/json` only).
+- [x] **[FE-SVY-02]** `survey-app.js` live mode (`demo:false`): `SurveyTemplates`, `SurveyRules`, `SurveySettings` load from the API (serial-guarded loader, loading and retry states), adapt DTOs to the existing view shape, and submit through the API with the button disabled until the response; failures show the server `message`. Demo mode is unchanged. Live state starts empty (never `fresh()` demo data).
+- [x] **[FE-SVY-03]** Settings: follow-up assignee is now a real staff `<select>` (`/User/GetAllUsers`) and saves `followupAssigneeUserId`; client check now also requires `{SurveyLink}` in the reminder text. Version history loads on demand (`GET /SurveyTemplate/GetVersions`). Demo-only controls (invitation tables, «تست گردش‌کار», invitation counts) are hidden in live mode.
+- [x] **[FE-SVY-04]** Pages `Survey{Dashboard,Guide,Reports,Responses,Rules,Settings,Templates}.aspx` load `survey-api.js`; cache bust `survey-*.js?v=3`. `node --check` passes on both scripts.
+- [x] Pages not yet backed by an API (`SurveyDashboard`, `SurveyResponses`, `SurveyReports`) keep the «اتصال API انجام نشده» placeholder — live mode blocks their actions instead of showing demo data.
+- [ ] **[FE-SVY-05]** Browser verification against a local `Studio.Api` with migrations `AddSurveyConfiguration` + `AddSurveyPages` applied, as Admin and Secretary (Secretary must get 403 on Settings save): create template → edit draft → publish → history → create rule → save settings. **Not done — no browser/DB run in this session.**
+- [ ] **[FE-SVY-06]** Grant the new survey pages to roles (permissions screen) so the menu entries appear; `aspnet_compiler` check not run (only `.aspx` script tags changed). Deploy note: `assets/**` is not deployed by CI (FE-HIGH-04) — copy `survey-api.js`, `survey-app.js` by hand.
+
+### Phase 2 / 3 — NOT STARTED (blocked on backend SVY-P2/P3)
+
+- [ ] **[FE-SVY-P2-01]** Wire `SurveyDashboard`, `SurveyResponses` (invitations, approve, show link, follow-ups, answer detail) and the public `Survey.aspx?token=` form (`ajax` without the staff token — needs a public-call helper; do not reuse the staff `ajaxAuthCall`). Remove the demo-only simulate / process-queue buttons.
+- [ ] **[FE-SVY-P3-01]** Wire `SurveyReports` (server-side filters + CSV via `isFile` download).

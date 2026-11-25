@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/MasPage.Master" AutoEventWireup="true" CodeFile="QueueSMS.aspx.cs" Inherits="QueueSMS" %>
+﻿<%@ Page Title="" Language="C#" MasterPageFile="~/MasPage.Master" AutoEventWireup="true" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="Head" runat="Server">
     <link rel="stylesheet" href="assets/css/studio-v3/queue-sms-v3.css?v=3.0" />
 </asp:Content>

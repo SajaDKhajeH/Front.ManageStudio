@@ -93,7 +93,6 @@ var pageSize = 5;
   function PrintFactor(invoiceGuid){var g=String(invoiceGuid||'').trim();
     if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(g)){if(w.toastr)w.toastr.error('شناسه فاکتور برای چاپ معتبر نیست','خطا');return;}
     var tab=w.open('r.aspx?invoice='+encodeURIComponent(g),'_blank','noopener');if(tab)tab.focus();}
-  function GoToAddEditFactor(id){w.open('AddEditFactor.aspx?id='+encodeURIComponent(id),'_blank');}
   function onModalInvoiceClicked(invoiceId,familyId){w.startInvoiceLoading();$('#btn_SetFactor').attr('familyId',familyId);$('#factor_discountAmount').val(0);$('#btn_SetFactor').attr('invoiceId',invoiceId);w.GetInfoForEditFactor(invoiceId);}
   function onInvoiceSaveChange(){setTimeout(function(){loadTableDataFacotrs();},100);}
   function fillInfo(){var c=typeof w.getCurrency==='function'?w.getCurrency():'تومان';setText('col-i-sum','مجموع فاکتور ('+c+')');setText('col-i-discount','مجموع تخفیف ('+c+')');setText('col-i-payable','مبلغ قابل پرداخت ('+c+')');
@@ -140,6 +139,6 @@ var pageSize = 5;
     wire();fillInfo();applyCalendar('filter_From_Date');applyCalendar('filter_To_Date');show('invoiceV3ExportWrap',isAdmin());state.filters=readFilters();renderChips();loadTableDataFacotrs();
   });
   // Preserve names used by the shared Master after invoice save.
-  w.loadTableDataFacotrs=loadTableDataFacotrs;w.FactorDelete=FactorDelete;w.PrintFactor=PrintFactor;w.GoToAddEditFactor=GoToAddEditFactor;
+  w.loadTableDataFacotrs=loadTableDataFacotrs;w.FactorDelete=FactorDelete;w.PrintFactor=PrintFactor;
   w.onModalInvoiceClicked=onModalInvoiceClicked;w.onInvoiceSaveChange=onInvoiceSaveChange;w.fillInfo=fillInfo;
 })(window,window.jQuery);

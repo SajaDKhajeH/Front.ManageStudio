@@ -153,6 +153,7 @@
 
     <script>var hostUrl = "assets/";</script>
     <script src="assets/plugins/global/plugins.bundle.js"></script>
+    <script src="assets/js/studio-storage.js?v=1"></script>
     <script src="assets/js/scripts.bundle.js"></script>
     <script src="assets/js/custom/authentication/sign-in/general.js"></script>
 </body>
@@ -377,37 +378,13 @@
         } else if (role == 'Secretary') {
             //GoToPage = AdakDB.Db.usp_Page_Select(LoginId).ToList().Where(x => (x.P_ShowOnMenu ?? false) && x.HasPermission == 1).ToList().OrderBy(b => b.P_Sort).FirstOrDefault().P_Url;
         } else if (role == 'Photographer') {
-            redirectPage = 'AddFamilyFromHospital.aspx';
+            redirectPage = 'Dashboard.aspx'; // AddFamilyFromHospital.aspx was deleted (FE-LOW-02)
         } else if (role == 'DesignSupervisor' || role == 'Designer') {
             redirectPage = 'DesignerProcessPhoto.aspx';
         }
         location.href = redirectPage;
     }
     let cachePreKey = '';
-    function saveLocalStorage(key, data, expireAfterSec) {
-    <%--    if (cachePreKey == '') {
-            cachePreKey = '<%Response.Write(DefaultId.Causer);%>';
-         }--%>
-        const expireDate = new Date();
-        if (!expireAfterSec)
-            expireAfterSec = 90
-        expireDate.setSeconds(expireDate.getSeconds() + expireAfterSec);
-        var lsData = {
-            data: data,
-            expire: expireDate.toUTCString()
-        };
-        if (cachePreKey != '') {
-            key = cachePreKey + '_' + key;
-        }
-        localStorage.setItem(key, JSON.stringify(lsData));
-    }
-    function getLocalStorage(key) {
-        let cache = localStorage.getItem(key);
-        if (cache == null)
-            return null;
-        let data = JSON.parse(cache);
-        return data.data;
-    }
     function getStudioName() {
         $('#logo').attr('src', `Files/${window.location.hostname}/Logo/logo.png`);
         let name = getLocalStorage('studioName');

@@ -1,4 +1,4 @@
-﻿<%@ Master Language="C#" AutoEventWireup="true" CodeFile="MasPage.Master.cs" Inherits="AdakStudio.MasPage" %>
+﻿<%@ Master Language="C#" AutoEventWireup="true" %>
 
 <!DOCTYPE html>
 
@@ -3377,6 +3377,7 @@
     <!--begin::Global Javascript Bundle(used by all pages)-->
 
     <script src="assets/plugins/global/plugins.bundle.js"></script>
+    <script src="assets/js/studio-storage.js?v=1"></script>
     <script src="assets/js/scripts.bundle.js"></script>
     <script src="assets/js/sweetalert2.js"></script>
     <script src="assets/js/persian-date.min.js"></script>
@@ -4081,15 +4082,6 @@
             const text = json && (json.message || json.detail);
             return (typeof text === 'string' && text.trim()) ? text : 'شما دسترسی لازم برای انجام این عملیات را ندارید.';
         }
-        // True when a JWT's exp claim is in the past (or the token is unreadable).
-        function isJwtExpired(token) {
-            try {
-                const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
-                return !payload.exp || payload.exp * 1000 <= Date.now();
-            } catch (e) {
-                return true;
-            }
-        }
 
         // Wrappers return the ajaxAuthCall Promise (FE-MED-02), so `await` / `.then` work the same for all three.
         function ajaxGet(route, success, error) {
@@ -4231,14 +4223,7 @@
             // متد لود تنظیمات از سرور / LocalStorage
             async init() {
                 let settingJson = getLocalStorage('setting');
-                // getLocalStorage ignores `expire` (FE-MED-09); honour it for this cache so Settings.aspx changes
-                // (customer-section order) reach other browsers within minutes instead of never.
-                try {
-                    const cached = JSON.parse(localStorage.getItem('setting') || 'null');
-                    if (cached && (!cached.expire || new Date(cached.expire).getTime() <= Date.now())) {
-                        settingJson = null;
-                    }
-                } catch (e) { settingJson = null; }
+                // getLocalStorage (studio-storage.js) honours `expire`, so an expired settings cache reads as null and is refetched.
 
                 if (!settingJson) {
                     // تبدیل Callback های قدیمی ajaxGet به Promise برای Clean Code بودن (Async/Await)
@@ -4307,31 +4292,6 @@
 
 
 
-        function getLocalStorage(key) {
-            let cache = localStorage.getItem(key);
-            if (cache == null)
-                return null;
-            let data = JSON.parse(cache);
-            return data.data;
-            //const now = new Date();
-            //if (data.expire < now.toUTCString()) {
-            //    return null;
-            //}
-            //else {
-            //    return data.data;
-            //}
-        }
-        function saveLocalStorage(key, data, expireAfterSec) {
-            const expireDate = new Date();
-            if (!expireAfterSec)
-                expireAfterSec = 90
-            expireDate.setSeconds(expireDate.getSeconds() + expireAfterSec);
-            var lsData = {
-                data: data,
-                expire: expireDate.toUTCString()
-            };
-            localStorage.setItem(key, JSON.stringify(lsData));
-        }
         let isLoggingOut = false;
         function logout() {
             if (isLoggingOut) return; // parallel 401s must not trigger multiple redirects
@@ -6017,9 +5977,9 @@
 
     </script>
 
-    <script src="assets/js/loyalty/loyalty-config.js?v=2"></script>
-    <script src="assets/js/loyalty/loyalty-feature.js?v=2"></script>
-    <script src="assets/js/loyalty/loyalty-family.js?v=2"></script>
-    <script src="assets/js/loyalty/loyalty-bridge.js?v=2"></script>
+    <script src="assets/js/loyalty/loyalty-config.js?v=3"></script>
+    <script src="assets/js/loyalty/loyalty-feature.js?v=3"></script>
+    <script src="assets/js/loyalty/loyalty-family.js?v=3"></script>
+    <script src="assets/js/loyalty/loyalty-bridge.js?v=3"></script>
 </body >
 </html >

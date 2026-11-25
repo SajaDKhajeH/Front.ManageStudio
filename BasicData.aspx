@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/MasPage.Master" AutoEventWireup="true" CodeFile="BasicData.aspx.cs" Inherits="AdakStudio.BasicData" %>
+﻿<%@ Page Title="" Language="C#" MasterPageFile="~/MasPage.Master" AutoEventWireup="true" %>
 
 <asp:Content ID="Content2" ContentPlaceHolderID="Head" runat="Server">
     <link href="assets/css/components/HallCalendar.css?v=<%Response.Write(Constants.Version); %>" rel="stylesheet" />

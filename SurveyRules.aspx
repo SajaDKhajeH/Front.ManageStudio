@@ -6,6 +6,7 @@
 <section class="sv-app" id="sv-app" data-page="rules" data-demo="0" dir="rtl" aria-label="قوانین ارسال"></section>
 </asp:Content>
 <asp:Content ID="SurveyScript" ContentPlaceHolderID="End" runat="server">
-<script src="<%= ResolveUrl("~/assets/js/survey/survey-config.js") %>?v=2"></script>
-<script src="<%= ResolveUrl("~/assets/js/survey/survey-app.js") %>?v=2"></script>
+<script src="<%= ResolveUrl("~/assets/js/survey/survey-config.js") %>?v=3"></script>
+<script src="<%= ResolveUrl("~/assets/js/survey/survey-api.js") %>?v=3"></script>
+<script src="<%= ResolveUrl("~/assets/js/survey/survey-app.js") %>?v=3"></script>
 </asp:Content>

@@ -1,4 +1,4 @@
-﻿<%@ Page Title="ارسال پیامک" Language="C#" MasterPageFile="~/MasPage.Master" AutoEventWireup="true" CodeFile="SendSms.aspx.cs" Inherits="AdakStudio.SendSms" CodePage="65001" %>
+﻿<%@ Page Title="ارسال پیامک" Language="C#" MasterPageFile="~/MasPage.Master" AutoEventWireup="true" CodePage="65001" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="Head" runat="server">
     <link href="assets/css/studio-v3/send-sms-v3.css?v=4.1" rel="stylesheet" />
 </asp:Content>

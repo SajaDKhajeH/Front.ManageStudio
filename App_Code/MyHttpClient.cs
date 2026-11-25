@@ -119,7 +119,11 @@
          }
      }
  
-     public T GetRawSync<T>(string route)
+     /// <summary>
+     /// Blocking GET used while a page renders (master-page header). timeoutSeconds greater than 0 caps this call
+     /// below the shared client's 15 s so a slow API cannot hold request threads (FE-MED-04).
+     /// </summary>
+     public T GetRawSync<T>(string route, int timeoutSeconds = 0)
      {
          var request = new HttpRequestMessage(HttpMethod.Get, route);
          if (!string.IsNullOrEmpty(_token))
@@ -127,9 +131,20 @@
          if (!string.IsNullOrEmpty(_origin))
              request.Headers.Add("Origin", _origin);
  
-         var response = _sharedClient.SendAsync(request).ConfigureAwait(false).GetAwaiter().GetResult();
+         HttpResponseMessage response;
+         if (timeoutSeconds > 0)
+         {
+             using (var cts = new System.Threading.CancellationTokenSource(System.TimeSpan.FromSeconds(timeoutSeconds)))
+             {
+                 response = _sharedClient.SendAsync(request, cts.Token).ConfigureAwait(false).GetAwaiter().GetResult();
+             }
+         }
+         else
+         {
+             response = _sharedClient.SendAsync(request).ConfigureAwait(false).GetAwaiter().GetResult();
+         }
          string content = response.Content.ReadAsStringAsync().ConfigureAwait(false).GetAwaiter().GetResult();
- 
+
          if (response.IsSuccessStatusCode)
          {
              if (response.Content.Headers.ContentType?.MediaType == "application/json")
@@ -146,14 +161,16 @@
          return default(T);
      }
  
-     public string GetRawSync(string route)
+     public string GetRawSync(string route, int timeoutSeconds = 0)
      {
          try
          {
-             return GetRawSync<string>(route);
+             return GetRawSync<string>(route, timeoutSeconds);
          }
-         catch
+         catch (System.Exception ex)
          {
+             // Log only the route and exception type - never the response body.
+             System.Diagnostics.Trace.TraceWarning("MyHttpClient GET {0} failed: {1}", route, ex.GetType().Name);
              return "";
          }
      }

@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" AutoEventWireup="true" CodeFile="r.aspx.cs" Inherits="AdakStudio.r" %>
+﻿<%@ Page Title="" Language="C#" AutoEventWireup="true" %>
 
 <!DOCTYPE html>
 <html id="html" xmlns="http://www.w3.org/1999/xhtml">
@@ -245,6 +245,9 @@
 
 
 <script src="/assets/js/jquery-3.6.0.min.js"></script>
+<script src="/assets/js/safe-redirect.js?v=1"></script>
+<script src="/assets/js/studio-storage.js?v=1"></script>
+<script src="/assets/js/public-api.js?v=1"></script>
 
 <script>
     function showProgress() {
@@ -294,8 +297,9 @@
                     let data = res.data;
 
                     if (data.redirectUrl) {
-                        window.location.href = data.redirectUrl;
-                        return;
+                        // FE-HIGH-03: only same-origin / known gateway targets.
+                        if (safeRedirect(data.redirectUrl)) return;
+                        alert('آدرس بازگشتی معتبر نیست.');
                     } else {
                         $('#lblTitle').text(data.title || '');
                         $('#lblPrice').text(data.priceUnitText || '');
@@ -308,7 +312,7 @@
             }
             hideProgress();
         }, function (err) {
-            alert((err.responseJSON && (err.responseJSON.message || err.responseJSON.title)) || err.responseText);
+            alert(apiErrorMessage(err));
             hideProgress();
         });
     });
@@ -459,7 +463,7 @@
         } else if (isEditTeam(role)) {
             redirectPage = 'EditorProcessVideo.aspx';
         } else if (role == 'Photographer') {
-            redirectPage = 'AddFamilyFromHospital.aspx';
+            redirectPage = 'Dashboard.aspx'; // AddFamilyFromHospital.aspx was deleted (FE-LOW-02)
         } else {
             logout();
             return;
@@ -483,32 +487,8 @@
     };
 </script>
 
-<script>
-    function sendRequest(route, token, success, error) {
-        $.ajax({
-            type: 'POST',
-            url: route,
-            async: true,
-            data: JSON.stringify({ token: token }),
-            contentType: "application/json; charset=utf-8",
-            dataType: "json",
-            success: success,
-            error: error
-        });
-    }
-</script>
 
 
-<script>
-
-    function getLocalStorage(key) {
-        let cache = localStorage.getItem(key);
-        if (cache == null)
-            return null;
-        let data = JSON.parse(cache);
-        return data.data;
-    }
-</script>
 
 
 <script>
@@ -532,14 +512,15 @@
         let route = baseUrl + `/PaymentGateway/Create`;
         sendRequest(route, token, function (res) {
             if (res.success) {
-                window.location.href = res.data;
+                // FE-HIGH-03: only a known payment-gateway host (or same origin) may receive the customer.
+                if (!safeRedirect(res.data)) alert('آدرس درگاه پرداخت معتبر نیست.');
             } else {
                 alert(res.message);
             }
             setEnable();
         }, function (err) {
             setEnable();
-            alert((err.responseJSON && (err.responseJSON.message || err.responseJSON.title)) || err.responseText);
+            alert(apiErrorMessage(err));
         });
     }
 </script>

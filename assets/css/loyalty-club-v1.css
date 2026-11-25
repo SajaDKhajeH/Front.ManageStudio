@@ -5,3 +5,4 @@
 @media(min-width:880px){.lc-app .lc-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}.lc-app .lc-cols{grid-template-columns:minmax(0,1.5fr) minmax(290px,1fr)}.lc-app .lc-mobile-only{display:none}.lc-app .lc-desktop-only{display:block}.lc-app .lc-top{align-items:center}.lc-app h1{font-size:26px}}
 @media(max-width:380px){.lc-app{padding-inline:8px}.lc-app .lc-btn{padding:9px 10px}.lc-app .lc-metric-value{font-size:21px}.lc-app .lc-nav a{padding:9px}}
 @media(prefers-reduced-motion:reduce){.lc-app *{transition:none!important;scroll-behavior:auto!important}}
+.lc-app .lc-pager{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:14px}

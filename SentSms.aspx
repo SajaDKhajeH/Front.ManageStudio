@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/MasPage.Master" AutoEventWireup="true" CodeFile="SentSms.aspx.cs" Inherits="SentSms" CodePage="65001"  %>
+﻿<%@ Page Title="" Language="C#" MasterPageFile="~/MasPage.Master" AutoEventWireup="true" CodePage="65001"  %>
 <asp:Content ID="Content1" ContentPlaceHolderID="Head" runat="Server">
     <link rel="stylesheet" href="assets/css/studio-v3/sent-sms-v3.css?v=4.1" />
 </asp:Content>
