@@ -5,7 +5,7 @@
 
   // Numeric enum <-> UI key maps (see Studio.Domain/Enums/SurveyEnums.cs).
   const TYPE = { 1: 'shoot', 2: 'delivery' };
-  const EVENT = { 1: 'shooting_completed', 2: 'delivery_completed', 3: 'photo_delivered', 4: 'film_delivered', 5: 'album_delivered' };
+  const EVENT = { 1: 'shooting_completed', 2: 'delivery_completed', 3: 'photo_delivered', 4: 'film_delivered', 5: 'album_delivered', 6: 'project_status_changed', 7: 'session_completed' };
   const RECEIVER = { 1: 'mother', 2: 'father', 3: 'manual' };
   const MODE = { 1: 'auto', 2: 'manual' };
   const POLICY = { 1: 'combined', 2: 'separate', 3: 'per_rule' };
@@ -19,6 +19,12 @@
   }
   const q = v => encodeURIComponent(String(v));
 
+  async function publicCall(method, route, data) {
+    const base=String((w.StudioSurveyConfig||{}).publicApiBase||'').replace(/\/$/,'');
+    const response=await fetch(base+route,{method,credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json','Accept':'application/json'},body:data===undefined?undefined:JSON.stringify(data)});
+    if(!response.ok)throw new Error('Survey public HTTP '+response.status);
+    return response.json();
+  }
   w.StudioSurveyApi = {
     TYPE, EVENT, RECEIVER, MODE, POLICY, CODE,
 
@@ -34,6 +40,15 @@
 
     getRules: () => call('GET', '/SurveyRule/GetAll'),
     saveRule: dto => call('POST', '/SurveyRule/Save', dto),
+    // New proposed contracts; implement server side using the existing project and tracking services.
+    getProjectStatuses: () => call('GET','/ProjectStatus/GetAllProjectStatuses'),
+    getProjectTypes: () => call('GET','/BasicData/ProjectTypes'),
+    getTrackTypes: () => call('GET','/BasicData/TrackTypes'),
+    getWorkspace: page => call('GET','/SurveyWorkspace/Get?page='+q(page)),
+    approveInvitation: (id,dto) => call('POST','/SurveyInvitation/Approve?id='+q(id),dto),
+    getInvitationLink: id => call('GET','/SurveyInvitation/GetLink?id='+q(id)),
+    getPublic: token => publicCall('POST','/SurveyPublic/Get',{token}),
+    submitPublic: dto => publicCall('POST','/SurveyPublic/Submit',dto),
 
     /** Report a transport/HTTP error once (400/403 are already toasted by ajaxAuthCall). */
     reportError: err => { if (typeof w.ajaxCallErrorLog === 'function' && err) w.ajaxCallErrorLog(err); }

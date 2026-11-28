@@ -1,12 +1,15 @@
-﻿<%@ Page Language="C#" MasterPageFile="~/MasPage.Master" ResponseEncoding="utf-8" %>
+﻿<%@ Page Language="C#" MasterPageFile="~/MasPage.Master" ResponseEncoding="utf-8" CodePage="65001" Title="گزارش رضایت مشتریان" %>
 <asp:Content ID="SurveyHead" ContentPlaceHolderID="Head" runat="server">
-<link rel="stylesheet" href="<%= ResolveUrl("~/assets/css/studio-survey.css") %>?v=2" />
+<link rel="stylesheet" href="<%= ResolveUrl("~/assets/css/studio-v3/studio-admin.css") %>?v=3" />
+<link rel="stylesheet" href="<%= ResolveUrl("~/assets/css/studio-survey.css") %>?v=5.0" />
 </asp:Content>
 <asp:Content ID="SurveyBody" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
-<section class="sv-app" id="sv-app" data-page="reports" data-demo="0" dir="rtl" aria-label="گزارش‌ها"></section>
+<div id="kt_content_container" class="container-fluid"><section class="studio-admin sv-app" id="sv-app" data-page="reports" data-demo="0" dir="rtl" aria-label="گزارش‌ها"></section></div>
 </asp:Content>
 <asp:Content ID="SurveyScript" ContentPlaceHolderID="End" runat="server">
-<script src="<%= ResolveUrl("~/assets/js/survey/survey-config.js") %>?v=3"></script>
-<script src="<%= ResolveUrl("~/assets/js/survey/survey-api.js") %>?v=3"></script>
-<script src="<%= ResolveUrl("~/assets/js/survey/survey-app.js") %>?v=3"></script>
+<script src="<%= ResolveUrl("~/assets/js/survey/survey-config.js") %>?v=5.0"></script>
+<script src="<%= ResolveUrl("~/assets/js/survey/survey-api.js") %>?v=5.0"></script>
+<script>window.StudioSurveyConfig.basePath=<%= System.Web.HttpUtility.JavaScriptStringEncode(ResolveUrl("~/"), true) %>;</script>
+<script src="<%= ResolveUrl("~/assets/js/survey/survey-engine.js") %>?v=5.0"></script>
+<script src="<%= ResolveUrl("~/assets/js/survey/survey-app.js") %>?v=5.0"></script>
 </asp:Content>

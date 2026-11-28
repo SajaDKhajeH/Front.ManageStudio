@@ -1,2 +1,2 @@
-// LIVE: keep false. Real data must come from authenticated APIs.
-window.StudioSurveyConfig={demo:false,basePath:''};
+// Production: never enable demo here. Public API base is supplied in Survey.aspx.
+window.StudioSurveyConfig={demo:false,basePath:'',publicApiBase:''};
