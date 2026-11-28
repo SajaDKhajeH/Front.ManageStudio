@@ -1,4 +1,5 @@
-﻿<%@ Page Language="C#" MasterPageFile="~/MasPage.Master" ResponseEncoding="utf-8" CodePage="65001" Title="پاسخ‌ها و پرونده‌های پیگیری" %>
+﻿<%@ Page Language="C#" MasterPageFile="~/MasPage.Master" ResponseEncoding="utf-8" Title="پاسخ‌ها و پرونده‌های پیگیری" %>
+
 <asp:Content ID="SurveyHead" ContentPlaceHolderID="Head" runat="server">
 <link rel="stylesheet" href="<%= ResolveUrl("~/assets/css/studio-v3/studio-admin.css") %>?v=3" />
 <link rel="stylesheet" href="<%= ResolveUrl("~/assets/css/studio-survey.css") %>?v=5.0" />
