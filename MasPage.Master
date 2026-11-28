@@ -3734,7 +3734,7 @@
                         <div class="d-flex align-items-stretch justify-content-between flex-lg-grow-1 studio-header-content">
                             <div class="d-flex align-items-center studio-header-nav" id="kt_header_nav">
                                 <div data-kt-swapper="true" data-kt-swapper-mode="prepend" data-kt-swapper-parent="{default: '#kt_content_container', 'lg': '#kt_header_nav'}" class="page-title d-flex align-items-center flex-wrap me-3 mb-5 mb-lg-0">
-                                    <h1 class="d-flex align-items-center text-dark fw-bolder fs-3 my-1" id="master_PageTitle">داشبورد</h1>
+                                    <h1 class="d-flex align-items-center text-dark fw-bolder fs-3 my-1" id="master_PageTitle"></h1>
                                 </div>
 
                                 <div data-kt-swapper="true" data-kt-swapper-mode="prepend" data-kt-swapper-parent="{default: '#kt_content_container', 'lg': '#kt_header_nav'}" class="page-title d-flex align-items-center flex-wrap me-3 mb-5 mb-lg-0">
@@ -7347,7 +7347,6 @@
 
                 let data = res.data;
 
-                $("#master_PageTitle").text("جزئیات فاکتور " + data.invoiceNumber);
                 $("#factor_Date").val(data.date);
                 $("#factor_Desc").val(data.desc);
 

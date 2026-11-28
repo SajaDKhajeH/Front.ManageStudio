@@ -177,7 +177,6 @@ async function doExport(mode){if(!state.total)return;const button=by('mtExportBt
  if(!w.StudioTrackingExcelV3)throw new Error('ماژول خروجی اکسل بارگذاری نشده.');w.StudioTrackingExcelV3.save(exportRows(rows),'ManageTracking.xlsx');}
  catch(e){setAlert(errMsg(e,'تهیه خروجی انجام نشد.'),'error');}finally{button.innerHTML=initial;button.disabled=!state.rows.length;}}
 function init(){
- const masterTitle=by('master_PageTitle');if(masterTitle)masterTitle.textContent='مدیریت پیگیری‌ها';
  by('mtFilterForm').addEventListener('submit',e=>{e.preventDefault();apply();});
  by('mtRetry').addEventListener('click',()=>reload());
  if(w.jQuery&&w.jQuery.fn&&typeof w.jQuery.fn.persianDatepicker==='function'){try{w.jQuery('#mtNextFrom,#mtNextTo').persianDatepicker({format:'YYYY/MM/DD',initialValue:false,autoClose:true,calendar:{persian:{locale:'fa'}}});}catch(e){}}

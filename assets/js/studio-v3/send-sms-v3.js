@@ -338,7 +338,6 @@
     function init() {
         if (el('sendSmsApp').dataset.initialized === '1') return;
         el('sendSmsApp').dataset.initialized = '1';
-        $('#master_PageTitle').text('ارسال پیامک');
         var $size = $('#s_pageSize');
         // Retain the server-side Pagination markup but do not expose page sizes that would render thousands of DOM nodes.
         $size.find('option').each(function () { if (Number(this.value) > config.maxPageSize) $(this).remove(); });

@@ -300,7 +300,6 @@ var selectedSMSs = 0;
 
     document.addEventListener('DOMContentLoaded', function () {
         if (!byId('queueSmsApp')) return;
-        $('#master_PageTitle').text('صف پیامک');
         if ([...byId('s_pageSize').options].some(o => o.value === '5')) byId('s_pageSize').value = '5';
         byId('filterBtn').addEventListener('click', function () { pageIndex = 0; loadTableDataSMS(); });
         byId('filterInput').addEventListener('keydown', function (event) {

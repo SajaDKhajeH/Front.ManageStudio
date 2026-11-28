@@ -840,9 +840,6 @@
     </script>
     <script>
         let statuses = [];
-        $(document).ready(function () {
-            $("#master_PageTitle").text("مدیریت پروژه");
-        });
 
         let stepIdForSendMessage = '';
         function openSMSModal(stepId) {

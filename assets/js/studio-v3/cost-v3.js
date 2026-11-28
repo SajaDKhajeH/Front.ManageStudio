@@ -163,5 +163,5 @@
   function dates(id,initial){if($.fn.persianDatepicker)$id(id).persianDatepicker({format:'YYYY/MM/DD',initialValue:initial,autoClose:true,calendar:{persian:{locale:'fa'}}});}
   w.ResetFeilds=resetFields;w.EditCost=editCost;w.DeleteCost=deleteCost;w.closeModal=closeModal;w.loadTableDataCost=loadTableDataCost;
   w.fillAllUsers=fillAllUsers;w.fillExpenseTypes=fillExpenseTypes;w.fillPayTypes=fillPayTypes;w.fillInfo=fillInfo;
-  $(function(){setText('master_PageTitle','هزینه‌ها');setText('lblPrice','مبلغ ('+currency()+')');setText('costV3CurrencyLabel',currency());setText('costV3PriceUnit',currency());$id('s_pageSize').val('5');applied=readFilters();chips();bind();dates('co_PaidDate',true);dates('filter_From_Date',false);dates('filter_To_Date',false);fillInfo();show('costV3ExportWrap',isAdmin());loadTableDataCost();});
+  $(function(){setText('lblPrice','مبلغ ('+currency()+')');setText('costV3CurrencyLabel',currency());setText('costV3PriceUnit',currency());$id('s_pageSize').val('5');applied=readFilters();chips();bind();dates('co_PaidDate',true);dates('filter_From_Date',false);dates('filter_To_Date',false);fillInfo();show('costV3ExportWrap',isAdmin());loadTableDataCost();});
 })(window,window.jQuery);

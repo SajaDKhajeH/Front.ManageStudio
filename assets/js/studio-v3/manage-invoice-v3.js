@@ -135,7 +135,7 @@ var pageSize = 5;
     $(document).on('click',function(e){var wrapper=el('invoiceV3ExportWrap');if(wrapper&&!wrapper.contains(e.target)){show('invoiceV3ExportMenu',false);el('invoiceV3ExportBtn').setAttribute('aria-expanded','false');}});
   }
   $(function(){if(!el('studioInvoiceV3'))return;
-    $('#master_PageTitle').text('مدیریت فاکتور');$('#s_pageSize').val('5');
+    $('#s_pageSize').val('5');
     wire();fillInfo();applyCalendar('filter_From_Date');applyCalendar('filter_To_Date');show('invoiceV3ExportWrap',isAdmin());state.filters=readFilters();renderChips();loadTableDataFacotrs();
   });
   // Preserve names used by the shared Master after invoice save.

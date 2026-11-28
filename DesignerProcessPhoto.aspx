@@ -347,8 +347,6 @@
         let kanbanData = {};
         let statuses = [];
         $(document).ready(function () {
-            $("#master_PageTitle").text("آماده سازی عکس ها");
-
             //const kanbanData = {
             //    readyForDesign: [
             //        { id: 1, title: 'پروژه پهلوان', family: 'پهلوان', date: '1402/04/01', urgent: false, debt: true },

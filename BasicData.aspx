@@ -1590,7 +1590,6 @@
         let pageIndex = 0;
         let pageSize = 10;
         $(document).ready(function () {
-            $("#master_PageTitle").text("مدیریت اطلاعات پایه");
             $("#s_pageSize").val("10");
             ResetFeilds();
             fillInfo();

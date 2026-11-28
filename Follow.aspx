@@ -228,7 +228,6 @@
          }
      }
      $(document).ready(function () {
-         $("#master_PageTitle").text("پرونده پیگیری");
          $("#s_pageSize").val("5");
          loadTableDataFollow();
          // صفحه بعد

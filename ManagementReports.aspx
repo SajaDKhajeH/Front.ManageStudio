@@ -27,8 +27,6 @@
  <script>
  (function () {
    function setReportsTitle() {
-     var title = document.getElementById('master_PageTitle');
-     if (title) title.textContent = 'گزارش‌های مدیریتی';
    }
    if (document.readyState === 'loading') {
      document.addEventListener('DOMContentLoaded', setReportsTitle);

@@ -51,7 +51,6 @@ document.addEventListener('DOMContentLoaded', async function () {
     if (badgeEl) badgeEl.textContent = editMode ? 'حالت ویرایش' : 'پروژه جدید';
     const headerEl = document.querySelector('#projectRegistrationApp .card-title');
     if (headerEl && headerEl.textContent.trim() === 'ثبت پروژه جدید' && editMode) headerEl.textContent = 'ویرایش پروژه';
-    if (document.getElementById('master_PageTitle')) document.getElementById('master_PageTitle').textContent = editMode ? 'ویرایش پروژه' : 'ثبت پروژه';
     scheduleId = params.get('scheduleId') || '';
     prefillDate = params.get('date') || '';
     prefillTime = params.get('time') || '';
