@@ -1,6 +1,7 @@
 ﻿<%@ Page Title="" Language="C#" MasterPageFile="~/MasPage.Master" AutoEventWireup="true" %>
 
 <asp:Content ID="Content2" ContentPlaceHolderID="Head" runat="Server">
+    <link href="assets/css/components/booking-patterns.css?v=1.1" rel="stylesheet" />
     <link href="assets/css/components/HallCalendar.css?v=<%Response.Write(Constants.Version); %>&amp;hc=2" rel="stylesheet" />
 
     <style>
@@ -295,6 +296,8 @@
                     <span class="bdv3-add-mark" aria-hidden="true">＋</span> افزودن اطلاعات
                 </button>
             </div>
+            <div id="mbp-demo-switch" hidden="hidden"></div>
+            <section id="mbp-toolbar" hidden="hidden" aria-label="تنظیمات نوبت‌دهی سایت"></section>
             <section class="bdv3-panel bdv3-filter-panel" aria-label="فیلتر اطلاعات پایه">
                 <div class="bdv3-panel-title">
                     <div class="bdv3-panel-heading"><span class="bdv3-panel-icon" aria-hidden="true">⌕</span><div><strong>جستجو و فیلتر</strong><small>نوع اطلاعات را انتخاب کنید تا عملیات مخصوص همان نوع نمایش داده شود.</small></div></div>
@@ -1018,6 +1021,8 @@
     </div>
 </asp:Content>
 <asp:Content ID="Content7" ContentPlaceHolderID="End" runat="Server">
+    <script src="assets/js/components/booking-patterns-config.js?v=1.1"></script>
+    <script src="assets/js/components/booking-patterns.js?v=1.1"></script>
     <script src="assets/js/components/hall-calendar.js?v=<%Response.Write(Constants.Version); %>&amp;hc=2"></script>
 
     <script type="text/javascript">
@@ -1688,6 +1693,9 @@
                     }
                     if (filter_typeId === Hall) {
                         otherActions += `<button class='btnDataTable btnDataTable-edit' onclick='openStudioShiftScheduleModal(${row.id})' title='تایم'>📋</button>`;
+                    }
+                    if (window.MahyaBookingPatterns && (filter_typeId === Hall || filter_typeId === ProjectType)) {
+                        otherActions += window.MahyaBookingPatterns.rowButton(row.id, filter_typeId === Hall ? "hall" : "subject", row.title);
                     }
                     if (row.notificationTemplateId && filter_typeId !== ProjectType) {
                         otherActions += `<button class='btnDataTable btnDataTable-${(row.notificationActive ? 'success' : '-')}' data-bs-toggle='modal' data-bs-target='#kt_modal_message' onclick='showMessageModal("${row.notificationTemplateId}")' title='ارسال پیامک به مشتری'>✉️</button>`;
