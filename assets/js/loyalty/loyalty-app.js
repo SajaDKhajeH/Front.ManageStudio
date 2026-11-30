@@ -10,7 +10,6 @@ const LABELS={dashboard:'داشبورد باشگاه',members:'اعضای باش
 const ICONS={dashboard:'▦',members:'♙',campaigns:'✦',transactions:'▤',settings:'⚙',guide:'?',credit:'◈',coupon:'%',points:'★'};
 const SUBTITLES={dashboard:'آمار معرفی‌ها، پاداش‌ها و عملکرد باشگاه',campaigns:'ساخت و مدیریت قوانین تخفیف، اعتبار و امتیاز',members:'پرونده وفاداری و پاداش‌های هر خانواده',settings:'قوانین باشگاه و پیامک‌ها',transactions:'تاریخچه کامل عملیات باشگاه',guide:'آموزش'};
 const PAGE_SIZE=20,SEARCH_DELAY=300;
-const masterTitle=document.getElementById('master_PageTitle');if(masterTitle)masterTitle.textContent=LABELS[PAGE]||'باشگاه مشتریان';
 
 const esc=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=n=>new Intl.NumberFormat('fa-IR').format(Number(n)||0);

@@ -68,6 +68,9 @@ var pageSize = 5;
     $('#paidsV3ExportMenu [data-export]').on('click',function(){exportPayments(this.getAttribute('data-export'));});
     $(document).on('click',function(e){var box=el('paidsV3ExportWrap');if(box&&!box.contains(e.target)){show('paidsV3ExportMenu',false);el('paidsV3ExportBtn').setAttribute('aria-expanded','false');}});
   }
-  $(function(){if(!el('studioPaidsV3'))return;$('#master_PageTitle').text('مدیریت پرداختی ها');$('#s_pageSize').val('5');setText('paidsV3Currency',typeof w.getCurrency==='function'?w.getCurrency():'');setText('lblPrice','مبلغ ('+(typeof w.getCurrency==='function'?w.getCurrency():'تومان')+')');wire();fillInfo();dates('filter_From_Date');dates('filter_To_Date');show('paidsV3ExportWrap',isAdmin());state.filters=readFilters();chips();loadTableDataPaids();});
+    $(function () {
+        if (!el('studioPaidsV3')) return;
+        $('#s_pageSize').val('5'); setText('paidsV3Currency', typeof w.getCurrency === 'function' ? w.getCurrency() : ''); setText('lblPrice', 'مبلغ (' + (typeof w.getCurrency === 'function' ? w.getCurrency() : 'تومان') + ')'); wire(); fillInfo(); dates('filter_From_Date'); dates('filter_To_Date'); show('paidsV3ExportWrap', isAdmin()); state.filters = readFilters(); chips(); loadTableDataPaids();
+    });
   w.loadTableDataPaids=loadTableDataPaids;w.PaidDelete=PaidDelete;w.fillPayTypes=fillPayTypes;w.fillInfo=fillInfo;
 })(window,window.jQuery);

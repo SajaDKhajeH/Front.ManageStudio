@@ -186,7 +186,6 @@
     finally {btn.disabled=false;btn.innerHTML=caption;}
   }
   $(function(){
-    $('#master_PageTitle').text('مشتریان');
     $('#s_pageSize').val('5');
     ['filter_From_Date','filter_To_Date'].forEach(id=>{
       if($.fn.persianDatepicker)$('#'+id).persianDatepicker({format:'YYYY/MM/DD',initialValue:false,autoClose:true,calendar:{persian:{locale:'fa'}}});

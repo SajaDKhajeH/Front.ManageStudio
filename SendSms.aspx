@@ -60,7 +60,7 @@
                         <div class="smsv3-divider"></div>
                         <div class="smsv3-recipient-heading"><h3>گیرندگان پیامک</h3><p>برای هر مشتری، ارسال به آقا، خانم یا هر دو را تعیین کنید.</p></div>
                         <div class="smsv3-recipient-options"><label class="smsv3-recipient-option" for="sendToFather"><input id="sendToFather" type="checkbox" /><span class="smsv3-recipient-visual" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg></span><span><strong>ارسال به آقا</strong><small>شماره همراه آقا</small></span><span class="smsv3-check-mark" aria-hidden="true">✓</span></label><label class="smsv3-recipient-option" for="sendToMother"><input id="sendToMother" type="checkbox" /><span class="smsv3-recipient-visual" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg></span><span><strong>ارسال به خانم</strong><small>شماره همراه خانم</small></span><span class="smsv3-check-mark" aria-hidden="true">✓</span></label></div>
-                        <div class="smsv3-send-summary"><div><strong>مشتریان انتخاب‌شده</strong><span>فقط شناسه‌های انتخاب‌شده به API ارسال می‌شوند</span></div><strong class="smsv3-send-count" id="smsSelectedSummary">۰</strong></div>
+                        <div class="smsv3-send-summary"><div><strong>مشتریان انتخاب‌شده</strong><span>ارسال پیامک فقط برای مشتریانی که انتخاب شده اند انجام خواهد شد.</span></div><strong class="smsv3-send-count" id="smsSelectedSummary">۰</strong></div>
                         <div id="smsSendMessage" class="smsv3-send-message" role="alert" hidden></div>
                         <button type="button" class="submit-btn smsv3-button smsv3-button-send" id="smsSendButton" onclick="sendSMS(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="m21 3-9 18-2.7-8.3L1 10l20-7Z"/><path d="M9.3 12.7 21 3"/></svg> ارسال پیامک به مشتریان انتخاب‌شده</button>
                     </div>
@@ -71,5 +71,5 @@
     </main>
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="End" runat="server">
-    <script src="assets/js/studio-v3/send-sms-v3.js?v=4.1"charset="utf-8"></script>
+    <script src="assets/js/studio-v3/send-sms-v3.js?v=4.2"charset="utf-8"></script>
 </asp:Content>

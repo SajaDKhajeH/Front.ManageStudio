@@ -16,4 +16,3 @@
 /.gitea/workflows/deploy.yml
 /Front.ManageStudio.sln
 /react-app/node_modules
-/web.config

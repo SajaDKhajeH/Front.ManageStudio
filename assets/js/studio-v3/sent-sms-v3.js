@@ -291,7 +291,6 @@
         });
     }
     function init() {
-        $('#master_PageTitle').text('پیامک‌های ارسالی');
         if ($('#s_pageSize option[value="5"]').length) { $('#s_pageSize').val('5'); }
         const initialSize = parseInt($('#s_pageSize').val(), 10);
         pageSize = Number.isFinite(initialSize) && initialSize > 0 ? Math.min(50, initialSize) : 5;

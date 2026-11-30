@@ -323,7 +323,6 @@
     }
 
     document.addEventListener('DOMContentLoaded', function () {
-        $('#master_PageTitle').text('گزارش ورود کاربران');
         // Cosmetic only (CLAUDE.md): the API enforces Admin/Secretary and answers 403 for anyone else.
         if (typeof window.isLoginedUserStaffTeam === 'function' && !window.isLoginedUserStaffTeam()) {
             summaryView('error', 'شما به این گزارش دسترسی ندارید.');

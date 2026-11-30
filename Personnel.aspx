@@ -525,7 +525,6 @@
         }
         $(document).ready(function () {
             fillInfo();
-            $("#master_PageTitle").text("پرسنل");
             $("#s_pageSize").val("5");
 
             // صفحه بعد

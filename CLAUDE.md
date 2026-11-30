@@ -147,7 +147,7 @@ using a tenant origin that exists in the `base.Tenant` table (the API resolves t
 **Reference implementation: `QueueSMS.aspx` + `assets/css/studio-v3/queue-sms-v3.css` + `assets/js/studio-v3/queue-sms-v3.js`; newest example: `LoginAuditLogs.aspx` + `assets/css/studio-v3/login-audit-v3.css` + `assets/js/studio-v3/login-audit-v3.js` (adds KPI cards, bar lists, a CSS chart).**
 Other filter+grid pages to copy from: `ManageCheque.aspx` (`f2-*` shared system), `FactorPaids.aspx`, `ManageTracking.aspx`. Report/KPI precedent: `assets/css/studio-v3/studio-reports-v1.css` (`.sr-kpi*`).
 
-- **Layout shell** (`MasPage.Master`): Metronic 8 RTL (`plugins.bundle.rtl.css`, `style.bundle.rtl.css`), header with page-title `<h1 id="master_PageTitle">` (set it in JS: `$('#master_PageTitle').text('…')`), content in `#kt_content > #kt_post`.
+- **Layout shell** (`MasPage.Master`): Metronic 8 RTL (`plugins.bundle.rtl.css`, `style.bundle.rtl.css`).
   A page is markup-only with three placeholders: `Head` (CSS links), `ContentPlaceHolder1` (body), `End` (scripts, after `main.js`, jQuery, toastr, persian-datepicker are loaded).
   Page body = `<div id="kt_content_container"><main id="…App" class="xx-page" dir="rtl">` (`<%@ Page … MasterPageFile="~/MasPage.Master" AutoEventWireup="true" ResponseEncoding="utf-8" %>`, no code-behind).
 - **Page order**: titlebar (`xx-titlebar`: 44px rounded icon tile + `h1` 20px/800 + 12px muted subtitle + optional status chip) → filter panel → (summary) → list panel. Panels are white, `1px solid #e2e8f3`, radius 16px, shadow `0 5px 20px rgba(27,49,88,.045)`, padding 20px (18px list), 15px gap.

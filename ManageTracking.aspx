@@ -30,6 +30,7 @@
   <section class="f2-results" aria-labelledby="mtResultsHeading">
     <div class="f2-results-head"><div><h2 id="mtResultsHeading">فهرست پرونده‌های پیگیری</h2><p>وضعیت پرونده، آخرین اقدام و سوابق پیگیری را مشاهده کنید</p></div><span class="f2-count"><span id="mtCount">۰</span> پرونده</span></div>
     <div id="mtAlert" class="mt-alert" role="alert" hidden></div>
+    <button type="button" id="mtRetry" class="f2-btn f2-btn-light" hidden>تلاش دوباره</button>
     <div id="mtLoading" class="f2-loading" role="status" hidden>در حال دریافت اطلاعات پیگیری‌ها...</div>
     <div id="mtEmpty" class="f2-empty" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h4"/></svg><h3>پیگیری‌ای یافت نشد</h3><p>در این بازه پرونده‌ای ثبت نشده یا نتیجه‌ای مطابق فیلترها وجود ندارد.</p></div>
     <div class="f2-tablewrap" id="mtTableWrap"><table class="f2-table mt-table" aria-label="جدول مدیریت پیگیری‌ها"><thead><tr><th>مشتری</th><th>نوع پیگیری</th><th>وضعیت پرونده</th><th>نتیجه و علت عدم موفقیت</th><th>آخرین پیگیری</th><th>آخرین پیگیری‌کننده</th><th>پیگیری بعدی</th><th>ثبت‌کننده</th><th>تاریخ و ساعت ثبت</th><th>عملیات</th></tr></thead><tbody id="mtTableBody"></tbody></table></div>
@@ -41,5 +42,5 @@
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="End" runat="server">
 <script src="assets/js/studio-v3/manage-tracking-excel.js?v=3"></script>
-<script src="assets/js/studio-v3/manage-tracking-v3.js?v=3.1"></script>
+<script src="assets/js/studio-v3/manage-tracking-v3.js?v=3.2"></script>
 </asp:Content>

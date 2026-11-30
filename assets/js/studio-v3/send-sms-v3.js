@@ -1,8 +1,8 @@
 ﻿/*
  * SendSms V3 — presentation + safe server pagination.
  * Existing ASP.NET IDs, public global functions and API endpoints are preserved.
- * The old endpoint /Family/GetFamilies is confirmed for: pageIndex,pageSize,fromDate,todate,active,discoveryMethod.
- * Extra financial/tag filters are opt-in and MUST be supported by the server to work across the entire dataset.
+ * /Family/GetFamilies supports: pageIndex,pageSize,fromDate,todate,active,discoveryMethod,onlyDebtors,minInvoiceTotal,maxInvoiceTotal,tagId
+ * (all filters run on the server across the entire dataset).
  */
 (function (window, document) {
     'use strict';
@@ -11,9 +11,9 @@
 
     var defaults = {
         maxPageSize: 50,
-        tagsEndpoint: '',                     // Set only after verifying a real GET endpoint.
+        tagsEndpoint: '/Tag/GetAllForFamily', // GET -> [{id,title,...}] family tags.
         tagOptions: null,                     // Alternative: [{id: 1, title: 'مشتری ویژه'}, ...]
-        supportedFilters: { debtor: false, invoiceRange: false, tag: false },
+        supportedFilters: { debtor: true, invoiceRange: true, tag: true }, // GET /Family/GetFamilies: OnlyDebtors, MinInvoiceTotal, MaxInvoiceTotal, TagId
         queryKeys: { debtor: 'onlyDebtors', invoiceMin: 'minInvoiceTotal', invoiceMax: 'maxInvoiceTotal', tag: 'tagId' }
     };
     var external = window.SendSmsV3Config || {};
@@ -338,7 +338,6 @@
     function init() {
         if (el('sendSmsApp').dataset.initialized === '1') return;
         el('sendSmsApp').dataset.initialized = '1';
-        $('#master_PageTitle').text('ارسال پیامک');
         var $size = $('#s_pageSize');
         // Retain the server-side Pagination markup but do not expose page sizes that would render thousands of DOM nodes.
         $size.find('option').each(function () { if (Number(this.value) > config.maxPageSize) $(this).remove(); });
