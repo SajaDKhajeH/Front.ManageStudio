@@ -2,6 +2,16 @@
 <asp:Content ID="SettingsPageContent" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
     <link rel="stylesheet" type="text/css" href="<%= ResolveUrl("~/assets/css/studio-settings.css") %>?v=<%=Constants.Version%>" />
 
+    <style>
+        #studioSettingsRoot button.ss-nav-link { width: 100%; border: 0; background: transparent; text-align: right; font-family: inherit; }
+        #studioSettingsRoot button.ss-nav-link:hover { background: #f4f7fe; }
+        #studioSettingsRoot button.ss-nav-link.is-active { background: #edf4ff; }
+        #studioSettingsRoot button.ss-nav-link:focus-visible { outline: 2px solid #2463eb; outline-offset: -2px; }
+        @media (max-width: 760px) {
+            #studioSettingsRoot button.ss-nav-link { width: auto; flex: 0 0 auto; min-height: 44px; }
+        }
+    </style>
+
     <main class="ss-page" id="studioSettingsRoot" dir="rtl" aria-labelledby="ssPageTitle">
         <div class="ss-page-head">
             <div>
@@ -23,10 +33,10 @@
         <div class="ss-grid">
             <nav class="ss-nav" aria-label="دسته‌بندی تنظیمات">
                 <div class="ss-nav-title">دسته‌بندی‌ها</div>
-                <a href="#ssFinancial" class="ss-nav-link is-active" data-ss-nav="financial"><span class="ss-nav-glyph ss-financial">﷼</span><span>مالی و پرداخت</span><span class="ss-nav-arrow">‹</span></a>
-                <a href="#ssAppointments" class="ss-nav-link" data-ss-nav="appointments"><span class="ss-nav-glyph ss-appointments">◷</span><span>نوبت‌دهی</span><span class="ss-nav-arrow">‹</span></a>
-                <a href="#ssCustomers" class="ss-nav-link" data-ss-nav="customers"><span class="ss-nav-glyph ss-customers">♧</span><span>ثبت مشتری</span><span class="ss-nav-arrow">‹</span></a>
-                <a href="#ssLoyaltyClub" class="ss-nav-link" data-ss-nav="loyalty"><span class="ss-nav-glyph">✦</span><span>باشگاه مشتریان</span><span class="ss-nav-arrow">‹</span></a>
+                <button type="button" class="ss-nav-link is-active" data-ss-nav="financial" aria-controls="ssFinancial" aria-current="location"><span class="ss-nav-glyph ss-financial">﷼</span><span>مالی و پرداخت</span><span class="ss-nav-arrow">‹</span></button>
+                <button type="button" class="ss-nav-link" data-ss-nav="appointments" aria-controls="ssAppointments"><span class="ss-nav-glyph ss-appointments">◷</span><span>نوبت‌دهی</span><span class="ss-nav-arrow">‹</span></button>
+                <button type="button" class="ss-nav-link" data-ss-nav="customers" aria-controls="ssCustomers"><span class="ss-nav-glyph ss-customers">♧</span><span>ثبت مشتری</span><span class="ss-nav-arrow">‹</span></button>
+                <button type="button" class="ss-nav-link" data-ss-nav="loyalty" aria-controls="ssLoyaltyClub"><span class="ss-nav-glyph">✦</span><span>باشگاه مشتریان</span><span class="ss-nav-arrow">‹</span></button>
                 <div class="ss-nav-foot">این ساختار برای افزودن تنظیمات جدید در نسخه‌های بعدی در نظر گرفته شده است.</div>
             </nav>
 
@@ -108,5 +118,5 @@
     </script>
     <script src="<%= ResolveUrl("~/assets/js/loyalty/loyalty-config.js") %>?v=<%=Constants.Version%>"></script>
     <script src="<%= ResolveUrl("~/assets/js/loyalty/loyalty-feature.js") %>?v=<%=Constants.Version%>"></script>
-    <script src="<%= ResolveUrl("~/assets/js/studio-settings.js") %>?v=<%=Constants.Version%>"></script>
+    <script src="<%= ResolveUrl("~/assets/js/studio-settings.js") %>?v=<%=Constants.Version%>&amp;fix=nav2"></script>
 </asp:Content>

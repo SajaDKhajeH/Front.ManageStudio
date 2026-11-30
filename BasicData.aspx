@@ -1,7 +1,7 @@
 ﻿<%@ Page Title="" Language="C#" MasterPageFile="~/MasPage.Master" AutoEventWireup="true" %>
 
 <asp:Content ID="Content2" ContentPlaceHolderID="Head" runat="Server">
-    <link href="assets/css/components/HallCalendar.css?v=<%Response.Write(Constants.Version); %>" rel="stylesheet" />
+    <link href="assets/css/components/HallCalendar.css?v=<%Response.Write(Constants.Version); %>&amp;hc=2" rel="stylesheet" />
 
     <style>
         .checklist-input {
@@ -822,7 +822,7 @@
         </div>--%>
     <%-- مدال تقویم ساعت کاری سالن --%>
     <!-- Modal: Studio Shift & Schedule Planner -->
-    <div class="modal fade" id="studioShiftScheduleModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+    <div class="modal fade" id="studioShiftScheduleModal" tabindex="-1" aria-hidden="true" aria-labelledby="hallScheduleTitle" data-bs-backdrop="static">
         <div class="modal-dialog modal-fullscreen-lg-down modal-xl modal-dialog-centered modal-dialog-scrollable">
             <div class="modal-content studio-schedule-modal">
 
@@ -835,13 +835,13 @@
                             </i>
                         </div>
                         <div>
-                            <h3 class="modal-title fw-bold text-gray-900 fs-4 mb-1">تنظیم تقویم و شیفت‌های کاری سالن</h3>
+                            <h3 id="hallScheduleTitle" class="modal-title fw-bold text-gray-900 fs-4 mb-1">تنظیم تقویم و شیفت‌های کاری سالن</h3>
                             <span class="text-muted fs-7 fw-semibold" id="modalSalonSubtitle">-</span>
                         </div>
                     </div>
 
                     <div class="d-flex align-items-center gap-2">
-                        <button type="button" class="btn btn-sm btn-icon btn-active-light-primary" data-bs-dismiss="modal">
+                        <button type="button" class="btn btn-sm btn-icon btn-active-light-primary" data-bs-dismiss="modal" aria-label="بستن تقویم">
                             <i class="ki-duotone ki-cross fs-2"><span class="path1"></span><span class="path2"></span></i>
                         </button>
                     </div>
@@ -851,7 +851,7 @@
                 <div class="modal-body py-5 px-lg-8">
 
                     <!-- Section 1: Top Bar (Year/Month & Friday Toggle) -->
-                    <div class="card bg-light-secondary border border-gray-300 mb-4">
+                    <div class="card hall-period border mb-4">
                         <div class="card-body p-4">
                             <div class="row g-3 align-items-center justify-content-between">
 
@@ -897,7 +897,7 @@
                     </div>
 
                     <!-- Section 2: Inline Quick Setup Toolbar -->
-                    <div class="card border border-primary border-dashed bg-light-primary bg-opacity-20 mb-6">
+                    <div class="card hall-quick border mb-6">
                         <div class="card-body p-4">
 
                             <!-- سربرگ نوار ابزار -->
@@ -923,13 +923,13 @@
 
                                 <!-- کارت تنظیم شیفت ۱ -->
                                 <div class="col-12 col-lg-6" id="inlineShift1Box">
-                                    <div class="bg-white rounded border p-3 h-100">
-                                        <div class="d-flex align-items-center justify-content-between mb-3">
+                                    <div class="bg-white rounded border p-3 h-100 hall-quick-shift">
+                                        <div class="d-flex align-items-center justify-content-between mb-3 hall-quick-shift-head">
                                             <span class="badge badge-light-primary fw-bold fs-8">شیفت ۱ (صبح / اصلی)</span>
                                             <div class="d-flex align-items-center gap-1">
-                                                <input type="time" id="inlineShift1Start" class="form-control form-control-sm form-control-solid time-input" value="09:00">
+                                                <input type="time" id="inlineShift1Start" aria-label="ساعت شروع شیفت 1 در الگوی ماهانه" class="form-control form-control-sm form-control-solid time-input" value="09:00">
                                                 <span class="fs-8 text-muted">تا</span>
-                                                <input type="time" id="inlineShift1End" class="form-control form-control-sm form-control-solid time-input" value="14:00">
+                                                <input type="time" id="inlineShift1End" aria-label="ساعت پایان شیفت 1 در الگوی ماهانه" class="form-control form-control-sm form-control-solid time-input" value="14:00">
                                             </div>
                                         </div>
 
@@ -948,13 +948,13 @@
 
                                 <!-- کارت تنظیم شیفت ۲ -->
                                 <div class="col-12 col-lg-6" id="inlineShift2Box">
-                                    <div class="bg-white rounded border p-3 h-100">
-                                        <div class="d-flex align-items-center justify-content-between mb-3">
+                                    <div class="bg-white rounded border p-3 h-100 hall-quick-shift">
+                                        <div class="d-flex align-items-center justify-content-between mb-3 hall-quick-shift-head">
                                             <span class="badge badge-light-success fw-bold fs-8">شیفت ۲ (عصر / شب)</span>
                                             <div class="d-flex align-items-center gap-1">
-                                                <input type="time" id="inlineShift2Start" class="form-control form-control-sm form-control-solid time-input" value="16:00">
+                                                <input type="time" id="inlineShift2Start" aria-label="ساعت شروع شیفت 2 در الگوی ماهانه" class="form-control form-control-sm form-control-solid time-input" value="16:00">
                                                 <span class="fs-8 text-muted">تا</span>
-                                                <input type="time" id="inlineShift2End" class="form-control form-control-sm form-control-solid time-input" value="21:00">
+                                                <input type="time" id="inlineShift2End" aria-label="ساعت پایان شیفت 2 در الگوی ماهانه" class="form-control form-control-sm form-control-solid time-input" value="21:00">
                                             </div>
                                         </div>
 
@@ -992,6 +992,7 @@
                     </div>
 
                     <!-- Section 3: Month Days Schedule Container -->
+                    <div class="hall-section-heading"><div><h4>برنامه کاری روزهای ماه</h4><p>برای مشاهده و ویرایش شیفت‌ها، هفته موردنظر را باز کنید.</p></div><span class="hall-week-hint">تنظیم جداگانه هر روز</span></div>
                     <div class="days-schedule-container" id="daysScheduleContainer">
                         <!-- Cards will be rendered dynamically -->
                     </div>
@@ -1017,7 +1018,7 @@
     </div>
 </asp:Content>
 <asp:Content ID="Content7" ContentPlaceHolderID="End" runat="Server">
-    <script src="assets/js/components/hall-calendar.js?v=<%Response.Write(Constants.Version); %>"></script>
+    <script src="assets/js/components/hall-calendar.js?v=<%Response.Write(Constants.Version); %>&amp;hc=2"></script>
 
     <script type="text/javascript">
 

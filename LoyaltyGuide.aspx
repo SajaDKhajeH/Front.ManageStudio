@@ -1,6 +1,7 @@
 ﻿<%@ Page Language="C#" MasterPageFile="~/MasPage.Master" ResponseEncoding="utf-8" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="Head" runat="server">
-<style>.lc-doc-frame{display:block;width:100%;min-height:calc(100dvh - 150px);border:0;background:#f8faff}.lc-guide-shell{padding:10px;direction:rtl}</style>
+<style>.lc-doc-frame{display:block;width:100%;border:0;background:#f8faff}.lc-guide-shell{padding:10px;direction:rtl}</style>
+<link rel="stylesheet" href="<%= ResolveUrl("~/assets/css/components/mahya-loyalty-layout.css") %>?v=1.1" />
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
 <section class="lc-guide-shell" data-lc-entry><iframe class="lc-doc-frame" title="راهنمای آموزشی باشگاه مشتریان" src="Guide/LoyaltyGuide.html" loading="lazy"></iframe></section>

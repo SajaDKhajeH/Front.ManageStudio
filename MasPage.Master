@@ -1029,6 +1029,7 @@
             }
         }
     </style>
+    <link href="<%= ResolveUrl("~/assets/css/components/mahya-workspace.css") %>?v=1.0" rel="stylesheet" />
     <asp:ContentPlaceHolder ID="Head" runat="server"></asp:ContentPlaceHolder>
 
     <%-- فاکتور V2: استایل اختصاصی و ریسپانسیو، بدون وابستگی به فایل جدید --%>
@@ -3764,6 +3765,8 @@
                                     </button>
                                 </div>
                                 <div class="d-flex align-items-center ms-1 ms-lg-3 studio-header-tools">
+                                    <button type="button" class="btn btn-sm btn-light-primary me-2 mahya-header-help" id="mahyaPageHelp" title="راهنمای این صفحه" aria-label="راهنمای این صفحه"><i class="fas fa-question-circle" aria-hidden="true"></i><span>راهنما</span></button>
+                                    <a class="btn btn-icon btn-light-primary position-relative me-2" id="mahyaAlertLink" href="<%= ResolveUrl("~/AlertCenter.aspx") %>" title="مرکز هشدارهای هوشمند" aria-label="مرکز هشدارهای هوشمند" hidden><i class="fas fa-exclamation-circle" aria-hidden="true"></i><span id="mahyaAlertBadge" class="badge badge-circle badge-danger position-absolute top-0 start-100 translate-middle fs-9" hidden></span></a>
                                     <button class="btn btn-icon btn-secondary position-relative me-2" id="btnMyFollowups" onclick="openMyFollowupsModal()" title="پیگیری‌های من">
                                         <i class="fas fa-bell"></i>
                                         <span id="myFuBadge" class="badge badge-circle badge-danger position-absolute top-0 start-100 translate-middle fs-9" style="display: none;">0</span>
@@ -6567,6 +6570,7 @@
                 { id: 'appointments', title: 'نوبت‌دهی و سالن‌ها', icon: 'fa-calendar-alt' },
                 { id: 'customers', title: 'مشتریان و پیگیری‌ها', icon: 'fa-users' },
                 { id: 'loyalty', title: 'باشگاه مشتریان', icon: 'fa-gift' },
+                { id: 'alerts', title: 'مرکز هشدارهای هوشمند', icon: 'fa-exclamation-circle' },
                 { id: 'survey', title: 'نظرسنجی و رضایت مشتری', icon: 'fa-star' },
                 { id: 'projects', title: 'پروژه‌ها و آماده‌سازی', icon: 'fa-tasks' },
                 { id: 'finance', title: 'مالی و حسابداری', icon: 'fa-wallet' },
@@ -6594,9 +6598,9 @@
                 { name: 'LoyaltySettings.aspx', title: 'تنظیمات باشگاه', icon: '<span class="menu-icon"><i class="fas fa-cog"></i></span>' },
                 { name: 'LoyaltyGuide.aspx', title: 'راهنمای باشگاه', icon: '<span class="menu-icon"><i class="fas fa-book"></i></span>' }
             ];
-            // Admin + Secretary shortcuts (the API allows exactly these two roles on /LoginAudit/*). Shown until the page is
-            // seeded in base.Page and arrives through /Permission/GetMenus. Visibility is UX only; the API decides.
+            // Admin-only shortcuts until seeded. Secretary menus require real /Permission/GetMenus entries; API independently authorizes.
             const coreStaffPages = [
+                { name: '<%= ResolveUrl("~/AlertCenter.aspx") %>', title: 'مرکز هشدارها', icon: '<span class="menu-icon"><i class="fas fa-exclamation-circle"></i></span>' },
                 { name: 'ManagementReports.aspx', title: 'گزارش‌های مدیریتی', icon: '<span class="menu-icon"><i class="fas fa-chart-bar"></i></span>' },
                 { name: 'LoginAuditLogs.aspx', title: 'گزارش ورود کاربران', icon: '<span class="menu-icon"><i class="fas fa-user-shield"></i></span>' }
             ];
@@ -6610,6 +6614,7 @@
             function groupOf(menu) {
                 const page = pageKey(menu.name);
                 const title = textKey(menu.title);
+                if (page === 'alertcenter') return 'alerts';
                 if (page.indexOf('survey') === 0) return 'survey';
                 if (page.indexOf('loyalty') === 0) return 'loyalty';
                 if (hasAny(page, ['managementreports', 'reports', 'report', 'analytics', 'insight', 'statistics']) || hasAny(title, ['گزارش', 'تحلیل', 'آمار'])) return 'reports';
@@ -6658,7 +6663,7 @@
                         if (!existing.has(pageKey(m.name))) { items.push(m); existing.add(pageKey(m.name)); }
                     });
                 }
-                if (getLoginRole() === 'Admin' || getLoginRole() === 'Secretary') {
+                if (getLoginRole() === 'Admin') {
                     const existingCore = new Set(items.map(function (m) { return pageKey(m && m.name); }));
                     coreStaffPages.forEach(function (m) {
                         if (!existingCore.has(pageKey(m.name))) { items.push(m); existingCore.add(pageKey(m.name)); }
@@ -6737,7 +6742,17 @@
             }
             window.showMenusAsync = function showMenusAsync() {
                 // Original backend endpoint unchanged. No extra request or server change.
-                ajaxGet('/Permission/GetMenus', function (menus) { renderNav(menus); });
+                ajaxGet('/Permission/GetMenus', function (menus) {
+                    const granted = Array.isArray(menus) ? menus : (menus && Array.isArray(menus.data) ? menus.data : []);
+                    window.MahyaGrantedMenuKeys = new Set(granted.map(m => pageKey(m && m.name)));
+                    window.MahyaMenuAccessReady = true;
+                    document.dispatchEvent(new Event('mahya-menu-access-ready'));
+                    renderNav(menus);
+                }, function () {
+                    window.MahyaGrantedMenuKeys = new Set();
+                    window.MahyaMenuAccessReady = true;
+                    document.dispatchEvent(new Event('mahya-menu-access-ready'));
+                });
             };
         })();
     </script>
@@ -7718,7 +7733,11 @@
         }
 
     </script >
-            <asp:ContentPlaceHolder ID="End" runat="server"></asp:ContentPlaceHolder>
+            <script src="<%= ResolveUrl("~/assets/js/alerts/alert-config.js") %>?v=1.0"></script>
+    <script src="<%= ResolveUrl("~/assets/js/alerts/alert-api.js") %>?v=1.2"></script>
+    <asp:ContentPlaceHolder ID="End" runat="server"></asp:ContentPlaceHolder>
+    <script src="<%= ResolveUrl("~/assets/js/components/mahya-page-guides.js") %>?v=1.0"></script>
+    <script src="<%= ResolveUrl("~/assets/js/components/mahya-workspace.js") %>?v=1.2" data-root="<%= ResolveUrl("~/") %>"></script>
     <%-- فاکتور V2: دستیار رابط کاربری؛ مسیرهای API و محاسبات قبلی بدون تغییر --%>
     <script>
 /* Scoped invoice UX adapter. No API endpoints, original IDs, or original

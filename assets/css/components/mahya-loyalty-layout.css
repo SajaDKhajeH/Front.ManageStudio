@@ -1,0 +1,31 @@
+/* Mahya loyalty layout hotfix v1.1 — scoped to direct children of the existing master. */
+#kt_post > #lc-app,
+#kt_post > .lc-guide-shell,
+#kt_post > .mahya-loyalty-referrals {
+    box-sizing: border-box;
+    flex: 1 1 0%;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    align-self: stretch;
+}
+#kt_post > #lc-app .lc-wrap { width: 100%; min-width: 0; }
+#kt_post > .lc-guide-shell { padding: 12px; }
+#kt_post > .lc-guide-shell > .lc-doc-frame {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    height: calc(100vh - 150px);
+    height: calc(100dvh - 150px);
+    min-height: 420px;
+    border: 0;
+}
+@media (max-width: 767.98px) {
+    #kt_post > .lc-guide-shell { padding: 4px; }
+    #kt_post > .lc-guide-shell > .lc-doc-frame {
+        height: calc(100vh - 115px);
+        height: calc(100dvh - 115px);
+        min-height: 300px;
+    }
+}

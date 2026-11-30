@@ -99,19 +99,22 @@
                         <!-- تب منوها -->
                         <div class="tab-pane fade" id="tab-menus-content">
                             <h6 class="mb-3 warning-text">سطح دسترسی منوهای سامانه برای این نقش</h6>
+                            <div class="alert alert-light-primary py-3 mb-3">مجوز مشاهده هر صفحه را جداگانه تعیین کنید. تنظیمات و قوانین هشدار فقط برای مدیر است. مواردی که هنوز در فهرست مجوز سرور ثبت نشده‌اند، در پایین نمایش داده می‌شوند و قابل انتخاب نیستند.</div>
+                            <div class="mb-3"><label for="mahyaPermissionSearch" class="form-label">جستجوی عنوان صفحه</label><input id="mahyaPermissionSearch" type="search" class="form-control" placeholder="مثلاً نظرسنجی یا هشدار" autocomplete="off" /></div>
+                            <div id="mahyaPermissionStatus" role="status" class="text-muted mb-3"></div>
                             <div class="table-responsive">
                                 <table class="table table-bordered align-middle text-center">
                                     <thead class="table-light">
                                         <tr>
                                             <th>عنوان منو</th>
                                             <th>مشاهده 
-                                                <input type="checkbox" onclick="ChangeAllCheckBox(this,'table-tab-menus','can-view')" class="select-allCheckbox_OnMenuTab" /></th>
+                                                <input type="checkbox" aria-label="انتخاب همه مجوزهای قابل مشاهده" onclick="ChangeAllCheckBox(this,'table-tab-menus','can-view');mahyaPermissionFilter()" class="select-allCheckbox_OnMenuTab" /></th>
                                         </tr>
                                     </thead>
                                     <tbody id="table-tab-menus">
                                     </tbody>
                                 </table>
-                            </div>
+                            </div><div id="mahyaPermissionPending" class="mt-3" hidden></div>
                         </div>
 
                         <!-- تب وضعیت پروژه -->
@@ -273,7 +276,7 @@
         function ChangeAllCheckBox(ch, tablename, classname) {
             var checkboxes = document.querySelectorAll('#' + tablename + ' .' + classname + '');
             checkboxes.forEach(function (checkbox) {
-                checkbox.checked = ch.checked;
+                if (!checkbox.disabled && (tablename!=='table-tab-menus' || !checkbox.closest('tr').hidden)) checkbox.checked = ch.checked;
             }.bind(this));
         }
     </script>
@@ -724,6 +727,7 @@
             $('#table-tab-video-steps').empty();
             $('#table-tab-project-status').empty();
             $('#table-tab-menus').empty();
+            menuPermissionsReady=false; menuPermissionsLoading=false; menuPermissionsSeq++; $('#mahyaPermissionSearch').val(''); $('#mahyaPermissionPending').attr('hidden','hidden').empty(); $('#mahyaPermissionStatus').text(''); $('.select-allCheckbox_OnMenuTab').prop('checked',false).prop('indeterminate',false);
 
             $('#personnelAccessModal-title').html(`تنظیمات دسترسی ${personnelV2Escape(person.fullName)}`);
             $('#personnelAccessModal').modal('show');
@@ -831,20 +835,46 @@
                 $(tableId).html(html);
             });
         });
+        let menuPermissionsReady=false, menuPermissionsLoading=false, menuPermissionsSeq=0;
+        const mahyaPermissionCatalog = [["هشدارها", "AlertCenter.aspx", "مرکز هشدارهای هوشمند", ["مرکز هشدارها"]], ["نظرسنجی", "SurveyDashboard.aspx", "داشبورد نظرسنجی", []], ["نظرسنجی", "SurveyTemplates.aspx", "تعریف پرسشنامه‌ها", ["پرسشنامه‌ها", "مدیریت پرسشنامه ها"]], ["نظرسنجی", "SurveyRules.aspx", "قوانین ارسال بر اساس وضعیت پروژه", ["قوانین ارسال نظرسنجی", "قوانین ارسال", "قوانین نظرسنجی"]], ["نظرسنجی", "SurveyResponses.aspx", "پاسخ‌ها و پرونده‌های پیگیری", ["پاسخ‌ها و پیگیری", "پاسخ های نظرسنجی"]], ["نظرسنجی", "SurveyReports.aspx", "گزارش رضایت مشتریان", ["گزارش رضایت مشتری", "گزارش نظرسنجی"]], ["نظرسنجی", "SurveySettings.aspx", "تنظیمات نظرسنجی", []], ["نظرسنجی", "SurveyGuide.aspx", "راهنمای نظرسنجی", []], ["باشگاه مشتریان", "LoyaltyDashboard.aspx", "داشبورد باشگاه", ["داشبورد باشگاه مشتریان"]], ["باشگاه مشتریان", "LoyaltyMembers.aspx", "اعضای باشگاه", ["اعضای باشگاه مشتریان"]], ["باشگاه مشتریان", "LoyaltyCampaigns.aspx", "کمپین‌ها و آفرها", []], ["باشگاه مشتریان", "LoyaltyTransactions.aspx", "تراکنش‌ها و گزارش‌ها", []], ["باشگاه مشتریان", "LoyaltySettings.aspx", "تنظیمات باشگاه", []], ["باشگاه مشتریان", "LoyaltyGuide.aspx", "راهنمای باشگاه", []], ["مدیریت و گزارش", "ManageCheque.aspx", "مدیریت چک‌ها", []], ["مدیریت و گزارش", "ManageTracking.aspx", "مدیریت پیگیری‌ها", ["مدیریت پیگیری"]], ["مدیریت و گزارش", "QueueSMS.aspx", "صف پیامک", []], ["مدیریت و گزارش", "Settings.aspx", "تنظیمات مجموعه", ["تنظیمات"]], ["مدیریت و گزارش", "ManagementReports.aspx", "گزارش‌های مدیریتی", ["گزارش مدیریتی"]], ["مدیریت و گزارش", "LoginAuditLogs.aspx", "گزارش ورود کاربران", []]];
+        const mahyaPermissionKey = s=>String(s||'').split(/[?#]/)[0].replace(/\\/g,'/').split('/').pop().toLowerCase().replace(/\.aspx$/,'');
+        const mahyaPermissionTitle = s=>String(s||'').replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[\s\u200c_-]+/g,'').trim();
+        function mahyaPermissionFilter(){
+            const q=mahyaPermissionTitle($('#mahyaPermissionSearch').val());
+            document.querySelectorAll('#table-tab-menus tr').forEach(row=>row.hidden=!mahyaPermissionTitle(row.textContent).includes(q));
+            const visible=[...document.querySelectorAll('#table-tab-menus tr:not([hidden]) .can-view')];
+            const header=document.querySelector('.select-allCheckbox_OnMenuTab');
+            if(header){header.checked=visible.length>0&&visible.every(c=>c.checked);header.indeterminate=visible.some(c=>c.checked)&&!header.checked;header.disabled=!menuPermissionsReady||!visible.length;}
+        }
+        $('#mahyaPermissionSearch').on('input',mahyaPermissionFilter);
+        $('#table-tab-menus').on('change','.can-view',mahyaPermissionFilter);
         function GetPermissions() {
-            $("#table-tab-menus").html('');
-            let query = `?userRoleId=${selectedUserRoleId}`;
-            ajaxGet("/Permission/GetPermissions" + query, function (permissions) {
-                const permissionsHtml = permissions.map(permission =>
-                    `
-                       <tr id='${(permission.id ? permission.id : '')}'>
-                          <td>${personnelV2Escape(permission.title)}</td>
-                          <td><input type="checkbox" ${permission.hasPermission ? 'checked' : ''} class="can-view" /></td>
-                        </tr>
-                    `
-                ).join('');
-                $("#table-tab-menus").html(permissionsHtml);
-            });
+            if(menuPermissionsLoading)return;
+            const seq=++menuPermissionsSeq, roleId=selectedUserRoleId;
+            menuPermissionsReady=false;menuPermissionsLoading=true;
+            $('#table-tab-menus').empty();$('#mahyaPermissionPending').attr('hidden','hidden').empty();$('#mahyaPermissionStatus').text('در حال دریافت فهرست مجوزهای واقعی…');mahyaPermissionFilter();
+            const fail=()=>{if(seq!==menuPermissionsSeq)return;menuPermissionsLoading=false;menuPermissionsReady=false;$('#mahyaPermissionStatus').text('دریافت مجوزها انجام نشد. روی تب منوها دوباره بزنید.');mahyaPermissionFilter();};
+            ajaxGet('/Permission/GetPermissions?userRoleId='+encodeURIComponent(roleId), function (response) {
+                if(seq!==menuPermissionsSeq||roleId!==selectedUserRoleId)return;
+                const permissions=Array.isArray(response)?response:(response?.success!==false&&Array.isArray(response?.data)?response.data:null);
+                if(!permissions||permissions.some(x=>!x||x.id==null||String(x.id).trim()===''||typeof x.hasPermission!=='boolean')||new Set(permissions.map(x=>String(x.id))).size!==permissions.length){fail();return;}
+                const matched=new Set();
+                const rows=permissions.map(permission=>{
+                    const route=permission.name||permission.pageName||permission.url||permission.route||'';
+                    const key=mahyaPermissionKey(route);let entry=route?mahyaPermissionCatalog.find(x=>mahyaPermissionKey(x[1])===key):null;
+                    // Title-only matches are presentation hints; never synthesize an ID or change server titles.
+                    if(!route){const hits=mahyaPermissionCatalog.filter(x=>[x[2],...x[3]].some(t=>mahyaPermissionTitle(t)===mahyaPermissionTitle(permission.title)));if(hits.length===1)entry=hits[0];}
+                    if(entry)matched.add(entry[1]);
+                    const group=entry?entry[0]:'سایر منوهای سامانه';
+                    return {group,entry,permission,route};
+                });
+                const groups=['هشدارها','نظرسنجی','باشگاه مشتریان','مدیریت و گزارش','سایر منوهای سامانه'];
+                rows.sort((a,b)=>groups.indexOf(a.group)-groups.indexOf(b.group));
+                $('#table-tab-menus').html(rows.map(({group,entry,permission,route})=>`<tr id="${personnelV2Escape(permission.id)}"><td class="text-end"><small class="text-primary d-block">${personnelV2Escape(group)}</small><span>${personnelV2Escape(permission.title)}</span>${entry?`<small class="text-muted d-block" dir="ltr">${personnelV2Escape(route?entry[1]:'مسیر نیازمند تأیید سرور')}</small>`:''}</td><td><input type="checkbox" aria-label="${personnelV2Escape(permission.title)}" ${permission.hasPermission?'checked':''} class="can-view" /></td></tr>`).join(''));
+                const pending=mahyaPermissionCatalog.filter(x=>!matched.has(x[1]));
+                if(pending.length){$('#mahyaPermissionPending').removeAttr('hidden').html('<div class="alert alert-light-warning mb-2">صفحات زیر ردیف قابل شناسایی در پاسخ API ندارند. برای فعال شدن آن‌ها، ثبت صفحه و ارسال مسیر واقعی (name) در بک‌اند بررسی شود. این موارد در ذخیره ارسال نمی‌شوند.</div>'+pending.map(x=>`<div class="d-flex flex-wrap justify-content-between gap-2 border rounded p-2 mb-1"><span>${personnelV2Escape(x[0]+' / '+x[2])}</span><small dir="ltr">${personnelV2Escape(x[1])}</small></div>`).join(''));}
+                menuPermissionsLoading=false;menuPermissionsReady=true;$('#mahyaPermissionStatus').text(permissions.length.toLocaleString('fa-IR')+' مجوز دریافت شد؛ انتخاب‌های خارج از فیلتر نیز در ذخیره حفظ می‌شوند.');mahyaPermissionFilter();
+            },fail).catch(fail);
         }
 
     </script>
@@ -903,6 +933,7 @@
 
     <script>
         async function btnSaveUserPermissions(button) {
+            if(!$('#tab-menus').attr('hidden')&&!menuPermissionsReady){toastr.warning('ابتدا فهرست مجوزهای منو باید کامل دریافت شود.');return;}
             let photoSteps = getTableData('table-tab-photo-steps');
             let albumSteps = getTableData('table-tab-album-steps');
             let videoSteps = getTableData('table-tab-video-steps');
@@ -940,7 +971,7 @@
                     projectTypesSuccess = await saveUserPermissions('/AssignProjectTypes', projectTypes);
                 if (projectStatuses.length > 0)
                     projectStatusesSuccess = await saveUserPermissions('/AssignProjectStatus', projectStatuses);
-                if (menus.length > 0)
+                if (menuPermissionsReady && menus.length > 0)
                     menusSuccess = await saveMenuPermissions(menus);
 
                 if (photoSuccess &&

@@ -256,9 +256,29 @@
     byId('ssSave').addEventListener('click', save);
     byId('ssSaveBottom').addEventListener('click', save);
     root.querySelectorAll('[data-ss-nav]').forEach(function (link) {
-        link.addEventListener('click', function () {
-            root.querySelectorAll('[data-ss-nav]').forEach(function (l) { l.classList.remove('is-active'); });
+        link.addEventListener('click', function (e) {
+            // The master has a <base> element; do not navigate to a hash URL.
+            e.preventDefault();
+            var targetId = link.getAttribute('aria-controls') || (link.getAttribute('href') || '').replace(/^#/, '');
+            var target = byId(targetId);
+            if (!target || !root.contains(target)) return;
+            root.querySelectorAll('[data-ss-nav]').forEach(function (l) {
+                l.classList.remove('is-active');
+                l.removeAttribute('aria-current');
+            });
             link.classList.add('is-active');
+            link.setAttribute('aria-current', 'location');
+            var header = byId('kt_header');
+            var margin = 24;
+            if (header) {
+                var position = window.getComputedStyle(header).position;
+                if (position === 'fixed' || position === 'sticky') {
+                    margin = Math.max(margin, Math.ceil(header.getBoundingClientRect().bottom) + 12);
+                }
+            }
+            target.style.scrollMarginTop = margin + 'px';
+            var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            target.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth', block: 'start', inline: 'nearest' });
         });
     });
     window.addEventListener('beforeunload', function (e) {
