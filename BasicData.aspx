@@ -161,6 +161,10 @@
 #kt_modal_projecttype_messages .stm-recipient-option { margin: 0; cursor: pointer; position: relative; }
 #kt_modal_projecttype_messages .stm-recipient-option input { position: absolute; width: 100%; height: 100%; inset: 0; opacity: 0; cursor: pointer; }
 #kt_modal_projecttype_messages .stm-recipient-option > span { display: flex; align-items: center; justify-content: center; gap: 6px; height: 41px; padding: 7px 12px; border-radius: 9px; color: #6c7e97; background: #f8fafc; font-weight: 700; font-size: 12px; border: 1px solid #e5ebf2; white-space: nowrap; transition: .15s; }
+#kt_modal_projecttype_messages .stm-hours-group[hidden] { display: none; }
+#kt_modal_projecttype_messages .stm-hours-group { display: flex; flex-direction: column; gap: 16px; }
+#kt_modal_projecttype_messages .stm-hours-input { display: flex; align-items: center; gap: 8px; min-width: 200px; font-size: 12px; font-weight: 700; color: #6c7e97; }
+#kt_modal_projecttype_messages .stm-hours-input input { width: 100px; height: 41px; text-align: center; direction: ltr; }
 #kt_modal_projecttype_messages .stm-recipient-option svg { width: 16px; height: 16px; }
 #kt_modal_projecttype_messages .stm-recipient-option input:checked + span { color: #1d5ad2; background: #eff6ff; border-color: #aacbff; box-shadow: inset 0 0 0 1px #e0ebff; }
 #kt_modal_projecttype_messages .stm-recipient-option input:focus-visible + span { outline: 3px solid #93b4ff; outline-offset: 2px; }
@@ -741,6 +745,19 @@
                                     <label class="stm-recipient-option">
                                         <input type="radio" name="stmRecipient" value="male"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="14" r="4" /><path d="m13 11 7-7m-5 0h5v5" /></svg>
                                             آقا</span></label>
+                                </div>
+                            </div>
+                            <div id="stmHoursGroup" class="stm-hours-group" hidden>
+                                <div class="stm-card-divider"></div>
+                                <div class="stm-recipient-group">
+                                    <div class="stm-field-heading">
+                                        <label for="stmSendHours"><strong>زمان ارسال یادآوری</strong></label>
+                                        <span>چند ساعت قبل از نوبت پیامک ارسال شود؟ (۰ = همزمان با شروع نوبت)</span>
+                                    </div>
+                                    <div class="stm-hours-input">
+                                        <input id="stmSendHours" type="number" min="0" max="720" step="1" inputmode="numeric" class="form-control" aria-describedby="stmSendHoursUnit" />
+                                        <span id="stmSendHoursUnit">ساعت زودتر</span>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -2171,7 +2188,8 @@
                                 type: KEY_TO_TYPE[t.key],
                                 enabled: t.active === true,
                                 recipient: toRecipient(t),
-                                text: toModalText(t.text)
+                                text: toModalText(t.text),
+                                hours: t.canSetSendHoursToEvent ? Number(t.sendHoursToEvent) || 0 : undefined
                             }))
                     };
                 },
@@ -2185,7 +2203,8 @@
                                 active: !!t.enabled,
                                 sendToMother: t.recipient !== 'male',
                                 sendToFather: t.recipient !== 'female',
-                                text: toBackendText(t.text)
+                                text: toBackendText(t.text),
+                                sendHoursToEvent: Number.isInteger(t.hours) ? t.hours : null
                             }))
                     };
                     try {
@@ -2243,7 +2262,7 @@
             };
 
             const TYPES = [
-                { key: 'appointmentReminder', title: 'یادآوری نوبت', hint: 'پیش از زمان نوبت', icon: 'bell', keywords: BASE_KEYS },
+                { key: 'appointmentReminder', title: 'یادآوری نوبت', hint: 'پیش از زمان نوبت', icon: 'bell', keywords: BASE_KEYS, hasHours: true },
                 { key: 'afterBooking', title: 'پس از رزرو نوبت', hint: 'پس از ثبت اولیه', icon: 'calendar', keywords: BASE_KEYS },
                 { key: 'depositReminder', title: 'یادآور پرداخت بیعانه', hint: 'یادآوری پرداخت', icon: 'credit', keywords: PAYMENT_KEYS },
                 { key: 'depositExpiredCancellation', title: 'لغو نوبت و منقضی شدن لینک پرداخت بیعانه', hint: 'لغو به‌دلیل پایان مهلت', icon: 'clock', keywords: BASE_KEYS },
@@ -2292,7 +2311,7 @@
             function getAdapter() { return window.SmsTemplatesAdapter || DEMO_ADAPTER; }
             function newDefaults() {
                 const result = {};
-                TYPES.forEach(type => { result[type.key] = { enabled: false, recipient: 'both', text: '' }; });
+                TYPES.forEach(type => { result[type.key] = { enabled: false, recipient: 'both', text: '', hours: type.hasHours ? 24 : undefined }; });
                 return result;
             }
             function normalize(raw) {
@@ -2306,7 +2325,8 @@
                     normalized[type.key] = {
                         enabled: incoming.enabled === true || incoming.enabled === 1,
                         recipient: ['both', 'female', 'male'].includes(incoming.recipient) ? incoming.recipient : 'both',
-                        text: typeof incoming.text === 'string' ? incoming.text : ''
+                        text: typeof incoming.text === 'string' ? incoming.text : '',
+                        hours: type.hasHours && Number.isInteger(incoming.hours) ? incoming.hours : normalized[type.key].hours
                     };
                 });
                 return normalized;
@@ -2435,6 +2455,8 @@
                 state.els.editorStatus.textContent = template.enabled ? 'فعال' : 'غیرفعال';
                 state.els.editorStatus.classList.toggle('is-enabled', template.enabled);
                 state.els.text.value = template.text;
+                state.els.hoursGroup.hidden = !type.hasHours;
+                state.els.hours.value = type.hasHours && Number.isInteger(template.hours) ? String(template.hours) : '';
                 state.root.querySelectorAll('input[name="stmRecipient"]').forEach(radio => {
                     radio.checked = radio.value === template.recipient;
                 });
@@ -2536,7 +2558,8 @@
                         type: type.key,
                         enabled: !!templates[type.key].enabled,
                         recipient: templates[type.key].recipient,
-                        text: templates[type.key].text
+                        text: templates[type.key].text,
+                        hours: type.hasHours ? templates[type.key].hours : undefined
                     }))
                 };
             }
@@ -2544,6 +2567,13 @@
                 if (state.saving || state.loading || state.projectId === null) return;
                 const savingId = String(state.projectId);
                 const payload = getPayload(savingId);
+                const reminder = payload.templates.find(t => t.type === 'appointmentReminder');
+                if (reminder && !Number.isInteger(reminder.hours)) {
+                    selectMessage('appointmentReminder');
+                    state.els.hours.focus();
+                    flash('تعداد ساعت یادآوری نوبت را به‌صورت عدد (۰ تا ۷۲۰) وارد کنید.', 'error');
+                    return;
+                }
                 setBusy(true, true);
                 try {
                     const result = await getAdapter().save(payload);
@@ -2588,7 +2618,8 @@
                     enabledCount: el('stmEnabledCount'), charCount: el('stmCharCount'),
                     tokenSelection: el('stmTokenSelection'), preview: el('stmPreview'),
                     dirty: el('stmDirtyLabel'), footerNote: el('stmFooterNote'),
-                    save: el('stmSaveButton'), saveLabel: el('stmSaveLabel')
+                    save: el('stmSaveButton'), saveLabel: el('stmSaveLabel'),
+                    hoursGroup: el('stmHoursGroup'), hours: el('stmSendHours')
                 };
                 state.initialized = true;
                 createNav();
@@ -2610,6 +2641,13 @@
                         template.recipient = radio.value;
                         markDirty();
                     });
+                });
+                state.els.hours.addEventListener('input', () => {
+                    const template = currentTemplate();
+                    if (!template || !currentType().hasHours) return;
+                    const raw = convertPersianToEnglishNumbers(state.els.hours.value.trim());
+                    template.hours = /^\d+$/.test(raw) ? Math.min(parseInt(raw, 10), 720) : null;
+                    markDirty();
                 });
                 state.els.text.addEventListener('input', onTextInput);
                 state.els.save.addEventListener('click', save);
