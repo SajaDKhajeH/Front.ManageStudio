@@ -1006,13 +1006,84 @@
             btnModalCancelScheduleClicked(apptId.toString());
         }
 
-        function deleteAppointment(apptId) {
-            if (!confirm('آیا از حذف این نوبت اطمینان دارید؟')) return;
-            ajaxDelete(`/Schedule/Delete?id=${apptId}&isConfirmedSendNotif=true`, function (res) {
-                if (res && res.success === false) { ShowError(res.message); return; }
+        // Asks what to do with the deposit. Resolves 'delete' | 'keep' | null (cancelled).
+        function askDepositDecision(amount) {
+            return new Promise(function (resolve) {
+                const overlay = document.createElement('div');
+                overlay.setAttribute('role', 'dialog');
+                overlay.setAttribute('aria-modal', 'true');
+                overlay.dir = 'rtl';
+                overlay.style.cssText = 'position:fixed;inset:0;z-index:20000;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px;';
+                const box = document.createElement('div');
+                box.style.cssText = 'background:#fff;border-radius:16px;max-width:420px;width:100%;padding:22px;box-shadow:0 20px 50px rgba(15,23,42,.25);font-family:inherit;';
+                const h = document.createElement('h3');
+                h.style.cssText = 'font-size:16px;font-weight:800;color:#1b2c4d;margin:0 0 10px;';
+                h.textContent = 'برای این نوبت پیش‌پرداخت ثبت شده است';
+                const p = document.createElement('p');
+                p.style.cssText = 'font-size:13px;color:#4b5a75;line-height:2;margin:0 0 16px;';
+                p.textContent = 'مبلغ پیش‌پرداخت: ' +
+                    toPersianNum(Number(amount || 0).toLocaleString('en-US', { maximumFractionDigits: 0 }).replace(/,/g, '٬')) +
+                    ' ' + getCurrency() + '. با حذف نوبت، با این مبلغ چه شود؟';
+                const row = document.createElement('div');
+                row.style.cssText = 'display:flex;flex-direction:column;gap:8px;';
+
+                function done(v) { overlay.remove(); document.removeEventListener('keydown', onKey); resolve(v); }
+                function onKey(e) { if (e.key === 'Escape') done(null); }
+                function btn(text, bg, color, value) {
+                    const b = document.createElement('button');
+                    b.type = 'button';
+                    b.textContent = text;
+                    b.style.cssText = 'height:40px;border-radius:9px;border:1px solid ' + (value === null ? '#dce5f3' : bg) +
+                        ';background:' + bg + ';color:' + color + ';font-size:12px;font-weight:800;cursor:pointer;';
+                    b.addEventListener('click', function () { done(value); });
+                    return b;
+                }
+                const keepBtn = btn('حذف نوبت و نگه‌داشتن پیش‌پرداخت', '#465bdd', '#fff', 'keep');
+                row.appendChild(keepBtn);
+                row.appendChild(btn('حذف نوبت و حذف پیش‌پرداخت', '#dc4760', '#fff', 'delete'));
+                row.appendChild(btn('انصراف', '#fff', '#1b2c4d', null));
+                box.append(h, p, row);
+                overlay.appendChild(box);
+                overlay.addEventListener('click', function (e) { if (e.target === overlay) done(null); });
+                document.addEventListener('keydown', onKey);
+                document.body.appendChild(overlay);
+                keepBtn.focus();
+            });
+        }
+
+        function sendDeleteAppointment(apptId, deleteDeposit) {
+            let url = `/Schedule/Delete?id=${encodeURIComponent(apptId)}&isConfirmedSendNotif=true`;
+            if (deleteDeposit !== null) url += `&deleteDeposit=${deleteDeposit}`;
+            return ajaxDelete(url, function (res) {
+                if (!res || res.success === false) { ShowError(res && res.message); return; }
+                const data = res.data || {};
+                // The API found a deposit and nothing was deleted yet: ask the user, then repeat with the decision.
+                if (data.isConfirmationNeeded) {
+                    askDepositDecision(data.depositAmount).then(function (choice) {
+                        if (choice === null) return;
+                        sendDeleteAppointment(apptId, choice === 'delete');
+                    });
+                    return;
+                }
                 toastr.success('نوبت حذف شد', 'موفق');
                 showSchedulesAsync();
             });
+        }
+
+        function deleteAppointment(apptId) {
+            const a = findAppt(apptId);
+            const deposit = a ? Number(a.PaidPrice) || 0 : 0;
+            if (deposit > 0) {
+                // Deposit known from the card: skip the plain confirm and go straight to the keep/delete choice.
+                askDepositDecision(deposit).then(function (choice) {
+                    if (choice === null) return;
+                    sendDeleteAppointment(apptId, choice === 'delete');
+                });
+                return;
+            }
+            if (!confirm('آیا از حذف این نوبت اطمینان دارید؟')) return;
+            // No deposit seen locally; the API still asks if one exists (e.g. recorded elsewhere meanwhile).
+            sendDeleteAppointment(apptId, null);
         }
 
         async function selectDay(idx) {
