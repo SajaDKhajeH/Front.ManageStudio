@@ -1,4 +1,4 @@
-name: ASP.NET WebForms (Web Site) Build and FTP Deploy (Frontend)
+name: ASP.NET WebForms (Web Site) Build and FTP Deploy (Frontend).
 
 on:
   push:
