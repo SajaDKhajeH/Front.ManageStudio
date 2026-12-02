@@ -2,7 +2,7 @@
     const defaultOption = '<option value="">انتخاب بیمارستان</option>';
     ajaxGet('/BasicData/Hospitals', function (hospitals) {
         let hospitalOptions = hospitals.map(hospital =>
-            `<option value='${hospital.id}'>${hospital.title}</option>`
+            `<option value='${escapeHtml(hospital.id)}'>${escapeHtml(hospital.title)}</option>`
         ).join('');
         if (!required)
             hospitalOptions = defaultOption + hospitalOptions;
@@ -19,7 +19,7 @@ function getPhotoTopicsForCMBAsync(required, callBack) {
     const defaultOption = '<option value="">انتخاب موضوع</option>';
     ajaxGet('/BasicData/ProjectTypes', function (items) {
         let options = items.map(item =>
-            `<option value='${item.id}'>${item.title}</option>`
+            `<option value='${escapeHtml(item.id)}'>${escapeHtml(item.title)}</option>`
         ).join('');
         if (!required)
             options = defaultOption + options;

@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/MasPage.Master" AutoEventWireup="true" CodeFile="Products.aspx.cs" Inherits="AdakStudio.Products" %>
+﻿<%@ Page Title="" Language="C#" MasterPageFile="~/MasPage.Master" AutoEventWireup="true" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="Head" runat="server">
     <style>
@@ -166,11 +166,11 @@
                                 <div class="col-md-2">
                                     <button id="filterBtn" class="btn btn-bg-warning w-100">اعمال فیلتر</button>
                                 </div>
-                                <div class="col-md-3">
+                               <%-- <div class="col-md-3">
                                         <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#priceModal">
                                             قیمت گذاری کالاها
                                         </button>
-                                </div>
+                                </div>--%>
                                 <div class="col-md-2">
                                     <button class="btn btn-primary me-2 open-modal-btn" onclick="openModalProduct()" data-bs-toggle="modal" data-bs-target="#addEditProducts" id="openModalBtn">افزودن کالا</button>
                                 </div>
@@ -505,7 +505,6 @@
         $(document).ready(function () {
             $("#buyPriceLabel").text(`قیمت خرید(${getCurrency() })`);
             $("#sellPriceLabel").text(`قیمت فروش(${getCurrency() })`);
-            $("#master_PageTitle").text("کالاها");
             $("#s_pageSize").val("5");
             fillProductGroupsAsync();
             loadTableDataProduct();
@@ -663,7 +662,7 @@
             let defaultOption = '<option value="0">انتخاب گروه کالا</option>';
             ajaxGet('/BasicData/ProductGroups', function (items) {
                 const options = items.map(item =>
-                    `<option value="${item.id}">${item.title}</option>`
+                    `<option value="${escapeHtml(item.id)}">${escapeHtml(item.title)}</option>`
                 ).join('');
                 $("#filter_productgroup").html(defaultOption + options);
                 $("#p_productgroup").html(options);

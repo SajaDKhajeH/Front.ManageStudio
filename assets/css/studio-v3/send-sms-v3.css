@@ -1,0 +1,130 @@
+/* Send SMS V3: mobile-first, fully scoped to prevent collisions with Metronic/master styles. */
+#sendSmsApp{--sms-blue:#4559d7;--sms-ink:#18263f;--sms-muted:#7888a1;--sms-border:#e1e8f2;--sms-soft:#f6f8fc;--sms-danger:#c83c55;direction:rtl;color:var(--sms-ink);font-family:inherit;font-size:13px;line-height:1.7;min-width:0;width:100%;}
+#sendSmsApp *,#sendSmsApp *::before,#sendSmsApp *::after{box-sizing:border-box}
+#sendSmsApp button,#sendSmsApp input,#sendSmsApp select,#sendSmsApp textarea{font:inherit}
+#sendSmsApp button{cursor:pointer;transition:background .15s,border-color .15s,box-shadow .15s;color:inherit}
+#sendSmsApp button:disabled{opacity:.5;cursor:not-allowed}
+#sendSmsApp .smsv3-shell{width:100%;max-width:1560px;margin:0 auto;padding:16px 12px 40px}
+#sendSmsApp .smsv3-page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px;flex-direction:column}
+#sendSmsApp .smsv3-head-title{display:flex;gap:11px;align-items:center;min-width:0}
+#sendSmsApp .smsv3-heading-icon{width:42px;height:42px;display:grid;place-items:center;background:#edf0ff;color:var(--sms-blue);border-radius:13px;flex:none}
+#sendSmsApp svg{width:19px;height:19px;display:block;flex:none}
+#sendSmsApp .smsv3-heading-icon svg{width:22px;height:22px}
+#sendSmsApp h1,#sendSmsApp h2,#sendSmsApp h3,#sendSmsApp p{margin:0}
+#sendSmsApp h1{font-size:19px;line-height:1.5;font-weight:850}
+#sendSmsApp .smsv3-page-head p{font-size:11px;color:var(--sms-muted);margin-top:3px}
+#sendSmsApp .smsv3-head-note{font-size:10px;color:#537097;background:#f0f6ff;border-radius:50px;padding:7px 10px;display:flex;align-items:center;gap:7px}
+#sendSmsApp .smsv3-head-note>span{color:#229f68}
+#sendSmsApp .smsv3-columns{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+#sendSmsApp .smsv3-card{min-width:0;overflow:visible;background:#fff;border:1px solid var(--sms-border);box-shadow:0 7px 23px rgba(23,41,78,.045);border-radius:15px}
+#sendSmsApp .smsv3-card-header{min-height:74px;padding:17px 15px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #ecf0f6}
+#sendSmsApp .smsv3-card-header h2{font-size:16px;line-height:1.55;font-weight:850}
+#sendSmsApp .smsv3-card-header p{font-size:11px;color:var(--sms-muted);margin-top:3px}
+#sendSmsApp .smsv3-card-counter{padding:5px 10px;border-radius:50px;color:var(--sms-blue);background:#eef1ff;white-space:nowrap;font-size:11px;font-weight:750}
+#sendSmsApp .smsv3-filter-box{padding:13px 13px 14px;border-bottom:1px solid #e8edf5;background:#fbfcff}
+#sendSmsApp .smsv3-filter-heading,#sendSmsApp .smsv3-list-heading,#sendSmsApp .smsv3-keyword-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#sendSmsApp .smsv3-filter-heading{margin-bottom:11px}
+#sendSmsApp .smsv3-filter-heading h3,#sendSmsApp .smsv3-list-heading h3,#sendSmsApp .smsv3-keyword-heading h3,#sendSmsApp .smsv3-recipient-heading h3{font-weight:800;font-size:12px}
+#sendSmsApp .smsv3-ghost-button{color:var(--sms-blue);background:transparent;border:0;padding:4px 5px;font-size:11px}
+#sendSmsApp .smsv3-ghost-button:hover{color:#2c3db1}
+#sendSmsApp .smsv3-fields{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+#sendSmsApp .smsv3-field{min-width:0}
+#sendSmsApp .smsv3-field label,#sendSmsApp .smsv3-text-label label{display:block;margin-bottom:5px;color:#485b78;font-size:11px;font-weight:750}
+#sendSmsApp .smsv3-control{width:100%;min-width:0;min-height:42px;padding:9px 11px;border:1px solid #d9e2ef;background:#fff;border-radius:9px;color:#263953;text-align:right;box-shadow:none;outline:none}
+#sendSmsApp .smsv3-control:focus,#sendSmsApp .smsv3-message-input:focus{border-color:#8394ec;box-shadow:0 0 0 3px rgba(69,89,215,.11)}
+#sendSmsApp .smsv3-control:disabled{background:#f2f4f8;color:#8896a9;opacity:1}
+#sendSmsApp .smsv3-control::placeholder,#sendSmsApp textarea::placeholder{color:#a0aec1}
+#sendSmsApp .smsv3-money{direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
+#sendSmsApp .smsv3-toggle-row{min-height:58px;margin:13px 0 10px;padding:10px 11px;background:#fff;border:1px solid var(--sms-border);border-radius:10px;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer}
+#sendSmsApp .smsv3-toggle-text{display:flex;flex-direction:column;gap:1px}
+#sendSmsApp .smsv3-toggle-text strong{font-weight:750;font-size:12px}
+#sendSmsApp .smsv3-toggle-text small{font-size:10px;color:var(--sms-muted)}
+#sendSmsApp .smsv3-switch{width:43px;height:25px;appearance:none;-webkit-appearance:none;border:1px solid #dce3ed;background:#e6eaf0;border-radius:30px;position:relative;flex:none;margin:0;cursor:pointer;outline-offset:2px}
+#sendSmsApp .smsv3-switch::after{content:'';width:17px;height:17px;border-radius:100%;background:white;position:absolute;right:3px;top:3px;box-shadow:0 1px 3px #28344c20;transition:transform .16s}
+#sendSmsApp .smsv3-switch:checked{background:var(--sms-blue);border-color:var(--sms-blue)}
+#sendSmsApp .smsv3-switch:checked::after{transform:translateX(-18px)}
+#sendSmsApp .smsv3-filter-warning{margin:8px 0;color:#986711;background:#fff9e9;border:1px solid #f2e2b9;border-radius:9px;padding:9px 11px;font-size:11px;line-height:1.9}
+#sendSmsApp .smsv3-button{border:0;min-height:44px;border-radius:10px;padding:10px 16px;display:inline-flex;gap:8px;justify-content:center;align-items:center;font-size:12px;font-weight:800}
+#sendSmsApp .smsv3-button-primary{background:var(--sms-blue);color:#fff}
+#sendSmsApp .smsv3-button-primary:hover{background:#3647c4;color:#fff}
+#sendSmsApp .smsv3-filter-submit{width:100%}
+#sendSmsApp .smsv3-filter-submit svg{width:17px;height:17px}
+#sendSmsApp .smsv3-list-heading{padding:15px 13px 9px}
+#sendSmsApp .smsv3-list-heading p{font-size:10px;color:var(--sms-muted);margin-top:2px}
+#sendSmsApp .smsv3-selected-chip{color:#2950a9;background:#edf4ff;border-radius:50px;padding:5px 9px;white-space:nowrap;font-size:11px;font-weight:750}
+#sendSmsApp .smsv3-selection-tools{margin:0 13px 10px;padding:8px 11px;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid #e5ebf5;border-radius:9px;background:#f9fbfe}
+#sendSmsApp .smsv3-select-all{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;color:#3f5270;cursor:pointer;margin:0}
+#sendSmsApp .smsv3-select-all input{width:16px;height:16px;accent-color:var(--sms-blue);cursor:pointer}
+#sendSmsApp .smsv3-text-danger{color:var(--sms-danger);background:transparent;border:0;font-size:10px;white-space:nowrap}
+#sendSmsApp .smsv3-list-message{margin:0 13px 10px;border-radius:9px;padding:10px 12px;color:#405a93;background:#eef4ff;font-size:11px}
+#sendSmsApp .smsv3-list-message.is-error{background:#fff1f2;color:#b03548}
+#sendSmsApp .smsv3-table-scroll{margin:0 13px;border:1px solid #e5ebf3;border-radius:10px;max-height:350px;min-height:124px;overflow-x:auto;overflow-y:auto;overscroll-behavior:contain}
+#sendSmsApp .smsv3-table{border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed;min-width:260px;margin:0;direction:rtl;text-align:right;font-size:12px}
+#sendSmsApp .smsv3-table th{position:sticky;top:0;z-index:1;background:#f1f5fa;color:#647590;padding:12px;font-size:11px;font-weight:800;border-bottom:1px solid #e3e9f2}
+#sendSmsApp .smsv3-table td{padding:11px 12px;color:#253852;border-bottom:1px solid #eff2f6;vertical-align:middle;overflow-wrap:anywhere;font-weight:600}
+#sendSmsApp .smsv3-table tr:last-child td{border-bottom:0}
+#sendSmsApp .smsv3-table tbody tr:hover{background:#f7f9ff}
+#sendSmsApp .smsv3-table tbody tr.is-selected{background:#eff2ff}
+#sendSmsApp .smsv3-checkbox-column{width:78px;text-align:center!important}
+#sendSmsApp .smsv3-table td:first-child{text-align:center}
+#sendSmsApp .smsv3-table .customer-checkbox{width:17px;height:17px;accent-color:var(--sms-blue);cursor:pointer}
+#sendSmsApp .smsv3-empty{padding:25px 12px;text-align:center;color:var(--sms-muted);font-size:12px}
+#sendSmsApp .smsv3-page-nav{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:12px 13px}
+#sendSmsApp .smsv3-pagination-button{min-width:57px;min-height:36px;padding:6px 8px;border:1px solid #e1e7f1;border-radius:9px;background:#f5f7fb;font-weight:750;font-size:11px}
+#sendSmsApp .smsv3-pagination-button:hover{background:#ebeff8}
+#sendSmsApp .smsv3-page-data{display:flex;gap:10px;flex-wrap:wrap;color:#72829b;font-size:10px}
+#sendSmsApp .smsv3-page-data strong{color:#293950;font-size:11px;font-weight:800}
+#sendSmsApp .smsv3-page-size{display:flex;align-items:center;gap:5px;font-size:10px;color:#72829b;margin:0}
+#sendSmsApp .smsv3-page-size select{min-height:35px;width:65px;font-size:11px;padding:5px 6px}
+#sendSmsApp .smsv3-compose-icon{width:38px;height:38px;border-radius:12px;background:#eef1ff;display:grid;place-items:center;color:var(--sms-blue)}
+#sendSmsApp .smsv3-compose-body{padding:15px}
+#sendSmsApp .smsv3-text-label{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;gap:10px}
+#sendSmsApp .smsv3-text-label label{margin:0;font-size:12px}
+#sendSmsApp #charCount{font-size:11px;color:var(--sms-muted)}
+#sendSmsApp .smsv3-message-input{display:block;min-height:200px;width:100%;padding:13px 14px;border:1px solid #d9e2ef;border-radius:10px;resize:vertical;background:#fff;color:#263954;font-size:13px;line-height:2;outline:none;box-shadow:none}
+#sendSmsApp .smsv3-help{font-size:10px;color:var(--sms-muted);margin:8px 0 16px;line-height:1.9}
+#sendSmsApp .smsv3-keyword-heading{align-items:flex-start;margin-bottom:10px}
+#sendSmsApp .smsv3-keyword-heading span{font-size:10px;color:var(--sms-muted)}
+#sendSmsApp .smsv3-keywords{display:flex;flex-wrap:wrap;gap:7px}
+#sendSmsApp .smsv3-keyword{display:inline-flex;gap:8px;align-items:center;justify-content:center;border:1px solid #d9e4fa;background:#f4f7ff;color:#3e56bf;border-radius:8px;min-height:35px;padding:6px 10px;font-weight:750;font-size:11px}
+#sendSmsApp .smsv3-keyword:hover{background:#e8eeff;color:#3348af}
+#sendSmsApp .smsv3-keyword span{font-size:16px;line-height:1}
+#sendSmsApp .smsv3-divider{height:1px;background:#e8edf5;margin:19px 0}
+#sendSmsApp .smsv3-recipient-heading p{font-size:10px;color:var(--sms-muted);margin-top:4px}
+#sendSmsApp .smsv3-recipient-options{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;margin:12px 0 18px}
+#sendSmsApp .smsv3-recipient-option{position:relative;display:flex;align-items:center;gap:9px;min-height:67px;border:1px solid #dfe7f2;border-radius:11px;padding:10px;cursor:pointer;background:#fff;transition:background .15s,border-color .15s}
+#sendSmsApp .smsv3-recipient-option:has(input:checked){border-color:#96a9f2;background:#f5f7ff}
+#sendSmsApp .smsv3-recipient-option input{position:absolute;right:10px;top:10px;width:16px;height:16px;accent-color:var(--sms-blue);cursor:pointer}
+#sendSmsApp .smsv3-recipient-visual{flex:none;width:36px;height:36px;display:grid;place-items:center;color:#687da3;background:#f0f4fa;border-radius:10px;margin-right:18px}
+#sendSmsApp .smsv3-recipient-option:has(input:checked) .smsv3-recipient-visual{background:#e6edff;color:var(--sms-blue)}
+#sendSmsApp .smsv3-recipient-option strong{display:block;font-size:11px;font-weight:850;color:#334560}
+#sendSmsApp .smsv3-recipient-option small{display:block;color:var(--sms-muted);font-size:10px;margin-top:1px}
+#sendSmsApp .smsv3-check-mark{margin-right:auto;margin-left:2px;color:var(--sms-blue);font-size:13px;opacity:0}
+#sendSmsApp .smsv3-recipient-option:has(input:checked) .smsv3-check-mark{opacity:1}
+#sendSmsApp .smsv3-send-summary{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px;border:1px solid #e0e7f1;background:#f8faff;border-radius:11px;margin-bottom:12px}
+#sendSmsApp .smsv3-send-summary>div{display:flex;flex-direction:column;gap:2px}
+#sendSmsApp .smsv3-send-summary strong{font-size:11px;font-weight:800}
+#sendSmsApp .smsv3-send-summary span{font-size:9px;color:var(--sms-muted)}
+#sendSmsApp .smsv3-send-count{min-width:34px;height:34px;display:grid;place-items:center;border-radius:9px;color:var(--sms-blue);background:#eaf0ff;font-size:14px!important}
+#sendSmsApp .smsv3-send-message{border-radius:9px;padding:10px 12px;color:#b03548;background:#fff1f2;font-size:11px;margin-bottom:10px}
+#sendSmsApp .smsv3-send-message.is-success{background:#edfaf2;color:#187345}
+#sendSmsApp .smsv3-button-send{width:100%;background:var(--sms-blue);color:#fff;font-size:12px;min-height:48px}
+#sendSmsApp .smsv3-button-send:hover{background:#3648c9;color:white}
+#sendSmsApp :focus-visible{outline:2px solid #465bdb;outline-offset:2px}
+@media (min-width:420px){#sendSmsApp .smsv3-fields{grid-template-columns:repeat(2,minmax(0,1fr))}#sendSmsApp .smsv3-recipient-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:850px){#sendSmsApp .smsv3-shell{padding:24px 20px 48px}#sendSmsApp .smsv3-page-head{flex-direction:row;align-items:center}#sendSmsApp .smsv3-columns{grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:16px}#sendSmsApp .smsv3-filter-box{padding:16px}#sendSmsApp .smsv3-compose-body{padding:19px}#sendSmsApp .smsv3-message-input{min-height:230px}#sendSmsApp .smsv3-table-scroll{max-height:400px}}
+@media (min-width:1140px){#sendSmsApp .smsv3-shell{padding:30px 26px 48px}#sendSmsApp .smsv3-columns{gap:19px}#sendSmsApp .smsv3-card-header{padding:20px 21px}#sendSmsApp .smsv3-filter-box{padding:19px}#sendSmsApp .smsv3-list-heading{padding:18px 19px 10px}#sendSmsApp .smsv3-table-scroll{margin-inline:19px;max-height:475px}#sendSmsApp .smsv3-selection-tools{margin-inline:19px}#sendSmsApp .smsv3-page-nav{padding:15px 19px}#sendSmsApp .smsv3-compose-body{padding:22px}#sendSmsApp .smsv3-message-input{min-height:270px}}
+@media (max-width:370px){#sendSmsApp .smsv3-head-note{font-size:9px}#sendSmsApp .smsv3-page-data{gap:6px}#sendSmsApp .smsv3-page-nav{gap:7px}#sendSmsApp .smsv3-page-size{order:3;width:100%;justify-content:center}#sendSmsApp .smsv3-page-size select{width:90px}}
+@media (prefers-reduced-motion:reduce){#sendSmsApp *,#sendSmsApp *::before,#sendSmsApp *::after{transition:none!important;animation:none!important}}
+
+/* Mobile-first customer workflow: list first, optional filters; keep desktop filters always visible. */
+#sendSmsApp .smsv3-customer-head-actions,#sendSmsApp .smsv3-list-heading-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#sendSmsApp .smsv3-toggle-filters{display:inline-flex;align-items:center;gap:6px;border:1px solid #dae3f4;border-radius:8px;min-height:33px;padding:5px 9px;background:#f5f7ff;color:#4053bc;font-size:10px;font-weight:750}
+#sendSmsApp .smsv3-jump-button{display:inline-flex;align-items:center;gap:3px;border:0;border-radius:7px;min-height:31px;padding:5px 9px;background:#eaf0ff;color:#4358bd;font-weight:750;font-size:10px}
+@media(max-width:849px){#sendSmsApp .smsv3-filter-box.is-collapsed{display:none}#sendSmsApp .smsv3-card-header{padding:13px 12px}#sendSmsApp .smsv3-card-header h2{font-size:14px}#sendSmsApp .smsv3-card-header p{font-size:10px}}
+@media(min-width:850px){#sendSmsApp .smsv3-toggle-filters,#sendSmsApp .smsv3-jump-button{display:none}#sendSmsApp .smsv3-filter-box.is-collapsed{display:block}}
+
+/* Explicitly honor hidden even when legacy master CSS declares display. */
+#sendSmsApp [hidden]{display:none!important}
+
+#sendSmsApp .smsv3-customer-card,#sendSmsApp .smsv3-compose-card{min-width:0}

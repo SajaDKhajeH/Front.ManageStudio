@@ -387,7 +387,7 @@ const StudioScheduleManager = (function () {
             section.innerHTML = `
                 <div class="d-flex align-items-center justify-content-between bg-light-primary p-3 rounded border border-primary border-dashed mb-3 week-header" style="cursor: pointer;" onclick="StudioScheduleManager.toggleWeek(${week.weekNumber})">
                     <span class="fw-bolder fs-6 text-gray-800">${week.title} <span class="badge badge-secondary fs-8 ms-2">${week.dateRange}</span></span>
-                    <button type="button" class="btn btn-sm btn-icon"><i class="ki-duotone ki-down week-toggle-icon fs-4" data-week="${week.weekNumber}"><span class="path1"></span><span class="path2"></span></i></button>
+                    <button type="button" class="btn btn-sm btn-icon" aria-label="باز یا بسته کردن ${week.title}"><i class="ki-duotone ki-down week-toggle-icon fs-4" data-week="${week.weekNumber}"><span class="path1"></span><span class="path2"></span></i></button>
                 </div>
                 <div class="week-days-container d-none" id="weekDays_${week.weekNumber}"></div>
             `;
@@ -419,9 +419,9 @@ const StudioScheduleManager = (function () {
             .join('');
 
         card.innerHTML = `
-            <div class="row align-items-center g-3">
+            <div class="row align-items-center g-3 hall-day-layout">
                 <!-- ستون عنوان روز و سوییچ تعطیلی -->
-                <div class="col-12 col-lg-3 border-end-lg pe-lg-4">
+                <div class="col-12 hall-day-heading">
                     <div class="d-flex align-items-center justify-content-between">
                         <div class="d-flex align-items-center gap-3">
                             <div class="badge badge-circle badge-light-primary fw-bolder fs-6 p-4">${data.day}</div>
@@ -430,11 +430,11 @@ const StudioScheduleManager = (function () {
                                 <div class="text-muted fs-8">روز ${data.day} ماه</div>
                             </div>
                         </div>
-                        <div class="form-check form-switch form-check-custom form-check-danger form-check-solid">
-                            <input class="form-check-input h-20px w-35px chk-day-off" type="checkbox" id="off_${data.day}" ${data.isOff ? 'checked' : ''}/>
+                        <div class="form-check form-switch form-check-custom form-check-danger form-check-solid hall-day-off">
+                            <input class="form-check-input h-20px w-35px chk-day-off" type="checkbox" id="off_${data.day}" ${data.isOff ? 'checked' : ''}/><label class="form-check-label" for="off_${data.day}">تعطیل</label>
                         </div>
                     </div>
-                    <div class="d-flex align-items-center gap-1 mt-2">
+                    <div class="d-flex align-items-center gap-1 mt-2 hall-shift-count">
                         <span class="fs-9 text-muted me-1">تعداد شیفت:</span>
                         <div class="btn-group btn-group-sm" role="group">
                             <button type="button" class="btn btn-sm ${data.shiftCount === 1 ? 'btn-primary' : 'btn-light'} btn-day-shift-count"
@@ -446,29 +446,29 @@ const StudioScheduleManager = (function () {
                 </div>
 
                 <!-- ستون شیفت‌ها -->
-                <div class="col-12 col-lg-9 shift-section-wrapper ${data.isOff ? 'd-none' : ''}">
+                <div class="col-12 shift-section-wrapper ${data.isOff ? 'd-none' : ''}">
                     <div class="row g-3">
                         <!-- شیفت ۱ -->
                         <div class="col-12 ${data.shiftCount === 2 ? 'col-md-6' : 'col-md-12'}" id="shift1Col_${data.day}">
                             <div class="shift-box p-3 border border-dashed rounded bg-light">
-                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div class="d-flex justify-content-between align-items-center mb-2 hall-shift-head">
                                     <span class="badge badge-light-primary fw-bold fs-8">شیفت ۱ (اصلی)</span>
                                     <div class="d-flex align-items-center gap-1">
                                         <span class="fs-9 text-muted">بازه نوبت:</span>
                                         <select class="form-select form-select-sm form-select-solid py-1 px-2 fs-8 w-auto"
-                                                onchange="StudioScheduleManager.updateSlotDuration(${data.day}, 1, this.value)">
+                                                aria-label="مدت نوبت شیفت 1 روز ${data.day}" onchange="StudioScheduleManager.updateSlotDuration(${data.day}, 1, this.value)">
                                             ${getDurationOptionsHtml(data.shift1.slotDuration)}
                                         </select>
                                     </div>
                                 </div>
 
-                                <div class="d-flex align-items-center gap-2 mb-2">
+                                <div class="d-flex align-items-center gap-2 mb-2 hall-time-row">
                                     <input type="time" class="form-control form-control-sm text-center py-1 px-2"
-                                           value="${data.shift1.startTime}"
+                                           aria-label="ساعت شروع شیفت 1 روز ${data.day}" value="${data.shift1.startTime}"
                                            onchange="StudioScheduleManager.updateTime(${data.day}, 1, 'startTime', this.value)"/>
                                     <span class="text-muted fs-8">تا</span>
                                     <input type="time" class="form-control form-control-sm text-center py-1 px-2"
-                                           value="${data.shift1.endTime}"
+                                           aria-label="ساعت پایان شیفت 1 روز ${data.day}" value="${data.shift1.endTime}"
                                            onchange="StudioScheduleManager.updateTime(${data.day}, 1, 'endTime', this.value)"/>
                                 </div>
 
@@ -479,7 +479,7 @@ const StudioScheduleManager = (function () {
                                 ${renderSlotChips(data.shift1)}
 
                                 <select class="form-select form-select-sm form-select-solid py-1 px-2 fs-8 text-muted"
-                                        onchange="if(this.value){ StudioScheduleManager.addStaffToShift(${data.day}, 1, parseInt(this.value, 10)); this.value=''; }">
+                                        aria-label="افزودن پرسنل شیفت 1 روز ${data.day}" onchange="if(this.value){ StudioScheduleManager.addStaffToShift(${data.day}, 1, parseInt(this.value, 10)); this.value=''; }">
                                     <option value="">+ افزودن پرسنل به شیفت...</option>
                                     ${staffOptionsShift1}
                                 </select>
@@ -489,24 +489,24 @@ const StudioScheduleManager = (function () {
                         <!-- شیفت ۲ -->
                         <div class="col-12 col-md-6 shift-2-wrapper ${data.shiftCount === 2 ? '' : 'd-none'}" id="shift2Wrapper_${data.day}">
                             <div class="shift-box p-3 border border-dashed rounded bg-light">
-                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div class="d-flex justify-content-between align-items-center mb-2 hall-shift-head">
                                     <span class="badge badge-light-success fw-bold fs-8">شیفت ۲ (عصر)</span>
                                     <div class="d-flex align-items-center gap-1">
                                         <span class="fs-9 text-muted">بازه نوبت:</span>
                                         <select class="form-select form-select-sm form-select-solid py-1 px-2 fs-8 w-auto"
-                                                onchange="StudioScheduleManager.updateSlotDuration(${data.day}, 2, this.value)">
+                                                aria-label="مدت نوبت شیفت 2 روز ${data.day}" onchange="StudioScheduleManager.updateSlotDuration(${data.day}, 2, this.value)">
                                             ${getDurationOptionsHtml(data.shift2.slotDuration)}
                                         </select>
                                     </div>
                                 </div>
 
-                                <div class="d-flex align-items-center gap-2 mb-2">
+                                <div class="d-flex align-items-center gap-2 mb-2 hall-time-row">
                                     <input type="time" class="form-control form-control-sm text-center py-1 px-2"
-                                           value="${data.shift2.startTime}"
+                                           aria-label="ساعت شروع شیفت 2 روز ${data.day}" value="${data.shift2.startTime}"
                                            onchange="StudioScheduleManager.updateTime(${data.day}, 2, 'startTime', this.value)"/>
                                     <span class="text-muted fs-8">تا</span>
                                     <input type="time" class="form-control form-control-sm text-center py-1 px-2"
-                                           value="${data.shift2.endTime}"
+                                           aria-label="ساعت پایان شیفت 2 روز ${data.day}" value="${data.shift2.endTime}"
                                            onchange="StudioScheduleManager.updateTime(${data.day}, 2, 'endTime', this.value)"/>
                                 </div>
 
@@ -517,7 +517,7 @@ const StudioScheduleManager = (function () {
                                 ${renderSlotChips(data.shift2)}
 
                                 <select class="form-select form-select-sm form-select-solid py-1 px-2 fs-8 text-muted"
-                                        onchange="if(this.value){ StudioScheduleManager.addStaffToShift(${data.day}, 2, parseInt(this.value, 10)); this.value=''; }">
+                                        aria-label="افزودن پرسنل شیفت 2 روز ${data.day}" onchange="if(this.value){ StudioScheduleManager.addStaffToShift(${data.day}, 2, parseInt(this.value, 10)); this.value=''; }">
                                     <option value="">+ افزودن پرسنل به شیفت...</option>
                                     ${staffOptionsShift2}
                                 </select>
@@ -543,7 +543,7 @@ const StudioScheduleManager = (function () {
                 <span class="text-gray-900 fw-semibold">${s.name}</span>
                 <a href="javascript:void(0)"
                        onclick="StudioScheduleManager.removeStaff(${day}, ${shiftNumber}, ${s.id})"
-                       style="cursor:pointer; color:red; font-weight:bold; padding:0 2px;">
+                       class="hall-remove-staff" aria-label="حذف پرسنل از شیفت">
                         &times;
                     </a>
             </span>

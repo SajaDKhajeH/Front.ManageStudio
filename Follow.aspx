@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/MasPage.Master" AutoEventWireup="true" CodeFile="Follow.aspx.cs" Inherits="Follow" %>
+﻿<%@ Page Title="" Language="C#" MasterPageFile="~/MasPage.Master" AutoEventWireup="true" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="Head" Runat="Server">
       <style>
@@ -228,7 +228,6 @@
          }
      }
      $(document).ready(function () {
-         $("#master_PageTitle").text("پرونده پیگیری");
          $("#s_pageSize").val("5");
          loadTableDataFollow();
          // صفحه بعد
@@ -272,17 +271,17 @@
 
          ajaxGet('/BasicData/TrackTypes', function (items) {
              var options = '<option value="">نوع پیگیری</option>';
-             (items || []).forEach(function (item) { options += `<option value='${item.id}'>${item.title}</option>`; });
+             (items || []).forEach(function (item) { options += `<option value='${escapeHtml(item.id)}'>${escapeHtml(item.title)}</option>`; });
              $('#filter_Type').html(options);
          });
          ajaxGet('/User/GetAllUsers', function (items) {
              var options = '<option value="">آخرین پیگیری توسط</option>';
-             (items || []).forEach(function (item) { options += `<option value='${item.id}'>${item.title}</option>`; });
+             (items || []).forEach(function (item) { options += `<option value='${escapeHtml(item.id)}'>${escapeHtml(item.title)}</option>`; });
              $('#filter_LastTrackBy').html(options);
          });
          ajaxGet('/BasicData/TrackFailureReasons', function (items) {
              var options = '<option value="">علت عدم موفقیت</option>';
-             (items || []).forEach(function (item) { options += `<option value='${item.id}'>${item.title}</option>`; });
+             (items || []).forEach(function (item) { options += `<option value='${escapeHtml(item.id)}'>${escapeHtml(item.title)}</option>`; });
              $('#filter_ReasonFailure').html(options);
          });
 

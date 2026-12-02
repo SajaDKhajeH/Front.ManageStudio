@@ -1,15 +1,66 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/MasPage.Master" AutoEventWireup="true" CodeFile="AddEditProject.aspx.cs" Inherits="AddEditProject" %>
+﻿<%@ Page Title="" Language="C#" MasterPageFile="~/MasPage.Master" AutoEventWireup="true" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="Head" runat="Server">
-    <link href="assets/css/project-registration.css" rel="stylesheet" />
+    <link href="assets/css/project-registration.css?v=<%Response.Write(Constants.Version); %>-4.2" rel="stylesheet" />
+    <!-- Scoped invoice-note styling: keeps the existing shared CSS and master page untouched. -->
+    <style>
+        #projectRegistrationApp #modalInvoiceDetail .pr-invoice-notes {
+            margin: 0 0 16px;
+            padding: 14px 16px;
+            background: #f8faff;
+            border: 1px solid #dce7fb;
+            border-right: 3px solid #4564da;
+            border-radius: 12px;
+            text-align: right;
+        }
+        #projectRegistrationApp #modalInvoiceDetail .pr-invoice-notes-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #304c8d;
+            font-size: 12px;
+            font-weight: 800;
+        }
+        #projectRegistrationApp #modalInvoiceDetail .pr-invoice-notes p {
+            margin: 8px 0 0;
+            color: #34415d;
+            font-size: 12px;
+            line-height: 2;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            unicode-bidi: plaintext;
+        }
+        @media (max-width: 575.98px) {
+            #projectRegistrationApp #modalInvoiceDetail .pr-invoice-notes { padding: 11px 12px; }
+        }
+    </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="Server">
-    <div class="d-flex-column-auto flex-fill">
+
+    <div id="projectRegistrationApp" class="pr-app" dir="rtl">
+        <header class="pr-hero" aria-label="اطلاعات صفحه پروژه">
+            <div class="pr-hero-title">
+                <span class="pr-hero-icon" aria-hidden="true"><i class="fas fa-folder-open"></i></span>
+                <div>
+                    <h1 id="prPageHeading">ثبت پروژه جدید</h1>
+                    <p>اطلاعات مشتری، زمان‌بندی، خدمات، تیم اجرایی و امور مالی پروژه را در یک صفحه مدیریت کنید.</p>
+                </div>
+            </div>
+            <span id="prModeBadge" class="pr-mode-badge">پروژه جدید</span>
+            <%-- Loyalty Club: navigation only. Invoice, payments, project functions remain unmodified. --%>
+            <a href="LoyaltyMembers.aspx" data-lc-entry class="btn btn-sm btn-light-primary" title="بررسی باشگاه مشتریان">✦ باشگاه مشتری</a>
+        </header>
+
+<div class="d-flex-column-auto flex-fill">
         <div id="kt_content_container">
             <div class="card">
                 <div class="card mb-5 shadow-sm d-none" id="project-status-time-line">
-                    <div class="card-body p-8">
-                        <!-- نوار تب‌ها -->
+                    <div class="card-body p-4 p-lg-6">
+                        <div class="pr-status-heading">
+                            <div class="pr-status-heading-title"><i class="fas fa-route" aria-hidden="true"></i><span>روند پیشرفت پروژه</span></div>
+                            <small>وضعیت فعلی مشخص است؛ برای تغییر وضعیت، روی مرحله موردنظر کلیک کنید.</small>
+                        </div>
+                        <!-- تب‌های وضعیت پروژه / آماده‌سازی عکس، فیلم و آلبوم از نسخه قبلی حفظ شده‌اند -->
                         <ul class="nav nav-pills nav-pills-custom mb-5 d-flex flex-nowrap gap-2 justify-content-center"
                             role="tablist" id="status_tabs">
 
@@ -125,8 +176,8 @@
                         <ul class="list-unstyled">
                             <li><kbd>Alt + S</kbd> ذخیره پروژه</li>
                             <li><kbd>Alt + T</kbd> افزودن تایم جدید</li>
-                            <li><kbd>Alt + E</kbd> افزودن تجهیزات</li>
-                            <li><kbd>Alt + V</kbd> افزودن فیلم</li>
+                            <li><kbd>Alt + E</kbd> انتخاب تایم برای تجهیزات (در حال توسعه)</li>
+                            <li><kbd>Alt + V</kbd> انتخاب تایم برای فیلم (در حال توسعه)</li>
                             <li><kbd>Tab</kbd> حرکت بین فیلدها</li>
                             <li><kbd>Shift + Tab</kbd> بازگشت به فیلد قبلی</li>
                             <li><kbd>Esc</kbd> بستن مودال‌ها</li>
@@ -156,7 +207,7 @@
                     <div class="card-body">
 
                         <!-- بخش ۱: اطلاعات اولیه پروژه -->
-                        <div class="section-wrapper mb-6">
+                        <div class="section-wrapper mb-6" id="pr-step-1">
                             <div class="section-title">
                                 <span class="badge badge-light-primary badge-lg">مرحله 1</span>
                                 <h4 class="ms-3 mb-0">اطلاعات کلی پروژه</h4>
@@ -289,7 +340,7 @@
 
 
                         <!-- بخش ۲: تایم‌های پروژه -->
-                        <div class="section-wrapper mb-6">
+                        <div class="section-wrapper mb-6" id="pr-step-2">
                             <div class="section-title">
                                 <span class="badge badge-light-success badge-lg">مرحله 2</span>
                                 <h4 class="ms-3 mb-0">تایم‌های پروژه</h4>
@@ -319,7 +370,7 @@
                         </div>
 
                         <!-- بخش ۳: فاکتورها و پرداختی‌ها -->
-                        <div class="section-wrapper">
+                        <div class="section-wrapper" id="pr-step-3">
                             <div class="section-title">
                                 <span class="badge badge-light-info badge-lg">مرحله 3</span>
                                 <h4 class="ms-3 mb-0">مالی</h4>
@@ -350,6 +401,10 @@
                                                 <div class="summary-row">
                                                     <span>تخفیف‌ها</span>
                                                     <span class="fw-bold text-danger" id="sumDiscounts">۰</span>
+                                                </div>
+                                                <div class="summary-row d-none" id="sumTaxRow">
+                                                    <span>مجموع مالیات</span>
+                                                    <span class="fw-bold" id="sumTax">۰</span>
                                                 </div>
                                                 <div class="summary-row total">
                                                     <span>قابل پرداخت</span>
@@ -391,7 +446,7 @@
                             </div>
                         </div>
 
-                        <div class="section-wrapper mt-4">
+                        <div class="section-wrapper mt-4" id="pr-step-4">
                             <div class="section-title">
                                 <span class="badge badge-light-warning badge-lg">مرحله 4</span>
                                 <h4 class="ms-3 mb-0">اطلاعات بیشتر</h4>
@@ -577,15 +632,23 @@
         </div>
     </div>
 
-    <div class="modal fade" id="modalInvoiceDetail" tabindex="-1">
-        <div class="modal-dialog modal-lg">
-            <div class="modal-content">
+    <!-- Invoice detail: view-only; original ID and API interaction are unchanged. -->
+    <div class="modal fade pr-invoice-detail-modal" id="modalInvoiceDetail" tabindex="-1" aria-labelledby="prInvoiceDetailTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+            <div class="modal-content" dir="rtl">
                 <div class="modal-header">
-                    <h5 class="modal-title">جزئیات فاکتور</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <div class="pr-invoice-heading">
+                        <span class="pr-invoice-heading-icon" aria-hidden="true"><i class="fas fa-file-invoice"></i></span>
+                        <div>
+                            <h5 class="modal-title" id="prInvoiceDetailTitle">جزئیات فاکتور</h5>
+                            <p>مشخصات، اقلام و جمع‌بندی مالی</p>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button>
                 </div>
-                <div class="modal-body" id="invoiceDetailBody"></div>
+                <div class="modal-body" id="invoiceDetailBody" aria-live="polite"></div>
                 <div class="modal-footer">
+                    <span class="pr-invoice-view-note"><i class="fas fa-eye" aria-hidden="true"></i> نمایش اطلاعات ثبت‌شده</span>
                     <button type="button" class="btn btn-light" data-bs-dismiss="modal">بستن</button>
                 </div>
             </div>
@@ -671,9 +734,14 @@
         </div>
     </div>
 
+    <div class="pr-mobile-save" role="group" aria-label="ذخیره پروژه">
+        <div class="pr-mobile-save-label"><strong>ثبت / ویرایش پروژه</strong><small>برای جلوگیری از حذف تغییرات، ذخیره کنید.</small></div>
+        <button type="button" class="pr-mobile-save-button" onclick="saveProject();"><i class="fas fa-save" aria-hidden="true"></i> ذخیره پروژه</button>
+    </div>
+    </div>
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="End" runat="Server">
-    <script src="assets/js/project-registration.js?v=<%Response.Write(Constants.Version); %>"></script>
+    <script src="assets/js/project-registration.js?v=<%Response.Write(Constants.Version); %>-4.2"></script>
     <script>
         $(document).ready(() => {
             $('#customerBalanceDisplay .currency-label').text(getCurrency());

@@ -1,4 +1,4 @@
-﻿<%@ Page Language="C#" AutoEventWireup="true" CodeFile="PayResult.aspx.cs" Inherits="AdakStudio.PayResult" %>
+﻿<%@ Page Language="C#" AutoEventWireup="true" %>
 
 <!DOCTYPE html>
 
@@ -73,98 +73,105 @@
 
     let baseUrl = '<%=Constants.BaseApiUrl%>';
 
-    $(document).ready(function () {
+    /*
+     * FE-CRIT-02: this page is public and reachable by any crafted link, so nothing from the query string or the API is
+     * ever parsed as HTML. The result is built from DOM nodes with textContent only — never .html() / innerHTML.
+     * FE-MED-10: a Result envelope may also arrive with a 4xx status (backend MapFailuresToHttpStatusCodes=true).
+     */
+    (function () {
+        'use strict';
 
-        let params = new URLSearchParams(document.location.search);
-        let t = params.get("t");
-        let a = params.get("Authority");
-        let s = params.get("Status");
-        let p = {
-            transaction: t,
-            authority: a,
-            status: s
-        };
-        $.ajax({
-            type: "POST",
-            url: baseUrl + "/PaymentGateway/Result",
-            data: JSON.stringify(p),
-            contentType: "application/json; charset=utf-8",
-            dataType: "json",
-            success: function (res) {
-                if (!res.success) {
-                    let html = '';
-                    html +=
-                        `
-                        <h5 class="text-danger"><span class="fw-bold">❌${res.message} </span></h5>
-                    `;
-                    html +=
-                        `
-                        <h5 class="text-danger"><span class="fw-bold">شماره پیگیری:</span></h5>
-                        <h5 class="text-danger"><span class="fw-bold">${t}</span></h5>
-                        <hr>
-                    `;
-                    html +=
-                        `
-                        <h5 class="text-danger"><span class="fw-bold">شناسه تراکنش:</span></h5>
-                        <h5 class="text-danger"><span class="fw-bold">${a}</span></h5>
-                        <hr>
-                    `;
-                    $('#divMain').html(html);
-                } else {
-                    let d = res.data;
-                    if (d.success) {
-                        let html = '';
-                        html +=
-                            `
-    <h5 class="text-success"><span class="fw-bold">✅${'پرداخت موفق'} </span></h5>
-`;
-                        html +=
-                            `
-    <h5 class="text-success"><span class="fw-bold">زمان تراکنش:</span></h5>
-    <h5 class="text-success"><span class="fw-bold">${d.dateTime}</span></h5>
-    <hr>
-`;
-                        html +=
-                            `
-    <h5 class="text-success"><span class="fw-bold">مبلغ:</span></h5>
-    <h5 class="text-success"><span class="fw-bold">${d.price}</span></h5>
-    <hr>
-`;
-                        html +=
-                            `
-    <h5 class="text-success"><span class="fw-bold">شماره پیگیری:</span></h5>
-    <h5 class="text-success"><span class="fw-bold">${d.refId}</span></h5>
-    <hr>
-`;
+        const GENERIC_ERROR = 'خطا در دریافت اطلاعات پرداخت. لطفاً با آتلیه تماس بگیرید.';
 
-                        $('#divMain').html(html);
-                    } else {
-                        let html = '';
-                        html +=
-                            `
-                        <h5><span class="text-danger" class="fw-bold">❌${res.data.message} </span></h5>
-                    `;
-                        html +=
-                            `
-                        <h5 class="text-danger"><span class="fw-bold">شماره پیگیری:</span></h5>
-                        <h5><span class="fw-bold">${t}</span></h5>
-                        <hr>
-                    `;
-                        html +=
-                            `
-                        <h5 class="text-danger"><span class="fw-bold">شناسه تراکنش:</span></h5>
-                        <h5><span class="fw-bold">${a || res.data.refId}</span></h5>
-                        <hr>
-                    `;
-                        $('#divMain').html(html);
-                    }
-                }
-            },
-            error: function () {
-                alert("خطا در دریافت اطلاعات پرداخت");
+        function text(value) {
+            return value === null || value === undefined || value === '' ? '—' : String(value);
+        }
+
+        function heading(cls, value, bold) {
+            const h5 = document.createElement('h5');
+            if (cls) h5.className = cls;
+            const span = document.createElement('span');
+            if (bold) span.className = 'fw-bold';
+            span.textContent = value; // text only — never markup
+            h5.appendChild(span);
+            return h5;
+        }
+
+        function render(cls, title, rows) {
+            const root = document.getElementById('divMain');
+            root.replaceChildren(heading(cls, title, true));
+            rows.forEach(function (row) {
+                root.appendChild(heading(cls, row[0] + ':', true));
+                root.appendChild(heading(cls, text(row[1]), true));
+                root.appendChild(document.createElement('hr'));
+            });
+        }
+
+        function renderFailure(message, trackingCode, transactionId) {
+            render('text-danger', '❌ ' + text(message || GENERIC_ERROR), [
+                ['شماره پیگیری', trackingCode],
+                ['شناسه تراکنش', transactionId]
+            ]);
+        }
+
+        function renderSuccess(d) {
+            render('text-success', '✅ پرداخت موفق', [
+                ['زمان تراکنش', d.dateTime],
+                ['مبلغ', d.price],
+                ['شماره پیگیری', d.refId]
+            ]);
+        }
+
+        function isEnvelope(json) {
+            return !!json && typeof json === 'object' && typeof json.success === 'boolean';
+        }
+
+        function firstValidationMessage(json) {
+            if (!json || !json.errors || typeof json.errors !== 'object') return '';
+            const all = Object.keys(json.errors).reduce(function (acc, k) { return acc.concat(json.errors[k]); }, []);
+            return typeof all[0] === 'string' ? all[0] : '';
+        }
+
+        function handle(res, t, a) {
+            if (!isEnvelope(res)) {
+                renderFailure(GENERIC_ERROR, t, a);
+                return;
             }
-        });
+            if (!res.success) {
+                renderFailure(res.message, t, a);
+                return;
+            }
+            const d = res.data || {};
+            if (d.success) {
+                renderSuccess(d);
+            } else {
+                renderFailure(d.message, t, a || d.refId);
+            }
+        }
 
-    });
+        $(document).ready(function () {
+            const params = new URLSearchParams(document.location.search);
+            const t = params.get('t');
+            const a = params.get('Authority');
+            const s = params.get('Status');
+
+            $.ajax({
+                type: 'POST',
+                url: baseUrl + '/PaymentGateway/Result',
+                data: JSON.stringify({ transaction: t, authority: a, status: s }),
+                contentType: 'application/json; charset=utf-8',
+                dataType: 'json',
+                success: function (res) { handle(res, t, a); },
+                error: function (xhr) {
+                    const json = xhr && xhr.responseJSON;
+                    if (isEnvelope(json)) {
+                        handle(json, t, a);
+                        return;
+                    }
+                    renderFailure(firstValidationMessage(json) || GENERIC_ERROR, t, a);
+                }
+            });
+        });
+    })();
 
 </script>

@@ -1,0 +1,9 @@
+/* Survey and loyalty group fixes — preserve master navigation for other pages. */
+#menu_div .studio-nav-group[data-studio-group="survey"] .studio-nav-submenu[hidden],#menu_div .studio-nav-group[data-studio-group="loyalty"] .studio-nav-submenu[hidden]{display:none!important}
+#menu_div .studio-nav-group[data-studio-group="survey"].is-open .studio-nav-submenu:not([hidden]),#menu_div .studio-nav-group[data-studio-group="loyalty"].is-open .studio-nav-submenu:not([hidden]){display:block!important}
+#menu_div .studio-nav-group[data-studio-group="survey"] .studio-nav-group-toggle{width:100%;text-align:right;white-space:normal;min-height:44px}
+#menu_div .studio-nav-group[data-studio-group="survey"] .studio-nav-leaf .menu-title{white-space:normal;line-height:1.6}
+#menu_div .studio-nav-group[data-studio-group="survey"] .studio-nav-active{background:#172c50;color:#5dbbff;border-radius:8px}
+
+#menu_div [data-studio-group="survey"] .studio-nav-leaf .menu-link{height:auto;min-height:38px;align-items:center}
+#menu_div [data-studio-group="survey"] .studio-nav-leaf .menu-title{overflow-wrap:anywhere}

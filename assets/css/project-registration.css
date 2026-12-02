@@ -1,12 +1,13 @@
-﻿/* ===== راهنمای کلیدهای میانبر ===== */
-.shortcut-helper {
+﻿/* Scoped original project styles: isolated from MasPage.Master and the rest of the system. */
+/* ===== راهنمای کلیدهای میانبر ===== */
+#projectRegistrationApp .shortcut-helper {
     position: fixed;
     bottom: 20px;
     left: 20px;
     z-index: 1000;
 }
 
-.shortcut-guide {
+#projectRegistrationApp .shortcut-guide {
     position: absolute;
     bottom: 50px;
     left: 0;
@@ -19,16 +20,16 @@
     overflow-y: auto;
 }
 
-    .shortcut-guide ul li {
+    #projectRegistrationApp .shortcut-guide ul li {
         padding: 8px 0;
         border-bottom: 1px solid #f1f1f1;
     }
 
-        .shortcut-guide ul li:last-child {
+        #projectRegistrationApp .shortcut-guide ul li:last-child {
             border-bottom: none;
         }
 
-    .shortcut-guide kbd {
+    #projectRegistrationApp .shortcut-guide kbd {
         background: #181C32;
         padding: 3px 8px;
         border-radius: 4px;
@@ -38,11 +39,11 @@
     }
 
 /* ===== بخش‌بندی صفحه ===== */
-.section-wrapper {
+#projectRegistrationApp .section-wrapper {
     margin-bottom: 20px;
 }
 
-.section-title {
+#projectRegistrationApp .section-title {
     display: flex;
     align-items: center;
     margin-bottom: 12px;
@@ -50,13 +51,13 @@
     border-bottom: 2px solid #f1f1f1;
 }
 
-    .section-title h4 {
+    #projectRegistrationApp .section-title h4 {
         font-weight: 600;
         color: #181C32;
     }
 
 /* ===== تایم‌های پروژه ===== */
-.project-time-card {
+#projectRegistrationApp .project-time-card {
     border: 2px solid #e4e6ef;
     border-radius: 10px;
     margin-bottom: 12px;
@@ -65,16 +66,16 @@
     animation: slideIn 0.3s ease;
 }
 
-    .project-time-card.active {
+    #projectRegistrationApp .project-time-card.active {
         border-color: #009ef7;
         box-shadow: 0 0 15px rgba(0, 158, 247, 0.1);
     }
 
-    .project-time-card:hover {
+    #projectRegistrationApp .project-time-card:hover {
         box-shadow: 0 4px 12px rgba(0,0,0,0.07);
     }
 
-.time-card-header {
+#projectRegistrationApp .time-card-header {
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     color: #fff;
     padding: 10px 16px;
@@ -85,7 +86,7 @@
     min-height: unset;
 }
 
-.time-card-number {
+#projectRegistrationApp .time-card-number {
     font-size: 15px;
     font-weight: 700;
     display: flex;
@@ -94,31 +95,31 @@
     white-space: nowrap;
 }
 
-.time-card-actions {
+#projectRegistrationApp .time-card-actions {
     display: flex;
     align-items: center;
     gap: 4px;
     flex-shrink: 0;
 }
 
-    .time-card-actions button {
+    #projectRegistrationApp .time-card-actions button {
         margin: 0;
         padding: 4px 8px;
         font-size: 12px;
     }
 
-.time-card-body {
+#projectRegistrationApp .time-card-body {
     padding: 14px 16px;
 }
 
-.time-card-collapse {
+#projectRegistrationApp .time-card-collapse {
     background: #f9fafb;
     border-top: 1px solid #e4e6ef;
     padding: 0;
 }
 
 /* ===== اطلاعات پایه تایم ===== */
-.time-basic-info {
+#projectRegistrationApp .time-basic-info {
     background: #fff;
     padding: 12px 14px;
     border-radius: 8px;
@@ -126,26 +127,25 @@
 }
 
     /* مهم‌ترین فیکس: جلوگیری از شکستن ستون‌ها */
-    .time-basic-info .row {
+    #projectRegistrationApp .time-basic-info .row {
         align-items: flex-end;
         flex-wrap: nowrap; /* ← جلوگیری از wrap ناخواسته */
         gap: 0;
     }
 
         /* هر ستون flex-shrink داشته باشد تا فشرده شود نه wrap */
-        .time-basic-info .row > [class*="col-"] {
+        #projectRegistrationApp .time-basic-info .row > [class*="col-"] {
             flex-shrink: 1;
             min-width: 0; /* ← بدون این، flex item ها نمی‌توانند کوچک شوند */
         }
 
-    .time-basic-info .form-control,
-    .time-basic-info .form-select {
+    #projectRegistrationApp .time-basic-info .form-control, #projectRegistrationApp .time-basic-info .form-select {
         height: 36px;
         font-size: 13px;
         padding: 4px 8px;
     }
 
-    .time-basic-info .form-label {
+    #projectRegistrationApp .time-basic-info .form-label {
         font-size: 12px;
         margin-bottom: 4px;
         white-space: nowrap;
@@ -154,23 +154,23 @@
     }
 
     /* select2 داخل time-basic-info */
-    .time-basic-info .select2-container--default .select2-selection--single {
+    #projectRegistrationApp .time-basic-info .select2-container--default .select2-selection--single {
         height: 36px !important;
         font-size: 13px;
     }
 
-        .time-basic-info .select2-container--default .select2-selection--single .select2-selection__rendered {
+        #projectRegistrationApp .time-basic-info .select2-container--default .select2-selection--single .select2-selection__rendered {
             line-height: 34px !important;
             padding-right: 8px;
             padding-left: 24px;
         }
 
-        .time-basic-info .select2-container--default .select2-selection--single .select2-selection__arrow {
+        #projectRegistrationApp .time-basic-info .select2-container--default .select2-selection--single .select2-selection__arrow {
             height: 34px !important;
         }
 
 /* ===== بخش‌های تکمیلی ===== */
-.time-section {
+#projectRegistrationApp .time-section {
     margin-top: 12px;
     padding: 14px 16px;
     background: #fff;
@@ -178,7 +178,7 @@
     border-right: 3px solid #009ef7;
 }
 
-.time-section-title {
+#projectRegistrationApp .time-section-title {
     font-size: 14px;
     font-weight: 600;
     color: #181C32;
@@ -188,12 +188,12 @@
     gap: 8px;
 }
 
-    .time-section-title i {
+    #projectRegistrationApp .time-section-title i {
         color: #009ef7;
     }
 
 /* ===== Time Card Header Info ===== */
-.time-card-info {
+#projectRegistrationApp .time-card-info {
     flex: 1;
     text-align: center;
     font-size: 12px;
@@ -205,52 +205,48 @@
     text-overflow: ellipsis;
 }
 
-    .time-card-info .mx-2 {
+    #projectRegistrationApp .time-card-info .mx-2 {
         color: rgba(255, 255, 255, 0.6);
     }
 
-    .time-card-info .text-muted {
+    #projectRegistrationApp .time-card-info .text-muted {
         color: rgba(255, 255, 255, 0.65) !important;
         font-style: italic;
     }
 
-    .time-card-info span,
-    .time-card-info i {
+    #projectRegistrationApp .time-card-info span, #projectRegistrationApp .time-card-info i {
         color: #fff;
     }
 
-    .time-card-info i {
+    #projectRegistrationApp .time-card-info i {
         margin-left: 4px;
         opacity: 0.85;
     }
 
 /* ===== Time Input ===== */
-.time-input {
-    font-family: 'Courier New', monospace;
+#projectRegistrationApp .time-input {
+    font-family: "Courier New", monospace;
     letter-spacing: 2px;
     text-align: center;
     font-size: 14px;
 }
 
-    .time-input:focus {
+    #projectRegistrationApp .time-input:focus {
         border-color: #009EF7;
         box-shadow: 0 0 0 0.2rem rgba(0, 158, 247, 0.25);
     }
 
-.location-select,
-.hall-select {
+#projectRegistrationApp .location-select, #projectRegistrationApp .hall-select {
     cursor: pointer;
 }
 
-    .location-select:focus,
-    .hall-select:focus {
+    #projectRegistrationApp .location-select:focus, #projectRegistrationApp .hall-select:focus {
         border-color: #009EF7;
         box-shadow: 0 0 0 0.2rem rgba(0, 158, 247, 0.25);
     }
 
 /* ===== Validation States ===== */
-.form-control.is-invalid,
-.form-select.is-invalid {
+#projectRegistrationApp .form-control.is-invalid, #projectRegistrationApp .form-select.is-invalid {
     border-color: #F1416C;
     background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='12' height='12' fill='none' stroke='%23F1416C'%3e%3ccircle cx='6' cy='6' r='4.5'/%3e%3cpath stroke-linejoin='round' d='M5.8 3.6h.4L6 6.5z'/%3e%3ccircle cx='6' cy='8.2' r='.6' fill='%23F1416C' stroke='none'/%3e%3c/svg%3e");
     background-repeat: no-repeat;
@@ -259,13 +255,13 @@
 }
 
 /* ===== لیست شرکت‌کنندگان ===== */
-.participant-list {
+#projectRegistrationApp .participant-list {
     list-style: none;
     padding: 0;
     margin: 0;
 }
 
-.participant-item {
+#projectRegistrationApp .participant-item {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -276,18 +272,18 @@
     transition: all 0.2s;
 }
 
-    .participant-item:hover {
+    #projectRegistrationApp .participant-item:hover {
         background: #f1f3f8;
         transform: translateX(-3px);
     }
 
-.participant-info {
+#projectRegistrationApp .participant-info {
     display: flex;
     align-items: center;
     gap: 10px;
 }
 
-.participant-avatar {
+#projectRegistrationApp .participant-avatar {
     width: 34px;
     height: 34px;
     border-radius: 50%;
@@ -301,25 +297,25 @@
     flex-shrink: 0;
 }
 
-.participant-details h6 {
+#projectRegistrationApp .participant-details h6 {
     margin: 0;
     font-size: 13px;
     font-weight: 600;
     color: #181C32;
 }
 
-.participant-details .text-muted {
+#projectRegistrationApp .participant-details .text-muted {
     font-size: 11px;
 }
 
-.participant-fee {
+#projectRegistrationApp .participant-fee {
     font-weight: 600;
     color: #50cd89;
     font-size: 13px;
 }
 
 /* ===== تجهیزات ===== */
-.equipment-list {
+#projectRegistrationApp .equipment-list {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
     gap: 10px;
@@ -328,7 +324,7 @@
     margin: 0;
 }
 
-.equipment-item {
+#projectRegistrationApp .equipment-item {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -341,19 +337,19 @@
     text-align: center;
 }
 
-.equipment-icon {
+#projectRegistrationApp .equipment-icon {
     color: #ffa726;
     font-size: 18px;
 }
 
-.equipment-content {
+#projectRegistrationApp .equipment-content {
     display: flex;
     flex-direction: column;
     gap: 2px;
     width: 100%;
 }
 
-.equipment-name {
+#projectRegistrationApp .equipment-name {
     font-weight: 600;
     color: #181C32;
     font-size: 12px;
@@ -362,7 +358,7 @@
     text-overflow: ellipsis;
 }
 
-.equipment-desc {
+#projectRegistrationApp .equipment-desc {
     font-size: 11px;
     color: #7E8299;
     white-space: nowrap;
@@ -370,14 +366,14 @@
     text-overflow: ellipsis;
 }
 
-.equipment-price {
+#projectRegistrationApp .equipment-price {
     color: #ffa726;
     font-weight: 600;
     font-size: 11px;
     margin-top: 2px;
 }
 
-.equipment-item .btn-icon {
+#projectRegistrationApp .equipment-item .btn-icon {
     position: absolute;
     top: 5px;
     left: 5px;
@@ -390,7 +386,7 @@
     font-size: 11px;
 }
 
-.empty-hint {
+#projectRegistrationApp .empty-hint {
     grid-column: 1 / -1;
     padding: 10px;
     text-align: center;
@@ -399,7 +395,7 @@
 }
 
 /* ===== فیلم ===== */
-.video-list {
+#projectRegistrationApp .video-list {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
     gap: 12px;
@@ -408,7 +404,7 @@
     margin: 0;
 }
 
-.video-item {
+#projectRegistrationApp .video-item {
     background: #fff;
     border: 1px solid #e4e6ef;
     border-radius: 8px;
@@ -418,7 +414,7 @@
     gap: 12px;
 }
 
-.video-icon {
+#projectRegistrationApp .video-icon {
     width: 42px;
     height: 42px;
     background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
@@ -431,12 +427,12 @@
     flex-shrink: 0;
 }
 
-.video-details {
+#projectRegistrationApp .video-details {
     flex: 1;
     min-width: 0;
 }
 
-.video-title {
+#projectRegistrationApp .video-title {
     font-weight: 600;
     color: #181C32;
     margin-bottom: 4px;
@@ -446,7 +442,7 @@
     font-size: 13px;
 }
 
-.video-meta {
+#projectRegistrationApp .video-meta {
     font-size: 11px;
     color: #7e8299;
     display: flex;
@@ -454,18 +450,18 @@
     gap: 8px;
 }
 
-    .video-meta span {
+    #projectRegistrationApp .video-meta span {
         display: inline-flex;
         align-items: center;
         gap: 4px;
     }
 
-.video-actions {
+#projectRegistrationApp .video-actions {
     display: flex;
     gap: 5px;
 }
 
-.video-item .btn-icon {
+#projectRegistrationApp .video-item .btn-icon {
     width: 30px;
     height: 30px;
     padding: 0;
@@ -475,60 +471,60 @@
 }
 
 /* ===== آلبوم ===== */
-.album-info-card {
+#projectRegistrationApp .album-info-card {
     background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
     border-radius: 10px;
     padding: 16px;
     margin-top: 12px;
 }
 
-    .album-info-card h6 {
+    #projectRegistrationApp .album-info-card h6 {
         font-weight: 700;
         color: #181C32;
         margin-bottom: 12px;
     }
 
-.album-detail-grid {
+#projectRegistrationApp .album-detail-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
     gap: 10px;
 }
 
-.album-detail-item {
+#projectRegistrationApp .album-detail-item {
     background: rgba(255,255,255,0.7);
     padding: 8px;
     border-radius: 6px;
     text-align: center;
 }
 
-    .album-detail-item .label {
+    #projectRegistrationApp .album-detail-item .label {
         font-size: 11px;
         color: #7e8299;
         margin-bottom: 3px;
     }
 
-    .album-detail-item .value {
+    #projectRegistrationApp .album-detail-item .value {
         font-size: 14px;
         font-weight: 700;
         color: #181C32;
     }
 
 /* ===== فرم عکس ===== */
-.photo-inline-form {
+#projectRegistrationApp .photo-inline-form {
     background: #f9f9f9;
     border: 1px solid #e4e6ef;
     border-radius: 8px;
     padding: 14px;
 }
 
-.photo-tags-container {
+#projectRegistrationApp .photo-tags-container {
     display: flex;
     flex-wrap: wrap;
     gap: 5px;
     min-height: 28px;
 }
 
-.photo-tag {
+#projectRegistrationApp .photo-tag {
     display: inline-flex;
     align-items: center;
     gap: 4px;
@@ -539,19 +535,19 @@
     font-size: 0.82rem;
 }
 
-    .photo-tag .remove-tag {
+    #projectRegistrationApp .photo-tag .remove-tag {
         cursor: pointer;
         font-weight: bold;
         color: #3699ff;
         line-height: 1;
     }
 
-        .photo-tag .remove-tag:hover {
+        #projectRegistrationApp .photo-tag .remove-tag:hover {
             color: #f64e60;
         }
 
 /* ===== فرم آلبوم ===== */
-.album-inline-form {
+#projectRegistrationApp .album-inline-form {
     background: #f9f9f9;
     border: 1px solid #e4e6ef;
     border-radius: 8px;
@@ -559,20 +555,20 @@
 }
 
 /* ===== تیم اجرایی ===== */
-.team-inline-form {
+#projectRegistrationApp .team-inline-form {
     background: #f8f9fa;
     border-radius: 8px;
     padding: 12px;
 }
 
-.team-columns-wrapper {
+#projectRegistrationApp .team-columns-wrapper {
     display: flex;
     gap: 10px;
     overflow-x: auto;
     padding-bottom: 6px;
 }
 
-.team-role-column {
+#projectRegistrationApp .team-role-column {
     flex: 0 0 185px;
     background: white;
     border-radius: 6px;
@@ -580,7 +576,7 @@
     box-shadow: 0 1px 3px rgba(0,0,0,0.07);
 }
 
-.team-role-header {
+#projectRegistrationApp .team-role-header {
     font-weight: 600;
     font-size: 0.85rem;
     color: #5e35b1;
@@ -592,11 +588,11 @@
     gap: 6px;
 }
 
-    .team-role-header i {
+    #projectRegistrationApp .team-role-header i {
         font-size: 0.95rem;
     }
 
-.team-members-container {
+#projectRegistrationApp .team-members-container {
     min-height: 50px;
     margin-bottom: 8px;
     display: flex;
@@ -604,8 +600,8 @@
     gap: 5px;
 }
 
-    .team-members-container:empty::before {
-        content: 'هیچ فردی انتخاب نشده';
+    #projectRegistrationApp .team-members-container:empty::before {
+        content: "هیچ فردی انتخاب نشده";
         color: #999;
         font-size: 0.78rem;
         font-style: italic;
@@ -614,7 +610,7 @@
         padding: 0.75rem 0;
     }
 
-.team-member-badge {
+#projectRegistrationApp .team-member-badge {
     display: inline-flex;
     align-items: center;
     gap: 5px;
@@ -628,12 +624,12 @@
     transition: all 0.2s ease;
 }
 
-    .team-member-badge:hover {
+    #projectRegistrationApp .team-member-badge:hover {
         box-shadow: 0 3px 6px rgba(94, 53, 177, 0.3);
         transform: translateY(-1px);
     }
 
-    .team-member-badge .remove-team-member {
+    #projectRegistrationApp .team-member-badge .remove-team-member {
         background: rgba(255, 255, 255, 0.2);
         border: none;
         color: white;
@@ -649,43 +645,43 @@
         transition: all 0.2s ease;
     }
 
-        .team-member-badge .remove-team-member:hover {
+        #projectRegistrationApp .team-member-badge .remove-team-member:hover {
             background: rgba(255, 255, 255, 0.4);
             transform: scale(1.1);
         }
 
-.team-member-select {
+#projectRegistrationApp .team-member-select {
     font-size: 0.82rem;
     border: 1px solid #e0e0e0;
     transition: all 0.2s ease;
 }
 
-    .team-member-select:focus {
+    #projectRegistrationApp .team-member-select:focus {
         border-color: #5e35b1;
         box-shadow: 0 0 0 0.2rem rgba(94, 53, 177, 0.15);
     }
 
-.team-columns-wrapper::-webkit-scrollbar {
+#projectRegistrationApp .team-columns-wrapper::-webkit-scrollbar {
     height: 5px;
 }
 
-.team-columns-wrapper::-webkit-scrollbar-track {
+#projectRegistrationApp .team-columns-wrapper::-webkit-scrollbar-track {
     background: #f1f1f1;
     border-radius: 10px;
 }
 
-.team-columns-wrapper::-webkit-scrollbar-thumb {
+#projectRegistrationApp .team-columns-wrapper::-webkit-scrollbar-thumb {
     background: #5e35b1;
     border-radius: 10px;
 }
 
-    .team-columns-wrapper::-webkit-scrollbar-thumb:hover {
+    #projectRegistrationApp .team-columns-wrapper::-webkit-scrollbar-thumb:hover {
         background: #4527a0;
     }
 
 /* ===== سامری ===== */
 /* ── نوار اصلی ── */
-.time-summary-bar {
+#projectRegistrationApp .time-summary-bar {
     background: #f8f9fa;
     border-top: 1px solid #e9ecef;
     border-radius: 0 0 10px 10px;
@@ -693,7 +689,7 @@
 }
 
 /* ── کانتینر داخلی ── */
-.summary-inner {
+#projectRegistrationApp .summary-inner {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -701,7 +697,7 @@
 }
 
 /* ── هر گروه (عکس‌ها / فیلم‌ها / آلبوم / تیم) ── */
-.sum-group {
+#projectRegistrationApp .sum-group {
     display: inline-flex;
     align-items: center;
     flex-wrap: wrap;
@@ -713,7 +709,7 @@
 }
 
 /* ── لیبل گروه ── */
-.sum-group-label {
+#projectRegistrationApp .sum-group-label {
     font-size: 12px;
     font-weight: 700;
     color: #495057;
@@ -721,13 +717,13 @@
     white-space: nowrap;
 }
 
-    .sum-group-label i {
+    #projectRegistrationApp .sum-group-label i {
         margin-left: 3px;
         color: #6c757d;
     }
 
 /* ── هر آیتم ── */
-.sum-item {
+#projectRegistrationApp .sum-item {
     font-size: 12px;
     font-weight: 500;
     color: #2d3436;
@@ -737,14 +733,14 @@
     padding: 2px 7px;
 }
 
-    .sum-item i {
+    #projectRegistrationApp .sum-item i {
         font-size: 11px;
         margin-left: 3px;
         color: #868e96;
     }
 
 /* ── جداکننده بین گروه‌ها ── */
-.sum-divider {
+#projectRegistrationApp .sum-divider {
     color: #ced4da;
     font-size: 16px;
     line-height: 1;
@@ -753,82 +749,80 @@
 
 /* ── موبایل ── */
 @media (max-width: 768px) {
-    .summary-inner {
+    #projectRegistrationApp .summary-inner {
         gap: 6px;
     }
 
-    .sum-group {
+    #projectRegistrationApp .sum-group {
         width: 100%;
     }
 }
 
 
 /* ===== Empty States ===== */
-.empty-state {
+#projectRegistrationApp .empty-state {
     text-align: center;
     padding: 30px 20px;
 }
 
 /* ===== مودال‌ها ===== */
-.modal-header {
+#projectRegistrationApp .modal-header {
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     color: #fff;
 }
 
-    .modal-header .btn-close {
+    #projectRegistrationApp .modal-header .btn-close {
         filter: brightness(0) invert(1);
     }
 
 /* ===== Select2 ===== */
-.select2-container {
+#projectRegistrationApp .select2-container {
     width: 100% !important;
 }
 
-.select2-dropdown {
+#projectRegistrationApp .select2-dropdown {
     position: absolute !important;
     z-index: 9999 !important;
 }
 
-.select2-container--open .select2-dropdown--below {
+#projectRegistrationApp .select2-container--open .select2-dropdown--below {
     top: 100% !important;
     left: 0 !important;
     right: auto !important;
 }
 
-.select2-container--open .select2-dropdown--above {
+#projectRegistrationApp .select2-container--open .select2-dropdown--above {
     bottom: 100% !important;
     left: 0 !important;
     right: auto !important;
 }
 
 /* ===== فوکوس و دسترسی‌پذیری ===== */
-input:focus,
-select:focus,
-textarea:focus {
+#projectRegistrationApp input:focus, #projectRegistrationApp select:focus, #projectRegistrationApp textarea:focus {
     outline: 2px solid #009ef7 !important;
     outline-offset: 2px;
     box-shadow: 0 0 0 4px rgba(0, 158, 247, 0.1) !important;
 }
 
-button:focus {
+#projectRegistrationApp button:focus {
     outline: 2px solid #009ef7 !important;
     outline-offset: 2px;
 }
 
 /* ===== بهبود خوانایی ===== */
-.form-label {
+#projectRegistrationApp .form-label {
     font-weight: 600;
     color: #3f4254;
     margin-bottom: 6px;
 }
 
-.form-text {
+#projectRegistrationApp .form-text {
     font-size: 12px;
     color: #7e8299;
     margin-top: 3px;
 }
 
-.required::after {
+#projectRegistrationApp .required::after {
     content: " *";
     color: #f1416c;
 }
@@ -848,59 +842,57 @@ button:focus {
 
 /* ===== Responsive ===== */
 @media (max-width: 1200px) {
-    .equipment-list {
+    #projectRegistrationApp .equipment-list {
         grid-template-columns: repeat(4, 1fr);
     }
 }
 
 @media (max-width: 768px) {
-    .section-title {
+    #projectRegistrationApp .section-title {
         flex-wrap: wrap;
     }
 
-        .section-title .btn {
+        #projectRegistrationApp .section-title .btn {
             width: 100%;
             margin-top: 10px;
         }
 
-    .time-card-header {
+    #projectRegistrationApp .time-card-header {
         flex-direction: column;
         gap: 8px;
     }
 
     /* در موبایل row می‌تواند wrap شود */
-    .time-basic-info .row {
+    #projectRegistrationApp .time-basic-info .row {
         flex-wrap: wrap;
     }
 
-    .time-basic-info .col-md-2,
-    .time-basic-info .col-md-3 {
+    #projectRegistrationApp .time-basic-info .col-md-2, #projectRegistrationApp .time-basic-info .col-md-3 {
         width: 100%;
     }
 
-    .time-card-info {
+    #projectRegistrationApp .time-card-info {
         font-size: 11px;
         padding: 4px;
     }
 
-    .equipment-list {
+    #projectRegistrationApp .equipment-list {
         grid-template-columns: repeat(2, 1fr);
     }
 
-    .video-list {
+    #projectRegistrationApp .video-list {
         grid-template-columns: 1fr;
     }
 
-    .team-role-column {
+    #projectRegistrationApp .team-role-column {
         flex: 0 0 155px;
     }
 
-    .team-columns-wrapper {
+    #projectRegistrationApp .team-columns-wrapper {
         gap: 8px;
     }
 
-    .participant-item,
-    .equipment-item {
+    #projectRegistrationApp .participant-item, #projectRegistrationApp .equipment-item {
         flex-direction: column;
         align-items: flex-start;
         gap: 6px;
@@ -911,14 +903,14 @@ button:focus {
 /*CSS New Photo*/
 
 /* ===== فرم عکس‌ها - فشرده ===== */
-.photo-inline-form {
+#projectRegistrationApp .photo-inline-form {
     background: #f9f9f9;
     border: 1px solid #e4e6ef;
     border-radius: 8px;
     padding: 10px 12px; /* کمتر از قبل */
 }
 
-    .photo-inline-form .form-label {
+    #projectRegistrationApp .photo-inline-form .form-label {
         font-size: 11px;
         margin-bottom: 3px;
         white-space: nowrap;
@@ -926,47 +918,45 @@ button:focus {
         text-overflow: ellipsis;
     }
 
-    .photo-inline-form .form-control,
-    .photo-inline-form .form-select {
+    #projectRegistrationApp .photo-inline-form .form-control, #projectRegistrationApp .photo-inline-form .form-select {
         height: 34px;
         font-size: 12px;
         padding: 3px 8px;
     }
 
-    .photo-inline-form textarea.form-control {
+    #projectRegistrationApp .photo-inline-form textarea.form-control {
         height: auto; /* textarea ارتفاع آزاد */
         min-height: 58px;
         resize: vertical;
     }
 
-    .photo-inline-form .select2-container--default
+    #projectRegistrationApp .photo-inline-form .select2-container--default
     .select2-selection--single {
         height: 34px !important;
         font-size: 12px;
     }
 
-        .photo-inline-form .select2-container--default
+        #projectRegistrationApp .photo-inline-form .select2-container--default
         .select2-selection--single
         .select2-selection__rendered {
             line-height: 32px !important;
             padding-right: 8px;
         }
 
-        .photo-inline-form .select2-container--default
+        #projectRegistrationApp .photo-inline-form .select2-container--default
         .select2-selection--single
         .select2-selection__arrow {
             height: 32px !important;
         }
 
-    .photo-inline-form .input-group .btn {
+    #projectRegistrationApp .photo-inline-form .input-group .btn {
         padding: 3px 10px;
         font-size: 12px;
     }
 
 /* ===== responsive عکس‌ها ===== */
 @media (max-width: 768px) {
-    .photo-inline-form .col-md-2,
-    .photo-inline-form .col-md-3 {
+    #projectRegistrationApp .photo-inline-form .col-md-2, #projectRegistrationApp .photo-inline-form .col-md-3 {
         width: 50%;
     }
 }
@@ -974,14 +964,14 @@ button:focus {
 
 /*CSS New Album*/
 /* ===== فرم آلبوم - فشرده ===== */
-.album-inline-form {
+#projectRegistrationApp .album-inline-form {
     background: #f9f9f9;
     border: 1px solid #e4e6ef;
     border-radius: 8px;
     padding: 10px 12px;
 }
 
-    .album-inline-form .form-label {
+    #projectRegistrationApp .album-inline-form .form-label {
         font-size: 11px;
         margin-bottom: 3px;
         white-space: nowrap;
@@ -989,33 +979,32 @@ button:focus {
         text-overflow: ellipsis;
     }
 
-    .album-inline-form .form-control,
-    .album-inline-form .form-select {
+    #projectRegistrationApp .album-inline-form .form-control, #projectRegistrationApp .album-inline-form .form-select {
         height: 34px;
         font-size: 12px;
         padding: 3px 8px;
     }
 
-    .album-inline-form textarea.form-control {
+    #projectRegistrationApp .album-inline-form textarea.form-control {
         height: auto;
         min-height: 52px;
         resize: vertical;
     }
 
-    .album-inline-form .select2-container--default
+    #projectRegistrationApp .album-inline-form .select2-container--default
     .select2-selection--single {
         height: 34px !important;
         font-size: 12px;
     }
 
-        .album-inline-form .select2-container--default
+        #projectRegistrationApp .album-inline-form .select2-container--default
         .select2-selection--single
         .select2-selection__rendered {
             line-height: 32px !important;
             padding-right: 8px;
         }
 
-        .album-inline-form .select2-container--default
+        #projectRegistrationApp .album-inline-form .select2-container--default
         .select2-selection--single
         .select2-selection__arrow {
             height: 32px !important;
@@ -1023,21 +1012,20 @@ button:focus {
 
 /* ===== responsive آلبوم ===== */
 @media (max-width: 768px) {
-    .album-inline-form .col-md-2,
-    .album-inline-form .col-md-3 {
+    #projectRegistrationApp .album-inline-form .col-md-2, #projectRegistrationApp .album-inline-form .col-md-3 {
         width: 50%;
     }
 }
 /* ══════════════════════════════════════════════════════════
    لاگ‌ها
    ══════════════════════════════════════════════════════════ */
-.log-container {
+#projectRegistrationApp .log-container {
     max-height: 500px;
     overflow-y: auto;
     padding: 0;
 }
 
-.log-card {
+#projectRegistrationApp .log-card {
     background: #fff;
     border: 1px solid #e9ecef;
     border-radius: 8px;
@@ -1047,17 +1035,17 @@ button:focus {
     transition: all 0.2s;
 }
 
-    .log-card:hover {
+    #projectRegistrationApp .log-card:hover {
         box-shadow: 0 2px 8px rgba(0,0,0,0.08);
         border-color: #dee2e6;
     }
 
-    .log-card:last-child {
+    #projectRegistrationApp .log-card:last-child {
         margin-bottom: 0;
     }
 
-    .log-card::before {
-        content: '';
+    #projectRegistrationApp .log-card::before {
+        content: "";
         position: absolute;
         right: 0;
         top: 0;
@@ -1067,30 +1055,30 @@ button:focus {
     }
 
     /* رنگ‌بندی بر اساس نوع لاگ */
-    .log-card.log-info::before {
+    #projectRegistrationApp .log-card.log-info::before {
         background: #3b82f6;
     }
 
-    .log-card.log-warning::before {
+    #projectRegistrationApp .log-card.log-warning::before {
         background: #f59e0b;
     }
 
-    .log-card.log-error::before {
+    #projectRegistrationApp .log-card.log-error::before {
         background: #ef4444;
     }
 
-    .log-card.log-success::before {
+    #projectRegistrationApp .log-card.log-success::before {
         background: #10b981;
     }
 
-.log-header {
+#projectRegistrationApp .log-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
     margin-bottom: 8px;
 }
 
-.log-type {
+#projectRegistrationApp .log-type {
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -1100,27 +1088,27 @@ button:focus {
     border-radius: 4px;
 }
 
-    .log-type.log-info {
+    #projectRegistrationApp .log-type.log-info {
         background: #dbeafe;
         color: #1e40af;
     }
 
-    .log-type.log-warning {
+    #projectRegistrationApp .log-type.log-warning {
         background: #fef3c7;
         color: #b45309;
     }
 
-    .log-type.log-error {
+    #projectRegistrationApp .log-type.log-error {
         background: #fee2e2;
         color: #b91c1c;
     }
 
-    .log-type.log-success {
+    #projectRegistrationApp .log-type.log-success {
         background: #d1fae5;
         color: #065f46;
     }
 
-.log-date {
+#projectRegistrationApp .log-date {
     font-size: 11px;
     color: #868e96;
     display: flex;
@@ -1128,14 +1116,14 @@ button:focus {
     gap: 4px;
 }
 
-.log-text {
+#projectRegistrationApp .log-text {
     font-size: 13px;
     color: #495057;
     line-height: 1.6;
     margin-bottom: 10px;
 }
 
-.log-footer {
+#projectRegistrationApp .log-footer {
     display: flex;
     align-items: center;
     gap: 4px;
@@ -1143,20 +1131,20 @@ button:focus {
     color: #adb5bd;
 }
 
-    .log-footer i {
+    #projectRegistrationApp .log-footer i {
         font-size: 10px;
     }
 
 /* ══════════════════════════════════════════════════════════
    پیامک‌ها
    ══════════════════════════════════════════════════════════ */
-.sms-container {
+#projectRegistrationApp .sms-container {
     max-height: 500px;
     overflow-y: auto;
     padding: 0;
 }
 
-.sms-card {
+#projectRegistrationApp .sms-card {
     background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
     border: 1px solid #e9ecef;
     border-radius: 10px;
@@ -1166,16 +1154,16 @@ button:focus {
     transition: all 0.2s;
 }
 
-    .sms-card:hover {
+    #projectRegistrationApp .sms-card:hover {
         box-shadow: 0 4px 12px rgba(0,0,0,0.1);
         transform: translateY(-2px);
     }
 
-    .sms-card:last-child {
+    #projectRegistrationApp .sms-card:last-child {
         margin-bottom: 0;
     }
 
-.sms-header {
+#projectRegistrationApp .sms-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -1184,7 +1172,7 @@ button:focus {
     border-bottom: 1px dashed #dee2e6;
 }
 
-.sms-type-badge {
+#projectRegistrationApp .sms-type-badge {
     display: inline-flex;
     align-items: center;
     gap: 5px;
@@ -1196,29 +1184,29 @@ button:focus {
     color: #1565c0;
 }
 
-.sms-status {
+#projectRegistrationApp .sms-status {
     font-size: 11px;
     padding: 3px 8px;
     border-radius: 4px;
     font-weight: 600;
 }
 
-    .sms-status.status-sent {
+    #projectRegistrationApp .sms-status.status-sent {
         background: #d1fae5;
         color: #065f46;
     }
 
-    .sms-status.status-pending {
+    #projectRegistrationApp .sms-status.status-pending {
         background: #fef3c7;
         color: #b45309;
     }
 
-    .sms-status.status-failed {
+    #projectRegistrationApp .sms-status.status-failed {
         background: #fee2e2;
         color: #b91c1c;
     }
 
-.sms-phone {
+#projectRegistrationApp .sms-phone {
     display: flex;
     align-items: center;
     gap: 6px;
@@ -1230,11 +1218,11 @@ button:focus {
     text-align: right;
 }
 
-    .sms-phone i {
+    #projectRegistrationApp .sms-phone i {
         color: #17a2b8;
     }
 
-.sms-text {
+#projectRegistrationApp .sms-text {
     background: #fff;
     border: 1px solid #e9ecef;
     border-radius: 6px;
@@ -1247,7 +1235,7 @@ button:focus {
     overflow-y: auto;
 }
 
-.sms-meta {
+#projectRegistrationApp .sms-meta {
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
@@ -1255,13 +1243,13 @@ button:focus {
     color: #6c757d;
 }
 
-.sms-meta-item {
+#projectRegistrationApp .sms-meta-item {
     display: flex;
     align-items: center;
     gap: 4px;
 }
 
-    .sms-meta-item i {
+    #projectRegistrationApp .sms-meta-item i {
         font-size: 10px;
         color: #adb5bd;
     }
@@ -1269,7 +1257,7 @@ button:focus {
 /* ══════════════════════════════════════════════════════════
    Empty State
    ══════════════════════════════════════════════════════════ */
-.empty-hint {
+#projectRegistrationApp .empty-hint {
     text-align: center;
     padding: 40px 20px;
     color: #adb5bd;
@@ -1280,64 +1268,63 @@ button:focus {
    Responsive
    ══════════════════════════════════════════════════════════ */
 @media (max-width: 768px) {
-    .log-container,
-    .sms-container {
+    #projectRegistrationApp .log-container, #projectRegistrationApp .sms-container {
         max-height: 400px;
     }
 
-    .sms-meta {
+    #projectRegistrationApp .sms-meta {
         flex-direction: column;
         gap: 6px;
         align-items: flex-start;
     }
 }
 /* نمایش هدر به صورت ۳ بخش: عنوان - وسط - دکمه */
-.card-header {
+#projectRegistrationApp .card-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
 }
 
-    .card-header .card-title {
+    #projectRegistrationApp .card-header .card-title {
         flex: 0 0 auto;
     }
 
-    .card-header .card-toolbar-center {
+    #projectRegistrationApp .card-header .card-toolbar-center {
         flex: 1 1 auto;
         text-align: center;
     }
 
-    .card-header .card-toolbar {
+    #projectRegistrationApp .card-header .card-toolbar {
         flex: 0 0 auto;
     }
 
 /* در صورت تسویه، المان مخفی می‌شود */
-.card-toolbar-center.d-none {
+#projectRegistrationApp .card-toolbar-center.d-none {
     display: none !important;
 }
 
 
 /* بخش‌های Collapsible */
-.time-sections-wrapper {
+#projectRegistrationApp .time-sections-wrapper {
     display: flex;
     flex-direction: column;
     gap: 12px;
 }
 
-.collapsible-section {
+#projectRegistrationApp .collapsible-section {
     border: 1px solid #e4e6ef;
     border-radius: 8px;
     background: #f9f9f9;
     transition: all 0.2s ease;
 }
 
-    .collapsible-section.section-enabled {
+    #projectRegistrationApp .collapsible-section.section-enabled {
         background: #ffffff;
         border-color: #3699FF;
         box-shadow: 0 0 0 2px rgba(54, 153, 255, 0.1);
     }
 
-.section-header {
+#projectRegistrationApp .section-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -1346,13 +1333,13 @@ button:focus {
     user-select: none;
 }
 
-.section-header-right {
+#projectRegistrationApp .section-header-right {
     display: flex;
     align-items: center;
     gap: 10px;
 }
 
-.btn-section-toggle {
+#projectRegistrationApp .btn-section-toggle {
     width: 28px;
     height: 28px;
     border-radius: 6px;
@@ -1366,21 +1353,21 @@ button:focus {
     transition: all 0.2s ease;
 }
 
-    .btn-section-toggle:hover:not(:disabled) {
+    #projectRegistrationApp .btn-section-toggle:hover:not(:disabled) {
         background: #e4e6ef;
         color: #3699FF;
     }
 
-    .btn-section-toggle:disabled {
+    #projectRegistrationApp .btn-section-toggle:disabled {
         opacity: 0.3;
         cursor: not-allowed;
     }
 
-    .btn-section-toggle i {
+    #projectRegistrationApp .btn-section-toggle i {
         transition: transform 0.2s ease;
     }
 
-.section-title {
+#projectRegistrationApp .section-title {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -1388,28 +1375,28 @@ button:focus {
     color: #181c32;
 }
 
-    .section-title i {
+    #projectRegistrationApp .section-title i {
         color: #7e8299;
         font-size: 16px;
     }
 
-.section-enabled .section-title i {
+#projectRegistrationApp .section-enabled .section-title i {
     color: #3699FF;
 }
 
-.section-body {
+#projectRegistrationApp .section-body {
     padding: 0 16px 16px 16px;
     border-top: 1px solid #e4e6ef;
     margin-top: 0;
 }
 
 /* Switch استایل */
-.form-check-custom {
+#projectRegistrationApp .form-check-custom {
     padding-right: 0;
     min-height: auto;
 }
 
-    .form-check-custom .form-check-input {
+    #projectRegistrationApp .form-check-custom .form-check-input {
         width: 40px;
         height: 22px;
         cursor: pointer;
@@ -1417,18 +1404,18 @@ button:focus {
         background-color: #e4e6ef;
     }
 
-        .form-check-custom .form-check-input:checked {
+        #projectRegistrationApp .form-check-custom .form-check-input:checked {
             background-color: #50cd89;
         }
 
-    .form-check-custom .form-check-label {
+    #projectRegistrationApp .form-check-custom .form-check-label {
         font-size: 12px;
         margin-right: 8px;
         cursor: pointer;
     }
 
 /* کارت اصلی تایم */
-.time-card-header {
+#projectRegistrationApp .time-card-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -1438,11 +1425,11 @@ button:focus {
     color: white;
 }
 
-.time-card-actions .btn {
+#projectRegistrationApp .time-card-actions .btn {
     margin-right: 6px;
 }
 
-.btn-icon {
+#projectRegistrationApp .btn-icon {
     width: 32px;
     height: 32px;
     padding: 0;
@@ -1453,22 +1440,22 @@ button:focus {
 
 /* Responsive */
 @media (max-width: 768px) {
-    .section-header {
+    #projectRegistrationApp .section-header {
         flex-direction: column;
         align-items: flex-start;
         gap: 10px;
     }
 
-    .form-check-custom {
+    #projectRegistrationApp .form-check-custom {
         align-self: flex-end;
     }
 }
 
-.photo-preview-container {
+#projectRegistrationApp .photo-preview-container {
     position: relative;
 }
 
-.photo-preview-wrapper {
+#projectRegistrationApp .photo-preview-wrapper {
     position: relative;
     border: 1px solid #e1e3ea;
     border-radius: 0.425rem;
@@ -1476,7 +1463,7 @@ button:focus {
     background: #f9f9f9;
 }
 
-.photo-preview-image {
+#projectRegistrationApp .photo-preview-image {
     width: 100%;
     height: 60px;
     object-fit: cover;
@@ -1484,19 +1471,19 @@ button:focus {
     cursor: pointer;
 }
 
-.photo-preview-actions {
+#projectRegistrationApp .photo-preview-actions {
     display: flex;
     gap: 0.25rem;
     margin-top: 0.25rem;
 }
 
-    .photo-preview-actions .btn {
+    #projectRegistrationApp .photo-preview-actions .btn {
         flex: 1;
         padding: 0.25rem 0.5rem;
         font-size: 0.75rem;
     }
 
-.team-member-badge {
+#projectRegistrationApp .team-member-badge {
     display: flex;
     flex-direction: column;
     gap: 4px;
@@ -1507,20 +1494,20 @@ button:focus {
     min-width: 130px;
 }
 
-.badge-top {
+#projectRegistrationApp .badge-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 6px;
 }
 
-.badge-name {
+#projectRegistrationApp .badge-name {
     font-size: 0.82rem;
     font-weight: 600;
     color: #3f4254;
 }
 
-.badge-fee .fee-input {
+#projectRegistrationApp .badge-fee .fee-input {
     width: 100%;
     border: 1px solid #d1d3e0;
     border-radius: 5px;
@@ -1532,12 +1519,12 @@ button:focus {
     background: #fff;
 }
 
-    .badge-fee .fee-input:focus {
+    #projectRegistrationApp .badge-fee .fee-input:focus {
         border-color: #009ef7;
         box-shadow: 0 0 0 2px rgba(0,158,247,0.15);
     }
 /* ===== بخش تیم اجرایی - فشرده و شکیل ===== */
-.team-member-badge {
+#projectRegistrationApp .team-member-badge {
     display: inline-flex;
     flex-direction: column;
     gap: 3px;
@@ -1551,19 +1538,19 @@ button:focus {
     transition: all 0.2s ease;
 }
 
-    .team-member-badge:hover {
+    #projectRegistrationApp .team-member-badge:hover {
         border-color: #009ef7;
         box-shadow: 0 2px 6px rgba(0, 158, 247, 0.12);
     }
 
-.badge-top {
+#projectRegistrationApp .badge-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 4px;
 }
 
-.badge-name {
+#projectRegistrationApp .badge-name {
     font-size: 0.78rem;
     font-weight: 600;
     color: #3f4254;
@@ -1573,7 +1560,7 @@ button:focus {
     flex: 1;
 }
 
-.remove-team-member {
+#projectRegistrationApp .remove-team-member {
     background: transparent;
     border: none;
     color: #a1a5b7;
@@ -1589,16 +1576,16 @@ button:focus {
     flex-shrink: 0;
 }
 
-    .remove-team-member:hover {
+    #projectRegistrationApp .remove-team-member:hover {
         background: #f1416c;
         color: white;
     }
 
-.badge-fee {
+#projectRegistrationApp .badge-fee {
     width: 100%;
 }
 
-    .badge-fee .fee-input {
+    #projectRegistrationApp .badge-fee .fee-input {
         width: 100%;
         border: 1px solid #d1d3e0;
         border-radius: 4px;
@@ -1611,18 +1598,18 @@ button:focus {
         transition: all 0.2s ease;
     }
 
-        .badge-fee .fee-input:focus {
+        #projectRegistrationApp .badge-fee .fee-input:focus {
             border-color: #009ef7;
             box-shadow: 0 0 0 2px rgba(0, 158, 247, 0.1);
         }
 
-        .badge-fee .fee-input::placeholder {
+        #projectRegistrationApp .badge-fee .fee-input::placeholder {
             color: #b5b5c3;
             font-size: 0.7rem;
         }
 
 /* Container تیم اجرایی */
-.team-members-container {
+#projectRegistrationApp .team-members-container {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
@@ -1631,85 +1618,85 @@ button:focus {
 
 /* ریسپانسیو */
 @media (max-width: 768px) {
-    .team-member-badge {
+    #projectRegistrationApp .team-member-badge {
         min-width: 100px;
         max-width: 130px;
         font-size: 0.75rem;
     }
 
-    .badge-name {
+    #projectRegistrationApp .badge-name {
         font-size: 0.75rem;
     }
 
-    .badge-fee .fee-input {
+    #projectRegistrationApp .badge-fee .fee-input {
         font-size: 0.7rem;
         padding: 2px 4px;
     }
 }
 
 @media (max-width: 576px) {
-    .team-member-badge {
+    #projectRegistrationApp .team-member-badge {
         min-width: 90px;
         max-width: 120px;
     }
 }
 
 /* ===== تایم‌لاین وضعیت پروژه و مراحل آماده‌سازی (پورت از AddEditProject_Old) ===== */
-.status-step {
+#projectRegistrationApp .status-step {
     transition: all 0.3s ease;
 }
 
-.status-step:hover .status-circle {
+#projectRegistrationApp .status-step:hover .status-circle {
     transform: scale(1.15);
 }
 
-.status-step.active .status-circle {
+#projectRegistrationApp .status-step.active .status-circle {
     width: 65px !important;
     height: 65px !important;
     box-shadow: 0 4px 20px rgba(0,0,0,0.25) !important;
     animation: pulse-ring 2s infinite;
 }
 
-.status-step.active h6 {
+#projectRegistrationApp .status-step.active h6 {
     font-size: 1.05rem;
     font-weight: 700 !important;
     color: #181C32 !important;
 }
 
-.status-step.completed .status-circle {
+#projectRegistrationApp .status-step.completed .status-circle {
     background: #50CD89 !important;
 }
 
-.status-step.completed .status-circle span {
+#projectRegistrationApp .status-step.completed .status-circle span {
     color: white !important;
 }
 
-.worker-step {
+#projectRegistrationApp .worker-step {
     transition: all 0.3s ease;
 }
 
-.worker-step:hover .status-circle {
+#projectRegistrationApp .worker-step:hover .status-circle {
     transform: scale(1.15);
 }
 
-.worker-step.active .status-circle {
+#projectRegistrationApp .worker-step.active .status-circle {
     width: 65px !important;
     height: 65px !important;
     box-shadow: 0 4px 20px rgba(0,0,0,0.25) !important;
     animation: pulse-ring 2s infinite;
 }
 
-.worker-step.active h6 {
+#projectRegistrationApp .worker-step.active h6 {
     font-size: 1.05rem;
     font-weight: 700 !important;
     color: #181C32 !important;
 }
 
-.worker-step.completed .status-circle {
+#projectRegistrationApp .worker-step.completed .status-circle {
     background: #50CD89 !important;
 }
 
-.worker-step.completed .status-circle span {
+#projectRegistrationApp .worker-step.completed .status-circle span {
     color: white !important;
 }
 
@@ -1721,4 +1708,487 @@ button:focus {
     50% {
         box-shadow: 0 4px 20px rgba(0,0,0,0.25), 0 0 0 15px rgba(62, 151, 255, 0);
     }
+}
+
+
+/* =====================================================================
+   Project Registration V4 — desktop + mobile, direction-aware design.
+   All rules are scoped to this page; no global master page overrides.
+   ===================================================================== */
+#projectRegistrationApp {
+    --pr-primary: #4659d7;
+    --pr-primary-dark: #3548bd;
+    --pr-text: #1b2b49;
+    --pr-muted: #71829e;
+    --pr-line: #dfe7f2;
+    --pr-soft: #f6f8fd;
+    --pr-green: #12a46b;
+    --pr-danger: #e35064;
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1.75;
+    color: var(--pr-text);
+    direction: rtl;
+    min-width: 0;
+    width: 100%;
+    padding: 18px clamp(10px, 1.35vw, 24px) 50px;
+    box-sizing: border-box;
+}
+#projectRegistrationApp *, #projectRegistrationApp *::before, #projectRegistrationApp *::after {box-sizing:border-box}
+#projectRegistrationApp :focus-visible {outline:2px solid #5377f0;outline-offset:2px}
+#projectRegistrationApp .d-none {display:none !important}
+#projectRegistrationApp .pr-hero,
+#projectRegistrationApp .pr-section-nav,
+#projectRegistrationApp #kt_content_container {max-width:1660px;margin-inline:auto;min-width:0}
+#projectRegistrationApp .pr-hero {display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:14px;flex-wrap:wrap}
+#projectRegistrationApp .pr-hero-title {display:flex;align-items:center;gap:12px;min-width:0}
+#projectRegistrationApp .pr-hero-icon {height:44px;width:44px;display:grid;place-items:center;border-radius:13px;background:#edf0ff;color:var(--pr-primary);flex:none;font-size:19px}
+#projectRegistrationApp .pr-hero h1 {font-size:19px;font-weight:850;line-height:1.55;color:#172442;margin:0}
+#projectRegistrationApp .pr-hero p {color:var(--pr-muted);font-size:11px;margin:2px 0 0;line-height:1.8}
+#projectRegistrationApp .pr-mode-badge {border-radius:9px;background:#eff5ff;border:1px solid #e0e9ff;color:#4463a9;padding:7px 12px;font-size:11px;font-weight:750;white-space:nowrap}
+#projectRegistrationApp .pr-section-nav {position:sticky;top:63px;z-index:55;display:flex;align-items:center;justify-content:space-between;gap:12px;background:rgba(255,255,255,.97);border:1px solid var(--pr-line);border-radius:13px;padding:9px 11px;margin-bottom:16px;box-shadow:0 9px 27px #1e335a0b;backdrop-filter:blur(8px)}
+#projectRegistrationApp .pr-nav-items {display:flex;align-items:center;gap:5px;overflow-x:auto;scrollbar-width:thin;min-width:0;flex:1;padding-block:2px;overscroll-behavior-x:contain}
+#projectRegistrationApp .pr-nav-item {border:0;background:transparent;color:#667793;font-weight:780;font-size:11px;min-height:38px;padding:8px 11px;white-space:nowrap;border-radius:9px;display:inline-flex;align-items:center;gap:7px;transition:background .15s,color .15s}
+#projectRegistrationApp .pr-nav-item:hover,#projectRegistrationApp .pr-nav-item.is-active {color:var(--pr-primary);background:#eef1ff}
+#projectRegistrationApp .pr-nav-item span {font:700 11px Arial,sans-serif;direction:ltr;color:#7c8ba6}
+#projectRegistrationApp .pr-nav-item.is-active span {color:var(--pr-primary)}
+#projectRegistrationApp .pr-nav-save {border:0;border-radius:9px;white-space:nowrap;flex:none;display:inline-flex;align-items:center;gap:8px;min-height:39px;padding:8px 15px;color:#fff;background:var(--pr-primary);font-weight:800;font-size:12px}
+#projectRegistrationApp .pr-nav-save:hover {background:var(--pr-primary-dark)}
+#projectRegistrationApp .pr-nav-save:disabled {opacity:.5}
+#projectRegistrationApp #kt_content_container > .card {background:transparent;border:0;box-shadow:none !important;margin:0;overflow:visible}
+#projectRegistrationApp #kt_content_container > .card > .card-header {padding:0;border:0;min-height:0;background:transparent;margin-bottom:0;box-shadow:none}
+#projectRegistrationApp #divRulesNotify {background:#fff;border:1px solid var(--pr-line);padding:12px 15px;border-radius:12px;margin-bottom:12px;flex-wrap:wrap !important;justify-content:flex-start}
+#projectRegistrationApp #divRulesNotify .action-item {color:var(--pr-primary);font-weight:750}
+#projectRegistrationApp #divRulesNotify .info-item {border-left:1px solid #e4eaf3;padding-left:11px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#projectRegistrationApp #kt_content_container > .card > .card:not(#project-status-time-line) {background:#fff;border:1px solid var(--pr-line);border-radius:15px;box-shadow:0 7px 26px #1c34590a;overflow:visible}
+#projectRegistrationApp #kt_content_container > .card > .card:not(#project-status-time-line) > .card-header {padding:13px 20px;min-height:64px;border-bottom:1px solid #eaf0f7;border-radius:15px 15px 0 0;gap:12px;flex-wrap:wrap;background:#fff}
+#projectRegistrationApp #kt_content_container > .card > .card:not(#project-status-time-line) > .card-header .card-title {margin:0;font-size:15px;font-weight:830;color:#1a2a45}
+#projectRegistrationApp #kt_content_container > .card > .card:not(#project-status-time-line) > .card-body {padding:22px clamp(14px,2.0vw,28px)}
+#projectRegistrationApp #kt_content_container > .card > .card:not(#project-status-time-line) > .card-footer {padding:16px 22px;border-top:1px solid #e9eef6;background:#fff;border-radius:0 0 15px 15px}
+#projectRegistrationApp .card-toolbar-center {min-width:0;flex:1}
+#projectRegistrationApp .card-toolbar-center .badge {font-size:12px!important;padding:9px 12px!important}
+#projectRegistrationApp .section-wrapper {margin-bottom:25px !important;scroll-margin-top:135px;min-width:0}
+#projectRegistrationApp .section-wrapper:last-child {margin-bottom:0!important}
+#projectRegistrationApp .section-title {display:flex;align-items:center;gap:11px;padding:0 0 12px;margin:0 0 14px;border-bottom:1px solid #e8edf4;min-width:0}
+#projectRegistrationApp .section-title h4 {font-size:15px;font-weight:850;color:#1b2944;margin:0!important;line-height:1.6}
+#projectRegistrationApp .section-title .badge {border-radius:8px;padding:6px 10px;white-space:nowrap;font-size:11px;font-weight:800}
+#projectRegistrationApp .section-title > .btn {margin-inline-start:auto!important;margin-inline-end:0!important;border-radius:8px;font-size:12px;font-weight:780;min-height:39px;white-space:nowrap;padding:7px 12px}
+#projectRegistrationApp #save-project-alert-step-3,#projectRegistrationApp #save-project-alert-step-4 {font-size:11px!important;font-weight:700!important;color:#cd5060!important;margin-inline-start:auto!important;line-height:1.65}
+#projectRegistrationApp #pr-step-1 > .card {border:1px solid #e5ebf4;border-radius:12px;background:#fbfcff;margin:0!important;box-shadow:none}
+#projectRegistrationApp #pr-step-1 > .card > .card-body {padding:18px}
+#projectRegistrationApp .form-label {font-size:11.5px;font-weight:780;color:#435571;line-height:1.6;margin-bottom:6px;white-space:normal}
+#projectRegistrationApp .form-text {font-size:10.5px;color:#8795ac}
+#projectRegistrationApp .form-control,#projectRegistrationApp .form-select {min-width:0;max-width:100%;min-height:42px;border-radius:9px;border-color:#d9e2ef;color:#253853;background-color:#fff;padding:8px 11px;font-size:12px;box-shadow:none}
+#projectRegistrationApp textarea.form-control {min-height:75px;resize:vertical;line-height:1.85}
+#projectRegistrationApp .form-control::placeholder {color:#a2afc2}
+#projectRegistrationApp .form-control:focus,#projectRegistrationApp .form-select:focus {border-color:#8898ea;box-shadow:0 0 0 3px #4c62e019!important;outline:none!important}
+#projectRegistrationApp .input-group > :is(.btn,.form-control) {min-height:42px}
+#projectRegistrationApp .input-group > .btn {border-color:#dce6f5!important;border-radius:9px 0 0 9px;color:var(--pr-primary)}
+#projectRegistrationApp .btn {font-size:12px;font-weight:740;line-height:1.5;border-radius:9px}
+#projectRegistrationApp .btn:disabled {opacity:.52;cursor:not-allowed}
+#projectRegistrationApp .btn-success {background:#1ca879;border-color:#1ca879}
+#projectRegistrationApp .btn-success:hover {background:#128861;border-color:#128861}
+#projectRegistrationApp .btn-primary {background:var(--pr-primary);border-color:var(--pr-primary)}
+#projectRegistrationApp .btn-primary:hover {background:var(--pr-primary-dark);border-color:var(--pr-primary-dark)}
+#projectRegistrationApp #div_project_family {position:relative;min-width:0;width:100%;max-width:100%}
+#projectRegistrationApp #div_project_family .family-search-row {display:flex;flex-direction:row;align-items:center;gap:6px;padding:5px;border:1px solid #d8e2ef;border-radius:10px;background:#fff;min-width:0}
+#projectRegistrationApp #div_project_family .family-search-row:focus-within {border-color:#8898ea;box-shadow:0 0 0 3px #4c62e019}
+#projectRegistrationApp #project_familyDisplay {border:0!important;box-shadow:none!important;background:transparent!important;min-height:34px!important;padding:5px 9px!important;flex:1;min-width:0}
+#projectRegistrationApp #project_familySearchButton {background:var(--pr-primary);color:#fff;border:0;min-height:35px;display:inline-flex;gap:6px;align-items:center;justify-content:center;padding:6px 12px;border-radius:7px;flex:none;font-weight:750;font-size:12px}
+#projectRegistrationApp #project_familySearchButton:hover {background:var(--pr-primary-dark)}
+#projectRegistrationApp #div_project_family .popup-box-family {max-width:100%;z-index:100;max-height:280px;overflow-y:auto;box-shadow:0 16px 38px #2032541e}
+#projectRegistrationApp #projectTypeSelect + .select2-container {width:100%!important;min-width:0!important;max-width:100%}
+#projectRegistrationApp .select2-container--default .select2-selection--multiple {min-height:42px;border:1px solid #d9e2ef!important;border-radius:9px!important;padding:3px 8px;background:#fff;display:flex;align-items:center}
+#projectRegistrationApp .select2-container--default .select2-selection--single {min-height:42px;border-radius:9px;border-color:#d9e2ef}
+#projectRegistrationApp .select2-container--default .select2-selection--multiple .select2-selection__choice {border:0;background:#edf1ff;color:#4b5bb9;border-radius:6px;padding:4px 7px;font-size:11px}
+#projectRegistrationApp #urgentCheckbox {height:22px;width:42px;cursor:pointer}
+#projectRegistrationApp #ProjectDescription {min-height:86px}
+#projectRegistrationApp #projectTimesSummary {background:#f5f8ff;border:1px solid #e1e8fa;border-radius:11px;padding:10px 12px;margin:0 0 13px;min-width:0}
+#projectRegistrationApp .summary-inner {gap:6px}
+#projectRegistrationApp .sum-group {border:1px solid #e1e8f5;background:#fff;border-radius:7px;max-width:100%;min-width:0;white-space:normal}
+#projectRegistrationApp .sum-item {white-space:normal;overflow-wrap:anywhere;background:#eef2fa;color:#40516e}
+#projectRegistrationApp .sum-divider {display:none}
+#projectRegistrationApp .project-time-card {border:1px solid #dce5f3;box-shadow:0 3px 10px #16305b0c;border-radius:13px;overflow:hidden;margin-bottom:14px;animation:none}
+#projectRegistrationApp .project-time-card:hover {box-shadow:0 6px 18px #16305b13}
+#projectRegistrationApp .project-time-card.active {border-color:#c0ccf8;box-shadow:0 0 0 2px #eef1ff}
+#projectRegistrationApp .time-card-header {background:linear-gradient(106deg,#4a63dc,#6553b6);padding:12px 15px;gap:12px;min-height:61px;display:flex;flex-direction:row;align-items:center;color:#fff;border-radius:12px 12px 0 0}
+#projectRegistrationApp .time-card-number {order:0;flex:none;font-size:14px}
+#projectRegistrationApp .time-card-info {order:1;flex:1;white-space:normal;overflow-wrap:anywhere;font-size:11px;line-height:1.7;text-align:center;min-width:0;opacity:.96;color:#fff}
+#projectRegistrationApp .time-card-info:empty {display:none}
+#projectRegistrationApp .time-card-info .text-muted {color:#ecedff!important}
+#projectRegistrationApp .time-card-actions {order:2;display:flex;gap:7px;flex:none}
+#projectRegistrationApp .time-card-actions .btn {width:34px;min-width:34px;height:34px;min-height:34px;border-radius:8px!important;display:grid;place-items:center;padding:0;margin:0}
+#projectRegistrationApp .time-card-body {padding:14px}
+#projectRegistrationApp .time-basic-info {border:1px solid #e9eef6;background:#f9fbfe;padding:14px;margin-bottom:13px;border-radius:10px}
+#projectRegistrationApp .time-basic-info .row {align-items:stretch;flex-wrap:wrap!important}
+#projectRegistrationApp .time-basic-info .row > [class*="col-"] {min-width:0;flex-shrink:0}
+#projectRegistrationApp .time-basic-info .form-control,#projectRegistrationApp .time-basic-info .form-select {min-height:42px;height:42px;font-size:12px;padding:8px 10px}
+#projectRegistrationApp .time-basic-info .form-label {white-space:normal;text-overflow:clip;overflow:visible;min-height:18px}
+#projectRegistrationApp .time-sections-wrapper {gap:9px;margin-top:10px!important}
+#projectRegistrationApp .collapsible-section {background:#f8fafc;border:1px solid #e3e9f2;border-radius:10px;overflow:hidden}
+#projectRegistrationApp .collapsible-section.section-enabled {border-color:#aabcf8;background:#fff;box-shadow:0 0 0 1px #dae5ff}
+#projectRegistrationApp .section-header {padding:11px 12px;display:flex;flex-direction:row;gap:10px;align-items:center;justify-content:space-between;min-height:55px;cursor:default}
+#projectRegistrationApp .section-header-right {display:flex;gap:9px;align-items:center;min-width:0}
+#projectRegistrationApp .section-header .section-title {padding:0;margin:0!important;border:0;display:flex;gap:7px;min-width:0;font-weight:800;color:#344561;font-size:12px}
+#projectRegistrationApp .section-header .section-title i {font-size:14px;color:#7e91b1}
+#projectRegistrationApp .section-enabled .section-header .section-title i {color:#4659d7}
+#projectRegistrationApp .section-header .btn-section-toggle {width:29px;height:29px;flex:none;color:#7183a1;background:#eef2f8;border-radius:8px}
+#projectRegistrationApp .section-header .btn-section-toggle:disabled {opacity:.5}
+#projectRegistrationApp .section-body {padding:14px;border-top:1px solid #ebeff7;background:#fff}
+#projectRegistrationApp .form-check-custom {display:flex;align-items:center;gap:8px;margin:0;min-width:0;flex:none}
+#projectRegistrationApp .form-check-custom .form-check-input {margin:0;flex:none;width:39px;height:23px;cursor:pointer;box-shadow:none}
+#projectRegistrationApp .form-check-custom .form-check-label {margin:0;font-size:11px;white-space:nowrap}
+#projectRegistrationApp .team-inline-form,#projectRegistrationApp .photo-inline-form,#projectRegistrationApp .album-inline-form {background:#f8fafc;border:1px solid #edf1f7;padding:13px;border-radius:9px}
+#projectRegistrationApp .team-columns-wrapper {display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));overflow:visible;gap:10px;padding:0;align-items:stretch}
+#projectRegistrationApp .team-role-column {min-width:0;width:auto;flex:none;border:1px solid #e1e7f3;border-radius:9px;box-shadow:0 1px 3px #223d5f0b;padding:10px}
+#projectRegistrationApp .team-role-header {font-size:11px;color:#4c55bc;min-height:25px;padding-bottom:5px;margin-bottom:9px;border-bottom:1px solid #aebcf6}
+#projectRegistrationApp .team-member-badge {min-width:0;max-width:none;width:100%;border:1px solid #e3e9f5;border-radius:7px;box-shadow:none;background:#f6f8ff}
+#projectRegistrationApp .team-member-badge:hover {transform:none;box-shadow:0 2px 5px #20335814}
+#projectRegistrationApp .team-member-select {width:100%;max-width:100%;min-height:36px;font-size:11px}
+#projectRegistrationApp .time-section {border:1px solid #e5eaf4}
+#projectRegistrationApp .photo-inline-form .row > *,#projectRegistrationApp .album-inline-form .row > * {min-width:0}
+#projectRegistrationApp .photo-inline-form .form-control,#projectRegistrationApp .photo-inline-form .form-select,#projectRegistrationApp .album-inline-form .form-control,#projectRegistrationApp .album-inline-form .form-select {min-height:39px;height:auto;font-size:12px}
+#projectRegistrationApp .photo-inline-form textarea.form-control,#projectRegistrationApp .album-inline-form textarea.form-control {min-height:75px}
+#projectRegistrationApp .photo-preview-container .btn {min-height:39px;white-space:normal;text-align:center}
+#projectRegistrationApp .photo-tags-container {gap:6px}
+#projectRegistrationApp .photo-tag {background:#ecf3ff;color:#4259ac;border:1px solid #d6e4ff;font-size:11px;max-width:100%;overflow-wrap:anywhere;border-radius:7px;padding:4px 8px}
+#projectRegistrationApp .photo-tag .remove-tag {border:0;background:transparent;color:#bc425b;font-weight:900;padding:0 4px;cursor:pointer;font-size:16px}
+#projectRegistrationApp .video-list {grid-template-columns:repeat(auto-fill,minmax(235px,1fr));margin:0}
+#projectRegistrationApp .video-item {min-width:0;border:1px solid #e2e9f4;border-radius:9px;gap:10px;align-items:center}
+#projectRegistrationApp .video-info {display:flex;gap:8px;align-items:center;min-width:0;flex:1}
+#projectRegistrationApp .video-details {min-width:0;flex:1}
+#projectRegistrationApp .video-details h6 {font-size:12px;margin:0 0 5px;overflow-wrap:anywhere}
+#projectRegistrationApp .video-icon {width:35px;height:35px;flex:none;background:#eef2ff;color:#5669c4;font-size:15px}
+#projectRegistrationApp .video-meta {font-size:10px;gap:5px;white-space:normal}
+#projectRegistrationApp .equipment-list {display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:9px;margin:0}
+#projectRegistrationApp .equipment-item {align-items:center;background:#fffcf6;border:1px solid #f3e8d5;border-top:2px solid #d8a656;max-width:100%}
+#projectRegistrationApp .empty-hint {color:#93a1b7;font-size:12px;line-height:1.8;padding:22px 12px}
+#projectRegistrationApp .empty-state {border:1px dashed #d5dfec;border-radius:12px;background:#fafcff;padding:25px 14px}
+#projectRegistrationApp #div-step-3,#projectRegistrationApp #div-step-4 {min-width:0}
+#projectRegistrationApp #div-step-3 > [class*="col"],#projectRegistrationApp #div-step-4 > [class*="col"] {min-width:0}
+#projectRegistrationApp #div-step-3 .card,#projectRegistrationApp #div-step-4 .card {border:1px solid #e2e9f4;border-radius:11px;overflow:hidden;box-shadow:none;background:#fff}
+#projectRegistrationApp #div-step-3 .card-header,#projectRegistrationApp #div-step-4 .card-header {min-height:57px;padding:12px 15px;display:flex;align-items:center;flex-direction:row;justify-content:space-between;gap:10px;border-bottom:1px solid #ebeff5}
+#projectRegistrationApp #div-step-3 .card-title,#projectRegistrationApp #div-step-4 .card-title {font-size:13px;font-weight:800;margin:0}
+#projectRegistrationApp #div-step-3 .card-header button,#projectRegistrationApp #div-step-4 .card-header button {min-width:37px;min-height:37px;padding:7px 10px;display:inline-flex;align-items:center;justify-content:center}
+#projectRegistrationApp #div-step-3 .card-body,#projectRegistrationApp #div-step-4 .card-body {padding:16px}
+#projectRegistrationApp .invoice-list,#projectRegistrationApp .payment-list {padding:0;margin:0;list-style:none}
+#projectRegistrationApp .invoice-list > li,#projectRegistrationApp .payment-list > li {gap:8px;min-width:0;flex-wrap:wrap;line-height:1.8;border-color:#edf1f7!important}
+#projectRegistrationApp .invoice-list > li > div:first-child,#projectRegistrationApp .payment-list > li > div:first-child {min-width:0;overflow-wrap:anywhere}
+#projectRegistrationApp .invoice-summary,#projectRegistrationApp .payment-summary {background:#f8faff;border:1px solid #e5ebf6;border-radius:10px;padding:12px;margin-top:12px!important}
+#projectRegistrationApp .summary-row {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 3px;font-size:12px;color:#596b88}
+#projectRegistrationApp .summary-row + .summary-row {border-top:1px dashed #e5eaf4}
+#projectRegistrationApp .summary-row.total {font-weight:850;color:#1d3151;font-size:13px}
+#projectRegistrationApp .log-container,#projectRegistrationApp .sms-container {max-height:400px;overflow-y:auto;overscroll-behavior-y:contain;scrollbar-width:thin}
+#projectRegistrationApp .log-card,#projectRegistrationApp .sms-card {margin-bottom:9px;border-radius:9px;box-shadow:none}
+#projectRegistrationApp .log-card::before {right:0}
+#projectRegistrationApp .log-text,#projectRegistrationApp .sms-text {overflow-wrap:anywhere;white-space:pre-wrap}
+#projectRegistrationApp .shortcut-helper {bottom:19px;left:17px;z-index:70}
+#projectRegistrationApp .shortcut-helper > .btn {border-radius:10px;box-shadow:0 5px 15px #24375215}
+#projectRegistrationApp .shortcut-guide {border:1px solid var(--pr-line);box-shadow:0 14px 40px #20335524;z-index:71}
+#projectRegistrationApp .modal-header {background:#fff;border-bottom:1px solid #e9eef5;color:#1b2b49;padding:16px 19px}
+#projectRegistrationApp .modal-title {color:#1b2b49;font-weight:850;font-size:15px}
+#projectRegistrationApp .modal-content {border:1px solid #e1e7f2;box-shadow:0 20px 60px #18233e25;border-radius:13px;overflow:hidden}
+#projectRegistrationApp .modal-header .btn-close {filter:none;opacity:.55}
+#projectRegistrationApp .modal-body {padding:18px}
+#projectRegistrationApp .modal-footer {padding:13px 18px;display:flex;gap:8px;border-top:1px solid #e8ecf5}
+#projectRegistrationApp #modalInvoiceDetail .modal-dialog {max-width:min(850px,95vw)}
+#projectRegistrationApp #invoiceDetailBody {overflow-x:auto}
+#projectRegistrationApp .log-card .log-header {gap:10px;flex-wrap:wrap}
+#projectRegistrationApp #project-status-time-line {background:#fff;border:1px solid var(--pr-line);border-radius:13px;box-shadow:0 5px 20px #24395c0d;margin-bottom:14px!important;overflow:hidden}
+#projectRegistrationApp #project-status-time-line > .card-body {padding:14px 16px 18px!important}
+#projectRegistrationApp #status_tabs {justify-content:flex-start!important;flex-wrap:nowrap!important;gap:8px;overflow-x:auto;scrollbar-width:thin;margin-bottom:14px!important;padding-bottom:4px}
+#projectRegistrationApp #status_tabs .nav-link {display:flex;align-items:center;gap:5px;white-space:nowrap;min-height:39px;background:#f4f6fb;color:#50607c;font-size:11px;font-weight:780;border-radius:8px;border:1px solid #e5eaf4}
+#projectRegistrationApp #status_tabs .nav-link.active {background:#ebefff;border-color:#c9d3fd;color:var(--pr-primary);box-shadow:none}
+#projectRegistrationApp #project_status_timeline,#projectRegistrationApp #photo_status_timeline,#projectRegistrationApp #film_status_timeline,#projectRegistrationApp #album_status_timeline {display:flex!important;justify-content:flex-start!important;align-items:flex-start!important;gap:10px;padding:10px 0 15px;overflow-x:auto;scrollbar-width:thin;min-height:115px;overscroll-behavior-x:contain}
+#projectRegistrationApp .status-step,#projectRegistrationApp [class*="worker-step_"] {flex:0 0 124px!important;min-width:124px;cursor:pointer;min-height:100px;position:relative;z-index:1}
+#projectRegistrationApp .status-step h6,#projectRegistrationApp [class*="worker-step_"] h6 {font-size:11px;line-height:1.6;overflow-wrap:anywhere}
+#projectRegistrationApp .status-step.active .status-circle,#projectRegistrationApp [class*="worker-step_"].active .status-circle {width:54px!important;height:54px!important;animation:none}
+#projectRegistrationApp .status-circle {width:45px!important;height:45px!important;box-shadow:0 2px 7px #132a4419!important}
+#projectRegistrationApp .pr-mobile-save {display:none}
+
+/* Dynamic Bootstrap modals are appended directly to body by project JS. */
+#videoModal .modal-dialog {max-width:min(800px,calc(100vw - 24px));margin-inline:auto}
+#equipmentModal .modal-dialog {max-width:min(540px,calc(100vw - 24px));margin-inline:auto}
+#videoModal .modal-content,#equipmentModal .modal-content {border-radius:13px;border:1px solid #e1e8f3;overflow:hidden;box-shadow:0 24px 50px #243b6429}
+#videoModal .modal-header,#equipmentModal .modal-header {background:#fff;color:#233350;border-bottom:1px solid #e8ecf4;padding:16px 19px}
+#videoModal .modal-title,#equipmentModal .modal-title {font-weight:850;color:#243450;font-size:15px}
+#videoModal .modal-header .btn-close,#equipmentModal .modal-header .btn-close {filter:none}
+#videoModal .modal-body,#equipmentModal .modal-body {padding:18px}
+#videoModal .modal-footer,#equipmentModal .modal-footer {border-top:1px solid #e8ecf4;padding:12px 18px}
+#videoModal .form-control,#videoModal .form-select,#equipmentModal .form-control,#equipmentModal .form-select {min-height:41px;border-radius:9px;border-color:#d8e1ee;font-size:12px;max-width:100%;min-width:0}
+#videoModal textarea.form-control,#equipmentModal textarea.form-control {min-height:87px}
+#videoModal .form-label,#equipmentModal .form-label {font-weight:750;color:#435571;font-size:11px}
+
+@media (max-width:1199px) {
+ #projectRegistrationApp .time-basic-info .col-md-2 {width:33.33333%}
+ #projectRegistrationApp .time-basic-info .col-md-3 {width:50%}
+ #projectRegistrationApp #kt_content_container > .card > .card:not(#project-status-time-line) > .card-body {padding:18px}
+ #projectRegistrationApp .team-columns-wrapper {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:850px) {
+ #projectRegistrationApp {padding:12px 10px 85px}
+ #projectRegistrationApp .pr-section-nav {top:59px;gap:6px;padding:6px;margin-bottom:11px}
+ #projectRegistrationApp .pr-nav-item {font-size:10.5px;min-height:35px;padding:6px 9px}
+ #projectRegistrationApp .pr-nav-save {min-height:36px;padding:7px 10px}
+ #projectRegistrationApp #kt_content_container > .card > .card:not(#project-status-time-line) > .card-body {padding:15px}
+ #projectRegistrationApp #pr-step-1 > .card > .card-body {padding:13px}
+ #projectRegistrationApp .pr-hero h1 {font-size:17px}
+ #projectRegistrationApp .pr-hero p {font-size:10.5px}
+ #projectRegistrationApp #div-step-3 > .col-md-6,#projectRegistrationApp #div-step-4 > .col-md-6 {width:100%}
+ #projectRegistrationApp .team-columns-wrapper {grid-template-columns:repeat(2,minmax(0,1fr))}
+ #projectRegistrationApp .section-wrapper {scroll-margin-top:120px}
+}
+@media (max-width:767px) {
+ #projectRegistrationApp .pr-nav-save {display:none}
+ #projectRegistrationApp .pr-nav-items {width:100%}
+ #projectRegistrationApp #kt_content_container > .card > .card:not(#project-status-time-line) > .card-header {padding:12px 13px}
+ #projectRegistrationApp .section-title {flex-wrap:wrap;gap:7px;align-items:center}
+ #projectRegistrationApp .section-title h4 {font-size:14px}
+ #projectRegistrationApp .section-title > .btn {width:auto;margin-inline-start:auto!important;font-size:11px;min-height:35px}
+ #projectRegistrationApp #pr-step-1 .row > .col-md-4 {width:100%}
+ #projectRegistrationApp .time-card-header {flex-wrap:wrap;justify-content:space-between;gap:8px;padding:11px 12px}
+ #projectRegistrationApp .time-card-number {order:0}
+ #projectRegistrationApp .time-card-actions {order:1;margin-inline-start:auto}
+ #projectRegistrationApp .time-card-info {flex:0 0 100%;order:2;text-align:right;padding:0;font-size:10px}
+ #projectRegistrationApp .time-card-body {padding:9px}
+ #projectRegistrationApp .time-basic-info {padding:10px}
+ #projectRegistrationApp .time-basic-info .row > [class*="col-"] {width:50%}
+ #projectRegistrationApp .time-basic-info .row > .col-md-3 {width:50%}
+ #projectRegistrationApp .section-header {padding:10px;min-height:50px}
+ #projectRegistrationApp .section-header .section-title {font-size:12px!important}
+ #projectRegistrationApp .section-body {padding:10px}
+ #projectRegistrationApp .photo-inline-form .row > .col-md-2,
+ #projectRegistrationApp .album-inline-form .row > .col-md-2 {width:50%;max-width:50%}
+ #projectRegistrationApp .photo-inline-form .row > .col-md-6,
+ #projectRegistrationApp .photo-inline-form .row > .col-md-3 {width:100%;max-width:100%}
+ #projectRegistrationApp .team-columns-wrapper {grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ #projectRegistrationApp #div-step-3 .card-body,#projectRegistrationApp #div-step-4 .card-body {padding:12px}
+ #projectRegistrationApp .pr-mobile-save {display:flex;align-items:center;justify-content:space-between;gap:10px;position:fixed;bottom:0;right:0;left:0;padding:10px 15px max(10px,env(safe-area-inset-bottom));background:#fff;border-top:1px solid #dce5f3;box-shadow:0 -7px 30px #1d315d17;z-index:105}
+ #projectRegistrationApp .pr-mobile-save-label {display:flex;flex-direction:column;gap:1px;min-width:0;color:#354967;font-size:11px}
+ #projectRegistrationApp .pr-mobile-save-label strong {font-size:12px}
+ #projectRegistrationApp .pr-mobile-save-label small {font-size:10px;color:#8c9bb2}
+ #projectRegistrationApp .pr-mobile-save-button {min-width:126px;min-height:44px;border:0;border-radius:9px;background:var(--pr-primary);color:#fff;font-size:12px;font-weight:850;display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
+ #projectRegistrationApp .pr-mobile-save-button:disabled {opacity:.5}
+ #projectRegistrationApp .shortcut-helper {bottom:85px;left:13px}
+ #projectRegistrationApp #project-status-time-line > .card-body {padding:12px!important}
+ #projectRegistrationApp .log-container,#projectRegistrationApp .sms-container {max-height:350px}
+ #projectRegistrationApp .modal-dialog {width:auto;margin:10px auto;max-width:calc(100vw - 24px)!important}
+ #projectRegistrationApp .modal-body {max-height:calc(100dvh - 180px);overflow-y:auto}
+ #projectRegistrationApp .modal-footer {position:sticky;bottom:0;background:#fff;z-index:2}
+ #videoModal .modal-dialog,#equipmentModal .modal-dialog {max-width:calc(100vw - 24px)!important;margin:12px auto}
+ #videoModal .modal-body,#equipmentModal .modal-body {max-height:calc(100dvh - 165px);overflow-y:auto}
+}
+@media (max-width:420px) {
+ #projectRegistrationApp {padding-inline:8px}
+ #projectRegistrationApp .pr-hero-icon {width:39px;height:39px;font-size:17px}
+ #projectRegistrationApp .pr-hero h1 {font-size:15px}
+ #projectRegistrationApp .pr-hero p {font-size:10px}
+ #projectRegistrationApp .pr-mode-badge {font-size:10px;padding:5px 8px}
+ #projectRegistrationApp .section-title h4 {font-size:13px}
+ #projectRegistrationApp .section-title .badge {font-size:10px;padding:5px 7px}
+ #projectRegistrationApp .time-basic-info .row > [class*="col-"] {width:100%}
+ #projectRegistrationApp .photo-inline-form .row > .col-md-2,
+ #projectRegistrationApp .album-inline-form .row > .col-md-2 {width:100%;max-width:100%}
+ #projectRegistrationApp .team-columns-wrapper {grid-template-columns:minmax(0,1fr)}
+ #projectRegistrationApp .equipment-list {grid-template-columns:repeat(2,minmax(0,1fr))}
+ #projectRegistrationApp .pr-mobile-save-label small {display:none}
+ #projectRegistrationApp .pr-mobile-save-button {min-width:120px}
+ #projectRegistrationApp .section-header .form-check-custom .form-check-label {font-size:10px}
+}
+@media(prefers-reduced-motion:reduce) {
+ #projectRegistrationApp * {animation:none!important;scroll-behavior:auto!important;transition:none!important}
+}
+
+/* Keep the project workspace at full available width inside the master flex layout. */
+#projectRegistrationApp .d-flex-column-auto,
+#projectRegistrationApp #kt_content_container {width:100%;min-width:0;}
+
+@media (max-width:850px) {
+ /* Project code and urgent switch must not squeeze into narrow columns. */
+ #projectRegistrationApp #pr-step-1 .col-8,
+ #projectRegistrationApp #pr-step-1 .col-4 {width:100%;max-width:100%}
+ #projectRegistrationApp #pr-step-1 .col-4 .form-check-custom {align-items:center;justify-content:flex-start;min-height:33px;gap:10px}
+}
+
+
+/* =======================================================================
+   V4.1 — Simplified top layout, restored readable project status timeline.
+   Functional status controls and all existing IDs / API calls are retained.
+   ======================================================================= */
+#projectRegistrationApp .pr-hero { margin-bottom:18px; }
+#projectRegistrationApp .pr-status-heading {display:flex;justify-content:space-between;align-items:center;gap:10px 20px;flex-wrap:wrap;margin-bottom:16px;padding:4px 0 12px;border-bottom:1px solid #edf0f6;}
+#projectRegistrationApp .pr-status-heading-title {display:flex;gap:9px;align-items:center;color:#172744;font-size:15px;font-weight:850;}
+#projectRegistrationApp .pr-status-heading-title i {display:inline-grid;place-items:center;color:#4659d7;background:#edf0ff;border-radius:9px;width:32px;height:32px;}
+#projectRegistrationApp .pr-status-heading small {color:#75839d;font-size:11.5px;font-weight:500;line-height:1.7;}
+#projectRegistrationApp #project-status-time-line > .card-body {padding:18px 22px 20px!important;}
+/* The status tabs below select *which* workflow is displayed, not the page sections. */
+#projectRegistrationApp #status_tabs {border-bottom:1px solid #edf0f6;padding-bottom:11px!important;margin-bottom:21px!important;}
+#projectRegistrationApp #status_tabs .nav-link {padding:8px 16px!important;min-height:38px;font-size:12px;border-radius:9px;}
+#projectRegistrationApp #status_tabs .nav-link.active {background:#4659d7;color:#fff;border-color:#4659d7;box-shadow:0 3px 9px rgba(70,89,215,.15);}
+#projectRegistrationApp #status_tabs .nav-link.active i {color:#fff;}
+#projectRegistrationApp #project_status_timeline,
+#projectRegistrationApp #photo_status_timeline,
+#projectRegistrationApp #film_status_timeline,
+#projectRegistrationApp #album_status_timeline {
+  display:flex!important;
+  align-items:flex-start!important;
+  justify-content:space-between!important;
+  gap:8px!important;
+  padding:10px 2px 19px!important;
+  min-height:123px;
+  overflow-x:auto!important;
+  scrollbar-width:thin;
+  scroll-snap-type:x proximity;
+}
+#projectRegistrationApp #project_status_timeline > .status-step,
+#projectRegistrationApp #photo_status_timeline > [class*="worker-step_"],
+#projectRegistrationApp #film_status_timeline > [class*="worker-step_"],
+#projectRegistrationApp #album_status_timeline > [class*="worker-step_"] {
+  flex:1 0 132px!important;
+  min-width:132px!important;
+  min-height:110px!important;
+  display:flex!important;
+  align-items:center!important;
+  flex-direction:column!important;
+  position:relative;
+  scroll-snap-align:start;
+}
+#projectRegistrationApp #project_status_timeline .status-circle,
+#projectRegistrationApp #photo_status_timeline .status-circle,
+#projectRegistrationApp #film_status_timeline .status-circle,
+#projectRegistrationApp #album_status_timeline .status-circle {
+  width:58px!important;
+  height:58px!important;
+  flex:0 0 58px!important;
+  border:4px solid #fff!important;
+  border-radius:100%!important;
+  margin-bottom:14px!important;
+  box-shadow:0 4px 10px rgba(33,49,88,.17)!important;
+  transform:scale(1)!important;
+  transition:transform .2s, box-shadow .2s!important;
+}
+#projectRegistrationApp #project_status_timeline .status-step.active .status-circle,
+#projectRegistrationApp #photo_status_timeline [class*="worker-step_"].active .status-circle,
+#projectRegistrationApp #film_status_timeline [class*="worker-step_"].active .status-circle,
+#projectRegistrationApp #album_status_timeline [class*="worker-step_"].active .status-circle {
+  transform:scale(1.16)!important;
+  box-shadow:0 5px 19px rgba(33,49,88,.3),0 0 0 4px #e8eeff!important;
+  animation:none!important;
+}
+#projectRegistrationApp #project_status_timeline .status-step h6,
+#projectRegistrationApp #photo_status_timeline [class*="worker-step_"] h6,
+#projectRegistrationApp #film_status_timeline [class*="worker-step_"] h6,
+#projectRegistrationApp #album_status_timeline [class*="worker-step_"] h6 {
+  font-size:12px!important;
+  font-weight:750!important;
+  line-height:1.65!important;
+  max-width:145px;
+  margin-inline:auto;
+  overflow-wrap:normal!important;
+  text-align:center;
+}
+#projectRegistrationApp #project_status_timeline .status-step.active h6,
+#projectRegistrationApp #photo_status_timeline [class*="worker-step_"].active h6,
+#projectRegistrationApp #film_status_timeline [class*="worker-step_"].active h6,
+#projectRegistrationApp #album_status_timeline [class*="worker-step_"].active h6 {font-weight:900!important;color:#172442!important;}
+/* Existing dynamic background & progress lines are positioned through centers of the badges. */
+#projectRegistrationApp #project_status_timeline > .position-absolute,
+#projectRegistrationApp #photo_status_timeline > .position-absolute,
+#projectRegistrationApp #film_status_timeline > .position-absolute,
+#projectRegistrationApp #album_status_timeline > .position-absolute {
+  top:39px!important;
+  transform:translateY(-50%)!important;
+  border-radius:100px;
+  height:5px!important;
+}
+@media(max-width:767px) {
+  #projectRegistrationApp #project-status-time-line > .card-body {padding:13px!important;}
+  #projectRegistrationApp .pr-status-heading {align-items:flex-start;gap:4px;margin-bottom:12px;}
+  #projectRegistrationApp .pr-status-heading-title {font-size:13px;}
+  #projectRegistrationApp .pr-status-heading small {font-size:10.5px;}
+  #projectRegistrationApp #status_tabs {margin-bottom:12px!important;}
+  #projectRegistrationApp #status_tabs .nav-link {font-size:11px;padding:7px 11px!important;}
+  #projectRegistrationApp #project_status_timeline > .status-step,
+  #projectRegistrationApp #photo_status_timeline > [class*="worker-step_"],
+  #projectRegistrationApp #film_status_timeline > [class*="worker-step_"],
+  #projectRegistrationApp #album_status_timeline > [class*="worker-step_"] {flex:0 0 130px!important;min-width:130px!important;}
+  #projectRegistrationApp #project_status_timeline .status-circle,
+  #projectRegistrationApp #photo_status_timeline .status-circle,
+  #projectRegistrationApp #film_status_timeline .status-circle,
+  #projectRegistrationApp #album_status_timeline .status-circle {width:54px!important;height:54px!important;flex-basis:54px!important;}
+}
+
+
+/* ============================================================
+   V4.2: Invoice details modal only. No shared modal overrides.
+   Mobile-first, scoped to the existing project registration modal.
+   ============================================================ */
+#projectRegistrationApp #modalInvoiceDetail .modal-dialog {width:calc(100% - 24px);max-width:860px;margin:12px auto}
+#projectRegistrationApp #modalInvoiceDetail .modal-content {border-radius:16px;border:1px solid #e1e7f3;box-shadow:0 25px 70px #1b2b4d32}
+#projectRegistrationApp #modalInvoiceDetail .modal-header {padding:16px;gap:12px}
+#projectRegistrationApp #modalInvoiceDetail .modal-header .btn-close {margin:0 auto 0 0;flex:0 0 auto}
+#projectRegistrationApp #modalInvoiceDetail .pr-invoice-heading {display:flex;align-items:center;gap:11px;min-width:0}
+#projectRegistrationApp #modalInvoiceDetail .pr-invoice-heading-icon {width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:12px;background:#eef1ff;color:#475adc;font-size:18px}
+#projectRegistrationApp #modalInvoiceDetail .pr-invoice-heading .modal-title {font-size:16px;line-height:1.5;margin:0;color:#1f2d4b}
+#projectRegistrationApp #modalInvoiceDetail .pr-invoice-heading p {margin:3px 0 0;color:#7b89a2;font-size:11px}
+#projectRegistrationApp #modalInvoiceDetail .modal-body {padding:14px 14px 20px;max-height:calc(100dvh - 190px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
+#projectRegistrationApp #modalInvoiceDetail .modal-footer {justify-content:space-between;padding:12px 15px;min-height:65px}
+#projectRegistrationApp #modalInvoiceDetail .modal-footer .btn {min-height:39px;border-radius:9px;min-width:82px}
+#projectRegistrationApp #modalInvoiceDetail .pr-invoice-view-note {font-size:11px;color:#8592aa;display:flex;align-items:center;gap:6px}
+#projectRegistrationApp #modalInvoiceDetail .pr-invoice-detail-view {color:#2a3855;font-size:12px}
+#projectRegistrationApp #modalInvoiceDetail .pr-invoice-meta {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:13px}
+#projectRegistrationApp #modalInvoiceDetail .pr-invoice-meta-item {border:1px solid #e4eaf6;border-radius:11px;background:#f8faff;padding:12px;display:flex;flex-direction:column;gap:6px;min-width:0}
+#projectRegistrationApp #modalInvoiceDetail .pr-invoice-meta-item > span {color:#7988a3;font-size:11px}
+#projectRegistrationApp #modalInvoiceDetail .pr-invoice-meta-item > strong {font-weight:850;font-size:14px;color:#253455;text-align:right;overflow-wrap:anywhere}
+#projectRegistrationApp #modalInvoiceDetail .pr-invoice-notes {border:1px solid #e7ebf4;background:#fff;padding:12px 13px;border-radius:11px;margin-bottom:15px}
+#projectRegistrationApp #modalInvoiceDetail .pr-invoice-notes > span {color:#7585a2;font-size:11px;font-weight:700}
+#projectRegistrationApp #modalInvoiceDetail .pr-invoice-notes p {font-size:12px;line-height:1.9;margin:5px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+#projectRegistrationApp #modalInvoiceDetail .pr-invoice-section-head {display:flex;justify-content:space-between;align-items:center;gap:10px;margin:15px 0 10px}
+#projectRegistrationApp #modalInvoiceDetail .pr-invoice-section-head h6 {font-weight:850;font-size:13px;color:#253455;margin:0}
+#projectRegistrationApp #modalInvoiceDetail .pr-invoice-section-head span {background:#eef1ff;border-radius:20px;color:#4b5bcf;font-weight:800;padding:5px 9px;font-size:10px}
+#projectRegistrationApp #modalInvoiceDetail .pr-invoice-items-wrap {width:100%;min-width:0}
+#projectRegistrationApp #modalInvoiceDetail .pr-invoice-items-table {width:100%;border-collapse:separate;border-spacing:0 9px}
+#projectRegistrationApp #modalInvoiceDetail .pr-invoice-items-table thead {display:none}
+#projectRegistrationApp #modalInvoiceDetail .pr-invoice-items-table tbody tr {display:block;padding:9px 12px;border:1px solid #e3eaf5;border-radius:12px;background:#fff;box-shadow:0 2px 6px #1b315009;margin-bottom:9px}
+#projectRegistrationApp #modalInvoiceDetail .pr-invoice-items-table tbody td {display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:6px 0;min-width:0;border-bottom:1px dashed #edf0f6;line-height:1.75;text-align:left;overflow-wrap:anywhere}
+#projectRegistrationApp #modalInvoiceDetail .pr-invoice-items-table tbody td:last-child {border-bottom:0}
+#projectRegistrationApp #modalInvoiceDetail .pr-invoice-items-table tbody td::before {content:attr(data-label);flex:0 0 auto;font-size:10.5px;color:#7989a5;font-weight:650;text-align:right}
+#projectRegistrationApp #modalInvoiceDetail .pr-invoice-items-table tbody td.pr-invoice-product {font-weight:850;color:#243552}
+#projectRegistrationApp #modalInvoiceDetail .pr-invoice-items-table tbody td.pr-invoice-line-total {font-weight:850;color:#394fd2}
+#projectRegistrationApp #modalInvoiceDetail .pr-invoice-items-table .pr-invoice-table-empty {display:block;text-align:center;color:#8290a9;padding:20px 8px}
+#projectRegistrationApp #modalInvoiceDetail .pr-invoice-items-table .pr-invoice-table-empty::before {display:none}
+#projectRegistrationApp #modalInvoiceDetail .pr-invoice-muted {color:#a6b0c4}
+#projectRegistrationApp #modalInvoiceDetail .pr-invoice-totals {margin-top:17px;padding:6px 14px;border:1px solid #e0e7f3;border-radius:13px;background:#f8faff}
+#projectRegistrationApp #modalInvoiceDetail .pr-invoice-total-row {display:flex;justify-content:space-between;align-items:center;gap:9px;padding:10px 0;border-bottom:1px solid #e7ecf5}
+#projectRegistrationApp #modalInvoiceDetail .pr-invoice-total-row span {color:#64738e}
+#projectRegistrationApp #modalInvoiceDetail .pr-invoice-total-row strong {font-size:12px;color:#2c3a58;font-weight:850;white-space:nowrap}
+#projectRegistrationApp #modalInvoiceDetail .pr-invoice-total-row .pr-invoice-discount {color:#df5461}
+#projectRegistrationApp #modalInvoiceDetail .pr-invoice-total-row.pr-invoice-total-final {border-bottom:0;padding:13px 0}
+#projectRegistrationApp #modalInvoiceDetail .pr-invoice-total-final span {color:#213355;font-size:13px;font-weight:850}
+#projectRegistrationApp #modalInvoiceDetail .pr-invoice-total-final strong {color:#0c976d;font-size:16px;font-weight:950}
+#projectRegistrationApp #modalInvoiceDetail .pr-invoice-loading,#projectRegistrationApp #modalInvoiceDetail .pr-invoice-empty {display:flex;gap:10px;align-items:center;justify-content:center;min-height:130px;text-align:center;color:#64738e;font-size:12px}
+#projectRegistrationApp #modalInvoiceDetail .pr-invoice-empty {background:#fff4f4;color:#bf3542;border-radius:11px;min-height:80px;padding:15px}
+@media(min-width:680px) {
+ #projectRegistrationApp #modalInvoiceDetail .modal-header {padding:18px 22px}
+ #projectRegistrationApp #modalInvoiceDetail .modal-body {padding:22px 25px 25px;max-height:calc(100dvh - 215px)}
+ #projectRegistrationApp #modalInvoiceDetail .modal-footer {padding:13px 22px}
+ #projectRegistrationApp #modalInvoiceDetail .pr-invoice-meta {gap:12px}
+ #projectRegistrationApp #modalInvoiceDetail .pr-invoice-meta-item {padding:14px 17px}
+ #projectRegistrationApp #modalInvoiceDetail .pr-invoice-items-wrap {overflow-x:auto}
+ #projectRegistrationApp #modalInvoiceDetail .pr-invoice-items-table {border-collapse:collapse;border-spacing:0}
+ #projectRegistrationApp #modalInvoiceDetail .pr-invoice-items-table thead {display:table-header-group}
+ #projectRegistrationApp #modalInvoiceDetail .pr-invoice-items-table thead th {text-align:right;background:#f1f4fa;color:#52637e;font-weight:800;font-size:11px;padding:12px 10px;white-space:nowrap;border-top:1px solid #e7ecf4;border-bottom:1px solid #e7ecf4}
+ #projectRegistrationApp #modalInvoiceDetail .pr-invoice-items-table thead th:first-child {border-radius:0 9px 9px 0}
+ #projectRegistrationApp #modalInvoiceDetail .pr-invoice-items-table thead th:last-child {border-radius:9px 0 0 9px}
+ #projectRegistrationApp #modalInvoiceDetail .pr-invoice-items-table tbody tr {display:table-row;border:0;box-shadow:none;background:none;margin:0;padding:0}
+ #projectRegistrationApp #modalInvoiceDetail .pr-invoice-items-table tbody td {display:table-cell;text-align:right;padding:13px 10px;border-bottom:1px solid #e8edf5;font-size:11px;vertical-align:middle;max-width:200px}
+ #projectRegistrationApp #modalInvoiceDetail .pr-invoice-items-table tbody td::before {display:none}
+ #projectRegistrationApp #modalInvoiceDetail .pr-invoice-totals {width:min(100%,370px);margin:20px 0 0 auto;padding:7px 16px}
+}
+@media(max-width:380px) {
+ #projectRegistrationApp #modalInvoiceDetail .modal-header {padding:13px 12px}
+ #projectRegistrationApp #modalInvoiceDetail .pr-invoice-heading p {font-size:10px}
+ #projectRegistrationApp #modalInvoiceDetail .pr-invoice-meta {gap:6px}
+ #projectRegistrationApp #modalInvoiceDetail .pr-invoice-meta-item {padding:9px}
+ #projectRegistrationApp #modalInvoiceDetail .pr-invoice-total-final strong {font-size:14px}
 }

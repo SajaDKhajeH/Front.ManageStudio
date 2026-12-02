@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/MasPage.Master" AutoEventWireup="true" CodeFile="EditorProcessVideo.aspx.cs" Inherits="EditorProcessVideo" %>
+﻿<%@ Page Title="" Language="C#" MasterPageFile="~/MasPage.Master" AutoEventWireup="true" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="Head" runat="Server">
     <style>
@@ -117,83 +117,79 @@
             margin-top: 0.2rem;
         }
     </style>
+    <link rel="stylesheet" href="assets/css/studio-v3/editor-process-video-v3.css?v=4" />
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="Server">
-    <div class="d-flex-column-auto flex-fill">
+    <div class="ev3-page" id="ev3-page" dir="rtl">
         <div id="kt_content_container">
-            <div class="card">
-                <div class="card-body pt-0">
-                    <div class="container mt-5">
-                        <div class="row mb-3">
-                            <div class="col-md-2">
-                                <input type="text" id="filterInput" class="form-control" placeholder="جستجو...">
+            <header class="ev3-titlebar">
+                <div class="ev3-title">
+                    <span class="ev3-icon" aria-hidden="true">▦</span>
+                    <div><h1>آماده‌سازی فیلم‌های پروژه</h1><p class="ev3-subtitle">پیگیری مراحل تدوین، فیلم‌های پروژه و ثبت لاگ</p></div>
+                </div>
+                <span class="ev3-chip">مراحل قابل تنظیم از اطلاعات پایه</span>
+            </header>
+            <section class="ev3-card ev3-filters" aria-label="فیلتر پروژه‌ها">
+                <div class="ev3-heading">
+                    <div><strong>فیلتر پروژه‌ها</strong><small>شرایط موردنظر را انتخاب و اعمال کنید</small></div>
+                    <button type="button" class="btn btn-sm btn-light ev3-mobile-toggle" id="ev3-mobile-more" aria-expanded="false">فیلترهای بیشتر</button>
+                </div>
+                <div class="ev3-filter-layout">
+                    <div class="ev3-field ev3-search-field">
+                        <label for="filterInput">جستجو</label>
+                        <input id="filterInput" class="form-control" type="search" autocomplete="off" placeholder="کد پروژه یا عنوان مشتری را وارد کنید" onkeydown="if(event.key==='Enter'){event.preventDefault();reloadPageAsync();}" />
+                    </div>
+                    <div class="ev3-field ev3-family-field">
+                        <label for="videoProcess_familyDisplay">مشتری</label>
+                        <div class="family-selector-container process-customer-picker" id="div_videoProcess_family">
+                            <div class="family-search-row">
+                                <input type="text" class="family-display form-control" id="videoProcess_familyDisplay" placeholder="نام یا شماره موبایل مشتری..." autocomplete="off" dir="rtl" />
+                                <button type="button" class="select-button" id="videoProcess_familyButton" aria-label="جستجوی مشتری"><i class="fas fa-search" aria-hidden="true"></i><span>جستجو</span></button>
+                                <button type="button" class="btn remove-family-btn" id="videoProcess_familyRemoveButton" aria-label="پاک کردن مشتری انتخاب‌شده" hidden><i class="fas fa-times" aria-hidden="true"></i></button>
                             </div>
-                            <div class="col-md-2">
-                                <%--  <select id="filter_Family" data-dropdown-parent="#kt_post" data-control="select2" class="form-select form-select-solid select2-hidden-accessible" data-placeholder="انتخاب مشتری">
-                                </select>--%>
-
-                                <div class="family-selector-container" id="div_videoProcess_family">
-                                    <div class="family-display" id="videoProcess_familyDisplay">انتخاب مشتری</div>
-                                    <button class="select-button" id="videoProcess_familyButton">انتخاب</button>
-                                    <button class="btn remove-family-btn" id="videoProcess_familyRemoveButton">
-                                        <i class="fas fa-times"></i>
-                                        <!-- آیکون ضربدر -->
-                                    </button>
-                                    <div class="popup-box-family" id="videoProcess_familypopupBox">
-                                        <div class="search-container">
-                                            <input type="text" placeholder="جستجوی مشتری..." id="videoProcess_familysearchBox">
-                                        </div>
-                                        <ul class="family-list" id="videoProcess_familyList">
-                                            <!-- داده‌ها از دیتابیس اضافه می‌شود -->
-                                        </ul>
-                                    </div>
-                                </div>
-
-
+                            <div class="popup-box-family" id="videoProcess_familypopupBox">
+                                <div class="search-container" hidden><input type="text" id="videoProcess_familysearchBox" autocomplete="off" tabindex="-1" /></div>
+                                <ul class="family-list" id="videoProcess_familyList" role="listbox" aria-label="نتایج جستجوی مشتری"></ul>
                             </div>
-                            <div class="col-md-2">
-                                <select id="filter_Causer">
-                                </select>
-                            </div>
-                            <div class="col-md-2">
-                                <button id="filterBtn" onclick="reloadPageAsync();" class="btn btn-bg-warning w-100">اعمال فیلتر</button>
-                            </div>
-                        </div>
-                        <div class="row mb-3">
-                            <div class="col-md-2">
-                                <select id="filter_Editor">
-                                </select>
-                            </div>
-                            <div class="col-md-4">
-                                <div class="d-flex flex-stack" style="margin: 3px">
-                                    <label class="form-check form-switch form-check-custom form-check-solid">
-                                        <span class="form-check-label fw-bold text-dark">روز گذشته از ماندن در آخرین مرحله:</span>
-                                        <input type="text" id="filter_DayPastFromLastStep" class="form-control" placeholder="تعداد روز">
-                                    </label>
-                                </div>
-
-                            </div>
-                            <div class="col-md-2">
-                                <div class="d-flex flex-stack" style="margin: 3px">
-                                    <label class="form-check form-switch form-check-custom form-check-solid">
-                                        <input id="filter_ProjectForce" class="form-check-input" type="checkbox" />
-                                        <span class="form-check-label fw-bold text-dark">انجام فوری</span>
-                                    </label>
-                                </div>
-                            </div>
-
                         </div>
                     </div>
-                    <div class="row mt-3">
-                        <div class="kanban-board">
-                            <div id="kanban-container" class="d-flex gap-3 w-100"></div>
-                        </div>
-                        <%--<button class="btn btn-sm btn-light w-100 mt-2" onclick="openSMSModal()">ارسال پیامک</button>--%>
+                    <div class="ev3-field ev3-search-actions">
+                        <label aria-hidden="true">&nbsp;</label>
+                        <button type="button" id="filterBtn" onclick="reloadPageAsync();" class="ev3-apply">✓ اعمال فیلتر</button>
+                    </div>
+                    <div class="ev3-field ev3-filter-optional">
+                        <label for="filter_Causer">ثبت‌کننده</label><select id="filter_Causer" class="form-select"><option value="">همه ثبت‌کنندگان</option></select>
+                    </div>
+                    <div class="ev3-field ev3-filter-optional ev3-editor-wrapper">
+                        <label for="filter_Editor">تدوینگر</label><select id="filter_Editor" class="form-select"><option value="">همه تدوینگرها</option></select>
+                    </div>
+                    <div class="ev3-field ev3-filter-optional">
+                        <label for="filter_DayPastFromLastStep">روزهای سپری‌شده در مرحله فعلی</label>
+                        <input type="number" min="0" step="1" id="filter_DayPastFromLastStep" class="form-control" placeholder="مثلاً ۵ روز" />
+                    </div>
+                    <div class="ev3-field ev3-filter-optional">
+                        <label>وضعیت پروژه</label>
+                        <div class="ev3-checkrow"><span>فقط پروژه‌های فوری</span><input id="filter_ProjectForce" type="checkbox" aria-label="فقط پروژه‌های فوری" /></div>
+                    </div>
+                    <div class="ev3-field ev3-filter-optional">
+                        <label>زمان تحویل</label>
+                        <div class="ev3-checkrow"><span>تاریخ تحویل فیلم گذشته</span><input id="ev3-only-overdue" type="checkbox" aria-label="فقط پروژه‌هایی که تاریخ تحویل فیلم آنها گذشته" /></div>
                     </div>
                 </div>
+                <p class="ev3-hint">مرتب‌سازی و تعداد نمایش هر مرحله مستقل است. سرستون هر مرحله ثابت است؛ جابه‌جایی پروژه‌ها تابع دسترسی‌های فعلی کاربر است.</p>
+            </section>
+            <div id="ev3-api-warning" class="ev3-warning" role="status" hidden></div>
+            <div class="ev3-no-steps" id="ev3-no-steps" hidden>
+                <strong>هنوز مرحله‌ای برای آماده‌سازی فیلم تعریف نشده است</strong>
+                <p>از منوی «اطلاعات پایه ← مراحل آماده‌سازی فیلم» مراحل موردنیازتان را تعریف کنید، سپس به این صفحه بازگردید.</p>
+            </div>
+            <div class="ev3-board-wrap" aria-label="کانبان آماده‌سازی فیلم">
+                <div class="kanban-board"><div id="kanban-container" class="d-flex gap-3 w-100"></div></div>
+                <div class="ev3-board-caption"><span id="ev3-stage-summary"></span> · برای دیدن ستون‌های بیشتر، کانبان را افقی حرکت دهید.</div>
             </div>
         </div>
     </div>
+
     <div class="modal fade" id="smsModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
@@ -257,7 +253,7 @@
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">توضیحات پروژه</h5>
+                    <h5 class="modal-title">لاگ‌ها و توضیحات تدوینگر</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
@@ -275,8 +271,8 @@
                     </table>
 
                     <div class="mt-4">
-                        <label for="newLogText" class="form-label">افزودن توضیح جدید:</label>
-                        <textarea id="newLogText" rows="3" class="form-control" placeholder="توضیح جدید را وارد کنید..."></textarea>
+                        <label for="newLogText" class="form-label">ثبت لاگ جدید:</label>
+                        <textarea id="newLogText" rows="3" class="form-control" placeholder="توضیح تدوینگر یا اقدام انجام‌شده را بنویسید..."></textarea>
                         <button onclick="addLogEntry(this);" class="btn btn-primary mt-2">افزودن</button>
                     </div>
                 </div>
@@ -341,8 +337,6 @@
         let kanbanData = {};
         let statuses = [];
         $(document).ready(function () {
-            $("#master_PageTitle").text("آماده سازی فیلم ها");
-
             //const kanbanData = {
             //    readyForDesign: [
             //        { id: 1, title: 'پروژه پهلوان', family: 'پهلوان', date: '1402/04/01', urgent: false, debt: true },
@@ -942,7 +936,7 @@
             const defaultOption = '<option value="">انتخاب تدوینگر</option>';
             await ajaxGet('/User/GetAllEditors', function (items) {
                 let options = items.map(item =>
-                    `<option value='${item.id}'>${item.title}</option>`
+                    `<option value='${escapeHtml(item.id)}'>${escapeHtml(item.title)}</option>`
                 ).join('');
                 $('#filter_Editor').html(defaultOption + options);
             });
@@ -1004,7 +998,7 @@
             }
 
             let familyId = params.get("familyId");
-            setupFamilySelector(
+            setupProcessFamilyFilter(
                 'videoProcess_family',
                 familyId);
 
@@ -1358,4 +1352,6 @@
     </script>
 
 
+    <script src="assets/js/studio-v3/process-family-filter-v4.js?v=4"></script>
+    <script src="assets/js/studio-v3/editor-process-video-v3.js?v=4"></script>
 </asp:Content>

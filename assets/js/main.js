@@ -3,7 +3,7 @@
     return String(str).replace(/[۰-۹]/g, d => fa.indexOf(d));
 }
 function PersianCurrencyFormatted(amount) {
-    return convertEnglishToPersianNumbers((new Intl.NumberFormat().format(amount)).toString())
+    return convertEnglishToPersianNumbers((new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 }).format(amount)).toString())
 };
 function convertPersianToEnglishNumbers(persianNumber) {
     const persianDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
@@ -20,13 +20,27 @@ function convertPersianToEnglishNumbers(persianNumber) {
     return englishNumber;
 };
 function convertEnglishToPersianNumbers(englishNumber) {
-    if (!englishNumber) {
-        return "-";
-    }
-    const persianDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
-    return englishNumber.replace(/\d/g, (digit) => persianDigits[digit]);
-};
+    if (englishNumber == null) return '';
 
+    return String(englishNumber).replace(
+        /[0-9]/g,
+        function (digit) {
+            return '۰۱۲۳۴۵۶۷۸۹'[digit];
+        }
+    );
+}
+
+/*
+ * Shared HTML escape (FE-HIGH-01). Use it for every API / user value that goes into an HTML string
+ * (.html(), innerHTML, insertAdjacentHTML, '<option>…'). Safe in element text and quoted attribute values,
+ * never inside inline event handlers (onclick="…") — use data-* attributes there.
+ */
+function escapeHtml(value) {
+    return String(value == null ? '' : value).replace(/[&<>"'`]/g, function (ch) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;' }[ch];
+    });
+}
+function escapeAttr(value) { return escapeHtml(value); }
 
 
 
@@ -67,7 +81,7 @@ function formatPopoverText(text) {
 
 function CurrencyFormatted(number) {
     // تبدیل عدد به فرمت 3 رقم 3 رقم جداشده با کاما
-    return number.toLocaleString("en-US");
+    return Number(number).toLocaleString("en-US", { maximumFractionDigits: 0 });
 }
 
 

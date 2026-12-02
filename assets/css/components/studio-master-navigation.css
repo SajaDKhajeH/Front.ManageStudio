@@ -1,0 +1,63 @@
+@charset "UTF-8";
+/* Studio global navigation / responsive header V4. Scoped to original Master IDs. */
+#menu_div.studio-nav-ready {padding:8px 8px 18px;direction:rtl;text-align:right;}
+#menu_div .studio-nav-group {margin-bottom:7px;}
+#menu_div .studio-nav-group-toggle,
+#menu_div .studio-nav-route {position:relative;display:flex;align-items:center;gap:10px;width:100%;min-width:0;padding:11px 12px;border:1px solid transparent;border-radius:11px;background:transparent;text-decoration:none;cursor:pointer;font-family:inherit;text-align:right;line-height:1.6;transition:background .18s,border-color .18s,color .18s;}
+#menu_div .studio-nav-group-toggle {color:#aebbd1;font-size:12.5px;font-weight:750;}
+#menu_div .studio-nav-route {color:#aab7d0;font-size:12px;font-weight:550;}
+#menu_div .studio-nav-group-toggle:hover,#menu_div .studio-nav-route:hover {background:rgba(106,125,184,.16);color:#fff;}
+#menu_div .studio-nav-group.is-open>.studio-nav-group-toggle {background:rgba(106,125,184,.17);color:#f7faff;}
+#menu_div .studio-nav-route.studio-nav-active {background:rgba(66,112,235,.22)!important;border-color:rgba(107,149,250,.32);color:#fff!important;font-weight:800;}
+#menu_div .studio-nav-route.studio-nav-active:before {content:"";position:absolute;inset-inline-start:3px;top:22%;height:56%;width:3px;border-radius:5px;background:#6197ff;}
+#menu_div .studio-nav-group-toggle .menu-title,#menu_div .studio-nav-route .menu-title {flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere;text-align:right;color:inherit!important;}
+#menu_div .studio-nav-group-toggle .menu-icon,#menu_div .studio-nav-route .menu-icon {width:23px;min-width:23px;display:inline-flex;align-items:center;justify-content:center;flex:none;color:inherit;}
+#menu_div .studio-nav-group-toggle .menu-icon i,#menu_div .studio-nav-route .menu-icon i {font-size:16px;}
+#menu_div .studio-nav-group-toggle .studio-nav-chevron {width:12px;min-width:12px;transition:transform .18s;opacity:.75;text-align:center;}
+#menu_div .studio-nav-group.is-open .studio-nav-chevron {transform:rotate(180deg);}
+#menu_div .studio-nav-submenu {display:none;padding:4px 5px 9px 0;margin:2px 13px 8px 3px;border-right:1px solid rgba(159,183,231,.24);}
+#menu_div .studio-nav-group.is-open>.studio-nav-submenu {display:block;}
+#menu_div .studio-nav-submenu[hidden] {display:none!important;}
+#menu_div .studio-nav-submenu .studio-nav-route {padding:9px 10px;font-size:11.7px;min-height:39px;}
+#menu_div .studio-nav-submenu .studio-nav-route .menu-icon {width:17px;min-width:17px;opacity:.86;}
+#menu_div .studio-nav-submenu .studio-nav-route .menu-icon i {font-size:13px;}
+#menu_div .studio-nav-separator {font-size:10px;color:#8193b6;padding:12px 13px 7px;letter-spacing:.1px;}
+#menu_div .studio-nav-group-toggle:focus-visible,#menu_div .studio-nav-route:focus-visible {outline:2px solid #74aaff;outline-offset:2px;}
+/* Keep the existing header buttons and event handlers; only their layout changes on mobile. */
+#kt_header .studio-header-actions-bar .btn {white-space:nowrap;}
+#kt_header .studio-header-actions-bar [hidden],#kt_header .studio-header-tools [hidden] {display:none!important;}
+@media (max-width:991.98px) {
+ body#kt_body {--kt-header-height-tablet-and-mobile:112px;}
+ #kt_header {height:auto!important;min-height:112px!important;}
+ #kt_header > .container-fluid {display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:5px 8px!important;min-height:0;padding:7px 12px 9px!important;}
+ #kt_header .studio-header-empty {display:none!important;}
+ #kt_header .studio-header-content,#kt_header .studio-header-actions {display:contents!important;}
+ #kt_header .studio-header-mobile-toggle {order:0;flex:0 0 auto!important;min-width:35px;margin:0!important;}
+ #kt_header #kt_header_nav {order:1;flex:1 1 auto;min-width:0;max-width:100%;align-items:center!important;}
+ #kt_header #kt_header_nav .page-title {margin:0!important;}
+ #kt_header #master_PageTitle {font-size:13px!important;line-height:1.6;min-width:0;}
+ #kt_header .studio-header-tools {order:2;flex:0 0 auto!important;margin-inline-start:auto;gap:5px;}
+ #kt_header .studio-header-tools .btn {min-height:36px!important;height:36px!important;min-width:36px;padding:5px 9px!important;margin:0!important;display:inline-flex;align-items:center;justify-content:center;}
+ #kt_header .studio-header-tools #btnMyFollowups {width:36px;}
+ #kt_header .studio-header-actions-bar {order:3;flex:1 1 100%;width:100%;min-width:0;max-width:100%;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:5px 0 0!important;padding-top:6px;border-top:1px solid #edf0f6;}
+ #kt_header .studio-header-actions-bar .btn {display:inline-flex;align-items:center;justify-content:center;min-width:0;width:100%;min-height:39px;height:39px;font-size:11px!important;line-height:1.2;border-radius:9px;padding:7px 6px!important;margin:0!important;overflow:hidden;text-overflow:ellipsis;}
+ #kt_header .studio-header-actions-bar .btn i {margin-inline:3px;font-size:12px;}
+ #kt_header .studio-header-actions-bar [hidden] {display:none!important;}
+ #kt_header .studio-header-actions-bar #btnEditRequestModal[style*="display: none"] {display:none!important;}
+ #kt_header .studio-header-actions-bar:not(:has(> button:not([hidden]):not([style*="display: none"]))) {display:none!important;}
+ body#kt_body:not(:has(#divAdminActions > button:not([hidden]):not([style*="display: none"]))) {--kt-header-height-tablet-and-mobile:57px;}
+ body#kt_body:not(:has(#divAdminActions > button:not([hidden]):not([style*="display: none"]))) #kt_header {min-height:57px!important;}
+}
+@media (max-width:599.98px) {
+ body#kt_body {--kt-header-height-tablet-and-mobile:157px;}
+ #kt_header {min-height:157px!important;}
+ #kt_header .studio-header-actions-bar {grid-template-columns:repeat(2,minmax(0,1fr));}
+ #kt_header .studio-header-actions-bar .btn {min-height:40px;height:40px;font-size:11.5px!important;}
+}
+@media (max-width:359.98px) {
+ #kt_header > .container-fluid {padding-inline:8px!important;}
+ #kt_header .studio-header-actions-bar {gap:6px;}
+ #kt_header .studio-header-actions-bar .btn {font-size:10.5px!important;padding-inline:4px!important;}
+ #menu_div .studio-nav-group-toggle,#menu_div .studio-nav-route {padding-inline:9px;}
+}
+@media (prefers-reduced-motion:reduce) {#menu_div .studio-nav-group-toggle,#menu_div .studio-nav-route,#menu_div .studio-nav-chevron {transition:none!important;}}

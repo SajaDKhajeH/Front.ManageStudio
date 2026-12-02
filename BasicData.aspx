@@ -1,7 +1,8 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/MasPage.Master" AutoEventWireup="true" CodeFile="BasicData.aspx.cs" Inherits="AdakStudio.BasicData" %>
+﻿<%@ Page Title="" Language="C#" MasterPageFile="~/MasPage.Master" AutoEventWireup="true" %>
 
 <asp:Content ID="Content2" ContentPlaceHolderID="Head" runat="Server">
-    <link href="assets/css/components/HallCalendar.css?v=<%Response.Write(Constants.Version); %>" rel="stylesheet" />
+    <link href="assets/css/components/booking-patterns.css?v=1.1" rel="stylesheet" />
+    <link href="assets/css/components/HallCalendar.css?v=<%Response.Write(Constants.Version); %>&amp;hc=2" rel="stylesheet" />
 
     <style>
         .checklist-input {
@@ -160,6 +161,10 @@
 #kt_modal_projecttype_messages .stm-recipient-option { margin: 0; cursor: pointer; position: relative; }
 #kt_modal_projecttype_messages .stm-recipient-option input { position: absolute; width: 100%; height: 100%; inset: 0; opacity: 0; cursor: pointer; }
 #kt_modal_projecttype_messages .stm-recipient-option > span { display: flex; align-items: center; justify-content: center; gap: 6px; height: 41px; padding: 7px 12px; border-radius: 9px; color: #6c7e97; background: #f8fafc; font-weight: 700; font-size: 12px; border: 1px solid #e5ebf2; white-space: nowrap; transition: .15s; }
+#kt_modal_projecttype_messages .stm-hours-group[hidden] { display: none; }
+#kt_modal_projecttype_messages .stm-hours-group { display: flex; flex-direction: column; gap: 16px; }
+#kt_modal_projecttype_messages .stm-hours-input { display: flex; align-items: center; gap: 8px; min-width: 200px; font-size: 12px; font-weight: 700; color: #6c7e97; }
+#kt_modal_projecttype_messages .stm-hours-input input { width: 100px; height: 41px; text-align: center; direction: ltr; }
 #kt_modal_projecttype_messages .stm-recipient-option svg { width: 16px; height: 16px; }
 #kt_modal_projecttype_messages .stm-recipient-option input:checked + span { color: #1d5ad2; background: #eff6ff; border-color: #aacbff; box-shadow: inset 0 0 0 1px #e0ebff; }
 #kt_modal_projecttype_messages .stm-recipient-option input:focus-visible + span { outline: 3px solid #93b4ff; outline-offset: 2px; }
@@ -277,70 +282,75 @@
 }
 
 </style>
+    <link href="assets/css/studio-v3/basicdata-v3.css?v=<%Response.Write(Constants.Version); %>" rel="stylesheet" />
 </asp:Content>
 <asp:Content ID="Content1" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
-    <%--<div class="post d-flex flex-column-fluid" id="kt_post">--%>
-    <!--begin::Container-->
-    <div id="kt_content_container" class="container-xxl">
-        <div class="card">
-            <div class="card-body pt-0">
-                <div class="container">
-                    <div class="container mt-5">
-                        <div class="row mb-3">
-                            <div class="col-md-2">
-                                <input type="text" onkeyup="refreshData()" id="filterInput" class="form-control" placeholder="جستجو...">
-                            </div>
-                            <div class="col-md-3">
-                                <select onchange="refreshData()" id="filter_typeId" class="form-select">
-                                </select>
-                            </div>
-                            <%--  <div class="col-md-2">
-                                   <button id="filterBtn" class="btn btn-bg-warning w-100">اعمال فیلتر</button>
-                               </div>--%>
-                            <div class="col-md-3">
-                                <select onchange="loadTableDataBasicData()" id="filter_tagGroupId" class="form-select d-none">
-                                </select>
-                            </div>
-                            <div class="col-md-2">
-                                `
-                                    <button class="btn btn-primary me-2 open-modal-btn" onclick="ResetFeilds()" data-bs-toggle="modal" data-bs-target="#kt_modal_add_customer">افزودن اطلاعات</button>
-                            </div>
-                            <table class="table table-striped table-hover table-bordered">
-                                <thead class="table-primary">
-                                    <tr>
-                                        <th class="min-w-150px">عنوان</th>
-                                        <th class="min-w-150px">اولویت نمایش</th>
-                                        <th class="min-w-130px">وضعیت</th>
-                                        <th class="min-w-130px">عملیات</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="dt_BasicData">
-                                    <!-- داده‌ها به صورت داینامیک اضافه می‌شوند -->
-                                </tbody>
-                            </table>
-
-                            <div class="d-flex justify-content-between align-items-center">
-                                <button id="prevPageBtn" class="btn btn-secondary">صفحه قبل</button>
-                                <span>صفحه فعلی: <span id="pageIndex" class="fw-bold">1</span></span>
-                                <span>تعداد کل رکوردها: <span id="countAllTable" class="fw-bold">0</span></span>
-                                <span>
-                                    <select data-control="select" class="form-select" id="s_pageSize" onchange="loadTableDataBasicData()">
-                                        <%Response.Write(PublicMethod.Pagination()); %>
-                                    </select>
-                                </span>
-                                <button id="nextPageBtn" class="btn btn-secondary">صفحه بعد</button>
-                            </div>
-                        </div>
+    <!-- BasicData V3 — independent redesign; legacy IDs and API methods preserved -->
+    <div id="kt_content_container" class="container-fluid bdv3-shell" dir="rtl">
+        <main id="bdv3-root" class="bdv3-app">
+            <div class="bdv3-topbar">
+                <div class="bdv3-heading">
+                    <span class="bdv3-title-icon" aria-hidden="true">▦</span>
+                    <div>
+                        <h1 class="bdv3-title">مدیریت اطلاعات پایه</h1>
+                        <p class="bdv3-subtitle">مدیریت تنظیمات، وضعیت‌ها، سالن‌ها و داده‌های مرجع آتلیه</p>
                     </div>
                 </div>
+                <button type="button" id="bdv3AddButton" class="btn bdv3-btn-primary open-modal-btn" onclick="ResetFeilds()" data-bs-toggle="modal" data-bs-target="#kt_modal_add_customer">
+                    <span class="bdv3-add-mark" aria-hidden="true">＋</span> افزودن اطلاعات
+                </button>
             </div>
-        </div>
+            <div id="mbp-demo-switch" hidden="hidden"></div>
+            <section id="mbp-toolbar" hidden="hidden" aria-label="تنظیمات نوبت‌دهی سایت"></section>
+            <section class="bdv3-panel bdv3-filter-panel" aria-label="فیلتر اطلاعات پایه">
+                <div class="bdv3-panel-title">
+                    <div class="bdv3-panel-heading"><span class="bdv3-panel-icon" aria-hidden="true">⌕</span><div><strong>جستجو و فیلتر</strong><small>نوع اطلاعات را انتخاب کنید تا عملیات مخصوص همان نوع نمایش داده شود.</small></div></div>
+                    <span class="bdv3-panel-kicker">فیلترها</span>
+                </div>
+                <div class="bdv3-filter-grid">
+                    <div class="bdv3-field bdv3-type-field">
+                        <label for="filter_typeId">نوع اطلاعات پایه</label>
+                        <select onchange="refreshData()" id="filter_typeId" class="form-select"></select>
+                    </div>
+                    <div class="bdv3-field bdv3-search-field">
+                        <label for="filterInput">جستجو در عنوان</label>
+                        <input type="search" oninput="bdv3QueueSearch()" id="filterInput" class="form-control" placeholder="عنوان اطلاعات موردنظر را وارد کنید…" autocomplete="off" />
+                    </div>
+                    <div class="bdv3-field bdv3-tag-filter">
+                        <label for="filter_tagGroupId">گروه تگ</label>
+                        <select onchange="loadTableDataBasicData()" id="filter_tagGroupId" class="form-select d-none"></select>
+                    </div>
+                </div>
+                <div class="bdv3-type-hint" id="bdv3-type-hint" role="note"><span aria-hidden="true">ⓘ</span><span id="bdv3-type-hint-text">برای مشاهده اطلاعات و عملیات وابسته، نوع اطلاعات پایه را مشخص کنید.</span></div>
+            </section>
+            <section class="bdv3-panel bdv3-list-panel" aria-label="فهرست اطلاعات پایه">
+                <div class="bdv3-list-header">
+                    <div class="bdv3-panel-heading"><span class="bdv3-panel-icon" aria-hidden="true">≡</span><div><strong>فهرست اطلاعات</strong><small id="bdv3-list-subtitle">برای ویرایش یا مشاهده عملیات تخصصی هر ردیف از بخش عملیات استفاده کنید.</small></div></div>
+                    <span class="bdv3-count-chip"><strong id="bdv3-count-visual">۰</strong> رکورد</span>
+                </div>
+                <div class="bdv3-table-scroll">
+                    <table class="table bdv3-table" aria-label="فهرست اطلاعات پایه">
+                        <thead><tr><th scope="col">عنوان</th><th scope="col">اولویت نمایش</th><th scope="col">وضعیت</th><th scope="col">عملیات</th></tr></thead>
+                        <tbody id="dt_BasicData"></tbody>
+                    </table>
+                </div>
+                <div id="bdv3-mobile-list" class="bdv3-mobile-list" aria-label="فهرست کارت‌های اطلاعات پایه"></div>
+                <div id="bdv3-empty" class="bdv3-empty" hidden="hidden"><span class="bdv3-empty-icon" aria-hidden="true">▤</span><strong>موردی برای نمایش وجود ندارد</strong><p>برای این نوع اطلاعات پایه هنوز موردی ثبت نشده است یا نتیجه‌ای با جستجوی شما مطابقت ندارد.</p></div>
+                <div class="bdv3-pagination">
+                    <button type="button" id="prevPageBtn" class="btn bdv3-page-button">صفحه قبل</button>
+                    <span class="bdv3-page-label">صفحه <strong id="pageIndex">1</strong></span>
+                    <span class="bdv3-total-label">تعداد کل: <strong id="countAllTable">0</strong></span>
+                    <div class="bdv3-pagesize"><label for="s_pageSize">نمایش</label><select data-control="select" class="form-select" id="s_pageSize" onchange="refreshData()"><%Response.Write(PublicMethod.Pagination()); %></select></div>
+                    <button type="button" id="nextPageBtn" class="btn bdv3-page-button">صفحه بعد</button>
+                </div>
+            </section>
+        </main>
     </div>
     <div class="modal fade" id="kt_modal_add_customer" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered mw-650px">
             <div class="modal-content">
                 <div class="modal-header" id="kt_modal_add_customer_header">
-                    <h2 class="fw-bolder" id="model_basicDataHeader">افزون اطلاعات</h2>
+                    <h2 class="fw-bolder" id="model_basicDataHeader">افزودن اطلاعات</h2>
                     <div id="btn_close" class="btn btn-icon btn-sm btn-active-icon-primary">
                         <span class="svg-icon svg-icon-1">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
@@ -354,6 +364,7 @@
                 </div>
                 <div class="modal-body py-10 px-lg-17">
                     <!--begin::Scroll-->
+                    <div id="bdv3-modal-context" class="bdv3-modal-context" role="note">نوع اطلاعات را انتخاب کنید تا تنظیمات مربوط به آن نمایش داده شود.</div>
                     <div class="scroll-y me-n7 pe-7" id="kt_modal_add_customer_scroll" data-kt-scroll="true" data-kt-scroll-activate="{default: false, lg: true}" data-kt-scroll-max-height="auto" data-kt-scroll-dependencies="#kt_modal_add_customer_header" data-kt-scroll-wrappers="#kt_modal_add_customer_scroll" data-kt-scroll-offset="300px">
                         <div class="d-flex flex-column mb-7 fv-row">
                             <div id="div_typeData">
@@ -470,7 +481,7 @@
                     </div>
                 </div>
                 <div class="modal-footer flex-center">
-                    <button id="btn_submitdata" class="btn btn-primary">
+                    <button type="button" id="btn_submitdata" class="btn btn-primary">
                         <span class="indicator-label">ثبت اطلاعات</span>
                     </button>
                     <button type="reset" id="btncancel" class="btn btn-light me-3">انصراف</button>
@@ -736,6 +747,19 @@
                                             آقا</span></label>
                                 </div>
                             </div>
+                            <div id="stmHoursGroup" class="stm-hours-group" hidden>
+                                <div class="stm-card-divider"></div>
+                                <div class="stm-recipient-group">
+                                    <div class="stm-field-heading">
+                                        <label for="stmSendHours"><strong>زمان ارسال یادآوری</strong></label>
+                                        <span>چند ساعت قبل از نوبت پیامک ارسال شود؟ (۰ = همزمان با شروع نوبت)</span>
+                                    </div>
+                                    <div class="stm-hours-input">
+                                        <input id="stmSendHours" type="number" min="0" max="720" step="1" inputmode="numeric" class="form-control" aria-describedby="stmSendHoursUnit" />
+                                        <span id="stmSendHoursUnit">ساعت زودتر</span>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
 
                         <div class="stm-composer-card">
@@ -818,7 +842,7 @@
         </div>--%>
     <%-- مدال تقویم ساعت کاری سالن --%>
     <!-- Modal: Studio Shift & Schedule Planner -->
-    <div class="modal fade" id="studioShiftScheduleModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+    <div class="modal fade" id="studioShiftScheduleModal" tabindex="-1" aria-hidden="true" aria-labelledby="hallScheduleTitle" data-bs-backdrop="static">
         <div class="modal-dialog modal-fullscreen-lg-down modal-xl modal-dialog-centered modal-dialog-scrollable">
             <div class="modal-content studio-schedule-modal">
 
@@ -831,13 +855,13 @@
                             </i>
                         </div>
                         <div>
-                            <h3 class="modal-title fw-bold text-gray-900 fs-4 mb-1">تنظیم تقویم و شیفت‌های کاری سالن</h3>
+                            <h3 id="hallScheduleTitle" class="modal-title fw-bold text-gray-900 fs-4 mb-1">تنظیم تقویم و شیفت‌های کاری سالن</h3>
                             <span class="text-muted fs-7 fw-semibold" id="modalSalonSubtitle">-</span>
                         </div>
                     </div>
 
                     <div class="d-flex align-items-center gap-2">
-                        <button type="button" class="btn btn-sm btn-icon btn-active-light-primary" data-bs-dismiss="modal">
+                        <button type="button" class="btn btn-sm btn-icon btn-active-light-primary" data-bs-dismiss="modal" aria-label="بستن تقویم">
                             <i class="ki-duotone ki-cross fs-2"><span class="path1"></span><span class="path2"></span></i>
                         </button>
                     </div>
@@ -847,7 +871,7 @@
                 <div class="modal-body py-5 px-lg-8">
 
                     <!-- Section 1: Top Bar (Year/Month & Friday Toggle) -->
-                    <div class="card bg-light-secondary border border-gray-300 mb-4">
+                    <div class="card hall-period border mb-4">
                         <div class="card-body p-4">
                             <div class="row g-3 align-items-center justify-content-between">
 
@@ -893,7 +917,7 @@
                     </div>
 
                     <!-- Section 2: Inline Quick Setup Toolbar -->
-                    <div class="card border border-primary border-dashed bg-light-primary bg-opacity-20 mb-6">
+                    <div class="card hall-quick border mb-6">
                         <div class="card-body p-4">
 
                             <!-- سربرگ نوار ابزار -->
@@ -919,13 +943,13 @@
 
                                 <!-- کارت تنظیم شیفت ۱ -->
                                 <div class="col-12 col-lg-6" id="inlineShift1Box">
-                                    <div class="bg-white rounded border p-3 h-100">
-                                        <div class="d-flex align-items-center justify-content-between mb-3">
+                                    <div class="bg-white rounded border p-3 h-100 hall-quick-shift">
+                                        <div class="d-flex align-items-center justify-content-between mb-3 hall-quick-shift-head">
                                             <span class="badge badge-light-primary fw-bold fs-8">شیفت ۱ (صبح / اصلی)</span>
                                             <div class="d-flex align-items-center gap-1">
-                                                <input type="time" id="inlineShift1Start" class="form-control form-control-sm form-control-solid time-input" value="09:00">
+                                                <input type="time" id="inlineShift1Start" aria-label="ساعت شروع شیفت 1 در الگوی ماهانه" class="form-control form-control-sm form-control-solid time-input" value="09:00">
                                                 <span class="fs-8 text-muted">تا</span>
-                                                <input type="time" id="inlineShift1End" class="form-control form-control-sm form-control-solid time-input" value="14:00">
+                                                <input type="time" id="inlineShift1End" aria-label="ساعت پایان شیفت 1 در الگوی ماهانه" class="form-control form-control-sm form-control-solid time-input" value="14:00">
                                             </div>
                                         </div>
 
@@ -944,13 +968,13 @@
 
                                 <!-- کارت تنظیم شیفت ۲ -->
                                 <div class="col-12 col-lg-6" id="inlineShift2Box">
-                                    <div class="bg-white rounded border p-3 h-100">
-                                        <div class="d-flex align-items-center justify-content-between mb-3">
+                                    <div class="bg-white rounded border p-3 h-100 hall-quick-shift">
+                                        <div class="d-flex align-items-center justify-content-between mb-3 hall-quick-shift-head">
                                             <span class="badge badge-light-success fw-bold fs-8">شیفت ۲ (عصر / شب)</span>
                                             <div class="d-flex align-items-center gap-1">
-                                                <input type="time" id="inlineShift2Start" class="form-control form-control-sm form-control-solid time-input" value="16:00">
+                                                <input type="time" id="inlineShift2Start" aria-label="ساعت شروع شیفت 2 در الگوی ماهانه" class="form-control form-control-sm form-control-solid time-input" value="16:00">
                                                 <span class="fs-8 text-muted">تا</span>
-                                                <input type="time" id="inlineShift2End" class="form-control form-control-sm form-control-solid time-input" value="21:00">
+                                                <input type="time" id="inlineShift2End" aria-label="ساعت پایان شیفت 2 در الگوی ماهانه" class="form-control form-control-sm form-control-solid time-input" value="21:00">
                                             </div>
                                         </div>
 
@@ -988,6 +1012,7 @@
                     </div>
 
                     <!-- Section 3: Month Days Schedule Container -->
+                    <div class="hall-section-heading"><div><h4>برنامه کاری روزهای ماه</h4><p>برای مشاهده و ویرایش شیفت‌ها، هفته موردنظر را باز کنید.</p></div><span class="hall-week-hint">تنظیم جداگانه هر روز</span></div>
                     <div class="days-schedule-container" id="daysScheduleContainer">
                         <!-- Cards will be rendered dynamically -->
                     </div>
@@ -1013,7 +1038,9 @@
     </div>
 </asp:Content>
 <asp:Content ID="Content7" ContentPlaceHolderID="End" runat="Server">
-    <script src="assets/js/components/hall-calendar.js?v=<%Response.Write(Constants.Version); %>"></script>
+    <script src="assets/js/components/booking-patterns-config.js?v=1.1"></script>
+    <script src="assets/js/components/booking-patterns.js?v=1.1"></script>
+    <script src="assets/js/components/hall-calendar.js?v=<%Response.Write(Constants.Version); %>&amp;hc=2"></script>
 
     <script type="text/javascript">
 
@@ -1295,7 +1322,6 @@
                 $(divColorPicker).removeAttr('hidden');
                 $("#descTitle").html('توضیحات');
                 $("#d_KeywordSMS").text("-");
-                $("#d_defaultsms").val(``);
 
                 if (typeId == DesignerSteps || typeId == EditorSteps || typeId == AlbumSteps) {
                     $("#div_customer_agreement").removeClass("d-none");
@@ -1558,7 +1584,7 @@
 
         function fillTagGroupsCombo(selectEl, callback) {
             ajaxGet('/TagGroup/GetAll', function (items) {
-                let opts = items.map(g => `<option value='${g.id}'>${g.title}</option>`).join('');
+                let opts = items.map(g => `<option value='${escapeHtml(g.id)}'>${escapeHtml(g.title)}</option>`).join('');
                 selectEl.html(opts);
                 if (callback) callback();
             });
@@ -1566,7 +1592,7 @@
         function fillHallLocationCombo(selectedId, callback) {
             ajaxGet('/BasicData/Locations', function (items) {
                 let opts = `<option value=''>انتخاب کنید</option>` +
-                    items.map(l => `<option value='${l.id}'>${l.title}</option>`).join('');
+                    items.map(l => `<option value='${escapeHtml(l.id)}'>${escapeHtml(l.title)}</option>`).join('');
                 $('#d_hall_location').html(opts);
                 if (selectedId) $('#d_hall_location').val(selectedId.toString());
                 if (callback) callback();
@@ -1575,7 +1601,7 @@
         function fillHallProjectTypeCombo(selectedId, callback) {
             ajaxGet('/BasicData/ProjectTypes', function (items) {
                 let opts = `<option value=''>ندارد</option>` +
-                    items.map(p => `<option value='${p.id}'>${p.title}</option>`).join('');
+                    items.map(p => `<option value='${escapeHtml(p.id)}'>${escapeHtml(p.title)}</option>`).join('');
                 $('#d_hall_projecttype').html(opts);
                 if (selectedId) $('#d_hall_projecttype').val(selectedId.toString());
                 if (callback) callback();
@@ -1587,7 +1613,6 @@
         let pageIndex = 0;
         let pageSize = 10;
         $(document).ready(function () {
-            $("#master_PageTitle").text("مدیریت اطلاعات پایه");
             $("#s_pageSize").val("10");
             ResetFeilds();
             fillInfo();
@@ -1601,17 +1626,17 @@
         function fillCmbCategories(callback) {
             ajaxGet('/BasicData/GetCategories', function (items) {
                 let options = items.map(item =>
-                    `<option value='${item.id}'>${item.title}</option>`
+                    `<option value='${escapeHtml(item.id)}'>${escapeHtml(item.title)}</option>`
                 ).join('');
 
-                options += `<option value='${ProjectStatus}'>وضعیت پروژه</option>`;
+                options += `<option value='${escapeHtml(ProjectStatus)}'>وضعیت پروژه</option>`;
                 $("#d_Typeid").html(options);
 
-                options += `<option value='${TagGroup}'>گروه تگ</option>`;
-                options += `<option value='${TagConst}'>تگ</option>`;
-                options += `<option value='${NotificationTemplate}'>متن پیشفرض پیام ها</option>`;
+                options += `<option value='${escapeHtml(TagGroup)}'>گروه تگ</option>`;
+                options += `<option value='${escapeHtml(TagConst)}'>تگ</option>`;
+                options += `<option value='${escapeHtml(NotificationTemplate)}'>متن پیشفرض پیام ها</option>`;
                 $("#filter_typeId").html(options);
-                let modalOpts = $("#d_Typeid").html() + `<option value='${TagGroup}'>گروه تگ</option>` + `<option value='${TagConst}'>تگ</option>`;
+                let modalOpts = $("#d_Typeid").html() + `<option value='${escapeHtml(TagGroup)}'>گروه تگ</option>` + `<option value='${escapeHtml(TagConst)}'>تگ</option>`;
                 $("#d_Typeid").html(modalOpts);
 
 
@@ -1650,7 +1675,7 @@
             pageSize = parseInt($("#s_pageSize").val());
             var filter_typeId = $("#filter_typeId").val();
             let route = '';
-            let query = `?pageIndex=${pageIndex}&pageSize=${pageSize}&searchText=${searchText}&category=${filter_typeId}`;
+            let query = `?pageIndex=${pageIndex}&pageSize=${pageSize}&searchText=${encodeURIComponent(searchText || '')}&category=${filter_typeId}`;
             if (filter_typeId == NotificationTemplate) {
                 route = '/NotificationTemplate/GetTemplates';
             } else if (filter_typeId == ProjectStatus) {
@@ -1686,6 +1711,9 @@
                     if (filter_typeId === Hall) {
                         otherActions += `<button class='btnDataTable btnDataTable-edit' onclick='openStudioShiftScheduleModal(${row.id})' title='تایم'>📋</button>`;
                     }
+                    if (window.MahyaBookingPatterns && (filter_typeId === Hall || filter_typeId === ProjectType)) {
+                        otherActions += window.MahyaBookingPatterns.rowButton(row.id, filter_typeId === Hall ? "hall" : "subject", row.title);
+                    }
                     if (row.notificationTemplateId && filter_typeId !== ProjectType) {
                         otherActions += `<button class='btnDataTable btnDataTable-${(row.notificationActive ? 'success' : '-')}' data-bs-toggle='modal' data-bs-target='#kt_modal_message' onclick='showMessageModal("${row.notificationTemplateId}")' title='ارسال پیامک به مشتری'>✉️</button>`;
                         //if (row.preStepNotificationTemplateId) {
@@ -1711,14 +1739,14 @@
 
                     let priority = '';
                     if (row.color) {
-                        priority = `<div class="circle" style="background-color:${row.color}">${row.priority}</div>`;
+                        priority = `<div class="circle" style="background-color:${bdv3SafeColor(row.color)}">${row.priority}</div>`;
                     } else {
                         priority = row.priority ? row.priority : (row.priority == 0 ? '0' : '-');
                     }
 
                     tbody.append(`
                         <tr>
-                            <td>${row.title}</td>
+                            <td>${bdv3EscapeText(row.title)}</td>
                             <td>${priority}</td>
                             <td>${status}</td>
                             <td>${actions}</td>
@@ -1750,14 +1778,14 @@
                         </div>`;
                     let priority = '';
                     if (row.color) {
-                        priority = `<div class="circle" style="background-color:${row.color}">${row.priority}</div>`;
+                        priority = `<div class="circle" style="background-color:${bdv3SafeColor(row.color)}">${row.priority}</div>`;
                     } else {
                         priority = row.priority != null ? row.priority : '-';
                     }
                     let tagCountBadge = `<span class="badge badge-light-info">${row.tagCount} تگ</span>`;
                     tbody.append(`
                         <tr>
-                            <td>${row.title} ${tagCountBadge}</td>
+                            <td>${bdv3EscapeText(row.title)} ${tagCountBadge}</td>
                             <td>${priority}</td>
                             <td>-</td>
                             <td>${actions}</td>
@@ -1790,11 +1818,11 @@
                     let groupBadge = '';
                     if (row.groupTitle) {
                         let bgColor = row.groupColor || '#6c757d';
-                        groupBadge = `<span class="badge" style="background-color:${bgColor};color:#fff;margin-right:5px;">${row.groupTitle}</span>`;
+                        groupBadge = `<span class="badge" style="background-color:${bdv3SafeColor(bgColor)};color:#fff;margin-right:5px;">${bdv3EscapeText(row.groupTitle)}</span>`;
                     }
                     tbody.append(`
                         <tr>
-                            <td>${row.title} ${groupBadge}</td>
+                            <td>${bdv3EscapeText(row.title)} ${groupBadge}</td>
                             <td>${priority}</td>
                             <td>-</td>
                             <td>${actions}</td>
@@ -1814,7 +1842,7 @@
             let filterCombo = $('#filter_tagGroupId');
             ajaxGet('/TagGroup/GetAll', function (items) {
                 let opts = `<option value=''>همه گروه‌ها</option>`;
-                opts += items.map(g => `<option value='${g.id}'>${g.title}</option>`).join('');
+                opts += items.map(g => `<option value='${escapeHtml(g.id)}'>${escapeHtml(g.title)}</option>`).join('');
                 filterCombo.html(opts);
             });
         }
@@ -2007,7 +2035,7 @@
             const container = document.getElementById("checklistItemsContainer");
             container.innerHTML = '';
             const modalHeader = document.getElementById("model_CheckListDataHeader");
-            modalHeader.innerHTML = `چک لیست ${row.title}`;
+            modalHeader.textContent = `چک لیست ${row.title}`;
 
 
             let query = `?id=${currentProjectTypeId}`;
@@ -2109,133 +2137,94 @@
         }
     </script>
 
-    <%--پیام‌های اختصاصی نوع پروژه--%>
-    <%--<script>
-        let projectTypeMessages = [];
-        let projectTypeMessagesTypeId = 0;
+    <%--پیامک‌های نوبت‌دهی اختصاصی هر نوع پروژه: اتصال مدال kt_modal_projecttype_messages به API--%>
+    <script>
+        (function () {
+            // Modal message type → backend template key (PerProjectTypeTemplateKeys).
+            const TYPE_TO_KEY = {
+                appointmentReminder: 'ScheduleReminder',
+                afterBooking: 'AfterReservSchedule',
+                depositReminder: 'DepositPaymentReminder',
+                depositExpiredCancellation: 'DepositPaymentExpired',
+                appointmentConfirmed: 'ScheduleFinalized',
+                appointmentRescheduled: 'ScheduleTimeChanged',
+                appointmentPaymentLink: 'SchedulePayUrl'
+            };
+            const KEY_TO_TYPE = Object.fromEntries(Object.entries(TYPE_TO_KEY).map(([type, key]) => [key, type]));
 
-        function showProjectTypeMessages(id) {
-            let row = dataTableRows.find(r => r.id === id);
-            if (!row) return;
+            // Modal keyword → placeholder actually replaced by the backend senders (Studio.Domain/NotifyHelper).
+            // Texts are stored in backend format so the SMS senders can fill them in.
+            const TOKEN_MAP = {
+                '{{CustomerTitle}}': '{{عنوان خانواده}}',
+                '{{Date}}': '{{تاریخ نوبت}}',
+                '{{Time}}': '{{ساعت نوبت}}',
+                '{{AppointmentSubject}}': '{{موضوع نوبت}}',
+                '{{PaymentLink}}': '{{لینک}}',
+                '{{Amount}}': '{{مبلغ}}'
+            };
+            const replaceAll = (text, map) => Object.entries(map)
+                .reduce((acc, [from, to]) => acc.split(from).join(to), text || '');
+            const toBackendText = (text) => replaceAll(text, TOKEN_MAP);
+            const toModalText = (text) => replaceAll(text,
+                Object.fromEntries(Object.entries(TOKEN_MAP).map(([modal, backend]) => [backend, modal])));
 
-            projectTypeMessagesTypeId = id;
-            $('#projecttypeMessagesTitle').text(`پیام‌های اختصاصی «${row.title}»`);
-            $('#projecttypeMessagesContainer')
-                .html('<div class="text-muted text-center py-5">در حال دریافت اطلاعات ...</div>');
-
-            let query = `?projectTypeId=${id}`;
-            ajaxGet('/NotificationTemplate/GetProjectTypeTemplates' + query, function (res) {
-                if (!res.success) {
-                    ShowError(res.message);
-                    return;
-                }
-
-                projectTypeMessages = res.data || [];
-                renderProjectTypeMessages();
-            }, function (err) {
-                ShowError("خطا در دریافت اطلاعات");
-            });
-        }
-
-        function renderProjectTypeMessages() {
-            const container = $('#projecttypeMessagesContainer');
-            container.empty();
-
-            projectTypeMessages.forEach((item, index) => {
-                const useCustom = item.customActive === true;
-                const customText = item.customText || item.globalText || '';
-
-                const keywordsHtml = (item.keywords || '')
-                    .split(',')
-                    .filter(k => k && k.trim())
-                    .map(k => `<span class="badge bg-secondary">${k.trim()}</span>`)
-                    .join(' ');
-
-                const div = $(`
-                    <div class="border rounded p-3 mb-3" id="ptm_${index}">
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <div>
-                                <span class="fw-bold fs-6">${item.title}</span>
-                                ${item.globalActive
-                        ? '<span class="badge badge-light-success ms-2">سراسری: فعال</span>'
-                        : '<span class="badge badge-light-danger ms-2">سراسری: غیرفعال</span>'}
-                            </div>
-                            <label class="form-check form-switch form-check-custom form-check-solid">
-                                <input class="form-check-input ptm-active" type="checkbox" ${useCustom ? 'checked' : ''} />
-                                <span class="form-check-label fw-bold text-dark">متن اختصاصی این نوع پروژه</span>
-                            </label>
-                        </div>
-                        <div class="text-muted fs-8 mb-2">کلیدواژه‌ها: ${keywordsHtml}</div>
-                        <div class="text-muted fs-8 mb-2 border-dashed border p-2 rounded" style="white-space: pre-wrap;">
-                            متن سراسری: ${item.globalText || '-'}
-                        </div>
-                        <textarea class="form-control shadow-sm ptm-text" rows="3"
-                            style="font-size: 0.9rem; border-radius: 6px;"
-                            placeholder="متن اختصاصی برای این نوع پروژه (در صورت فعال بودن، جای متن سراسری استفاده می شود)">${customText}</textarea>
-                    </div>
-                `);
-
-                container.append(div);
-            });
-        }
-
-        function saveProjectTypeMessages(button) {
-            let btn = $(button);
-            let defaultText = btn.html();
-            function setDisable() {
-                btn.attr('disabled', 'disabled');
-                btn.html('لطفاً منتظر بمانید ...');
-            }
-            function setEnable() {
-                setTimeout(() => {
-                    btn.removeAttr('disabled');
-                    btn.html(defaultText);
-                }, 256);
+            function toRecipient(t) {
+                if (t.sendToMother && !t.sendToFather) return 'female';
+                if (t.sendToFather && !t.sendToMother) return 'male';
+                return 'both';
             }
 
-            setDisable();
-
-            const saves = [];
-            projectTypeMessages.forEach((item, index) => {
-                const active = $(`#ptm_${index} .ptm-active`).is(':checked');
-                const text = $(`#ptm_${index} .ptm-text`).val();
-
-                // اگر متن اختصاصی فعال نیست و ردیف اختصاصی هم قبلا ساخته نشده، نیازی به ذخیره نیست
-                if (!active && !item.customTemplateId) {
-                    return;
-                }
-
-                saves.push(ajaxAuthCall('PUT', '/NotificationTemplate/UpsertProjectTypeTemplate', {
-                    key: item.key,
-                    projectTypeId: projectTypeMessagesTypeId,
-                    text: text,
-                    active: active
-                }));
-            });
-
-            if (saves.length === 0) {
-                toastr.info('تغییری برای ذخیره وجود ندارد');
-                setEnable();
-                return;
-            }
-
-            Promise.all(saves)
-                .then(responses => {
-                    const failed = responses.filter(r => r && r.success === false);
-                    if (failed.length > 0) {
-                        ShowError(failed[0].message || 'خطا در ذخیره پیام‌ها');
-                    } else {
-                        toastr.success('پیام‌های اختصاصی این نوع پروژه ذخیره شد', "موفق");
-                        $('#kt_modal_projecttype_messages').modal('hide');
+            window.SmsTemplatesAdapter = {
+                async load(projectTypeId) {
+                    const res = await ajaxAuthCall('GET',
+                        '/NotificationTemplate/GetProjectTypeTemplates?projectTypeId=' + encodeURIComponent(projectTypeId), null);
+                    if (!res || res.success === false) {
+                        throw new Error((res && res.message) || 'دریافت تنظیمات پیامک انجام نشد');
                     }
-                })
-                .catch(err => {
-                    console.log(err);
-                    ShowError('خطا در ذخیره پیام‌ها');
-                })
-                .finally(setEnable);
+                    return {
+                        templates: (res.data.templates || [])
+                            .filter(t => KEY_TO_TYPE[t.key])
+                            .map(t => ({
+                                type: KEY_TO_TYPE[t.key],
+                                enabled: t.active === true,
+                                recipient: toRecipient(t),
+                                text: toModalText(t.text),
+                                hours: t.canSetSendHoursToEvent ? Number(t.sendHoursToEvent) || 0 : undefined
+                            }))
+                    };
+                },
+                async save(payload) {
+                    const body = {
+                        projectTypeId: Number(payload.projectId),
+                        templates: payload.templates
+                            .filter(t => TYPE_TO_KEY[t.type])
+                            .map(t => ({
+                                key: TYPE_TO_KEY[t.type],
+                                active: !!t.enabled,
+                                sendToMother: t.recipient !== 'male',
+                                sendToFather: t.recipient !== 'female',
+                                text: toBackendText(t.text),
+                                sendHoursToEvent: Number.isInteger(t.hours) ? t.hours : null
+                            }))
+                    };
+                    try {
+                        return await ajaxAuthCall('PUT', '/NotificationTemplate/SaveProjectTypeTemplates', body);
+                    } catch (err) {
+                        // Validation errors (400) are already toasted per field by ajaxAuthCall.
+                        throw new Error(getApiErrorMessage(err) || 'خطا در ارتباط با سرور');
+                    }
+                }
+            };
+        })();
+
+        // Called by the 🔔 button of each project type row.
+        function showProjectTypeMessages(id) {
+            const modal = window.kt_modal_projecttype_messages;
+            if (!modal) return;
+            modal.setProjects(dataTableRows.map(r => ({ id: r.id, title: r.title })));
+            modal.open(id);
         }
-    </script>--%>
+    </script>
 
     <script>
         function openStudioShiftScheduleModal(hallId) {
@@ -2248,35 +2237,6 @@
         }
     </script>
 
-    <%--پیام های اختصاصی نوع پروژه جواد--%>
-    <script>
-        // داده‌های نمایشی صرفاً برای اینکه طراحی را با متن واقعی ببینید.
-        window.SmsTemplatesAdapter = {
-            async load(id) {
-                const local = localStorage.getItem('stm-preview:' + id);
-                if (local) return JSON.parse(local);
-                return {
-                    templates: [
-                        { type: 'appointmentReminder', enabled: true, recipient: 'both', text: '{{CustomerTitle}} عزیز\nیادآوری نوبت شما: {{Date}} ساعت {{Time}}\nموضوع: {{AppointmentSubject}}\n{{Description}}' },
-                        { type: 'afterBooking', enabled: true, recipient: 'female', text: '{{CustomerTitle}} عزیز، نوبت شما برای {{Date}} ساعت {{Time}} ثبت شد.' },
-                        { type: 'depositReminder', enabled: true, recipient: 'both', text: '{{CustomerTitle}} گرامی، لطفاً بیعانه به مبلغ {{Amount}} را از لینک زیر پرداخت کنید:\n{{PaymentLink}}' },
-                        { type: 'appointmentConfirmed', enabled: true, recipient: 'both', text: '{{CustomerTitle}} عزیز، نوبت شما در تاریخ {{Date}} ساعت {{Time}} قطعی شد.' }
-                    ]
-                };
-            },
-            async save(payload) {
-                localStorage.setItem('stm-preview:' + payload.projectId, JSON.stringify(payload));
-                return { success: true };
-            }
-        };
-        // چون فایل آفلاین به Bootstrap احتیاج ندارد، بستن را شبیه‌سازی می‌کنیم.
-        document.addEventListener('click', function (e) {
-            if (e.target.closest('[data-bs-dismiss="modal"]')) {
-                const m = document.getElementById('kt_modal_projecttype_messages');
-                m.style.display = 'none'; m.classList.remove('show');
-            }
-        });
-</script>
     <script>
         /* SMS Template Manager — Metronic / Bootstrap 5 — ES2019+
            مقداردهی واقعی نوع پروژه: kt_modal_projecttype_messages.setProjects([{id: 12, title: 'بارداری'}, ...])
@@ -2287,7 +2247,8 @@
             'use strict';
 
             const MODAL_ID = 'kt_modal_projecttype_messages';
-            const BASE_KEYS = ['CustomerTitle', 'Date', 'Time', 'AppointmentSubject', 'Description'];
+            // 'Description' is not offered: no backend sender replaces it (see SmsTemplatesAdapter TOKEN_MAP).
+            const BASE_KEYS = ['CustomerTitle', 'Date', 'Time', 'AppointmentSubject'];
             const PAYMENT_KEYS = [...BASE_KEYS, 'PaymentLink', 'Amount'];
 
             const KEYWORDS = {
@@ -2301,7 +2262,7 @@
             };
 
             const TYPES = [
-                { key: 'appointmentReminder', title: 'یادآوری نوبت', hint: 'پیش از زمان نوبت', icon: 'bell', keywords: BASE_KEYS },
+                { key: 'appointmentReminder', title: 'یادآوری نوبت', hint: 'پیش از زمان نوبت', icon: 'bell', keywords: BASE_KEYS, hasHours: true },
                 { key: 'afterBooking', title: 'پس از رزرو نوبت', hint: 'پس از ثبت اولیه', icon: 'calendar', keywords: BASE_KEYS },
                 { key: 'depositReminder', title: 'یادآور پرداخت بیعانه', hint: 'یادآوری پرداخت', icon: 'credit', keywords: PAYMENT_KEYS },
                 { key: 'depositExpiredCancellation', title: 'لغو نوبت و منقضی شدن لینک پرداخت بیعانه', hint: 'لغو به‌دلیل پایان مهلت', icon: 'clock', keywords: BASE_KEYS },
@@ -2322,12 +2283,8 @@
             const iconSvg = (key) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SVG_PATHS[key] || SVG_PATHS.bell}</svg>`;
             const tokenOf = (key) => `{{${key}}}`;
 
-            // داده‌های نمونه برای نمایش اولیه؛ در سامانه واقعی با setProjects جایگزین شوند.
-            const INITIAL_PROJECTS = [
-                { id: 'demo-pregnancy', title: 'بارداری' },
-                { id: 'demo-newborn', title: 'نوزادی' },
-                { id: 'demo-engagement', title: 'عقد' }
-            ];
+            // Real project types are supplied by showProjectTypeMessages() via setProjects().
+            const INITIAL_PROJECTS = [];
 
             // حالت آزمایشی: تا زمانی که SmsTemplatesAdapter تعریف نشود فقط مرورگر خودتان ذخیره می‌کند.
             const DEMO_ADAPTER = {
@@ -2354,7 +2311,7 @@
             function getAdapter() { return window.SmsTemplatesAdapter || DEMO_ADAPTER; }
             function newDefaults() {
                 const result = {};
-                TYPES.forEach(type => { result[type.key] = { enabled: false, recipient: 'both', text: '' }; });
+                TYPES.forEach(type => { result[type.key] = { enabled: false, recipient: 'both', text: '', hours: type.hasHours ? 24 : undefined }; });
                 return result;
             }
             function normalize(raw) {
@@ -2368,7 +2325,8 @@
                     normalized[type.key] = {
                         enabled: incoming.enabled === true || incoming.enabled === 1,
                         recipient: ['both', 'female', 'male'].includes(incoming.recipient) ? incoming.recipient : 'both',
-                        text: typeof incoming.text === 'string' ? incoming.text : ''
+                        text: typeof incoming.text === 'string' ? incoming.text : '',
+                        hours: type.hasHours && Number.isInteger(incoming.hours) ? incoming.hours : normalized[type.key].hours
                     };
                 });
                 return normalized;
@@ -2497,6 +2455,8 @@
                 state.els.editorStatus.textContent = template.enabled ? 'فعال' : 'غیرفعال';
                 state.els.editorStatus.classList.toggle('is-enabled', template.enabled);
                 state.els.text.value = template.text;
+                state.els.hoursGroup.hidden = !type.hasHours;
+                state.els.hours.value = type.hasHours && Number.isInteger(template.hours) ? String(template.hours) : '';
                 state.root.querySelectorAll('input[name="stmRecipient"]').forEach(radio => {
                     radio.checked = radio.value === template.recipient;
                 });
@@ -2598,7 +2558,8 @@
                         type: type.key,
                         enabled: !!templates[type.key].enabled,
                         recipient: templates[type.key].recipient,
-                        text: templates[type.key].text
+                        text: templates[type.key].text,
+                        hours: type.hasHours ? templates[type.key].hours : undefined
                     }))
                 };
             }
@@ -2606,6 +2567,13 @@
                 if (state.saving || state.loading || state.projectId === null) return;
                 const savingId = String(state.projectId);
                 const payload = getPayload(savingId);
+                const reminder = payload.templates.find(t => t.type === 'appointmentReminder');
+                if (reminder && !Number.isInteger(reminder.hours)) {
+                    selectMessage('appointmentReminder');
+                    state.els.hours.focus();
+                    flash('تعداد ساعت یادآوری نوبت را به‌صورت عدد (۰ تا ۷۲۰) وارد کنید.', 'error');
+                    return;
+                }
                 setBusy(true, true);
                 try {
                     const result = await getAdapter().save(payload);
@@ -2650,7 +2618,8 @@
                     enabledCount: el('stmEnabledCount'), charCount: el('stmCharCount'),
                     tokenSelection: el('stmTokenSelection'), preview: el('stmPreview'),
                     dirty: el('stmDirtyLabel'), footerNote: el('stmFooterNote'),
-                    save: el('stmSaveButton'), saveLabel: el('stmSaveLabel')
+                    save: el('stmSaveButton'), saveLabel: el('stmSaveLabel'),
+                    hoursGroup: el('stmHoursGroup'), hours: el('stmSendHours')
                 };
                 state.initialized = true;
                 createNav();
@@ -2672,6 +2641,13 @@
                         template.recipient = radio.value;
                         markDirty();
                     });
+                });
+                state.els.hours.addEventListener('input', () => {
+                    const template = currentTemplate();
+                    if (!template || !currentType().hasHours) return;
+                    const raw = convertPersianToEnglishNumbers(state.els.hours.value.trim());
+                    template.hours = /^\d+$/.test(raw) ? Math.min(parseInt(raw, 10), 720) : null;
+                    markDirty();
                 });
                 state.els.text.addEventListener('input', onTextInput);
                 state.els.save.addEventListener('click', save);
@@ -2713,4 +2689,5 @@
 
 </script>
 
+    <script src="assets/js/studio-v3/basicdata-v3.js?v=<%Response.Write(Constants.Version); %>"></script>
 </asp:Content>

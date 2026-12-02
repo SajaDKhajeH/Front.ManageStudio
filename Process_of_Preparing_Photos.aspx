@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/MasPage.Master" AutoEventWireup="true" CodeFile="Process_of_Preparing_Photos.aspx.cs" Inherits="Process_of_Preparing_Photos" %>
+﻿<%@ Page Title="" Language="C#" MasterPageFile="~/MasPage.Master" AutoEventWireup="true" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="Head" runat="Server">
     <style>
@@ -308,9 +308,6 @@
 <asp:Content ID="Content3" ContentPlaceHolderID="End" runat="Server">
     <script>
 
-        $(document).ready(function () {
-            $("#master_PageTitle").text("آماده سازی عکس ها");
-        });
         const kanbanData = {
             readyForDesign: [
                 {id:1, title: 'پروژه پهلوان', family: 'پهلوان', date: '1402/04/01', urgent: false, debt: true },

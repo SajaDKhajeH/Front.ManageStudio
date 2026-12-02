@@ -1,4 +1,4 @@
-﻿let projectTimes = [];
+let projectTimes = [];
 let currentTimeIndex = 0;
 let participants = [];
 let equipments = [];
@@ -44,6 +44,13 @@ document.addEventListener('DOMContentLoaded', async function () {
     // QueryString
     const params = new URLSearchParams(window.location.search);
     projectId = params.get('id') || '';
+    const editMode = Boolean(projectId);
+    const titleEl = document.getElementById('prPageHeading');
+    const badgeEl = document.getElementById('prModeBadge');
+    if (titleEl) titleEl.textContent = editMode ? 'ویرایش پروژه' : 'ثبت پروژه جدید';
+    if (badgeEl) badgeEl.textContent = editMode ? 'حالت ویرایش' : 'پروژه جدید';
+    const headerEl = document.querySelector('#projectRegistrationApp .card-title');
+    if (headerEl && headerEl.textContent.trim() === 'ثبت پروژه جدید' && editMode) headerEl.textContent = 'ویرایش پروژه';
     scheduleId = params.get('scheduleId') || '';
     prefillDate = params.get('date') || '';
     prefillTime = params.get('time') || '';
@@ -196,6 +203,7 @@ function addNewProjectTime() {
     prefillTime = '';
     projectTimes.push(time);
     renderProjectTime(time);
+    updateTimeSummary();
     document.getElementById('emptyTimesState').style.display = 'none';
     setTimeout(() => {
         const el = document.getElementById(`time_date_${clientId}`);
@@ -211,12 +219,6 @@ function addNewProjectTime() {
         }
     }, 100);
 }
-function escapeHtml(str) {
-    return String(str == null ? '' : str)
-        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-}
-function escapeAttr(str) { return escapeHtml(str); }
 function renderProjectTime(timeData) {
     const container = document.getElementById('projectTimesContainer');
     const index = projectTimes.indexOf(timeData);
@@ -299,7 +301,7 @@ function renderProjectTime(timeData) {
             <div class="time-sections-wrapper mt-4">
                 
                 <!-- بخش تیم اجرایی -->
-                ${renderCollapsibleSection(cid, 'staffsActive', timeData.id, 'team', 'تیم اجرایی', 'users', `
+                ${renderCollapsibleSection(cid, 'staffsActive', cid, 'team', 'تیم اجرایی', 'users', `
                     <div class="team-inline-form" id="teamForm_${cid}">
                         <div class="team-columns-wrapper">
                             ${Object.keys(cacheUsersByRole).map(role => `
@@ -323,7 +325,7 @@ function renderProjectTime(timeData) {
                 `)}
 
                 <!-- بخش عکس‌ها -->
-                ${renderCollapsibleSection(cid, 'photosActive', timeData.id, 'photo', 'عکس‌ها', 'image', `
+                ${renderCollapsibleSection(cid, 'photosActive', cid, 'photo', 'عکس‌ها', 'image', `
                     <div class="photo-inline-form" id="photoForm_${cid}">
                         <div class="row g-2">
                             <div class="col-md-2">
@@ -358,7 +360,7 @@ function renderProjectTime(timeData) {
                                 <label class="form-label">کد عکس‌ها</label>
                                 <div class="input-group">
                                     <input type="text" class="form-control" id="photoCodesInput_${cid}" disabled>
-                                    <input type="file" class="form-control form-control-sm d-none" id="folderPicker_${cid}" onchange=onFolderPickerChange("${cid}") webkitdirectory="" multiple=""">
+                                    <input type="file" class="form-control form-control-sm d-none" id="folderPicker_${cid}" onchange="onFolderPickerChange('${cid}', event)" webkitdirectory multiple>
                                     <button onclick="btnMultiPhotoAdd('${cid}')" type="button" class="btn btn-light-primary" disabled>
                                         <i class="fas fa-folder-open"></i>
                                     </button>
@@ -382,7 +384,7 @@ function renderProjectTime(timeData) {
 
 
                 <!-- بخش فیلم‌ها -->
-                ${renderCollapsibleSection(cid, 'videosActive', timeData.id, 'video', 'فیلم‌ها', 'video', `
+                ${renderCollapsibleSection(cid, 'videosActive', cid, 'video', 'فیلم‌ها', 'video', `
                     <div class="d-flex justify-content-end mb-3">
                         <button type="button" class="btn btn-sm btn-light-danger"
                                 onclick="openVideoModal('${cid}')"
@@ -397,7 +399,7 @@ function renderProjectTime(timeData) {
                 `)}
 
                 <!-- بخش آلبوم -->
-                ${renderCollapsibleSection(cid, 'albumActive', timeData.id, 'album', 'اطلاعات آلبوم', 'book', `
+                ${renderCollapsibleSection(cid, 'albumActive', cid, 'album', 'اطلاعات آلبوم', 'book', `
                     <div class="album-inline-form" id="albumForm_${cid}">
                         <div class="row g-2">
                             <div class="col-md-2">
@@ -441,7 +443,7 @@ function renderProjectTime(timeData) {
                 `)}
 
                 <!-- بخش تجهیزات -->
-                ${renderCollapsibleSection(cid, 'equipmentsActive', timeData.id, 'equipment', 'تجهیزات استفاده شده', 'camera', `
+                ${renderCollapsibleSection(cid, 'equipmentsActive', cid, 'equipment', 'تجهیزات استفاده شده', 'camera', `
                     <div class="d-flex justify-content-end mb-3">
                         <button type="button" class="btn btn-sm btn-light-warning"
                                 onclick="openEquipmentModal('${cid}')"
@@ -462,23 +464,24 @@ function renderProjectTime(timeData) {
     container.appendChild(timeCard);
 
     fillLocationSelect(cid);
-    fillPhotoInfo(timeData);
-    fillAlbumInfo(timeData);
     initDatepicker(`#time_date_${cid}`);
-    $(`#time_date_${cid}`).val(timeData.date);
     initDatepicker(`#photoDeliveryDate_${cid}`);
     initDatepicker(`#albumDeliveryDate_${cid}`);
+    $(`#time_date_${cid}`).val(timeData.date);
+    fillPhotoInfo(timeData);
+    fillAlbumInfo(timeData);
 
     initPhotoTagInput(timeData);
     initTeamForm(cid);
     setSwitchsState(timeData);
     renderVideos(cid);
     renderEquipments(cid);
+    updateTimeHeader(cid);
 }
 
 function setSwitchsState(timeData) {
     const cid = timeData.clientId;
-    const timeId = timeData.id;
+    const timeId = cid; // stable UI id, independent of nullable database id
     setSwitchState(cid, 'staffsActive', timeId, 'team', timeData.staffsActive);
     setSwitchState(cid, 'photosActive', timeId, 'photo', timeData.photosActive);
     setSwitchState(cid, 'videosActive', timeId, 'video', timeData.videosActive);
@@ -658,7 +661,7 @@ function updateTimeSummary() {
     };
 
     projectTimes.forEach(time => {
-        const tid = time.id;
+        const tid = time.clientId;
 
         // ── عکس‌ها ──
         totalSelectedCount += parseFloat(document.getElementById(`photoSelectedCount_${tid}`)?.value) || 0;
@@ -669,8 +672,8 @@ function updateTimeSummary() {
         // ── فیلم‌ها ──
         if (time.videos?.length > 0) {
             totalVideos += time.videos.length;
-            totalFinalDuration += time.videos.reduce((s, v) => s + (parseFloat(v.finalDuration) || 0), 0);
-            totalClips += time.videos.reduce((s, v) => s + (parseInt(v.clipsCount) || 0), 0);
+            totalFinalDuration += time.videos.reduce((s, v) => s + (parseFloat(v.videoLength) || 0), 0);
+            // Clip types are labels, not a confirmed numeric clipsCount field in this API.
         }
 
         // ── آلبوم ──
@@ -771,41 +774,21 @@ function updateTimeSummary() {
 }
 
 // ===== به‌روزرسانی هدر تایم =====
-function updateTimeHeader(timeId) {
-    const time = projectTimes.find(t => t.id === timeId);
+function updateTimeHeader(cid) {
+    const time = getTime(cid);
     if (!time) return;
-
-    const index = time.index;
-
-    // دریافت مقادیر
-    const date = document.getElementById(`time_date_${index}`).value;
-    const timeValue = document.getElementById(`time_time_${index}`).value;
-    const locationSelect = document.getElementById(`time_location_${index}`);
-    const hallSelect = document.getElementById(`time_hall_${index}`);
-
-    const location = locationSelect.options[locationSelect.selectedIndex]?.text || '';
-    const hall = hallSelect.options[hallSelect.selectedIndex]?.text || '';
-
-    // به‌روزرسانی داده‌ها
-    time.date = date;
-    time.time = timeValue;
-    time.location = locationSelect.value;
-    time.hall = hallSelect.value;
-
-    // ساخت متن هدر
-    const headerInfo = document.getElementById(`timeHeaderInfo_${timeId}`);
-
+    const dateEl = document.getElementById(`time_date_${cid}`);
+    const clockEl = document.getElementById(`time_time_${cid}`);
+    const locationEl = document.getElementById(`time_location_${cid}`);
+    const hallEl = document.getElementById(`time_hall_${cid}`);
+    const headerInfo = document.getElementById(`timeHeaderInfo_${cid}`);
+    if (!headerInfo) return;
     const parts = [];
-    if (date) parts.push(`📅 ${date}`);
-    if (timeValue) parts.push(`🕐 ${timeValue}`);
-    if (location && locationSelect.value) parts.push(`📍 ${location}`);
-    if (hall && hallSelect.value) parts.push(`🏛️ ${hall}`);
-
-    if (parts.length > 0) {
-        headerInfo.innerHTML = parts.join(' <span class="mx-2">|</span> ');
-    } else {
-        headerInfo.innerHTML = '<span class="text-muted">اطلاعات تکمیل نشده</span>';
-    }
+    if (dateEl?.value) parts.push('تاریخ: ' + dateEl.value);
+    if (clockEl?.value) parts.push('ساعت: ' + clockEl.value);
+    if (locationEl?.value) parts.push('لوکیشن: ' + locationEl.selectedOptions[0].text);
+    if (hallEl?.value) parts.push('سالن: ' + hallEl.selectedOptions[0].text);
+    headerInfo.textContent = parts.length ? parts.join(' • ') : 'اطلاعات تکمیل نشده';
 }
 
 
@@ -854,6 +837,7 @@ function removeProjectTime(cid, index) {
 
         // به‌روزرسانی شماره‌گذاری
         reindexTimes();
+        updateTimeSummary();
     }
 }
 
@@ -966,8 +950,8 @@ function renderEquipments(cid) {
         li.innerHTML = `
             <i class="fas fa-wrench equipment-icon"></i>
             <div class="equipment-content">
-                <span class="equipment-name">${eq.equipment.title}</span>
-                ${eq.desc ? `<span class="equipment-desc">${eq.desc}</span>` : ''}
+                <span class="equipment-name">${escapeHtml(eq.equipment.title)}</span>
+                ${eq.desc ? `<span class="equipment-desc">${escapeHtml(eq.desc)}</span>` : ''}
             </div>
             <span class="equipment-price">${formatNumber(eq.cost)}</span>
             <button class="btn btn-sm btn-icon btn-light-danger" 
@@ -1117,12 +1101,12 @@ function renderVideos(cid) {
                     <i class="fas fa-video"></i>
                 </div>
                 <div class="video-details">
-                    <h6>عنوان: ${video.title}</h6>
+                    <h6>عنوان: ${escapeHtml(video.title)}</h6>
                     <div class="video-meta">
-                        ${video.editor?.title ? `<span><i class="fas fa-user"></i> ${video.editor.title}</span>` : ''}
+                        ${video.editor?.title ? `<span><i class="fas fa-user"></i> ${escapeHtml(video.editor.title)}</span>` : ''}
                         ${video.videoLength ? `<span><i class="fas fa-clock"></i> ${video.videoLength} دقیقه</span>` : ''}
-                        ${video.clipType?.title ? `<span><i class="fas fa-film"></i> ${video.clipType?.title} کلیپ</span>` : ''}
-                        ${video.deliveryDate ? `<span><i class="fas fa-calendar-day"></i> تحویل: ${video.deliveryDate}</span>` : ''}
+                        ${video.clipType?.title ? `<span><i class="fas fa-film"></i> ${escapeHtml(video.clipType?.title)} کلیپ</span>` : ''}
+                        ${video.deliveryDate ? `<span><i class="fas fa-calendar-day"></i> تحویل: ${escapeHtml(video.deliveryDate)}</span>` : ''}
                     </div>
                 </div>
             </div>
@@ -1427,7 +1411,8 @@ function initPhotoTagInput(timeData) {
 
     if (!input) return;
 
-    let tags = (timeData.photos?.length ?? 0) === 1 ? timeData.photos[0].codes : [];
+    const initialCodes = (timeData.photos?.length ?? 0) === 1 ? timeData.photos[0].codes : [];
+    let tags = Array.isArray(initialCodes) ? initialCodes.slice() : (typeof initialCodes === 'string' ? initialCodes.split(',').map(x => x.trim()).filter(Boolean) : []);
 
     input.addEventListener('keydown', function (e) {
         if (e.key === 'Enter' || e.key === ',') {
@@ -1450,8 +1435,8 @@ function initPhotoTagInput(timeData) {
     renderTags(cid, tags);
 }
 
-function onFolderPickerChange(cid) {
-    const files = event.target.files;
+function onFolderPickerChange(cid, changeEvent) {
+    const files = (changeEvent && changeEvent.target && changeEvent.target.files) || (document.getElementById(`folderPicker_${cid}`)?.files) || [];
     let tags = window[`photoTags_${cid}`];
 
     for (const file of files) {
@@ -1475,10 +1460,7 @@ function renderTags(cid, tags) {
     tags.forEach((tag, index) => {
         const span = document.createElement('span');
         span.className = 'photo-tag';
-        span.innerHTML = `
-                ${tag}
-                <span class="remove-tag" onclick="removePhotoTag('${cid}', ${index})">×</span>
-            `;
+        span.innerHTML = `${escapeHtml(tag)} <button type="button" class="remove-tag" onclick="removePhotoTag('${cid}', ${index})" aria-label="حذف کد عکس ${escapeAttr(tag)}">×</button>`;
         tagsContainer.appendChild(span);
     });
     //hiddenInput.value = JSON.stringify(tags);
@@ -1520,8 +1502,10 @@ function setPhotoFormData(time) {
     const themeCount = document.getElementById(`photoThemeCount_${cid}`)?.value;
     const shotCount = document.getElementById(`photoShootCount_${cid}`)?.value;
 
+    const existingPhotoId = time.photos && time.photos[0] ? time.photos[0].id : undefined;
     time.photos = [];
     time.photos.push({
+        ...(existingPhotoId != null ? { id: existingPhotoId } : {}),
         designer: designerId ? { id: Number(designerId), title: el.selectedOptions[0].text } : null,
         duration: duration || null,
         selectCount: selectCount ? Number(selectCount) : null,
@@ -1534,8 +1518,9 @@ function setPhotoFormData(time) {
 }
 
 function setTeamFormData(time) {
-    const wrapper = document.querySelector('.team-columns-wrapper');
     const cid = time.clientId;
+    const wrapper = document.getElementById(`teamForm_${cid}`);
+    if (!wrapper) return;
     const selectedMembers = [...wrapper.querySelectorAll(`.team-members-${cid} .team-member-badge`)]
         .map(badge => {
             const container = badge.closest(`.team-members-${cid}`);
@@ -1598,7 +1583,7 @@ function initTeamForm(cid) {
 
         // فیلتر کردن افراد براساس نقش
 
-        const filteredMembers = cacheUsersByRole[role];
+        const filteredMembers = cacheUsersByRole[role] || [];
 
         filteredMembers.forEach(member => {
             const option = document.createElement('option');
@@ -1619,7 +1604,8 @@ function initTeamForm(cid) {
     const time = projectTimes.find(t => t.clientId == cid);
     for (var i = 0; i < time.team.length; i++) {
         const staff = time.team[i];
-        const role = TeamRoleInfo.find(x => x.roleId == staff.role.id).key;
+        const role = TeamRoleInfo.find(x => x.roleId == staff.role?.id)?.key;
+        if (!role || !cacheUsersByRole[role]) continue;
         addTeamMember(staff.id, cid, role, staff.beneficiary.id, staff.fee);
     }
 
@@ -1629,7 +1615,7 @@ function initTeamForm(cid) {
 function addTeamMember(id, cid, role, memberId, fee = 0) {
 
     const container = document.getElementById(`team${capitalizeFirst(role)}_${cid}`);
-    const member = cacheUsersByRole[role].find(m => m.id == memberId);
+    const member = (cacheUsersByRole[role] || []).find(m => m.id == memberId);
 
 
     if (!member) return;
@@ -1650,7 +1636,7 @@ function addTeamMember(id, cid, role, memberId, fee = 0) {
     badge.setAttribute('data-id', id);
     badge.innerHTML = `
         <div class="badge-top">
-            <span class="badge-name" title="${member.title}">${member.title}</span>
+            <span class="badge-name" title="${escapeAttr(member.title)}">${escapeHtml(member.title)}</span>
             <button type="button" class="remove-team-member"
                     onclick="removeTeamMember('${cid}', '${role}', ${memberId})"
                     title="حذف">
@@ -1728,358 +1714,13 @@ function showToast(message, type = 'info') {
 }
 
 
-// ─────────────────────────────────────────────────────────
-// رندر لاگ‌ها
-// ─────────────────────────────────────────────────────────
-function renderLogs(logs) {
-    const container = document.getElementById('logContainer');
-    const emptyHint = document.getElementById('logEmpty');
+/* Server-backed log/SMS rendering functions are defined later in this file. */
 
-    if (!logs || logs.length === 0) {
-        container.innerHTML = '';
-        emptyHint.style.display = 'block';
-        return;
-    }
+/* Log form submit is handled by wireLogModal() using the real /Project/CreateLog endpoint. */
 
-    emptyHint.style.display = 'none';
+/* Legacy sample REST /api/projects/... log code removed; real authenticated endpoints are retained below. */
 
-    container.innerHTML = logs.map(log => {
-        const logClass = `log-${log.logType.toLowerCase()}`;
-        const icon = getLogIcon(log.logType);
-        const canDelete = log.canDelete;
-
-        return `
-            <div class="log-card ${logClass}">
-                <div class="log-header">
-                    <div class="d-flex align-items-center gap-3">
-                        <span class="log-type ${logClass}">
-                            <i class="${icon}"></i>
-                            ${log.logTypeTitle}
-                        </span>
-                        <span class="log-date">
-                            <i class="far fa-clock"></i>
-                            ${log.jalaliDate} · ${log.time}
-                        </span>
-                    </div>
-                    ${canDelete ? `
-                        <button class="btn btn-sm btn-icon btn-light-danger btn-delete-log"
-                                data-log-id="${log.id}"
-                                title="حذف لاگ">
-                            <i class="fas fa-trash-alt"></i>
-                        </button>
-                    ` : ''}
-                </div>
-                <div class="log-text">${log.logText}</div>
-                <div class="log-footer">
-                    <i class="far fa-user"></i>
-                    ${log.createdBy}
-                </div>
-            </div>
-        `;
-    }).join('');
-
-    // اتصال دکمه‌های حذف
-    container.querySelectorAll('.btn-delete-log').forEach(btn => {
-        btn.addEventListener('click', function () {
-            confirmDeleteLog(this.dataset.logId);
-        });
-    });
-}
-
-// ─────────────────────────────────────────────────────────
-// رندر پیامک‌ها
-// ─────────────────────────────────────────────────────────
-function renderSMS(smsList) {
-    const container = document.getElementById('smsContainer');
-    const emptyHint = document.getElementById('smsEmpty');
-
-    if (!smsList || smsList.length === 0) {
-        container.innerHTML = '';
-        emptyHint.style.display = 'block';
-        return;
-    }
-
-    emptyHint.style.display = 'none';
-
-    container.innerHTML = smsList.map(sms => {
-        const statusClass = `status-${sms.status.toLowerCase()}`;
-        const statusText = getSMSStatusText(sms.status);
-
-        return `
-            <div class="sms-card">
-                <div class="sms-header">
-                    <span class="sms-type-badge">
-                        <i class="fas fa-tag"></i>
-                        ${sms.messageType}
-                    </span>
-                    <span class="sms-status ${statusClass}">${statusText}</span>
-                </div>
-                <div class="sms-phone">
-                    <i class="fas fa-mobile-alt"></i>
-                    ${sms.phoneNumber}
-                </div>
-                <div class="sms-text">${sms.messageText}</div>
-                <div class="sms-meta">
-                    <span class="sms-meta-item">
-                        <i class="far fa-user"></i>
-                        ${sms.sender}
-                    </span>
-                    <span class="sms-meta-item">
-                        <i class="far fa-clock"></i>
-                        ثبت: ${sms.registeredDate} · ${sms.registeredTime}
-                    </span>
-                    ${sms.sentDate ? `
-                        <span class="sms-meta-item">
-                            <i class="far fa-paper-plane"></i>
-                            ارسال: ${sms.sentDate} · ${sms.sentTime}
-                        </span>
-                    ` : ''}
-                </div>
-            </div>
-        `;
-    }).join('');
-}
-
-// ─────────────────────────────────────────────────────────
-// توابع کمکی
-// ─────────────────────────────────────────────────────────
-function getLogIcon(type) {
-    const icons = {
-        'info': 'fas fa-info-circle',
-        'warning': 'fas fa-exclamation-triangle',
-        'error': 'fas fa-times-circle',
-        'success': 'fas fa-check-circle'
-    };
-    return icons[type.toLowerCase()] || 'fas fa-circle';
-}
-
-function getSMSStatusText(status) {
-    const statuses = {
-        'sent': 'ارسال شده',
-        'pending': 'در انتظار',
-        'failed': 'ناموفق'
-    };
-    return statuses[status.toLowerCase()] || status;
-}
-
-// ─────────────────────────────────────────────────────────
-// مودالثبت لاگ
-// ─────────────────────────────────────────────────────────
-function onBtnAddLogClicked() {
-    const form = document.getElementById('kt_modal_add_log_form');
-    if (form) {
-        form.reset();
-        document.getElementById('logText').classList.remove('is-invalid');
-    }
-    new bootstrap.Modal(document.getElementById('kt_modal_add_log')).show();
-}
-
-document.addEventListener('DOMContentLoaded', function () {
-    const form = document.getElementById('kt_modal_add_log_form');
-    if (!form) return;
-
-    form.addEventListener('submit', async function (e) {
-        e.preventDefault();
-
-        const submitBtn = document.getElementById('kt_modal_add_log_submit');
-        const logTextEl = document.getElementById('logText');
-        const logText = logTextEl.value.trim();
-
-        // اعتبارسنجی
-        if (logText.length < 10) {
-            logTextEl.classList.add('is-invalid');
-            return;
-        }
-        logTextEl.classList.remove('is-invalid');
-
-        // لودینگ
-        submitBtn.disabled = true;
-        submitBtn.querySelector('.indicator-label').classList.add('d-none');
-        submitBtn.querySelector('.indicator-progress').classList.remove('d-none');
-
-        try {
-            const response = await fetch(`/api/projects/${window.currentProjectId}/logs`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ logText })
-            });
-
-            if (!response.ok) throw new Error('خطا در ثبت لاگ'); Swal.fire({
-                icon: 'success',
-                title: 'ثبت شد',
-                timer: 2000,
-                timerProgressBar: true,
-                showConfirmButton: false
-            });
-
-            bootstrap.Modal.getInstance(
-                document.getElementById('kt_modal_add_log')
-            ).hide();
-
-            await loadProjectLogs(window.currentProjectId);
-        } catch (error) {
-            Swal.fire({ icon: 'error', title: 'خطا', text: error.message });
-        } finally {
-            submitBtn.disabled = false;
-            submitBtn.querySelector('.indicator-label').classList.remove('d-none');
-            submitBtn.querySelector('.indicator-progress').classList.add('d-none');
-        }
-    });
-});
-
-// ─────────────────────────────────────────────────────────
-// حذف لاگ
-// ─────────────────────────────────────────────────────────
-async function confirmDeleteLog(logId) {
-    const result = await Swal.fire({
-        title: 'حذف لاگ؟',
-        text: 'این عملیات قابل بازگشت نیست.',
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#d33',
-        cancelButtonColor: '#6c757d',
-        confirmButtonText: 'بله، حذف شود',
-        cancelButtonText: 'انصراف'
-    });
-
-    if (!result.isConfirmed) return;
-
-    try {
-        const response = await fetch(
-            `/api/projects/${window.currentProjectId}/logs/${logId}`,
-            { method: 'DELETE' }
-        );
-
-        if (!response.ok) throw new Error('خطا در حذف لاگ'); Swal.fire({
-            icon: 'success',
-            title: 'حذف شد',
-            timer: 2000,
-            timerProgressBar: true,
-            showConfirmButton: false
-        });
-
-        await loadProjectLogs(window.currentProjectId);
-
-    } catch (error) {
-        Swal.fire({ icon: 'error', title: 'خطا', text: error.message });
-    }
-}
-
-// ─────────────────────────────────────────────────────────
-// بارگذاری لاگ‌ها از API
-// ─────────────────────────────────────────────────────────
-async function loadProjectLogs(projectId) {
-    try {
-        const response = await fetch(`/api/projects/${projectId}/logs`);
-        if (!response.ok) throw new Error('خطا در دریافت لاگ‌ها');
-        const logs = await response.json();
-        renderLogs(logs);
-    } catch (error) {
-        console.error('Error loading logs:', error);
-        document.getElementById('logEmpty').style.display = 'block';
-    }
-}
-// ─── داده‌های نمونه لاگ‌ها ───
-const sampleLogs = [
-    {
-        id: 1,
-        logType: 'info',
-        logTypeTitle: 'اطلاعات',
-        logText: 'پروژه با موفقیت ثبت شد و اطلاعات اولیه وارد سیستم گردید.',
-        createdBy: 'علی رضایی',
-        createdById: 3,
-        jalaliDate: '۱۴۰۵/۰۴/۱۵',
-        time: '۰۹:۳۰',
-        canDelete: true
-    },
-    {
-        id: 2,
-        logType: 'success',
-        logTypeTitle: 'موفقیت',
-        logText: 'قرارداد توسط مشتری امضاء شد و پیش‌پرداخت واریز گردید.',
-        createdBy: 'سارا احمدی',
-        createdById: 5,
-        jalaliDate: '۱۴۰۵/۰۴/۱۴',
-        time: '۱۴:۱۵',
-        canDelete: false
-    },
-    {
-        id: 3,
-        logType: 'warning',
-        logTypeTitle: 'هشدار',
-        logText: 'مشتری درخواست تغییر تاریخ مراسم را داشته، هماهنگی با تیم انجام شود.',
-        createdBy: 'محمد کریمی',
-        createdById: 1,  // ← این یکی متعلق به کاربر جاری است (دکمه حذف نشان می‌دهد)
-        jalaliDate: '۱۴۰۵/۰۴/۱۳',
-        time: '۱۱:۴۵',
-        canDelete: true
-    },
-    {
-        id: 4,
-        logType: 'error',
-        logTypeTitle: 'خطا',
-        logText: 'مشکل در دریافت فایل‌های ارسالی مشتری — فایل‌ها ناقص بودند.',
-        createdBy: 'محمد کریمی',
-        createdById: 1,
-        jalaliDate: '۱۴۰۵/۰۴/۱۲',
-        time: '۱۶:۰۰',
-        canDelete: false
-    }
-];
-
-// ─── داده‌های نمونه پیامک‌ها ───
-const sampleSMS = [
-    {
-        id: 1,
-        messageType: 'تأیید رزرو',
-        phoneNumber: '09123456789',
-        messageText: 'مشتری گرامی، رزرو شما برای تاریخ ۱۴۰۵/۰۵/۱۰ با موفقیت ثبت شد. با تشکر.',
-        sender: 'سیستم',
-        registeredDate: '۱۴۰۵/۰۴/۱۵',
-        registeredTime: '۰۹:۳۱',
-        sentDate: '۱۴۰۵/۰۴/۱۵',
-        sentTime: '۰۹:۳۲',
-        status: 'sent'
-    },
-    {
-        id: 2,
-        messageType: 'یادآوری پرداخت',
-        phoneNumber: '09187654321',
-        messageText: 'مبلغ ۵،۰۰۰،۰۰۰ تومان بابت قسط دوم تا تاریخ ۱۴۰۵/۰۴/۲۰ پرداخت گردد.',
-        sender: 'علی رضایی',
-        registeredDate: '۱۴۰۵/۰۴/۱۴',
-        registeredTime: '۱۰:۰۰',
-        sentDate: '۱۴۰۵/۰۴/۱۴',
-        sentTime: '۱۰:۰۱',
-        status: 'sent'
-    },
-    {
-        id: 3,
-        messageType: 'اطلاع‌رسانی',
-        phoneNumber: '09351112233',
-        messageText: 'عکس‌های شما آماده شد. جهت دریافت فایل‌ها باما تماس بگیرید.',
-        sender: 'سیستم',
-        registeredDate: '۱۴۰۵/۰۴/۱۵',
-        registeredTime: '۱۱:۰۰',
-        sentDate: null,
-        sentTime: null,
-        status: 'pending'
-    },
-    {
-        id: 4,
-        messageType: 'تبریک',
-        phoneNumber: '09209998877',
-        messageText: 'سالگرد ازدواجتان مبارک! همیشه شاد و سرشار از عشق باشید.',
-        sender: 'سارا احمدی',
-        registeredDate: '۱۴۰۵/۰۴/۱۳',
-        registeredTime: '۰۸:۰۰',
-        sentDate: '۱۴۰۵/۰۴/۱۳',
-        sentTime: '۰۸:۰۵',
-        status: 'failed'
-    }
-];
-renderLogs(sampleLogs);
-renderSMS(sampleSMS);
+/* Demo log and SMS rows intentionally removed; only server data should be displayed. */
 
 function updateCustomerBalance(balance) {
     const balanceDisplay = document.getElementById('customerBalanceDisplay');
@@ -2087,7 +1728,7 @@ function updateCustomerBalance(balance) {
 
     if (balance > 0) {
         // اگر بدهی دارد
-        balanceAmount.textContent = balance.toLocaleString('fa-IR');
+        balanceAmount.textContent = balance.toLocaleString('fa-IR', { maximumFractionDigits: 0 });
         balanceDisplay.classList.remove('d-none');
     } else {
         // تسویه شده - مخفی کن
@@ -2096,7 +1737,7 @@ function updateCustomerBalance(balance) {
 }
 
 // مثال استفاده:
-updateCustomerBalance(0); // نمایش بدهی
+// The balance must come from /Project/Get, never from mock data.
 // مدیریت آپلود و نمایش عکس
 function handlePhotoFileSelect(timeId) {
     const input = document.getElementById(`photoFileInput_${timeId}`);
@@ -2252,38 +1893,42 @@ function viewPhotoFullscreen(imageSrc) {
 
 function wireLogModal() {
     const form = document.getElementById('kt_modal_add_log_form');
-    if (!form) return;
-    const submitBtn = document.getElementById('kt_modal_add_log_submit');
-    submitBtn.addEventListener('click', function () {
-        const logTextEl = document.getElementById('logText');
-        const text = logTextEl.value.trim();
-        if (text.length < 10) { logTextEl.classList.add('is-invalid'); return; }
-        logTextEl.classList.remove('is-invalid');
-
-        submitBtn.disabled = true;
-        submitBtn.querySelector('.indicator-label').classList.add('d-none');
-        submitBtn.querySelector('.indicator-progress').classList.remove('d-none');
-
-        ajaxPost('/Project/CreateLog', { projectId: Number(projectId), text: text }, function (res) {
-            submitBtn.disabled = false;
-            submitBtn.querySelector('.indicator-label').classList.remove('d-none');
-            submitBtn.querySelector('.indicator-progress').classList.add('d-none');
+    if (!form || form.dataset.projectLogBound === '1') return;
+    form.dataset.projectLogBound = '1';
+    form.addEventListener('submit', function (evt) {
+        evt.preventDefault();
+        const btn = document.getElementById('kt_modal_add_log_submit');
+        const textInput = document.getElementById('logText');
+        const text = (textInput?.value || '').trim();
+        if (text.length < 10) {
+            textInput?.classList.add('is-invalid');
+            textInput?.focus();
+            return;
+        }
+        if (!projectId || btn.disabled) return;
+        textInput.classList.remove('is-invalid');
+        btn.disabled = true;
+        btn.querySelector('.indicator-label')?.classList.add('d-none');
+        btn.querySelector('.indicator-progress')?.classList.remove('d-none');
+        const restore = () => {
+            btn.disabled = false;
+            btn.querySelector('.indicator-label')?.classList.remove('d-none');
+            btn.querySelector('.indicator-progress')?.classList.add('d-none');
+        };
+        ajaxPost('/Project/CreateLog', { projectId: Number(projectId), text }, function (res) {
+            restore();
             if (res && res.success) {
-                bootstrap.Modal.getInstance(document.getElementById('kt_modal_add_log')).hide();
+                const modal = bootstrap.Modal.getInstance(document.getElementById('kt_modal_add_log'));
+                if (modal) modal.hide();
                 showNotification('success', 'لاگ ثبت شد');
                 loadLogsAsync();
-            } else {
-                showNotification('error', (res && res.message) || 'خطا در ثبت لاگ');
-            }
+            } else showNotification('error', (res && res.message) || 'خطا در ثبت لاگ');
         }, function () {
-            submitBtn.disabled = false;
-            submitBtn.querySelector('.indicator-label').classList.remove('d-none');
-            submitBtn.querySelector('.indicator-progress').classList.add('d-none');
+            restore();
+            showNotification('error', 'ارتباط با سرور برای ثبت لاگ برقرار نشد');
         });
     });
 }
-
-
 
 
 function applyRoleBasedVisibility() {
@@ -2326,7 +1971,7 @@ function fillVideoEditorSelect(cid) {
     const sel = document.getElementById(`videoEditor_${cid}`);
     if (!sel) return;
     sel.querySelectorAll('option:not([value=""])').forEach(o => o.remove());
-    cacheUsersByRole['Editor'].forEach(loc => sel.appendChild(new Option(loc.title, loc.id)));
+    (cacheUsersByRole['Editor'] || []).forEach(loc => sel.appendChild(new Option(loc.title, loc.id)));
 }
 
 
@@ -2361,6 +2006,7 @@ function onLocationChanged(cid) {
 function onHallChanged(cid) {
     const hallSel = document.getElementById(`time_hall_${cid}`);
     updateTimeData(cid, 'hallId', hallSel.value);
+    updateTimeHeader(cid);
 }
 
 
@@ -2619,6 +2265,9 @@ function renderInvoices(invoices) {
     const payable = invoices.reduce((s, i) => s + (Number(i.finalPrice) || 0), 0);
     setCurrencyText('sumInvoices', total);
     setCurrencyText('sumDiscounts', discount);
+    const tax = invoices.reduce((s, i) => s + (Number(i.tax) || 0), 0);
+    setCurrencyText('sumTax', tax);
+    $('#sumTaxRow').toggleClass('d-none', !(tax > 0));
     setCurrencyText('sumPayable', payable);
 
     const list = document.getElementById('invoiceList');
@@ -2652,51 +2301,75 @@ function renderInvoices(invoices) {
 
 
 async function showInvoiceDetailAsync(id) {
-
-    $('#invoiceDetailBody').html('<div class="text-center"><span class="spinner-border"></span></div>');
+    // Existing endpoint, callback style and modal ID are deliberately preserved.
+    $('#invoiceDetailBody').html('<div class="pr-invoice-loading" role="status"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span><span>در حال دریافت جزئیات فاکتور...</span></div>');
     new bootstrap.Modal('#modalInvoiceDetail').show();
 
     const query = `?id=${id}`;
     await ajaxGet('/Invoice/Get' + query, function (res) {
-
-        if (!res.success) {
-            ShowError(res.message);
+        if (!res || !res.success || !res.data) {
+            const message = (res && res.message) || 'جزئیات فاکتور دریافت نشد. لطفاً دوباره تلاش کنید.';
+            $('#invoiceDetailBody').html(`<div class="pr-invoice-empty" role="alert">${escapeHtml(message)}</div>`);
+            if (typeof ShowError === 'function') ShowError(message);
             return;
         }
-        var inv = res.data;
-        var items = inv.invoiceDetails;
 
-        var rows = items.map(item => `
-            <tr>
-                <td>${item.productTitle}</td>
-                <td>${item.count}</td>
-                <td>${toValidCurrency(item.price)}</td>
-                <td>${toValidCurrency(item.count * item.price)}</td>
-            </tr>
-        `).join('');
-
-        let sumInvoice = 0;
-        for (var i = 0; i < items.length; i++) {
-            sumInvoice += (items[i].count * items[i].price);
-        }
+        const inv = res.data;
+        // The master-page invoice form stores its general description in `desc`.
+        // Whitespace-only content should not create an empty notes section.
+        const invoiceNote = String(inv.desc ?? '').trim();
+        const items = Array.isArray(inv.invoiceDetails) ? inv.invoiceDetails : [];
+        const num = value => {
+            const parsed = Number(String(value == null ? 0 : value).replace(/,/g, ''));
+            return Number.isFinite(parsed) ? parsed : 0;
+        };
+        const subtotal = items.reduce((sum, item) => sum + num(item.count) * num(item.price), 0);
+        const discount = num(inv.sumDiscount);
+        const taxPercent = num(inv.taxPercent);
+        const netBeforeTax = subtotal - discount;
+        const apiFinal = inv.finalPrice == null || inv.finalPrice === '' ? null : num(inv.finalPrice);
+        const calculatedTax = taxPercent > 0 ? Math.round(netBeforeTax * taxPercent / 100) : 0;
+        const finalPrice = apiFinal == null ? netBeforeTax + calculatedTax : apiFinal;
+        // Server total is authoritative; show derived tax only when its amount is not explicitly sent.
+        const explicitTax = inv.taxAmount ?? inv.taxPrice ?? inv.sumTax;
+        const taxAmount = explicitTax == null ? Math.max(0, finalPrice - netBeforeTax) : num(explicitTax);
+        const rows = items.map((item, index) => {
+            const count = num(item.count);
+            const unitPrice = num(item.price);
+            return `<tr>
+                <td data-label="ردیف" class="pr-invoice-index">${escapeHtml(index + 1)}</td>
+                <td data-label="شرح کالا / خدمت" class="pr-invoice-product">${escapeHtml(item.productTitle || 'بدون عنوان')}</td>
+                <td data-label="تعداد" class="pr-invoice-number">${escapeHtml(item.count ?? '۰')}</td>
+                <td data-label="قیمت واحد">${toValidCurrency(unitPrice)}</td>
+                <td data-label="توضیحات" class="pr-invoice-description">${item.desc ? escapeHtml(item.desc) : '<span class="pr-invoice-muted">—</span>'}</td>
+                <td data-label="جمع" class="pr-invoice-line-total">${toValidCurrency(count * unitPrice)}</td>
+            </tr>`;
+        }).join('');
 
         $('#invoiceDetailBody').html(`
-            <p><strong>فاکتور:</strong> ${inv.invoiceNumber} &nbsp;|&nbsp; <strong>تاریخ:</strong> ${convertEnglishToPersianNumbers(inv.date)}</p>
-            <table class="table table-bordered table-sm">
-                <thead><tr><th>شرح</th><th>تعداد</th><th>قیمت واحد</th><th>جمع</th></tr></thead>
-                <tbody>${rows}</tbody>
-            </table>
-            ${(
-            inv.taxPercent == 0 ?
-                `<div class="text-end"><strong>مبلغ نهایی: ${toValidCurrency(sumInvoice - inv.sumDiscount)}</strong></div>` :
-                `<div class="text-end"><strong>مبلغ نهایی با احتساب مالیات: ${toValidCurrency(inv.finalPrice)}</strong></div>`
-            )}
+            <div class="pr-invoice-detail-view">
+                <div class="pr-invoice-meta">
+                    <div class="pr-invoice-meta-item"><span>شماره فاکتور</span><strong dir="auto">${escapeHtml(inv.invoiceNumber ?? '—')}</strong></div>
+                    <div class="pr-invoice-meta-item"><span>تاریخ فاکتور</span><strong dir="ltr">${escapeHtml(convertEnglishToPersianNumbers(inv.date || '—'))}</strong></div>
+                </div>
+                ${invoiceNote ? `<section class="pr-invoice-notes" aria-label="توضیحات کلی فاکتور"><div class="pr-invoice-notes-title"><i class="fas fa-align-right" aria-hidden="true"></i><span>توضیحات کلی فاکتور</span></div><p>${escapeHtml(invoiceNote)}</p></section>` : ''}
+                <div class="pr-invoice-section-head"><h6>اقلام فاکتور</h6><span>${escapeHtml(convertEnglishToPersianNumbers(items.length))} قلم</span></div>
+                <div class="pr-invoice-items-wrap">
+                    <table class="pr-invoice-items-table">
+                        <thead><tr><th>ردیف</th><th>شرح کالا / خدمت</th><th>تعداد</th><th>قیمت واحد</th><th>توضیحات</th><th>جمع</th></tr></thead>
+                        <tbody>${rows || '<tr><td colspan="6" class="pr-invoice-table-empty">قلمی برای این فاکتور ثبت نشده است.</td></tr>'}</tbody>
+                    </table>
+                </div>
+                <div class="pr-invoice-totals" aria-label="خلاصه مالی فاکتور">
+                    <div class="pr-invoice-total-row"><span>جمع اقلام</span><strong>${toValidCurrency(subtotal)}</strong></div>
+                    <div class="pr-invoice-total-row"><span>تخفیف</span><strong class="pr-invoice-discount">${discount ? '− ' : ''}${toValidCurrency(discount)}</strong></div>
+                    ${taxPercent > 0 || taxAmount > 0 ? `<div class="pr-invoice-total-row"><span>مالیات ${taxPercent > 0 ? `(${escapeHtml(convertEnglishToPersianNumbers(taxPercent))}٪)` : ''}</span><strong>${toValidCurrency(taxAmount)}</strong></div>` : ''}
+                    <div class="pr-invoice-total-row pr-invoice-total-final"><span>مبلغ نهایی فاکتور</span><strong>${toValidCurrency(finalPrice)}</strong></div>
+                </div>
+            </div>
         `);
-        // }).fail(function () {
-        //     $('#invoiceDetailBody').html('<div class="alert alert-danger">خطا در دریافت اطلاعات</div>');
     });
 }
-
 
 function renderPayments(payments) {
     const sum = payments.reduce((s, p) => s + (Number(p.price) || 0), 0);
@@ -2820,7 +2493,7 @@ async function refreshCustomerBalanceAsync() {
 function updateCustomerBalance(balance) {
     const wrap = document.getElementById('customerBalanceDisplay');
     const amount = document.getElementById('balanceAmount');
-    if (amount) amount.textContent = (Number(balance) || 0).toLocaleString('fa-IR');
+    if (amount) amount.textContent = (Number(balance) || 0).toLocaleString('fa-IR', { maximumFractionDigits: 0 });
     if (wrap) {
         if (Number(balance) > 0) wrap.classList.remove('d-none');
         else wrap.classList.add('d-none');
@@ -2833,7 +2506,7 @@ function updateCustomerBalance(balance) {
 async function loadLogsAsync() {
     // SECURITY GATE: never fetch logs unless the current user is Admin.
     // The server also enforces this ([Authorize(Roles=Admin)] on /Project/GetLogs),
-    // so non-admins get 403 -> auto logout. We avoid even calling it.
+    // so non-admins would get a 403 "no access" toast. We avoid even calling it.
     if (!isAdmin(currentUserRole)) {
         renderLogs([]);
         return;
@@ -3023,11 +2696,14 @@ function fillFormFromProject(d) {
             onLocationChanged(clientId);
             if (hallId) {
                 document.getElementById(`time_hall_${clientId}`).value = hallId;
+                onHallChanged(clientId);
             }
         }
     });
     if (projectTimes.length === 0) document.getElementById('emptyTimesState').style.display = 'block';
     else document.getElementById('emptyTimesState').style.display = 'none';
+    updateTimeSummary();
+    updateCharCounter('ProjectDescription', 'descCounter');
 }
 
 function fillRulesBlock(d) {
@@ -3059,7 +2735,7 @@ function onFamilyChanged() {
 }
 function toValidCurrency(value) {
     const n = Number(value) || 0;
-    return n.toLocaleString('fa-IR') + ` ${getCurrency()}`;
+    return n.toLocaleString('fa-IR', { maximumFractionDigits: 0 }) + ` ${getCurrency()}`;
 }
 function toggleEmpty(emptyId, show, msg) {
     const el = document.getElementById(emptyId);
@@ -3088,14 +2764,14 @@ function fillPhotoDesignerSelect(cid) {
     const sel = document.getElementById(`photoDesigner_${cid}`);
     if (!sel) return;
     sel.querySelectorAll('option:not([value=""])').forEach(o => o.remove());
-    cacheUsersByRole['Designer'].forEach(x => sel.appendChild(new Option(x.title, x.id)));
+    (cacheUsersByRole['Designer'] || []).forEach(x => sel.appendChild(new Option(x.title, x.id)));
 }
 
 function fillAlbumDesignerSelect(cid) {
     const sel = document.getElementById(`albumDesigner_${cid}`);
     if (!sel) return;
     sel.querySelectorAll('option:not([value=""])').forEach(o => o.remove());
-    cacheUsersByRole['Designer'].forEach(x => sel.appendChild(new Option(x.title, x.id)));
+    (cacheUsersByRole['Designer'] || []).forEach(x => sel.appendChild(new Option(x.title, x.id)));
 }
 function fillAlbumSizeSelect(cid) {
     const sel = document.getElementById(`albumSize_${cid}`);
@@ -3122,7 +2798,8 @@ const AlbumSteps = '140';
 
 let statusColors = [];
 let stepColors = [];
-let currentStepId = 0;
+let currentStepId = 0; // Legacy fallback only
+const currentStepByType = Object.create(null);
 
 function changeProjectStatus(statusId, number, isClicked) {
     if (isClicked) {
@@ -3152,8 +2829,9 @@ function changeProjectStatus(statusId, number, isClicked) {
 }
 
 function showChangeProjectStatus(number) {
-    const allSteps = document.querySelectorAll('.status-step');
-    const selectedStep = document.querySelector(`.status-step[data-status="${number}"]`);
+    const allSteps = document.querySelectorAll('#project_status_timeline .status-step');
+    const selectedStep = document.querySelector(`#project_status_timeline .status-step[data-status="${number}"]`);
+    if (!selectedStep) return;
     const selectedOrder = parseInt(selectedStep.getAttribute('data-order'));
 
     // ریست همه
@@ -3165,7 +2843,7 @@ function showChangeProjectStatus(number) {
 
         circle.style.width = '50px';
         circle.style.height = '50px';
-        circle.style.background = step.color;
+        circle.style.background = step.dataset.stepColor || '#64748b';
         number.style.color = '#A1A5B7';
         title.style.color = '#A1A5B7';
     });
@@ -3179,9 +2857,9 @@ function showChangeProjectStatus(number) {
 
         if (order < selectedOrder) {
             step.classList.add('completed');
-            circle.style.background = step.color;
+            circle.style.background = step.dataset.stepColor || '#64748b';
             number.style.color = 'white';
-            title.style.color = step.color;
+            title.style.color = step.dataset.stepColor || '#64748b';
         }
     });
 
@@ -3190,7 +2868,7 @@ function showChangeProjectStatus(number) {
     const activeCircle = selectedStep.querySelector('.status-circle');
     const activeNumber = activeCircle.querySelector('span');
     const activeTitle = selectedStep.querySelector('h6');
-    let selectedItem = statusColors[number - 1];
+    let selectedItem = statusColors[number - 1] || { color: selectedStep.dataset.stepColor || '#4659d7' };
 
     activeCircle.style.background = selectedItem.color;
     activeNumber.style.color = 'white';
@@ -3198,16 +2876,16 @@ function showChangeProjectStatus(number) {
 
     // به‌روزرسانی خط پیشرفت
     const progressLine = document.getElementById('progress_line');
-    const progressPercent = ((selectedOrder - 1) / (allSteps.length - 1)) * 100;
-    progressLine.style.width = progressPercent + '%';
+    const progressPercent = allSteps.length > 1 ? ((selectedOrder - 1) / (allSteps.length - 1)) * 100 : 100;
+    if (progressLine) progressLine.style.width = progressPercent + '%';
 
     // تغییر رنگ خط پیشرفت بر اساس وضعیت
     if (selectedItem.failed) {
-        progressLine.style.background = selectedItem.color;
+        if (progressLine) progressLine.style.background = selectedItem.color;
     } else if (selectedItem.isSuccess) {
-        progressLine.style.background = selectedItem.color;
+        if (progressLine) progressLine.style.background = selectedItem.color;
     } else {
-        progressLine.style.background = 'linear-gradient(to left, ' + selectedItem.color + ', #50CD89)';
+        if (progressLine) progressLine.style.background = 'linear-gradient(to left, ' + selectedItem.color + ', #50CD89)';
     }
 }
 
@@ -3231,12 +2909,12 @@ async function getStatusesAsync(projectStatusId) {
             var item = items[i];
             html +=
                 `
- <div class="status-step text-center position-relative" data-status="${number}" data-order="${number}" onclick="changeProjectStatus(${item.id},${number}, true)" style="z-index: 1; flex: 1;">
+ <div class="status-step text-center position-relative" data-status="${number}" data-order="${number}" data-step-color="${escapeAttr(item.color || '#4659d7')}" onclick="changeProjectStatus(${item.id},${number}, true)" style="z-index: 1; flex: 1;">
      <div class="status-circle mx-auto mb-3 d-flex align-items-center justify-content-center"
          style="width: 50px; height: 50px; border-radius: 50%; background: ${item.color}; border: 4px solid #fff; cursor: pointer; transition: all 0.3s; box-shadow: 0 2px 8px rgba(0,0,0,0.15);">
          <span class="text-white fw-bold fs-5">${number}</span>
      </div>
-     <h6 class="fw-semibold text-gray-800 mb-0">${item.title}</h6>
+     <h6 class="fw-semibold text-gray-800 mb-0">${escapeHtml(item.title)}</h6>
  </div>
                 `;
         }
@@ -3260,9 +2938,8 @@ async function getStatusesAsync(projectStatusId) {
 }
 
 async function getStepsAsync(stepId, htmlId, stepTypeId) {
-    if (currentStepId == 0) {
-        currentStepId = stepId;
-    }
+    currentStepByType[stepTypeId] = stepId || 0;
+    if (currentStepId == 0) currentStepId = stepId;
 
     let html =
         `
@@ -3292,12 +2969,12 @@ async function getStepsAsync(stepId, htmlId, stepTypeId) {
             var item = items[i];
             html +=
                 `
-<div class="worker-step_${stepTypeId} text-center position-relative" data-status="${number}" data-order="${number}" onclick="changeStep(${item.id},${stepTypeId},${number}, true)" style="z-index: 1; flex: 1;">
+<div class="worker-step_${stepTypeId} text-center position-relative" data-status="${number}" data-order="${number}" data-step-color="${escapeAttr(item.color || '#4659d7')}" onclick="changeStep(${item.id},${stepTypeId},${number}, true)" style="z-index: 1; flex: 1;">
     <div class="status-circle mx-auto mb-3 d-flex align-items-center justify-content-center"
         style="width: 50px; height: 50px; border-radius: 50%; background: ${item.color}; border: 4px solid #fff; cursor: pointer; transition: all 0.3s; box-shadow: 0 2px 8px rgba(0,0,0,0.15);">
         <span class="text-white fw-bold fs-5">${number}</span>
     </div>
-    <h6 class="fw-semibold text-gray-800 mb-0">${item.title}</h6>
+    <h6 class="fw-semibold text-gray-800 mb-0">${escapeHtml(item.title)}</h6>
 </div>
                `;
         }
@@ -3355,7 +3032,7 @@ function changeStep(targetStepId, stepTypeId, number, isClicked) {
                     `
                                 <div class="d-flex align-items-center mb-2" style="font-size: 14px;">
                                     <input type="checkbox" id="${item.itemId}" ${(item.isDone ? "checked" : "")} class="form-check-input me-2" style="width: 16px; height: 16px;">
-                                    <label for="${item.itemId}" class="form-check-label">${item.title}</label>
+                                    <label for="${item.itemId}" class="form-check-label">${escapeHtml(item.title)}</label>
                                 </div>
                             `
                 ).join('');
@@ -3363,7 +3040,7 @@ function changeStep(targetStepId, stepTypeId, number, isClicked) {
                 $('#checklistForm').attr('projectId', projectId);
                 $('#checklistForm').attr('number', number);
                 $('#checklistForm').attr('stepTypeId', stepTypeId);
-                $('#checklistForm').attr('currentStep', currentStepId);
+                $('#checklistForm').attr('currentStep', currentStepByType[stepTypeId] || 0);
                 $('#checklistForm').attr('targetStep', targetStepId);
 
                 $('#checklistForm').html(htmlCheckList);
@@ -3376,6 +3053,7 @@ function changeStep(targetStepId, stepTypeId, number, isClicked) {
                 checklistModal.show();
             } else {
                 currentStepId = targetStepId;
+                currentStepByType[stepTypeId] = targetStepId;
                 let msg = '';
                 if (stepTypeId == DesignerSteps) {
                     msg = 'مرحله آماده سازی عکس تغییر کرد';
@@ -3397,6 +3075,7 @@ function changeStep(targetStepId, stepTypeId, number, isClicked) {
 function showChangeStep(number, stepTypeId) {
     const allSteps = document.querySelectorAll(`.worker-step_${stepTypeId}`);
     const selectedStep = document.querySelector(`.worker-step_${stepTypeId}[data-status="${number}"]`);
+    if (!selectedStep) return;
     const selectedOrder = parseInt(selectedStep.getAttribute('data-order'));
 
     // ریست همه
@@ -3408,7 +3087,7 @@ function showChangeStep(number, stepTypeId) {
 
         circle.style.width = '50px';
         circle.style.height = '50px';
-        circle.style.background = step.color;
+        circle.style.background = step.dataset.stepColor || '#64748b';
         number.style.color = '#A1A5B7';
         title.style.color = '#A1A5B7';
     });
@@ -3422,9 +3101,9 @@ function showChangeStep(number, stepTypeId) {
 
         if (order < selectedOrder) {
             step.classList.add('completed');
-            circle.style.background = step.color;
+            circle.style.background = step.dataset.stepColor || '#64748b';
             number.style.color = 'white';
-            title.style.color = step.color;
+            title.style.color = step.dataset.stepColor || '#64748b';
         }
     });
 
@@ -3433,7 +3112,7 @@ function showChangeStep(number, stepTypeId) {
     const activeCircle = selectedStep.querySelector('.status-circle');
     const activeNumber = activeCircle.querySelector('span');
     const activeTitle = selectedStep.querySelector('h6');
-    let selectedItem = stepColors[number - 1];
+    let selectedItem = { color: selectedStep.dataset.stepColor || '#4659d7' };
 
     activeCircle.style.background = selectedItem.color;
     activeNumber.style.color = 'white';
@@ -3441,12 +3120,12 @@ function showChangeStep(number, stepTypeId) {
 
     // به‌روزرسانی خط پیشرفت
     const progressLine = document.getElementById(`progress_step_line_${stepTypeId}`);
-    const progressPercent = ((selectedOrder - 1) / (allSteps.length - 1)) * 100;
-    progressLine.style.width = progressPercent + '%';
+    const progressPercent = allSteps.length > 1 ? ((selectedOrder - 1) / (allSteps.length - 1)) * 100 : 100;
+    if (progressLine) progressLine.style.width = progressPercent + '%';
 
 
-    progressLine.style.background = selectedItem.color;
-    progressLine.style.background = 'linear-gradient(to left, ' + selectedItem.color + ', #50CD89)';
+    if (progressLine) progressLine.style.background = selectedItem.color;
+    if (progressLine) progressLine.style.background = 'linear-gradient(to left, ' + selectedItem.color + ', #50CD89)';
 }
 
 function setupChecklistModal() {
@@ -3522,6 +3201,7 @@ function setupChecklistModal() {
         ajaxAuthCall(method, route, checkListDoneCommand, function (res) {
             if (res.success) {
                 currentStepId = targetStep;
+                currentStepByType[stepTypeId] = targetStep;
                 setEnable(true);
                 $('#checklistModal').modal('hide');
                 toastr.success("ذخیره چک لیست با موفقیت انجام شد");

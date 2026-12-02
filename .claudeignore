@@ -1,0 +1,48 @@
+# --- Build & Temporary Files ---
+**/bin/
+**/obj/
+**/TestResults/
+.vs/
+*.user
+*.suo
+*.cache
+*.log
+
+# --- Frontend Assets (Exclude from analysis) ---
+# Ignoring all CSS/JS bundles, minified files, maps, and external libraries
+assets/js/plugins.bundle.js
+assets/js/sweetalert2.js
+assets/js/jquery-3.6.0.min.js
+assets/js/scripts.bundle.js
+assets/js/persian-date.min.js
+assets/js/cdn.jsdelivr.net/
+assets/Fonts/
+assets/media/
+assets/img/
+assets/logo/
+assets/plugins/
+assets/css/
+
+# --- Fonts & Icons ---
+Files/
+
+# --- Images & Binary Media ---
+*.jpeg
+*.jpg
+*.png
+*.webp
+*.svg
+*.ico
+
+# --- Stimulsoft & Third-Party Keys (Security) ---
+# Exclude license files and data blobs
+Stimulsoft/
+
+# --- Deployment & Config ---
+*.pubxml
+*.pubxml.user
+app_offline_folder/
+website.publishproj
+
+# --- Misc ---
+Guide/

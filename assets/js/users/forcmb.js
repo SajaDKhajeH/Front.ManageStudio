@@ -2,7 +2,7 @@
     const defaultOption = '<option value="">انتخاب عکاس</option>';
     ajaxGet('/User/GetAllPhotographers', function (items) {
         let options = items.map(item =>
-            `<option value='${item.id}'>${item.title}</option>`
+            `<option value='${escapeHtml(item.id)}'>${escapeHtml(item.title)}</option>`
         ).join('');
         if (!required)
             options = defaultOption + options;
@@ -23,7 +23,7 @@ function getDesignersForCMBAsync(required, callBack) {
     const defaultOption = '<option value="">انتخاب طراح</option>';
     ajaxGet('/User/GetAllDesigners', function (items) {
         let options = items.map(item =>
-            `<option value='${item.id}'>${item.title}</option>`
+            `<option value='${escapeHtml(item.id)}'>${escapeHtml(item.title)}</option>`
         ).join('');
         if (!required)
             options = defaultOption + options;
@@ -43,7 +43,7 @@ function getInvoiceCreatorsForCMBAsync(required, callBack) {
     const defaultOption = '<option value="">انتخاب ثبت کننده</option>';
     ajaxGet('/User/GetInvoiceCreators', function (items) {
         let options = items.map(item =>
-            `<option value='${item.id}'>${item.title}</option>`
+            `<option value='${escapeHtml(item.id)}'>${escapeHtml(item.title)}</option>`
         ).join('');
         if (!required)
             options = defaultOption + options;

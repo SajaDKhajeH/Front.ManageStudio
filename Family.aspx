@@ -1,535 +1,75 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/MasPage.Master" AutoEventWireup="true" CodeFile="Family.aspx.cs" Inherits="AdakStudio.Family" %>
-
+﻿<%@ Page Title="" Language="C#" MasterPageFile="~/MasPage.Master" AutoEventWireup="true" ResponseEncoding="utf-8" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="Head" runat="server">
-
-    <style>
-        .filter-bar {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 15px;
-        }
-
-            .filter-bar input {
-                flex: 1;
-                padding: 8px;
-                border: 1px solid #ccc;
-                border-radius: 5px;
-                font-size: 14px;
-                margin-right: 10px;
-            }
-
-            .filter-bar button {
-                padding: 8px 12px;
-                background-color: #007bff;
-                color: white;
-                border: none;
-                border-radius: 5px;
-                cursor: pointer;
-                font-size: 14px;
-            }
-
-                .filter-bar button:hover {
-                    background-color: #0056b3;
-                }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 15px;
-        }
-
-            table th, table td {
-                padding: 10px;
-                text-align: center;
-                border: 1px solid #dddddd;
-            }
-
-            table th {
-                background-color: #f4f4f4;
-                color: #333;
-            }
-
-            table tr:nth-child(even) {
-                background-color: #f9f9f9;
-            }
-
-            table tr:hover {
-                background-color: #f1f1f1;
-            }
-
-        .pagination {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 10px;
-        }
-
-            .pagination button {
-                padding: 8px 12px;
-                border: 1px solid #ddd;
-                background-color: #fff;
-                border-radius: 5px;
-                cursor: pointer;
-                font-size: 14px;
-            }
-
-                .pagination button:hover {
-                    background-color: #f4f4f4;
-                }
-
-                .pagination button:disabled {
-                    background-color: #e0e0e0;
-                    cursor: not-allowed;
-                }
-
-            .pagination span {
-                font-size: 14px;
-                color: #555;
-            }
-    </style>
-
-        <style>
-/* کارت */
-.filter-card {
-     display: block;
-    width: fit-content;     /* کارت به اندازه محتوا جمع می‌شه */
-    max-width: 100%;        /* جلوگیری از اسکرول افقی */
-    margin-left: auto;
-    margin-right: 0;     /* در RTL و LTR کارت رو به چپ هل می‌ده */
-    padding: 16px 20px;
-    border-radius: 12px;
-    margin-top: 10px;
-    border: 1px solid #eaeaf0;
-    
-  
-}
-/* هدر: عنوان و دکمه چسبیده به هم، سمت راست */
-.filter-header {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    margin-bottom: 16px;
-}
-
-.filter-title {
-    font-size: 15px;
-    font-weight: 700;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    color: #181c32;
-}
-
-.filter-title i {
-    color: #f1bc00;
-}
-
-#filterBtn {
-    border-radius: 8px;
-}
-
-/* بدنه */
-.filter-body {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-
-/* هر دو ردیف: flex با عرض ثابت فیلدها */
-.filter-row-main,
-.filter-row-secondary {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px;
-}
-
-/* عرض استاندارد فیلدها */
-.filter-row-main input,
-.filter-row-main select,
-.filter-row-secondary select {
-    width: 175px;
-    flex: 0 0 175px;
-    font-size: 13px;
-}
-
-/* فیلد مشتری */
-.family-selector-container {
-    width: 210px;
-    flex: 0 0 210px;
-}
-
-/* سوئیچ‌ها به شکل قرص (pill) */
-.filter-row-secondary .form-check.form-switch {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    margin: 0;
-    padding: 6px 12px;
-    background: #f4f4f7;
-    border-radius: 8px;
-    cursor: pointer;
-    white-space: nowrap;
-    min-height: 33px;
-}
-
-.filter-row-secondary .form-check.form-switch span {
-    font-size: 13px;
-    font-weight: 500;
-}
-
-.filter-row-secondary .form-check-input {
-    margin: 0;
-    cursor: pointer;
-}
-
-@media (max-width: 768px) {
-    /* کارت تمام‌عرض می‌شه */
-    .filter-card {
-        width: 100%;
-        padding: 14px;
-    }
-
-    /* هدر: عنوان بالا، دکمه تمام‌عرض پایین */
-    .filter-header {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 10px;
-    }
-
-    #filterBtn { width: 100%; }
-
-    /* همه ردیف‌ها تک‌ستونه می‌شن */
-    .filter-row-main,
-    .filter-row-secondary {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 10px;
-    }
-
-    /* همه فیلدها تمام‌عرض و بدون عرض ثابت */
-    .filter-row-main input,
-    .filter-row-main select,
-    .filter-row-secondary select,
-    .family-selector-container {
-        width: 100%;
-        flex: 1 1 100%;
-    }
-
-    /* سوئیچ‌ها تمام‌عرض با فاصله بین متن و دکمه */
-    .filter-row-secondary .form-check.form-switch {
-        flex: 1 1 100%;
-        justify-content: space-between;
-    }
-}
-
-
-    </style>
-
-
+    <link rel="stylesheet" href="/assets/css/studio-v3/studio-admin.css?v=3" />
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
-    <div class="d-flex-column-auto flex-fill" id="kt_post">
-        <div id="kt_content_container">
-            <div class="card">
-                <div class="card-body pt-0">
-                  <div class="card filter-card mb-4">
-
-                    <!-- HEADER -->
-                    <div class="filter-header">
-                        <div class="filter-title">
-                            <i class="bi bi-funnel-fill"></i>
-                            <span>فیلتر مشتریان</span>
-                        </div>
-                        <button id="filterBtn"
-                                onclick="reloadPageAsync();"
-                                class="btn btn-warning btn-sm fw-bold px-4">
-                            اعمال فیلتر
-                        </button>
-                    </div>
-
-                    <!-- BODY -->
-                    <div class="filter-body">
-
-                    <!-- ROW 1 -->
-                    <div class="filter-row-main">
-                        <input type="text" id="filterInput"
-                               class="form-control form-control-sm"
-                               placeholder="جستجو (Enter)">
-
-                        <input id="filter_From_Date"
-                               class="form-control form-control-sm datepicker"
-                               placeholder="از تاریخ">
-
-                        <input id="filter_To_Date"
-                               class="form-control form-control-sm datepicker"
-                               placeholder="تا تاریخ">
-
-                      
-
-                    </div>
-
-                    <!-- ROW 2 -->
-                    <div class="filter-row-secondary">
-                          <select id="filter_InviteType" class="form-select form-select-sm">
-                          </select>
-
-                          <label class="form-check form-switch">
-                             <input id="filter_Archive" class="form-check-input" type="checkbox">
-                             <span>فقط افراد غیرفعال</span>
-                         </label>
-                          <select id="filter_Causer" class="form-select form-select-sm">
-                          </select>
-                          <select id="filter_Hospital" class="form-select form-select-sm">
-                          </select>
-
-                    </div>
-
-                        </div>
-                </div>
-                   <%-- <div class="container-fluid mt-5">
-                        <div class="row mb-3">
-                            <div class="col-md-2">
-                                <input type="text" id="filterInput" class="form-control" placeholder="جستجو...">
-                            </div>
-                            <div class="col-md-2">
-                                <input class="form-control datepicker" placeholder="از تاریخ" id="filter_From_Date">
-                            </div>
-                            <div class="col-md-2">
-                                <input class="form-control datepicker" placeholder="تا تاریخ" id="filter_To_Date">
-                            </div>
-                            
-                            <div class="col-md-2">
-                                <button id="filterBtn" class="btn btn-bg-warning w-100">اعمال فیلتر</button>
-                            </div>
-                        </div>
-                        <div class="row mb-3">
-                            <div class="col-md-2">
-                                <div class="d-flex flex-stack" style="margin: 3px">
-                                    <label class="form-check form-switch form-check-custom form-check-solid">
-                                        <input id="filter_Archive" class="form-check-input" type="checkbox" />
-                                        <span class="form-check-label fw-bold text-dark">فقط افراد غیرفعال</span>
-                                    </label>
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                <select id="filter_Causer">
-                                </select>
-                            </div>
-                            <div class="col-md-3 d-none">
-                                <select id="filter_Hospital">
-                                </select>
-                            </div>
-                        </div>
-                    </div>--%>
-                    <div class="row mt-3">
-                        <table class="table table-striped table-hover table-bordered">
-                            <thead class="table-primary">
-                                <tr>
-                                    <th class="min-w-130px">عنوان</th>
-                                    <th class="min-w-130px">نام کامل خانم</th>
-                                    <th class="min-w-130px">نام کامل آقا</th>
-                                    <th class="min-w-100px">شماره همراه خانم</th>
-                                    <th class="min-w-100px">شماره همراه آقا</th>
-                                    <th class="min-w-100px">ثبت کننده</th>
-                                    <th class="min-w-100px">زمان ثبت</th>
-                                    <th class="min-w-70px">وضعیت</th>
-                                    <th class="min-w-110px">عملیات</th>
-                                </tr>
-                            </thead>
-                            <tbody id="dt_Family">
-                                <!-- داده‌ها به صورت داینامیک اضافه می‌شوند -->
-                            </tbody>
-                        </table>
-                        <div class="d-flex justify-content-between align-items-center">
-                            <button id="prevPageBtn" class="btn btn-secondary">صفحه قبل</button>
-                            <span>صفحه فعلی: <span id="pageIndex" class="fw-bold">1</span></span>
-                            <span>تعداد کل رکوردها: <span id="countAllTable" class="fw-bold">0</span></span>
-                            <span>
-                                <select data-control="select" class="form-select" id="s_pageSize" onchange="loadTableDataFamily()">
-                                    <%Response.Write(PublicMethod.Pagination()); %>
-                                </select>
-                            </span>
-                            <button id="nextPageBtn" class="btn btn-secondary">صفحه بعد</button>
-                        </div>
-                    </div>
-
-                </div>
-            </div>
+<div class="post d-flex flex-column-fluid" id="kt_post"><div id="kt_content_container" class="container-fluid"><div class="f2-page studio-admin" id="studioFamilyV2" dir="rtl">
+  <div class="f2-container">
+    <header class="f2-heading">
+      <div class="f2-heading-title">
+        <span class="f2-heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M17 4.2a4 4 0 0 1 0 7.6M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></svg></span>
+        <div><h1>مدیریت مشتریان</h1><p>جستجو، مشاهده و مدیریت اطلاعات مشتریان آتلیه</p></div>
+      </div>
+      <div class="f2-heading-actions">
+        <%-- Loyalty Club: safe navigation only; family list and old APIs unchanged --%>
+        <a class="f2-btn f2-btn-outline" href="LoyaltyMembers.aspx" data-lc-entry title="پرونده باشگاه مشتریان">✦ باشگاه مشتریان</a>
+        <div id="familyV2ExportWrap" class="f2-export-wrap" hidden>
+          <button type="button" id="familyV2ExportBtn" class="f2-btn f2-btn-outline" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 16v4h14v-4"/></svg> خروجی اکسل</button>
+          <div id="familyV2ExportMenu" class="f2-export-menu" hidden>
+            <button type="button" data-export="page">خروجی صفحه فعلی</button>
+            <button type="button" data-export="all">تمام نتایج فیلترشده</button>
+          </div>
         </div>
-    </div>
+      </div>
+    </header>
+
+    <section class="f2-filter" aria-label="فیلتر مشتریان">
+      <div class="f2-filter-top">
+        <div class="f2-filter-text"><span class="f2-filter-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16l-6.5 7.5V20l-3-1.7v-5.8z"/></svg></span><div><h2>فیلتر مشتریان</h2><p>مشخصات موردنظر رو انتخاب و فیلتر رو اعمال کن</p></div></div>
+        <button type="button" id="familyV2ExpandFilters" class="f2-btn f2-btn-plain" aria-expanded="false" aria-controls="familyV2Advanced">فیلترهای بیشتر <span aria-hidden="true">⌄</span></button>
+      </div>
+      <div class="f2-searchrow">
+        <div class="f2-field f2-grow"><label for="filterInput">جستجو</label><div class="f2-input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg><input type="search" id="filterInput" class="form-control" placeholder="عنوان مشتری، نام یا شماره همراه" autocomplete="off" /></div></div>
+        <button type="button" id="filterBtn" class="f2-btn f2-btn-primary">اعمال فیلتر <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></button>
+      </div>
+      <div id="familyV2Advanced" class="f2-advanced">
+        <div class="f2-filters-grid">
+          <div class="f2-field"><label for="filter_From_Date">از تاریخ ثبت</label><input type="text" id="filter_From_Date" class="form-control datepicker" placeholder="مثلاً ۱۴۰۵/۰۸/۰۱" autocomplete="off" /></div>
+          <div class="f2-field"><label for="filter_To_Date">تا تاریخ ثبت</label><input type="text" id="filter_To_Date" class="form-control datepicker" placeholder="مثلاً ۱۴۰۵/۰۸/۳۰" autocomplete="off" /></div>
+          <div class="f2-field"><label for="filter_InviteType">نحوه آشنایی</label><select id="filter_InviteType" class="form-select"><option value="">انتخاب نحوه آشنایی</option></select></div>
+          <div class="f2-field"><label for="filter_Causer">ثبت‌کننده</label><select id="filter_Causer" class="form-select"><option value="">انتخاب ثبت‌کننده</option></select></div>
+          <div class="f2-field"><label for="filter_Hospital">بیمارستان</label><select id="filter_Hospital" class="form-select"><option value="">انتخاب بیمارستان</option></select></div>
+          <label class="f2-switch-card" for="filter_Archive"><span><strong>فقط افراد غیرفعال</strong><small>نمایش مشتریان غیرفعال</small></span><input id="filter_Archive" class="form-check-input" type="checkbox" role="switch" /></label>
+        </div>
+      </div>
+      <div class="f2-applied"><div id="familyV2FilterChips" class="f2-filter-chips"><span class="f2-filter-none">فیلتری اعمال نشده</span></div><button id="familyV2ClearFilters" type="button" class="f2-clear" hidden>پاک‌کردن همه</button></div>
+    </section>
+
+    <section class="f2-results" aria-label="فهرست مشتریان">
+      <div class="f2-results-head"><div><h2>فهرست مشتریان</h2><p id="familyV2ResultsDescription">اطلاعات مشتریان براساس فیلتر انتخاب‌شده</p></div><span class="f2-count"><span id="familyV2CountLabel">۰</span> مشتری</span></div>
+      <div id="familyV2Loading" class="f2-loading" hidden>در حال دریافت اطلاعات مشتریان...</div>
+      <div id="familyV2Error" class="f2-error" role="alert" hidden>دریافت مشتریان با خطا مواجه شد. دوباره تلاش کن.</div>
+      <div id="familyV2Empty" class="f2-empty" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="10" cy="8" r="3"/><path d="M3 20v-2a7 7 0 0 1 14 0v2M17 8h5m-2.5-2.5v5"/></svg><h3>مشتری‌ای پیدا نشد</h3><p>فیلترها رو تغییر بده یا جستجوی دیگری انجام بده.</p></div>
+      <div class="f2-tablewrap">
+        <table class="f2-table f2-family-table" aria-label="مشتریان ثبت‌شده">
+          <colgroup><col style="width:16%"><col style="width:12%"><col style="width:12%"><col style="width:11%"><col style="width:11%"><col style="width:12%"><col style="width:13%"><col style="width:6%"><col style="width:7%"></colgroup>
+          <thead><tr><th>عنوان مشتری</th><th>نام کامل خانم</th><th>نام کامل آقا</th><th>موبایل خانم</th><th>موبایل آقا</th><th>ثبت‌کننده</th><th>تاریخ و ساعت ثبت</th><th>وضعیت</th><th>عملیات</th></tr></thead>
+          <tbody id="dt_Family"></tbody>
+        </table>
+      </div>
+      <div id="familyV2MobileCards" class="f2-mobile-cards" aria-label="مشتریان"></div>
+      <div class="f2-pagination">
+        <button type="button" id="prevPageBtn" class="f2-btn f2-btn-light">صفحه قبل</button>
+        <div class="f2-pages"><span>صفحه <b id="pageIndex">1</b></span><span>کل رکوردها: <b id="countAllTable">0</b></span></div>
+        <label class="f2-pagesize" for="s_pageSize">تعداد نمایش <select class="form-select" data-control="select" id="s_pageSize" onchange="familyV2ChangePageSize()"><% Response.Write(PublicMethod.Pagination()); %></select></label>
+        <button type="button" id="nextPageBtn" class="f2-btn f2-btn-light">صفحه بعد</button>
+      </div>
+    </section>
+    <p class="f2-footnote">ویرایش اطلاعات مشتری از فرم مشترک ثبت و ویرایش در Master Page انجام می‌شود.</p>
+  </div>
+</div></div></div>
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="End" runat="server">
-    <script type="text/javascript">
-
-        function FamilyDelete(id) {
-            const userResponse = confirm("آیا از حذف مطمئن هستین؟");
-            if (userResponse) {
-                let query = `?id=${id}`;
-                ajaxDelete('/Family/Delete' + query, function (res) {
-                    if (res.success) {
-                        toastr.success('مشتری با موفقیت حذف شد', "موفق");
-                        loadTableDataFamily();
-                        //GetCustomer_ForCombo();//TODO::????
-                    }
-                    else {
-                        ShowError(res.message);
-                    }
-                },
-                    function (err) {
-                    });
-            }
-        };
-        function fillInfo() {
-            getAllDiscoveryMethods(function () {
-                getAllUsersForFamilyFilter(function () {
-                    getHospitalsForCMB(function () {
-                        loadTableDataFamily();
-                    });
-                });
-            });
-        }
-        function getAllUsersForFamilyFilter(callBack) {
-            const defaultOption = '<option value="">انتخاب ثبت کننده</option>';
-            ajaxGet('/User/GetAllUsersForFamilyFilter', function (items) {
-                let options = items.map(item =>
-                    `<option value='${item.id}'>${item.title}</option>`
-                ).join('');
-                options = defaultOption + options;
-                $('#filter_Causer').html(options);
-                callBack();
-            });
-        }
-        function getAllDiscoveryMethods(callBack) {
-            const defaultOption = '<option value="">انتخاب نحوه آشنایی</option>';
-            ajaxGet('/BasicData/DiscoveryMethods', function (items) {
-                let options = items.map(item =>
-                    `<option value='${item.id}'>${item.title}</option>`
-                ).join('');
-                options = defaultOption + options;
-                $('#filter_InviteType').html(options);
-                callBack();
-            });
-        }
-        function getHospitalsForCMB(callBack) {
-            const defaultOption = '<option value="">انتخاب بیمارستان</option>';
-            ajaxGet('/BasicData/Hospitals', function (hospitals) {
-                let options = hospitals.map(hospital =>
-                    `<option value='${hospital.id}'>${hospital.title}</option>`
-                ).join('');
-                options = defaultOption + options;
-                $('#filter_Hospital').html(options);
-                callBack();
-            });
-        }
-        $(document).ready(function () {
-            $("#master_PageTitle").text("مشتریان");
-            $("#s_pageSize").val("5");
-            fillInfo();
-            $('#filter_From_Date').persianDatepicker({
-                format: 'YYYY/MM/DD',
-                initialValue: false,
-                autoClose: true,
-                calendar: {
-                    persian: {
-                        locale: 'fa'
-                    }
-                }
-            });
-            $('#filter_To_Date').persianDatepicker({
-                format: 'YYYY/MM/DD',
-                initialValue: false,
-                autoClose: true,
-                calendar: {
-                    persian: {
-                        locale: 'fa'
-                    }
-                }
-            });
-            // صفحه بعد
-            $("#nextPageBtn").click(function () {
-                pageIndex++;
-                loadTableDataFamily();
-            });
-
-            // صفحه قبل
-            $("#prevPageBtn").click(function () {
-                pageIndex--;
-                loadTableDataFamily();
-            });
-
-            // اعمال فیلتر
-            $("#filterBtn").click(function () {
-                pageIndex = 0;
-                loadTableDataFamily();
-            });
-        });
-    </script>
-    <script>
-        let pageIndex = 0;
-        let pageSize = 5;
-
-        function loadTableDataFamily() {
-            var filter = $("#filterInput").val();
-            pageSize = parseInt($("#s_pageSize").val());
-            var filter_From_Date = $("#filter_From_Date").val();
-            var filter_To_Date = $("#filter_To_Date").val();
-            var Only_Archive = $("#filter_Archive").prop("checked");
-            var Causer = $("#filter_Causer").val();
-            var Hospital = $("#filter_Hospital").val();
-            var InviteType = $("#filter_InviteType").val();
-
-            let query = `?pageIndex=${pageIndex}&pageSize=${pageSize}&searchText=${filter}`;
-            query += `&fromDate=${filter_From_Date}&todate=${filter_To_Date}`;
-            query += `&active=${!Only_Archive}&creator=${Causer}&hospitalId=${Hospital}&discoveryMethod=${InviteType}`;
-
-            const tbody = $("#dt_Family");
-            tbody.empty(); // پاک کردن داده‌های قدیمی
-            ajaxGet('/Family/GetFamilies' + query, function (res) {
-                const data = res.items;
-                const totalRecords = res.totalCount;
-
-
-                // اضافه کردن داده‌های جدید
-                data.forEach(row => {
-                    let actions =
-                        `
-                <div class='action-buttons'>
-                        <button class='btnDataTable btnDataTable-edit' data-bs-toggle='modal' data-bs-target='#modal_addedit_family' onclick='GetInfoForEditFamily("${row.id}")' title='ویرایش'>✎</button>
-                        <button class='btnDataTable btnDataTable-delete' onclick='FamilyDelete("${row.id}")' title='حذف'>🗑</button>
-                </div>
-                        `;
-                    let status = '';
-                    if (row.active) {
-                        status = `<div class='badge badge-light-success'>فعال</div>`;
-                    } else {
-                        status = `<div class='badge badge-light-danger'>غیرفعال</div>`;
-                    }
-                    tbody.append(`
-                        <tr>
-                            <td>${row.title}</td>
-                            <td>${row.motherFullName}</td>
-                            <td>${row.fatherFullName}</td>
-                            <td>${row.motherMobile}</td>
-                            <td>${row.fatherMobile}</td>
-                            <td>${row.creationBy}</td>
-                            <td>${convertEnglishToPersianNumbers(row.creationTime)}</td>
-                            <td>${status}</td>
-                            <td>${actions}</td>
-                        </tr>
-                    `);
-                });
-
-                // بروزرسانی صفحه فعلی
-                $("#pageIndex").text(pageIndex + 1);
-                $("#countAllTable").text(totalRecords);
-                // غیرفعال کردن دکمه‌های صفحه‌بندی در صورت نیاز
-                $("#prevPageBtn").prop("disabled", pageIndex === 0);
-                $("#nextPageBtn").prop("disabled", (pageIndex + 1) * pageSize >= totalRecords);
-            },
-                function () {
-                    toastr.error("خطا در دریافت داده‌ها", "خطا");
-                });
-        }
-    </script>
+  <script src="/assets/js/studio-v2/family-excel-v2.js?v=3"></script>
+  <script src="/assets/js/studio-v2/family-v2.js?v=3"></script>
 </asp:Content>

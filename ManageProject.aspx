@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/MasPage.Master" AutoEventWireup="true" CodeFile="ManageProject.aspx.cs" Inherits="ManageProject" %>
+﻿<%@ Page Title="" Language="C#" MasterPageFile="~/MasPage.Master" AutoEventWireup="true" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="Head" runat="Server">
     <style>
@@ -360,109 +360,119 @@
                 border-color: #fca5a5;
             }
     </style>
+    <link rel="stylesheet" href="assets/css/studio-v2/manage-project-v2.css?v=1" />
+    <link rel="stylesheet" href="assets/css/studio-v3/manage-project-filter-unified.css?v=3" />
+    <link rel="stylesheet" href="assets/css/studio-v3/manage-project-board-isolation.css?v=31" />
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="Server">
-    <div class="d-flex-column-auto flex-fill">
+    <div class="d-flex-column-auto flex-fill studio-pm-v2">
         <div id="kt_content_container">
             <div class="card-body pt-0">
-                <div class="card filter-card mb-4">
-
-                    <!-- HEADER -->
-                    <div class="filter-header">
-                        <div class="filter-title">
-                            <i class="bi bi-funnel-fill"></i>
-                            <span>فیلتر پروژه‌ها</span>
+                <div class="pmv2-pagehead">
+                    <div><h1 class="pmv2-title">مدیریت پروژه‌ها</h1><p class="pmv2-subtitle">پیگیری سریع مراحل، مسئولان تولید، وضعیت مالی و اقدامات موردنیاز</p></div>
+                    <div class="pmv2-info"><i class="bi bi-info-circle"></i> مراحل کانبان براساس وضعیت‌های تعریف‌شده در اطلاعات پایه</div>
+                </div>
+                <section class="card filter-card pmv3-filter mb-4" aria-label="فیلتر پروژه‌ها">
+                    <div class="pmv3-filter-head">
+                        <div class="pmv3-filter-heading">
+                            <span class="pmv3-filter-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16l-6.5 7.5V20l-3-1.7v-5.8z"/></svg></span>
+                            <div><h2>فیلتر پروژه‌ها</h2><p>مشخصات موردنظر را انتخاب و سپس فیلتر را اعمال کنید</p></div>
                         </div>
-
-                        <button id="filterBtn"
-                            onclick="reloadPageAsync();"
-                            class="btn btn-warning btn-sm fw-bold px-4">
-                            اعمال
+                        <button type="button" id="pmv3FilterToggle" class="pmv3-expand" aria-controls="pmv3Advanced" aria-expanded="false">فیلترهای بیشتر <span aria-hidden="true">⌄</span></button>
+                    </div>
+                    <div class="pmv3-searchrow">
+                        <div class="pmv3-field pmv3-search-field">
+                            <label for="filterInput">جستجو</label>
+                            <div class="pmv3-search-input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg>
+                                <input type="text" id="filterInput" class="form-control form-control-sm" placeholder="کد پروژه، عنوان یا نام مشتری (Enter)" autocomplete="off" />
+                            </div>
+                        </div>
+                        <button id="filterBtn" type="button" onclick="reloadPageAsync();" class="btn btn-warning btn-sm fw-bold pmv3-apply">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg> اعمال فیلتر
                         </button>
                     </div>
+                    <div id="pmv3Advanced" class="pmv3-advanced">
+                        <div class="pmv3-grid">
+                            <div class="pmv3-field"><label for="filter_From_Date">از تاریخ</label><input id="filter_From_Date" class="form-control form-control-sm datepicker" placeholder="از تاریخ" /></div>
+                            <div class="pmv3-field"><label for="filter_To_Date">تا تاریخ</label><input id="filter_To_Date" class="form-control form-control-sm datepicker" placeholder="تا تاریخ" /></div>
+                            <div class="pmv3-field pmv3-customer-field">
+                                <label for="mProject_familyDisplay">مشتری</label>
+                             <div class="family-selector-container" id="div_project_family">
+                                 <div class="family-search-row">
+                                     <input type="text"
+                                         id="mProject_familyDisplay"
+                                         class="form-control"
+                                         placeholder="نام یا شماره موبایل مشتری را بنویسید و Enter را بزنید"
+                                         autocomplete="off"
+                                         tabindex="1" 
+                                         enterkeyhint="search"
+                                         aria-describedby="trackingCustomerHelp"
+                                         aria-controls="mproject_familyList"
+                                         aria-autocomplete="list"
+                                         aria-expanded="false"
+                                         aria-label="نام یا شماره موبایل مشتری" />
 
-                    <!-- BODY -->
-                    <div class="filter-body">
+                                     <button type="button"
+                                         id="mProject_familySearchButton"
+                                         class="family-search-button"
+                                         aria-label="جستجوی مشتری"
+                                         title="جستجوی مشتری">
+                                         <i class="fa-solid fa-magnifying-glass"
+                                             aria-hidden="true"></i>
+                                         <span>جستجو</span>
+                                     </button>
+                                 </div>
 
-                        <!-- ROW 1 -->
-                        <div class="filter-row-main">
-                            <input type="text" id="filterInput"
-                                class="form-control form-control-sm"
-                                placeholder="جستجو (Enter)">
-
-                            <input id="filter_From_Date"
-                                class="form-control form-control-sm datepicker"
-                                placeholder="از تاریخ">
-
-                            <input id="filter_To_Date"
-                                class="form-control form-control-sm datepicker"
-                                placeholder="تا تاریخ">
-
-
-                            <div class="family-selector-container" id="div_project_family">
-                                <input type="text" id="mProject_familyDisplay"
-                                    class="form-control"
-                                    placeholder="اسم مشتری را بنویسید..."
-                                    autocomplete="off" />
-                                <div class="family-tags-container" id="mProject_familyTags"></div>
-                                <button class="btn remove-family-btn" id="mProject_familyRemoveButton">
-                                    <i class="fas fa-times"></i>
-                                </button>
-                                <div class="popup-box-family" id="mProject_familypopupBox">
-                                    <ul class="family-list" id="mProject_familyList"></ul>
-                                </div>
+                                 <div class="family-tags-container"
+                                     id="mProject_familyTags">
+                                 </div>
+                                  <button class="btn remove-family-btn" id="mProject_familyRemoveButton">
+                                     <i class="fas fa-times"></i>
+                                 </button>
+                                 <div class="popup-box-family"
+                                     id="mProject_familypopupBox">
+                                     <ul class="family-list"
+                                         id="mProject_familyList">
+                                     </ul>
+                                 </div>
+                             </div>
                             </div>
-
+                            <div class="pmv3-field"><label for="filter_Causer">ثبت‌کننده</label><select id="filter_Causer" class="form-select form-select-sm"></select></div>
+                            <div class="pmv3-field"><label for="filter_ProjectType">نوع پروژه</label><select id="filter_ProjectType" class="form-select form-select-sm"></select></div>
+                            <div class="pmv3-field"><label for="filter_StepPic">مرحله آماده‌سازی عکس</label><select id="filter_StepPic" class="form-select form-select-sm"></select></div>
+                            <div class="pmv3-field"><label for="filter_StepVideo">مرحله آماده‌سازی فیلم</label><select id="filter_StepVideo" class="form-select form-select-sm"></select></div>
+                            <div class="pmv3-field"><label for="filter_StepAlbum">مرحله آماده‌سازی آلبوم</label><select id="filter_StepAlbum" class="form-select form-select-sm"></select></div>
+                            <div class="pmv3-field"><label for="filter_StepDesignerPic">روتوش‌کار</label><select id="filter_StepDesignerPic" class="form-select form-select-sm"></select></div>
+                            <div class="pmv3-field"><label for="filter_StepEditorVideo">تدوینگر</label><select id="filter_StepEditorVideo" class="form-select form-select-sm"></select></div>
+                            <div class="pmv3-field"><label for="filter_StepDesignerAlbum">طراح آلبوم</label><select id="filter_StepDesignerAlbum" class="form-select form-select-sm"></select></div>
+                            <div class="pmv3-field"><label for="pmv2MissingAssign">پروژه‌های نیازمند تخصیص نیرو</label>
+                                <select id="pmv2MissingAssign" class="form-select form-select-sm" aria-label="فیلتر کارهای بدون مسئول">
+                                    <option value="all">همه پروژه‌ها (بدون فیلتر تخصیص)</option>
+                                    <option value="photo">عکس دارد؛ روتوش‌کار تعیین نشده</option>
+                                    <option value="video">فیلم دارد؛ تدوینگر تعیین نشده</option>
+                                    <option value="album">آلبوم دارد؛ طراح آلبوم تعیین نشده</option>
+                                </select>
+                            </div>
                         </div>
-
-                        <!-- ROW 2 -->
-                        <div class="filter-row-secondary">
-                            <select id="filter_Causer" class="form-select form-select-sm"></select>
-                            <select id="filter_ProjectType" class="form-select form-select-sm"></select>
-
-                            <label class="form-check form-switch">
-                                <input id="filter_Bedehkar" class="form-check-input" type="checkbox">
-                                <span>بدهکار</span>
-                            </label>
-
-                            <label class="form-check form-switch">
-                                <input id="filter_ProjectForce" class="form-check-input" type="checkbox">
-                                <span>فورس</span>
-                            </label>
-
-                            <label class="form-check form-switch">
-                                <input id="filter_RulesNotAgreed" class="form-check-input" type="checkbox">
-                                <span>عدم تایید</span>
-                            </label>
-
-                            <label class="form-check form-switch">
-                                <input id="filter_RulesSmsNotSent" class="form-check-input" type="checkbox">
-                                <span>عدم ارسال SMS</span>
-                            </label>
+                        <div class="pmv3-switches" aria-label="وضعیت‌های پروژه">
+                            <label class="pmv3-switch" for="filter_Bedehkar"><span>بدهکار</span><input id="filter_Bedehkar" class="form-check-input" type="checkbox" role="switch" /></label>
+                            <label class="pmv3-switch" for="filter_ProjectForce"><span>فوری</span><input id="filter_ProjectForce" class="form-check-input" type="checkbox" role="switch" /></label>
+                            <label class="pmv3-switch" for="filter_RulesNotAgreed"><span>عدم تأیید قوانین</span><input id="filter_RulesNotAgreed" class="form-check-input" type="checkbox" role="switch" /></label>
+                            <label class="pmv3-switch" for="filter_RulesSmsNotSent"><span>عدم ارسال پیامک</span><input id="filter_RulesSmsNotSent" class="form-check-input" type="checkbox" role="switch" /></label>
                         </div>
-                        <!-- ROW 2 -->
-                        <div class="filter-row-secondary">
-                            <select id="filter_StepPic" class="form-select form-select-sm"></select>
-                            <select id="filter_StepVideo" class="form-select form-select-sm"></select>
-                            <select id="filter_StepAlbum" class="form-select form-select-sm"></select>
-                            <select id="filter_StepDesignerPic" class="form-select form-select-sm"></select>
-                            <select id="filter_StepEditorVideo" class="form-select form-select-sm"></select>
-                            <select id="filter_StepDesignerAlbum" class="form-select form-select-sm"></select>
-                        </div>
-
-
-                        <div class="view-switch-btn-group me-2">
-                            <button type="button" id="btnKanban" class="btn-mode" onclick="setViewMode('kanban')">
-                                <i class="bi bi-kanban me-1"></i>برد کانبان
-                            </button>
-                            <button type="button" id="btnList" class="btn-mode" onclick="setViewMode('list')">
-                                <i class="bi bi-list-ul me-1"></i>نمای لیستی
-                            </button>
-                        </div>
-
+                        <p class="pmv3-assignment-help">فیلتر «نیازمند تخصیص نیرو» روی نتایج دریافت‌شده اعمال می‌شود؛ نتیجه به داده‌های تکمیلی API وابسته است.</p>
+                        <p id="pmv2FilterNotice" class="text-warning mt-2 mb-0" role="status" hidden></p>
                     </div>
-                </div>
+                    <div class="pmv3-bottom">
+                        <div class="pmv3-active"><span class="pmv3-active-label">فیلترهای اعمال‌شده</span><div id="pmv2ActiveChips" class="pmv2-chipbar" aria-live="polite"><span>فیلتری اعمال نشده است.</span></div></div>
+                        <div class="view-switch-btn-group me-2">
+                            <button type="button" id="btnKanban" class="btn-mode" onclick="setViewMode('kanban')"><i class="bi bi-kanban me-1"></i> برد کانبان</button>
+                            <button type="button" id="btnList" class="btn-mode" onclick="setViewMode('list')"><i class="bi bi-list-ul me-1"></i> نمای لیستی</button>
+                        </div>
+                    </div>
+                </section>
 
+                <div id="pmv2StatusTabs" class="pmv2-tabs" role="tablist" aria-label="انتخاب مرحله پروژه"></div>
                 <div class="row mt-3">
                     <div class="kanban-board">
                         <div id="kanban-container" class="d-flex gap-3 w-100"></div>
@@ -584,7 +594,7 @@
         // ==================== متغیرهای حالت لیستی ====================
         let allProjects = [];               // کل پروژه‌های دریافت شده از سرور
         let listFilteredProjects = [];      // پروژه‌های فیلتر شده (بر اساس فیلتر وضعیت داخل جدول)
-        let currentViewMode = localStorage.getItem('project_view_mode') || 'kanban';
+        let currentViewMode = localStorage.getItem('studio_pmv2_view_mode') || 'kanban';
 
         // تنظیمات صفحه‌بندی (Pagination State)
         let currentPage = 1;
@@ -594,7 +604,7 @@
         // ==================== مدیریت حالت نمایش ====================
         function setViewMode(mode) {
             currentViewMode = mode;
-            localStorage.setItem('project_view_mode', mode);
+            localStorage.setItem('studio_pmv2_view_mode', mode);
             updateToggleButtons();
             if (mode === 'list') {
                 loadListViewDataAsync();
@@ -654,8 +664,8 @@
 
             // تولید گزینه‌های دراپ‌داون وضعیت
             const statusOptionsHtml = statuses.map(s => `
-        <option value="${s.key}" ${selectedListStatusFilter == s.key ? 'selected' : ''}>
-            ${s.label}
+        <option value="${escapeHtml(s.key)}" ${selectedListStatusFilter == s.key ? 'selected' : ''}>
+            ${escapeHtml(s.label)}
         </option>
     `).join('');
             container.innerHTML = `
@@ -667,7 +677,7 @@
                         <i class="bi bi-funnel text-primary fs-5"></i>
                         <span class="fw-bold text-gray-700 fs-7">فیلتر بر اساس وضعیت:</span>
                         <select class="form-select form-select-sm" style="width: 200px; border-radius: 8px;" onchange="onListStatusFilterChanged(this.value)">
-                            <option value="all" ${selectedListStatusFilter === 'all' ? 'selected' : ''}>همه وضعیت‌ها (${allProjects.length})</option>
+                            <option value="all" ${selectedListStatusFilter === 'all' ? 'selected' : ''}>همه وضعیت‌ها (${escapeHtml(allProjects.length)})</option>
                             ${statusOptionsHtml}
                         </select>
                     </div>
@@ -757,7 +767,7 @@
                                         ${hasDebt ? `
                                             <div class="badge bg-light-danger text-danger border border-danger-subtle p-2">
                                                 <i class="bi bi-exclamation-circle me-1"></i>
-                                                ${debtValue.toLocaleString('fa-IR')} ریال
+                                                ${debtValue.toLocaleString('fa-IR', { maximumFractionDigits: 0 })} ریال
                                             </div>
                                         ` : `
                                             <span class="badge bg-light-success text-success border border-success-subtle p-2">
@@ -824,33 +834,12 @@
         }
     </script>
     <script>
-        function moveFiltersForMobile() {
-
-            const filters = document.getElementById("filtersContent");
-            const mobileContainer = document.getElementById("mobileFiltersContainer");
-            const desktopCard = document.getElementById("filtersCard");
-
-            if (window.innerWidth < 768) {
-
-                mobileContainer.appendChild(filters);
-                desktopCard.style.display = "none";
-
-            } else {
-
-                desktopCard.querySelector(".card-body").appendChild(filters);
-                desktopCard.style.display = "block";
-
-            }
-
-        }
+        function moveFiltersForMobile() { /* V2 CSS handles responsive filters. */ }
         window.addEventListener("load", moveFiltersForMobile);
         window.addEventListener("resize", moveFiltersForMobile);
     </script>
     <script>
         let statuses = [];
-        $(document).ready(function () {
-            $("#master_PageTitle").text("مدیریت پروژه");
-        });
 
         let stepIdForSendMessage = '';
         function openSMSModal(stepId) {
@@ -954,7 +943,7 @@
        
         <div class="project-footer">
           ثبت توسط: ${item.creator} - ${item.creationDate} ساعت ${item.creationTime}
-         ${item.debt ? `<span class="badge bg-danger" data-amount="${item.debtAmount}">${`بدهی: ${Number(item.debtAmount).toLocaleString()} ${getCurrency()}`}</span>` : ''}
+         ${item.debt ? `<span class="badge bg-danger" data-amount="${item.debtAmount}">${`بدهی: ${Number(item.debtAmount).toLocaleString(undefined, { maximumFractionDigits: 0 })} ${getCurrency()}`}</span>` : ''}
             <div class="d-flex align-items-center gap-2 flex-nowrap">
                 <button onclick="btnChecklistClicked('${item.id}');" class="btn btn-sm btn-light-info">
                     <i class="bi bi-check2"></i> چک لیست
@@ -962,7 +951,7 @@
                 <button class="btn btn-sm btn-light-primary" onclick="modalBeianeClicked(${item.familyId},${item.id},'${item.debtAmount}','${item.family}');">
                     <i class="bi bi-currency-dollar"></i> ${item.debt ? `پرداختی بدهی` : `بیعانه`}
                 </button>
-                <button class="btn btn-sm btn-light-primary" data-bs-toggle="modal" data-bs-target="#kt_modal_add_factor" onclick="onModalInvoiceClickedAsync(${item.id},${item.familyId},'${item.creationDate}');" onclick="window.open('AddEditFactor.aspx?projectId=${item.id}&familyId=${item.familyId}&date=${encodeURIComponent(item.date)}', '_blank'); ">
+                <button class="btn btn-sm btn-light-primary" data-bs-toggle="modal" data-bs-target="#kt_modal_add_factor" onclick="onModalInvoiceClickedAsync(${item.id},${item.familyId},'${item.creationDate}');">
                     <i class="bi bi-list"></i> ثبت فاکتور
                 </button>
                 
@@ -1296,7 +1285,7 @@
             const defaultOption = '<option value="">انتخاب علت عدم موفقیت</option>';
             ajaxGet('/BasicData/FailedProjectReasons', function (items) {
                 let options = items.map(item =>
-                    `<option value='${item.id}'>${item.title}</option>`
+                    `<option value='${escapeHtml(item.id)}'>${escapeHtml(item.title)}</option>`
                 ).join('');
                 $('#failedReasonSelect').html(defaultOption + options);
             });
@@ -1800,7 +1789,7 @@
             const defaultOption = '<option value="">تدوینگر</option>';
             await ajaxGet('/User/GetAllEditors', function (items) {
                 let options = items.map(item =>
-                    `<option value='${item.id}'>${item.title}</option>`
+                    `<option value='${escapeHtml(item.id)}'>${escapeHtml(item.title)}</option>`
                 ).join('');
                 $('#filter_StepEditorVideo').html(defaultOption + options);
             });
@@ -1809,7 +1798,7 @@
             const defaultOption = '<option value="">مرحله آماده سازی فیلم</option>';
             await ajaxGet('/BasicData/GetEditorSteps', function (items) {
                 const options = items.map(item =>
-                    `<option value="${item.id}">${item.title}</option>`
+                    `<option value="${escapeHtml(item.id)}">${escapeHtml(item.title)}</option>`
                 ).join('');
                 $('#filter_StepVideo').html(defaultOption + options);
             });
@@ -1818,7 +1807,7 @@
             const defaultOption = '<option value="">روتوش کار</option>';
             await ajaxGet('/User/GetAllDesigners', function (items) {
                 let options = items.map(item =>
-                    `<option value='${item.id}'>${item.title}</option>`
+                    `<option value='${escapeHtml(item.id)}'>${escapeHtml(item.title)}</option>`
                 ).join('');
                 $('#filter_StepDesignerPic').html(defaultOption + options);
 
@@ -1830,7 +1819,7 @@
             const defaultOption = '<option value="">مرحله آماده سازی عکس</option>';
             await ajaxGet('/BasicData/GetDesignerSteps', function (items) {
                 const options = items.map(item =>
-                    `<option value="${item.id}">${item.title}</option>`
+                    `<option value="${escapeHtml(item.id)}">${escapeHtml(item.title)}</option>`
                 ).join('');
                 $('#filter_StepPic').html(defaultOption + options);
             });
@@ -1841,7 +1830,7 @@
             const defaultOption = '<option value="">مرحله آماده سازی آلبوم</option>';
             await ajaxGet('/BasicData/GetAlbumSteps', function (items) {
                 const options = items.map(item =>
-                    `<option value="${item.id}">${item.title}</option>`
+                    `<option value="${escapeHtml(item.id)}">${escapeHtml(item.title)}</option>`
                 ).join('');
                 $('#filter_StepAlbum').html(defaultOption + options);
             });
@@ -1851,7 +1840,7 @@
             const defaultOption = '<option value="">انتخاب نوع پروژه</option>';
             await ajaxGet('/BasicData/ProjectTypes', function (items) {
                 let options = items.map(item =>
-                    `<option value='${item.id}'>${item.title}</option>`
+                    `<option value='${escapeHtml(item.id)}'>${escapeHtml(item.title)}</option>`
                 ).join('');
                 $('#filter_ProjectType').html(defaultOption + options);
             });
@@ -1940,5 +1929,7 @@
         }
     </script>
 
+    <script src="assets/js/studio-v2/manage-project-v2.js?v=1"></script>
+    <script src="assets/js/studio-v3/manage-project-filter-unified.js?v=3"></script>
 </asp:Content>
 
