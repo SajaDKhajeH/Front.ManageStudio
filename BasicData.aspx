@@ -50,6 +50,8 @@
 }
 #kt_modal_projecttype_messages *, #kt_modal_projecttype_messages *::before, #kt_modal_projecttype_messages *::after { box-sizing: border-box; }
 #kt_modal_projecttype_messages .stm-dialog { max-width: 1090px; width: calc(100% - 32px); margin-inline: auto; }
+#kt_modal_projecttype_messages .stm-text-only-note { background: var(--stm-primary-light); border-color: #dbe7fe; }
+#kt_modal_projecttype_messages .stm-text-only-note[hidden], #kt_modal_projecttype_messages .stm-settings-card[hidden] { display: none; }
 #kt_modal_projecttype_messages .stm-content {
     height: min(820px, calc(100dvh - 48px));
     max-height: calc(100dvh - 48px);
@@ -687,7 +689,7 @@
                         </div>
                     </div>
                     <div class="stm-toolbar-status" aria-live="polite">
-                        <span class="stm-count-badge"><span class="stm-status-dot"></span><span id="stmEnabledCount">۰ از ۷ پیامک فعال</span></span>
+                        <span class="stm-count-badge"><span class="stm-status-dot"></span><span id="stmEnabledCount">۰ از ۴ پیامک فعال</span></span>
                         <span class="stm-dirty-label" id="stmDirtyLabel"></span>
                     </div>
                 </div>
@@ -696,7 +698,7 @@
                     <aside class="stm-sidebar" aria-label="فهرست انواع پیامک">
                         <div class="stm-sidebar-head">
                             <span>پیامک‌های اطلاع‌رسانی</span>
-                            <span class="stm-sidebar-count">۷ مورد</span>
+                            <span class="stm-sidebar-count">۶ مورد</span>
                         </div>
                         <nav id="stmMessageNav" class="stm-message-nav" aria-label="انتخاب پیامک"></nav>
                         <div class="stm-sidebar-note">
@@ -718,7 +720,14 @@
                             <span id="stmEditorStatus" class="stm-editor-status">غیرفعال</span>
                         </div>
 
-                        <div class="stm-settings-card">
+                        <div id="stmTextOnlyNote" class="stm-settings-card stm-text-only-note" hidden>
+                            <div class="stm-setting-copy">
+                                <strong>متن پیش‌فرض پنجره پرداخت بیعانه</strong>
+                                <span id="stmTextOnlyHint">این متن به‌عنوان متن پیش‌فرض در پنجره پرداخت بیعانه قرار می‌گیرد. فعال/غیرفعال ندارد و گیرنده در همان پنجره انتخاب می‌شود.</span>
+                            </div>
+                        </div>
+
+                        <div id="stmSettingsCard" class="stm-settings-card">
                             <div class="stm-setting-line">
                                 <div class="stm-setting-copy">
                                     <strong>ارسال این پیامک</strong>
@@ -2147,8 +2156,7 @@
                 depositReminder: 'DepositPaymentReminder',
                 depositExpiredCancellation: 'DepositPaymentExpired',
                 appointmentConfirmed: 'ScheduleFinalized',
-                appointmentRescheduled: 'ScheduleTimeChanged',
-                appointmentPaymentLink: 'SchedulePayUrl'
+                appointmentRescheduled: 'ScheduleTimeChanged'
             };
             const KEY_TO_TYPE = Object.fromEntries(Object.entries(TYPE_TO_KEY).map(([type, key]) => [key, type]));
 
@@ -2186,7 +2194,7 @@
                             .filter(t => KEY_TO_TYPE[t.key])
                             .map(t => ({
                                 type: KEY_TO_TYPE[t.key],
-                                enabled: t.active === true,
+                                enabled: t.isTextOnly === true || t.active === true,
                                 recipient: toRecipient(t),
                                 text: toModalText(t.text),
                                 hours: t.canSetSendHoursToEvent ? Number(t.sendHoursToEvent) || 0 : undefined
@@ -2262,13 +2270,13 @@
             };
 
             const TYPES = [
-                { key: 'appointmentReminder', title: 'یادآوری نوبت', hint: 'پیش از زمان نوبت', icon: 'bell', keywords: BASE_KEYS, hasHours: true },
-                { key: 'afterBooking', title: 'پس از رزرو نوبت', hint: 'پس از ثبت اولیه', icon: 'calendar', keywords: BASE_KEYS },
-                { key: 'depositReminder', title: 'یادآور پرداخت بیعانه', hint: 'یادآوری پرداخت', icon: 'credit', keywords: PAYMENT_KEYS },
-                { key: 'depositExpiredCancellation', title: 'لغو نوبت و منقضی شدن لینک پرداخت بیعانه', hint: 'لغو به‌دلیل پایان مهلت', icon: 'clock', keywords: BASE_KEYS },
-                { key: 'appointmentConfirmed', title: 'قطعی شدن نوبت', hint: 'پس از تأیید نهایی', icon: 'check', keywords: BASE_KEYS },
-                { key: 'appointmentRescheduled', title: 'تغییر زمان نوبت', hint: 'پس از تغییر تاریخ یا ساعت', icon: 'repeat', keywords: BASE_KEYS },
-                { key: 'appointmentPaymentLink', title: 'لینک پرداخت نوبت', hint: 'ارسال لینک پرداخت', icon: 'link', keywords: PAYMENT_KEYS }
+                { key: 'appointmentReminder', title: 'یادآوری نوبت', hint: 'پیش از زمان نوبت (برای نوبت گذشته ارسال نمی‌شود)', icon: 'bell', keywords: BASE_KEYS, hasHours: true },
+                { key: 'afterBooking', title: 'پس از رزرو نوبت', hint: 'پس از ثبت نوبت؛ برای نوبت گذشته یا نوبت با بیعانه الزامی ارسال نمی‌شود', icon: 'calendar', keywords: BASE_KEYS },
+                // textOnly: no on/off switch and no recipients; the text is the default of the deposit payment popup.
+                { key: 'depositReminder', title: 'یادآور پرداخت بیعانه', hint: 'متن پیش‌فرض پیامک لینک پرداخت در پنجره پرداخت بیعانه', icon: 'credit', keywords: PAYMENT_KEYS, textOnly: true },
+                { key: 'depositExpiredCancellation', title: 'لغو نوبت و منقضی شدن لینک پرداخت بیعانه', hint: 'متن پیش‌فرض پیامک لغو در پنجره پرداخت بیعانه', icon: 'clock', keywords: BASE_KEYS, textOnly: true },
+                { key: 'appointmentConfirmed', title: 'قطعی شدن نوبت', hint: 'پس از پرداخت اولین بیعانه (حضوری یا آنلاین)', icon: 'check', keywords: BASE_KEYS },
+                { key: 'appointmentRescheduled', title: 'تغییر زمان نوبت', hint: 'پس از تغییر تاریخ یا ساعت نوبت', icon: 'repeat', keywords: BASE_KEYS }
             ];
 
             const SVG_PATHS = {
@@ -2311,7 +2319,7 @@
             function getAdapter() { return window.SmsTemplatesAdapter || DEMO_ADAPTER; }
             function newDefaults() {
                 const result = {};
-                TYPES.forEach(type => { result[type.key] = { enabled: false, recipient: 'both', text: '', hours: type.hasHours ? 24 : undefined }; });
+                TYPES.forEach(type => { result[type.key] = { enabled: !!type.textOnly, recipient: 'both', text: '', hours: type.hasHours ? 24 : undefined }; });
                 return result;
             }
             function normalize(raw) {
@@ -2323,8 +2331,8 @@
                     else if (source && typeof source === 'object') incoming = source[type.key];
                     if (!incoming) return;
                     normalized[type.key] = {
-                        enabled: incoming.enabled === true || incoming.enabled === 1,
-                        recipient: ['both', 'female', 'male'].includes(incoming.recipient) ? incoming.recipient : 'both',
+                        enabled: !!type.textOnly || incoming.enabled === true || incoming.enabled === 1,
+                        recipient: type.textOnly ? 'both' : ['both', 'female', 'male'].includes(incoming.recipient) ? incoming.recipient : 'both',
                         text: typeof incoming.text === 'string' ? incoming.text : '',
                         hours: type.hasHours && Number.isInteger(incoming.hours) ? incoming.hours : normalized[type.key].hours
                     };
@@ -2399,15 +2407,17 @@
                 const templates = state.cache.get(String(state.projectId)) || newDefaults();
                 state.els.nav.querySelectorAll('.stm-nav-item').forEach(btn => {
                     const type = btn.dataset.messageKey;
+                    const textOnly = !!TYPES.find(t => t.key === type)?.textOnly;
                     const selected = type === state.messageKey;
                     const enabled = !!templates[type].enabled;
                     btn.classList.toggle('is-selected', selected);
                     btn.classList.toggle('is-enabled', enabled);
                     btn.setAttribute('aria-current', selected ? 'true' : 'false');
-                    btn.querySelector('.stm-nav-state').textContent = enabled ? 'فعال' : 'غیرفعال';
+                    btn.querySelector('.stm-nav-state').textContent = textOnly ? 'متن پیش‌فرض' : enabled ? 'فعال' : 'غیرفعال';
                 });
-                const enabledCount = TYPES.filter(t => templates[t.key].enabled).length;
-                state.els.enabledCount.textContent = `${fa(enabledCount)} از ${fa(TYPES.length)} پیامک فعال`;
+                const switchable = TYPES.filter(t => !t.textOnly);
+                const enabledCount = switchable.filter(t => templates[t.key].enabled).length;
+                state.els.enabledCount.textContent = `${fa(enabledCount)} از ${fa(switchable.length)} پیامک فعال`;
             }
             function paintTokens() {
                 const template = currentTemplate();
@@ -2451,8 +2461,10 @@
                 const type = currentType();
                 state.els.messageTitle.textContent = type.title;
                 state.els.messageDescription.textContent = type.hint;
+                state.els.settingsCard.hidden = !!type.textOnly;
+                state.els.textOnlyNote.hidden = !type.textOnly;
                 state.els.enabled.checked = template.enabled;
-                state.els.editorStatus.textContent = template.enabled ? 'فعال' : 'غیرفعال';
+                state.els.editorStatus.textContent = type.textOnly ? 'متن پیش‌فرض' : template.enabled ? 'فعال' : 'غیرفعال';
                 state.els.editorStatus.classList.toggle('is-enabled', template.enabled);
                 state.els.text.value = template.text;
                 state.els.hoursGroup.hidden = !type.hasHours;
@@ -2556,8 +2568,8 @@
                     projectId: String(id),
                     templates: TYPES.map(type => ({
                         type: type.key,
-                        enabled: !!templates[type.key].enabled,
-                        recipient: templates[type.key].recipient,
+                        enabled: !!type.textOnly || !!templates[type.key].enabled,
+                        recipient: type.textOnly ? 'both' : templates[type.key].recipient,
                         text: templates[type.key].text,
                         hours: type.hasHours ? templates[type.key].hours : undefined
                     }))
@@ -2619,7 +2631,8 @@
                     tokenSelection: el('stmTokenSelection'), preview: el('stmPreview'),
                     dirty: el('stmDirtyLabel'), footerNote: el('stmFooterNote'),
                     save: el('stmSaveButton'), saveLabel: el('stmSaveLabel'),
-                    hoursGroup: el('stmHoursGroup'), hours: el('stmSendHours')
+                    hoursGroup: el('stmHoursGroup'), hours: el('stmSendHours'),
+                    settingsCard: el('stmSettingsCard'), textOnlyNote: el('stmTextOnlyNote')
                 };
                 state.initialized = true;
                 createNav();

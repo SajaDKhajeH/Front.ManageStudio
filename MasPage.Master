@@ -6996,7 +6996,8 @@
             let notificationKey = '';
 
             if (isScheduleDeposit) {
-                notificationKey = 'SchedulePayUrl';
+                // Default link text = the photo topic's «یادآور پرداخت بیعانه» (BasicData); SchedulePayUrl setting was removed.
+                notificationKey = 'DepositPaymentReminder';
                 $('#reminderCheckbox').parent().removeAttr('hidden', 'hidden');
                 $('.lbl-beiane-price').each(function () {
                     this.innerHTML = `مبلغ بیعانه (${getCurrency()})`;
@@ -7010,7 +7011,9 @@
             }
 
 
-            let query = `?id=${familyId}&notificationKey=${notificationKey}`;
+            const notificationParams = new URLSearchParams({ id: familyId, notificationKey: notificationKey });
+            if (isScheduleDeposit && scheduleId) notificationParams.set('scheduleId', scheduleId);
+            let query = '?' + notificationParams.toString();
             ajaxGet('/Family/GetFamilyNotification' + query, function (res) {
                 if (!res.success) {
                     alert(res.message);
