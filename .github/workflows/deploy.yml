@@ -61,16 +61,15 @@ jobs:
             .gitignore
             vwd.webinfo
             website.publishproj
-            README.md
+            *.md
+            *.sln
+            *.slnx
             packages.config
-            Front.ManageStudio.sln
             web.config
             logs/**
-            assets/**
             Files/**
             Stimulsoft/**
             bin/roslyn/**
-            react-app/**
             bin/Extention.dll
             bin/Kavenegar.dll
             bin/Microsoft.AspNet.FriendlyUrls.dll
@@ -110,45 +109,88 @@ jobs:
             -T $source "ftp://$($env:FTP_SERVER)/Files/web.config"
           if ($LASTEXITCODE -ne 0) { throw "Uploading Files/web.config failed (curl exit $LASTEXITCODE)." }
 
+      # Step 7: Send Telegram notification on success
       - name: Notify via Telegram (success)
         if: success()
+        continue-on-error: true   # a notification problem must not fail the deployment
         shell: pwsh
+        env:
+          # Passed via env, never pasted into the script: a commit message containing "@ or $(...) would break or run code.
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+          BRANCH_NAME: ${{ github.ref_name }}
+          ACTOR: ${{ github.actor }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_MESSAGE_THREAD_ID: ${{ secrets.TELEGRAM_MESSAGE_THREAD_ID }}
         run: |
+          # Telegram legacy Markdown: escape _ * ` [ in free text (an unpaired "_" such as in "sp_getapplock" broke the message).
+          function Escape-Md([string]$value) { return ($value -replace '([_*`\[])', '\$1') }
+
           $shortSha = $env:GITHUB_SHA.Substring(0, 7)
+          $branch   = Escape-Md $env:BRANCH_NAME
+          $actor    = Escape-Md $env:ACTOR
+          $message  = Escape-Md $env:COMMIT_MESSAGE
+          $runUrl   = "https://github.com/SajaDKhajeH/FrontManageStudio/actions/runs/$env:GITHUB_RUN_ID"
+
           $text = @"
-          🏗️ [frontend.Studio](https://github.com/SajaDKhajeH/Front.ManageStudio)
-          🎉 Deploy success on `${{ github.ref_name }}`
-          ✅ [Pipeline ${{ github.run_id }}](https://github.com/SajaDKhajeH/Front.ManageStudio/actions/runs/${{ github.run_id }})
-          👨🏻‍💻 Commit: [$shortSha](https://github.com/SajaDKhajeH/Front.ManageStudio/commit/$env:GITHUB_SHA) by `${{ github.actor }}
-          ✍️ message:
-          ${{ github.event.head_commit.message }}
-          #Frontend
+          🏗️ [backend.Studio](https://github.com/SajaDKhajeH/frontmanagestudio)
+          🎉 New commit on branch $branch
+
+          ✅ [Pipeline $env:GITHUB_RUN_ID]($runUrl) succeeded on branch $branch
+          👨🏻‍💻 Committed [$shortSha](https://github.com/SajaDKhajeH/FrontManageStudio/commit/$env:GITHUB_SHA) by $actor
+
+          ✍️ *Commit Message:*
+          $message
+
+          #Backend
           "@
+
           $body = @{
-            chat_id             = "${{ secrets.TELEGRAM_CHAT_ID }}"
+            chat_id             = $env:TELEGRAM_CHAT_ID
+            message_thread_id   = $env:TELEGRAM_MESSAGE_THREAD_ID
             text                = $text
             parse_mode          = "Markdown"
-            message_thread_id   = "${{ secrets.TELEGRAM_MESSAGE_THREAD_ID }}"
           }
-          Invoke-RestMethod -Uri "https://api.telegram.org/bot${{ secrets.TELEGRAM_BOT_TOKEN }}/sendMessage" -Method Post -Body $body
+          Invoke-RestMethod -Uri "https://api.telegram.org/bot$env:TELEGRAM_BOT_TOKEN/sendMessage" -Method Post -Body $body
 
+      # Step 8: Send Telegram notification on failure
       - name: Notify via Telegram (failure)
         if: failure()
+        continue-on-error: true
         shell: pwsh
+        env:
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+          BRANCH_NAME: ${{ github.ref_name }}
+          ACTOR: ${{ github.actor }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_MESSAGE_THREAD_ID: ${{ secrets.TELEGRAM_MESSAGE_THREAD_ID }}
         run: |
+          function Escape-Md([string]$value) { return ($value -replace '([_*`\[])', '\$1') }
+
           $shortSha = $env:GITHUB_SHA.Substring(0, 7)
+          $branch   = Escape-Md $env:BRANCH_NAME
+          $actor    = Escape-Md $env:ACTOR
+          $message  = Escape-Md $env:COMMIT_MESSAGE
+          $runUrl   = "https://github.com/SajaDKhajeH/FrontManageStudio/actions/runs/$env:GITHUB_RUN_ID"
+
           $text = @"
-          😭 [frontend.Studio](https://github.com/SajaDKhajeH/Front.ManageStudio)
-          ❌ Deploy failed on `${{ github.ref_name }}`
-          👨🏻‍💻 Commit: [$shortSha](https://github.com/SajaDKhajeH/Front.ManageStudio/commit/$env:GITHUB_SHA) by `${{ github.actor }}
-          ✍️ message:
-          ${{ github.event.head_commit.message }}
-          #Frontend
+          😭 [backend.Studio](https://github.com/SajaDKhajeH/frontmanagestudio)
+          😭 New commit on branch $branch
+
+          ❌ [Pipeline $env:GITHUB_RUN_ID]($runUrl) failed on branch $branch
+          👨🏻‍💻 Committed [$shortSha](https://github.com/SajaDKhajeH/FrontManageStudio/commit/$env:GITHUB_SHA) by $actor
+
+          ✍️ *Commit Message:*
+          $message
+
+          #Backend
           "@
+
           $body = @{
-            chat_id             = "${{ secrets.TELEGRAM_CHAT_ID }}"
+            chat_id             = $env:TELEGRAM_CHAT_ID
+            message_thread_id   = $env:TELEGRAM_MESSAGE_THREAD_ID
             text                = $text
             parse_mode          = "Markdown"
-            message_thread_id   = "${{ secrets.TELEGRAM_MESSAGE_THREAD_ID }}"
           }
-          Invoke-RestMethod -Uri "https://api.telegram.org/bot${{ secrets.TELEGRAM_BOT_TOKEN }}/sendMessage" -Method Post -Body $body
+          Invoke-RestMethod -Uri "https://api.telegram.org/bot$env:TELEGRAM_BOT_TOKEN/sendMessage" -Method Post -Body $body
