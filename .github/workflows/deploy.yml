@@ -130,19 +130,19 @@ jobs:
           $branch   = Escape-Md $env:BRANCH_NAME
           $actor    = Escape-Md $env:ACTOR
           $message  = Escape-Md $env:COMMIT_MESSAGE
-          $runUrl   = "https://github.com/SajaDKhajeH/FrontManageStudio/actions/runs/$env:GITHUB_RUN_ID"
+          $runUrl   = "https://github.com/SajaDKhajeH/Front.ManageStudio/actions/runs/$env:GITHUB_RUN_ID"
 
           $text = @"
-          🏗️ [backend.Studio](https://github.com/SajaDKhajeH/frontmanagestudio)
+          🏗️ [frontend.Studio](https://github.com/SajaDKhajeH/front.managestudio)
           🎉 New commit on branch $branch
 
           ✅ [Pipeline $env:GITHUB_RUN_ID]($runUrl) succeeded on branch $branch
-          👨🏻‍💻 Committed [$shortSha](https://github.com/SajaDKhajeH/FrontManageStudio/commit/$env:GITHUB_SHA) by $actor
+          👨🏻‍💻 Committed [$shortSha](https://github.com/SajaDKhajeH/Front.ManageStudio/commit/$env:GITHUB_SHA) by $actor
 
           ✍️ *Commit Message:*
           $message
 
-          #Backend
+          #Frontend
           "@
 
           $body = @{
@@ -172,19 +172,19 @@ jobs:
           $branch   = Escape-Md $env:BRANCH_NAME
           $actor    = Escape-Md $env:ACTOR
           $message  = Escape-Md $env:COMMIT_MESSAGE
-          $runUrl   = "https://github.com/SajaDKhajeH/FrontManageStudio/actions/runs/$env:GITHUB_RUN_ID"
+          $runUrl   = "https://github.com/SajaDKhajeH/Front.ManageStudio/actions/runs/$env:GITHUB_RUN_ID"
 
           $text = @"
-          😭 [backend.Studio](https://github.com/SajaDKhajeH/frontmanagestudio)
+          😭 [frontend.Studio](https://github.com/SajaDKhajeH/front.managestudio)
           😭 New commit on branch $branch
 
           ❌ [Pipeline $env:GITHUB_RUN_ID]($runUrl) failed on branch $branch
-          👨🏻‍💻 Committed [$shortSha](https://github.com/SajaDKhajeH/FrontManageStudio/commit/$env:GITHUB_SHA) by $actor
+          👨🏻‍💻 Committed [$shortSha](https://github.com/SajaDKhajeH/Front.ManageStudio/commit/$env:GITHUB_SHA) by $actor
 
           ✍️ *Commit Message:*
           $message
 
-          #Backend
+          #Frontend
           "@
 
           $body = @{
