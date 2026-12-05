@@ -4,7 +4,7 @@
     <%--<link href="assets/css/cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/all.min.css" rel="stylesheet" />--%>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link href="assets/css/studio-v2/dashboard-base-scoped.css?v=3" rel="stylesheet" />
-    <link href="assets/css/studio-v2/dashboard-studio-v2.css?v=3" rel="stylesheet" />
+    <link href="assets/css/studio-v2/dashboard-studio-v2.css?v=7" rel="stylesheet" />
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="Server">
     <div class="st2-root" id="st2Root" dir="rtl">
@@ -33,6 +33,8 @@
                 </button>
             </div>
         </div>
+
+        <div id="st2AlertDigestMount"></div>
 
         <!-- LOCATION TABS -->
         <div class="location-tabs-bar" role="tablist" aria-label="شعبه‌ها">
@@ -150,6 +152,20 @@
 
         </div>
 
+        <!-- V4: one persistent operation banner, independent of any appointment card or day rendering. -->
+        <section id="st2BookingMode" class="st2-booking-mode" hidden aria-label="انتخاب مقصد نوبت">
+            <div class="st2-mode-heading">
+                <span class="st2-mode-icon" aria-hidden="true"><i id="st2ModeIcon" class="fa-solid fa-right-left"></i></span>
+                <strong id="st2ModeTitle" role="status" aria-live="polite"></strong>
+            </div>
+            <button type="button" id="st2CancelMode" class="st2-mode-cancel"><i class="fa-solid fa-xmark" aria-hidden="true"></i><span id="st2CancelModeText">انصراف از عملیات</span></button>
+            <div class="st2-mode-copy">
+                <span id="st2ModeSource"></span>
+                <small id="st2ModeTarget"></small>
+                <small id="st2ModeHint"></small>
+            </div>
+        </section>
+
         <!-- MAIN SCHEDULER GRID -->
         <div class="scheduler-grid">
             <!-- LEFT: DAYS PANEL -->
@@ -176,7 +192,15 @@
                     </div>
                     <div class="schedule-stats" id="scheduleStats"></div>
                 </div>
+                <div class="st2-slot-toolbar">
+                    <div class="st2-slot-filter" role="group" aria-label="فیلتر نوبت‌ها">
+                        <button type="button" id="st2ShowAll" aria-pressed="true">همه نوبت‌ها</button>
+                        <button type="button" id="st2ShowFree" aria-pressed="false"><i class="fa-regular fa-clock" aria-hidden="true"></i> فقط نوبت‌های خالی</button>
+                    </div>
+                    <span id="st2SlotFilterStatus" aria-live="polite"></span>
+                </div>
                 <div class="timeslots-container" id="timeslotsContainer"></div>
+                <div id="st2NoFree" class="st2-no-free" hidden role="status">در این روز و سالن، نوبت خالی قابل انتخاب وجود ندارد.</div>
             </div>
 
         </div>
@@ -713,12 +737,14 @@
                     } else if (!isAbnormal) {
                         // ── خالی و مجاز ──
                         cell.className = 'slot-cell free-slot';
+                        cell.dataset.st2Time = timeStr;
+                        cell.dataset.st2Shift = String(shiftNumber);
                         cell.setAttribute('role', 'button');
                         cell.setAttribute('tabindex', '0');
                         cell.setAttribute('aria-label', `افزودن نوبت — ${timeStr}`);
                         cell.addEventListener('click', () => openAddModalAtTime(timeStr, shiftNumber));
                         cell.addEventListener('keydown', e => {
-                            if (e.key === 'Enter' || e.key === ' ') openAddModalAtTime(timeStr, shiftNumber);
+                            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openAddModalAtTime(timeStr, shiftNumber); }
                         });
 
                     } else {
@@ -813,19 +839,25 @@
                 menu.className = 'appt-menu-dropdown';
                 menu.style.display = 'none'; // V4: عنصر خارج از st2-root است؛ پیش‌فرض واقعاً مخفی باشد
                 menu.innerHTML = `
-        <button class="appt-menu-item" id="menuEdit">
+        <button type="button" class="appt-menu-item" id="menuEdit">
             <i class="fa-solid fa-pen-to-square"></i><span>ویرایش</span>
         </button>
-        <button class="appt-menu-item" id="menuProject">
+        <button type="button" class="appt-menu-item st2-menu-move" id="menuMove">
+            <i class="fa-solid fa-right-left" aria-hidden="true"></i><span>انتقال نوبت</span>
+        </button>
+        <button type="button" class="appt-menu-item st2-menu-copy" id="menuSimilar">
+            <i class="fa-solid fa-clone" aria-hidden="true"></i><span>ثبت نوبت مشابه</span>
+        </button>
+        <button type="button" class="appt-menu-item" id="menuProject">
             <i class="fa-solid fa-folder-plus"></i><span>ثبت پروژه</span>
         </button>
-        <button class="appt-menu-item" id="menuDeposit">
+        <button type="button" class="appt-menu-item" id="menuDeposit">
             <i class="fa-solid fa-money-bill-wave"></i><span>پرداخت بیعانه</span>
         </button>
-        <button class="appt-menu-item danger" id="menuCancel">
+        <button type="button" class="appt-menu-item danger" id="menuCancel">
             <i class="fa-solid fa-cancel"></i><span>کنسل کردن</span>
         </button>
-        <button class="appt-menu-item danger" id="menuDelete">
+        <button type="button" class="appt-menu-item danger" id="menuDelete">
             <i class="fa-solid fa-trash-can"></i><span>حذف</span>
         </button>
     `;
@@ -852,7 +884,14 @@
                     if (e.key === 'Escape') closeAllMenus();
                 }, true);
 
-                document.addEventListener('scroll', closeAllMenus, true);
+                document.addEventListener('scroll', function(e) {
+                    if (!menu.classList.contains('show') || menu.contains(e.target)) return;
+                    const anchor = menu.st2Anchor;
+                    if (!anchor || !anchor.isConnected) { closeAllMenus(); return; }
+                    const r = anchor.getBoundingClientRect();
+                    if (r.bottom < 0 || r.top > window.innerHeight) { closeAllMenus(); return; }
+                    positionApptMenu(menu, anchor);
+                }, true);
             }
             return menu;
         }
@@ -906,6 +945,21 @@
                 }
 
                 // اتصال رویدادهای دیگر
+                // Bind to the actual clicked source, not a document-level delegated event.
+                for (const [menuId, kind] of [['menuMove', 'move'], ['menuSimilar', 'copy']]) {
+                    const action = document.getElementById(menuId);
+                    action.onclick = function (e) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        closeAllMenus();
+                        if (typeof window.st2StartBookingAction === 'function') {
+                            window.st2StartBookingAction(kind, apptId);
+                        } else {
+                            const message = 'امکانات انتقال و نوبت مشابه بارگذاری نشده‌اند؛ صفحه را با Ctrl+F5 دوباره باز کنید.';
+                            if (window.toastr?.error) window.toastr.error(message); else window.alert(message);
+                        }
+                    };
+                }
                 document.getElementById('menuEdit').onclick = (e) => {
                     e.stopPropagation();
                     closeAllMenus();
@@ -927,13 +981,22 @@
                     deleteAppointment(apptId);
                 };
 
-                // موقعیت زیر دکمه
-                const rect = btn.getBoundingClientRect();
-                menu.style.top = (rect.bottom + 4) + 'px';
-                menu.style.left = rect.left + 'px';
                 menu.classList.add('show');
-                menu.style.display = 'block'; // V4: فقط هنگام بازشدن منو نمایش داده شود
+                menu.style.display = 'block';
+                menu.st2Anchor = btn;
+                positionApptMenu(menu, btn);
             }
+        }
+
+        function positionApptMenu(menu, btn) {
+            const rect = btn.getBoundingClientRect();
+            const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+            const pad = 8;
+            menu.style.maxHeight = Math.max(100, vh - 2 * pad) + 'px';
+            const w = menu.offsetWidth, h = menu.offsetHeight;
+            const below = rect.bottom + 4, above = rect.top - h - 4;
+            menu.style.top = Math.max(pad, Math.min(below + h <= vh - pad ? below : (above >= pad ? above : below), vh - h - pad)) + 'px';
+            menu.style.left = Math.max(pad, Math.min(rect.left, vw - w - pad)) + 'px';
         }
 
         // ─── توابع عملیات منو ───
@@ -1342,12 +1405,22 @@
             });
         }
         let daySchedulesForAllHalls = [];
+        let st2ScheduleSequence = 0;
+        let st2LoadedSchedule = null;
         async function loadDaySchedules() {
+            const sequence = ++st2ScheduleSequence;
+            st2LoadedSchedule = null;
             daySchedules = [];
+            daySchedulesForAllHalls = [];
+            state.shift1 = null;
+            state.shift2 = null;
+            updateShiftBar(null);
             if (!state.selectedHallId) return;
             const dateStr = weekDates[state.selectedDayIndex];
             state.selectedDateShamsi = dateStr;
-            await ajaxGet(`/Dashboard/DaySchedules?hallId=${state.selectedHallId}&date=${encodeURIComponent(dateStr)}`, function (res) {
+            const hallId = state.selectedHallId;
+            await ajaxGet(`/Dashboard/DaySchedules?hallId=${hallId}&date=${encodeURIComponent(dateStr)}`, function (res) {
+                if (sequence !== st2ScheduleSequence || String(state.selectedHallId) !== String(hallId) || toLatinNum(getWeekDates(state.currentWeekOffset)[state.selectedDayIndex]) !== toLatinNum(dateStr)) return;
                 if (!res.success) {
                     alert(res.message);//todo: show a beauty dialog
                     return;
@@ -1371,7 +1444,7 @@
                     requiredGetDeposit: x.requiredGetDeposit
                 }));
                 daySchedules = daySchedulesForAllHalls
-                    .filter(x => x.hallId === state.selectedHallId);
+                    .filter(x => String(x.hallId) === String(hallId));
                 state.shift1 = null;
                 state.shift2 = null;
 
@@ -1379,7 +1452,7 @@
 
                 updateShiftBar(shiftInfo);
 
-                if (shiftInfo) {
+                if (shiftInfo && !shiftInfo.isOff && !shiftInfo.IsOff && shiftInfo.shift1) {
                     const shiftCount = shiftInfo.shiftCount ?? 1;
                     const shift1Data = shiftInfo.shift1;
 
@@ -1394,7 +1467,7 @@
                         workEnd: shift1Data.endTime,
                         staffNames: staffText
                     };
-                    if (shiftCount === 2) {
+                    if (shiftCount === 2 && shiftInfo.shift2) {
                         const shift2Data = shiftInfo.shift2;
                         staffText = "";
                         staffList = shiftInfo.shift2.staff || shiftInfo.shift2.Staff || [];
@@ -1409,6 +1482,7 @@
                         };
                     }
                 }
+                st2LoadedSchedule = { hallId: hallId, date: toLatinNum(dateStr), off: !!(shiftInfo && (shiftInfo.isOff || shiftInfo.IsOff)) };
             });
         }
 
@@ -2462,6 +2536,9 @@
             } else {
                 state.selectedHallId = null;
                 state.selectedHall = null;
+                st2LoadedSchedule = null;
+                state.shift1 = state.shift2 = null;
+                updateShiftBar(null);
                 renderHallTabs();
                 daySchedules = [];
                 dayCountMap = {};
@@ -2830,5 +2907,6 @@
 <script src="assets/js/studio-v2/family-selector-options.js?v=2"></script>
 <script src="assets/js/studio-v2/family-title-priority.js?v=2"></script>
 <script src="assets/js/studio-v2/dashboard-studio-v2.js?v=3"></script>
+<script defer src="assets/js/studio-v2/dashboard-booking-actions.js?v=4"></script>
 </asp:Content>
 
