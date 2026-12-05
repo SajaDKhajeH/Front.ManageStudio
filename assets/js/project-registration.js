@@ -206,9 +206,7 @@ function addNewProjectTime() {
     updateTimeSummary();
     document.getElementById('emptyTimesState').style.display = 'none';
     setTimeout(() => {
-        const el = document.getElementById(`time_date_${clientId}`);
-        if (el) el.focus();
-
+        // Do not focus the date input automatically (especially on mobile).
         if (time.locationId) {
             const hallId = time.hallId;//must before onLocationChanged
             document.getElementById(`time_location_${clientId}`).value = time.locationId;
@@ -219,7 +217,7 @@ function addNewProjectTime() {
         }
     }, 100);
 }
-function renderProjectTime(timeData) {
+function renderProjectTime(timeData, expanded = true) {
     const container = document.getElementById('projectTimesContainer');
     const index = projectTimes.indexOf(timeData);
     const cid = timeData.clientId;
@@ -239,6 +237,8 @@ function renderProjectTime(timeData) {
                 <button type="button" class="btn btn-sm btn-icon btn-light" 
                         onclick="toggleMainTimeCard('${cid}')"
                         id="mainToggle_${cid}"
+                        aria-controls="mainBody_${cid}"
+                        aria-expanded="true"
                         title="بستن/باز کردن">
                     <i class="fas fa-chevron-down"></i>
                 </button>
@@ -477,6 +477,8 @@ function renderProjectTime(timeData) {
     renderVideos(cid);
     renderEquipments(cid);
     updateTimeHeader(cid);
+    // Keep all controls initialized and their values intact before collapsing.
+    setMainTimeCardExpanded(cid, expanded);
 }
 
 function setSwitchsState(timeData) {
@@ -570,19 +572,23 @@ function renderCollapsibleSection(cid, fieldName, timeId, sectionName, title, ic
 }
 
 // توگل کل کارت تایم
+function setMainTimeCardExpanded(timeId, expanded) {
+    const body = document.getElementById(`mainBody_${timeId}`);
+    const button = document.getElementById(`mainToggle_${timeId}`);
+    if (!body || !button) return;
+
+    body.style.display = expanded ? 'block' : 'none';
+    button.setAttribute('aria-expanded', String(expanded));
+    const icon = button.querySelector('i');
+    if (icon) {
+        icon.classList.toggle('fa-chevron-down', expanded);
+        icon.classList.toggle('fa-chevron-left', !expanded);
+    }
+}
+
 function toggleMainTimeCard(timeId) {
     const body = document.getElementById(`mainBody_${timeId}`);
-    const btn = document.querySelector(`#mainToggle_${timeId} i`);
-
-    if (body.style.display === 'none') {
-        body.style.display = 'block';
-        btn.classList.remove('fa-chevron-left');
-        btn.classList.add('fa-chevron-down');
-    } else {
-        body.style.display = 'none';
-        btn.classList.remove('fa-chevron-down');
-        btn.classList.add('fa-chevron-left');
-    }
+    if (body) setMainTimeCardExpanded(timeId, body.style.display === 'none');
 }
 
 // توگل باز/بسته شدن بخش
@@ -1221,6 +1227,8 @@ function saveProject() {
 
     for (let i = 0; i < projectTimes.length; i++) {
         if (!validateTimeFields(projectTimes[i].clientId)) {
+            // Reveal invalid fields if the saved time card was collapsed.
+            setMainTimeCardExpanded(projectTimes[i].clientId, true);
             showNotification('warning', `لطفاً فیلدهای ضروری تایم ${i + 1} را تکمیل کنید`);
             return;
         }
@@ -2688,7 +2696,8 @@ function fillFormFromProject(d) {
         };
 
         projectTimes.push(time);
-        renderProjectTime(time);
+        // Existing project times start collapsed; newly added times stay open.
+        renderProjectTime(time, false);
         // restore selects values after render populated options
         if (time.locationId) {
             const hallId = time.hallId;
