@@ -2271,7 +2271,7 @@
 
             const TYPES = [
                 { key: 'appointmentReminder', title: 'یادآوری نوبت', hint: 'پیش از زمان نوبت (برای نوبت گذشته ارسال نمی‌شود)', icon: 'bell', keywords: BASE_KEYS, hasHours: true },
-                { key: 'afterBooking', title: 'پس از رزرو نوبت', hint: 'پس از ثبت نوبت؛ برای نوبت گذشته یا نوبت با بیعانه الزامی ارسال نمی‌شود', icon: 'calendar', keywords: BASE_KEYS },
+                { key: 'afterBooking', title: 'پس از رزرو نوبت', hint: 'پس از ثبت نوبت؛ فقط برای نوبت آینده‌ای که پرداخت بیعانه برایش الزامی است ارسال می‌شود', icon: 'calendar', keywords: BASE_KEYS },
                 // textOnly: no on/off switch and no recipients; the text is the default of the deposit payment popup.
                 { key: 'depositReminder', title: 'یادآور پرداخت بیعانه', hint: 'متن پیش‌فرض پیامک لینک پرداخت در پنجره پرداخت بیعانه', icon: 'credit', keywords: PAYMENT_KEYS, textOnly: true },
                 { key: 'depositExpiredCancellation', title: 'لغو نوبت و منقضی شدن لینک پرداخت بیعانه', hint: 'متن پیش‌فرض پیامک لغو در پنجره پرداخت بیعانه', icon: 'clock', keywords: BASE_KEYS, textOnly: true },
