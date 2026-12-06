@@ -1,7 +1,7 @@
 ﻿<%@ Page Title="" Language="C#" MasterPageFile="~/MasPage.Master" AutoEventWireup="true" ResponseEncoding="utf-8" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="Head" runat="Server">
     <link rel="stylesheet" href="/assets/css/studio-v3/studio-admin.css?v=3" />
-    <link rel="stylesheet" href="/assets/css/studio-v3/cost-v3.css?v=1" />
+    <link rel="stylesheet" href="/assets/css/studio-v3/cost-v3.css?v=2" />
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="Server">
     <div class="post d-flex flex-column-fluid" id="kt_post">
@@ -108,5 +108,5 @@
 <asp:Content ID="Content3" ContentPlaceHolderID="End" runat="Server">
     <script src="/assets/js/users/forcmb.js"></script>
     <script src="/assets/js/studio-v3/costs-excel-v3.js?v=1"></script>
-    <script src="/assets/js/studio-v3/cost-v3.js?v=1"></script>
+    <script src="/assets/js/studio-v3/cost-v3.js?v=2"></script>
 </asp:Content>

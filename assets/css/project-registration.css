@@ -2192,3 +2192,55 @@
  #projectRegistrationApp #modalInvoiceDetail .pr-invoice-meta-item {padding:9px}
  #projectRegistrationApp #modalInvoiceDetail .pr-invoice-total-final strong {font-size:14px}
 }
+
+/* Photo code controls — per project time, below the existing tags. */
+#projectRegistrationApp .photo-codes-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    margin-top: 6px;
+    padding-top: 7px;
+    border-top: 1px solid #e3e9f4;
+    direction: rtl;
+}
+#projectRegistrationApp .photo-codes-count {
+    color: #53647d;
+    font-size: 11px;
+    font-weight: 650;
+    white-space: nowrap;
+}
+#projectRegistrationApp .photo-codes-count strong {
+    color: #4055b5;
+    font-size: 12px;
+    margin-inline-start: 3px;
+}
+#projectRegistrationApp .photo-codes-clear {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 1px solid #f6dce1;
+    border-radius: 7px;
+    padding: 5px 10px;
+    min-height: 30px;
+    background: #fff4f5;
+    color: #b83c53;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+}
+#projectRegistrationApp .photo-codes-clear:hover:not(:disabled) {
+    background: #ffe8ec;
+    border-color: #efb6c1;
+}
+#projectRegistrationApp .photo-codes-clear:disabled {
+    opacity: .48;
+    cursor: not-allowed;
+}
+@media (max-width: 767px) {
+    #projectRegistrationApp .photo-codes-clear { min-height: 44px; }
+}

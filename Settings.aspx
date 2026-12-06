@@ -10,6 +10,33 @@
         @media (max-width: 760px) {
             #studioSettingsRoot button.ss-nav-link { width: auto; flex: 0 0 auto; min-height: 44px; }
         }
+        /* Payment profiles: scoped, responsive and independent of existing settings. */
+        #studioSettingsRoot .ss-payment-profiles { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+        #studioSettingsRoot .ss-payment-profile { padding:18px; min-width:0; }
+        #studioSettingsRoot .ss-profile-head { display:flex; align-items:center; gap:10px; padding-bottom:14px; border-bottom:1px solid var(--ss-border); margin-bottom:16px; }
+        #studioSettingsRoot .ss-profile-head h3 { margin:0; font-size:15px; }
+        #studioSettingsRoot .ss-profile-head p { margin:3px 0 0; }
+        #studioSettingsRoot .ss-profile-icon { width:38px; height:38px; border-radius:11px; display:grid; place-items:center; font-weight:800; flex-shrink:0; color:#2463eb; background:#eaf1ff; }
+        #studioSettingsRoot .ss-payment-profile[data-profile="debt"] .ss-profile-icon { color:#148b75; background:#e5f7f1; }
+        #studioSettingsRoot .ss-profile-field { margin:0 0 14px; }
+        #studioSettingsRoot .ss-profile-field label { display:block; font-size:13px; font-weight:700; margin-bottom:7px; color:#25334c; }
+        #studioSettingsRoot .ss-profile-tab .ss-segment label { margin:0; }
+        #studioSettingsRoot .ss-profile-tab .ss-segment span { min-height:44px; display:flex; align-items:center; justify-content:center; }
+        #studioSettingsRoot .ss-profile-tab .ss-segment input:disabled + span { opacity:.65; cursor:not-allowed; }
+        #studioSettingsRoot .ss-profile-tab small { display:block; margin-top:6px; color:#61718a; }
+        #studioSettingsRoot .ss-profile-field select { min-height:45px; width:100%; }
+        #studioSettingsRoot .ss-profile-field select:disabled { opacity:.65; cursor:not-allowed; }
+        #studioSettingsRoot .ss-profile-note { font-size:12px; color:#61718a; margin:9px 0 13px; line-height:1.9; }
+        #studioSettingsRoot #ssPaymentDefaultsStatus { margin:0 0 14px; }
+        #studioSettingsRoot .ss-profile-actions { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+        #studioSettingsRoot .ss-profile-actions .ss-btn { min-height:40px; height:auto; white-space:normal; }
+        @media (max-width:1100px) { #studioSettingsRoot .ss-payment-profiles { grid-template-columns:1fr; } }
+        #studioSettingsRoot #ssTeamRoleOrder .ss-order-buttons button { width:44px; height:44px; }
+        #studioSettingsRoot #ssTeamRoleOrder .ss-order-name { min-width:0; overflow-wrap:anywhere; flex:1; }
+        #studioSettingsRoot .ss-team-preview { display:flex; flex-wrap:wrap; gap:8px; padding:12px 0; }
+        #studioSettingsRoot .ss-team-preview span { padding:8px 11px; border:1px solid #dce5f3; border-radius:8px; background:#f6f8fd; color:#405575; font-size:12px; }
+        #studioSettingsRoot #ssBookingMethod { min-height:44px; }
+        #studioSettingsRoot .ss-role-controls { padding-bottom:16px; }
     </style>
 
     <main class="ss-page" id="studioSettingsRoot" dir="rtl" aria-labelledby="ssPageTitle">
@@ -17,7 +44,7 @@
             <div>
                 <div class="ss-breadcrumb">مدیریت سامانه <span> / </span> تنظیمات</div>
                 <h1 id="ssPageTitle">تنظیمات مجموعه <span class="ss-title-mark">⚙</span></h1>
-                <p>رفتار پیش‌فرض بخش‌های پرداخت، نوبت‌دهی و ثبت مشتری را متناسب با شیوه کاری آتلیه تنظیم کنید.</p>
+                <p>رفتار پیش‌فرض بخش‌های پرداخت، نوبت‌دهی، ثبت پروژه و ثبت مشتری را متناسب با شیوه کاری آتلیه تنظیم کنید.</p>
             </div>
             <div class="ss-header-actions">
                 <span id="ssDirtyBadge" class="ss-dirty-badge" hidden>تغییرات ذخیره نشده</span>
@@ -34,7 +61,9 @@
             <nav class="ss-nav" aria-label="دسته‌بندی تنظیمات">
                 <div class="ss-nav-title">دسته‌بندی‌ها</div>
                 <button type="button" class="ss-nav-link is-active" data-ss-nav="financial" aria-controls="ssFinancial" aria-current="location"><span class="ss-nav-glyph ss-financial">﷼</span><span>مالی و پرداخت</span><span class="ss-nav-arrow">‹</span></button>
+                <button type="button" class="ss-nav-link" data-ss-nav="paymentDefaults" aria-controls="ssPaymentDefaults"><span class="ss-nav-glyph ss-financial">▤</span><span>پیش‌فرض مدال پرداخت</span><span class="ss-nav-arrow">‹</span></button>
                 <button type="button" class="ss-nav-link" data-ss-nav="appointments" aria-controls="ssAppointments"><span class="ss-nav-glyph ss-appointments">◷</span><span>نوبت‌دهی</span><span class="ss-nav-arrow">‹</span></button>
+                <button type="button" class="ss-nav-link" data-ss-nav="projects" aria-controls="ssProjects"><span class="ss-nav-glyph ss-customers">▦</span><span>ثبت پروژه</span><span class="ss-nav-arrow">‹</span></button>
                 <button type="button" class="ss-nav-link" data-ss-nav="customers" aria-controls="ssCustomers"><span class="ss-nav-glyph ss-customers">♧</span><span>ثبت مشتری</span><span class="ss-nav-arrow">‹</span></button>
                 <button type="button" class="ss-nav-link" data-ss-nav="loyalty" aria-controls="ssLoyaltyClub"><span class="ss-nav-glyph">✦</span><span>باشگاه مشتریان</span><span class="ss-nav-arrow">‹</span></button>
                 <div class="ss-nav-foot">این ساختار برای افزودن تنظیمات جدید در نسخه‌های بعدی در نظر گرفته شده است.</div>
@@ -44,15 +73,35 @@
                 <section class="ss-section" id="ssFinancial" aria-labelledby="ssFinancialTitle">
                     <div class="ss-section-heading">
                         <div class="ss-section-icon ss-financial">﷼</div>
-                        <div><h2 id="ssFinancialTitle">تنظیمات مالی و پرداخت</h2><p>مقدار بیعانه، مالیات فاکتور و شیوه پرداخت پیش‌فرض</p></div>
+                        <div><h2 id="ssFinancialTitle">تنظیمات مالی و پرداخت</h2><p>مقدار بیعانه و مالیات فاکتور</p></div>
                     </div>
                     <div class="ss-card">
                         <div class="ss-field"><div class="ss-field-copy"><label for="ssDepositAmount">مبلغ بیعانه در حالت بدون بدهی</label><p>اگر هنگام باز شدن پنجره پرداخت، مشتری بدهی نداشت، این مبلغ به‌عنوان پیشنهاد بیعانه قرار بگیرد؛ قابلیت ویرایش مبلغ نهایی مطابق منطق فعلی سامانه حفظ شود.</p></div><div class="ss-control-col"><div class="ss-input-unit"><input id="ssDepositAmount" type="text" inputmode="numeric" autocomplete="off" placeholder="مثلاً 500000" aria-describedby="ssDepositHelp" /><span>واحد پول سامانه</span></div><small id="ssDepositHelp">مقدار خالی یا صفر یعنی پیشنهادی وارد نشود.</small></div></div>
                         <div class="ss-divider"></div>
                         <div class="ss-field"><div class="ss-field-copy"><label for="ssTaxEnabled">محاسبه مالیات روی فاکتور</label><p>در صورت فعال بودن، درصد تعیین‌شده روی اقلام مشمول مالیات فاکتور طبق قوانین موجود سیستم محاسبه شود.</p></div><div class="ss-control-col"><label class="ss-switch-row" for="ssTaxEnabled"><span id="ssTaxEnabledLabel">فعال</span><span class="ss-switch"><input id="ssTaxEnabled" type="checkbox" checked /><span class="ss-slider"></span></span></label><div class="ss-inline-control"><label for="ssTaxRate">درصد مالیات</label><div class="ss-input-unit ss-compact"><input id="ssTaxRate" type="text" inputmode="numeric" value="10" autocomplete="off" aria-describedby="ssTaxHelp" /><span>درصد</span></div></div><small id="ssTaxHelp">مقدار پیش‌فرض پیشنهادی: ۱۰٪؛ عدد صحیح بین ۰ تا ۱۰۰.</small></div></div>
-                        <div class="ss-divider"></div>
-                        <div class="ss-field"><div class="ss-field-copy"><label for="ssPaymentOnline">تب پیش‌فرض در پنجره پرداخت</label><p>مشخص کنید با باز شدن پنجره پرداخت، کدام تب به‌صورت فعال نمایش داده شود. این گزینه روش دیگر را غیرفعال نمی‌کند.</p></div><div class="ss-control-col"><fieldset class="ss-segment" aria-label="تب پیش‌فرض پرداخت"><legend class="ss-visually-hidden">تب پرداخت</legend><label><input id="ssPaymentOnline" type="radio" name="ssPaymentTab" value="online" checked /><span>پرداخت آنلاین</span></label><label><input id="ssPaymentInPerson" type="radio" name="ssPaymentTab" value="inPerson" /><span>پرداخت حضوری</span></label></fieldset><small>صرفاً تب بازشده را تعیین می‌کند؛ نه دسترسی یا فعال بودن درگاه پرداخت را.</small></div></div>
                     </div>
+                </section>
+
+                <section class="ss-section" id="ssPaymentDefaults" aria-labelledby="ssPaymentDefaultsTitle">
+                    <div class="ss-section-heading"><div class="ss-section-icon ss-financial">▤</div><div><h2 id="ssPaymentDefaultsTitle">پیش‌فرض‌های مدال پرداخت</h2><p>تنظیم مستقل تب فعال، روش پرداخت و حساب مقصد برای بیعانه و بدهی</p></div></div>
+                    <div class="ss-alert ss-alert-info" id="ssPaymentDefaultsStatus" role="status" aria-live="polite"><span class="ss-alert-symbol">i</span><span id="ssPaymentDefaultsStatusText">در حال دریافت تنظیمات و اطلاعات پایه...</span></div>
+                    <div class="ss-payment-profiles">
+                        <div class="ss-card ss-payment-profile" data-profile="deposit">
+                            <div class="ss-profile-head"><span class="ss-profile-icon" aria-hidden="true">۱</span><div><h3>پرداخت بیعانه</h3><p>دریافت بیعانه نوبت از مشتری</p></div></div>
+                            <div class="ss-profile-field ss-profile-tab"><label for="ssDepositOnline">تب پیش‌فرض پرداخت</label><fieldset class="ss-segment" aria-label="تب پیش‌فرض پرداخت بیعانه"><legend class="ss-visually-hidden">تب پیش‌فرض پرداخت بیعانه</legend><label><input id="ssDepositOnline" type="radio" name="ssDepositTab" value="online" disabled /><span>پرداخت آنلاین</span></label><label><input id="ssDepositInPerson" type="radio" name="ssDepositTab" value="inPerson" disabled /><span>پرداخت حضوری</span></label></fieldset><small>تب فعال هنگام باز شدن مدال</small></div>
+                            <div class="ss-profile-field"><label for="ssDepositPayType">طریقه پرداخت پیش‌فرض</label><div class="ss-select-wrap"><select id="ssDepositPayType" disabled><option value="">بدون پیش‌فرض (انتخاب دستی)</option></select></div></div>
+                            <div class="ss-profile-field"><label for="ssDepositCashBank">صندوق / بانک پیش‌فرض</label><div class="ss-select-wrap"><select id="ssDepositCashBank" disabled><option value="">بدون پیش‌فرض (انتخاب دستی)</option></select></div></div>
+                            <div class="ss-profile-actions"><p>در مدال پرداخت قابل تغییر است.</p><button type="button" class="ss-btn ss-btn-subtle" id="ssDepositClearDefaults" disabled>پاک کردن روش و حساب</button></div>
+                        </div>
+                        <div class="ss-card ss-payment-profile" data-profile="debt">
+                            <div class="ss-profile-head"><span class="ss-profile-icon" aria-hidden="true">۲</span><div><h3>پرداخت بدهی</h3><p>دریافت وجه بابت بدهی مشتری، پروژه یا فاکتور</p></div></div>
+                            <div class="ss-profile-field ss-profile-tab"><label for="ssDebtOnline">تب پیش‌فرض پرداخت</label><fieldset class="ss-segment" aria-label="تب پیش‌فرض پرداخت بدهی"><legend class="ss-visually-hidden">تب پیش‌فرض پرداخت بدهی</legend><label><input id="ssDebtOnline" type="radio" name="ssDebtTab" value="online" disabled /><span>پرداخت آنلاین</span></label><label><input id="ssDebtInPerson" type="radio" name="ssDebtTab" value="inPerson" disabled /><span>پرداخت حضوری</span></label></fieldset><small>تب فعال هنگام باز شدن مدال</small></div>
+                            <div class="ss-profile-field"><label for="ssDebtPayType">طریقه پرداخت پیش‌فرض</label><div class="ss-select-wrap"><select id="ssDebtPayType" disabled><option value="">بدون پیش‌فرض (انتخاب دستی)</option></select></div></div>
+                            <div class="ss-profile-field"><label for="ssDebtCashBank">صندوق / بانک پیش‌فرض</label><div class="ss-select-wrap"><select id="ssDebtCashBank" disabled><option value="">بدون پیش‌فرض (انتخاب دستی)</option></select></div></div>
+                            <div class="ss-profile-actions"><p>در مدال پرداخت قابل تغییر است.</p><button type="button" class="ss-btn ss-btn-subtle" id="ssDebtClearDefaults" disabled>پاک کردن روش و حساب</button></div>
+                        </div>
+                    </div>
+                    <p class="ss-profile-note">تب پیش‌فرض فقط تعیین می‌کند کدام بخش ابتدا باز شود؛ هر دو تب همچنان قابل انتخاب هستند. طریقه پرداخت و صندوق / بانک فقط برای پرداخت حضوری اعمال می‌شوند. ثبت پرداخت نیاز به تأیید کاربر دارد.</p>
                 </section>
 
                 <section class="ss-section" id="ssAppointments" aria-labelledby="ssAppointmentsTitle">
@@ -60,7 +109,21 @@
                     <div class="ss-card">
                         <div class="ss-field"><div class="ss-field-copy"><label for="ssDefaultDuration">مدت زمان پیش‌فرض نوبت</label><p>هنگام باز شدن پنجره ثبت نوبت جدید، این مدت در فیلد «مدت زمان» انتخاب شود. مقدار ساعت پایان متناسب با آن محاسبه شود.</p></div><div class="ss-control-col"><div class="ss-select-wrap"><select id="ssDefaultDuration"><option value="0" selected>بدون پیش‌فرض (انتخاب دستی)</option><option value="15">۱۵ دقیقه</option><option value="30">۳۰ دقیقه</option><option value="45">۴۵ دقیقه</option><option value="60">۶۰ دقیقه</option><option value="75">۷۵ دقیقه</option><option value="90">۹۰ دقیقه</option><option value="105">۱۰۵ دقیقه</option><option value="120">۱۲۰ دقیقه</option><option value="135">۱۳۵ دقیقه</option><option value="150">۱۵۰ دقیقه</option><option value="165">۱۶۵ دقیقه</option><option value="180">۱۸۰ دقیقه</option></select></div><small>همان گزینه‌های فیلد «مدت زمان» در پنجره ثبت نوبت.</small></div></div>
                         <div class="ss-divider"></div>
+                        <div class="ss-field"><div class="ss-field-copy"><label for="ssBookingMethod">طریقه نوبت‌گیری پیش‌فرض</label><p>روش دریافت نوبت مشتری را برای ثبت نوبت جدید مشخص کنید. این مقدار فقط یک پیش‌فرض است و کاربر می‌تواند آن را تغییر دهد.</p></div><div class="ss-control-col"><div class="ss-select-wrap"><select id="ssBookingMethod" disabled><option value="">بدون پیش‌فرض (انتخاب دستی)</option></select></div><small id="ssBookingMethodStatus" role="status">در حال دریافت تنظیمات...</small></div></div>
+                        <div class="ss-divider"></div>
                         <div class="ss-field"><div class="ss-field-copy"><label for="ssRequireDeposit">پرداخت بیعانه الزامی باشد؟</label><p>هنگام ثبت نوبت، اگر این گزینه فعال باشد، ثبت نهایی بدون رعایت شرط پرداخت بیعانه مجاز نباشد. شرط باید در بک‌اند هم کنترل شود.</p></div><div class="ss-control-col"><label class="ss-switch-row" for="ssRequireDeposit"><span id="ssRequireDepositLabel">فعال</span><span class="ss-switch"><input id="ssRequireDeposit" type="checkbox" checked /><span class="ss-slider"></span></span></label><small>این گزینه مستقل از «مبلغ پیش‌فرض بیعانه» است.</small></div></div>
+                    </div>
+                </section>
+
+                <section class="ss-section" id="ssProjects" aria-labelledby="ssProjectsTitle">
+                    <div class="ss-section-heading"><div class="ss-section-icon ss-customers">▦</div><div><h2 id="ssProjectsTitle">تنظیمات ثبت و ویرایش پروژه</h2><p>ترتیب نمایش نقش‌های تیم اجرایی در تایم‌های پروژه</p></div></div>
+                    <div class="ss-card">
+                        <div class="ss-customer-head"><div><h3>ترتیب نمایش تیم اجرایی</h3><p>با فلش‌های بالا و پایین نقش‌ها را مرتب کنید. اولین نقش، اولین ستون از راست در فرم پروژه خواهد بود.</p></div><span class="ss-mini-label">قابل مرتب‌سازی</span></div>
+                        <div id="ssTeamRoleStatus" class="ss-alert ss-alert-info" role="status">در حال دریافت نقش‌ها...</div>
+                        <div id="ssTeamRoleOrder" class="ss-sort-list" aria-label="ترتیب نقش‌های تیم اجرایی"></div>
+                        <div class="ss-preview-label">پیش‌نمایش ترتیب ستون‌ها از راست به چپ</div>
+                        <div id="ssTeamRolePreview" class="ss-team-preview" aria-label="پیش‌نمایش ترتیب نقش‌ها"></div>
+                        <div class="ss-profile-actions ss-role-controls"><p>این تغییر فقط ترتیب نمایش است؛ نقش‌ها و پرسنل پروژه تغییر نمی‌کنند.</p><button type="button" id="ssTeamRoleReset" class="ss-btn ss-btn-subtle" disabled>بازگشت به ترتیب پیش‌فرض سامانه</button></div>
                     </div>
                 </section>
 
@@ -118,5 +181,5 @@
     </script>
     <script src="<%= ResolveUrl("~/assets/js/loyalty/loyalty-config.js") %>?v=<%=Constants.Version%>"></script>
     <script src="<%= ResolveUrl("~/assets/js/loyalty/loyalty-feature.js") %>?v=<%=Constants.Version%>"></script>
-    <script src="<%= ResolveUrl("~/assets/js/studio-settings.js") %>?v=<%=Constants.Version%>&amp;fix=nav2"></script>
+    <script src="<%= ResolveUrl("~/assets/js/studio-settings.js") %>?v=<%=Constants.Version%>&amp;fix=settings3"></script>
 </asp:Content>

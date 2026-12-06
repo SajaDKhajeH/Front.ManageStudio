@@ -1,4 +1,4 @@
-/* Cost V3 — retains original IDs and backend contracts. */
+﻿/* Cost V3 — retains original IDs and backend contracts. */
 (function (w, $) {
   'use strict';
   if (!$) return;
@@ -63,7 +63,7 @@
   }
   function editCost(id){costId=id;setText('header_AddEidtCost','در حال دریافت اطلاعات…');
     w.ajaxGet('/Cost/GetCost?id='+encodeURIComponent(id),function(res){if(res && res.success && res.data){const d=res.data;setText('header_AddEidtCost','ویرایش هزینه'+(d.expenseTitle?' · '+d.expenseTitle:''));
-      $id('co_PaidFrom').val(d.payFromId ?? '');$id('co_PaidPrice').val(fmt(Number(d.price)));$id('co_CostType').val(d.expenseTypeId ?? '');$id('co_PaidType').val(d.payTypeId ?? '');$id('co_PaidDate').val(d.date ?? '');$id('co_RefNumber').val(d.trackingCode ?? '');$id('co_PaidTo').val(d.payToId ?? '');$id('co_desc').val(d.desc ?? '');
+      $id('co_PaidFrom').val(d.payFromId ?? '');$id('co_PaidPrice').val(fmt(Number(d.price)));$id('co_CostType').val(d.expenseTypeId ?? '');$id('co_PaidType').val(d.payTypeId ?? '');$id('co_PaidDate').val(d.date ?? '');$id('co_RefNumber').val(d.trackingCode ?? '');$id('co_PaidTo').val(d.payToId ?? '');$id('co_desc').val(costDescription(d));
       ['co_PaidFrom','co_PaidPrice','co_PaidType','co_PaidDate'].forEach(k=>updateFieldValidity(k,true));
     }else{error(res?.message || 'اطلاعات هزینه دریافت نشد');}},function(){error('خطا در دریافت هزینه');});
   }
@@ -74,13 +74,69 @@
   function fillPayTypes(){w.ajaxGet('/BasicData/PayTypes',items=>{option('filter_PaidType','همه روش‌های پرداخت',items);option('co_PaidType','انتخاب روش پرداخت',items);});}
   function fillInfo(){fillAllUsers();if(typeof w.fillInvoiceCreatorsCMBAsync==='function')w.fillInvoiceCreatorsCMBAsync('filter_CauserId',false);fillExpenseTypes();fillPayTypes();}
   function timestamp(s){return faNumber(s ?? '—');}
-  function renderRows(rows,total,response){const tbody=el('dt_Costs'),cards=el('costV3MobileCards');tbody.innerHTML='';cards.innerHTML='';let sum=0;
+  // Read the existing detail contract and common list DTO spellings; never stringify objects.
+  function costDescription(row){
+    if(!row || typeof row!=='object')return '';
+    for(const key of ['desc','description','Desc','Description','expenseDescription','costDescription']){
+      const v=row[key];if(typeof v==='string' && v.trim())return v.trim();
+    }
+    return '';
+  }
+  function renderCostDescription(host,text,state){
+    host.textContent='';
+    const body=document.createElement('div');body.className='cost-v3-desc-text';
+    host.appendChild(body);
+    if(state || !text){body.classList.add('cost-v3-desc-muted');body.textContent=state || '—';return;}
+    const compact=text.replace(/\s+/gu,' ').trim();
+    const chars=Array.from(compact),long=chars.length>65 || text.split(/\r?\n/).length>2;
+    const preview=chars.length>65?chars.slice(0,65).join('').trimEnd()+'…':compact;
+    body.textContent=long?preview:text;
+    if(!long)return;
+    const button=document.createElement('button');button.type='button';button.className='cost-v3-desc-expand';
+    button.textContent='نمایش کامل متن';button.setAttribute('aria-expanded','false');
+    button.addEventListener('click',function(){
+      const expanded=button.getAttribute('aria-expanded')!=='true';
+      button.setAttribute('aria-expanded',String(expanded));
+      body.textContent=expanded?text:preview;button.textContent=expanded?'بستن متن':'نمایش کامل متن';
+    });host.appendChild(button);
+  }
+  let descriptionRenderVersion=0;
+  // Only for the current page and only when its list record has no usable text.
+  // At most four parallel detail requests; old page responses must not update new rows.
+  function hydrateCostDescriptions(queue,version){
+    let next=0,active=0;
+    function pump(){
+      if(version!==descriptionRenderVersion)return;
+      while(active<4 && next<queue.length){
+        const item=queue[next++];active++;let finished=false;
+        const finish=(text,state)=>{
+          if(finished)return;finished=true;active--;
+          if(version!==descriptionRenderVersion)return;
+          item.hosts.forEach(host=>renderCostDescription(host,text,state));
+          // Also retain the resolved text for the existing current-page Excel export.
+          if(text)item.row.desc=text;
+          Promise.resolve().then(pump);
+        };
+        try{const request=w.ajaxGet('/Cost/GetCost?id='+encodeURIComponent(item.row.id),function(res){
+          if(res && res.success && res.data && typeof res.data==='object')finish(costDescription(res.data),'');
+          else finish('','دریافت توضیحات انجام نشد');
+        },function(){finish('','دریافت توضیحات انجام نشد');});if(request && typeof request.catch==='function')request.catch(()=>finish('','دریافت توضیحات انجام نشد'));}
+        catch(_){finish('','دریافت توضیحات انجام نشد');}
+      }
+    }pump();
+  }
+  function renderRows(rows,total,response){const tbody=el('dt_Costs'),cards=el('costV3MobileCards');tbody.innerHTML='';cards.innerHTML='';let sum=0;const descriptionQueue=[],version=++descriptionRenderVersion;
     rows.forEach(row=>{const price=getMoney(row.price);if(Number.isFinite(price))sum+=price;
-      const r={person:escapeHtml(row.payFrom || '—'),date:escapeHtml(timestamp(row.date)),expense:escapeHtml(row.expenseType||'—'),price:fmt(price),method:escapeHtml(row.payType||'—'),to:escapeHtml(row.payTo||'—'),desc:escapeHtml(row.desc||'—'),creator:escapeHtml(row.createdBy||'—'),created:escapeHtml(timestamp(row.creationTime)),tracking:escapeHtml(row.trackingCode||'')};
+      const r={person:escapeHtml(row.payFrom || '—'),date:escapeHtml(timestamp(row.date)),expense:escapeHtml(row.expenseType||'—'),price:fmt(price),method:escapeHtml(row.payType||'—'),to:escapeHtml(row.payTo||'—'),creator:escapeHtml(row.createdBy||'—'),created:escapeHtml(timestamp(row.creationTime)),tracking:escapeHtml(row.trackingCode||'')};
       const actions='<div class="f2-actions"><button type="button" class="f2-action f2-edit" data-action="edit" title="ویرایش هزینه" aria-label="ویرایش هزینه" data-id="'+escapeHtml(row.id)+'" data-bs-toggle="modal" data-bs-target="#model_AddEditCost">'+icons.edit+'</button><button type="button" class="f2-action f2-delete" data-action="delete" title="حذف هزینه" aria-label="حذف هزینه" data-id="'+escapeHtml(row.id)+'">'+icons.del+'</button></div>';
-      tbody.insertAdjacentHTML('beforeend','<tr><td>'+r.person+'</td><td><span class="cost-v3-date">'+r.date+'</span></td><td>'+r.expense+'</td><td><span class="cost-v3-money">'+r.price+'</span></td><td>'+r.method+'</td><td>'+r.to+'</td><td title="'+r.desc+'">'+r.desc+'</td><td>'+r.creator+'</td><td><span class="cost-v3-date">'+r.created+'</span></td><td>'+actions+'</td></tr>');
-      cards.insertAdjacentHTML('beforeend','<article class="cost-v3-card"><div class="cost-v3-card-top"><div><h3>'+r.person+'</h3><small>'+r.expense+'</small></div><strong class="cost-v3-amount">'+r.price+'</strong></div><div class="cost-v3-card-grid"><div><small>تاریخ پرداخت</small><span>'+r.date+'</span></div><div><small>روش پرداخت</small><span>'+r.method+'</span></div><div><small>دریافت‌کننده</small><span>'+r.to+'</span></div><div><small>ثبت‌کننده</small><span>'+r.creator+'</span></div><div><small>تاریخ ثبت</small><span>'+r.created+'</span></div><div><small>توضیحات</small><span>'+r.desc+'</span></div></div><div class="cost-v3-card-foot"><small>'+ (r.tracking && r.tracking!=='—'?'پیگیری: '+r.tracking:'هزینه ثبت‌شده') +'</small>'+actions+'</div></article>');
+      tbody.insertAdjacentHTML('beforeend','<tr><td>'+r.person+'</td><td><span class="cost-v3-date">'+r.date+'</span></td><td>'+r.expense+'</td><td><span class="cost-v3-money">'+r.price+'</span></td><td>'+r.method+'</td><td>'+r.to+'</td><td class="cost-v3-desc-cell"><div class="cost-v3-description"></div></td><td>'+r.creator+'</td><td><span class="cost-v3-date">'+r.created+'</span></td><td>'+actions+'</td></tr>');
+      cards.insertAdjacentHTML('beforeend','<article class="cost-v3-card"><div class="cost-v3-card-top"><div><h3>'+r.person+'</h3><small>'+r.expense+'</small></div><strong class="cost-v3-amount">'+r.price+'</strong></div><div class="cost-v3-card-grid"><div><small>تاریخ پرداخت</small><span>'+r.date+'</span></div><div><small>روش پرداخت</small><span>'+r.method+'</span></div><div><small>دریافت‌کننده</small><span>'+r.to+'</span></div><div><small>ثبت‌کننده</small><span>'+r.creator+'</span></div><div><small>تاریخ ثبت</small><span>'+r.created+'</span></div><div class="cost-v3-card-description"><small>توضیحات</small><div class="cost-v3-description"></div></div></div><div class="cost-v3-card-foot"><small>'+ (r.tracking && r.tracking!=='—'?'پیگیری: '+r.tracking:'هزینه ثبت‌شده') +'</small>'+actions+'</div></article>');
+      const hosts=[tbody.lastElementChild.querySelector('.cost-v3-description'),cards.lastElementChild.querySelector('.cost-v3-description')];
+      const text=costDescription(row),needsDetail=!text && row.id!=null && String(row.id).trim()!=='';
+      hosts.forEach(host=>renderCostDescription(host,text,needsDetail?'در حال دریافت توضیحات…':''));
+      if(needsDetail)descriptionQueue.push({row,hosts});
     });
+    hydrateCostDescriptions(descriptionQueue,version);
     setText('sumPriceCost',fmt(sum)+' '+currency());setText('pageIndex',faNumber(pageIndex+1));setText('countAllTable',faNumber(total));setText('costV3Count',faNumber(total));
     $id('prevPageBtn').prop('disabled',typeof response.hasPreviousPage==='boolean'?!response.hasPreviousPage:pageIndex<=0);
     $id('nextPageBtn').prop('disabled',typeof response.hasNextPage==='boolean'?!response.hasNextPage:(pageIndex+1)*pageSize>=total);
@@ -132,7 +188,7 @@
   }
   function isAdmin(){try{const raw=typeof w.getLocalStorage==='function'?w.getLocalStorage('login'):localStorage.getItem('login');return JSON.parse(raw||'null')?.role==='Admin';}catch(_){return false;}}
   function saveExcel(rows){const headings=['پرداخت‌کننده','تاریخ پرداخت','نوع هزینه','مبلغ ('+currency()+')','روش پرداخت','شماره پیگیری','دریافت‌کننده','توضیحات','ثبت‌کننده','زمان ثبت'];
-    w.StudioCostsExcelV3.save([headings,...rows.map(r=>[r.payFrom||'',r.date||'',r.expenseType||'',r.price??'',r.payType||'',r.trackingCode||'',r.payTo||'',r.desc||'',r.createdBy||'',r.creationTime||''])],'Studio-Costs-'+new Date().toISOString().slice(0,10)+'.xlsx');
+    w.StudioCostsExcelV3.save([headings,...rows.map(r=>[r.payFrom||'',r.date||'',r.expenseType||'',r.price??'',r.payType||'',r.trackingCode||'',r.payTo||'',costDescription(r),r.createdBy||'',r.creationTime||''])],'Studio-Costs-'+new Date().toISOString().slice(0,10)+'.xlsx');
   }
   function ajaxPromise(path){return new Promise((resolve,reject)=>w.ajaxGet(path,resolve,reject));}
   async function exportExcel(mode){if(!isAdmin()||exporting)return;show('costV3ExportMenu',false);el('costV3ExportBtn').setAttribute('aria-expanded','false');

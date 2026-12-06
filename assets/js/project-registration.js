@@ -1,4 +1,4 @@
-let projectTimes = [];
+﻿let projectTimes = [];
 let currentTimeIndex = 0;
 let participants = [];
 let equipments = [];
@@ -304,7 +304,7 @@ function renderProjectTime(timeData, expanded = true) {
                 ${renderCollapsibleSection(cid, 'staffsActive', cid, 'team', 'تیم اجرایی', 'users', `
                     <div class="team-inline-form" id="teamForm_${cid}">
                         <div class="team-columns-wrapper">
-                            ${Object.keys(cacheUsersByRole).map(role => `
+                            ${TeamRoleInfo.map(col => col.key).filter(role => Object.prototype.hasOwnProperty.call(cacheUsersByRole, role)).map(role => `
                                 <div class="team-role-column">
                                     <div class="team-role-header">
                                         <i class="fas fa-${getRoleIcon(role)}"></i>
@@ -366,6 +366,15 @@ function renderProjectTime(timeData, expanded = true) {
                                     </button>
                                 </div>
                                 <div class="photo-tags-container mt-1" id="photoTags_${cid}"></div>
+                                <div class="photo-codes-toolbar" id="photoCodesToolbar_${cid}">
+                                    <span class="photo-codes-count" role="status" aria-live="polite" aria-atomic="true">
+                                        تعداد کدها: <strong id="photoCodesCount_${cid}">۰</strong>
+                                    </span>
+                                    <button type="button" class="photo-codes-clear" id="photoCodesClear_${cid}"
+                                            onclick="clearAllPhotoTags('${cid}')" disabled>
+                                        <i class="fas fa-trash-alt" aria-hidden="true"></i> حذف همه کدها
+                                    </button>
+                                </div>
                             </div>
                             <div class="col-md-3">
                                 <label class="form-label">برگه انتخاب عکس</label>
@@ -631,6 +640,7 @@ function toggleSectionEnabled(cid, fieldName, timeId, sectionName, isEnabled) {
     }
 
     updateTimeData(cid, fieldName, isEnabled)
+    if (sectionName === 'photo') updatePhotoCodesToolbar(cid);
 }
 
 function getRoleIcon(role) {
@@ -1464,6 +1474,7 @@ function onFolderPickerChange(cid, changeEvent) {
 }
 function renderTags(cid, tags) {
     const tagsContainer = document.getElementById(`photoTags_${cid}`);
+    if (!tagsContainer) return;
     tagsContainer.innerHTML = '';
     tags.forEach((tag, index) => {
         const span = document.createElement('span');
@@ -1471,26 +1482,31 @@ function renderTags(cid, tags) {
         span.innerHTML = `${escapeHtml(tag)} <button type="button" class="remove-tag" onclick="removePhotoTag('${cid}', ${index})" aria-label="حذف کد عکس ${escapeAttr(tag)}">×</button>`;
         tagsContainer.appendChild(span);
     });
-    //hiddenInput.value = JSON.stringify(tags);
-
-    // if (actionsBar) {
-    //     actionsBar.style.display = tags.length > 0 ? 'block' : 'none';
-    // }
+    updatePhotoCodesToolbar(cid);
 }
 
+function updatePhotoCodesToolbar(cid) {
+    const tags = window[`photoTags_${cid}`];
+    const count = document.getElementById(`photoCodesCount_${cid}`);
+    const clearButton = document.getElementById(`photoCodesClear_${cid}`);
+    const input = document.getElementById(`photoCodesInput_${cid}`);
+    const total = Array.isArray(tags) ? tags.length : 0;
+    if (count) count.textContent = total.toLocaleString('fa-IR');
+    if (clearButton) clearButton.disabled = total === 0 || !input || input.disabled;
+}
 
+function clearAllPhotoTags(cid) {
+    const tags = window[`photoTags_${cid}`];
+    const input = document.getElementById(`photoCodesInput_${cid}`);
+    if (!Array.isArray(tags) || !tags.length || !input || input.disabled) return;
+    if (!window.confirm(`آیا از حذف همه ${tags.length.toLocaleString('fa-IR')} کد عکس این تایم اطمینان دارید؟`)) return;
 
-// function clearAllPhotoTags(timeId) {
-//     const tags = window[`photoTags_${timeId}`];
-//     const renderTags = window[`renderPhotoTags_${timeId}`];
-
-//     if (!tags || !renderTags) return;
-
-//     if (confirm('آیا مطمئن هستید که می‌خواهید همه کدها حذف شوند؟')) {
-//         tags.length = 0; // پاک کردن آرایه بدون تغییر reference
-//         renderTags();
-//     }
-// }
+    // Keep the original array reference used by manual entry and the save payload.
+    tags.length = 0;
+    const folderPicker = document.getElementById(`folderPicker_${cid}`);
+    if (folderPicker) folderPicker.value = '';
+    renderTags(cid, tags);
+}
 
 function removePhotoTag(timeId, index) {
     const tags = window[`photoTags_${timeId}`];
@@ -2094,6 +2110,15 @@ async function loadInitialDataAsync() {
     });
 
     TeamRoleInfo = rolesInfo.filter(col => col.endpoint);
+    // Presentation preference only. Unknown/deleted IDs never remove an available role.
+    try {
+        const formDefaults = await getFormDefaultsAsync();
+        const order = formDefaults && formDefaults.teamRoleOrder;
+        if (Array.isArray(order)) {
+            const ranks = new Map(order.map((id, index) => [String(id), index]));
+            TeamRoleInfo.sort((a,b) => (ranks.has(String(a.roleId)) ? ranks.get(String(a.roleId)) : Number.MAX_SAFE_INTEGER) - (ranks.has(String(b.roleId)) ? ranks.get(String(b.roleId)) : Number.MAX_SAFE_INTEGER));
+        }
+    } catch (_) { /* Retain the original role order on older/unavailable APIs. */ }
 
     for (const col of TeamRoleInfo) {
         await ajaxGet(col.endpoint, function (users) {

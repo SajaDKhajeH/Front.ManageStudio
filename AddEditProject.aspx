@@ -1,7 +1,7 @@
 ﻿<%@ Page Title="" Language="C#" MasterPageFile="~/MasPage.Master" AutoEventWireup="true" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="Head" runat="Server">
-    <link href="assets/css/project-registration.css?v=<%Response.Write(Constants.Version); %>-4.2" rel="stylesheet" />
+    <link href="assets/css/project-registration.css?v=<%Response.Write(Constants.Version); %>-4.2-photocodes1" rel="stylesheet" />
     <!-- Scoped invoice-note styling: keeps the existing shared CSS and master page untouched. -->
     <style>
         #projectRegistrationApp #modalInvoiceDetail .pr-invoice-notes {
@@ -768,7 +768,7 @@
     </div>
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="End" runat="Server">
-    <script src="assets/js/project-registration.js?v=<%Response.Write(Constants.Version); %>-4.3"></script>
+    <script src="assets/js/project-registration.js?v=<%Response.Write(Constants.Version); %>-4.4-photocodes1"></script>
     <script>
         $(document).ready(() => {
             $('#customerBalanceDisplay .currency-label').text(getCurrency());
