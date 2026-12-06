@@ -118,9 +118,10 @@
         }
     </style>
     <link rel="stylesheet" href="assets/css/studio-v3/designer-process-album-v3.css?v=4" />
+    <link rel="stylesheet" href="assets/css/studio-v3/mahya-kanban-mobile.css?v=1.0" />
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="Server">
-    <div class="ev3-page" id="ev3-page" dir="rtl">
+    <div class="ev3-page" id="ev3-page" dir="rtl" data-mahya-kanban="album">
         <div id="kt_content_container">
             <header class="ev3-titlebar">
                 <div class="ev3-title">
@@ -1478,5 +1479,6 @@
     </script>
     <script src="assets/js/studio-v3/process-family-filter-v4.js?v=4"></script>
     <script src="assets/js/studio-v3/designer-process-album-v3.js?v=4"></script>
+    <script src="assets/js/studio-v3/mahya-kanban-mobile.js?v=1.0" charset="utf-8"></script>
 </asp:Content>
 
