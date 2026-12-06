@@ -1,4 +1,4 @@
-/* Studio ManageProject V2 | Supplements original functions; no existing API URL or ID is renamed. */
+﻿/* Studio ManageProject V2 | Supplements original functions; no existing API URL or ID is renamed. */
 (function () {
   'use strict';
   const root = document.querySelector('.studio-pm-v2');
@@ -10,6 +10,50 @@
   const missing = value => value == null || value === '' || value === 0 || value === '0' || value === '---' || value === 'تعیین نشده';
   const first = (o, keys) => {for(const k of keys){if(o && o[k] != null && o[k] !== '') return o[k];} return null;};
   const val = (o,keys) => esc(first(o, keys) || '—');
+  const typeText = p => {
+    const source = first(p,['projectTypeTitles','types','projectTypes','projectTypeTitle','projectType']);
+    if(Array.isArray(source)){
+      const titles = source.map(item => {
+        if(item == null) return '';
+        if(typeof item === 'string') return item;
+        if(typeof item === 'object') return item.title || item.name || item.label || item.text || '';
+        return String(item);
+      }).map(v => String(v || '').trim()).filter(Boolean);
+      return titles.length ? titles.join(' - ') : '';
+    }
+    if(source && typeof source === 'object'){
+      const single = source.title || source.name || source.label || source.text;
+      return String(single || '').trim();
+    }
+    return String(source || '').trim();
+  };
+  // Lookup objects from the API contain { id, title }; render only text.
+  const lookupTitle = value => {
+    if (typeof value === 'string') return value.trim();
+    if (value && typeof value === 'object') {
+      for (const key of ['title','name','label','text']) {
+        if (typeof value[key] === 'string' && value[key].trim()) return value[key].trim();
+      }
+    }
+    return '';
+  };
+  const lookupFrom = (obj, keys) => {
+    for (const key of keys) {
+      const title = lookupTitle(obj && obj[key]);
+      if (title) return title;
+    }
+    return '';
+  };
+  const appointmentText = p => {
+    const appt = first(p,['lastTime','lastAppointment','lastSession','lastTurn']);
+    if(!appt) return '';
+    if(typeof appt === 'string') return appt;
+    const locationTitle = lookupFrom(appt,['location','locationTitle','placeTitle']);
+    const hallTitle = lookupFrom(appt,['hall','hallTitle','salonTitle']);
+    const when = [appt.date, appt.time].filter(Boolean).join(' · ');
+    const place = [locationTitle, hallTitle].filter(Boolean).join(' / ');
+    return [place, when].filter(Boolean).join(' · ');
+  };
   const filterNames = {photo:'دارای عکس، بدون روتوش‌کار',video:'دارای فیلم، بدون تدوینگر',album:'دارای آلبوم، بدون طراح آلبوم'};
   let unsupported = false;
   let appliedMissingFilter = 'all';
@@ -81,23 +125,22 @@
       card.draggable=true;
       const phoneFather=first(p,['fatherMobile','mobileFather','fatherPhone']);
       const phoneMother=first(p,['motherMobile','mobileMother','motherPhone']);
-      const location=first(p,['locationTitle','location','placeTitle']);
-      const hall=first(p,['hallTitle','hall','salonTitle']);
-      const types=first(p,['projectTypeTitles','projectTypes','projectTypeTitle','projectType']);
-      const appt=first(p,['lastAppointment','lastSession','lastTurn']);
+      const location=lookupFrom(p,['locationTitle','location','placeTitle']);
+      const hall=lookupFrom(p,['hallTitle','hall','salonTitle']);
+      const types=typeText(p);
+      const appt=appointmentText(p);
       const selectedCount=first(p,['selectedPhotoCount','selectedPhotosCount']);
       const album=first(p,['albumDesigner','albumDesignerTitle']);
       const albumStage=first(p,['albumStep','albumStepTitle']);
       const stage=(label,person,step)=> '<span class="pmv2-stage'+(missing(person)?' missing':'')+'">'+esc(label)+': '+esc(missing(person)?'تعیین نشده':person)+(step&&!missing(step)?' · '+esc(step):'')+'</span>';
       const moneyLabel=isDebt?`بدهی ${debt.toLocaleString('fa-IR',{maximumFractionDigits:0})} ${typeof getCurrency==='function'?esc(getCurrency()):''}`:'بدون بدهی ثبت‌شده';
       card.innerHTML=`
-        <div class="pmv2-card-top"><span class="pmv2-project-code">#${code}</span><span class="badge ${p.urgent || p.isForce?'bg-light-warning text-warning':'bg-light-primary text-primary'}">${p.urgent || p.isForce?'فوری':'پروژه'}</span></div>
+        <div class="pmv2-card-top"><span class="pmv2-project-code">#${code}</span><span class="badge pmv2-type-badge ${p.urgent || p.isForce?'bg-light-warning text-warning':'bg-light-primary text-primary'}">${esc(types || 'پروژه')}</span></div>
         <div class="pmv2-card-name">${title}</div>
         ${phoneFather?`<div class="pmv2-detail"><i class="bi bi-telephone"></i> آقا: <b dir="ltr">${esc(phoneFather)}</b></div>`:''}
         ${phoneMother?`<div class="pmv2-detail"><i class="bi bi-telephone"></i> خانم: <b dir="ltr">${esc(phoneMother)}</b></div>`:''}
-        ${types?`<div class="pmv2-detail"><i class="bi bi-camera"></i> ${esc(Array.isArray(types)?types.join('، '):types)}</div>`:''}
         ${location||hall?`<div class="pmv2-detail"><i class="bi bi-geo-alt"></i> ${esc([location,hall].filter(Boolean).join(' / '))}</div>`:''}
-        ${appt?`<div class="pmv2-detail"><i class="bi bi-calendar-event"></i> آخرین نوبت: ${esc(typeof appt==='string'?appt:([appt.date,appt.time].filter(Boolean).join(' · ')))}</div>`:''}
+        ${appt?`<div class="pmv2-detail"><i class="bi bi-calendar-event"></i> آخرین عکاسی: ${esc(appt)}</div>`:''}
         <div class="pmv2-stages">${stage('روتوش',p.designer,p.designerStep)}${stage('تدوین',p.editor,p.editorStep)}${album!==null||albumStage!==null?stage('آلبوم',album,albumStage):''}</div>
         ${selectedCount!=null?`<div class="pmv2-detail"><i class="bi bi-images"></i> ${esc(selectedCount)} عکس انتخابی</div>`:''}
         <div class="pmv2-finance ${isDebt?'debt':'paid'}"><span>${isDebt?'● بدهکار':'● وضعیت مالی'}</span><span>${moneyLabel}</span></div>
@@ -129,10 +172,10 @@
         <select class="form-select form-select-sm" style="width:auto" onchange="changePageSize(this.value)">${[10,15,25,50,100].map(n=>`<option value="${n}" ${n===pageSize?'selected':''}>${n} ردیف</option>`).join('')}</select></div></div>
         <div class="pmv2-list-scroll"><table class="pmv2-table"><thead><tr><th>پروژه</th><th>مشتری</th><th>خدمات / نوبت</th><th>وضعیت و عوامل</th><th>مالی</th><th>عملیات</th></tr></thead><tbody>
         ${rows.length?rows.map(p=>{
-          const debt=validNumber(p.debtAmount);const types=first(p,['projectTypeTitles','projectType','projectTypeTitle']);
+          const debt=validNumber(p.debtAmount);const types=typeText(p)||'—';const lastPhoto=appointmentText(p);
           return `<tr><td data-label="پروژه"><strong style="color:#4659d8">#${val(p,['code','id'])}</strong><br><small>${val(p,['creationDate','date'])}</small></td>
           <td data-label="مشتری"><strong>${val(p,['family'])}</strong><br><small>آقا: ${val(p,['fatherMobile','fatherPhone'])} · خانم: ${val(p,['motherMobile','motherPhone'])}</small></td>
-          <td data-label="خدمات">${esc(types||'—')}<br><small>${val(p,['locationTitle'])} / ${val(p,['hallTitle'])} · ${val(p,['date'])}</small></td>
+          <td data-label="خدمات">${esc(types)}<br><small>${lastPhoto?('آخرین عکاسی: '+esc(lastPhoto)):(esc(lookupFrom(p,['locationTitle','location','placeTitle'])||'—')+' / '+esc(lookupFrom(p,['hallTitle','hall','salonTitle'])||'—')+' · '+val(p,['date']))}</small></td>
           <td data-label="وضعیت">${val(p,['statusTitle'])}<br><small>روتوش: ${val(p,['designer'])} · تدوین: ${val(p,['editor'])} · آلبوم: ${val(p,['albumDesigner'])}</small></td>
           <td data-label="مالی"><strong style="color:${debt>0?'#c03939':'#168056'}">${debt>0?debt.toLocaleString('fa-IR',{maximumFractionDigits:0})+' بدهی':'بدون بدهی ثبت‌شده'}</strong></td><td>${actions(p)}</td></tr>`;
         }).join(''):'<tr><td colspan="6" class="text-center">هیچ پروژه‌ای یافت نشد.</td></tr>'}</tbody></table></div>

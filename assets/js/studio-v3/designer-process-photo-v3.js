@@ -120,8 +120,7 @@
     window.reloadColumnHeader = function (statusKey) {
         const col = [...document.querySelectorAll('.kanban-column')].find(c => c.dataset.status === String(statusKey));
         if (!col) return;
-        const count = col.querySelector('.dp3-count');
-        if (count) count.textContent = String((kanbanData[statusKey] || []).length);
+        refreshColumnItems(col, statusKey, col.querySelector('.sort-select').value, Number(col.querySelector('.limit-select').value));
     };
     const originalLoadPageAsync = window.loadPageAsync;
     if (typeof originalLoadPageAsync === 'function') {

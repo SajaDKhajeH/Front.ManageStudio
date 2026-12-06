@@ -1,6 +1,6 @@
 ﻿<%@ Page Title="" Language="C#" MasterPageFile="~/MasPage.Master" AutoEventWireup="true" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="Head" runat="Server">
-    <link rel="stylesheet" href="assets/css/studio-v3/queue-sms-v3.css?v=3.0" />
+    <link rel="stylesheet" href="assets/css/studio-v3/queue-sms-v3.css?v=3.2" />
 </asp:Content>
 
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="Server">
@@ -84,6 +84,7 @@
                             <th class="qsms-select-cell"><input type="checkbox" id="selectAll" onclick="selectAllSMS(this)" aria-label="انتخاب همه پیامک‌های این صفحه" /></th>
                             <th scope="col">عنوان پیامک</th>
                             <th scope="col">تاریخ ارسال</th>
+                            <th scope="col">تاریخ ثبت</th>
                             <th scope="col" class="qsms-operation-col">عملیات</th>
                         </tr></thead>
                         <tbody id="dt_SMS"></tbody>
@@ -97,11 +98,28 @@
                     <button type="button" id="nextPageBtn" class="qsms-btn qsms-btn-light" disabled>صفحه بعد</button>
                 </div>
             </section>
+            <dialog id="qsmsPreviewDialog" class="qsms-dialog" dir="rtl" aria-labelledby="qsmsPreviewTitle">
+                <header class="qsms-dialog-head">
+                    <div class="qsms-dialog-titlegroup">
+                        <span class="qsms-dialog-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span>
+                        <div><h2 id="qsmsPreviewTitle">پیش‌نمایش ارسال پیامک</h2><p>زمان ارسال و گیرندگان این پیامک</p></div>
+                    </div>
+                    <button type="button" id="qsmsPreviewClose" class="qsms-dialog-close" aria-label="بستن"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+                </header>
+                <div id="qsmsPreviewBody" class="qsms-dialog-body" aria-live="polite"></div>
+                <footer class="qsms-dialog-foot">
+                    <button type="button" id="qsmsSendNowBtn" class="qsms-btn qsms-btn-primary" hidden>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+                        ارسال همین الان
+                    </button>
+                    <button type="button" id="qsmsPreviewCancel" class="qsms-btn qsms-btn-light">بستن</button>
+                </footer>
+            </dialog>
         </main>
     </div>
 </asp:Content>
 
 <asp:Content ID="Content3" ContentPlaceHolderID="End" runat="Server">
     <script src="assets/js/users/forcmb.js"></script>
-    <script src="assets/js/studio-v3/queue-sms-v3.js?v=3.0"></script>
+    <script src="assets/js/studio-v3/queue-sms-v3.js?v=3.2"></script>
 </asp:Content>

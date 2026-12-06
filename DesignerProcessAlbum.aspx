@@ -118,9 +118,10 @@
         }
     </style>
     <link rel="stylesheet" href="assets/css/studio-v3/designer-process-album-v3.css?v=4" />
+    <link rel="stylesheet" href="assets/css/studio-v3/mahya-kanban-mobile.css?v=1.0" />
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="Server">
-    <div class="ev3-page" id="ev3-page" dir="rtl">
+    <div class="ev3-page" id="ev3-page" dir="rtl" data-mahya-kanban="album">
         <div id="kt_content_container">
             <header class="ev3-titlebar">
                 <div class="ev3-title">
@@ -656,6 +657,7 @@
             });
             // افزودن به ستون مقصد
             if (movedItem) {
+                movedItem.statusId = typeof movedItem.statusId === "number" ? Number(targetStatus) : targetStatus;
                 kanbanData[targetStatus].push(movedItem);
             }
         }
@@ -932,6 +934,7 @@
 
     <%--اسکریپت چک لیست--%>
     <script>
+        let clonedCard = null;
         let draggedCard = null;
         let fromColumn = null;
         let toColumn = null;
@@ -1025,21 +1028,20 @@
 
             });
 
-            checklistCancel.addEventListener('click', () => {
-                if (clonedCard && fromColumn) {
-                    fromColumn.appendChild(clonedCard); // کپی کارت رو برگردون
+            // Restore from the unchanged client data if the checklist is cancelled.
+            function restoreCancelledMove() {
+                if (clonedCard && fromColumn && toColumn) {
+                    const source = fromColumn.dataset.status;
+                    const target = toColumn.dataset.status;
+                    cleanupChecklistState();
+                    reloadColumnHeader(source, getItemsByStatus(source));
+                    reloadColumnHeader(target, getItemsByStatus(target));
+                } else {
+                    cleanupChecklistState();
                 }
-                onCardDrop(draggedCard, fromColumn, toColumn);
-                cleanupChecklistState();
-            });
-
-            // اگه مودال بسته بشه بدون ثبت هم کارت برگرده
-            document.getElementById('checklistModal').addEventListener('hidden.bs.modal', () => {
-                if (clonedCard && fromColumn) {
-                    fromColumn.appendChild(clonedCard);
-                }
-                cleanupChecklistState();
-            });
+            }
+            checklistCancel.addEventListener('click', restoreCancelledMove);
+            document.getElementById('checklistModal').addEventListener('hidden.bs.modal', restoreCancelledMove);
         }
         function cleanupChecklistState() {
             draggedCard = null;
@@ -1354,6 +1356,7 @@
                                 } else {
                                     $('#btn-desc-' + projectId).removeAttr('hidden');
                                 }
+                                cleanupChecklistState();
                             }
                             hideProgress();
                         }, function (err) {
@@ -1477,6 +1480,7 @@
 
     </script>
     <script src="assets/js/studio-v3/process-family-filter-v4.js?v=4"></script>
-    <script src="assets/js/studio-v3/designer-process-album-v3.js?v=4"></script>
+    <script src="assets/js/studio-v3/designer-process-album-v3.js?v=4.1"></script>
+    <script src="assets/js/studio-v3/mahya-kanban-mobile.js?v=1.0" charset="utf-8"></script>
 </asp:Content>
 

@@ -1,7 +1,7 @@
 ﻿<%@ Page Title="" Language="C#" MasterPageFile="~/MasPage.Master" AutoEventWireup="true" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="Head" runat="Server">
-    <link href="assets/css/project-registration.css?v=<%Response.Write(Constants.Version); %>-4.2" rel="stylesheet" />
+    <link href="assets/css/project-registration.css?v=<%Response.Write(Constants.Version); %>-4.2-photocodes1" rel="stylesheet" />
     <!-- Scoped invoice-note styling: keeps the existing shared CSS and master page untouched. -->
     <style>
         #projectRegistrationApp #modalInvoiceDetail .pr-invoice-notes {
@@ -32,6 +32,33 @@
         }
         @media (max-width: 575.98px) {
             #projectRegistrationApp #modalInvoiceDetail .pr-invoice-notes { padding: 11px 12px; }
+        }
+        /* Project workflow tabs: keep text readable in all Bootstrap button states. */
+        #projectRegistrationApp #status_tabs .nav-link {
+            color: #475569 !important;
+            background-color: #f4f6fb !important;
+            border-color: #e5eaf4 !important;
+        }
+        #projectRegistrationApp #status_tabs .nav-link:not(.active):hover,
+        #projectRegistrationApp #status_tabs .nav-link:not(.active):focus {
+            color: #174b91 !important;
+            background-color: #f0f6ff !important;
+            border-color: #c9daf5 !important;
+        }
+        #projectRegistrationApp #status_tabs .nav-link.active {
+            color: #174b91 !important;
+            background-color: #e8f1ff !important;
+            border-color: #82a8e8 !important;
+            box-shadow: none;
+        }
+        #projectRegistrationApp #status_tabs .nav-link i,
+        #projectRegistrationApp #status_tabs .nav-link i .path1,
+        #projectRegistrationApp #status_tabs .nav-link i .path2 {
+            color: inherit !important;
+        }
+        #projectRegistrationApp #status_tabs .nav-link:focus-visible {
+            outline: 2px solid #2563b9;
+            outline-offset: 2px;
         }
     </style>
 </asp:Content>
@@ -741,7 +768,7 @@
     </div>
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="End" runat="Server">
-    <script src="assets/js/project-registration.js?v=<%Response.Write(Constants.Version); %>-4.2"></script>
+    <script src="assets/js/project-registration.js?v=<%Response.Write(Constants.Version); %>-4.4-photocodes1"></script>
     <script>
         $(document).ready(() => {
             $('#customerBalanceDisplay .currency-label').text(getCurrency());

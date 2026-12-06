@@ -1,0 +1,64 @@
+﻿/* Shared mobile Kanban; scoped to the four opted-in pages. */
+[data-mahya-kanban] .mkb-nav,[data-mahya-kanban] .mkb-move{display:none}
+[data-mahya-kanban] .mkb-notice[hidden],[data-mahya-kanban] .mkb-nav[hidden],.mkb-dialog [hidden]{display:none!important}
+[data-mahya-kanban] .kanban-board,[data-mahya-kanban] .kanban-content{scrollbar-width:auto!important;scrollbar-color:#a6b4d0 #edf1f7}
+[data-mahya-kanban] .kanban-board::-webkit-scrollbar{height:14px}
+[data-mahya-kanban] .kanban-content::-webkit-scrollbar{width:12px}
+[data-mahya-kanban] :is(.kanban-board,.kanban-content)::-webkit-scrollbar-track{background:#edf1f7;border-radius:12px}
+[data-mahya-kanban] :is(.kanban-board,.kanban-content)::-webkit-scrollbar-thumb{background:#a6b4d0;border:2px solid #edf1f7;border-radius:12px}
+[data-mahya-kanban] .mkb-notice{margin:8px 0;padding:10px 12px;border:1px solid #ccebdc;background:#eefaf4;color:#176443;border-radius:9px;text-align:right;font-size:12px;line-height:1.9}
+[data-mahya-kanban] .mkb-notice.mkb-bad{background:#fff5e8;border-color:#f0d7b0;color:#87520b}
+.mkb-dialog{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(460px,calc(100% - 24px));max-width:calc(100% - 24px);max-height:calc(100% - 28px);max-height:calc(100dvh - 28px);border:1px solid #dae3ef;border-radius:16px;padding:0;background:#fff;color:#1b2b4b;font-family:inherit;text-align:right;box-shadow:0 20px 70px #142b4940;overflow:hidden}
+.mkb-dialog[open]{display:flex;flex-direction:column}
+.mkb-dialog::backdrop{background:#14213d80}
+.mkb-dialog *{box-sizing:border-box;font-family:inherit}
+.mkb-dialog-head{display:flex;align-items:center;justify-content:space-between;padding:15px 16px;border-bottom:1px solid #e6ecf5;flex:none}
+.mkb-dialog-head h2{margin:0;font-size:16px;font-weight:800;color:#172b50}
+.mkb-dialog .mkb-close{border:0;border-radius:8px;background:#eff3f9;color:#344969;width:42px;height:42px;font-size:23px}
+.mkb-dialog-content{padding:14px 16px;min-height:0;overflow:auto;overscroll-behavior:contain}
+.mkb-summary{display:flex;flex-direction:column;gap:4px;padding:12px;border:1px solid #dde7f7;border-radius:10px;background:#f4f7ff;margin-bottom:12px;overflow-wrap:anywhere;line-height:1.8;font-size:13px}
+.mkb-summary span,.mkb-help{font-size:12px;color:#526682;line-height:1.8;margin:0}
+.mkb-choices{display:flex;flex-direction:column;gap:8px}
+.mkb-choice{min-height:48px;width:100%;border:1px solid #dfe6f2;border-radius:9px;background:#fff;color:#2c4168;font-size:13px;text-align:right;padding:10px 12px;overflow-wrap:anywhere}
+.mkb-choice[aria-pressed=true]{border:2px solid #4659d8;background:#eef1ff;color:#3449c6;font-weight:800}
+.mkb-choice[aria-pressed=true]::after{content:'✓';float:left}
+.mkb-choice small{font-size:10px;color:#65748b}
+.mkb-dialog-foot{flex:none;padding:12px 16px;display:grid;grid-template-columns:1fr 1.6fr;gap:8px;border-top:1px solid #e6ecf5;background:#f8faff;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+.mkb-primary,.mkb-secondary{min-height:46px;border-radius:9px;border:1px solid transparent;font-size:13px;font-weight:750;padding:8px}
+.mkb-primary{background:#4659d8;color:#fff}.mkb-secondary{background:#edf1f7;color:#435575;border-color:#e1e7f0}
+.mkb-dialog button:disabled{opacity:.5;cursor:not-allowed}.mkb-error{padding:10px;border:1px solid #f3ccd2;border-radius:8px;background:#fff3f4;color:#a52d41;margin-top:12px;font-size:12px;line-height:1.8;overflow-wrap:anywhere}
+.mkb-field{display:flex;flex-direction:column;gap:7px;font-size:12px;color:#344969;font-weight:700}
+.mkb-stage-select,.mkb-textarea{width:100%;min-width:0;min-height:44px;border:1px solid #dce5f2;background:#fff;border-radius:8px;color:#243b60;padding:8px;font-size:16px;line-height:1.5}
+.mkb-check{display:flex;align-items:center;gap:10px;min-height:44px;border:1px solid #e3e9f2;border-radius:8px;padding:9px;font-size:13px;color:#304765;overflow-wrap:anywhere}
+.mkb-check input{appearance:auto!important;width:20px!important;height:20px!important;flex:0 0 20px;accent-color:#4659d8;margin:0!important}
+@media (max-width:767.98px), (max-width:1024px) and (pointer:coarse){
+  /* The master has a literal body margin of 50px; remove it only on these mobile pages. */
+  body.mkb-mobile-page{margin:0!important;min-width:0!important;max-width:100%!important}
+  body.mkb-mobile-page :is(#kt_wrapper,#kt_content,#kt_post){min-width:0!important;max-width:100%!important}
+  body.mkb-mobile-page #kt_post{padding-inline:0!important}
+  [data-mahya-kanban]{box-sizing:border-box;min-width:0!important;width:100%!important;max-width:100%!important;padding-inline:8px!important}
+  [data-mahya-kanban] #kt_content_container{box-sizing:border-box;width:100%!important;max-width:100%!important;min-width:0!important;padding-inline:0!important}
+  [data-mahya-kanban] #kt_content_container > .card-body{padding-inline:0!important;min-width:0!important}
+  [data-mahya-kanban].mkb-active :is(.dp3-board-wrap,.ev3-board-wrap,.kanban-board){display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;overflow:visible!important;padding:0 0 8px!important;scroll-snap-type:none!important}
+  [data-mahya-kanban].mkb-active .kanban-board{scroll-margin-top:calc(var(--kt-header-height-tablet-and-mobile,157px) + 10px)}
+  [data-mahya-kanban].mkb-active .kanban-board #kanban-container{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;margin:0!important;padding:0!important}
+  [data-mahya-kanban].mkb-active .kanban-board #kanban-container > .kanban-column{box-sizing:border-box;width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;flex:none!important;overflow:visible!important;scroll-snap-align:none!important}
+  [data-mahya-kanban].mkb-active .kanban-board #kanban-container > .mkb-stage-hidden{display:none!important}
+  [data-mahya-kanban].mkb-active .kanban-column > .kanban-content{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;overscroll-behavior:auto!important;flex:none!important;padding:8px!important}
+  [data-mahya-kanban].mkb-active .kanban-column > .kanban-header{position:relative!important;top:auto!important;border-radius:12px 12px 0 0;padding:10px!important}
+  [data-mahya-kanban].mkb-active .kanban-header .row{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0!important}
+  [data-mahya-kanban].mkb-active .kanban-header .row > *{width:auto!important;min-width:0;padding:0!important;margin:0!important}
+  [data-mahya-kanban].mkb-active .kanban-header select{width:100%!important;min-width:0!important;min-height:42px!important}
+  [data-mahya-kanban].mkb-active .project-list{width:100%!important;min-width:0!important;max-width:100%!important;touch-action:pan-y!important}
+  [data-mahya-kanban].mkb-active .project-card{width:100%!important;max-width:100%!important;min-width:0!important;cursor:auto!important;touch-action:pan-y!important;overflow-wrap:anywhere;text-align:right}
+  [data-mahya-kanban].mkb-active .project-card :is(.pmv2-card-actions,.dp3-card-actions,.ev3-card-actions){grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  [data-mahya-kanban].mkb-active .project-card :is(.pmv2-card-actions,.dp3-card-actions,.ev3-card-actions) button{min-width:0;min-height:42px;white-space:normal!important;font-size:11px}
+  [data-mahya-kanban].mkb-active .pmv2-tabs{display:none!important}
+  [data-mahya-kanban].mkb-active .mkb-nav:not([hidden]){display:flex;flex-direction:column;gap:9px;background:#fff;border:1px solid #e0e7f2;border-radius:12px;padding:11px;margin:0 0 10px;text-align:right;position:sticky;top:calc(var(--kt-header-height-tablet-and-mobile,157px) + 4px);z-index:6;scroll-margin-top:calc(var(--kt-header-height-tablet-and-mobile,157px) + 4px)}
+  .mkb-nav-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:#243b60}.mkb-position{font-size:11px;color:#72819c}
+  .mkb-nav-controls{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;gap:5px;align-items:stretch}
+  .mkb-nav-btn{min-height:44px;border:1px solid #dfe6f2;background:#f2f5fc;color:#4056a1;border-radius:8px;font-size:10px;padding:4px;font-weight:700;white-space:normal}
+  .mkb-nav-btn:disabled{opacity:.45}
+  [data-mahya-kanban].mkb-active .mkb-move{display:flex;align-items:center;justify-content:center;min-height:46px;width:100%;margin-top:11px;padding:9px 10px;border:1px solid #cad6ff;border-radius:9px;background:#eef2ff;color:#344ac7;font-size:13px;font-weight:750;cursor:pointer;white-space:normal}
+  [data-mahya-kanban].mkb-active .mkb-move:disabled{opacity:.48;cursor:not-allowed}
+}

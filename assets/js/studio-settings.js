@@ -30,6 +30,21 @@
     var toastTimer = null;
     // True only if existing StudioSettings API explicitly supports the new boolean.
     var loyaltyFlagSupported = false;
+    var paymentProfiles = [
+        { key: 'depositPaymentDefaults', type: 'ssDepositPayType', account: 'ssDepositCashBank', clear: 'ssDepositClearDefaults', online: 'ssDepositOnline', inPerson: 'ssDepositInPerson' },
+        { key: 'debtPaymentDefaults', type: 'ssDebtPayType', account: 'ssDebtCashBank', clear: 'ssDebtClearDefaults', online: 'ssDebtOnline', inPerson: 'ssDebtInPerson' }
+    ];
+    var paymentLookups = { payTypeId: [], cashBankId: [] };
+    var paymentLookupsReady = false;
+    var paymentLookupError = false;
+    var paymentDefaultsSupported = false;
+    var paymentFieldsEditable = false;
+    var paymentTabsSupported = false;
+    var bookingMethods = [], bookingMethodsReady = false;
+    var bookingEditable = false, roleEditable = false, roleLookupReady = false, roleLookupError = false;
+    var teamRoles = [], teamRoleDraft = null;
+    // Same role names as TEAM_FRONT_INFO in project-registration.js. IDs and titles are from the existing API.
+    var teamRoleKeys = ['Photographer','Videographer','Editor','Designer','Secretary','Helishot','Crane'];
     function demoLoyalty() { return !!(window.StudioLoyaltyConfig && window.StudioLoyaltyConfig.demo === true); }
     function loyaltyFeature() { return window.StudioLoyaltyFeature || null; }
 
@@ -54,13 +69,135 @@
         if (!/^\d+(\.\d{1,2})?$/.test(txt)) return NaN;
         return Number(txt);
     }
+    function hasOwn(obj, key) { return !!obj && Object.prototype.hasOwnProperty.call(obj, key); }
+    function validDefaultId(id) { return id === null || (typeof id === 'number' && Number.isSafeInteger(id)) || (typeof id === 'string' && id.trim() !== ''); }
+    function validPaymentProfile(profile) {
+        return !!profile && typeof profile === 'object' && hasOwn(profile, 'payTypeId') && hasOwn(profile, 'cashBankId') && validDefaultId(profile.payTypeId) && validDefaultId(profile.cashBankId);
+    }
+    function supportsPaymentDefaults(financial) {
+        return paymentProfiles.every(function (profile) { return validPaymentProfile(financial && financial[profile.key]); });
+    }
+    function validPaymentTab(value) { return value === 'online' || value === 'inPerson'; }
+    function supportsPaymentTabs(financial) {
+        return supportsPaymentDefaults(financial) && paymentProfiles.every(function (profile) { return validPaymentTab(financial[profile.key].defaultPaymentTab); });
+    }
+    function sameId(a, b) { return a == null || b == null ? a == null && b == null : String(a) === String(b); }
+    function optionValue(id, list, previous) {
+        var value = byId(id).value;
+        if (value === '') return null;
+        if (previous != null && sameId(previous, value)) return previous;
+        var item = list.find(function (x) { return String(x.id) === value; });
+        return item ? item.id : previous; // keep an old unavailable ID unless the manager explicitly changes it
+    }
+    function fillProfileSelect(id, items, value) {
+        var select = byId(id);
+        select.textContent = '';
+        select.add(new Option('بدون پیش‌فرض (انتخاب دستی)', ''));
+        items.forEach(function (item) { select.add(new Option(String(item.title), String(item.id))); });
+        if (value != null && !items.some(function (item) { return sameId(item.id, value); })) {
+            var missing = new Option('مقدار قبلی (در فهرست فعلی موجود نیست)', String(value));
+            missing.disabled = true;
+            select.add(missing);
+        }
+        select.value = value == null ? '' : String(value);
+    }
+    function updatePaymentProfilesUI(financial, preserveTabs) {
+        paymentDefaultsSupported = supportsPaymentDefaults(financial);
+        paymentTabsSupported = supportsPaymentTabs(financial);
+        paymentFieldsEditable = paymentDefaultsSupported && paymentLookupsReady && loaded;
+        paymentProfiles.forEach(function (profile) {
+            var value = validPaymentProfile(financial[profile.key]) ? financial[profile.key] : { payTypeId: null, cashBankId: null };
+            var tab = validPaymentTab(value.defaultPaymentTab) ? value.defaultPaymentTab : financial.defaultPaymentTab;
+            if (!preserveTabs) {
+                byId(profile.online).checked = tab === 'online';
+                byId(profile.inPerson).checked = tab === 'inPerson';
+            }
+            [profile.online, profile.inPerson].forEach(function (id) { byId(id).disabled = !paymentTabsSupported || !loaded || busy; });
+            fillProfileSelect(profile.type, paymentLookups.payTypeId, value.payTypeId);
+            fillProfileSelect(profile.account, paymentLookups.cashBankId, value.cashBankId);
+            [profile.type, profile.account, profile.clear].forEach(function (id) { byId(id).disabled = !paymentFieldsEditable; });
+        });
+        var text, type = 'info';
+        if (!loaded) text = 'پیش‌فرض‌ها پس از اتصال موفق به API تنظیمات مجموعه قابل ذخیره هستند.';
+        else if (!paymentDefaultsSupported) text = 'API فعلی هنوز پیش‌فرض مستقل بیعانه و بدهی را برنمی‌گرداند. پس از تکمیل بک‌اند، این تنظیمات قابل تغییر می‌شوند؛ سایر تنظیمات همچنان قابل ذخیره‌اند.';
+        else if (paymentLookupError) { text = 'دریافت نوع پرداخت یا صندوق / بانک ناموفق بود. پیش‌فرض‌های ذخیره‌شده حفظ شده‌اند؛ صفحه را دوباره بارگذاری کنید.'; type = 'error'; }
+        else if (!paymentLookupsReady) text = 'در حال دریافت نوع پرداخت و صندوق / بانک...';
+        else if (!paymentTabsSupported) text = 'روش و حساب هر بخش قابل تنظیم است؛ تب فعال فعلاً از مقدار مشترک قبلی پیروی می‌کند تا API از تب‌های مستقل پشتیبانی کند.';
+        else { text = 'تب فعال، نوع پرداخت و حساب مقصد هر دو بخش مستقل‌اند؛ پس از ذخیره، در پنجره پرداخت بعدی اعمال می‌شوند.'; type = 'success'; }
+        byId('ssPaymentDefaultsStatus').className = 'ss-alert ss-alert-' + type;
+        byId('ssPaymentDefaultsStatusText').textContent = text;
+    }
+    async function loadPaymentLookups() {
+        try {
+            var lists = await Promise.all([ajaxGet('/BasicData/PayTypes'), ajaxGet('/BasicData/FundAndBanks')]);
+            if (!lists.every(function (list) { return Array.isArray(list) && list.every(function (item) { return item && validDefaultId(item.id) && item.id != null && typeof item.title === 'string'; }); })) throw new Error('Invalid lookup response');
+            paymentLookups.payTypeId = lists[0]; paymentLookups.cashBankId = lists[1]; paymentLookupsReady = true;
+        } catch (_) { paymentLookupError = true; }
+        updatePaymentProfilesUI(savedState.financial, true); updateSaveStatus();
+    }
+    function validLookupList(items) {
+        return Array.isArray(items) && items.every(function (item) { return item && item.id != null && validDefaultId(item.id) && typeof item.title === 'string'; }) && new Set(items.map(function (item) { return String(item.id); })).size === items.length;
+    }
+    function validRoleOrder(order) {
+        return Array.isArray(order) && order.every(function (id) { return id != null && validDefaultId(id); }) && new Set(order.map(String)).size === order.length;
+    }
+    function supportsBooking(settings) { return hasOwn(settings.appointment, 'defaultBookingMethodId') && validDefaultId(settings.appointment.defaultBookingMethodId); }
+    function supportsRoles(settings) { return !!settings.projectRegistration && validRoleOrder(settings.projectRegistration.teamRoleOrder); }
+    function setBookingLookups(data) {
+        bookingMethodsReady = validLookupList(data && data.bookingMethods);
+        bookingMethods = bookingMethodsReady ? data.bookingMethods : [];
+    }
+    function effectiveRoles(order) {
+        var ranked = new Map((order || []).map(function (id, index) { return [String(id), index]; }));
+        return teamRoles.slice().sort(function (a,b) { return (ranked.has(String(a.id)) ? ranked.get(String(a.id)) : Number.MAX_SAFE_INTEGER) - (ranked.has(String(b.id)) ? ranked.get(String(b.id)) : Number.MAX_SAFE_INTEGER); });
+    }
+    function renderTeamRoles() {
+        var list = byId('ssTeamRoleOrder'), preview = byId('ssTeamRolePreview');
+        list.textContent = ''; preview.textContent = '';
+        var order = effectiveRoles(teamRoleDraft === null ? (supportsRoles(savedState) ? savedState.projectRegistration.teamRoleOrder : []) : teamRoleDraft);
+        order.forEach(function (role, i) {
+            var row = document.createElement('div'); row.className = 'ss-sort-item';
+            var number = document.createElement('span'); number.className = 'ss-order-number'; number.textContent = String(i+1);
+            var name = document.createElement('span'); name.className = 'ss-order-name'; name.textContent = role.title;
+            var buttons = document.createElement('div'); buttons.className = 'ss-order-buttons';
+            [['up','↑',i===0,'بالا'],['down','↓',i===order.length-1,'پایین']].forEach(function (def) {
+                var button = document.createElement('button'); button.type = 'button'; button.textContent = def[1]; button.dataset.roleMove = def[0]; button.dataset.roleId = String(role.id); button.dataset.boundary = String(def[2]); button.disabled = def[2] || busy || !roleEditable; button.setAttribute('aria-label','انتقال '+role.title+' به '+def[3]); buttons.appendChild(button);
+            });
+            row.append(number,name,buttons); list.appendChild(row);
+            var chip = document.createElement('span'); chip.textContent = role.title; preview.appendChild(chip);
+        });
+        if (!order.length) list.textContent = 'نقش قابل نمایش دریافت نشده است.';
+    }
+    function updateNewSettingsUI(settings) {
+        bookingEditable = loaded && supportsBooking(settings) && bookingMethodsReady;
+        roleEditable = loaded && supportsRoles(settings) && roleLookupReady && teamRoles.length > 0;
+        fillProfileSelect('ssBookingMethod', bookingMethods, supportsBooking(settings) ? settings.appointment.defaultBookingMethodId : null);
+        byId('ssBookingMethodStatus').textContent = bookingEditable ? 'در ثبت نوبت جدید قابل تغییر است.' : !loaded ? 'پس از دریافت تنظیمات فعال می‌شود.' : !supportsBooking(settings) ? 'API تنظیمات هنوز از طریقه نوبت‌گیری پشتیبانی نمی‌کند.' : 'فهرست معتبر طریقه‌های نوبت‌گیری از سرور دریافت نشده است.';
+        var status = byId('ssTeamRoleStatus');
+        status.className = 'ss-alert ss-alert-' + (roleLookupError ? 'error' : roleEditable ? 'success' : 'info');
+        status.textContent = roleLookupError ? 'دریافت نقش‌ها ناموفق بود. تنظیمات قبلی حفظ شده‌اند.' : !loaded ? 'در انتظار دریافت تنظیمات.' : !supportsRoles(settings) ? 'پس از پشتیبانی API تنظیمات از ترتیب نقش‌ها، ذخیره فعال می‌شود.' : !roleLookupReady ? 'در حال دریافت نقش‌ها...' : !teamRoles.length ? 'نقش اجرایی قابل تنظیم یافت نشد.' : 'ترتیب انتخاب‌شده پس از ذخیره، در فرم ثبت و ویرایش پروژه اعمال می‌شود.';
+        renderTeamRoles();
+    }
+    async function loadTeamRoles() {
+        try {
+            var items = await ajaxGet('/Role/GetAllRoles');
+            if (!validLookupList(items)) throw new Error('Invalid role list');
+            teamRoles = items.filter(function (item) { return teamRoleKeys.indexOf(item.name) >= 0; }); roleLookupReady = true;
+        } catch (_) { roleLookupError = true; }
+        // Do not refill other controls while asynchronous lookups are running.
+        roleEditable = loaded && supportsRoles(savedState) && roleLookupReady && teamRoles.length > 0;
+        var status = byId('ssTeamRoleStatus'); status.className = 'ss-alert ss-alert-' + (roleLookupError ? 'error' : roleEditable ? 'success' : 'info');
+        status.textContent = roleLookupError ? 'دریافت نقش‌ها ناموفق بود؛ ترتیب قبلی حفظ شد.' : !supportsRoles(savedState) ? 'API تنظیمات هنوز از ذخیره ترتیب نقش‌ها پشتیبانی نمی‌کند.' : roleEditable ? 'ترتیب نقش‌ها را مشخص کنید.' : 'نقش اجرایی قابل تنظیم یافت نشد.';
+        renderTeamRoles(); updateSaveStatus();
+    }
+    function sameOrder(a,b) { return validRoleOrder(a) && validRoleOrder(b) && a.length === b.length && a.every(function(id,i) { return sameId(id,b[i]); }); }
     function currentState() {
         var result = {
             financial: {
                 depositWhenNoDebtAmount: parsedMoney(byId('ssDepositAmount').value),
                 invoiceTaxEnabled: byId('ssTaxEnabled').checked,
                 invoiceTaxRatePercent: parsedPercent(byId('ssTaxRate').value),
-                defaultPaymentTab: byId('ssPaymentOnline').checked ? 'online' : 'inPerson'
+                defaultPaymentTab: savedState.financial.defaultPaymentTab // legacy fallback; never overwrite from an independent profile
             },
             appointment: {
                 defaultDurationMinutes: Number(byId('ssDefaultDuration').value),
@@ -68,9 +205,30 @@
             },
             customerRegistration: { sectionOrder: sectionOrder.slice() }
         };
+        paymentProfiles.forEach(function (profile) {
+            var previous = savedState.financial[profile.key];
+            if (paymentFieldsEditable) {
+                result.financial[profile.key] = Object.assign({}, previous, {
+                    payTypeId: optionValue(profile.type, paymentLookups.payTypeId, previous.payTypeId),
+                    cashBankId: optionValue(profile.account, paymentLookups.cashBankId, previous.cashBankId)
+                });
+            } else if (hasOwn(savedState.financial, profile.key)) {
+                result.financial[profile.key] = clone(previous);
+            }
+            if (paymentTabsSupported && loaded) {
+                result.financial[profile.key].defaultPaymentTab = byId(profile.online).checked ? 'online' : 'inPerson';
+            }
+        });
+        if (bookingEditable) result.appointment.defaultBookingMethodId = optionValue('ssBookingMethod', bookingMethods, savedState.appointment.defaultBookingMethodId);
+        if (roleEditable && teamRoleDraft !== null) result.projectRegistration = Object.assign({}, savedState.projectRegistration, { teamRoleOrder: teamRoleDraft.slice() });
         if (loyaltyFlagSupported && !demoLoyalty()) result.loyaltyClubEnabled = !!byId('ssLoyaltyEnabled').checked;
-        return result;
+        return Object.assign({}, savedState, result, {
+            financial: Object.assign({}, savedState.financial, result.financial),
+            appointment: Object.assign({}, savedState.appointment, result.appointment),
+            customerRegistration: Object.assign({}, savedState.customerRegistration, result.customerRegistration)
+        });
     }
+
     function validate(settings) {
         var f = settings.financial;
         if (f.depositWhenNoDebtAmount !== null && (!Number.isSafeInteger(f.depositWhenNoDebtAmount) || f.depositWhenNoDebtAmount < 0)) {
@@ -94,8 +252,6 @@
         byId('ssDepositAmount').value = f.depositWhenNoDebtAmount == null ? '' : String(f.depositWhenNoDebtAmount);
         byId('ssTaxEnabled').checked = !!f.invoiceTaxEnabled;
         byId('ssTaxRate').value = String(f.invoiceTaxRatePercent);
-        byId('ssPaymentOnline').checked = f.defaultPaymentTab === 'online';
-        byId('ssPaymentInPerson').checked = f.defaultPaymentTab === 'inPerson';
         byId('ssDefaultDuration').value = String(a.defaultDurationMinutes);
         byId('ssRequireDeposit').checked = !!a.requireDepositToBook;
         sectionOrder = settings.customerRegistration.sectionOrder.slice();
@@ -115,6 +271,9 @@
                 : 'API فعلی فیلد loyaltyClubEnabled ندارد؛ فعال‌سازی واقعی تا توسعه بک‌اند در دسترس نیست.';
         }
         byId('ssLoyaltyEnabledLabel').textContent = byId('ssLoyaltyEnabled').checked ? 'فعال' : 'غیرفعال';
+        updatePaymentProfilesUI(f);
+        teamRoleDraft = null;
+        updateNewSettingsUI(settings);
         renderOrder();
         updateToggleLabels();
         updateSaveStatus();
@@ -158,6 +317,13 @@
         byId('ssReset').disabled = busy || !dirty;
         byId('ssSave').disabled = !connected || !loaded || busy || !dirty;
         byId('ssSaveBottom').disabled = !connected || !loaded || busy || !dirty;
+        paymentProfiles.forEach(function (profile) {
+            [profile.type, profile.account, profile.clear].forEach(function (id) { byId(id).disabled = busy || !paymentFieldsEditable; });
+            [profile.online, profile.inPerson].forEach(function (id) { byId(id).disabled = busy || !loaded || !paymentTabsSupported; });
+        });
+        byId('ssBookingMethod').disabled = busy || !bookingEditable;
+        byId('ssTeamRoleReset').disabled = busy || !roleEditable;
+        byId('ssTeamRoleOrder').querySelectorAll('button[data-role-move]').forEach(function(button) { button.disabled = busy || !roleEditable || button.dataset.boundary === 'true'; });
     }
     function message(text, type) {
         var box = byId('ssSystemMessage'); box.className = 'ss-alert ss-alert-' + (type || 'info');
@@ -201,8 +367,11 @@
             var data = result.data && result.data.settings;
             if (!validIncoming(data)) throw new Error('ساختار تنظیمات دریافتی با قرارداد صفحه مطابقت ندارد.');
             savedState = clone(data); serverVersion = result.data.version == null ? null : result.data.version;
+            setBookingLookups(result.data);
             loaded = true; fillForm(savedState);
             message('تنظیمات مجموعه بارگذاری شد. تغییرات پس از ذخیره موفق در سرور اعمال می‌شوند.', 'success');
+            loadPaymentLookups();
+            loadTeamRoles();
         } catch (e) {
             loaded = false; message('دریافت تنظیمات ناموفق بود: ' + e.message + '؛ ذخیره برای جلوگیری از بازنویسی اطلاعات غیرفعال است.', 'error');
             toast('دریافت تنظیمات انجام نشد.', true);
@@ -219,8 +388,24 @@
             var result = await request('PUT', config.saveEndpoint, { settings: settings, version: serverVersion });
             var data = result.data && result.data.settings;
             if (!validIncoming(data)) throw new Error('پاسخ ذخیره‌سازی کامل نیست؛ برای جلوگیری از اختلاف، صفحه را مجدداً بارگذاری کنید.');
+            if ((supportsBooking(savedState) && (!supportsBooking(data) || !sameId(settings.appointment.defaultBookingMethodId, data.appointment.defaultBookingMethodId))) ||
+                (supportsRoles(savedState) && (!supportsRoles(data) || !sameOrder(settings.projectRegistration.teamRoleOrder, data.projectRegistration.teamRoleOrder)))) {
+                savedState = clone(data); serverVersion = result.data.version == null ? null : result.data.version;
+                if (hasOwn(result.data, 'bookingMethods')) setBookingLookups(result.data);
+                fillForm(savedState);
+                throw new Error('سرور تنظیمات جدید نوبت‌گیری یا ترتیب نقش‌ها را تأیید نکرد؛ اطلاعات برگشتی نمایش داده شد.');
+            }
+            if (hasOwn(result.data, 'bookingMethods')) setBookingLookups(result.data);
             if (loyaltyFlagSupported && data.loyaltyClubEnabled !== settings.loyaltyClubEnabled) {
                 throw new Error('سرور تغییر فعال‌سازی باشگاه را تأیید نکرد؛ وضعیت را دوباره دریافت کنید.');
+            }
+            if (paymentDefaultsSupported && (!supportsPaymentDefaults(data.financial) || !paymentProfiles.every(function (profile) {
+                var expected = settings.financial[profile.key], actual = data.financial[profile.key];
+                return sameId(expected.payTypeId, actual.payTypeId) && sameId(expected.cashBankId, actual.cashBankId) && (!paymentTabsSupported || expected.defaultPaymentTab === actual.defaultPaymentTab);
+            }))) {
+                savedState = clone(data); serverVersion = result.data.version == null ? null : result.data.version;
+                fillForm(savedState);
+                throw new Error('سرور پیش‌فرض‌های پرداخت را تأیید نکرد؛ اطلاعات برگشتی سرور نمایش داده شد.');
             }
             savedState = clone(data); serverVersion = result.data.version == null ? null : result.data.version;
             fillForm(savedState);
@@ -240,9 +425,29 @@
         loyaltyFeature().setDemoEnabled(byId('ssLoyaltyEnabled').checked);
         toast('حالت آزمایشی باشگاه تغییر کرد؛ داده واقعی تغییر نکرده است.');
     });
-    ['ssDepositAmount', 'ssTaxEnabled', 'ssTaxRate', 'ssPaymentOnline', 'ssPaymentInPerson', 'ssDefaultDuration', 'ssRequireDeposit', 'ssLoyaltyEnabled'].forEach(function (id) {
+    ['ssDepositAmount', 'ssTaxEnabled', 'ssTaxRate', 'ssDefaultDuration', 'ssRequireDeposit', 'ssLoyaltyEnabled'].forEach(function (id) {
         var el = byId(id); el.addEventListener('input', onFieldChanged); el.addEventListener('change', onFieldChanged);
     });
+    paymentProfiles.forEach(function (profile) {
+        [profile.type, profile.account, profile.online, profile.inPerson].forEach(function (id) { byId(id).addEventListener('change', onFieldChanged); });
+        byId(profile.clear).addEventListener('click', function () {
+            if (busy || !paymentFieldsEditable) return;
+            byId(profile.type).value = ''; byId(profile.account).value = ''; onFieldChanged();
+        });
+    });
+    byId('ssBookingMethod').addEventListener('change', onFieldChanged);
+    byId('ssTeamRoleOrder').addEventListener('click', function(e) {
+        var button = e.target.closest('button[data-role-move]'); if (!button || button.disabled || busy || !roleEditable) return;
+        var order = effectiveRoles(teamRoleDraft === null ? savedState.projectRegistration.teamRoleOrder : teamRoleDraft).map(function(role) { return role.id; });
+        var i = order.findIndex(function(id) { return String(id) === button.dataset.roleId; });
+        var next = i + (button.dataset.roleMove === 'up' ? -1 : 1);
+        if (i < 0 || next < 0 || next >= order.length) return;
+        var temp = order[i]; order[i] = order[next]; order[next] = temp;
+        teamRoleDraft = order; renderTeamRoles(); updateSaveStatus();
+        var focus = Array.from(byId('ssTeamRoleOrder').querySelectorAll('button')).find(function(b) { return b.dataset.roleId === button.dataset.roleId && b.dataset.roleMove === button.dataset.roleMove && !b.disabled; });
+        if (focus) focus.focus();
+    });
+    byId('ssTeamRoleReset').addEventListener('click', function() { if (!busy && roleEditable) { teamRoleDraft = []; renderTeamRoles(); updateSaveStatus(); } });
     byId('ssSectionOrder').addEventListener('click', function (e) {
         var button = e.target.closest('button[data-move]'); if (!button || button.disabled) return;
         var i = Number(button.dataset.index); var target = button.dataset.move === 'up' ? i - 1 : i + 1;

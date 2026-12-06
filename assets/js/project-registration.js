@@ -1,4 +1,4 @@
-let projectTimes = [];
+﻿let projectTimes = [];
 let currentTimeIndex = 0;
 let participants = [];
 let equipments = [];
@@ -206,9 +206,7 @@ function addNewProjectTime() {
     updateTimeSummary();
     document.getElementById('emptyTimesState').style.display = 'none';
     setTimeout(() => {
-        const el = document.getElementById(`time_date_${clientId}`);
-        if (el) el.focus();
-
+        // Do not focus the date input automatically (especially on mobile).
         if (time.locationId) {
             const hallId = time.hallId;//must before onLocationChanged
             document.getElementById(`time_location_${clientId}`).value = time.locationId;
@@ -219,7 +217,7 @@ function addNewProjectTime() {
         }
     }, 100);
 }
-function renderProjectTime(timeData) {
+function renderProjectTime(timeData, expanded = true) {
     const container = document.getElementById('projectTimesContainer');
     const index = projectTimes.indexOf(timeData);
     const cid = timeData.clientId;
@@ -239,6 +237,8 @@ function renderProjectTime(timeData) {
                 <button type="button" class="btn btn-sm btn-icon btn-light" 
                         onclick="toggleMainTimeCard('${cid}')"
                         id="mainToggle_${cid}"
+                        aria-controls="mainBody_${cid}"
+                        aria-expanded="true"
                         title="بستن/باز کردن">
                     <i class="fas fa-chevron-down"></i>
                 </button>
@@ -304,7 +304,7 @@ function renderProjectTime(timeData) {
                 ${renderCollapsibleSection(cid, 'staffsActive', cid, 'team', 'تیم اجرایی', 'users', `
                     <div class="team-inline-form" id="teamForm_${cid}">
                         <div class="team-columns-wrapper">
-                            ${Object.keys(cacheUsersByRole).map(role => `
+                            ${TeamRoleInfo.map(col => col.key).filter(role => Object.prototype.hasOwnProperty.call(cacheUsersByRole, role)).map(role => `
                                 <div class="team-role-column">
                                     <div class="team-role-header">
                                         <i class="fas fa-${getRoleIcon(role)}"></i>
@@ -366,6 +366,15 @@ function renderProjectTime(timeData) {
                                     </button>
                                 </div>
                                 <div class="photo-tags-container mt-1" id="photoTags_${cid}"></div>
+                                <div class="photo-codes-toolbar" id="photoCodesToolbar_${cid}">
+                                    <span class="photo-codes-count" role="status" aria-live="polite" aria-atomic="true">
+                                        تعداد کدها: <strong id="photoCodesCount_${cid}">۰</strong>
+                                    </span>
+                                    <button type="button" class="photo-codes-clear" id="photoCodesClear_${cid}"
+                                            onclick="clearAllPhotoTags('${cid}')" disabled>
+                                        <i class="fas fa-trash-alt" aria-hidden="true"></i> حذف همه کدها
+                                    </button>
+                                </div>
                             </div>
                             <div class="col-md-3">
                                 <label class="form-label">برگه انتخاب عکس</label>
@@ -477,6 +486,8 @@ function renderProjectTime(timeData) {
     renderVideos(cid);
     renderEquipments(cid);
     updateTimeHeader(cid);
+    // Keep all controls initialized and their values intact before collapsing.
+    setMainTimeCardExpanded(cid, expanded);
 }
 
 function setSwitchsState(timeData) {
@@ -570,19 +581,23 @@ function renderCollapsibleSection(cid, fieldName, timeId, sectionName, title, ic
 }
 
 // توگل کل کارت تایم
+function setMainTimeCardExpanded(timeId, expanded) {
+    const body = document.getElementById(`mainBody_${timeId}`);
+    const button = document.getElementById(`mainToggle_${timeId}`);
+    if (!body || !button) return;
+
+    body.style.display = expanded ? 'block' : 'none';
+    button.setAttribute('aria-expanded', String(expanded));
+    const icon = button.querySelector('i');
+    if (icon) {
+        icon.classList.toggle('fa-chevron-down', expanded);
+        icon.classList.toggle('fa-chevron-left', !expanded);
+    }
+}
+
 function toggleMainTimeCard(timeId) {
     const body = document.getElementById(`mainBody_${timeId}`);
-    const btn = document.querySelector(`#mainToggle_${timeId} i`);
-
-    if (body.style.display === 'none') {
-        body.style.display = 'block';
-        btn.classList.remove('fa-chevron-left');
-        btn.classList.add('fa-chevron-down');
-    } else {
-        body.style.display = 'none';
-        btn.classList.remove('fa-chevron-down');
-        btn.classList.add('fa-chevron-left');
-    }
+    if (body) setMainTimeCardExpanded(timeId, body.style.display === 'none');
 }
 
 // توگل باز/بسته شدن بخش
@@ -625,6 +640,7 @@ function toggleSectionEnabled(cid, fieldName, timeId, sectionName, isEnabled) {
     }
 
     updateTimeData(cid, fieldName, isEnabled)
+    if (sectionName === 'photo') updatePhotoCodesToolbar(cid);
 }
 
 function getRoleIcon(role) {
@@ -1221,6 +1237,8 @@ function saveProject() {
 
     for (let i = 0; i < projectTimes.length; i++) {
         if (!validateTimeFields(projectTimes[i].clientId)) {
+            // Reveal invalid fields if the saved time card was collapsed.
+            setMainTimeCardExpanded(projectTimes[i].clientId, true);
             showNotification('warning', `لطفاً فیلدهای ضروری تایم ${i + 1} را تکمیل کنید`);
             return;
         }
@@ -1456,6 +1474,7 @@ function onFolderPickerChange(cid, changeEvent) {
 }
 function renderTags(cid, tags) {
     const tagsContainer = document.getElementById(`photoTags_${cid}`);
+    if (!tagsContainer) return;
     tagsContainer.innerHTML = '';
     tags.forEach((tag, index) => {
         const span = document.createElement('span');
@@ -1463,26 +1482,31 @@ function renderTags(cid, tags) {
         span.innerHTML = `${escapeHtml(tag)} <button type="button" class="remove-tag" onclick="removePhotoTag('${cid}', ${index})" aria-label="حذف کد عکس ${escapeAttr(tag)}">×</button>`;
         tagsContainer.appendChild(span);
     });
-    //hiddenInput.value = JSON.stringify(tags);
-
-    // if (actionsBar) {
-    //     actionsBar.style.display = tags.length > 0 ? 'block' : 'none';
-    // }
+    updatePhotoCodesToolbar(cid);
 }
 
+function updatePhotoCodesToolbar(cid) {
+    const tags = window[`photoTags_${cid}`];
+    const count = document.getElementById(`photoCodesCount_${cid}`);
+    const clearButton = document.getElementById(`photoCodesClear_${cid}`);
+    const input = document.getElementById(`photoCodesInput_${cid}`);
+    const total = Array.isArray(tags) ? tags.length : 0;
+    if (count) count.textContent = total.toLocaleString('fa-IR');
+    if (clearButton) clearButton.disabled = total === 0 || !input || input.disabled;
+}
 
+function clearAllPhotoTags(cid) {
+    const tags = window[`photoTags_${cid}`];
+    const input = document.getElementById(`photoCodesInput_${cid}`);
+    if (!Array.isArray(tags) || !tags.length || !input || input.disabled) return;
+    if (!window.confirm(`آیا از حذف همه ${tags.length.toLocaleString('fa-IR')} کد عکس این تایم اطمینان دارید؟`)) return;
 
-// function clearAllPhotoTags(timeId) {
-//     const tags = window[`photoTags_${timeId}`];
-//     const renderTags = window[`renderPhotoTags_${timeId}`];
-
-//     if (!tags || !renderTags) return;
-
-//     if (confirm('آیا مطمئن هستید که می‌خواهید همه کدها حذف شوند؟')) {
-//         tags.length = 0; // پاک کردن آرایه بدون تغییر reference
-//         renderTags();
-//     }
-// }
+    // Keep the original array reference used by manual entry and the save payload.
+    tags.length = 0;
+    const folderPicker = document.getElementById(`folderPicker_${cid}`);
+    if (folderPicker) folderPicker.value = '';
+    renderTags(cid, tags);
+}
 
 function removePhotoTag(timeId, index) {
     const tags = window[`photoTags_${timeId}`];
@@ -2086,6 +2110,15 @@ async function loadInitialDataAsync() {
     });
 
     TeamRoleInfo = rolesInfo.filter(col => col.endpoint);
+    // Presentation preference only. Unknown/deleted IDs never remove an available role.
+    try {
+        const formDefaults = await getFormDefaultsAsync();
+        const order = formDefaults && formDefaults.teamRoleOrder;
+        if (Array.isArray(order)) {
+            const ranks = new Map(order.map((id, index) => [String(id), index]));
+            TeamRoleInfo.sort((a,b) => (ranks.has(String(a.roleId)) ? ranks.get(String(a.roleId)) : Number.MAX_SAFE_INTEGER) - (ranks.has(String(b.roleId)) ? ranks.get(String(b.roleId)) : Number.MAX_SAFE_INTEGER));
+        }
+    } catch (_) { /* Retain the original role order on older/unavailable APIs. */ }
 
     for (const col of TeamRoleInfo) {
         await ajaxGet(col.endpoint, function (users) {
@@ -2688,7 +2721,8 @@ function fillFormFromProject(d) {
         };
 
         projectTimes.push(time);
-        renderProjectTime(time);
+        // Existing project times start collapsed; newly added times stay open.
+        renderProjectTime(time, false);
         // restore selects values after render populated options
         if (time.locationId) {
             const hallId = time.hallId;

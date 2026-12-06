@@ -363,9 +363,10 @@
     <link rel="stylesheet" href="assets/css/studio-v2/manage-project-v2.css?v=1" />
     <link rel="stylesheet" href="assets/css/studio-v3/manage-project-filter-unified.css?v=3" />
     <link rel="stylesheet" href="assets/css/studio-v3/manage-project-board-isolation.css?v=31" />
+    <link rel="stylesheet" href="assets/css/studio-v3/mahya-kanban-mobile.css?v=1.0" />
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="Server">
-    <div class="d-flex-column-auto flex-fill studio-pm-v2">
+    <div class="d-flex-column-auto flex-fill studio-pm-v2" data-mahya-kanban="project">
         <div id="kt_content_container">
             <div class="card-body pt-0">
                 <div class="pmv2-pagehead">
@@ -1931,5 +1932,6 @@
 
     <script src="assets/js/studio-v2/manage-project-v2.js?v=1"></script>
     <script src="assets/js/studio-v3/manage-project-filter-unified.js?v=3"></script>
+    <script src="assets/js/studio-v3/mahya-kanban-mobile.js?v=1.0" charset="utf-8"></script>
 </asp:Content>
 

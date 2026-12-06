@@ -132,3 +132,25 @@
 
 /* Keep this view contained within the existing master-page grid. */
 #sentSmsApp .ss-panel,#sentSmsApp .ss-filter-grid>*{min-width:0}
+
+/* Failed/unsent selection — scoped to SMS history. */
+#sentSmsApp .ss-selection-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 17px 14px;padding:12px;border:1px solid #e4eafd;background:#f9fbff;border-radius:10px}
+#sentSmsApp .ss-selection-info{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;min-width:0;font-size:12px;color:#425572}
+#sentSmsApp .ss-selection-info small{flex-basis:100%;font-size:10px;color:var(--ss-muted)}
+#sentSmsApp .ss-select-all,#sentSmsApp .ss-mobile-select{display:inline-flex;align-items:center;gap:7px;cursor:pointer;margin:0}
+#sentSmsApp .ss-select-all input,#sentSmsApp .ss-row-checkbox{appearance:auto;-webkit-appearance:checkbox;width:17px!important;height:17px!important;min-width:17px;accent-color:var(--ss-blue);cursor:pointer;margin:0;vertical-align:middle;flex:none}
+#sentSmsApp .ss-selection-count b{color:var(--ss-blue)}
+#sentSmsApp .ss-btn-danger{color:#b94254;background:#fff2f3;border-color:#ffd8de}
+#sentSmsApp .ss-btn-danger:hover:not(:disabled){background:#ffe7eb}
+#sentSmsApp .ss-btn-danger svg{width:16px;height:16px}
+#sentSmsApp .ss-table th:nth-child(1){width:60px;text-align:center}
+#sentSmsApp .ss-table th:nth-child(2){width:13%}
+#sentSmsApp .ss-table th:nth-child(3){width:27%}
+#sentSmsApp .ss-table th:nth-child(4){width:14%}
+#sentSmsApp .ss-table th:nth-child(5){width:11%}
+#sentSmsApp .ss-table th:nth-child(6){width:17%}
+#sentSmsApp .ss-table th:nth-child(7){width:12%}
+#sentSmsApp .ss-table .ss-selection-cell{text-align:center}
+#sentSmsApp .ss-not-selectable{color:#a0acc1}
+#sentSmsApp .ss-mobile-select{font-size:11px;color:#53658a;min-height:36px}
+@media(max-width:767px){#sentSmsApp .ss-selection-bar{margin:0 12px 12px;flex-direction:column;align-items:stretch}#sentSmsApp .ss-selection-bar .ss-btn{width:100%}#sentSmsApp .ss-mobile-card-head{flex-wrap:wrap}#sentSmsApp .ss-mobile-select{min-height:40px}}

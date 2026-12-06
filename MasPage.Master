@@ -4114,6 +4114,9 @@
                             </div>
                         </div>
                     </div>
+                    <div class="row mb-3" id="turn_BookingMethodRow" hidden style="display:none">
+                        <div class="col-12"><label for="turn_BookingMethod">طریقه نوبت‌گیری</label><select id="turn_BookingMethod" class="form-select"><option value="">انتخاب کنید...</option></select></div>
+                    </div>
                     <label for="turn_desc">توضیحات</label>
                     <textarea style="margin: 3px" placeholder="توضیحات" class="form-control" id="turn_desc"></textarea>
                 </div>
@@ -5250,6 +5253,11 @@
                 document.getElementById("header_modalSetRequest").textContent = "ثبت نوبت";
             }
             turnSaveSuccessAction = successAction;
+            const bookingMethodRow = document.getElementById('turn_BookingMethodRow');
+            const bookingMethodSelect = document.getElementById('turn_BookingMethod');
+            bookingMethodRow.hidden = true; bookingMethodRow.style.display = 'none';
+            bookingMethodSelect.textContent = '';
+            bookingMethodSelect.add(new Option('انتخاب کنید...', ''));
             await fillScheduleCmbs();
             requestIdForEditTurnDate_A_Time = id;
             btnAddEdit_ChangeDisable(btn_AddEditRequeest, false);
@@ -5276,6 +5284,19 @@
             if (!id || id == 0) {
                 const formDefaults = await getFormDefaultsAsync();
                 if (formDefaults) {
+                    // Only new ordinary appointments; never overwrite a stored method during edit/transfer.
+                    // The dashboard's separate copy flow is kept unchanged until its backend contract is confirmed.
+                    if (!document.getElementById('appointmentModal').classList.contains('st2-destination-modal') &&
+                        Object.prototype.hasOwnProperty.call(formDefaults, 'defaultBookingMethodId') && Array.isArray(formDefaults.bookingMethods)) {
+                        formDefaults.bookingMethods.forEach(function(item) {
+                            if (item && item.id != null && typeof item.title === 'string') bookingMethodSelect.add(new Option(item.title, String(item.id)));
+                        });
+                        if (bookingMethodSelect.options.length > 1) {
+                            const wanted = formDefaults.defaultBookingMethodId;
+                            bookingMethodSelect.value = wanted != null && Array.from(bookingMethodSelect.options).some(o => o.value === String(wanted)) ? String(wanted) : '';
+                            bookingMethodRow.hidden = false; bookingMethodRow.style.display = '';
+                        }
+                    }
                     if ((!duration || duration == 0) && formDefaults.defaultDurationMinutes > 0) {
                         document.getElementById("turn_Duration").value = String(formDefaults.defaultDurationMinutes);
                     }
@@ -5430,6 +5451,10 @@
                 projectId: turn_project || null,
                 requiredGetDeposit: requiredGetDeposit
             };
+            if ((!requestIdForEditTurnDate_A_Time || requestIdForEditTurnDate_A_Time == 0) && !document.getElementById('turn_BookingMethodRow').hidden) {
+                const selectedMethod = document.getElementById('turn_BookingMethod').value;
+                createScheduleCommand.bookingMethodId = selectedMethod || null;
+            }
             let isInsert = true;
             let method = 'POST';
             let route = '/Schedule/Create';
@@ -6498,6 +6523,7 @@
             });
         }
         function fillPayCmbsMaster() {
+            if (window.StudioPaymentDefaults && window.StudioPaymentDefaults.fill()) return;
             fillPayTypeMaster();
             fillCashBankMaster();
         }
@@ -6944,15 +6970,19 @@
             });
         }
         let _payModalDefaultsSeq = 0;
-        function applyPayModalDefaults(price, invoiceId) {
+        function applyPayModalDefaults(price, invoiceId, paymentContext) {
             const seq = ++_payModalDefaultsSeq;
-            getFormDefaultsAsync().then(function (d) {
-                if (!d || seq !== _payModalDefaultsSeq) return; // modal reopened meanwhile
-                const tabId = d.defaultPaymentTab === 'online' ? 'payOnline' : 'payInPerson';
+            const defaultsPromise = paymentContext ? paymentContext.defaults : getFormDefaultsAsync();
+            defaultsPromise.then(function (d) {
+                if (!d || seq !== _payModalDefaultsSeq || (paymentContext && !window.StudioPaymentDefaults.isCurrent(paymentContext))) return; // modal reopened or closed meanwhile
+                const preferredTab = paymentContext && window.StudioPaymentDefaults && window.StudioPaymentDefaults.resolveTab
+                    ? window.StudioPaymentDefaults.resolveTab(d, paymentContext) : d.defaultPaymentTab;
+                const tabId = preferredTab === 'online' ? 'payOnline' : 'payInPerson';
                 const tab = document.getElementById(tabId);
-                if (tab && !tab.checked) {
+                if (tab && !tab.checked && (!paymentContext || !paymentContext.tabTouched)) {
                     tab.checked = true;
                     togglePaymentFields();
+                    tab.dispatchEvent(new Event('change', { bubbles: true }));
                 }
                 // No debt to settle (and not paying a specific invoice): suggest the configured deposit,
                 // unless the user already typed an amount.
@@ -6986,13 +7016,15 @@
 
             $("#header_modalSetPay").text(title);
 
+            const paymentContext = window.StudioPaymentDefaults ? window.StudioPaymentDefaults.begin(isScheduleDeposit === true) : null;
             $('#m_SetPaidPrice').modal('show');
-            applyPayModalDefaults(price, invoiceId);
+            applyPayModalDefaults(price, invoiceId, paymentContext);
 
             let notificationKey = '';
 
             if (isScheduleDeposit) {
-                notificationKey = 'SchedulePayUrl';
+                // Default link text = the photo topic's «یادآور پرداخت بیعانه» (BasicData); SchedulePayUrl setting was removed.
+                notificationKey = 'DepositPaymentReminder';
                 $('#reminderCheckbox').parent().removeAttr('hidden', 'hidden');
                 $('.lbl-beiane-price').each(function () {
                     this.innerHTML = `مبلغ بیعانه (${getCurrency()})`;
@@ -7006,7 +7038,9 @@
             }
 
 
-            let query = `?id=${familyId}&notificationKey=${notificationKey}`;
+            const notificationParams = new URLSearchParams({ id: familyId, notificationKey: notificationKey });
+            if (isScheduleDeposit && scheduleId) notificationParams.set('scheduleId', scheduleId);
+            let query = '?' + notificationParams.toString();
             ajaxGet('/Family/GetFamilyNotification' + query, function (res) {
                 if (!res.success) {
                     alert(res.message);
@@ -8147,5 +8181,6 @@
     <script src="assets/js/loyalty/loyalty-feature.js?v=3"></script>
     <script src="assets/js/loyalty/loyalty-family.js?v=3"></script>
     <script src="assets/js/loyalty/loyalty-bridge.js?v=3"></script>
+    <script src="<%= ResolveUrl("~/assets/js/components/studio-payment-defaults.js") %>?v=<%=Constants.Version%>&amp;fix=3"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-/* Cost V3 — scoped additions to the shared Studio Admin V3 design system. */
+﻿/* Cost V3 — scoped additions to the shared Studio Admin V3 design system. */
 .studio-cost-v3{width:100%;min-width:0;overflow:clip;}
 .studio-cost-v3 .f2-container{max-width:1660px;margin:0 auto;}
 .studio-cost-v3 .f2-filter,.studio-cost-v3 .f2-results{min-width:0;}
@@ -101,3 +101,15 @@
  .studio-cost-v3 .cost-v3-table td:last-child { position:sticky; left:0;z-index:2;background:#fff;box-shadow:6px 0 12px #243d5a0a; }
  .studio-cost-v3 .cost-v3-table th:last-child { z-index:3;background:#f3f6fb; }
 }
+
+
+/* Cost descriptions — compact excerpt, expandable in place on desktop and mobile. */
+.studio-cost-v3 .cost-v3-table td.cost-v3-desc-cell{white-space:normal;overflow:hidden;text-overflow:clip;vertical-align:middle;}
+.studio-cost-v3 .cost-v3-description{min-width:0;width:100%;text-align:right;white-space:normal;}
+.studio-cost-v3 .cost-v3-desc-text{font-size:12px;line-height:1.85;color:#344560;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;unicode-bidi:plaintext;}
+.studio-cost-v3 .cost-v3-desc-muted{color:#718096;font-size:11px;}
+.studio-cost-v3 .cost-v3-desc-expand{display:block;max-width:100%;border:0;background:transparent;color:#4054bf;font:inherit;font-size:11px;font-weight:750;line-height:1.65;padding:5px 0;margin-top:3px;white-space:normal;text-align:right;cursor:pointer;}
+.studio-cost-v3 .cost-v3-desc-expand:hover{text-decoration:underline;color:#293d9e;}
+.studio-cost-v3 .cost-v3-desc-expand:focus-visible{outline:2px solid #4659d8;outline-offset:2px;border-radius:4px;}
+.studio-cost-v3 .cost-v3-card-grid>.cost-v3-card-description{grid-column:1/-1;border-top:1px dashed #e4eaf4;padding-top:10px;}
+@media(max-width:767px){.studio-cost-v3 .cost-v3-desc-expand{min-height:44px;padding:8px 0;}.studio-cost-v3 .cost-v3-desc-text{font-size:12px;}}

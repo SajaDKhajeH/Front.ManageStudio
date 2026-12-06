@@ -17,6 +17,8 @@ var selectedSMSs = 0;
     const toLatin = (value) => String(value == null ? '' : value)
         .replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
         .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+    const previewSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+    let previewSeq = 0;
     const deleteSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5"/></svg>';
 
     function showLoading(value) {
@@ -114,6 +116,16 @@ var selectedSMSs = 0;
         button.innerHTML = deleteSvg;
         return button;
     }
+    function makePreviewButton(rowId) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'qsms-preview-icon';
+        button.setAttribute('title', 'مشاهده گیرندگان و زمان ارسال');
+        button.setAttribute('aria-label', 'مشاهده گیرندگان و زمان ارسال');
+        button.setAttribute('data-preview-sms-id', rowId);
+        button.innerHTML = previewSvg;
+        return button;
+    }
     function renderTable(items) {
         const body = byId('dt_SMS');
         const mobile = byId('qsmsMobileCards');
@@ -126,6 +138,7 @@ var selectedSMSs = 0;
             visibleIds.push(id);
             const title = String(row.title == null || row.title === '' ? 'بدون عنوان' : row.title);
             const date = row.sendAtDate == null || row.sendAtDate === '' ? '—' : toPersian(row.sendAtDate);
+            const createdDate = row.creationDate == null || row.creationDate === '' ? '—' : toPersian(row.creationDate);
             const tr = document.createElement('tr');
             const selectionCell = document.createElement('td');
             selectionCell.appendChild(makeCheckbox(id, false));
@@ -135,9 +148,13 @@ var selectedSMSs = 0;
             const dateCell = document.createElement('td');
             dateCell.className = 'qsms-row-date';
             dateCell.textContent = date;
+            const createdCell = document.createElement('td');
+            createdCell.className = 'qsms-row-date';
+            createdCell.textContent = createdDate;
             const operationCell = document.createElement('td');
-            operationCell.appendChild(makeDeleteButton(id));
-            tr.append(selectionCell, titleCell, dateCell, operationCell);
+            operationCell.className = 'qsms-row-actions';
+            operationCell.append(makePreviewButton(id), makeDeleteButton(id));
+            tr.append(selectionCell, titleCell, dateCell, createdCell, operationCell);
             body.appendChild(tr);
 
             const card = document.createElement('article');
@@ -157,10 +174,14 @@ var selectedSMSs = 0;
             dateLabel.textContent = 'تاریخ ارسال';
             const dateValue = document.createElement('b');
             dateValue.textContent = date;
-            cardBody.append(dateLabel, dateValue);
+            const createdLabel = document.createElement('span');
+            createdLabel.textContent = 'تاریخ ثبت';
+            const createdValue = document.createElement('b');
+            createdValue.textContent = createdDate;
+            cardBody.append(dateLabel, dateValue, createdLabel, createdValue);
             const cardFoot = document.createElement('div');
             cardFoot.className = 'qsms-mobile-footer';
-            cardFoot.appendChild(makeDeleteButton(id));
+            cardFoot.append(makePreviewButton(id), makeDeleteButton(id));
             card.append(cardHead, cardBody, cardFoot);
             mobile.appendChild(card);
         });
@@ -298,6 +319,116 @@ var selectedSMSs = 0;
         });
     };
 
+    const statusTexts = {
+        willSend: ['در صف ارسال', 'ok'],
+        nothingToSend: ['ارسالی انجام نمی‌شود', 'warn'],
+        willCancel: ['در زمان ارسال لغو می‌شود', 'bad'],
+        canceled: ['لغو شده', 'bad'],
+        held: ['متوقف برای بررسی', 'warn']
+    };
+    function el(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text != null) node.textContent = text;
+        return node;
+    }
+    let previewId = null;
+    let sendingNow = false;
+    function infoTile(label, value, highlight) {
+        const tile = el('div', 'qsms-pv-tile' + (highlight ? ' is-highlight' : ''));
+        tile.append(el('span', 'qsms-pv-tile-label', label),
+            el('b', 'qsms-pv-tile-value', value == null || value === '' ? '—' : toPersian(value)));
+        return tile;
+    }
+    function renderPreview(data) {
+        const body = byId('qsmsPreviewBody');
+        body.replaceChildren();
+        const status = statusTexts[data.status] || [String(data.status || '—'), 'info'];
+
+        const top = el('div', 'qsms-pv-top');
+        top.append(el('strong', 'qsms-pv-title', data.title || 'بدون عنوان'),
+            el('span', 'qsms-status qsms-status-' + status[1], status[0]));
+        body.appendChild(top);
+
+        const tiles = el('div', 'qsms-pv-tiles');
+        tiles.append(infoTile('زمان برنامه‌ریزی‌شده', data.sendAtDate, false),
+            infoTile('زمان تقریبی ارسال', data.estimatedSendDate, true));
+        body.appendChild(tiles);
+        if (data.reason) body.appendChild(el('p', 'qsms-pv-note qsms-pv-note-' + status[1], data.reason));
+
+        const recipients = Array.isArray(data.recipients) ? data.recipients : [];
+        const heading = el('div', 'qsms-pv-section');
+        heading.append(el('h3', null, 'گیرندگان'), el('span', 'qsms-pv-count', toPersian(recipients.length) + ' نفر'));
+        body.appendChild(heading);
+        if (!recipients.length) body.appendChild(el('p', 'qsms-pv-empty', 'با اطلاعات فعلی گیرنده‌ای برای این پیامک وجود ندارد.'));
+        recipients.forEach(r => {
+            const card = el('article', 'qsms-pv-person' + (r.alreadySent ? ' is-sent' : ''));
+            const head = el('div', 'qsms-pv-person-head');
+            const name = String(r.personTitle || '').trim();
+            head.appendChild(el('span', 'qsms-pv-avatar', name ? name.charAt(0) : '؟'));
+            const who = el('div', 'qsms-pv-who');
+            const line = el('div', 'qsms-pv-name-line');
+            line.append(el('strong', null, name || 'بدون نام'), el('span', 'qsms-pv-chip', r.relation || ''));
+            if (r.alreadySent) line.appendChild(el('span', 'qsms-status qsms-status-info', 'قبلاً ارسال شده'));
+            who.append(line, el('span', 'qsms-pv-mobile', toPersian(r.mobile || '')));
+            head.appendChild(who);
+            card.appendChild(head);
+            if (r.text) card.appendChild(el('p', 'qsms-pv-text', r.text));
+            body.appendChild(card);
+        });
+        body.appendChild(el('p', 'qsms-pv-hint', 'این پیش‌نمایش بر اساس اطلاعات فعلی است؛ گیرندگان و متن نهایی در لحظه ارسال دوباره بررسی می‌شوند.'));
+
+        const sendBtn = byId('qsmsSendNowBtn');
+        sendBtn.hidden = !data.canSendNow;
+        sendBtn.disabled = sendingNow;
+    }
+    function openPreview(id) {
+        const smsId = String(id);
+        if (!/^\d+$/.test(smsId)) return;
+        previewId = smsId;
+        const dialog = byId('qsmsPreviewDialog');
+        const body = byId('qsmsPreviewBody');
+        byId('qsmsSendNowBtn').hidden = true;
+        body.replaceChildren(el('div', 'qsms-pv-loading', 'در حال بررسی گیرندگان...'));
+        if (!dialog.open) dialog.showModal();
+        const seq = ++previewSeq;
+        ajaxGet('/NotificationSchedule/GetPreview?id=' + encodeURIComponent(smsId), function (res) {
+            if (seq !== previewSeq) return;
+            if (!res || !res.success || !res.data) {
+                body.replaceChildren(el('p', 'qsms-pv-note qsms-pv-note-bad', (res && res.message) || 'دریافت پیش‌نمایش انجام نشد.'));
+                return;
+            }
+            renderPreview(res.data);
+        }, function () {
+            if (seq !== previewSeq) return;
+            body.replaceChildren(el('p', 'qsms-pv-note qsms-pv-note-bad', 'خطا در ارتباط با سرویس. لطفاً دوباره تلاش کنید.'));
+        });
+    }
+    function sendNow() {
+        if (sendingNow || !previewId) return;
+        if (!confirm('این پیامک همین الان برای گیرندگان نمایش‌داده‌شده ارسال شود؟\nاین کار قابل بازگشت نیست.')) return;
+        const smsId = previewId;
+        const btn = byId('qsmsSendNowBtn');
+        sendingNow = true;
+        btn.disabled = true;
+        ajaxPost('/NotificationSchedule/SendNow', { id: Number(smsId) }, function (res) {
+            sendingNow = false;
+            btn.disabled = false;
+            if (res && res.success) {
+                showFeedback(res.message || 'پیامک در صف ارسال فوری قرار گرفت.', 'success');
+                loadTableDataSMS();
+                if (previewId === smsId && byId('qsmsPreviewDialog').open) openPreview(smsId);
+            } else {
+                showFeedback((res && res.message) || 'ارسال فوری انجام نشد.', 'error');
+            }
+        }, function (err) {
+            sendingNow = false;
+            btn.disabled = false;
+            if (typeof window.ajaxCallErrorLog === 'function') window.ajaxCallErrorLog(err);
+            else showFeedback('خطا در ارتباط با سرویس.', 'error');
+        });
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
         if (!byId('queueSmsApp')) return;
         if ([...byId('s_pageSize').options].some(o => o.value === '5')) byId('s_pageSize').value = '5';
@@ -331,6 +462,8 @@ var selectedSMSs = 0;
             updateSelectionUi();
         });
         byId('queueSmsApp').addEventListener('click', function (event) {
+            const preview = event.target.closest('[data-preview-sms-id]');
+            if (preview) { openPreview(preview.getAttribute('data-preview-sms-id')); return; }
             const btn = event.target.closest('[data-delete-sms-id]');
             if (btn) deleteNotificationSchedule(btn.getAttribute('data-delete-sms-id'));
         });
@@ -344,6 +477,10 @@ var selectedSMSs = 0;
                 });
             });
         }
+        byId('qsmsPreviewClose').addEventListener('click', function () { byId('qsmsPreviewDialog').close(); });
+        byId('qsmsPreviewDialog').addEventListener('close', function () { previewSeq++; });
+        byId('qsmsPreviewCancel').addEventListener('click', function () { byId('qsmsPreviewDialog').close(); });
+        byId('qsmsSendNowBtn').addEventListener('click', sendNow);
         fillNotificationTemplates();
         loadTableDataSMS();
     });

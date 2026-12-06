@@ -136,7 +136,7 @@
   };
   window.reloadColumnHeader=function(key){
     const col=Array.from(document.querySelectorAll('.kanban-column')).find(x=>x.dataset.status===String(key));
-    const n=col?.querySelector('.ev3-count');if(n)n.textContent=String((kanbanData[key]||[]).length);
+    if(col)columnUpdate(col,String(key));
   };
   const legacyLoad=window.loadPageAsync;
   if(typeof legacyLoad==='function')window.loadPageAsync=async function(reload) {
