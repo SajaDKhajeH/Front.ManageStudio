@@ -123,9 +123,12 @@ using a tenant origin that exists in the `base.Tenant` table (the API resolves t
   `../backend/Studio.Application/Features`. Every route the pages call exists as of 2026-11-16 (FE-HIGH-06); keep it that way.
 
 ### Deploy
-- CI (`deploy.yml`) compiles with `aspnet_compiler` and FTPs the output. `web.config`, `assets/**`, `Files/**` and `Stimulsoft/**`
-  are **excluded**, so JS/CSS changes are not deployed automatically today (FE-HIGH-04). Mention this in the PR or commit until it
-  is fixed.
+- CI (`deploy.yml`) runs on push to `main` / `stage`, compiles with `aspnet_compiler` and FTPs the output. **`assets/**` is deployed**
+  (since 2026-12-04, commit `f4bcdd0`) — never tell the user to upload JS/CSS by hand. Not deployed: `web.config`, `Files/**` (except
+  `Files/web.config`), `Stimulsoft/**`, `*.md`, solution files and the listed `bin/*` DLLs. Deleted files stay on the server, and both
+  branches use the `*_Stage` FTP secrets (rest of FE-HIGH-04).
+- Before saying anything about what gets deployed, read the `exclude:` list in `.github/workflows/deploy.yml`; this summary and the
+  trackers can lag behind it. Update them in the same change when the workflow changes.
 
 ## Working rules for agents
 - Read only the files related to the current tracker item (`grep` first; MasPage.Master and the big pages are huge).

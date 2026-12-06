@@ -360,7 +360,7 @@
                 border-color: #fca5a5;
             }
     </style>
-    <link rel="stylesheet" href="assets/css/studio-v2/manage-project-v2.css?v=1" />
+    <link rel="stylesheet" href="assets/css/studio-v2/manage-project-v2.css?v=2" />
     <link rel="stylesheet" href="assets/css/studio-v3/manage-project-filter-unified.css?v=3" />
     <link rel="stylesheet" href="assets/css/studio-v3/manage-project-board-isolation.css?v=31" />
     <link rel="stylesheet" href="assets/css/studio-v3/mahya-kanban-mobile.css?v=1.0" />
@@ -1930,7 +1930,7 @@
         }
     </script>
 
-    <script src="assets/js/studio-v2/manage-project-v2.js?v=1"></script>
+    <script src="assets/js/studio-v2/manage-project-v2.js?v=2"></script>
     <script src="assets/js/studio-v3/manage-project-filter-unified.js?v=3"></script>
     <script src="assets/js/studio-v3/mahya-kanban-mobile.js?v=1.0" charset="utf-8"></script>
 </asp:Content>

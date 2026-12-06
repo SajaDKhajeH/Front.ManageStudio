@@ -6970,6 +6970,10 @@
             });
         }
         let _payModalDefaultsSeq = 0;
+        /** Nothing owed and no specific invoice: the money being received is a deposit. */
+        function isPayWithoutDebt(price, invoiceId) {
+            return !Number(invoiceId) && !(Number(convertPersianToEnglishNumbers(String(price || 0)).replace(/,/g, '')) > 0);
+        }
         function applyPayModalDefaults(price, invoiceId, paymentContext) {
             const seq = ++_payModalDefaultsSeq;
             const defaultsPromise = paymentContext ? paymentContext.defaults : getFormDefaultsAsync();
@@ -6986,9 +6990,8 @@
                 }
                 // No debt to settle (and not paying a specific invoice): suggest the configured deposit,
                 // unless the user already typed an amount.
-                const noDebt = !(Number(convertPersianToEnglishNumbers(String(price || 0)).replace(/,/g, '')) > 0);
                 const untouched = !($('#pay_PaidPrice').val() || '').replace(/[0,]/g, '');
-                if (noDebt && !Number(invoiceId) && d.depositWhenNoDebtAmount > 0 && untouched) {
+                if (isPayWithoutDebt(price, invoiceId) && d.depositWhenNoDebtAmount > 0 && untouched) {
                     $('#pay_PaidPrice').val(d.depositWhenNoDebtAmount).change();
                     $('#pay_PaidPriceOnline').val(d.depositWhenNoDebtAmount).change();
                 }
@@ -7016,7 +7019,7 @@
 
             $("#header_modalSetPay").text(title);
 
-            const paymentContext = window.StudioPaymentDefaults ? window.StudioPaymentDefaults.begin(isScheduleDeposit === true) : null;
+            const paymentContext = window.StudioPaymentDefaults ? window.StudioPaymentDefaults.begin(isScheduleDeposit === true || isPayWithoutDebt(price, invoiceId)) : null;
             $('#m_SetPaidPrice').modal('show');
             applyPayModalDefaults(price, invoiceId, paymentContext);
 
