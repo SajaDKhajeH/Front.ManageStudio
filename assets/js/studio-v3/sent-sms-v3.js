@@ -13,7 +13,7 @@
     const selectedIds = new Set();
     let deleting = false;
     let retrying = false;
-    // Candidate history API: verify against NotificationController before production.
+    // DELETE /Notification/Delete?id= (NotificationController): soft-deletes a failed/unsent history row only.
     // Never use NotificationSchedule/Delete here: its IDs belong to the SMS queue.
     const deleteRoute = '/Notification/Delete';
     const locked = () => busy || deleting || retrying;
