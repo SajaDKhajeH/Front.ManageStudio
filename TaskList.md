@@ -23,7 +23,7 @@ Baseline at audit time: ⚠️ `aspnet_compiler` not run (read-only audit) · no
 
 ### Recommended order of work
 1. **Stop the bleeding (CRITICAL):** FE-CRIT-01 anonymous upload handler (delete on the server too) → FE-CRIT-02 reflected XSS on `PayResult.aspx` → FE-CRIT-03 cracked Stimulsoft licence (owner decision).
-2. **Shared foundations (HIGH):** FE-HIGH-01 shared `escapeHtml` → FE-HIGH-02 toastr `escapeHtml: true` → FE-HIGH-03 `safeRedirect` → FE-HIGH-04 deploy pipeline (otherwise no JS/CSS fix reaches production) → FE-HIGH-05 `web.config` hardening → FE-HIGH-06 / FE-HIGH-07 broken API / WebMethod calls.
+2. **Shared foundations (HIGH):** FE-HIGH-01 shared `escapeHtml` → FE-HIGH-02 toastr `escapeHtml: true` → FE-HIGH-03 `safeRedirect` → FE-HIGH-04 deploy pipeline (`assets/**` is deployed since 2026-12-04) → FE-HIGH-05 `web.config` hardening → FE-HIGH-06 / FE-HIGH-07 broken API / WebMethod calls.
 3. **Central helpers & public pages (MEDIUM):** `ajaxAuthCall` (FE-MED-01/02), FE-MED-10 before the backend enables `MapFailuresToHttpStatusCodes=true`, storage expiry (FE-MED-09), logging (FE-MED-03), `SpecialStudio` sync calls (FE-MED-04).
 4. **Hygiene (LOW):** duplicated helpers, dead demo assets and code.
 
@@ -136,17 +136,17 @@ IDs: `FE-CRIT-*` critical, `FE-HIGH-*` high, `FE-MED-*` medium, `FE-LOW-*` low. 
 
 ### Deploy & Config
 
-- [ ] **[FE-HIGH-04]**: CI excludes `assets/**` from deploy, so JS/CSS fixes never reach production
+- [ ] **[FE-HIGH-04]**: FTP deploy keeps deleted files, uses plain FTP and Stage secrets for every branch (`assets/**` now deployed)
   - **Priority & Layer**: [HIGH] — Deploy (CI/CD)
-  - **Files & Lines**: `.github/workflows/deploy.yml` (excludes `assets/**`, `Files/**`, `Stimulsoft/**`, `web.config`; FTP not FTPS; `dangerous-clean-slate: false`)
-  - **Problem Analysis**: Every client-side fix in this backlog is blocked on delivery. Production `web.config` is hand-maintained; plain FTP exposes credentials; deleted files (e.g. `Handler.ashx`) stay on the server.
+  - **Files & Lines**: `.github/workflows/deploy.yml` (excludes `Files/**`, `Stimulsoft/**`, `web.config`; FTP not FTPS; `dangerous-clean-slate: false`)
+  - **Problem Analysis**: Production `web.config` is hand-maintained; plain FTP exposes credentials; deleted files (e.g. `Handler.ashx`) stay on the server.
   - **Exact Refactoring Plan**:
-    1. Deploy `assets/**` (keep `Files/**` excluded).
+    1. ~~Deploy `assets/**` (keep `Files/**` excluded).~~ Done 2026-12-04 (`f4bcdd0`).
     2. Switch to `ftps`.
     3. Add an explicit cleanup step for removed server files.
     4. Bump `Constants.Version` (currently `2026.11.02.1`) with each JS change.
   - **Backend Impact**: None.
-  - **Status**: ⚠️ **Owner decision** — approve deploying `assets/**` from CI.
+  - **Status**: ⚠️ **Partial** — `assets/**` deployed since 2026-12-04; steps 2–3 and per-environment secrets still open. Older "copy by hand" notes below that cite FE-HIGH-04 for JS/CSS are obsolete (notes about **deleting** server files still apply).
   - **Related**: FE-CRIT-01
 
 - [ ] **[FE-HIGH-05]** (**NEW**): Committed `web.config` runs in debug with stack traces and no security headers
@@ -335,7 +335,7 @@ IDs: `FE-CRIT-*` critical, `FE-HIGH-*` high, `FE-MED-*` medium, `FE-LOW-*` low. 
     - ✅ **Fixed 2026-11-20 — dead references** (removed): `GoToAddEditFactor` → `AddEditFactor.aspx` in `assets/js/studio-v3/manage-invoice-v3.js:95` (exported, no caller), `Panels/Admin/ManageTenants.aspx:328` (copy), and `Panels/Customer/CustomersFinancialStatus.aspx:246` (calls a function the page never defines). `aspnet_compiler` exit 0.
     - Delete the 10 pages from the production server by hand (FE-HIGH-04).
     - ✅ 2026-11-20 (owner): unused `.aspx.cs` code-behinds deleted. Verified: no `.aspx` references a missing `CodeFile`; three remain (`Logout.aspx.cs` cookie clear + redirect, `ManagementReports.aspx.cs` UTF-8 response setup, `Panels/Customer/CustomerLogin.aspx.cs` Enamad info) — real but trivial server code. Delete the removed `.cs` files on the production server too (FE-HIGH-04).
-    - Still open (the box stays unticked): Metronic demo assets under `assets/custom/**` / `assets/new/*` (not deleted here: unused-by-grep ≠ safe to delete without a browser pass over every page, and the folder is excluded from CI anyway), `AdakStiReport.cs` (FE-CRIT-03, owner decision), and deleting the removed pages / code-behinds on the production server by hand (FE-HIGH-04). (`CustomerOrders.aspx` + `.cs` and `Pay.aspx` deleted 2026-11-17 with FE-HIGH-07; delete them on the server too.)
+    - Still open (the box stays unticked): Metronic demo assets under `assets/custom/**` / `assets/new/*` (not deleted here: unused-by-grep ≠ safe to delete without a browser pass over every page), `AdakStiReport.cs` (FE-CRIT-03, owner decision), and deleting the removed pages / code-behinds on the production server by hand (FE-HIGH-04). (`CustomerOrders.aspx` + `.cs` and `Pay.aspx` deleted 2026-11-17 with FE-HIGH-07; delete them on the server too.)
   - **Related**: FE-CRIT-03, FE-HIGH-04, FE-HIGH-07
 
 ---
@@ -372,7 +372,7 @@ Backend counterpart: `../backend/TaskList.md` **LOY-01…LOY-07**.
 - [x] Cache busting: `loyalty-*.js?v=3`, CSS `v=2` (Loyalty pages + MasPage), `Constants.Version` → `2026.11.20.1`. `node --check` passes on all loyalty scripts.
 - [ ] **[FE-LOY-05]** Browser verification against a local `Studio.Api` with the migration applied (not yet done: owner to run pages as Admin and Secretary, create/activate a campaign, adjust a balance, register a family with a referrer).
 - [ ] **[FE-LOY-06]** Deferred with LOY-06: invoice/payment credit redemption UI (bridge links stay read-only), coupon display beyond the member file.
-- [ ] **[FE-LOY-07]** `Guide/LoyaltyGuide.html` still says "نسخه آزمایشی"; update wording once the reward engine ships. Deploy note: `assets/**` is not deployed by CI (FE-HIGH-04) — copy the JS/CSS by hand.
+- [ ] **[FE-LOY-07]** `Guide/LoyaltyGuide.html` still says "نسخه آزمایشی"; update wording once the reward engine ships.
 
 ## [FEATURE] Customer Survey pages wired to the API (started 2026-11-20)
 
@@ -386,7 +386,7 @@ Backend counterpart: `../backend/TaskList.md` **SVY-01…SVY-05** (phase 1) and 
 - [x] **[FE-SVY-04]** Pages `Survey{Dashboard,Guide,Reports,Responses,Rules,Settings,Templates}.aspx` load `survey-api.js`; cache bust `survey-*.js?v=3`. `node --check` passes on both scripts.
 - [x] Pages not yet backed by an API (`SurveyDashboard`, `SurveyResponses`, `SurveyReports`) keep the «اتصال API انجام نشده» placeholder — live mode blocks their actions instead of showing demo data.
 - [ ] **[FE-SVY-05]** Browser verification against a local `Studio.Api` with migrations `AddSurveyConfiguration` + `AddSurveyPages` applied, as Admin and Secretary (Secretary must get 403 on Settings save): create template → edit draft → publish → history → create rule → save settings. **Not done — no browser/DB run in this session.**
-- [ ] **[FE-SVY-06]** Grant the new survey pages to roles (permissions screen) so the menu entries appear; `aspnet_compiler` check not run (only `.aspx` script tags changed). Deploy note: `assets/**` is not deployed by CI (FE-HIGH-04) — copy `survey-api.js`, `survey-app.js` by hand.
+- [ ] **[FE-SVY-06]** Grant the new survey pages to roles (permissions screen) so the menu entries appear; `aspnet_compiler` check not run (only `.aspx` script tags changed).
 
 ### Phase 2 / 3 — NOT STARTED (blocked on backend SVY-P2/P3)
 
@@ -401,7 +401,7 @@ Frontend for the backend feature `LAL-01…05` (`../backend/TaskList.md`): staff
 - [x] **[FE-LAL-02]** Navigation: new `coreStaffPages` list in `MasPage.Master` ("Studio navigation V4") shows «گزارش ورود کاربران» to **Admin and Secretary** (lands in the «گزارش‌ها و تحلیل» group by its title). Owner decision: client-side shortcut instead of a `base.Page` row (no backend change). The page itself also shows an access message to non-staff roles without calling the API; the API remains the only enforcement.
 - [x] **[FE-LAL-03]** `CLAUDE.md`: new «Theme & UI Conventions» section (shell, tokens, typography, filter/grid/pagination/states, date inputs + Jalali helpers, JS module pattern, navigation) so later pages need no re-inspection.
 - [x] Verification: `node --check`; a jsdom harness (outside the repo) ran the **real** `.aspx` markup and module against mocked backend-shaped JSON — 32 checks: request URLs/params for default range, paging, every filter, summary params; Jalali date and Tehran time rendering; XSS (HTML in name / identifier / IP strings stays text); empty, envelope-failure, 403 and non-staff states; stale-response guard; validation blocks; reset. `jalaali-js` + `Intl` round trip checked (Jalali ⇄ Gregorian ⇄ Tehran midnight). `aspnet_compiler -p . -v /` exits 0 and emits `LoginAuditLogs.aspx`. **Not done:** a run in a real browser against a live `Studio.Api` (visual check, real model binding of `DateTimeOffset`/enum query strings, real `/Permission/GetMenus` + Secretary menu) — please smoke-test once.
-- [ ] **[FE-LAL-04] Follow-ups:** (a) seed the page in `base.Page` (+ permissions) via a backend migration so the menu comes from `/Permission/GetMenus` for every role, then drop `coreStaffPages`; (b) clicking a user/IP in the grid to filter by it (`userId` is supported by the API, no UI yet); (c) day buckets are UTC (API) — add a timezone option in the API before relabelling the chart in Tehran time; (d) JS/CSS are not auto-deployed (FE-HIGH-04): copy `assets/css/studio-v3/login-audit-v3.css`, `assets/js/studio-v3/login-audit-v3.js` and the `LoginAuditLogs.aspx` page to the server by hand; (e) `Constants.Version` was not bumped (the page links use `?v=1`).
+- [ ] **[FE-LAL-04] Follow-ups:** (a) seed the page in `base.Page` (+ permissions) via a backend migration so the menu comes from `/Permission/GetMenus` for every role, then drop `coreStaffPages`; (b) clicking a user/IP in the grid to filter by it (`userId` is supported by the API, no UI yet); (c) day buckets are UTC (API) — add a timezone option in the API before relabelling the chart in Tehran time; (e) `Constants.Version` was not bumped (the page links use `?v=1`).
 
 ## [FEATURE] ManagementReports.aspx — live data for the 7 supplementary reports (2026-11-21)
 
@@ -411,7 +411,7 @@ The page was a finished UI that ran on **no data** (`window.StudioReportsAPI` di
 - [x] **[FE-RPT-02]** Engine `studio-reports-v1.js` (v2.1.0), minimal and asserted patches: per-report availability drives the badge («متصل به داده‌های سامانه» / «هنوز متصل نشده» / «بدون دسترسی»), the empty-state text, lookups and export (the 9 unconnected reports now say why instead of showing a fake "connected" state; a Secretary opening a restricted report makes no request); **currency comes from `getCurrency()`** (AppConfig / `IsToman`) instead of the hard-coded «تومان» (also in the chart legend); `buildXlsx` split from the download and exposed as `window.StudioReportsEngine`; the export filter sheet shows option **labels**, not ids.
 - [x] **[FE-RPT-03]** `ManagementReports.aspx` loads the adapter between config and engine; `MasPage.Master`: the menu entry moved from `newAdminPages` (Admin) to `coreStaffPages` (**Admin + Secretary**).
 - [x] Verification: a jsdom harness (outside the repo) ran the **real** page markup + config + adapter + patched engine against mocked, backend-shaped responses — 30 checks: unconnected report makes no call and explains why; request URLs (year, month, paging, every filter mapping, reset); server `total`/KPIs/trend/breakdown rendered; HTML in row strings stays text; currency from `getCurrency`; lookup selects (id values, label text); next page; **export fetches 3 × 500 pages for 1 200 rows** and the workbook contains them with option labels in the filter sheet; HTTP error and `success:false` states; Secretary forbidden state (no request, export blocked); export > 20 000 refused with an explanation. `node --check` on every changed script. **Not done:** a run in a real browser against a live `Studio.Api` (visual check, real Secretary menu, real data volumes) — please smoke-test once; `aspnet_compiler -p . -v /` exits 0 after the change.
-- [ ] **[FE-RPT-04] Follow-ups:** the 9 unconnected reports (blocked on RPT-04 definitions); the engine still contains the demo-data generator for standalone preview (`data-mode="demo"`), unused in production; JS/CSS are not auto-deployed (FE-HIGH-04): copy `assets/js/studio-v3/studio-reports-api-v1.js`, `assets/js/studio-v3/studio-reports-v1.js`, `ManagementReports.aspx` and `MasPage.Master` to the server by hand.
+- [ ] **[FE-RPT-04] Follow-ups:** the 9 unconnected reports (blocked on RPT-04 definitions); the engine still contains the demo-data generator for standalone preview (`data-mode="demo"`), unused in production.
 
 ## [BUGFIX] Personnel.aspx — role save button stuck after an API failure (2026-11-22)
 
