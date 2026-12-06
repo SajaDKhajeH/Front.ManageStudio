@@ -70,7 +70,7 @@ This report presents the findings of an architectural audit and code review of t
 - **Proposed Solution:** Add a shared `safeRedirect(url)` helper that allows only the same origin and configured payment-gateway hosts (`https:` only).
 
 ### [FE-HIGH-04] CI Never Deploys JS/CSS and Never Removes Deleted Files
-> **Update 2026-12-07:** `assets/**` has been deployed by CI since 2026-12-04 (`f4bcdd0`). The text below is the original audit snapshot; only the FTPS, secrets and deleted-file points still apply.
+> **Update 2026-12-07:** `assets/**` has been deployed by CI since 2026-12-04 (`f4bcdd0`). The text below is the original audit snapshot; and `main` uses its own FTP secrets; only the FTPS and deleted-file points still apply.
 - **Priority:** Major (High)
 - **Location:** `.github/workflows/deploy.yml` (`exclude:` list, `protocol: ftp`, `dangerous-clean-slate: false`)
 - **Technical Description:** The FTP step excludes `assets/**`, `Files/**`, `Stimulsoft/**` and `web.config`. All client-side code lives in `assets/**` or inline in pages, so only the inline parts deploy. Deleted files are never removed from the server. The upload uses plain FTP, and the workflow uses the `*_Stage` credentials for every branch, including `main`.
