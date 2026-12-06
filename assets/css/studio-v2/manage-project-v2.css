@@ -65,7 +65,7 @@
 .studio-pm-v2 .pmv2-detail i{font-size:13px;opacity:.7;margin-top:3px;flex:none}
 .studio-pm-v2 .pmv2-stages{display:flex;flex-wrap:wrap;gap:5px;margin:11px 0}
 .studio-pm-v2 .pmv2-stage{background:#f2f5fb;color:#546784;border-radius:7px;padding:5px 7px;font-size:10.5px}
-.studio-pm-v2 .pmv2-stage.missing{background:#fff2e2;color:#a45709}
+.studio-pm-v2 .pmv2-stages:empty{display:none}
 .studio-pm-v2 .pmv2-finance{display:flex;align-items:center;gap:6px;justify-content:space-between;border-top:1px dashed #e5eaf2;padding-top:9px;margin-top:8px;font-weight:700;font-size:11px}
 .studio-pm-v2 .pmv2-finance.debt{color:#c63838}.studio-pm-v2 .pmv2-finance.paid{color:#168056}
 .studio-pm-v2 .pmv2-card-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}

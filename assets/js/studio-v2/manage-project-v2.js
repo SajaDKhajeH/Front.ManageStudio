@@ -132,7 +132,8 @@
       const selectedCount=first(p,['selectedPhotoCount','selectedPhotosCount']);
       const album=first(p,['albumDesigner','albumDesignerTitle']);
       const albumStage=first(p,['albumStep','albumStepTitle']);
-      const stage=(label,person,step)=> '<span class="pmv2-stage'+(missing(person)?' missing':'')+'">'+esc(label)+': '+esc(missing(person)?'تعیین نشده':person)+(step&&!missing(step)?' · '+esc(step):'')+'</span>';
+      // Unassigned stages are not shown at all.
+      const stage=(label,person,step)=> missing(person) ? '' : '<span class="pmv2-stage">'+esc(label)+': '+esc(person)+(step&&!missing(step)?' · '+esc(step):'')+'</span>';
       const moneyLabel=isDebt?`بدهی ${debt.toLocaleString('fa-IR',{maximumFractionDigits:0})} ${typeof getCurrency==='function'?esc(getCurrency()):''}`:'بدون بدهی ثبت‌شده';
       card.innerHTML=`
         <div class="pmv2-card-top"><span class="pmv2-project-code">#${code}</span><span class="badge pmv2-type-badge ${p.urgent || p.isForce?'bg-light-warning text-warning':'bg-light-primary text-primary'}">${esc(types || 'پروژه')}</span></div>
@@ -141,7 +142,7 @@
         ${phoneMother?`<div class="pmv2-detail"><i class="bi bi-telephone"></i> خانم: <b dir="ltr">${esc(phoneMother)}</b></div>`:''}
         ${location||hall?`<div class="pmv2-detail"><i class="bi bi-geo-alt"></i> ${esc([location,hall].filter(Boolean).join(' / '))}</div>`:''}
         ${appt?`<div class="pmv2-detail"><i class="bi bi-calendar-event"></i> آخرین عکاسی: ${esc(appt)}</div>`:''}
-        <div class="pmv2-stages">${stage('روتوش',p.designer,p.designerStep)}${stage('تدوین',p.editor,p.editorStep)}${album!==null||albumStage!==null?stage('آلبوم',album,albumStage):''}</div>
+        <div class="pmv2-stages">${stage('روتوش',p.designer,p.designerStep)}${stage('تدوین',p.editor,p.editorStep)}${stage('آلبوم',album,albumStage)}</div>
         ${selectedCount!=null?`<div class="pmv2-detail"><i class="bi bi-images"></i> ${esc(selectedCount)} عکس انتخابی</div>`:''}
         <div class="pmv2-finance ${isDebt?'debt':'paid'}"><span>${isDebt?'● بدهکار':'● وضعیت مالی'}</span><span>${moneyLabel}</span></div>
         <div class="pmv2-card-actions">
