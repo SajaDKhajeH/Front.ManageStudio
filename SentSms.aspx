@@ -1,6 +1,6 @@
 ﻿<%@ Page Title="" Language="C#" MasterPageFile="~/MasPage.Master" AutoEventWireup="true" CodePage="65001"  %>
 <asp:Content ID="Content1" ContentPlaceHolderID="Head" runat="Server">
-    <link rel="stylesheet" href="assets/css/studio-v3/sent-sms-v3.css?v=4.1" />
+    <link rel="stylesheet" href="assets/css/studio-v3/sent-sms-v3.css?v=4.2" />
 </asp:Content>
 
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="Server">
@@ -98,6 +98,18 @@
                     <div><h2 id="ssListTitle">فهرست پیامک‌ها</h2><p>شماره گیرنده، متن، وضعیت ارسال و زمان‌بندی پیامک‌ها</p></div>
                     <span class="ss-total-pill"><span id="ssHeaderCount">۰</span> پیامک</span>
                 </div>
+                <div class="ss-selection-bar" id="ssSelectionBar">
+                    <div class="ss-selection-info">
+                        <label class="ss-select-all"><input type="checkbox" id="ssSelectAll" disabled /> انتخاب همه موارد مجاز این صفحه</label>
+                        <span class="ss-selection-count" aria-live="polite"><b id="ssSelectedCount">۰</b> پیامک انتخاب شده</span>
+                        <small>فقط پیامک‌های خطادار و ارسال‌نشده قابل حذف هستند.</small>
+                    </div>
+                    <button type="button" class="ss-btn ss-btn-danger" id="ssDeleteSelected" disabled>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5"/></svg>
+                        حذف انتخاب‌شده‌ها
+                    </button>
+                </div>
+                <div id="ssDeleteFeedback" class="ss-message" role="status" aria-live="polite" hidden></div>
                 <div id="ssMessage" class="ss-message" role="status" aria-live="polite" hidden></div>
                 <div id="ssLoading" class="ss-loading" role="status" hidden><span class="ss-spinner" aria-hidden="true"></span> در حال دریافت پیامک‌ها...</div>
                 <div id="ssEmpty" class="ss-empty" hidden>
@@ -108,7 +120,7 @@
                 <div class="ss-table-scroller" id="ssTableScroller">
                     <table class="ss-table" aria-label="فهرست پیامک‌های ارسالی">
                         <thead><tr>
-                            <th scope="col">شماره همراه</th><th scope="col">متن پیامک</th><th scope="col">زمان ثبت</th>
+                            <th scope="col" class="ss-selection-col">انتخاب</th><th scope="col">شماره همراه</th><th scope="col">متن پیامک</th><th scope="col">زمان ثبت</th>
                             <th scope="col">ثبت‌کننده</th><th scope="col">وضعیت ارسال</th><th scope="col">زمان ارسال</th>
                         </tr></thead>
                         <tbody id="dt_SMS"></tbody>
@@ -136,5 +148,5 @@
 
 <asp:Content ID="Content3" ContentPlaceHolderID="End" runat="Server">
     <script src="assets/js/users/forcmb.js"></script>
-    <script src="assets/js/studio-v3/sent-sms-v3.js?v=4.1"charset="utf-8"></script>
+    <script src="assets/js/studio-v3/sent-sms-v3.js?v=4.2"charset="utf-8"></script>
 </asp:Content>
