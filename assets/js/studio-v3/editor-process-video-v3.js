@@ -112,7 +112,7 @@
   };
   window.reloadColumnHeader=function(key){
     const col=[...document.querySelectorAll('.kanban-column')].find(x=>x.dataset.status===String(key));
-    if(col){const counter=col.querySelector('.ev3-count');if(counter)counter.textContent=String((kanbanData[key]||[]).length);}
+    if(col)updateColumn(col,String(key));
   };
   const baseLoad=window.loadPageAsync;
   if(typeof baseLoad==='function')window.loadPageAsync=async function(reload){
