@@ -3,6 +3,7 @@
     'use strict';
     var root = document.getElementById('releaseNotesAdminApp');
     if (!root) return;
+    var C = window.CRM, toastTimer;
 
     var CATEGORY = { 1: 'امکانات جدید', 2: 'بهبودها', 3: 'رفع اشکال' };
     var STATUS = { 1: { title: 'پیش‌نویس', tone: 'warn' }, 2: { title: 'منتشرشده', tone: 'ok' }, 3: { title: 'مخفی', tone: 'off' } };
@@ -11,7 +12,16 @@
 
     function byId(id) { return document.getElementById(id); }
     function noop() { }
-    function fa(value) { return convertEnglishToPersianNumbers(value); }
+    function fa(value) { return String(value).replace(/\d/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'[d]; }); }
+
+    function toast(message, tone) {
+        var box = byId('rnaToast');
+        box.textContent = message;
+        box.className = 'rn-toast ' + tone;
+        box.hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { box.hidden = true; }, 4000);
+    }
 
     function element(tag, className, text) {
         var node = document.createElement(tag);
@@ -143,17 +153,14 @@
             area: value('area').trim(),
             title: value('title').trim(),
             description: value('description').trim(),
-            sortOrder: Number(convertPersianToEnglishNumbers(value('sortOrder'))) || 0
+            sortOrder: Number(C.cleanDigits(value('sortOrder'))) || 0
         };
     }
 
     function send(method, route, body) {
-        return new Promise(function (resolve, reject) {
-            ajaxAuthCall(method, route, body, function (result) {
-                if (result && result.success) { resolve(result); return; }
-                toastr.error((result && result.message) || 'عملیات ناموفق بود');
-                reject(new Error('refused'));
-            }, reject).catch(noop);
+        return C.api(method, route, body).catch(function (error) {
+            toast(error.message, 'error');
+            throw error;
         });
     }
 
@@ -173,7 +180,7 @@
         }, Promise.resolve())
             .then(function () { return action ? action() : { message: 'ذخیره شد' }; })
             .then(function (result) {
-                toastr.success(result.message);
+                toast(result.message || 'انجام شد', 'success');
                 load();
             })
             .catch(noop) // the failure was already shown; keep the page and the edits
@@ -210,7 +217,7 @@
         var query = new URLSearchParams({ pageIndex: state.pageIndex, pageSize: PAGE_SIZE });
         if (state.status) query.set('status', state.status);
 
-        ajaxGet('/ReleaseNote/Manage?' + query.toString(), function (result) {
+        C.api('GET', '/ReleaseNote/Manage?' + query.toString()).then(function (result) {
             if (seq !== state.seq) return;
             if (!result || !result.success) { showError(result && result.message); return; }
             var data = result.data;
@@ -225,9 +232,9 @@
             byId('rnaPrev').disabled = state.pageIndex === 0;
             byId('rnaNext').disabled = !data.hasNextPage;
             byId('rnaPageInfo').textContent = 'صفحه ' + fa(state.pageIndex + 1) + ' از ' + fa(Math.max(1, Math.ceil(data.totalCount / PAGE_SIZE)));
-        }, function () {
-            if (seq === state.seq) showError();
-        }).catch(noop);
+        }).catch(function (error) {
+            if (seq === state.seq) showError(error.message);
+        });
     }
 
     function hasUnsaved() { return !!root.querySelector('.rn-edit-item.rn-dirty'); }
@@ -241,7 +248,7 @@
         if (card && event.target.hasAttribute('data-field')) card.classList.add('rn-dirty');
     });
     root.addEventListener('keydown', function (event) {
-        // Enter must not submit the master page's form.
+        // Enter in a one-line field does nothing; saving is explicit.
         if (event.key === 'Enter' && event.target.tagName === 'INPUT') event.preventDefault();
     });
 
@@ -259,15 +266,15 @@
         else if (action === 'preview') togglePreview(day);
         else if (action === 'publish-picked') {
             var ids = picked(day).map(idOf);
-            if (!ids.length) { toastr.warning('موردی انتخاب نشده است'); return; }
+            if (!ids.length) { toast('موردی انتخاب نشده است', 'warn'); return; }
             run(null, setStatus(ids, 2));
         } else if (action === 'publish-all') {
             var drafts = Array.prototype.map.call(day.querySelectorAll('.rn-edit-item[data-status="1"]'), idOf);
-            if (!drafts.length) { toastr.warning('پیش‌نویسی برای انتشار نیست'); return; }
+            if (!drafts.length) { toast('پیش‌نویسی برای انتشار نیست', 'warn'); return; }
             if (window.confirm(fa(drafts.length) + ' مورد برای همه مجموعه‌ها منتشر شود؟')) run(null, setStatus(drafts, 2));
         } else if (action === 'merge') {
             var chosen = picked(day).map(idOf);
-            if (chosen.length < 2) { toastr.warning('حداقل دو مورد را انتخاب کنید'); return; }
+            if (chosen.length < 2) { toast('حداقل دو مورد را انتخاب کنید', 'warn'); return; }
             if (window.confirm('متن اولین مورد انتخاب‌شده می‌ماند و بقیه مخفی می‌شوند. ادغام شود؟'))
                 run(null, function () { return send('POST', '/ReleaseNote/Merge', { targetId: chosen[0], sourceIds: chosen.slice(1) }); });
         }
@@ -290,7 +297,6 @@
     });
 
     document.addEventListener('DOMContentLoaded', function () {
-        document.title = 'مدیریت تازه‌ها';
-        load();
+        if (C.requireAuth()) load();
     });
 })();

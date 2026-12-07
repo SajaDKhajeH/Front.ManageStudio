@@ -149,8 +149,5 @@
         document.title = 'تازه‌های سامانه';
         byId('rnSingle').hidden = !state.date;
         load(true);
-        ajaxGet('/ReleaseNote/CanManage', function (result) {
-            byId('rnManageLink').hidden = !(result && result.success && result.data);
-        }, noop).catch(noop);
     });
 })();

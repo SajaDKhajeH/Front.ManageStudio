@@ -419,6 +419,10 @@
     }
 
     function loginIfSessionNotExpired() {
+        // The platform panel sends its users here; an open studio session must not take them to the studio instead.
+        if (new URLSearchParams(location.search).has('admin')) {
+            return;
+        }
         let loginJson = getLocalStorage('login');
         if (!loginJson) {
             return;

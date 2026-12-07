@@ -13,7 +13,6 @@
                     </span>
                     <div><h1>تازه‌های سامانه</h1><p>امکانات جدید، بهبودها و اشکال‌های رفع‌شده در هر به‌روزرسانی</p></div>
                 </div>
-                <a class="rn-btn light" id="rnManageLink" href="ReleaseNotesAdmin.aspx" hidden>مدیریت و انتشار</a>
             </header>
 
             <section class="rn-panel rn-filters" aria-label="فیلتر تازه‌ها">
@@ -50,5 +49,5 @@
 </asp:Content>
 
 <asp:Content ID="Content3" ContentPlaceHolderID="End" runat="Server">
-    <script src="assets/js/studio-v3/release-notes-v3.js?v=1"></script>
+    <script src="assets/js/studio-v3/release-notes-v3.js?v=2"></script>
 </asp:Content>
