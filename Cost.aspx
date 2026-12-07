@@ -2,6 +2,7 @@
 <asp:Content ID="Content1" ContentPlaceHolderID="Head" runat="Server">
     <link rel="stylesheet" href="/assets/css/studio-v3/studio-admin.css?v=3" />
     <link rel="stylesheet" href="/assets/css/studio-v3/cost-v3.css?v=2" />
+    <link rel="stylesheet" href="<%= ResolveUrl("~/assets/css/studio-v3/studio-responsive-tables.css") %>?v=1.0" />
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="Server">
     <div class="post d-flex flex-column-fluid" id="kt_post">
@@ -55,7 +56,7 @@
               <div id="costV3Loading" class="f2-loading" role="status" hidden>در حال دریافت هزینه‌ها…</div>
               <div id="costV3Error" class="f2-error" role="alert" hidden></div>
               <div id="costV3Empty" class="f2-empty" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 4h16v16H4zM8 9h8M8 13h8"/></svg><h3>هزینه‌ای پیدا نشد</h3><p>فیلترها را تغییر بده یا هزینه جدیدی ثبت کن.</p></div>
-              <div class="f2-tablewrap"><table class="f2-table cost-v3-table" aria-label="هزینه‌های آتلیه"><thead><tr>
+              <div class="f2-tablewrap" tabindex="0" role="region" aria-label="جدول قابل پیمایش" ><table class="f2-table cost-v3-table" aria-label="هزینه‌های آتلیه"><thead><tr>
                 <th>پرداخت‌کننده</th><th>تاریخ پرداخت</th><th>بابت</th><th id="lblPrice">مبلغ</th><th>روش پرداخت</th><th>دریافت‌کننده</th><th>توضیحات</th><th>ثبت‌کننده</th><th>زمان ثبت</th><th>عملیات</th>
               </tr></thead><tbody id="dt_Costs"></tbody></table></div>
               <div id="costV3MobileCards" class="f2-mobile-cards" aria-label="کارت‌های هزینه"></div>

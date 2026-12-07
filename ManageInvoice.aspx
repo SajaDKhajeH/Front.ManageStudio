@@ -2,6 +2,7 @@
 <asp:Content ID="Content1" ContentPlaceHolderID="Head" runat="server">
     <link rel="stylesheet" href="/assets/css/studio-v3/studio-admin.css?v=3" />
     <link rel="stylesheet" href="/assets/css/studio-v3/manage-invoice-v3.css?v=1" />
+    <link rel="stylesheet" href="<%= ResolveUrl("~/assets/css/studio-v3/studio-responsive-tables.css") %>?v=1.0" />
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
 <div class="post d-flex flex-column-fluid" id="kt_post">
@@ -62,7 +63,7 @@
           <div id="invoiceV3Loading" class="f2-loading" hidden>در حال دریافت فاکتورها...</div>
           <div id="invoiceV3Error" class="f2-error" role="alert" hidden></div>
           <div id="invoiceV3Empty" class="f2-empty" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 9h6M9 13h6"/></svg><h3>فاکتوری پیدا نشد</h3><p>فیلترها را تغییر دهید و دوباره جستجو کنید.</p></div>
-          <div class="f2-tablewrap inv-tablewrap"><table class="f2-table inv-table" aria-label="لیست فاکتورهای ثبت‌شده">
+          <div class="f2-tablewrap inv-tablewrap" tabindex="0" role="region" aria-label="جدول قابل پیمایش" ><table class="f2-table inv-table" aria-label="لیست فاکتورهای ثبت‌شده">
             <colgroup><col style="width:9%"/><col style="width:18%"/><col style="width:10%"/><col style="width:12%"/><col style="width:12%"/><col style="width:13%"/><col style="width:12%"/><col style="width:14%"/></colgroup>
             <thead><tr>
               <th>شماره فاکتور</th><th>عنوان مشتری</th><th>تاریخ ثبت</th>

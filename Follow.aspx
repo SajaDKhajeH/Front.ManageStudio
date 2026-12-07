@@ -101,6 +101,7 @@
               background-color: #f8f9fa;
           }
   </style>
+    <link rel="stylesheet" href="<%= ResolveUrl("~/assets/css/studio-v3/studio-responsive-tables.css") %>?v=1.0" />
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" Runat="Server">
     <div class="d-flex-column-auto flex-fill" id="kt_post">
@@ -159,7 +160,7 @@
                     </div>
                 </div>
                 <div class="row mt-3">
-                    <table class="table table-striped table-hover table-bordered">
+                    <div class="mh-follow-list" style="min-width:0;max-width:100%;"><div class="mh-follow-scroll" tabindex="0" role="region" aria-label="فهرست پیگیری‌ها"><table class="table table-striped table-hover table-bordered mh-follow-table">
                         <thead class="table-primary">
                             <tr>
                                 <th class="min-w-130px">خانواده</th>
@@ -176,7 +177,7 @@
                         <tbody id="dt_Follow">
                             <!-- داده‌ها به صورت داینامیک اضافه می‌شوند -->
                         </tbody>
-                    </table>
+                    </table></div></div>
                     <div class="d-flex justify-content-between align-items-center">
                         <button id="prevPageBtn" class="btn btn-secondary">صفحه قبل</button>
                         <span>صفحه فعلی: <span id="currentPage" class="fw-bold">1</span></span>

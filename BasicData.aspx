@@ -285,6 +285,7 @@
 
 </style>
     <link href="assets/css/studio-v3/basicdata-v3.css?v=<%Response.Write(Constants.Version); %>" rel="stylesheet" />
+    <link rel="stylesheet" href="<%= ResolveUrl("~/assets/css/studio-v3/studio-responsive-tables.css") %>?v=1.0" />
 </asp:Content>
 <asp:Content ID="Content1" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
     <!-- BasicData V3 — independent redesign; legacy IDs and API methods preserved -->
@@ -330,7 +331,7 @@
                     <div class="bdv3-panel-heading"><span class="bdv3-panel-icon" aria-hidden="true">≡</span><div><strong>فهرست اطلاعات</strong><small id="bdv3-list-subtitle">برای ویرایش یا مشاهده عملیات تخصصی هر ردیف از بخش عملیات استفاده کنید.</small></div></div>
                     <span class="bdv3-count-chip"><strong id="bdv3-count-visual">۰</strong> رکورد</span>
                 </div>
-                <div class="bdv3-table-scroll">
+                <div class="bdv3-table-scroll" tabindex="0" role="region" aria-label="جدول قابل پیمایش" >
                     <table class="table bdv3-table" aria-label="فهرست اطلاعات پایه">
                         <thead><tr><th scope="col">عنوان</th><th scope="col">اولویت نمایش</th><th scope="col">وضعیت</th><th scope="col">عملیات</th></tr></thead>
                         <tbody id="dt_BasicData"></tbody>

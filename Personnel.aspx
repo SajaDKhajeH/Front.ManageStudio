@@ -3,6 +3,7 @@
 <asp:Content ID="Content1" ContentPlaceHolderID="Head" runat="server">
     <link rel="stylesheet" href="/assets/css/studio-v2/personnel-v2.css?v=2" />
     <link rel="stylesheet" href="/assets/css/studio-v3/studio-admin.css?v=3" />
+    <link rel="stylesheet" href="<%= ResolveUrl("~/assets/css/studio-v3/studio-responsive-tables.css") %>?v=1.0" />
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
 <div id="kt_post" class="post d-flex flex-column-fluid" dir="rtl">
@@ -22,7 +23,7 @@
 </section>
 <section class="f2-results" aria-label="فهرست پرسنل">
   <div class="f2-results-head"><div><h2>فهرست پرسنل</h2><p>مشخصات و دسترسی اعضای تیم</p></div><span class="f2-count"><span id="personnelV3CountLabel">۰</span> نفر</span></div>
-  <div class="f2-tablewrap"><table class="f2-table sa-staff-table" aria-label="پرسنل ثبت‌شده">
+  <div class="f2-tablewrap" tabindex="0" role="region" aria-label="جدول قابل پیمایش" ><table class="f2-table sa-staff-table" aria-label="پرسنل ثبت‌شده">
    <colgroup><col style="width:19%"><col style="width:29%"><col style="width:13%"><col style="width:14%"><col style="width:10%"><col style="width:15%"></colgroup>
    <thead><tr><th>نام و نام خانوادگی</th><th>نقش‌ها</th><th>موبایل</th><th>نام کاربری</th><th>وضعیت</th><th>عملیات</th></tr></thead>
    <tbody id="dt_Personnels"></tbody></table></div>

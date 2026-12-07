@@ -2,6 +2,7 @@
 <asp:Content ID="Content1" ContentPlaceHolderID="Head" runat="server">
 <link rel="stylesheet" href="/assets/css/studio-v3/studio-admin.css?v=3" />
 <link rel="stylesheet" href="/assets/css/studio-v3/factor-paids-v3.css?v=1" />
+    <link rel="stylesheet" href="<%= ResolveUrl("~/assets/css/studio-v3/studio-responsive-tables.css") %>?v=1.0" />
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
 <div class="post d-flex flex-column-fluid" id="kt_post">
@@ -58,7 +59,7 @@
         <div id="paidsV3Loading" class="f2-loading" role="status" hidden>در حال دریافت اطلاعات پرداختی‌ها...</div>
         <div id="paidsV3Error" class="f2-error" role="alert" hidden></div>
         <div id="paidsV3Empty" class="f2-empty" hidden><h3>پرداختی پیدا نشد</h3><p>فیلترها را تغییر دهید و دوباره تلاش کنید.</p></div>
-        <div class="f2-tablewrap pay-tablewrap"><table class="f2-table pay-table" aria-label="پرداختی‌های ثبت‌شده"><thead><tr>
+        <div class="f2-tablewrap pay-tablewrap" tabindex="0" role="region" aria-label="جدول قابل پیمایش" ><table class="f2-table pay-table" aria-label="پرداختی‌های ثبت‌شده"><thead><tr>
           <th>ردیف</th><th>عنوان مشتری</th><th id="lblPrice">مبلغ پرداختی</th><th>طریقه پرداخت</th><th>شماره پیگیری</th><th>صندوق / بانک</th><th>تاریخ و ساعت دریافت</th><th>ثبت‌کننده</th><th>تاریخ و ساعت ثبت</th><th>عملیات</th>
         </tr></thead><tbody id="dt_Paid"></tbody></table></div>
         <div id="paidsV3MobileCards" class="f2-mobile-cards pay-cards" aria-label="کارت‌های پرداختی"></div>
