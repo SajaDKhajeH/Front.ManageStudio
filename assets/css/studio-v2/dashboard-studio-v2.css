@@ -445,3 +445,27 @@ body .st2-action-confirm::backdrop {background:#18243d66;}
   #st2Root .st2-mode-copy span {font-size:11px;}
   #st2Root .st2-mode-copy small {font-size:10px;line-height:1.7;}
 }
+
+
+/* Selected hall appointment counts — only the existing hall section header. */
+#st2Root #st2HallCounts[hidden],#st2Root #st2HallCountsStatus[hidden]{display:none!important}
+#st2Root .st2-hall-counts{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:6px 12px;min-width:0;max-width:100%;margin-inline-start:auto;text-align:right}
+#st2Root .st2-hall-counts-context{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;color:#354762;font-size:12px;line-height:1.6}
+#st2Root .st2-hall-counts-context strong{font-weight:800;overflow-wrap:anywhere;min-width:0}
+#st2Root .st2-hall-counts-context small{font-size:10px;color:#667791;white-space:nowrap}
+#st2Root .st2-hall-counts-dot{width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:#4659d8}
+#st2Root .st2-hall-counts-values{display:flex;align-items:stretch;gap:7px;min-width:0;max-width:100%}
+#st2Root .st2-hall-count{display:inline-flex;align-items:center;gap:6px;min-width:0;border:1px solid #dfe6f3;border-radius:8px;padding:5px 9px;background:#fff;color:#445570;font-size:11px;font-weight:650;line-height:1.5;white-space:nowrap}
+#st2Root .st2-hall-count i{font-size:12px;color:#6079be;flex:none}
+#st2Root .st2-hall-count b{font-size:16px;line-height:1.25;color:#354fc1;font-weight:850;font-variant-numeric:tabular-nums;margin-inline-start:3px}
+#st2Root .st2-hall-count-week{background:#eef2ff;border-color:#dbe4ff;color:#4255a8}
+#st2Root .st2-hall-counts-status{color:#697a92;font-size:10px;flex:0 0 100%;text-align:left}
+@media(max-width:767.98px){
+ #st2Root .st2-hall-counts{width:100%;flex:1 1 100%;justify-content:flex-start;gap:7px;margin:0}
+ #st2Root .st2-hall-counts-context{width:100%;justify-content:flex-start}
+ #st2Root .st2-hall-counts-values{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ #st2Root .st2-hall-count{padding:7px 8px;white-space:normal;gap:5px;min-height:36px}
+ #st2Root .st2-hall-count b{margin-inline-start:auto;flex:none}
+ #st2Root .st2-hall-counts-status{text-align:right}
+}
+@media(max-width:380px){#st2Root .st2-hall-count i{display:none}#st2Root .st2-hall-count{font-size:10px}#st2Root .st2-hall-count b{font-size:15px}}

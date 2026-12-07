@@ -4,7 +4,7 @@
     <%--<link href="assets/css/cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/all.min.css" rel="stylesheet" />--%>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link href="assets/css/studio-v2/dashboard-base-scoped.css?v=3" rel="stylesheet" />
-    <link href="assets/css/studio-v2/dashboard-studio-v2.css?v=7" rel="stylesheet" />
+    <link href="assets/css/studio-v2/dashboard-studio-v2.css?v=8" rel="stylesheet" />
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="Server">
     <div class="st2-root" id="st2Root" dir="rtl">
@@ -46,6 +46,24 @@
                 <div class="hall-tabs-header-title">
                     <i class="fa-solid fa-door-open" style="color: var(--primary)"></i>
                     سالن‌های شعبه مرکزی
+                </div>
+                <div id="st2HallCounts" class="st2-hall-counts" role="status" aria-live="polite" aria-atomic="true" hidden>
+                    <div class="st2-hall-counts-context">
+                        <span class="st2-hall-counts-dot" id="st2HallCountsDot" aria-hidden="true"></span>
+                        <strong id="st2HallCountsName"></strong>
+                        <small id="st2HallCountsDate"></small>
+                    </div>
+                    <div class="st2-hall-counts-values">
+                        <span class="st2-hall-count st2-hall-count-day">
+                            <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+                            <span>نوبت این روز</span><b id="st2HallCountDay">—</b>
+                        </span>
+                        <span class="st2-hall-count st2-hall-count-week" id="st2HallCountWeekBox">
+                            <i class="fa-solid fa-calendar-week" aria-hidden="true"></i>
+                            <span>کل نوبت‌های هفته</span><b id="st2HallCountWeek">—</b>
+                        </span>
+                    </div>
+                    <small id="st2HallCountsStatus" class="st2-hall-counts-status" hidden></small>
                 </div>
             </div>
             <div class="hall-tabs-bar" role="tablist" aria-label="سالن‌ها">
@@ -336,6 +354,10 @@
         let locationsData = [];   // [{id,title,count}]
         let hallsData = [];       // [{id,title,color,priority,defaultProjectTypeId,defaultProjectTypeTitle}]
         let dayCountMap = {};      // { '<jalaliDate>': count }
+        // Hall/week ownership prevents late responses from showing another hall's counts.
+        let st2CountRequest = 0;
+        let st2CountResult = null;
+        let st2CountHallLocation = null;
         let daySchedules = [];     // [{id,client,typeLabel,time,duration,note}] for the selected day
         let holidays = [];         // [{id,date,description}]
 
@@ -385,6 +407,41 @@
             return dayCountMap[dateStr]?.isOff ?? false;
         }
 
+        // ===== SELECTED HALL / DAY / WEEK COUNTS =====
+        function st2HallCountsKey(dates) {
+            return [state.selectedLocationId, state.selectedHallId, toLatinNum(dates[0]), toLatinNum(dates[6])].join('|');
+        }
+
+        function st2RenderHallCounts() {
+            const box = document.getElementById('st2HallCounts');
+            if (!box) return;
+            const hall = state.selectedHall;
+            if (!hall || !state.selectedHallId || st2CountHallLocation === null ||
+                String(st2CountHallLocation) !== String(state.selectedLocationId)) {
+                box.hidden = true;
+                return;
+            }
+            const dates = getWeekDates(state.currentWeekOffset);
+            const selectedDate = dates[state.selectedDayIndex];
+            const result = st2CountResult && st2CountResult.key === st2HallCountsKey(dates) ? st2CountResult : null;
+            const ready = result && result.status === 'ready';
+            const error = result && result.status === 'error';
+            const put = (id, value) => {
+                const node = document.getElementById(id);
+                if (node.textContent !== value) node.textContent = value;
+            };
+            put('st2HallCountsName', hall.title || 'سالن انتخاب‌شده');
+            put('st2HallCountsDate', `${dayNames[state.selectedDayIndex]} ${selectedDate}`);
+            document.getElementById('st2HallCountsDot').style.backgroundColor = hall.color || '#4659d8';
+            document.getElementById('st2HallCountWeekBox').title = `از ${dates[0]} تا ${dates[6]}`;
+            put('st2HallCountDay', ready ? toPersianNum(dayCountMap[toLatinNum(selectedDate)]?.count ?? 0) : '—');
+            put('st2HallCountWeek', ready ? toPersianNum(dates.reduce((sum, date) => sum + (dayCountMap[toLatinNum(date)]?.count ?? 0), 0)) : '—');
+            const status = document.getElementById('st2HallCountsStatus');
+            put('st2HallCountsStatus', ready ? '' : error ? 'دریافت آمار ناموفق بود' : 'در حال دریافت آمار…');
+            status.hidden = !!ready;
+            box.hidden = false;
+        }
+
         // ===== RENDER DAYS =====
         // ابزار تبدیل عدد فارسی به انگلیسی
         function toLatinNum(str) {
@@ -396,6 +453,7 @@
             container.innerHTML = '';
 
             weekDates = getWeekDates(state.currentWeekOffset);
+            st2RenderHallCounts();
             dayNames.forEach((name, i) => {
                 const count = getDayCount(i);
                 const isSelected = i === state.selectedDayIndex;
@@ -1151,6 +1209,7 @@
 
         async function selectDay(idx) {
             state.selectedDayIndex = idx;
+            st2RenderHallCounts();
             await loadDaySchedules();
             renderDays();
             renderSchedule();
@@ -1186,6 +1245,7 @@
 
             // عنوان هفته رو داینامیک حساب می‌کنه
             weekDates = getWeekDates(0);
+            st2RenderHallCounts();
             const start = weekDates[0]; // شنبه
             const end = weekDates[6];   // جمعه
 
@@ -1315,6 +1375,7 @@
 
             // محاسبه تاریخ شنبه هفته جاری + offset
             weekDates = getWeekDates(state.currentWeekOffset);
+            st2RenderHallCounts();
             const firstDate = weekDates[0];
             const lastDate = weekDates[6];
 
@@ -1396,13 +1457,46 @@
         }
 
         async function loadDayCounts() {
+            const request = ++st2CountRequest;
             dayCountMap = {};
-            if (!state.selectedHallId) return;
+            st2CountResult = null;
+            if (!state.selectedHallId) { st2RenderHallCounts(); return; }
             weekDates = getWeekDates(state.currentWeekOffset);
-            const qs = weekDates.map(d => `dates=${encodeURIComponent(d)}`).join('&');
-            await ajaxGet(`/Dashboard/DayCounts?hallId=${state.selectedHallId}&${qs}`, function (items) {
-                (items || []).forEach(x => { dayCountMap[toLatinNum(x.date)] = x; });
-            });
+            const dates = weekDates.slice();
+            const hallId = state.selectedHallId;
+            const key = st2HallCountsKey(dates);
+            const isCurrent = () => request === st2CountRequest && key === st2HallCountsKey(getWeekDates(state.currentWeekOffset));
+            st2CountResult = { key, status: 'loading' };
+            st2RenderHallCounts();
+            const qs = dates.map(d => `dates=${encodeURIComponent(d)}`).join('&');
+            try {
+                await ajaxGet(`/Dashboard/DayCounts?hallId=${hallId}&${qs}`, function (items) {
+                    if (!isCurrent()) return;
+                    if (!Array.isArray(items)) {
+                        st2CountResult = { key, status: 'error' };
+                        st2RenderHallCounts();
+                        return;
+                    }
+                    const allowedDates = new Set(dates.map(toLatinNum));
+                    const nextMap = {};
+                    let valid = true;
+                    items.forEach(x => {
+                        if (!x || !allowedDates.has(toLatinNum(x.date))) return;
+                        const count = Number(x.count);
+                        if (x.count == null || x.count === '' || !Number.isSafeInteger(count) || count < 0) { valid = false; return; }
+                        nextMap[toLatinNum(x.date)] = { ...x, count };
+                    });
+                    dayCountMap = nextMap;
+                    st2CountResult = { key, status: valid ? 'ready' : 'error' };
+                    st2RenderHallCounts();
+                });
+            } catch (error) {
+                if (isCurrent()) {
+                    st2CountResult = { key, status: 'error' };
+                    st2RenderHallCounts();
+                    throw error;
+                }
+            }
         }
         let daySchedulesForAllHalls = [];
         let st2ScheduleSequence = 0;
@@ -1615,6 +1709,7 @@
             </div>
         `)
                 .join('');
+            st2RenderHallCounts();
         }
 
 
@@ -2528,6 +2623,10 @@
         // ─── Select Handlers ─────────────────────────────────────────
         async function selectLocation(locationId) {
             state.selectedLocationId = locationId;
+            st2CountHallLocation = null;
+            ++st2CountRequest;
+            st2CountResult = null;
+            st2RenderHallCounts();
             renderLocationTabs();
             await loadHalls();
             // اولین سالن به‌صورت پیش‌فرض انتخاب می‌شود
@@ -2551,6 +2650,8 @@
             masterPageHallId = hallId;
             state.selectedHallId = hallId;
             state.selectedHall = hallsData.find(h => h.id === hallId) || null;
+            st2CountHallLocation = state.selectedLocationId;
+            st2CountResult = null;
             renderHallTabs();
             await loadDayCounts();
             await loadDaySchedules();
@@ -2656,6 +2757,7 @@
             state.selectedDayIndex = ((diff % 7) + 7) % 7;  // مقاوم در برابر اعداد منفی
 
             weekDates = getWeekDates(state.currentWeekOffset);
+            st2RenderHallCounts();
             document.getElementById('weekTitle').textContent =
                 `هفته: ${weekDates[0]} - ${weekDates[6]}`;
 
