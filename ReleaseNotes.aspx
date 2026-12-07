@@ -1,6 +1,6 @@
 ﻿<%@ Page Title="تازه‌های سامانه" Language="C#" MasterPageFile="~/MasPage.Master" AutoEventWireup="true" ResponseEncoding="utf-8" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="Head" runat="Server">
-    <link rel="stylesheet" href="assets/css/studio-v3/release-notes-v3.css?v=1" />
+    <link rel="stylesheet" href="assets/css/studio-v3/release-notes-v3.css?v=3" />
 </asp:Content>
 
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="Server">

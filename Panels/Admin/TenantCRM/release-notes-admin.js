@@ -8,7 +8,7 @@
     var CATEGORY = { 1: 'امکانات جدید', 2: 'بهبودها', 3: 'رفع اشکال' };
     var STATUS = { 1: { title: 'پیش‌نویس', tone: 'warn' }, 2: { title: 'منتشرشده', tone: 'ok' }, 3: { title: 'مخفی', tone: 'off' } };
     var PAGE_SIZE = 5;
-    var state = { seq: 0, pageIndex: 0, status: '1', busy: false };
+    var state = { seq: 0, pageIndex: 0, status: '', busy: false };
 
     function byId(id) { return document.getElementById(id); }
     function noop() { }
@@ -91,12 +91,6 @@
         grid.appendChild(field('توضیح (اختیاری)', description, 'description'));
         card.appendChild(grid);
 
-        if (item.sourceCommits) {
-            var source = element('details', 'rn-source');
-            source.appendChild(element('summary', null, 'کامیت‌های منبع'));
-            source.appendChild(element('pre', null, item.sourceCommits));
-            card.appendChild(source);
-        }
         return card;
     }
 
@@ -106,7 +100,6 @@
         head.appendChild(element('h2', null, fa(release.date)));
         var actions = element('div', 'rn-actions');
         actions.appendChild(button('پیش‌نمایش', 'preview'));
-        actions.appendChild(button('ادغام انتخاب‌شده‌ها', 'merge'));
         actions.appendChild(button('انتشار انتخاب‌شده‌ها', 'publish-picked'));
         actions.appendChild(button('انتشار همه پیش‌نویس‌ها', 'publish-all', 'primary'));
         head.appendChild(actions);
@@ -190,6 +183,40 @@
             });
     }
 
+    function newItemTyped() {
+        return !!(byId('rnaNewTitle').value.trim() || byId('rnaNewDescription').value.trim());
+    }
+
+    function create(publish) {
+        var title = byId('rnaNewTitle').value.trim();
+        var area = byId('rnaNewArea').value.trim();
+        if (!title || !area) { toast('عنوان و بخش را وارد کنید', 'warn'); return; }
+        if (publish && !window.confirm('این مورد برای همه مجموعه‌ها منتشر شود؟')) return;
+        var item = {
+            category: Number(byId('rnaNewCategory').value),
+            area: area,
+            title: title,
+            description: byId('rnaNewDescription').value.trim(),
+            publish: publish
+        };
+        run(null, function () {
+            return send('POST', '/ReleaseNote/Create', item).then(function () {
+                byId('rnaNewTitle').value = '';
+                byId('rnaNewDescription').value = '';
+                showStatus('');
+                return { message: publish ? 'منتشر شد' : 'پیش‌نویس ذخیره شد' };
+            });
+        });
+    }
+
+    function showStatus(status) {
+        state.status = status;
+        state.pageIndex = 0;
+        Array.prototype.forEach.call(byId('rnaStatuses').children, function (chip) {
+            chip.setAttribute('aria-pressed', String(chip.getAttribute('data-status') === status));
+        });
+    }
+
     function setStatus(ids, status) {
         return function () { return send('POST', '/ReleaseNote/SetStatus', { ids: ids, status: status }); };
     }
@@ -259,7 +286,9 @@
         var card = target.closest('.rn-edit-item');
         var day = target.closest('.rn-day');
 
-        if (action === 'save') run(card);
+        if (action === 'new-draft') create(false);
+        else if (action === 'new-publish') create(true);
+        else if (action === 'save') run(card);
         else if (action === 'publish') run(card, setStatus([idOf(card)], 2));
         else if (action === 'draft') run(null, setStatus([idOf(card)], 1));
         else if (action === 'hide') run(null, setStatus([idOf(card)], 3));
@@ -272,20 +301,13 @@
             var drafts = Array.prototype.map.call(day.querySelectorAll('.rn-edit-item[data-status="1"]'), idOf);
             if (!drafts.length) { toast('پیش‌نویسی برای انتشار نیست', 'warn'); return; }
             if (window.confirm(fa(drafts.length) + ' مورد برای همه مجموعه‌ها منتشر شود؟')) run(null, setStatus(drafts, 2));
-        } else if (action === 'merge') {
-            var chosen = picked(day).map(idOf);
-            if (chosen.length < 2) { toast('حداقل دو مورد را انتخاب کنید', 'warn'); return; }
-            if (window.confirm('متن اولین مورد انتخاب‌شده می‌ماند و بقیه مخفی می‌شوند. ادغام شود؟'))
-                run(null, function () { return send('POST', '/ReleaseNote/Merge', { targetId: chosen[0], sourceIds: chosen.slice(1) }); });
         }
     });
 
     byId('rnaStatuses').addEventListener('click', function (event) {
         var chip = event.target.closest('[data-status]');
         if (!chip || !leaveEditsBehind()) return;
-        state.status = chip.getAttribute('data-status');
-        state.pageIndex = 0;
-        Array.prototype.forEach.call(this.children, function (other) { other.setAttribute('aria-pressed', String(other === chip)); });
+        showStatus(chip.getAttribute('data-status'));
         byId('rnaList').textContent = '';
         load();
     });
@@ -293,7 +315,7 @@
     byId('rnaNext').addEventListener('click', function () { if (leaveEditsBehind()) { state.pageIndex++; load(); } });
     byId('rnaRetry').addEventListener('click', load);
     window.addEventListener('beforeunload', function (event) {
-        if (hasUnsaved()) { event.preventDefault(); event.returnValue = ''; }
+        if (hasUnsaved() || newItemTyped()) { event.preventDefault(); event.returnValue = ''; }
     });
 
     document.addEventListener('DOMContentLoaded', function () {
