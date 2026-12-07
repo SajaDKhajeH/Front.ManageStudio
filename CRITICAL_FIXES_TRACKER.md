@@ -104,3 +104,7 @@ Status per item. "Done" = fixed in code and verified by `aspnet_compiler` + brow
 Delete `/Handler.ashx` and `/bin/handler.ashx.*.compiled` from the production server now and check `Files/**` and the IIS logs for planted files (FE-CRIT-01); decide on Stimulsoft (FE-CRIT-03); verify the production `web.config` (FE-HIGH-05); keep backend `MapFailuresToHttpStatusCodes=false` until FE-MED-10 is done; delete the 12 removed pages (incl. `Pay.aspx`, `Panels/Customer/CustomerOrders.aspx`) from the production server by hand (CI keeps deleted files); pick a landing page for `Photographer` (FE-LOW-02); apply backend migration `AddCheques` (FE-HIGH-06).
 
 Verification (2026-11-16): `aspnet_compiler` exit 0 after the page deletion; backend build 0 errors, 330/330 unit tests (FE-HIGH-06).
+
+
+## Release notes feature (2026-12-07)
+`ReleaseNotes.aspx` (all staff, header icon), `ReleaseNotesAdmin.aspx` (platform admin), CI job `release-notes.yml`. `aspnet_compiler` clean; layouts checked with stubbed data. Pending: browser check in a real session (incl. the header icon on a phone). Deploy the backend first.
