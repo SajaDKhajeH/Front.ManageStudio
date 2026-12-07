@@ -1,21 +1,17 @@
-﻿<%@ Page Title="مدیریت تازه‌ها" Language="C#" MasterPageFile="~/MasPage.Master" AutoEventWireup="true" ResponseEncoding="utf-8" %>
-<asp:Content ID="Content1" ContentPlaceHolderID="Head" runat="Server">
-    <link rel="stylesheet" href="assets/css/studio-v3/release-notes-v3.css?v=1" />
-</asp:Content>
-
-<asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="Server">
-    <div id="kt_content_container">
-        <main id="releaseNotesAdminApp" class="rn-page" dir="rtl">
-            <header class="rn-titlebar">
-                <div class="rn-titlegroup">
-                    <span class="rn-title-icon" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg>
-                    </span>
-                    <div><h1>مدیریت تازه‌ها</h1><p>متن پیش‌نویس‌ها را ویرایش و منتشر کنید؛ موارد منتشرشده برای همه مجموعه‌ها دیده می‌شود</p></div>
-                </div>
-                <a class="rn-btn light" href="ReleaseNotes.aspx">مشاهده صفحه تازه‌ها</a>
-            </header>
-
+﻿<%@ Page Title="" Language="C#" AutoEventWireup="true" CodeFile="ReleaseNotesAdmin.aspx.cs" Inherits="AdakStudio.Admin.ReleaseNotesAdmin" ResponseEncoding="utf-8" %>
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"/><meta http-equiv="Content-Type" content="text/html; charset=utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<title>مدیریت تازه‌ها | پنل مدیریت سامانه</title>
+<link rel="stylesheet" href="TenantCRM/tenant-crm.css?v=2"/>
+<link rel="stylesheet" href="../../assets/css/studio-v3/release-notes-v3.css?v=2"/>
+</head>
+<body class="crm-body">
+<main class="crm-shell">
+ <header class="crm-top"><div class="crm-topline"><div><div class="crm-eyebrow">پنل مدیریت سامانه · اطلاع‌رسانی</div><h1>مدیریت تازه‌ها</h1><p>متن پیش‌نویس‌ها را ویرایش و منتشر کنید؛ موارد منتشرشده برای همه مجموعه‌ها دیده می‌شود</p></div></div></header>
+ <nav class="crm-nav" aria-label="بخش‌های پنل"><a href="ManageTenants.aspx">مشتریان</a><a href="NewTenant.aspx">افزودن مشتری</a><a class="is-active" href="ReleaseNotesAdmin.aspx">تازه‌های سامانه</a><a href="#" data-logout onclick="return false">خروج</a></nav>
+ <div id="releaseNotesAdminApp" class="rn-page" dir="rtl">
             <section class="rn-panel rn-filters" aria-label="فیلتر">
                 <div class="rn-chips" id="rnaStatuses" role="group" aria-label="وضعیت">
                     <button type="button" class="rn-chip" data-status="1" aria-pressed="true">دارای پیش‌نویس</button>
@@ -41,10 +37,10 @@
                 <span id="rnaPageInfo"></span>
                 <button type="button" class="rn-btn light" id="rnaNext">بعدی</button>
             </div>
-        </main>
-    </div>
-</asp:Content>
-
-<asp:Content ID="Content3" ContentPlaceHolderID="End" runat="Server">
-    <script src="assets/js/studio-v3/release-notes-admin-v3.js?v=1"></script>
-</asp:Content>
+ </div>
+</main>
+<div id="rnaToast" class="rn-toast" role="status" hidden></div>
+<script>window.TENANTCRM_DEMO=false;window.TENANTCRM_API_BASE='<%=Constants.BaseApiUrl%>';</script>
+<script charset="utf-8" src="TenantCRM/tenant-crm-common.js?v=2"></script>
+<script charset="utf-8" src="TenantCRM/release-notes-admin.js?v=1"></script>
+</body></html>
