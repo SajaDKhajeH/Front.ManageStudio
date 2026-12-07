@@ -1,6 +1,7 @@
 ﻿<%@ Page Title="" Language="C#" MasterPageFile="~/MasPage.Master" AutoEventWireup="true" ResponseEncoding="utf-8" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="Head" runat="server">
     <link rel="stylesheet" href="/assets/css/studio-v3/studio-admin.css?v=3" />
+    <link rel="stylesheet" href="<%= ResolveUrl("~/assets/css/studio-v3/studio-responsive-tables.css") %>?v=1.0" />
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
 <div class="post d-flex flex-column-fluid" id="kt_post"><div id="kt_content_container" class="container-fluid"><div class="f2-page studio-admin" id="studioFamilyV2" dir="rtl">
@@ -50,7 +51,7 @@
       <div id="familyV2Loading" class="f2-loading" hidden>در حال دریافت اطلاعات مشتریان...</div>
       <div id="familyV2Error" class="f2-error" role="alert" hidden>دریافت مشتریان با خطا مواجه شد. دوباره تلاش کن.</div>
       <div id="familyV2Empty" class="f2-empty" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="10" cy="8" r="3"/><path d="M3 20v-2a7 7 0 0 1 14 0v2M17 8h5m-2.5-2.5v5"/></svg><h3>مشتری‌ای پیدا نشد</h3><p>فیلترها رو تغییر بده یا جستجوی دیگری انجام بده.</p></div>
-      <div class="f2-tablewrap">
+      <div class="f2-tablewrap" tabindex="0" role="region" aria-label="جدول قابل پیمایش" >
         <table class="f2-table f2-family-table" aria-label="مشتریان ثبت‌شده">
           <colgroup><col style="width:16%"><col style="width:12%"><col style="width:12%"><col style="width:11%"><col style="width:11%"><col style="width:12%"><col style="width:13%"><col style="width:6%"><col style="width:7%"></colgroup>
           <thead><tr><th>عنوان مشتری</th><th>نام کامل خانم</th><th>نام کامل آقا</th><th>موبایل خانم</th><th>موبایل آقا</th><th>ثبت‌کننده</th><th>تاریخ و ساعت ثبت</th><th>وضعیت</th><th>عملیات</th></tr></thead>

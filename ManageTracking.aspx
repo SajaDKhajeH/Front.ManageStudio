@@ -3,6 +3,7 @@
   <link href="assets/css/studio-v3/studio-admin.css?v=3" rel="stylesheet" />
   <link href="assets/css/studio-v3/manage-tracking-v3.css?v=3" rel="stylesheet" />
   <link href="assets/css/components/tracking-ui-v3-patch.css?v=3" rel="stylesheet" />
+    <link rel="stylesheet" href="<%= ResolveUrl("~/assets/css/studio-v3/studio-responsive-tables.css") %>?v=1.0" />
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
 <div class="post d-flex flex-column-fluid"><div id="kt_content_container" class="container-fluid">
@@ -33,7 +34,7 @@
     <button type="button" id="mtRetry" class="f2-btn f2-btn-light" hidden>تلاش دوباره</button>
     <div id="mtLoading" class="f2-loading" role="status" hidden>در حال دریافت اطلاعات پیگیری‌ها...</div>
     <div id="mtEmpty" class="f2-empty" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h4"/></svg><h3>پیگیری‌ای یافت نشد</h3><p>در این بازه پرونده‌ای ثبت نشده یا نتیجه‌ای مطابق فیلترها وجود ندارد.</p></div>
-    <div class="f2-tablewrap" id="mtTableWrap"><table class="f2-table mt-table" aria-label="جدول مدیریت پیگیری‌ها"><thead><tr><th>مشتری</th><th>نوع پیگیری</th><th>وضعیت پرونده</th><th>نتیجه و علت عدم موفقیت</th><th>آخرین پیگیری</th><th>آخرین پیگیری‌کننده</th><th>پیگیری بعدی</th><th>ثبت‌کننده</th><th>تاریخ و ساعت ثبت</th><th>عملیات</th></tr></thead><tbody id="mtTableBody"></tbody></table></div>
+    <div class="f2-tablewrap" id="mtTableWrap" tabindex="0" role="region" aria-label="جدول قابل پیمایش" ><table class="f2-table mt-table" aria-label="جدول مدیریت پیگیری‌ها"><thead><tr><th>مشتری</th><th>نوع پیگیری</th><th>وضعیت پرونده</th><th>نتیجه و علت عدم موفقیت</th><th>آخرین پیگیری</th><th>آخرین پیگیری‌کننده</th><th>پیگیری بعدی</th><th>ثبت‌کننده</th><th>تاریخ و ساعت ثبت</th><th>عملیات</th></tr></thead><tbody id="mtTableBody"></tbody></table></div>
     <div id="mtMobileCards" class="f2-mobile-cards" aria-label="کارت‌های پرونده‌های پیگیری"></div>
     <div class="f2-pagination"><button type="button" id="mtPrev" class="f2-btn f2-btn-light">صفحه قبل</button><div class="f2-pages"><span>صفحه <b id="mtPage">۱</b></span><span>کل رکوردها: <b id="mtTotal">۰</b></span></div><label for="mtPageSize" class="f2-pagesize">تعداد نمایش <select id="mtPageSize" class="form-select"><option value="5">۵</option><option value="10" selected>۱۰</option><option value="20">۲۰</option><option value="50">۵۰</option></select></label><button type="button" id="mtNext" class="f2-btn f2-btn-light">صفحه بعد</button></div>
   </section>

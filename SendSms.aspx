@@ -1,6 +1,7 @@
 ﻿<%@ Page Title="ارسال پیامک" Language="C#" MasterPageFile="~/MasPage.Master" AutoEventWireup="true" CodePage="65001" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="Head" runat="server">
     <link href="assets/css/studio-v3/send-sms-v3.css?v=4.1" rel="stylesheet" />
+    <link rel="stylesheet" href="<%= ResolveUrl("~/assets/css/studio-v3/studio-responsive-tables.css") %>?v=1.0" />
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
     <main id="sendSmsApp" class="smsv3" dir="rtl">
@@ -42,7 +43,7 @@
                     <div class="smsv3-list-heading"><div><h3>فهرست مشتریان</h3><p>انتخاب‌ها هنگام تغییر صفحه حفظ می‌شوند</p></div><div class="smsv3-list-heading-actions"><span class="smsv3-selected-chip"><span id="countSelectd">۰</span> انتخاب‌شده</span><button type="button" id="smsJumpToCompose" class="smsv3-jump-button">نوشتن پیام ↓</button></div></div>
                     <div class="smsv3-selection-tools"><label for="selectAll" class="smsv3-select-all"><input type="checkbox" id="selectAll" /><span>انتخاب همه در همین صفحه</span></label><button type="button" id="smsClearSelection" class="smsv3-text-danger">حذف انتخاب‌ها</button></div>
                     <div id="smsListMessage" class="smsv3-list-message" role="status" hidden></div>
-                    <div class="customer-list smsv3-table-scroll">
+                    <div class="customer-list smsv3-table-scroll" tabindex="0" role="region" aria-label="جدول قابل پیمایش" >
                         <table class="smsv3-table" aria-label="فهرست مشتریان قابل انتخاب"><thead><tr><th class="smsv3-checkbox-column">انتخاب</th><th>عنوان مشتری</th></tr></thead><tbody id="FamilyList"></tbody></table>
                         <div id="smsEmptyList" class="smsv3-empty" hidden>مشتری‌ای مطابق فیلترهای اعمال‌شده یافت نشد.</div>
                     </div>
