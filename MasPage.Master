@@ -3767,6 +3767,7 @@
                                 <div class="d-flex align-items-center ms-1 ms-lg-3 studio-header-tools">
                                     <button type="button" class="btn btn-sm btn-light-primary me-2 mahya-header-help" id="mahyaPageHelp" title="راهنمای این صفحه" aria-label="راهنمای این صفحه"><i class="fas fa-question-circle" aria-hidden="true"></i><span>راهنما</span></button>
                                     <a class="btn btn-icon btn-light-primary position-relative me-2" id="mahyaAlertLink" href="<%= ResolveUrl("~/AlertCenter.aspx") %>" title="مرکز هشدارهای هوشمند" aria-label="مرکز هشدارهای هوشمند" hidden><i class="fas fa-exclamation-circle" aria-hidden="true"></i><span id="mahyaAlertBadge" class="badge badge-circle badge-danger position-absolute top-0 start-100 translate-middle fs-9" hidden></span></a>
+                                    <a class="btn btn-icon btn-light-primary position-relative me-2" id="releaseNotesLink" href="<%= ResolveUrl("~/ReleaseNotes.aspx") %>" title="تازه‌های سامانه" aria-label="تازه‌های سامانه"><i class="fas fa-bullhorn" aria-hidden="true"></i><span id="releaseNotesDot" class="position-absolute top-0 start-100 translate-middle p-1 bg-danger rounded-circle" hidden></span></a>
                                     <button class="btn btn-icon btn-secondary position-relative me-2" id="btnMyFollowups" onclick="openMyFollowupsModal()" title="پیگیری‌های من">
                                         <i class="fas fa-bell"></i>
                                         <span id="myFuBadge" class="badge badge-circle badge-danger position-absolute top-0 start-100 translate-middle fs-9" style="display: none;">0</span>
@@ -8189,5 +8190,6 @@
     <script src="assets/js/loyalty/loyalty-family.js?v=3"></script>
     <script src="assets/js/loyalty/loyalty-bridge.js?v=3"></script>
     <script src="<%= ResolveUrl("~/assets/js/components/studio-payment-defaults.js") %>?v=<%=Constants.Version%>&amp;fix=3"></script>
+    <script src="<%= ResolveUrl("~/assets/js/components/release-notes-badge.js") %>?v=<%=Constants.Version%>"></script>
 </body>
 </html>

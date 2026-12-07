@@ -1,0 +1,296 @@
+/* مدیریت تازه‌ها: platform-admin editor. The API enforces who may use it; all API text is set with textContent/value. */
+(function () {
+    'use strict';
+    var root = document.getElementById('releaseNotesAdminApp');
+    if (!root) return;
+
+    var CATEGORY = { 1: 'امکانات جدید', 2: 'بهبودها', 3: 'رفع اشکال' };
+    var STATUS = { 1: { title: 'پیش‌نویس', tone: 'warn' }, 2: { title: 'منتشرشده', tone: 'ok' }, 3: { title: 'مخفی', tone: 'off' } };
+    var PAGE_SIZE = 5;
+    var state = { seq: 0, pageIndex: 0, status: '1', busy: false };
+
+    function byId(id) { return document.getElementById(id); }
+    function noop() { }
+    function fa(value) { return convertEnglishToPersianNumbers(value); }
+
+    function element(tag, className, text) {
+        var node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text != null) node.textContent = text;
+        return node;
+    }
+
+    function button(text, action, tone) {
+        var node = element('button', 'rn-btn ' + (tone || 'light'), text);
+        node.type = 'button';
+        node.setAttribute('data-action', action);
+        return node;
+    }
+
+    function field(label, control, name) {
+        var wrap = element('label', 'rn-field rn-field-' + name);
+        wrap.appendChild(element('span', null, label));
+        control.setAttribute('data-field', name);
+        wrap.appendChild(control);
+        return wrap;
+    }
+
+    function input(value, maxLength, type) {
+        var node = document.createElement('input');
+        node.type = type || 'text';
+        if (maxLength) node.maxLength = maxLength;
+        node.value = value == null ? '' : value;
+        return node;
+    }
+
+    function renderItem(item) {
+        var card = element('article', 'rn-edit-item');
+        card.setAttribute('data-id', item.id);
+        card.setAttribute('data-status', item.status);
+
+        var head = element('div', 'rn-edit-head');
+        var pick = element('label', 'rn-pick');
+        var check = input('', 0, 'checkbox');
+        check.setAttribute('data-pick', '');
+        pick.appendChild(check);
+        pick.appendChild(element('span', 'rn-status ' + STATUS[item.status].tone, STATUS[item.status].title));
+        head.appendChild(pick);
+        var actions = element('div', 'rn-actions');
+        actions.appendChild(button('ذخیره', 'save'));
+        if (item.status !== 2) actions.appendChild(button('انتشار', 'publish', 'primary'));
+        if (item.status === 2) actions.appendChild(button('لغو انتشار', 'draft'));
+        if (item.status !== 3) actions.appendChild(button('مخفی', 'hide', 'danger'));
+        if (item.status === 3) actions.appendChild(button('بازگشت به پیش‌نویس', 'draft'));
+        head.appendChild(actions);
+        card.appendChild(head);
+
+        var grid = element('div', 'rn-edit-grid');
+        grid.appendChild(field('عنوان', input(item.title, 200), 'title'));
+        var category = document.createElement('select');
+        Object.keys(CATEGORY).forEach(function (key) { category.add(new Option(CATEGORY[key], key)); });
+        category.value = String(item.category);
+        grid.appendChild(field('دسته', category, 'category'));
+        var area = input(item.area, 50);
+        area.setAttribute('list', 'rnaAreas');
+        grid.appendChild(field('بخش', area, 'area'));
+        grid.appendChild(field('ترتیب', input(item.sortOrder, 0, 'number'), 'sortOrder'));
+        var description = document.createElement('textarea');
+        description.maxLength = 2000;
+        description.rows = 2;
+        description.value = item.description || '';
+        grid.appendChild(field('توضیح (اختیاری)', description, 'description'));
+        card.appendChild(grid);
+
+        if (item.sourceCommits) {
+            var source = element('details', 'rn-source');
+            source.appendChild(element('summary', null, 'کامیت‌های منبع'));
+            source.appendChild(element('pre', null, item.sourceCommits));
+            card.appendChild(source);
+        }
+        return card;
+    }
+
+    function renderDay(release) {
+        var day = element('section', 'rn-panel rn-day');
+        var head = element('div', 'rn-day-head');
+        head.appendChild(element('h2', null, fa(release.date)));
+        var actions = element('div', 'rn-actions');
+        actions.appendChild(button('پیش‌نمایش', 'preview'));
+        actions.appendChild(button('ادغام انتخاب‌شده‌ها', 'merge'));
+        actions.appendChild(button('انتشار انتخاب‌شده‌ها', 'publish-picked'));
+        actions.appendChild(button('انتشار همه پیش‌نویس‌ها', 'publish-all', 'primary'));
+        head.appendChild(actions);
+        day.appendChild(head);
+
+        var preview = element('div', 'rn-preview');
+        preview.hidden = true;
+        day.appendChild(preview);
+
+        release.items.forEach(function (item) { day.appendChild(renderItem(item)); });
+        return day;
+    }
+
+    /** What staff will see once the day's drafts are published, using the current (also unsaved) text. */
+    function togglePreview(day) {
+        var preview = day.querySelector('.rn-preview');
+        preview.hidden = !preview.hidden;
+        if (preview.hidden) return;
+        preview.textContent = '';
+        var items = Array.prototype.filter.call(day.querySelectorAll('.rn-edit-item'), function (card) {
+            return card.getAttribute('data-status') !== '3';
+        }).map(read);
+        Object.keys(CATEGORY).forEach(function (key) {
+            var group = items.filter(function (item) { return String(item.category) === key; })
+                .sort(function (a, b) { return a.sortOrder - b.sortOrder; });
+            if (!group.length) return;
+            preview.appendChild(element('h3', null, CATEGORY[key]));
+            var list = element('ul');
+            group.forEach(function (item) {
+                var row = element('li', null, item.title + ' — ' + item.area);
+                if (item.description) row.appendChild(element('p', null, item.description));
+                list.appendChild(row);
+            });
+            preview.appendChild(list);
+        });
+        if (!preview.childElementCount) preview.textContent = 'موردی برای انتشار نیست.';
+    }
+
+    function read(card) {
+        function value(name) { return card.querySelector('[data-field="' + name + '"]').value; }
+        return {
+            id: Number(card.getAttribute('data-id')),
+            category: Number(value('category')),
+            area: value('area').trim(),
+            title: value('title').trim(),
+            description: value('description').trim(),
+            sortOrder: Number(convertPersianToEnglishNumbers(value('sortOrder'))) || 0
+        };
+    }
+
+    function send(method, route, body) {
+        return new Promise(function (resolve, reject) {
+            ajaxAuthCall(method, route, body, function (result) {
+                if (result && result.success) { resolve(result); return; }
+                toastr.error((result && result.message) || 'عملیات ناموفق بود');
+                reject(new Error('refused'));
+            }, reject).catch(noop);
+        });
+    }
+
+    /** Saves every edited card first, so no action publishes stale text or loses edits on reload. */
+    function run(extraCard, action) {
+        if (state.busy) return;
+        state.busy = true;
+        root.classList.add('rn-busy');
+
+        var cards = Array.prototype.slice.call(root.querySelectorAll('.rn-edit-item.rn-dirty'));
+        if (extraCard && cards.indexOf(extraCard) < 0) cards.push(extraCard);
+
+        cards.reduce(function (chain, card) {
+            return chain.then(function () {
+                return send('PUT', '/ReleaseNote/Item', read(card)).then(function () { card.classList.remove('rn-dirty'); });
+            });
+        }, Promise.resolve())
+            .then(function () { return action ? action() : { message: 'ذخیره شد' }; })
+            .then(function (result) {
+                toastr.success(result.message);
+                load();
+            })
+            .catch(noop) // the failure was already shown; keep the page and the edits
+            .then(function () {
+                state.busy = false;
+                root.classList.remove('rn-busy');
+            });
+    }
+
+    function setStatus(ids, status) {
+        return function () { return send('POST', '/ReleaseNote/SetStatus', { ids: ids, status: status }); };
+    }
+
+    function idOf(card) { return Number(card.getAttribute('data-id')); }
+
+    function picked(day) {
+        return Array.prototype.filter.call(day.querySelectorAll('.rn-edit-item'), function (card) {
+            return card.querySelector('[data-pick]').checked;
+        });
+    }
+
+    function showError(message) {
+        byId('rnaLoading').hidden = true;
+        byId('rnaErrorText').textContent = message || 'دریافت اطلاعات ناموفق بود. این صفحه فقط برای مدیر سامانه در دسترس است.';
+        byId('rnaError').hidden = false;
+    }
+
+    function load() {
+        var seq = ++state.seq;
+        byId('rnaLoading').hidden = false;
+        byId('rnaEmpty').hidden = true;
+        byId('rnaError').hidden = true;
+
+        var query = new URLSearchParams({ pageIndex: state.pageIndex, pageSize: PAGE_SIZE });
+        if (state.status) query.set('status', state.status);
+
+        ajaxGet('/ReleaseNote/Manage?' + query.toString(), function (result) {
+            if (seq !== state.seq) return;
+            if (!result || !result.success) { showError(result && result.message); return; }
+            var data = result.data;
+            // The last item of the last page may just have left the filter.
+            if (!data.releases.length && state.pageIndex > 0) { state.pageIndex--; load(); return; }
+            byId('rnaLoading').hidden = true;
+            var list = byId('rnaList');
+            list.textContent = '';
+            data.releases.forEach(function (release) { list.appendChild(renderDay(release)); });
+            byId('rnaEmpty').hidden = data.releases.length > 0;
+            byId('rnaPager').hidden = data.totalCount <= PAGE_SIZE;
+            byId('rnaPrev').disabled = state.pageIndex === 0;
+            byId('rnaNext').disabled = !data.hasNextPage;
+            byId('rnaPageInfo').textContent = 'صفحه ' + fa(state.pageIndex + 1) + ' از ' + fa(Math.max(1, Math.ceil(data.totalCount / PAGE_SIZE)));
+        }, function () {
+            if (seq === state.seq) showError();
+        }).catch(noop);
+    }
+
+    function hasUnsaved() { return !!root.querySelector('.rn-edit-item.rn-dirty'); }
+
+    function leaveEditsBehind() {
+        return !hasUnsaved() || window.confirm('تغییرات ذخیره‌نشده از بین می‌رود. ادامه می‌دهید؟');
+    }
+
+    root.addEventListener('input', function (event) {
+        var card = event.target.closest('.rn-edit-item');
+        if (card && event.target.hasAttribute('data-field')) card.classList.add('rn-dirty');
+    });
+    root.addEventListener('keydown', function (event) {
+        // Enter must not submit the master page's form.
+        if (event.key === 'Enter' && event.target.tagName === 'INPUT') event.preventDefault();
+    });
+
+    root.addEventListener('click', function (event) {
+        var target = event.target.closest('[data-action]');
+        if (!target) return;
+        var action = target.getAttribute('data-action');
+        var card = target.closest('.rn-edit-item');
+        var day = target.closest('.rn-day');
+
+        if (action === 'save') run(card);
+        else if (action === 'publish') run(card, setStatus([idOf(card)], 2));
+        else if (action === 'draft') run(null, setStatus([idOf(card)], 1));
+        else if (action === 'hide') run(null, setStatus([idOf(card)], 3));
+        else if (action === 'preview') togglePreview(day);
+        else if (action === 'publish-picked') {
+            var ids = picked(day).map(idOf);
+            if (!ids.length) { toastr.warning('موردی انتخاب نشده است'); return; }
+            run(null, setStatus(ids, 2));
+        } else if (action === 'publish-all') {
+            var drafts = Array.prototype.map.call(day.querySelectorAll('.rn-edit-item[data-status="1"]'), idOf);
+            if (!drafts.length) { toastr.warning('پیش‌نویسی برای انتشار نیست'); return; }
+            if (window.confirm(fa(drafts.length) + ' مورد برای همه مجموعه‌ها منتشر شود؟')) run(null, setStatus(drafts, 2));
+        } else if (action === 'merge') {
+            var chosen = picked(day).map(idOf);
+            if (chosen.length < 2) { toastr.warning('حداقل دو مورد را انتخاب کنید'); return; }
+            if (window.confirm('متن اولین مورد انتخاب‌شده می‌ماند و بقیه مخفی می‌شوند. ادغام شود؟'))
+                run(null, function () { return send('POST', '/ReleaseNote/Merge', { targetId: chosen[0], sourceIds: chosen.slice(1) }); });
+        }
+    });
+
+    byId('rnaStatuses').addEventListener('click', function (event) {
+        var chip = event.target.closest('[data-status]');
+        if (!chip || !leaveEditsBehind()) return;
+        state.status = chip.getAttribute('data-status');
+        state.pageIndex = 0;
+        Array.prototype.forEach.call(this.children, function (other) { other.setAttribute('aria-pressed', String(other === chip)); });
+        byId('rnaList').textContent = '';
+        load();
+    });
+    byId('rnaPrev').addEventListener('click', function () { if (leaveEditsBehind()) { state.pageIndex--; load(); } });
+    byId('rnaNext').addEventListener('click', function () { if (leaveEditsBehind()) { state.pageIndex++; load(); } });
+    byId('rnaRetry').addEventListener('click', load);
+    window.addEventListener('beforeunload', function (event) {
+        if (hasUnsaved()) { event.preventDefault(); event.returnValue = ''; }
+    });
+
+    document.addEventListener('DOMContentLoaded', function () {
+        document.title = 'مدیریت تازه‌ها';
+        load();
+    });
+})();
