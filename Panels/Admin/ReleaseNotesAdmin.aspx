@@ -5,19 +5,33 @@
 <meta charset="utf-8"/><meta http-equiv="Content-Type" content="text/html; charset=utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <title>مدیریت تازه‌ها | پنل مدیریت سامانه</title>
 <link rel="stylesheet" href="TenantCRM/tenant-crm.css?v=2"/>
-<link rel="stylesheet" href="../../assets/css/studio-v3/release-notes-v3.css?v=2"/>
+<link rel="stylesheet" href="../../assets/css/studio-v3/release-notes-v3.css?v=3"/>
 </head>
 <body class="crm-body">
 <main class="crm-shell">
- <header class="crm-top"><div class="crm-topline"><div><div class="crm-eyebrow">پنل مدیریت سامانه · اطلاع‌رسانی</div><h1>مدیریت تازه‌ها</h1><p>متن پیش‌نویس‌ها را ویرایش و منتشر کنید؛ موارد منتشرشده برای همه مجموعه‌ها دیده می‌شود</p></div></div></header>
+ <header class="crm-top"><div class="crm-topline"><div><div class="crm-eyebrow">پنل مدیریت سامانه · اطلاع‌رسانی</div><h1>مدیریت تازه‌ها</h1><p>تازه‌ها را بنویسید و منتشر کنید؛ موارد منتشرشده برای همه مجموعه‌ها دیده می‌شود</p></div></div></header>
  <nav class="crm-nav" aria-label="بخش‌های پنل"><a href="ManageTenants.aspx">مشتریان</a><a href="NewTenant.aspx">افزودن مشتری</a><a class="is-active" href="ReleaseNotesAdmin.aspx">تازه‌های سامانه</a><a href="#" data-logout onclick="return false">خروج</a></nav>
  <div id="releaseNotesAdminApp" class="rn-page" dir="rtl">
+            <section class="rn-panel" id="rnaNew" aria-labelledby="rnaNewHeading">
+                <div class="rn-day-head"><h2 id="rnaNewHeading">مورد جدید</h2></div>
+                <div class="rn-edit-grid rn-new-grid">
+                    <label class="rn-field rn-field-title"><span>عنوان</span><input type="text" id="rnaNewTitle" maxlength="200" placeholder="مثلاً امکان تنظیم ساعت ارسال پیامک یادآوری"/></label>
+                    <label class="rn-field"><span>دسته</span><select id="rnaNewCategory"><option value="1">امکانات جدید</option><option value="2">بهبودها</option><option value="3">رفع اشکال</option></select></label>
+                    <label class="rn-field"><span>بخش</span><input type="text" id="rnaNewArea" maxlength="50" list="rnaAreas" value="عمومی"/></label>
+                    <label class="rn-field rn-field-description"><span>توضیح (اختیاری)</span><textarea id="rnaNewDescription" maxlength="2000" rows="3"></textarea></label>
+                </div>
+                <div class="rn-actions rn-new-actions">
+                    <button type="button" class="rn-btn light" data-action="new-draft">ذخیره پیش‌نویس</button>
+                    <button type="button" class="rn-btn primary" data-action="new-publish">انتشار</button>
+                </div>
+            </section>
+
             <section class="rn-panel rn-filters" aria-label="فیلتر">
                 <div class="rn-chips" id="rnaStatuses" role="group" aria-label="وضعیت">
-                    <button type="button" class="rn-chip" data-status="1" aria-pressed="true">دارای پیش‌نویس</button>
+                    <button type="button" class="rn-chip" data-status="1" aria-pressed="false">دارای پیش‌نویس</button>
                     <button type="button" class="rn-chip" data-status="2" aria-pressed="false">دارای منتشرشده</button>
                     <button type="button" class="rn-chip" data-status="3" aria-pressed="false">دارای مخفی</button>
-                    <button type="button" class="rn-chip" data-status="" aria-pressed="false">همه</button>
+                    <button type="button" class="rn-chip" data-status="" aria-pressed="true">همه</button>
                 </div>
             </section>
 
@@ -30,7 +44,7 @@
             <div id="rnaList"></div>
 
             <div class="rn-loading" id="rnaLoading" role="status" hidden><span class="rn-spinner" aria-hidden="true"></span> در حال دریافت…</div>
-            <div class="rn-empty" id="rnaEmpty" hidden><strong>موردی وجود ندارد</strong><span>پیش‌نویس‌ها پس از هر استقرار به‌صورت خودکار ساخته می‌شوند.</span></div>
+            <div class="rn-empty" id="rnaEmpty" hidden><strong>موردی وجود ندارد</strong><span>اولین مورد را از فرم بالا ثبت کنید.</span></div>
             <div class="rn-alert" id="rnaError" role="alert" hidden><span id="rnaErrorText"></span><button type="button" class="rn-btn light" id="rnaRetry">تلاش دوباره</button></div>
             <div class="rn-pager" id="rnaPager" hidden>
                 <button type="button" class="rn-btn light" id="rnaPrev">قبلی</button>
@@ -42,5 +56,5 @@
 <div id="rnaToast" class="rn-toast" role="status" hidden></div>
 <script>window.TENANTCRM_DEMO=false;window.TENANTCRM_API_BASE='<%=Constants.BaseApiUrl%>';</script>
 <script charset="utf-8" src="TenantCRM/tenant-crm-common.js?v=2"></script>
-<script charset="utf-8" src="TenantCRM/release-notes-admin.js?v=1"></script>
+<script charset="utf-8" src="TenantCRM/release-notes-admin.js?v=2"></script>
 </body></html>

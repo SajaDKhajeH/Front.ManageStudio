@@ -130,14 +130,9 @@ using a tenant origin that exists in the `base.Tenant` table (the API resolves t
 - Before saying anything about what gets deployed, read the `exclude:` list in `.github/workflows/deploy.yml`; this summary and the
   trackers can lag behind it. Update them in the same change when the workflow changes.
 
-## Commit messages and release notes
-After each successful deploy, CI (`.github/workflows/release-notes.yml` + `.github/release-notes/release-notes.mjs`, identical in
-both repos) drafts release notes from the new commits. Staff read them on `ReleaseNotes.aspx` once a platform admin publishes them.
-- Write subjects as `type(scope): subject`. `chore|ci|docs|test|build|style|refactor` are left out; the scope picks the area.
-- Add a body line `Release-Note: <متن فارسی برای کاربران>` to set the wording staff will see; without it the draft is the raw subject.
-- Add `Release-Note: skip` to keep a commit out entirely. Use it for security fixes.
-
-Server and secret setup is described in `../backend/CLAUDE.md`.
+## Release notes («تازه‌ها»)
+Written by hand on `Panels/Admin/ReleaseNotesAdmin.aspx` (platform admins) and read on `ReleaseNotes.aspx` (all staff); see
+`../backend/CLAUDE.md`.
 
 ## Working rules for agents
 - Read only the files related to the current tracker item (`grep` first; MasPage.Master and the big pages are huge).

@@ -107,4 +107,4 @@ Verification (2026-11-16): `aspnet_compiler` exit 0 after the page deletion; bac
 
 
 ## Release notes feature (2026-12-07)
-`ReleaseNotes.aspx` (all staff, header icon), `Panels/Admin/ReleaseNotesAdmin.aspx` and tenant create/edit in `Panels/Admin/` (platform accounts, `Login.aspx?admin=1`), CI job `release-notes.yml`. `aspnet_compiler` clean; layouts checked with stubbed data. Pending: browser check in a real session (incl. the header icon on a phone). Deploy the backend first.
+`ReleaseNotes.aspx` (all staff, header icon), `Panels/Admin/ReleaseNotesAdmin.aspx` (items are written there by hand since 2026-12-08; no CI job) and tenant create/edit in `Panels/Admin/` (platform accounts, `Login.aspx?admin=1`). `aspnet_compiler` clean; layouts checked with stubbed data. Pending: browser check in a real session (incl. the header icon on a phone). Deploy the backend first.
