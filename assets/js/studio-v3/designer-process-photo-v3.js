@@ -181,7 +181,7 @@
             };
             if (photoCache.has(projectId)) {show(photoCache.get(projectId));return;}
             ajaxGet('/Project/GetPhotos?ProjectId=' + encodeURIComponent(projectId), res => {
-                if (!res || !res.success) {box.textContent='دریافت کد عکس‌ها ناموفق بود.';return;}
+                if (!res || !res.success) { box.textContent = res?.message || 'دریافت کد عکس‌ها ناموفق بود.'; return; }
                 const photos=Array.isArray(res.data)?res.data:[];
                 photoCache.set(projectId, photos);show(photos);
             }, () => {box.textContent='ارتباط برای دریافت کد عکس‌ها برقرار نشد.';});
