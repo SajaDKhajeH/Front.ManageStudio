@@ -32,6 +32,14 @@
     <link href="assets/css/loyalty-bridge.css?v=2" rel="stylesheet" />
     <link href="assets/css/loyalty-shared-v2.css?v=2" rel="stylesheet" />
     <style>
+        #appointmentModal #turn_BookingDetails {text-align:right;align-items:start;margin-top:10px}
+        #appointmentModal #turn_BookingDetails label {display:block;font-weight:700;margin-bottom:6px}
+        #appointmentModal #turn_BookingDetails select {width:100%;min-height:44px;min-width:0}
+        #appointmentModal #turn_BookingDetails [hidden] {display:none!important}
+        #appointmentModal #turn_BookingDetails small:empty {display:none!important}
+        @media(max-width:767.98px) {#appointmentModal #turn_BookingDetails select {font-size:16px}}
+    </style>
+    <style>
         @font-face {
             font-family: 'ISW';
             src: url('assets/Fonts/IRANSANSWEB.TTF');
@@ -4115,8 +4123,17 @@
                             </div>
                         </div>
                     </div>
-                    <div class="row mb-3" id="turn_BookingMethodRow" hidden style="display:none">
-                        <div class="col-12"><label for="turn_BookingMethod">طریقه نوبت‌گیری</label><select id="turn_BookingMethod" class="form-select"><option value="">انتخاب کنید...</option></select></div>
+                    <div class="row g-3 mb-3" id="turn_BookingDetails">
+                        <div class="col-12 col-md-6" id="turn_BookingMethodRow">
+                            <label for="turn_BookingMethod" class="form-label">طریقه نوبت‌گیری</label>
+                            <select id="turn_BookingMethod" class="form-select" disabled><option value="">انتخاب کنید...</option></select>
+                            <small id="turn_BookingMethodHint" class="text-muted d-block mt-1"></small>
+                        </div>
+                        <div class="col-12 col-md-6" id="turn_MinimumPhotoRow" hidden style="display:none">
+                            <label for="turn_MinimumPhotoCount" class="form-label">حداقل تعداد عکس</label>
+                            <select id="turn_MinimumPhotoCount" class="form-select" disabled><option value="">تعیین نشده</option></select>
+                            <small id="turn_MinimumPhotoHint" class="text-muted d-block mt-1"></small>
+                        </div>
                     </div>
                     <label for="turn_desc">توضیحات</label>
                     <textarea style="margin: 3px" placeholder="توضیحات" class="form-control" id="turn_desc"></textarea>
@@ -5253,18 +5270,93 @@
         var btn_AddEditRequeest = "btn_AddEditRequeest";
         // باز کردن مدال
         let turnSaveSuccessAction = null;
-        async function openModalTurn(id = 0, time = "", date = "", turnType = "", desc = "", photographerId = 0, duration = 0, hallId = 0, projectId = 0, familyId = 0, fromProject = false, successAction = null, hideHall = false, presetProjectTypeId = null, requiredGetDeposit = true) {
+        // Shared appointment metadata. New API fields are used only when the server advertises support.
+        let turnExtraReady = false;
+        let turnOpenSequence = 0;
+        function turnHasValue(source, key) { return source != null && Object.prototype.hasOwnProperty.call(source, key) && source[key] !== undefined; }
+        function turnResetExtraFields() {
+            turnExtraReady = false;
+            const method = document.getElementById('turn_BookingMethod');
+            method.replaceChildren(new Option('انتخاب کنید...', '')); method.disabled = true;
+            document.getElementById('turn_BookingMethodRow').classList.remove('col-md-6');
+            const count = document.getElementById('turn_MinimumPhotoCount');
+            count.replaceChildren(new Option('تعیین نشده', ''));
+            for (let i=1; i<=50; i++) count.add(new Option(i.toLocaleString('fa-IR'), String(i)));
+            count.value = ''; count.disabled = true;
+            const row = document.getElementById('turn_MinimumPhotoRow'); row.hidden = true; row.style.display = 'none';
+            for (const id of ['turn_BookingMethodHint','turn_MinimumPhotoHint']) document.getElementById(id).textContent = 'در حال دریافت تنظیمات…';
+        }
+        function turnApplyExtraFields(defaults, id, source) {
+            const isNew = !id || id == 0;
+            const method = document.getElementById('turn_BookingMethod');
+            const methodHint = document.getElementById('turn_BookingMethodHint');
+            const hasMethods = Array.isArray(defaults?.bookingMethods);
+            const knownMethod = turnHasValue(source,'bookingMethodId');
+            if (hasMethods) {
+                defaults.bookingMethods.forEach(item => { if (item && item.id != null && typeof item.title === 'string' && !Array.from(method.options).some(o=>o.value===String(item.id))) method.add(new Option(item.title,String(item.id))); });
+                // Use real lookup IDs only. Phone is the fallback for a NEW booking if no default is configured.
+                const phone = defaults.bookingMethods.find(item => item && item.id != null && /^(تلفنی|تماس تلفنی|phone|telephone)$/i.test(String(item.title || '').trim().replace(/ي/g,'ی').replace(/ك/g,'ک')));
+                const configured = defaults.defaultBookingMethodId;
+                const value = knownMethod ? source.bookingMethodId : isNew ? (configured != null && configured !== '' && configured !== 0 && configured !== '0' ? configured : phone?.id ?? null) : null;
+                const validLookup = value != null && Array.from(method.options).some(o=>o.value===String(value));
+                if (knownMethod && value != null && !validLookup) method.add(new Option('مقدار قبلی (خارج از فهرست فعلی)',String(value)));
+                method.value = value == null ? '' : String(value);
+                method.disabled = method.options.length <= 1 || (!isNew && !knownMethod);
+            }
+            methodHint.textContent = method.disabled ? 'اطلاعات طریقه نوبت‌گیری دریافت نشده است.' : '';
+            document.getElementById('turn_BookingMethodRow').classList.toggle('col-md-6', defaults?.showMinimumPhotoCount === true);
+            const row = document.getElementById('turn_MinimumPhotoRow'), count = document.getElementById('turn_MinimumPhotoCount');
+            const shown = defaults?.showMinimumPhotoCount === true;
+            row.hidden = !shown; row.style.display = shown ? '' : 'none';
+            const knownCount = turnHasValue(source,'minimumPhotoCount');
+            const oldCount = knownCount ? source.minimumPhotoCount : null;
+            const valid = oldCount == null || (Number.isInteger(Number(oldCount)) && Number(oldCount)>=1 && Number(oldCount)<=50);
+            if (!valid) count.add(new Option('مقدار قبلی: '+String(oldCount),String(oldCount)));
+            count.value = oldCount == null ? '' : String(oldCount);
+            count.disabled = !shown || (!isNew && !knownCount) || !valid;
+            document.getElementById('turn_MinimumPhotoHint').textContent = count.disabled && shown ? 'مقدار قبلی قابل تغییر نیست تا اطلاعات معتبر دریافت شود.' : '';
+            turnExtraReady = true;
+        }
+        function turnAppendExtraFields(command) {
+            if (!turnExtraReady) throw new Error('تنظیمات نوبت هنوز بارگذاری نشده است.');
+            const method = document.getElementById('turn_BookingMethod');
+            const count = document.getElementById('turn_MinimumPhotoCount');
+            if (!method.disabled) command.bookingMethodId = method.value || null;
+            if (!count.disabled && !document.getElementById('turn_MinimumPhotoRow').hidden) {
+                const n = count.value === '' ? null : Number(count.value);
+                if (n !== null && (!Number.isInteger(n) || n<1 || n>50)) throw new Error('حداقل تعداد عکس باید بین ۱ تا ۵۰ باشد.');
+                command.minimumPhotoCount = n;
+            }
+            return command;
+        }
+
+        async function turnGetBookingDefaults(formDefaults) {
+            const result = Object.assign({}, formDefaults || {});
+            const hasOwn = key => Object.prototype.hasOwnProperty.call(result, key) && result[key] !== undefined;
+            if (Array.isArray(result.bookingMethods) && result.bookingMethods.length > 0 && hasOwn('defaultBookingMethodId') && typeof result.showMinimumPhotoCount === 'boolean') return result;
+            try {
+                const response = await ajaxAuthCall('GET', '/Setting/StudioSettings', undefined);
+                if (!response?.success) return result;
+                const data = response.data;
+                const appointment = data?.settings?.appointment;
+                if ((!Array.isArray(result.bookingMethods) || result.bookingMethods.length === 0) && Array.isArray(data?.bookingMethods)) result.bookingMethods = data.bookingMethods;
+                if (!hasOwn('defaultBookingMethodId') && appointment && Object.prototype.hasOwnProperty.call(appointment,'defaultBookingMethodId')) result.defaultBookingMethodId = appointment.defaultBookingMethodId;
+                if (typeof result.showMinimumPhotoCount !== 'boolean' && typeof appointment?.showMinimumPhotoCount === 'boolean') result.showMinimumPhotoCount = appointment.showMinimumPhotoCount;
+            } catch (error) { /* Keep known defaults; never invent lookup IDs or visibility. */ }
+            return result;
+        }
+
+        async function openModalTurn(id = 0, time = "", date = "", turnType = "", desc = "", photographerId = 0, duration = 0, hallId = 0, projectId = 0, familyId = 0, fromProject = false, successAction = null, hideHall = false, presetProjectTypeId = null, requiredGetDeposit = true, appointmentDetails = null) {
             if (id == 0) {
                 document.getElementById("header_modalSetRequest").textContent = "ثبت نوبت";
             }
             turnSaveSuccessAction = successAction;
-            const bookingMethodRow = document.getElementById('turn_BookingMethodRow');
-            const bookingMethodSelect = document.getElementById('turn_BookingMethod');
-            bookingMethodRow.hidden = true; bookingMethodRow.style.display = 'none';
-            bookingMethodSelect.textContent = '';
-            bookingMethodSelect.add(new Option('انتخاب کنید...', ''));
+            const sequence = ++turnOpenSequence;
+            turnResetExtraFields();
             await fillScheduleCmbs();
+            if (sequence !== turnOpenSequence) return;
             requestIdForEditTurnDate_A_Time = id;
+            if (hallId) masterPageHallId = hallId;
             btnAddEdit_ChangeDisable(btn_AddEditRequeest, false);
             document.getElementById("appointmentModal").style.display = "flex";
 
@@ -5285,23 +5377,14 @@
             document.getElementById("turn_RequiredGetDeposit").checked = requiredGetDeposit;
             document.getElementById("turn_RequiredGetDeposit").disabled = false;
 
-            // Settings.aspx defaults, new appointments only (editing keeps the stored values).
+            // Load current studio preferences for both registration and editing; never replace saved edit values with defaults.
+            const formDefaults = await getFormDefaultsAsync();
+            if (sequence !== turnOpenSequence) return;
+            const bookingDefaults = await turnGetBookingDefaults(formDefaults);
+            if (sequence !== turnOpenSequence) return;
+            turnApplyExtraFields(bookingDefaults, id, appointmentDetails);
             if (!id || id == 0) {
-                const formDefaults = await getFormDefaultsAsync();
                 if (formDefaults) {
-                    // Only new ordinary appointments; never overwrite a stored method during edit/transfer.
-                    // The dashboard's separate copy flow is kept unchanged until its backend contract is confirmed.
-                    if (!document.getElementById('appointmentModal').classList.contains('st2-destination-modal') &&
-                        Object.prototype.hasOwnProperty.call(formDefaults, 'defaultBookingMethodId') && Array.isArray(formDefaults.bookingMethods)) {
-                        formDefaults.bookingMethods.forEach(function(item) {
-                            if (item && item.id != null && typeof item.title === 'string') bookingMethodSelect.add(new Option(item.title, String(item.id)));
-                        });
-                        if (bookingMethodSelect.options.length > 1) {
-                            const wanted = formDefaults.defaultBookingMethodId;
-                            bookingMethodSelect.value = wanted != null && Array.from(bookingMethodSelect.options).some(o => o.value === String(wanted)) ? String(wanted) : '';
-                            bookingMethodRow.hidden = false; bookingMethodRow.style.display = '';
-                        }
-                    }
                     if ((!duration || duration == 0) && formDefaults.defaultDurationMinutes > 0) {
                         document.getElementById("turn_Duration").value = String(formDefaults.defaultDurationMinutes);
                     }
@@ -5330,15 +5413,16 @@
             updateEndTime();
         };
 
-        function updateTurn(requestId, time, date, title, turnid, desc, photographerId, duration, hallId, projectId, familyId, fromProject = false, defaultDepositAmount = 0, successAction = null) {
+        function updateTurn(requestId, time, date, title, turnid, desc, photographerId, duration, hallId, projectId, familyId, fromProject = false, defaultDepositAmount = 0, successAction = null, appointmentDetails = null) {
             document.getElementById("btnEditRequestModal").click();
-            openModalTurn(requestId, time, date, turnid, desc, photographerId, duration, hallId, projectId, familyId, fromProject, successAction, false, null, defaultDepositAmount);
+            openModalTurn(requestId, time, date, turnid, desc, photographerId, duration, hallId, projectId, familyId, fromProject, successAction, false, null, defaultDepositAmount, appointmentDetails);
             document.getElementById("div_Family_For_Request").style.display = "none";
             document.getElementById("header_modalSetRequest").textContent = "اصلاح نوبت مشتری " + title;
         };
 
         // بستن مدال
         function closeModalRequest() {
+            ++turnOpenSequence; turnExtraReady = false;
             $('#appointmentModal').modal('hide');
             requestIdForEditTurnDate_A_Time = 0;
         };
@@ -5399,6 +5483,7 @@
         // ذخیره نوبت
         let masterPageHallId;
         function saveAppointment(button, openGetDeposit = 0) {
+            if (!turnExtraReady) { toastr.warning('ابتدا منتظر دریافت تنظیمات نوبت بمانید.'); return; }
 
             const turn_Date = document.getElementById("turn_Date").value;
             const turn_Time = document.getElementById("turn_Time").value;
@@ -5456,10 +5541,8 @@
                 projectId: turn_project || null,
                 requiredGetDeposit: requiredGetDeposit
             };
-            if ((!requestIdForEditTurnDate_A_Time || requestIdForEditTurnDate_A_Time == 0) && !document.getElementById('turn_BookingMethodRow').hidden) {
-                const selectedMethod = document.getElementById('turn_BookingMethod').value;
-                createScheduleCommand.bookingMethodId = selectedMethod || null;
-            }
+            try { turnAppendExtraFields(createScheduleCommand); }
+            catch (e) { setEnable(); toastr.warning(e.message); return; }
             let isInsert = true;
             let method = 'POST';
             let route = '/Schedule/Create';

@@ -469,3 +469,22 @@ body .st2-action-confirm::backdrop {background:#18243d66;}
  #st2Root .st2-hall-counts-status{text-align:right}
 }
 @media(max-width:380px){#st2Root .st2-hall-count i{display:none}#st2Root .st2-hall-count{font-size:10px}#st2Root .st2-hall-count b{font-size:15px}}
+
+
+/* V9 — cancelled appointments; isolated from the active timeline and capacity calculations. */
+#st2Root #timeslotsContainer[hidden],#st2Root #st2CanceledPanel[hidden]{display:none!important}
+#st2Root .st2-canceled-panel{padding:16px;background:#fff;min-width:0}
+#st2Root .st2-canceled-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+#st2Root .st2-canceled-head strong{font-size:15px;color:#253650}
+#st2Root .st2-canceled-head p{font-size:12px;color:#64748b;line-height:1.9;margin-top:4px}
+#st2Root #st2CanceledList{display:grid;gap:9px}
+#st2Root .st2-canceled-card{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px;background:#f8fafc;border:1px solid #e0e6ee;border-right:3px solid #a8b2c2;border-radius:12px;min-width:0}
+#st2Root .st2-canceled-details{display:flex;align-items:flex-start;flex-direction:column;gap:5px;min-width:0;overflow-wrap:anywhere;text-align:right}
+#st2Root .st2-canceled-details strong{color:#27364e;font-size:14px}
+#st2Root .st2-canceled-details>span:not(.st2-canceled-tag),#st2Root .st2-canceled-details small{color:#65748b;font-size:12px}
+#st2Root .st2-canceled-tag{display:inline-flex;background:#fce9eb;color:#9b3546;border-radius:7px;padding:4px 8px;font-size:11px;font-weight:700}
+#st2Root .st2-restore-btn{border:1px solid #c5d9f6;background:#edf4ff;color:#2454a0;min-height:44px;border-radius:9px;padding:8px 13px;cursor:pointer;font:inherit;font-size:12px;font-weight:700;flex-shrink:0}
+#st2Root .st2-restore-btn:disabled{opacity:.55;cursor:not-allowed}
+#st2Root .st2-canceled-message{padding:24px 12px;background:#f8fafc;border-radius:10px;text-align:center;color:#65748b;font-size:13px;line-height:1.9}
+#st2Root .st2-canceled-message.is-error{color:#a93e4b;background:#fff1f2}
+@media(max-width:575.98px){#st2Root .st2-slot-filter{grid-template-columns:repeat(3,minmax(0,1fr))}#st2Root .st2-slot-filter button{min-height:44px;white-space:normal}#st2Root .st2-canceled-panel{padding:10px}#st2Root .st2-canceled-card{flex-direction:column;align-items:stretch;padding:12px}#st2Root .st2-canceled-card .st2-restore-btn{width:100%}}

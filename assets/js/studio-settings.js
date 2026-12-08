@@ -43,6 +43,14 @@
     var bookingMethods = [], bookingMethodsReady = false;
     var bookingEditable = false, roleEditable = false, roleLookupReady = false, roleLookupError = false;
     var teamRoles = [], teamRoleDraft = null;
+    var projectSections = [
+        { key: 'team', id: 'ssShowProjectTeam', title: 'تیم اجرایی' },
+        { key: 'photo', id: 'ssShowProjectPhoto', title: 'عکس‌ها' },
+        { key: 'video', id: 'ssShowProjectVideo', title: 'فیلم‌ها' },
+        { key: 'album', id: 'ssShowProjectAlbum', title: 'اطلاعات آلبوم' },
+        { key: 'equipment', id: 'ssShowProjectEquipment', title: 'تجهیزات استفاده شده' }
+    ];
+    var minimumPhotoEditable = false, projectVisibilityEditable = false;
     // Same role names as TEAM_FRONT_INFO in project-registration.js. IDs and titles are from the existing API.
     var teamRoleKeys = ['Photographer','Videographer','Editor','Designer','Secretary','Helishot','Crane'];
     function demoLoyalty() { return !!(window.StudioLoyaltyConfig && window.StudioLoyaltyConfig.demo === true); }
@@ -141,6 +149,43 @@
     function validRoleOrder(order) {
         return Array.isArray(order) && order.every(function (id) { return id != null && validDefaultId(id); }) && new Set(order.map(String)).size === order.length;
     }
+    function supportsMinimumPhoto(settings) {
+        return !!settings.appointment && typeof settings.appointment.showMinimumPhotoCount === 'boolean';
+    }
+    function supportsProjectVisibility(settings) {
+        var flags = settings.projectRegistration && settings.projectRegistration.visibleTimeSections;
+        return !!flags && projectSections.every(function (s) { return hasOwn(flags, s.key) && typeof flags[s.key] === 'boolean'; });
+    }
+    function updateVisibilityLabels() {
+        var min = byId('ssShowMinimumPhotoCount');
+        byId('ssShowMinimumPhotoCountLabel').textContent = min.checked ? 'نمایش' : 'مخفی';
+        min.closest('.ss-switch-row').classList.toggle('ss-off', !min.checked);
+        var preview = byId('ssProjectVisibilityPreview'), count = 0;
+        preview.textContent = '';
+        projectSections.forEach(function (section) {
+            var input = byId(section.id);
+            byId(section.id + 'Label').textContent = input.checked ? 'نمایش' : 'مخفی';
+            input.closest('.ss-switch-row').classList.toggle('ss-off', !input.checked);
+            if (input.checked) { var chip = document.createElement('span'); chip.textContent = section.title; preview.appendChild(chip); count++; }
+        });
+        if (!count) { var empty = document.createElement('span'); empty.textContent = 'هیچ‌یک از بخش‌های اختیاری نمایش داده نمی‌شود.'; preview.appendChild(empty); }
+        byId('ssVisibleSectionCount').textContent = count.toLocaleString('fa-IR') + ' از ۵ بخش';
+    }
+    function fillVisibility(settings) {
+        minimumPhotoEditable = loaded && supportsMinimumPhoto(settings);
+        projectVisibilityEditable = loaded && supportsProjectVisibility(settings);
+        byId('ssShowMinimumPhotoCount').checked = supportsMinimumPhoto(settings) ? settings.appointment.showMinimumPhotoCount : false;
+        var flags = settings.projectRegistration && settings.projectRegistration.visibleTimeSections;
+        projectSections.forEach(function (section) { byId(section.id).checked = flags && typeof flags[section.key] === 'boolean' ? flags[section.key] : true; });
+        byId('ssMinimumPhotoStatus').textContent = minimumPhotoEditable ? 'پس از ذخیره و اتصال مدال نوبت، در باز شدن بعدی اعمال می‌شود.' : !loaded ? 'پیش‌فرض: مخفی؛ در انتظار دریافت تنظیمات.' : 'API تنظیمات هنوز از این گزینه پشتیبانی نمی‌کند؛ پیش‌فرض مخفی است.';
+        var status = byId('ssProjectVisibilityStatus');
+        status.className = 'ss-alert ss-alert-' + (projectVisibilityEditable ? 'success' : 'info');
+        status.textContent = projectVisibilityEditable ? 'این گزینه‌ها مستقل از فعال بودن بخش‌ها در هر تایم هستند.' : !loaded ? 'پیش‌فرض: نمایش همه بخش‌ها؛ در انتظار دریافت تنظیمات.' : 'برای ذخیره این گزینه‌ها، API باید از هر پنج تنظیم نمایش پشتیبانی کند. سایر تنظیمات قابل ذخیره هستند.';
+        updateVisibilityLabels();
+    }
+    function sameVisibility(a, b) {
+        return supportsProjectVisibility(a) && supportsProjectVisibility(b) && projectSections.every(function (s) { return a.projectRegistration.visibleTimeSections[s.key] === b.projectRegistration.visibleTimeSections[s.key]; });
+    }
     function supportsBooking(settings) { return hasOwn(settings.appointment, 'defaultBookingMethodId') && validDefaultId(settings.appointment.defaultBookingMethodId); }
     function supportsRoles(settings) { return !!settings.projectRegistration && validRoleOrder(settings.projectRegistration.teamRoleOrder); }
     function setBookingLookups(data) {
@@ -221,6 +266,12 @@
         });
         if (bookingEditable) result.appointment.defaultBookingMethodId = optionValue('ssBookingMethod', bookingMethods, savedState.appointment.defaultBookingMethodId);
         if (roleEditable && teamRoleDraft !== null) result.projectRegistration = Object.assign({}, savedState.projectRegistration, { teamRoleOrder: teamRoleDraft.slice() });
+        if (minimumPhotoEditable) result.appointment.showMinimumPhotoCount = byId('ssShowMinimumPhotoCount').checked;
+        if (projectVisibilityEditable) {
+            var visibility = Object.assign({}, savedState.projectRegistration.visibleTimeSections);
+            projectSections.forEach(function (section) { visibility[section.key] = byId(section.id).checked; });
+            result.projectRegistration = Object.assign({}, savedState.projectRegistration, result.projectRegistration || {}, { visibleTimeSections: visibility });
+        }
         if (loyaltyFlagSupported && !demoLoyalty()) result.loyaltyClubEnabled = !!byId('ssLoyaltyEnabled').checked;
         return Object.assign({}, savedState, result, {
             financial: Object.assign({}, savedState.financial, result.financial),
@@ -274,6 +325,7 @@
         updatePaymentProfilesUI(f);
         teamRoleDraft = null;
         updateNewSettingsUI(settings);
+        fillVisibility(settings);
         renderOrder();
         updateToggleLabels();
         updateSaveStatus();
@@ -322,6 +374,9 @@
             [profile.online, profile.inPerson].forEach(function (id) { byId(id).disabled = busy || !loaded || !paymentTabsSupported; });
         });
         byId('ssBookingMethod').disabled = busy || !bookingEditable;
+        byId('ssShowMinimumPhotoCount').disabled = busy || !minimumPhotoEditable;
+        byId('ssProjectVisibilityReset').disabled = busy || !projectVisibilityEditable;
+        projectSections.forEach(function (section) { byId(section.id).disabled = busy || !projectVisibilityEditable; });
         byId('ssTeamRoleReset').disabled = busy || !roleEditable;
         byId('ssTeamRoleOrder').querySelectorAll('button[data-role-move]').forEach(function(button) { button.disabled = busy || !roleEditable || button.dataset.boundary === 'true'; });
     }
@@ -395,6 +450,13 @@
                 fillForm(savedState);
                 throw new Error('سرور تنظیمات جدید نوبت‌گیری یا ترتیب نقش‌ها را تأیید نکرد؛ اطلاعات برگشتی نمایش داده شد.');
             }
+            if ((minimumPhotoEditable && (!supportsMinimumPhoto(data) || settings.appointment.showMinimumPhotoCount !== data.appointment.showMinimumPhotoCount)) ||
+                (projectVisibilityEditable && !sameVisibility(settings, data))) {
+                savedState = clone(data); serverVersion = result.data.version == null ? null : result.data.version;
+                if (hasOwn(result.data, 'bookingMethods')) setBookingLookups(result.data);
+                fillForm(savedState);
+                throw new Error('سرور تنظیمات نمایش فیلد نوبت یا بخش‌های پروژه را تأیید نکرد؛ اطلاعات برگشتی نمایش داده شد.');
+            }
             if (hasOwn(result.data, 'bookingMethods')) setBookingLookups(result.data);
             if (loyaltyFlagSupported && data.loyaltyClubEnabled !== settings.loyaltyClubEnabled) {
                 throw new Error('سرور تغییر فعال‌سازی باشگاه را تأیید نکرد؛ وضعیت را دوباره دریافت کنید.');
@@ -417,6 +479,7 @@
     }
     function onFieldChanged() {
         updateToggleLabels();
+        updateVisibilityLabels();
         byId('ssLoyaltyEnabledLabel').textContent = byId('ssLoyaltyEnabled').checked ? 'فعال' : 'غیرفعال';
         updateSaveStatus();
     }
@@ -436,6 +499,13 @@
         });
     });
     byId('ssBookingMethod').addEventListener('change', onFieldChanged);
+    byId('ssShowMinimumPhotoCount').addEventListener('change', onFieldChanged);
+    projectSections.forEach(function (section) { byId(section.id).addEventListener('change', onFieldChanged); });
+    byId('ssProjectVisibilityReset').addEventListener('click', function () {
+        if (busy || !projectVisibilityEditable) return;
+        projectSections.forEach(function (section) { byId(section.id).checked = true; });
+        onFieldChanged();
+    });
     byId('ssTeamRoleOrder').addEventListener('click', function(e) {
         var button = e.target.closest('button[data-role-move]'); if (!button || button.disabled || busy || !roleEditable) return;
         var order = effectiveRoles(teamRoleDraft === null ? savedState.projectRegistration.teamRoleOrder : teamRoleDraft).map(function(role) { return role.id; });

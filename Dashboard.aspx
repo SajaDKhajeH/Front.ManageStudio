@@ -4,7 +4,7 @@
     <%--<link href="assets/css/cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/all.min.css" rel="stylesheet" />--%>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link href="assets/css/studio-v2/dashboard-base-scoped.css?v=3" rel="stylesheet" />
-    <link href="assets/css/studio-v2/dashboard-studio-v2.css?v=8" rel="stylesheet" />
+    <link href="assets/css/studio-v2/dashboard-studio-v2.css?v=9" rel="stylesheet" />
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="Server">
     <div class="st2-root" id="st2Root" dir="rtl">
@@ -214,10 +214,15 @@
                     <div class="st2-slot-filter" role="group" aria-label="فیلتر نوبت‌ها">
                         <button type="button" id="st2ShowAll" aria-pressed="true">همه نوبت‌ها</button>
                         <button type="button" id="st2ShowFree" aria-pressed="false"><i class="fa-regular fa-clock" aria-hidden="true"></i> فقط نوبت‌های خالی</button>
+                        <button type="button" id="st2ShowCanceled" aria-pressed="false"><i class="fa-solid fa-ban" aria-hidden="true"></i> نوبت‌های کنسل‌شده</button>
                     </div>
                     <span id="st2SlotFilterStatus" aria-live="polite"></span>
                 </div>
                 <div class="timeslots-container" id="timeslotsContainer"></div>
+                <section id="st2CanceledPanel" class="st2-canceled-panel" hidden aria-label="نوبت‌های کنسل‌شده">
+                    <div class="st2-canceled-head"><div><strong>نوبت‌های کنسل‌شده</strong><p>این نوبت‌ها ظرفیت سالن را اشغال نمی‌کنند. برای فعال‌سازی دوباره، «بازگردانی نوبت» را بزنید.</p></div><button type="button" id="st2ReloadCanceled" class="st2-restore-btn">به‌روزرسانی</button></div>
+                    <div id="st2CanceledList" aria-live="polite"></div>
+                </section>
                 <div id="st2NoFree" class="st2-no-free" hidden role="status">در این روز و سالن، نوبت خالی قابل انتخاب وجود ندارد.</div>
             </div>
 
@@ -1090,7 +1095,8 @@
                 a.familyId || 0,
                 false,
                 a.requiredGetDeposit,
-                showSchedulesAsync
+                showSchedulesAsync,
+                a
             );
         }
 
@@ -1520,7 +1526,7 @@
                     return;
                 }
                 const days = res.data.days;
-                daySchedulesForAllHalls = (days || []).map(x => ({
+                daySchedulesForAllHalls = (days || []).filter(x => x.isCanceled !== true).map(x => ({
                     id: x.id,
                     client: x.family.title,
                     typeLabel: x.projectType.title,
@@ -1535,7 +1541,9 @@
                     photographerId: x.photographerId,
                     familyId: x.family.id,
                     PaidPrice: x.scheduleDepositPaidPrice,
-                    requiredGetDeposit: x.requiredGetDeposit
+                    requiredGetDeposit: x.requiredGetDeposit,
+                    bookingMethodId: x.bookingMethodId,
+                    minimumPhotoCount: x.minimumPhotoCount
                 }));
                 daySchedules = daySchedulesForAllHalls
                     .filter(x => String(x.hallId) === String(hallId));
@@ -2862,7 +2870,7 @@
                             reject(new Error(res?.message || 'اطلاعات نوبت‌های روز دریافت نشد'));
                             return;
                         }
-                        resolve(res.data.days.filter(x => Number(x.hall?.id) === Number(context.hallId)).map(x => ({
+                        resolve(res.data.days.filter(x => x.isCanceled !== true && Number(x.hall?.id) === Number(context.hallId)).map(x => ({
                             id: Number(x.id) || 0,
                             client: String(x.family?.title || 'بدون عنوان مشتری'),
                             familyId: Number(x.family?.id) || 0,
@@ -3009,6 +3017,6 @@
 <script src="assets/js/studio-v2/family-selector-options.js?v=2"></script>
 <script src="assets/js/studio-v2/family-title-priority.js?v=2"></script>
 <script src="assets/js/studio-v2/dashboard-studio-v2.js?v=3"></script>
-<script defer src="assets/js/studio-v2/dashboard-booking-actions.js?v=4"></script>
+<script defer src="assets/js/studio-v2/dashboard-booking-actions.js?v=5"></script>
 </asp:Content>
 

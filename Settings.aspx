@@ -1,6 +1,6 @@
 ﻿<%@ Page Language="C#" AutoEventWireup="true" MasterPageFile="~/MasPage.Master" ResponseEncoding="utf-8" %>
 <asp:Content ID="SettingsPageContent" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
-    <link rel="stylesheet" type="text/css" href="<%= ResolveUrl("~/assets/css/studio-settings.css") %>?v=<%=Constants.Version%>" />
+    <link rel="stylesheet" type="text/css" href="<%= ResolveUrl("~/assets/css/studio-settings.css") %>?v=<%=Constants.Version%>&amp;fix=settings4" />
 
     <style>
         #studioSettingsRoot button.ss-nav-link { width: 100%; border: 0; background: transparent; text-align: right; font-family: inherit; }
@@ -112,11 +112,30 @@
                         <div class="ss-field"><div class="ss-field-copy"><label for="ssBookingMethod">طریقه نوبت‌گیری پیش‌فرض</label><p>روش دریافت نوبت مشتری را برای ثبت نوبت جدید مشخص کنید. این مقدار فقط یک پیش‌فرض است و کاربر می‌تواند آن را تغییر دهد.</p></div><div class="ss-control-col"><div class="ss-select-wrap"><select id="ssBookingMethod" disabled><option value="">بدون پیش‌فرض (انتخاب دستی)</option></select></div><small id="ssBookingMethodStatus" role="status">در حال دریافت تنظیمات...</small></div></div>
                         <div class="ss-divider"></div>
                         <div class="ss-field"><div class="ss-field-copy"><label for="ssRequireDeposit">پرداخت بیعانه الزامی باشد؟</label><p>هنگام ثبت نوبت، اگر این گزینه فعال باشد، ثبت نهایی بدون رعایت شرط پرداخت بیعانه مجاز نباشد. شرط باید در بک‌اند هم کنترل شود.</p></div><div class="ss-control-col"><label class="ss-switch-row" for="ssRequireDeposit"><span id="ssRequireDepositLabel">فعال</span><span class="ss-switch"><input id="ssRequireDeposit" type="checkbox" checked /><span class="ss-slider"></span></span></label><small>این گزینه مستقل از «مبلغ پیش‌فرض بیعانه» است.</small></div></div>
+                        <div class="ss-divider"></div>
+                        <div class="ss-field">
+                            <div class="ss-field-copy"><label for="ssShowMinimumPhotoCount">نمایش فیلد حداقل تعداد عکس</label><p>در صورت فعال بودن، فیلد عددی «حداقل تعداد عکس» در مدال ثبت و ویرایش نوبت نمایش داده می‌شود. در حالت پیش‌فرض نمایش داده نمی‌شود.</p></div>
+                            <div class="ss-control-col"><label class="ss-switch-row ss-off" for="ssShowMinimumPhotoCount"><span id="ssShowMinimumPhotoCountLabel">مخفی</span><span class="ss-switch"><input id="ssShowMinimumPhotoCount" type="checkbox" disabled aria-describedby="ssMinimumPhotoStatus" /><span class="ss-slider"></span></span></label><small id="ssMinimumPhotoStatus" role="status">در حال دریافت تنظیمات...</small></div>
+                        </div>
                     </div>
                 </section>
 
                 <section class="ss-section" id="ssProjects" aria-labelledby="ssProjectsTitle">
-                    <div class="ss-section-heading"><div class="ss-section-icon ss-customers">▦</div><div><h2 id="ssProjectsTitle">تنظیمات ثبت و ویرایش پروژه</h2><p>ترتیب نمایش نقش‌های تیم اجرایی در تایم‌های پروژه</p></div></div>
+                    <div class="ss-section-heading"><div class="ss-section-icon ss-customers">▦</div><div><h2 id="ssProjectsTitle">تنظیمات ثبت و ویرایش پروژه</h2><p>انتخاب بخش‌های قابل نمایش و ترتیب نقش‌های تیم اجرایی در تایم‌های پروژه</p></div></div>
+                    <div class="ss-card ss-visibility-card">
+                        <div class="ss-customer-head"><div><h3>بخش‌های قابل نمایش در تایم‌های پروژه</h3><p>به‌صورت مستقل مشخص کنید کدام بخش‌ها در ثبت و ویرایش هر تایم دیده شوند.</p></div><span class="ss-mini-label" id="ssVisibleSectionCount">۵ از ۵ بخش</span></div>
+                        <div id="ssProjectVisibilityStatus" class="ss-alert ss-alert-info" role="status">در حال دریافت تنظیمات...</div>
+                        <div class="ss-visibility-list">
+                            <div class="ss-visibility-item"><div class="ss-visibility-copy"><label for="ssShowProjectTeam">تیم اجرایی</label><small>تخصیص پرسنل و هزینه‌های تیم</small></div><label class="ss-switch-row" for="ssShowProjectTeam"><span id="ssShowProjectTeamLabel">نمایش</span><span class="ss-switch"><input id="ssShowProjectTeam" type="checkbox" checked disabled aria-describedby="ssProjectVisibilityStatus" /><span class="ss-slider"></span></span></label></div>
+                            <div class="ss-visibility-item"><div class="ss-visibility-copy"><label for="ssShowProjectPhoto">عکس‌ها</label><small>تعداد عکس، کدها و اطلاعات طراحی</small></div><label class="ss-switch-row" for="ssShowProjectPhoto"><span id="ssShowProjectPhotoLabel">نمایش</span><span class="ss-switch"><input id="ssShowProjectPhoto" type="checkbox" checked disabled aria-describedby="ssProjectVisibilityStatus" /><span class="ss-slider"></span></span></label></div>
+                            <div class="ss-visibility-item"><div class="ss-visibility-copy"><label for="ssShowProjectVideo">فیلم‌ها</label><small>اطلاعات فیلم و تدوین</small></div><label class="ss-switch-row" for="ssShowProjectVideo"><span id="ssShowProjectVideoLabel">نمایش</span><span class="ss-switch"><input id="ssShowProjectVideo" type="checkbox" checked disabled aria-describedby="ssProjectVisibilityStatus" /><span class="ss-slider"></span></span></label></div>
+                            <div class="ss-visibility-item"><div class="ss-visibility-copy"><label for="ssShowProjectAlbum">اطلاعات آلبوم</label><small>مشخصات و طراحی آلبوم</small></div><label class="ss-switch-row" for="ssShowProjectAlbum"><span id="ssShowProjectAlbumLabel">نمایش</span><span class="ss-switch"><input id="ssShowProjectAlbum" type="checkbox" checked disabled aria-describedby="ssProjectVisibilityStatus" /><span class="ss-slider"></span></span></label></div>
+                            <div class="ss-visibility-item"><div class="ss-visibility-copy"><label for="ssShowProjectEquipment">تجهیزات استفاده شده</label><small>تجهیزات و هزینه‌های مربوط به تایم</small></div><label class="ss-switch-row" for="ssShowProjectEquipment"><span id="ssShowProjectEquipmentLabel">نمایش</span><span class="ss-switch"><input id="ssShowProjectEquipment" type="checkbox" checked disabled aria-describedby="ssProjectVisibilityStatus" /><span class="ss-slider"></span></span></label></div>
+                        </div>
+                        <div class="ss-preview-label">پیش‌نمایش بخش‌های قابل نمایش (از بالا به پایین)</div>
+                        <div id="ssProjectVisibilityPreview" class="ss-team-preview ss-visibility-preview" aria-live="polite"></div>
+                        <div class="ss-profile-actions ss-role-controls"><p>مخفی کردن بخش‌ها، اطلاعات قبلی پروژه یا وضعیت فعال بودن آن‌ها را تغییر نمی‌دهد.</p><button type="button" class="ss-btn ss-btn-subtle" id="ssProjectVisibilityReset" disabled>نمایش همه بخش‌ها</button></div>
+                    </div>
                     <div class="ss-card">
                         <div class="ss-customer-head"><div><h3>ترتیب نمایش تیم اجرایی</h3><p>با فلش‌های بالا و پایین نقش‌ها را مرتب کنید. اولین نقش، اولین ستون از راست در فرم پروژه خواهد بود.</p></div><span class="ss-mini-label">قابل مرتب‌سازی</span></div>
                         <div id="ssTeamRoleStatus" class="ss-alert ss-alert-info" role="status">در حال دریافت نقش‌ها...</div>
@@ -181,5 +200,5 @@
     </script>
     <script src="<%= ResolveUrl("~/assets/js/loyalty/loyalty-config.js") %>?v=<%=Constants.Version%>"></script>
     <script src="<%= ResolveUrl("~/assets/js/loyalty/loyalty-feature.js") %>?v=<%=Constants.Version%>"></script>
-    <script src="<%= ResolveUrl("~/assets/js/studio-settings.js") %>?v=<%=Constants.Version%>&amp;fix=settings3"></script>
+    <script src="<%= ResolveUrl("~/assets/js/studio-settings.js") %>?v=<%=Constants.Version%>&amp;fix=settings4"></script>
 </asp:Content>
