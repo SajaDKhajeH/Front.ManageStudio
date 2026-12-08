@@ -177,7 +177,7 @@
         byId('ssShowMinimumPhotoCount').checked = supportsMinimumPhoto(settings) ? settings.appointment.showMinimumPhotoCount : false;
         var flags = settings.projectRegistration && settings.projectRegistration.visibleTimeSections;
         projectSections.forEach(function (section) { byId(section.id).checked = flags && typeof flags[section.key] === 'boolean' ? flags[section.key] : true; });
-        byId('ssMinimumPhotoStatus').textContent = minimumPhotoEditable ? 'پس از ذخیره و اتصال مدال نوبت، در باز شدن بعدی اعمال می‌شود.' : !loaded ? 'پیش‌فرض: مخفی؛ در انتظار دریافت تنظیمات.' : 'API تنظیمات هنوز از این گزینه پشتیبانی نمی‌کند؛ پیش‌فرض مخفی است.';
+        byId('ssMinimumPhotoStatus').textContent = minimumPhotoEditable ? 'پس از ذخیره، در باز شدن بعدی مدال نوبت اعمال می‌شود.' : !loaded ? 'پیش‌فرض: مخفی؛ در انتظار دریافت تنظیمات.' : 'API تنظیمات هنوز از این گزینه پشتیبانی نمی‌کند؛ پیش‌فرض مخفی است.';
         var status = byId('ssProjectVisibilityStatus');
         status.className = 'ss-alert ss-alert-' + (projectVisibilityEditable ? 'success' : 'info');
         status.textContent = projectVisibilityEditable ? 'این گزینه‌ها مستقل از فعال بودن بخش‌ها در هر تایم هستند.' : !loaded ? 'پیش‌فرض: نمایش همه بخش‌ها؛ در انتظار دریافت تنظیمات.' : 'برای ذخیره این گزینه‌ها، API باید از هر پنج تنظیم نمایش پشتیبانی کند. سایر تنظیمات قابل ذخیره هستند.';

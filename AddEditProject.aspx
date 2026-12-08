@@ -768,7 +768,7 @@
     </div>
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="End" runat="Server">
-    <script src="assets/js/project-registration.js?v=<%Response.Write(Constants.Version); %>-4.4-photocodes1"></script>
+    <script src="assets/js/project-registration.js?v=<%Response.Write(Constants.Version); %>-4.5-sections1"></script>
     <script>
         $(document).ready(() => {
             $('#customerBalanceDisplay .currency-label').text(getCurrency());

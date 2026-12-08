@@ -481,11 +481,22 @@ function renderProjectTime(timeData, expanded = true) {
     initPhotoTagInput(timeData);
     initTeamForm(cid);
     setSwitchsState(timeData);
+    applyTimeSectionVisibility(cid);
     renderVideos(cid);
     renderEquipments(cid);
     updateTimeHeader(cid);
     // Keep all controls initialized and their values intact before collapsing.
     setMainTimeCardExpanded(cid, expanded);
+}
+
+// Settings.aspx display preference: hidden sections stay in the DOM (they are filled and read as usual), so their data
+// and active switch are saved unchanged.
+let hiddenTimeSections = [];
+function applyTimeSectionVisibility(cid) {
+    for (const name of hiddenTimeSections) {
+        const section = document.getElementById(`section_${name}_${cid}`);
+        if (section) section.style.display = 'none';
+    }
 }
 
 function setSwitchsState(timeData) {
@@ -2114,6 +2125,8 @@ async function loadInitialDataAsync() {
     // Presentation preference only. Unknown/deleted IDs never remove an available role.
     try {
         const formDefaults = await getFormDefaultsAsync();
+        const visible = (formDefaults && formDefaults.visibleTimeSections) || {};
+        hiddenTimeSections = Object.keys(visible).filter(name => visible[name] === false);
         const order = formDefaults && formDefaults.teamRoleOrder;
         if (Array.isArray(order)) {
             const ranks = new Map(order.map((id, index) => [String(id), index]));

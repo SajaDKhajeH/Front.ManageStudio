@@ -5270,7 +5270,7 @@
         var btn_AddEditRequeest = "btn_AddEditRequeest";
         // باز کردن مدال
         let turnSaveSuccessAction = null;
-        // Shared appointment metadata. New API fields are used only when the server advertises support.
+        // Booking method / minimum photo count of the appointment modal; choices and visibility come from /Setting/FormDefaults.
         let turnExtraReady = false;
         let turnOpenSequence = 0;
         function turnHasValue(source, key) { return source != null && Object.prototype.hasOwnProperty.call(source, key) && source[key] !== undefined; }
@@ -5303,7 +5303,8 @@
                 method.value = value == null ? '' : String(value);
                 method.disabled = method.options.length <= 1 || (!isNew && !knownMethod);
             }
-            methodHint.textContent = method.disabled ? 'اطلاعات طریقه نوبت‌گیری دریافت نشده است.' : '';
+            methodHint.textContent = !method.disabled ? '' : hasMethods && !defaults.bookingMethods.length
+                ? 'طریقه نوبت‌گیری در «اطلاعات پایه» تعریف نشده است.' : 'اطلاعات طریقه نوبت‌گیری دریافت نشده است.';
             document.getElementById('turn_BookingMethodRow').classList.toggle('col-md-6', defaults?.showMinimumPhotoCount === true);
             const row = document.getElementById('turn_MinimumPhotoRow'), count = document.getElementById('turn_MinimumPhotoCount');
             const shown = defaults?.showMinimumPhotoCount === true;
@@ -5328,22 +5329,6 @@
                 command.minimumPhotoCount = n;
             }
             return command;
-        }
-
-        async function turnGetBookingDefaults(formDefaults) {
-            const result = Object.assign({}, formDefaults || {});
-            const hasOwn = key => Object.prototype.hasOwnProperty.call(result, key) && result[key] !== undefined;
-            if (Array.isArray(result.bookingMethods) && result.bookingMethods.length > 0 && hasOwn('defaultBookingMethodId') && typeof result.showMinimumPhotoCount === 'boolean') return result;
-            try {
-                const response = await ajaxAuthCall('GET', '/Setting/StudioSettings', undefined);
-                if (!response?.success) return result;
-                const data = response.data;
-                const appointment = data?.settings?.appointment;
-                if ((!Array.isArray(result.bookingMethods) || result.bookingMethods.length === 0) && Array.isArray(data?.bookingMethods)) result.bookingMethods = data.bookingMethods;
-                if (!hasOwn('defaultBookingMethodId') && appointment && Object.prototype.hasOwnProperty.call(appointment,'defaultBookingMethodId')) result.defaultBookingMethodId = appointment.defaultBookingMethodId;
-                if (typeof result.showMinimumPhotoCount !== 'boolean' && typeof appointment?.showMinimumPhotoCount === 'boolean') result.showMinimumPhotoCount = appointment.showMinimumPhotoCount;
-            } catch (error) { /* Keep known defaults; never invent lookup IDs or visibility. */ }
-            return result;
         }
 
         async function openModalTurn(id = 0, time = "", date = "", turnType = "", desc = "", photographerId = 0, duration = 0, hallId = 0, projectId = 0, familyId = 0, fromProject = false, successAction = null, hideHall = false, presetProjectTypeId = null, requiredGetDeposit = true, appointmentDetails = null) {
@@ -5380,9 +5365,7 @@
             // Load current studio preferences for both registration and editing; never replace saved edit values with defaults.
             const formDefaults = await getFormDefaultsAsync();
             if (sequence !== turnOpenSequence) return;
-            const bookingDefaults = await turnGetBookingDefaults(formDefaults);
-            if (sequence !== turnOpenSequence) return;
-            turnApplyExtraFields(bookingDefaults, id, appointmentDetails);
+            turnApplyExtraFields(formDefaults, id, appointmentDetails);
             if (!id || id == 0) {
                 if (formDefaults) {
                     if ((!duration || duration == 0) && formDefaults.defaultDurationMinutes > 0) {

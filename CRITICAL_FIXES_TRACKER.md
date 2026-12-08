@@ -113,3 +113,8 @@ Verification (2026-11-16): `aspnet_compiler` exit 0 after the page deletion; bac
 Board columns load in parallel (were one after another); the list view pages on the server (`skip`/`take`, needs the backend change of
 the same date) instead of downloading up to 500 projects per status.
 Date filters got their Jalali picker; the «بدون مسئول» filter is now sent to the API (`missingAssignment`).
+
+## Settings.aspx new options wired (2026-12-08)
+Appointment modal reads booking methods / minimum photo count visibility from `/Setting/FormDefaults` only (the fallback to
+the admin-only `/Setting/StudioSettings` showed non-admins an access warning on each open). Project times hide the sections
+switched off in Settings (display only, data is kept). Needs the backend change of the same date. Not yet checked in a browser.
