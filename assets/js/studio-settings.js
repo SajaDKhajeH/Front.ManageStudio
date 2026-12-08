@@ -28,6 +28,7 @@
     var loaded = false;
     var connected = !!(config.readEndpoint && config.saveEndpoint);
     var toastTimer = null;
+    var sortLists = {};
     // True only if existing StudioSettings API explicitly supports the new boolean.
     var loyaltyFlagSupported = false;
     var paymentProfiles = [
@@ -196,6 +197,59 @@
         var ranked = new Map((order || []).map(function (id, index) { return [String(id), index]; }));
         return teamRoles.slice().sort(function (a,b) { return (ranked.has(String(a.id)) ? ranked.get(String(a.id)) : Number.MAX_SAFE_INTEGER) - (ranked.has(String(b.id)) ? ranked.get(String(b.id)) : Number.MAX_SAFE_INTEGER); });
     }
+    function dragHandle(title, index, total) {
+        // A span, not a <button>: some browsers do not start a native drag from a button.
+        var handle = document.createElement('span'); handle.className = 'ss-drag-handle';
+        handle.setAttribute('role', 'button');
+        handle.setAttribute('aria-label', 'جابه‌جایی ' + title + '، جایگاه ' + (index + 1).toLocaleString('fa-IR') + ' از ' + total.toLocaleString('fa-IR') + '. با کلیدهای بالا و پایین جابه‌جا کنید.');
+        handle.title = 'برای تغییر اولویت بکشید';
+        var ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
+        svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true');
+        [6, 12, 18].forEach(function (y) {
+            [9, 15].forEach(function (x) {
+                var dot = document.createElementNS(ns, 'circle');
+                dot.setAttribute('cx', x); dot.setAttribute('cy', y); dot.setAttribute('r', '1.7'); svg.appendChild(dot);
+            });
+        });
+        handle.appendChild(svg);
+        return handle;
+    }
+    function moved(list, from, to) {
+        var next = list.slice(); next.splice(to, 0, next.splice(from, 1)[0]); return next;
+    }
+    function setSortLocked(id, locked) {
+        var list = byId(id);
+        list.classList.toggle('is-locked', locked);
+        list.querySelectorAll('.ss-drag-handle').forEach(function (handle) {
+            handle.tabIndex = locked ? -1 : 0; handle.setAttribute('aria-disabled', String(locked));
+        });
+        if (sortLists[id]) sortLists[id].option('disabled', locked);
+    }
+    function initSortList(id, isLocked, move) {
+        var list = byId(id);
+        function apply(from, to) {
+            if (isLocked() || from === to || from < 0 || to < 0 || to >= list.querySelectorAll('.ss-sort-item').length) return false;
+            move(from, to); updateSaveStatus(); return true;
+        }
+        list.addEventListener('keydown', function (e) {
+            var handle = e.target.closest('.ss-drag-handle');
+            if (!handle || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+            e.preventDefault();
+            var from = Array.from(list.querySelectorAll('.ss-drag-handle')).indexOf(handle);
+            var to = from + (e.key === 'ArrowUp' ? -1 : 1);
+            if (apply(from, to)) list.querySelectorAll('.ss-drag-handle')[to].focus();
+        });
+        if (!window.Sortable) return;
+        var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        sortLists[id] = window.Sortable.create(list, {
+            draggable: '.ss-sort-item',
+            animation: reduced ? 0 : 180,
+            // Touch: press and hold to drag, so a normal swipe still scrolls the page.
+            delay: 180, delayOnTouchOnly: true, touchStartThreshold: 5,
+            ghostClass: 'ss-sort-ghost', chosenClass: 'ss-sort-chosen',
+            onEnd: function (e) { apply(e.oldDraggableIndex, e.newDraggableIndex); }
+        });
+    }
     function renderTeamRoles() {
         var list = byId('ssTeamRoleOrder'), preview = byId('ssTeamRolePreview');
         list.textContent = ''; preview.textContent = '';
@@ -204,14 +258,11 @@
             var row = document.createElement('div'); row.className = 'ss-sort-item';
             var number = document.createElement('span'); number.className = 'ss-order-number'; number.textContent = String(i+1);
             var name = document.createElement('span'); name.className = 'ss-order-name'; name.textContent = role.title;
-            var buttons = document.createElement('div'); buttons.className = 'ss-order-buttons';
-            [['up','↑',i===0,'بالا'],['down','↓',i===order.length-1,'پایین']].forEach(function (def) {
-                var button = document.createElement('button'); button.type = 'button'; button.textContent = def[1]; button.dataset.roleMove = def[0]; button.dataset.roleId = String(role.id); button.dataset.boundary = String(def[2]); button.disabled = def[2] || busy || !roleEditable; button.setAttribute('aria-label','انتقال '+role.title+' به '+def[3]); buttons.appendChild(button);
-            });
-            row.append(number,name,buttons); list.appendChild(row);
+            row.append(dragHandle(role.title, i, order.length), number, name); list.appendChild(row);
             var chip = document.createElement('span'); chip.textContent = role.title; preview.appendChild(chip);
         });
         if (!order.length) list.textContent = 'نقش قابل نمایش دریافت نشده است.';
+        setSortLocked('ssTeamRoleOrder', busy || !roleEditable);
     }
     function updateNewSettingsUI(settings) {
         bookingEditable = loaded && supportsBooking(settings) && bookingMethodsReady;
@@ -347,21 +398,15 @@
             var row = document.createElement('div'); row.className = 'ss-sort-item';
             var number = document.createElement('span'); number.className = 'ss-order-number'; number.textContent = String(index + 1);
             var name = document.createElement('span'); name.className = 'ss-order-name'; name.textContent = sectionNames[key];
-            row.appendChild(number); row.appendChild(name);
+            row.append(dragHandle(sectionNames[key], index, sectionOrder.length), number, name);
             if (index === 0) { var tag = document.createElement('span'); tag.className = 'ss-order-first'; tag.textContent = 'باز در شروع'; row.appendChild(tag); }
-            var buttons = document.createElement('div'); buttons.className = 'ss-order-buttons';
-            [['up', '↑', index === 0, 'انتقال ' + sectionNames[key] + ' به بالا'], ['down', '↓', index === 2, 'انتقال ' + sectionNames[key] + ' به پایین']].forEach(function (def) {
-                var button = document.createElement('button');
-                button.type = 'button'; button.textContent = def[1]; button.disabled = def[2]; button.title = def[3]; button.setAttribute('aria-label', def[3]);
-                button.dataset.move = def[0]; button.dataset.index = String(index);
-                buttons.appendChild(button);
-            });
-            row.appendChild(buttons); list.appendChild(row);
+            list.appendChild(row);
             var previewRow = document.createElement('div'); previewRow.className = 'ss-preview-row' + (index === 0 ? ' is-open' : '');
             var previewName = document.createElement('span'); previewName.textContent = sectionNames[key] + (index === 0 ? ' — باز' : ' — بسته');
             var chevron = document.createElement('span'); chevron.className = 'ss-p-chevron'; chevron.textContent = index === 0 ? '⌃' : '⌄';
             previewRow.appendChild(previewName); previewRow.appendChild(chevron); preview.appendChild(previewRow);
         });
+        setSortLocked('ssSectionOrder', busy);
     }
     function updateSaveStatus() {
         var dirty = JSON.stringify(currentState()) !== JSON.stringify(savedState);
@@ -378,7 +423,8 @@
         byId('ssProjectVisibilityReset').disabled = busy || !projectVisibilityEditable;
         projectSections.forEach(function (section) { byId(section.id).disabled = busy || !projectVisibilityEditable; });
         byId('ssTeamRoleReset').disabled = busy || !roleEditable;
-        byId('ssTeamRoleOrder').querySelectorAll('button[data-role-move]').forEach(function(button) { button.disabled = busy || !roleEditable || button.dataset.boundary === 'true'; });
+        setSortLocked('ssTeamRoleOrder', busy || !roleEditable);
+        setSortLocked('ssSectionOrder', busy);
     }
     function message(text, type) {
         var box = byId('ssSystemMessage'); box.className = 'ss-alert ss-alert-' + (type || 'info');
@@ -506,26 +552,17 @@
         projectSections.forEach(function (section) { byId(section.id).checked = true; });
         onFieldChanged();
     });
-    byId('ssTeamRoleOrder').addEventListener('click', function(e) {
-        var button = e.target.closest('button[data-role-move]'); if (!button || button.disabled || busy || !roleEditable) return;
-        var order = effectiveRoles(teamRoleDraft === null ? savedState.projectRegistration.teamRoleOrder : teamRoleDraft).map(function(role) { return role.id; });
-        var i = order.findIndex(function(id) { return String(id) === button.dataset.roleId; });
-        var next = i + (button.dataset.roleMove === 'up' ? -1 : 1);
-        if (i < 0 || next < 0 || next >= order.length) return;
-        var temp = order[i]; order[i] = order[next]; order[next] = temp;
-        teamRoleDraft = order; renderTeamRoles(); updateSaveStatus();
-        var focus = Array.from(byId('ssTeamRoleOrder').querySelectorAll('button')).find(function(b) { return b.dataset.roleId === button.dataset.roleId && b.dataset.roleMove === button.dataset.roleMove && !b.disabled; });
-        if (focus) focus.focus();
+    initSortList('ssTeamRoleOrder', function () { return busy || !roleEditable; }, function (from, to) {
+        var saved = effectiveRoles(savedState.projectRegistration.teamRoleOrder).map(function (role) { return role.id; });
+        var current = effectiveRoles(teamRoleDraft === null ? savedState.projectRegistration.teamRoleOrder : teamRoleDraft).map(function (role) { return role.id; });
+        var next = moved(current, from, to);
+        // Back to the saved order = no change (the saved list may be empty or partial).
+        teamRoleDraft = sameOrder(next, saved) ? null : next;
+        renderTeamRoles();
     });
     byId('ssTeamRoleReset').addEventListener('click', function() { if (!busy && roleEditable) { teamRoleDraft = []; renderTeamRoles(); updateSaveStatus(); } });
-    byId('ssSectionOrder').addEventListener('click', function (e) {
-        var button = e.target.closest('button[data-move]'); if (!button || button.disabled) return;
-        var i = Number(button.dataset.index); var target = button.dataset.move === 'up' ? i - 1 : i + 1;
-        if (target < 0 || target >= sectionOrder.length) return;
-        var temp = sectionOrder[i]; sectionOrder[i] = sectionOrder[target]; sectionOrder[target] = temp;
-        renderOrder(); updateSaveStatus();
-        var newFocus = byId('ssSectionOrder').querySelector('button[data-index="' + target + '"][data-move="' + button.dataset.move + '"]');
-        if (newFocus && !newFocus.disabled) newFocus.focus();
+    initSortList('ssSectionOrder', function () { return busy; }, function (from, to) {
+        sectionOrder = moved(sectionOrder, from, to); renderOrder();
     });
     byId('ssReset').addEventListener('click', function () { if (!busy) { fillForm(savedState); toast('تغییرات ذخیره‌نشده کنار گذاشته شدند.'); } });
     byId('ssSave').addEventListener('click', save);

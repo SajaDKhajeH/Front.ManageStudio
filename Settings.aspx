@@ -1,6 +1,6 @@
 ﻿<%@ Page Language="C#" AutoEventWireup="true" MasterPageFile="~/MasPage.Master" ResponseEncoding="utf-8" %>
 <asp:Content ID="SettingsPageContent" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
-    <link rel="stylesheet" type="text/css" href="<%= ResolveUrl("~/assets/css/studio-settings.css") %>?v=<%=Constants.Version%>&amp;fix=settings4" />
+    <link rel="stylesheet" type="text/css" href="<%= ResolveUrl("~/assets/css/studio-settings.css") %>?v=<%=Constants.Version%>&amp;fix=settings5" />
 
     <style>
         #studioSettingsRoot button.ss-nav-link { width: 100%; border: 0; background: transparent; text-align: right; font-family: inherit; }
@@ -31,8 +31,6 @@
         #studioSettingsRoot .ss-profile-actions { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
         #studioSettingsRoot .ss-profile-actions .ss-btn { min-height:40px; height:auto; white-space:normal; }
         @media (max-width:1100px) { #studioSettingsRoot .ss-payment-profiles { grid-template-columns:1fr; } }
-        #studioSettingsRoot #ssTeamRoleOrder .ss-order-buttons button { width:44px; height:44px; }
-        #studioSettingsRoot #ssTeamRoleOrder .ss-order-name { min-width:0; overflow-wrap:anywhere; flex:1; }
         #studioSettingsRoot .ss-team-preview { display:flex; flex-wrap:wrap; gap:8px; padding:12px 0; }
         #studioSettingsRoot .ss-team-preview span { padding:8px 11px; border:1px solid #dce5f3; border-radius:8px; background:#f6f8fd; color:#405575; font-size:12px; }
         #studioSettingsRoot #ssBookingMethod { min-height:44px; }
@@ -137,7 +135,7 @@
                         <div class="ss-profile-actions ss-role-controls"><p>مخفی کردن بخش‌ها، اطلاعات قبلی پروژه یا وضعیت فعال بودن آن‌ها را تغییر نمی‌دهد.</p><button type="button" class="ss-btn ss-btn-subtle" id="ssProjectVisibilityReset" disabled>نمایش همه بخش‌ها</button></div>
                     </div>
                     <div class="ss-card">
-                        <div class="ss-customer-head"><div><h3>ترتیب نمایش تیم اجرایی</h3><p>با فلش‌های بالا و پایین نقش‌ها را مرتب کنید. اولین نقش، اولین ستون از راست در فرم پروژه خواهد بود.</p></div><span class="ss-mini-label">قابل مرتب‌سازی</span></div>
+                        <div class="ss-customer-head"><div><h3>ترتیب نمایش تیم اجرایی</h3><p>نقش‌ها را بکشید و در جای دلخواه رها کنید تا مرتب شوند. اولین نقش، اولین ستون از راست در فرم پروژه خواهد بود.</p></div><span class="ss-mini-label">قابل مرتب‌سازی</span></div>
                         <div id="ssTeamRoleStatus" class="ss-alert ss-alert-info" role="status">در حال دریافت نقش‌ها...</div>
                         <div id="ssTeamRoleOrder" class="ss-sort-list" aria-label="ترتیب نقش‌های تیم اجرایی"></div>
                         <div class="ss-preview-label">پیش‌نمایش ترتیب ستون‌ها از راست به چپ</div>
@@ -149,7 +147,7 @@
                 <section class="ss-section" id="ssCustomers" aria-labelledby="ssCustomersTitle">
                     <div class="ss-section-heading"><div class="ss-section-icon ss-customers">♧</div><div><h2 id="ssCustomersTitle">تنظیمات ثبت مشتری جدید</h2><p>ترتیب نمایش اطلاعات کودک، مادر و پدر در پنجره ثبت مشتری</p></div></div>
                     <div class="ss-card">
-                        <div class="ss-customer-head"><div><h3>ترتیب فرم‌های اطلاعات</h3><p>با فلش‌ها ترتیب را جابه‌جا کنید؛ اولین بخش هنگام باز شدن پنجره ثبت مشتری باز است و بقیه بسته‌اند.</p></div><span class="ss-mini-label">قابل مرتب‌سازی</span></div>
+                        <div class="ss-customer-head"><div><h3>ترتیب فرم‌های اطلاعات</h3><p>بخش‌ها را بکشید و رها کنید تا ترتیب تغییر کند؛ اولین بخش هنگام باز شدن پنجره ثبت مشتری باز است و بقیه بسته‌اند.</p></div><span class="ss-mini-label">قابل مرتب‌سازی</span></div>
                         <div id="ssSectionOrder" class="ss-sort-list" aria-label="ترتیب بخش‌های ثبت مشتری"></div>
                         <div class="ss-preview-label">پیش‌نمایش حالت باز شدن پنجره</div>
                         <div id="ssAccordionPreview" class="ss-accordion-preview" aria-label="پیش‌نمایش اکسپندرهای ثبت مشتری"></div>
@@ -200,5 +198,6 @@
     </script>
     <script src="<%= ResolveUrl("~/assets/js/loyalty/loyalty-config.js") %>?v=<%=Constants.Version%>"></script>
     <script src="<%= ResolveUrl("~/assets/js/loyalty/loyalty-feature.js") %>?v=<%=Constants.Version%>"></script>
-    <script src="<%= ResolveUrl("~/assets/js/studio-settings.js") %>?v=<%=Constants.Version%>&amp;fix=settings5"></script>
+    <script src="<%= ResolveUrl("~/assets/js/cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js") %>"></script>
+    <script src="<%= ResolveUrl("~/assets/js/studio-settings.js") %>?v=<%=Constants.Version%>&amp;fix=settings6"></script>
 </asp:Content>
