@@ -4,7 +4,7 @@
     <%--<link href="assets/css/cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/all.min.css" rel="stylesheet" />--%>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link href="assets/css/studio-v2/dashboard-base-scoped.css?v=3" rel="stylesheet" />
-    <link href="assets/css/studio-v2/dashboard-studio-v2.css?v=10" rel="stylesheet" />
+    <link href="assets/css/studio-v2/dashboard-studio-v2.css?v=11" rel="stylesheet" />
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="Server">
     <div class="st2-root" id="st2Root" dir="rtl">
@@ -334,6 +334,22 @@
                     <button type="button" class="st2-dp-bulk" id="st2CreateAllProjectsBtn" onclick="st2CreateAllDayProjects()" disabled>ثبت گروهی پروژه‌ها</button>
                 </div>
             </div>
+        </div>
+    </div>
+    <!-- V8: انتخاب پروژه موجود یا پروژه جدید برای یک نوبت -->
+    <div class="modal-overlay" id="st2SingleProjectModal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="st2SingleProjectTitle" onclick="if(event.target===this)st2SingleClose()">
+        <div class="modal-box st2-day-projects-box st2-single-box" dir="rtl">
+            <div class="st2-dp-modal-header">
+                <div><h3 id="st2SingleProjectTitle"><i class="fa-solid fa-folder-plus"></i> ثبت پروژه نوبت</h3><p id="st2SingleProjectSubtitle"></p></div>
+                <button type="button" class="st2-dp-close" id="st2SingleCloseBtn" onclick="st2SingleClose()" aria-label="بستن">×</button>
+            </div>
+            <div class="st2-single-body" aria-live="polite">
+                <p id="st2SinglePrompt"></p>
+                <p id="st2SingleMessage" role="status"></p>
+                <button type="button" id="st2SingleRetry" class="st2-dp-row-btn" onclick="st2SingleLookup(false)" hidden>بررسی مجدد</button>
+                <div id="st2SingleChoices" hidden></div>
+            </div>
+            <div class="st2-dp-modal-footer"><span>سوابق پروژه و نوبت باید حفظ شوند.</span><div class="st2-dp-footer-buttons"><button type="button" class="st2-dp-dismiss" onclick="st2SingleClose()">انصراف</button><button type="button" class="st2-dp-bulk" id="st2SingleSubmit" onclick="st2SingleSubmit()" disabled>تأیید و ادامه</button></div></div>
         </div>
     </div>
     </div> <!-- /st2Root -->
@@ -1104,10 +1120,8 @@
         function registerProject(apptId) {
             const a = findAppt(apptId);
             if (!a) return;
-            // ثبت پروژه از طریق فلوی موجود پروژه؛ فعلاً کاربر را به صفحه پروژه هدایت می‌کنیم
-            if (a.familyId) {
-                window.location.href = `AddEditProject.aspx?scheduleId=${a.id}&projectTypeId=${a.typeId}&familyId=${a.familyId}`;
-            }
+            if (st2DpId(a.projectId)) {window.location.href = 'AddEditProject.aspx?id=' + encodeURIComponent(a.projectId);return;}
+            return st2OpenSingleProject(a);
         }
 
         function payDeposit(apptId) {
@@ -3058,6 +3072,114 @@
         });
         document.addEventListener('keydown', e => {
             if (e.key === 'Escape' && document.getElementById('st2DayProjectsModal')?.classList.contains('open')) st2CloseDayProjects();
+        });
+        // V8: authoritative same-day project lookup and explicit appointment attachment.
+        const st2SingleRoutes = { lookup:'/Project/GetAppointmentProjectOptions', attach:'/Project/AttachScheduleToProject' }; // Proposed contracts; see Claude_EN.md.
+        let st2SingleContext = null, st2SingleProjects = [], st2SingleSeq = 0, st2SingleBusy = false, st2SingleReady = false;
+        let st2SingleFocus = null;
+        const st2SingleEl = id => document.getElementById(id);
+        function st2SingleClose() {
+            if (st2SingleBusy) return;
+            ++st2SingleSeq; st2SingleReady = false; st2SingleContext = null; st2SingleProjects = [];
+            st2SingleEl('st2SingleProjectModal').classList.remove('open');
+            st2SingleEl('st2SingleProjectModal').setAttribute('aria-hidden','true');
+            document.body.classList.remove('st2-single-project-open');
+            if (st2SingleFocus?.isConnected) st2SingleFocus.focus();
+        }
+        function st2SingleNew(context) {
+            window.location.href = 'AddEditProject.aspx?scheduleId=' + encodeURIComponent(context.id) + '&projectTypeId=' + encodeURIComponent(context.typeId) + '&familyId=' + encodeURIComponent(context.familyId);
+        }
+        function st2SingleStatus(message, retry = false) {
+            st2SingleReady = false;
+            st2SingleEl('st2SinglePrompt').textContent = '';
+            st2SingleEl('st2SingleChoices').hidden = true;
+            st2SingleEl('st2SingleMessage').hidden = false;
+            st2SingleEl('st2SingleMessage').textContent = message;
+            st2SingleEl('st2SingleRetry').hidden = !retry;
+            st2SingleEl('st2SingleSubmit').disabled = true;
+        }
+        function st2SingleControls() {
+            const modal = st2SingleEl('st2SingleProjectModal');
+            modal.querySelectorAll('input, button').forEach(el => {el.disabled = st2SingleBusy;});
+            st2SingleEl('st2SingleSubmit').disabled = st2SingleBusy || !st2SingleReady || !modal.querySelector('input[name="st2-single-choice"]:checked');
+        }
+        async function st2OpenSingleProject(a) {
+            if (st2SingleBusy) return;
+            if (!st2DpId(a.id) || !st2DpId(a.familyId) || !st2DpId(a.typeId) || !state.selectedDateShamsi) {
+                st2NotifyProject('error','اطلاعات نوبت یا مشتری ناقص است.'); return;
+            }
+            st2SingleFocus = document.activeElement;
+            st2SingleContext = {id:st2DpId(a.id),familyId:st2DpId(a.familyId),typeId:st2DpId(a.typeId),date:toLatinNum(state.selectedDateShamsi),client:a.client,time:a.time,hall:a.hallTitle};
+            st2SingleEl('st2SingleProjectSubtitle').textContent = [a.client,st2SingleContext.date,a.time,a.hallTitle].filter(Boolean).join(' • ');
+            st2SingleEl('st2SingleProjectModal').classList.add('open');
+            st2SingleEl('st2SingleProjectModal').setAttribute('aria-hidden','false');
+            document.body.classList.add('st2-single-project-open');
+            st2SingleEl('st2SingleCloseBtn').focus();
+            await st2SingleLookup(true);
+        }
+        async function st2SingleLookup(autoNew = true) {
+            if (!st2SingleContext || st2SingleBusy) return;
+            const context = st2SingleContext, seq = ++st2SingleSeq;
+            st2SingleProjects = []; st2SingleStatus('در حال بررسی پروژه‌های مشتری در تاریخ نوبت...');
+            try {
+                const res = await ajaxGet(st2SingleRoutes.lookup + '?scheduleId=' + encodeURIComponent(context.id));
+                if (seq !== st2SingleSeq) return;
+                const d = res?.data;
+                if (res?.success !== true || !d || st2DpId(d.scheduleId)!==context.id || st2DpId(d.familyId)!==context.familyId || toLatinNum(String(d.date || ''))!==context.date || !Object.prototype.hasOwnProperty.call(d,'linkedProjectId') || !(d.linkedProjectId===null || d.linkedProjectId===0 || st2DpId(d.linkedProjectId)) || !Array.isArray(d.projects)) throw new Error(res?.message || 'پاسخ بررسی پروژه‌های مشتری معتبر نیست.');
+                if (st2DpId(d.linkedProjectId)) { window.location.href = 'AddEditProject.aspx?id=' + encodeURIComponent(d.linkedProjectId); return; }
+                const ids = d.projects.map(p => st2DpId(p?.id));
+                if (ids.some(id=>!id) || new Set(ids).size!==ids.length) throw new Error('فهرست پروژه‌های موجود معتبر نیست.');
+                st2SingleProjects = d.projects;
+                if (!ids.length && autoNew) {st2SingleNew(context);return;}
+                st2SingleEl('st2SingleMessage').hidden = true;
+                st2SingleEl('st2SingleRetry').hidden = true;
+                st2SingleEl('st2SinglePrompt').textContent = ids.length ? 'برای این مشتری در تاریخ نوبت پروژه ثبت شده است. می‌خواهید این نوبت به کدام پروژه اضافه شود؟' : 'برای این مشتری در تاریخ نوبت پروژه‌ای یافت نشد.';
+                st2SingleEl('st2SingleChoices').innerHTML = d.projects.map(p => {
+                    const id = st2DpId(p.id), title = p.code ? 'پروژه شماره ' + p.code : 'پروژه #' + id;
+                    const times = Array.isArray(p.times) ? p.times.map(t=>[t.time,t.locationTitle,t.hallTitle].filter(v=>typeof v==='string' && v).join(' • ')).filter(Boolean) : [];
+                    return '<label class="st2-single-option"><input type="radio" name="st2-single-choice" value="'+id+'"><span><strong>'+st2Escape(title)+'</strong><small>'+st2Escape([p.title,p.typeTitle,p.statusTitle].filter(v=>typeof v==='string' && v).join(' | '))+'</small>'+times.map(t=>'<small>'+st2Escape(t)+'</small>').join('')+'</span></label>';
+                }).join('') + '<label class="st2-single-option st2-single-new"><input type="radio" name="st2-single-choice" value="new"><span><strong>ثبت پروژه جدید</strong><small>این نوبت در یک پروژه مستقل ثبت شود.</small></span></label>';
+                st2SingleEl('st2SingleChoices').hidden = false; st2SingleReady = true; st2SingleControls();
+            } catch(e) {
+                if (seq !== st2SingleSeq) return;
+                st2SingleStatus(e?.status===404 || e?.status===405 ? 'سرویس بررسی پروژه‌های روز هنوز در بک‌اند فعال نشده است.' : st2DpError(e,'بررسی پروژه‌های مشتری ناموفق بود. لطفاً دوباره تلاش کنید.'),true);
+            }
+        }
+        async function st2SingleSubmit() {
+            if (!st2SingleReady || st2SingleBusy || !st2SingleContext) return;
+            const choice = st2SingleEl('st2SingleProjectModal').querySelector('input[name="st2-single-choice"]:checked')?.value;
+            if (!choice) return;
+            const context = st2SingleContext;
+            if (choice==='new') {st2SingleNew(context);return;}
+            const projectId = st2DpId(choice);
+            if (!st2SingleProjects.some(p=>st2DpId(p.id)===projectId)) return;
+            st2SingleBusy = true; st2SingleControls();
+            let verified = false;
+            try {
+                const res = await ajaxPost(st2SingleRoutes.attach,{scheduleId:context.id,projectId});
+                if (res?.success !== true || st2DpId(res.data?.scheduleId)!==context.id || st2DpId(res.data?.projectId)!==projectId) throw new Error(res?.message || 'اتصال نوبت به پروژه از طرف سرور تأیید نشد.');
+                const fresh = await ajaxGet(st2SingleRoutes.lookup+'?scheduleId='+encodeURIComponent(context.id));
+                if (fresh?.success!==true || st2DpId(fresh.data?.scheduleId)!==context.id || st2DpId(fresh.data?.familyId)!==context.familyId || st2DpId(fresh.data?.linkedProjectId)!==projectId) throw new Error('وضعیت نهایی اتصال هنوز تأیید نشده است.');
+                verified = true;
+            } catch(e) {st2NotifyProject('error',st2DpError(e,'اتصال نوبت ناموفق بود. وضعیت دوباره بررسی می‌شود.'));}
+            finally {st2SingleBusy = false;st2SingleControls();}
+            if (verified) {
+                st2SingleClose(); st2NotifyProject('success','نوبت به پروژه موجود اضافه شد.');
+                try {await showSchedulesAsync();} catch(e) {st2NotifyProject('warning','اتصال ثبت شد، اما تازه‌سازی داشبورد ناموفق بود.');}
+            } else {
+                st2SingleStatus('برای جلوگیری از ثبت تکراری، ابتدا وضعیت نوبت را دوباره بررسی کنید.',true);
+                try {await showSchedulesAsync();} catch(e) {/* retry remains available */}
+            }
+        }
+        st2SingleEl('st2SingleChoices').addEventListener('change',()=>st2SingleControls());
+        st2SingleEl('st2SingleProjectModal').addEventListener('keydown',e=>{
+            if(e.key==='Escape'){e.preventDefault();st2SingleClose();}
+            if(e.key==='Tab'){
+                const nodes=[...e.currentTarget.querySelectorAll('button:not(:disabled),input:not(:disabled)')].filter(el=>el.getClientRects().length);
+                if(!nodes.length)return;
+                if(e.shiftKey && document.activeElement===nodes[0]){e.preventDefault();nodes[nodes.length-1].focus();}
+                else if(!e.shiftKey && document.activeElement===nodes[nodes.length-1]){e.preventDefault();nodes[0].focus();}
+            }
         });
     </script>
 <script src="assets/js/studio-v2/family-selector-options.js?v=2"></script>
