@@ -445,3 +445,7 @@ The page was a finished UI that ran on **no data** (`window.StudioReportsAPI` di
 ## [FEATURE] SendSms — customer filters connected (2026-11-28)
 
 - [x] **[FE-SMS-01]** `SendSms.aspx` filter panel: «فقط مشتریان بدهکار», «مجموع فاکتورها از/تا» and «تگ مشتری» were blocked by the page itself (`supportedFilters` all `false`, no tag endpoint), so applying them showed a warning and nothing else. `assets/js/studio-v3/send-sms-v3.js` now enables them with the backend params `onlyDebtors`, `minInvoiceTotal`, `maxInvoiceTotal`, `tagId` (backend **SMS-FLT-01**) and loads tags from `GET /Tag/GetAllForFamily`. Date range and «نحوه آشنایی» already worked and are unchanged. Link `?v=4.2`; `assets/**` is not deployed by CI (FE-HIGH-04) — copy the JS by hand. `node --check` passes. **Not done:** browser check — each filter alone and combined, reset, paging with a filter, selection-clear confirm on filter change, empty result. The money labels still say «تومان» literally (pre-existing; should follow `IsToman`).
+
+## [FEATURE] Dashboard — projects from appointments (2026-12-08)
+
+- [x] **[FE-DASH-01]** The dashboard's grouped registration, attach-to-existing-project and canceled-appointment panel now have their API routes (backend **DASH-PRJ-01**); no page change was needed. **Not done:** browser check (desktop and portrait phone): both grouping modes, attach, "new project" choice, restore a canceled appointment, open each created project.
