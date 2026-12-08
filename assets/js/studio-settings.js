@@ -408,12 +408,26 @@
         });
         setSortLocked('ssSectionOrder', busy);
     }
+    function setText(id, text) {
+        // Write only on change, so the live region is not announced again on every keystroke.
+        if (byId(id).textContent !== text) byId(id).textContent = text;
+    }
+    // While there is something to save, the bottom bar sticks to the viewport so Save stays in sight.
+    function updateSaveBar(dirty) {
+        var pending = dirty && connected && loaded;
+        root.classList.toggle('has-save-bar', pending);
+        byId('ssBottomBar').classList.toggle('is-floating', pending);
+        byId('ssResetBottom').hidden = !pending;
+        byId('ssResetBottom').disabled = busy;
+        setText('ssBarTitle', pending ? 'تغییرات ذخیره نشده‌اند' : 'تغییرات چه زمانی اعمال می‌شوند؟');
+        setText('ssBarText', pending ? 'برای اعمال شدن، دکمه «ذخیره تنظیمات» را بزنید.' : 'پس از ذخیره موفق در سرور، برای باز شدن بعدی پنجره‌های مربوطه اعمال می‌شوند.');
+        setText('ssSaveBottom', pending && busy ? 'در حال ذخیره...' : 'ذخیره تنظیمات');
+    }
     function updateSaveStatus() {
         var dirty = JSON.stringify(currentState()) !== JSON.stringify(savedState);
         byId('ssDirtyBadge').hidden = !dirty;
-        byId('ssReset').disabled = busy || !dirty;
-        byId('ssSave').disabled = !connected || !loaded || busy || !dirty;
         byId('ssSaveBottom').disabled = !connected || !loaded || busy || !dirty;
+        updateSaveBar(dirty);
         paymentProfiles.forEach(function (profile) {
             [profile.type, profile.account, profile.clear].forEach(function (id) { byId(id).disabled = busy || !paymentFieldsEditable; });
             [profile.online, profile.inPerson].forEach(function (id) { byId(id).disabled = busy || !loaded || !paymentTabsSupported; });
@@ -564,8 +578,8 @@
     initSortList('ssSectionOrder', function () { return busy; }, function (from, to) {
         sectionOrder = moved(sectionOrder, from, to); renderOrder();
     });
-    byId('ssReset').addEventListener('click', function () { if (!busy) { fillForm(savedState); toast('تغییرات ذخیره‌نشده کنار گذاشته شدند.'); } });
-    byId('ssSave').addEventListener('click', save);
+    function discardChanges() { if (!busy) { fillForm(savedState); toast('تغییرات ذخیره‌نشده کنار گذاشته شدند.'); } }
+    byId('ssResetBottom').addEventListener('click', discardChanges);
     byId('ssSaveBottom').addEventListener('click', save);
     root.querySelectorAll('[data-ss-nav]').forEach(function (link) {
         link.addEventListener('click', function (e) {

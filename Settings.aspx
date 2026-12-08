@@ -1,6 +1,6 @@
 ﻿<%@ Page Language="C#" AutoEventWireup="true" MasterPageFile="~/MasPage.Master" ResponseEncoding="utf-8" %>
 <asp:Content ID="SettingsPageContent" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
-    <link rel="stylesheet" type="text/css" href="<%= ResolveUrl("~/assets/css/studio-settings.css") %>?v=<%=Constants.Version%>&amp;fix=settings5" />
+    <link rel="stylesheet" type="text/css" href="<%= ResolveUrl("~/assets/css/studio-settings.css") %>?v=<%=Constants.Version%>&amp;fix=settings8" />
 
     <style>
         #studioSettingsRoot button.ss-nav-link { width: 100%; border: 0; background: transparent; text-align: right; font-family: inherit; }
@@ -46,8 +46,6 @@
             </div>
             <div class="ss-header-actions">
                 <span id="ssDirtyBadge" class="ss-dirty-badge" hidden>تغییرات ذخیره نشده</span>
-                <button id="ssReset" type="button" class="ss-btn ss-btn-subtle">انصراف از تغییرات</button>
-                <button id="ssSave" type="button" class="ss-btn ss-btn-primary" disabled><span class="ss-btn-icon">✓</span> ذخیره تنظیمات</button>
             </div>
         </div>
 
@@ -181,7 +179,10 @@
                     </div>
                 </section>
 
-                <div class="ss-bottom-bar"><div><strong>تغییرات چه زمانی اعمال می‌شوند؟</strong><p>پس از ذخیره موفق در سرور، برای باز شدن بعدی پنجره‌های مربوطه اعمال می‌شوند.</p></div><button id="ssSaveBottom" type="button" class="ss-btn ss-btn-primary" disabled>ذخیره تنظیمات</button></div>
+                <div class="ss-bottom-bar" id="ssBottomBar">
+                    <div role="status" aria-live="polite"><strong id="ssBarTitle">تغییرات چه زمانی اعمال می‌شوند؟</strong><p id="ssBarText">پس از ذخیره موفق در سرور، برای باز شدن بعدی پنجره‌های مربوطه اعمال می‌شوند.</p></div>
+                    <div class="ss-bar-actions"><button id="ssResetBottom" type="button" class="ss-btn ss-btn-subtle" hidden>انصراف</button><button id="ssSaveBottom" type="button" class="ss-btn ss-btn-primary" disabled>ذخیره تنظیمات</button></div>
+                </div>
             </div>
         </div>
         <div id="ssToast" class="ss-toast" role="status" aria-live="polite" hidden></div>
@@ -199,5 +200,5 @@
     <script src="<%= ResolveUrl("~/assets/js/loyalty/loyalty-config.js") %>?v=<%=Constants.Version%>"></script>
     <script src="<%= ResolveUrl("~/assets/js/loyalty/loyalty-feature.js") %>?v=<%=Constants.Version%>"></script>
     <script src="<%= ResolveUrl("~/assets/js/cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js") %>"></script>
-    <script src="<%= ResolveUrl("~/assets/js/studio-settings.js") %>?v=<%=Constants.Version%>&amp;fix=settings6"></script>
+    <script src="<%= ResolveUrl("~/assets/js/studio-settings.js") %>?v=<%=Constants.Version%>&amp;fix=settings8"></script>
 </asp:Content>

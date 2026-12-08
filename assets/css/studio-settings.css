@@ -35,7 +35,7 @@
 #studioSettingsRoot .ss-financial{color:#2561d9;background:#eaf1ff}
 #studioSettingsRoot .ss-appointments{color:#148b75;background:#e5f7f1}
 #studioSettingsRoot .ss-customers{color:#8f62cb;background:#f1ebfd}
-#studioSettingsRoot .ss-nav-arrow{margin-right:auto;color:#aec1de;font-size:23px}
+#studioSettingsRoot .ss-nav-arrow{margin-right:auto;color:#aec1de;font-size:23px;direction:ltr;unicode-bidi:isolate}
 #studioSettingsRoot .ss-nav-foot{border-top:1px solid var(--ss-border);padding:16px 12px 4px;margin-top:15px;font-size:11.5px;color:#99a5b6;line-height:1.9}
 #studioSettingsRoot .ss-content{min-width:0}
 #studioSettingsRoot .ss-section{margin-bottom:26px;scroll-margin-top:24px}
@@ -99,12 +99,20 @@
 #studioSettingsRoot .ss-bottom-bar{display:flex;gap:18px;justify-content:space-between;align-items:center;background:#f7faff;border:1px dashed #cdddfa;border-radius:14px;padding:18px 22px}
 #studioSettingsRoot .ss-bottom-bar strong{font-size:13px;color:#405273}
 #studioSettingsRoot .ss-bottom-bar p{font-size:11.5px;margin:3px 0 0}
+#studioSettingsRoot .ss-bar-actions{display:flex;gap:10px;flex-shrink:0}
+#studioSettingsRoot .ss-bottom-bar.is-floating{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:90;background:#fff;border:1px solid #f0cf8e;border-right:4px solid #e0a12c;box-shadow:0 14px 40px rgba(23,43,80,.18);animation:ss-bar-in .22s ease-out}
+#studioSettingsRoot .ss-bottom-bar.is-floating strong{color:#8f5f06}
+@keyframes ss-bar-in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#studioSettingsRoot .ss-bottom-bar.is-floating{animation:none}}
+/* Keep keyboard-focused controls and the toast clear of the floating bar. */
+#studioSettingsRoot.has-save-bar :is(input,select,.ss-btn,.ss-drag-handle){scroll-margin-bottom:130px}
+#studioSettingsRoot.has-save-bar .ss-toast{bottom:150px}
 #studioSettingsRoot .ss-toast{position:fixed;bottom:24px;left:24px;z-index:10000;background:#213954;color:#fff;border-radius:12px;padding:14px 18px;box-shadow:0 12px 30px rgba(12,28,59,.25);max-width:min(420px,90vw);font-size:12.5px;line-height:1.8}
 #studioSettingsRoot .ss-toast.is-error{background:#a84444}
 #studioSettingsRoot [hidden]{display:none!important}
 @media(max-width:1100px){#studioSettingsRoot .ss-grid{grid-template-columns:210px minmax(0,1fr);gap:16px}#studioSettingsRoot .ss-field{grid-template-columns:1fr;gap:12px}#studioSettingsRoot .ss-control-col{max-width:100%}}
-@media(max-width:760px){#studioSettingsRoot{padding:15px 12px 35px}#studioSettingsRoot .ss-page-head{align-items:flex-start}#studioSettingsRoot h1{font-size:22px}#studioSettingsRoot .ss-grid{display:flex;flex-direction:column;gap:15px}#studioSettingsRoot .ss-nav{position:static;display:flex;gap:6px;width:100%;overflow-x:auto;padding:9px}#studioSettingsRoot .ss-nav-title,#studioSettingsRoot .ss-nav-foot,#studioSettingsRoot .ss-nav-arrow{display:none}#studioSettingsRoot .ss-nav-link{white-space:nowrap;padding:8px 9px;gap:6px;margin:0;font-size:12px}#studioSettingsRoot .ss-nav-glyph{width:26px;height:26px;font-size:14px}#studioSettingsRoot .ss-content{width:100%}#studioSettingsRoot .ss-card{padding:0 14px}#studioSettingsRoot .ss-field{padding:20px 0}#studioSettingsRoot .ss-section-heading{margin-top:4px}#studioSettingsRoot .ss-bottom-bar{flex-wrap:wrap}#studioSettingsRoot .ss-bottom-bar .ss-btn{width:100%}}
-@media(max-width:440px){#studioSettingsRoot .ss-header-actions{width:100%}#studioSettingsRoot .ss-header-actions .ss-btn{flex:1;padding:0 9px;font-size:11px}#studioSettingsRoot .ss-customer-head{align-items:flex-start;flex-direction:column}#studioSettingsRoot .ss-sort-item{gap:7px;padding:10px 9px}#studioSettingsRoot .ss-order-first{font-size:9px;padding:4px 6px}#studioSettingsRoot .ss-drag-handle{width:26px}}
+@media(max-width:760px){#studioSettingsRoot{padding:15px 12px 35px}#studioSettingsRoot .ss-page-head{align-items:flex-start}#studioSettingsRoot h1{font-size:22px}#studioSettingsRoot .ss-grid{display:flex;flex-direction:column;gap:15px}#studioSettingsRoot .ss-nav{position:static;display:flex;gap:6px;width:100%;overflow-x:auto;padding:9px}#studioSettingsRoot .ss-nav-title,#studioSettingsRoot .ss-nav-foot,#studioSettingsRoot .ss-nav-arrow{display:none}#studioSettingsRoot .ss-nav-link{white-space:nowrap;padding:8px 9px;gap:6px;margin:0;font-size:12px}#studioSettingsRoot .ss-nav-glyph{width:26px;height:26px;font-size:14px}#studioSettingsRoot .ss-content{width:100%}#studioSettingsRoot .ss-card{padding:0 14px}#studioSettingsRoot .ss-field{padding:20px 0}#studioSettingsRoot .ss-section-heading{margin-top:4px}#studioSettingsRoot .ss-bottom-bar{flex-wrap:wrap}#studioSettingsRoot .ss-bottom-bar .ss-bar-actions{width:100%}#studioSettingsRoot .ss-bottom-bar .ss-btn{flex:1}#studioSettingsRoot .ss-bottom-bar.is-floating{gap:10px;padding:12px 14px}#studioSettingsRoot .ss-bottom-bar.is-floating p{display:none}}
+@media(max-width:440px){#studioSettingsRoot .ss-customer-head{align-items:flex-start;flex-direction:column}#studioSettingsRoot .ss-sort-item{gap:7px;padding:10px 9px}#studioSettingsRoot .ss-order-first{font-size:9px;padding:4px 6px}#studioSettingsRoot .ss-drag-handle{width:26px}}
 
 /* Settings V4: display preferences. The controls inherit the original theme. */
 #studioSettingsRoot .ss-visibility-card{margin-bottom:14px}
