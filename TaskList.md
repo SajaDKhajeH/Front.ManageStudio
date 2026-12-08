@@ -449,3 +449,7 @@ The page was a finished UI that ran on **no data** (`window.StudioReportsAPI` di
 ## [FEATURE] Dashboard — projects from appointments (2026-12-08)
 
 - [x] **[FE-DASH-01]** The dashboard's grouped registration, attach-to-existing-project and canceled-appointment panel now have their API routes (backend **DASH-PRJ-01**); no page change was needed. **Not done:** browser check (desktop and portrait phone): both grouping modes, attach, "new project" choice, restore a canceled appointment, open each created project.
+
+## [PERF] Photo / video / album preparation boards (2026-12-09)
+
+- [x] **[FE-PERF-01]** See `CRITICAL_FIXES_TRACKER.md` (backend **PERF-BRD-01**). Checked in headless Edge with a stubbed API: load, sort, page size, card move, double reload, old API. **Not done:** check in a real session, including drag and checklist, and the phone move dialog.

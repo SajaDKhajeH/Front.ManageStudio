@@ -69,8 +69,11 @@
       container.classList.remove('empty-dropzone');
       list.slice(0,pref.limit===-1?list.length:pref.limit).forEach(item=>container.appendChild(window.createCard(item)));
     }
-    const count=col.querySelector('.ev3-count');if(count)count.textContent=appliedOverdue?`${list.length} / ${all.length}`:String(all.length);
-    const hint=col.querySelector('.ev3-col-limit-hint');if(hint)hint.textContent=`نمایش ${Math.min(list.length,pref.limit===-1?list.length:pref.limit)} از ${list.length}`;
+    const total=ProcessBoard.total(key);
+    const count=col.querySelector('.ev3-count');if(count)count.textContent=appliedOverdue?`${list.length} / ${total}`:String(total);
+    const hint=col.querySelector('.ev3-col-limit-hint');if(hint)hint.textContent=`نمایش ${Math.min(list.length,pref.limit===-1?list.length:pref.limit)} از ${appliedOverdue?list.length:total}`;
+    const loading=ProcessBoard.sync(key,pref.sort,pref.limit,()=>updateColumn(col,key),()=>{if(hint)hint.textContent='دریافت پروژه‌ها ناموفق بود.';});
+    if(loading&&hint)hint.textContent='در حال دریافت پروژه‌ها…';
   }
   window.createCard=function (item) {
     const card=document.createElement('article');card.className='project-card'+(item.debt?' debtor':'');card.draggable=true;
@@ -135,7 +138,7 @@
     else if(checked&&known<all.length)note(`تاریخ تحویل ${all.length-known} پروژه در لیست API مشخص نیست؛ فیلتر فقط روی ${known} پروژه دارای تاریخ قابل تشخیص اعمال شده است.`);
     else note('');
     if(checked&&known>0){[...board.querySelectorAll('.kanban-column')].forEach(col=>updateColumn(col,col.dataset.status));}
-    const lab=byId('ev3-stage-summary');if(lab)lab.textContent=`${statuses.length} مرحله · ${all.length} پروژه`;
+    const lab=byId('ev3-stage-summary');if(lab)lab.textContent=`${statuses.length} مرحله · ${ProcessBoard.sum()} پروژه`;
   };
   // Legacy loadPageAsync calls this on every filter refresh. Avoid duplicate submit listeners.
   const baseChecklist=window.setupChecklistModal;let checklistBound=false;

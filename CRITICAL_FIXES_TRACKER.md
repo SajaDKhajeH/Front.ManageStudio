@@ -118,3 +118,9 @@ Date filters got their Jalali picker; the «بدون مسئول» filter is now 
 Appointment modal reads booking methods / minimum photo count visibility from `/Setting/FormDefaults` only (the fallback to
 the admin-only `/Setting/StudioSettings` showed non-admins an access warning on each open). Project times hide the sections
 switched off in Settings (display only, data is kept). Needs the backend change of the same date. Not yet checked in a browser.
+
+## Preparation boards performance (2026-12-09)
+`DesignerProcessPhoto`, `DesignerProcessAlbum`, `EditorProcessVideo`: filters and steps load in parallel; each column receives only
+the cards it shows (`assets/js/studio-v3/process-board-paging.js`, needs the backend change of the same date, works without it as
+before). Also fixed: a page-local `escapeHtml` threw on numeric ids, leaving the creator / retoucher / editor filters empty; double
+"apply filter" could duplicate cards; search text is now URL-encoded.
