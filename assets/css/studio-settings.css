@@ -97,3 +97,17 @@
 @media(max-width:1100px){#studioSettingsRoot .ss-grid{grid-template-columns:210px minmax(0,1fr);gap:16px}#studioSettingsRoot .ss-field{grid-template-columns:1fr;gap:12px}#studioSettingsRoot .ss-control-col{max-width:100%}}
 @media(max-width:760px){#studioSettingsRoot{padding:15px 12px 35px}#studioSettingsRoot .ss-page-head{align-items:flex-start}#studioSettingsRoot h1{font-size:22px}#studioSettingsRoot .ss-grid{display:flex;flex-direction:column;gap:15px}#studioSettingsRoot .ss-nav{position:static;display:flex;gap:6px;width:100%;overflow-x:auto;padding:9px}#studioSettingsRoot .ss-nav-title,#studioSettingsRoot .ss-nav-foot,#studioSettingsRoot .ss-nav-arrow{display:none}#studioSettingsRoot .ss-nav-link{white-space:nowrap;padding:8px 9px;gap:6px;margin:0;font-size:12px}#studioSettingsRoot .ss-nav-glyph{width:26px;height:26px;font-size:14px}#studioSettingsRoot .ss-content{width:100%}#studioSettingsRoot .ss-card{padding:0 14px}#studioSettingsRoot .ss-field{padding:20px 0}#studioSettingsRoot .ss-section-heading{margin-top:4px}#studioSettingsRoot .ss-bottom-bar{flex-wrap:wrap}#studioSettingsRoot .ss-bottom-bar .ss-btn{width:100%}}
 @media(max-width:440px){#studioSettingsRoot .ss-header-actions{width:100%}#studioSettingsRoot .ss-header-actions .ss-btn{flex:1;padding:0 9px;font-size:11px}#studioSettingsRoot .ss-customer-head{align-items:flex-start;flex-direction:column}#studioSettingsRoot .ss-sort-item{gap:7px;padding:10px 9px}#studioSettingsRoot .ss-order-first{font-size:9px;padding:4px 6px}#studioSettingsRoot .ss-order-buttons{gap:3px}}
+
+/* Settings V4: display preferences. The controls inherit the original theme. */
+#studioSettingsRoot .ss-visibility-card{margin-bottom:14px}
+#studioSettingsRoot .ss-visibility-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-bottom:16px}
+#studioSettingsRoot .ss-visibility-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 13px;border:1px solid var(--ss-border);border-radius:11px;background:#fbfcff;min-width:0;min-height:72px}
+#studioSettingsRoot .ss-visibility-copy{min-width:0;flex:1}
+#studioSettingsRoot .ss-visibility-copy label{display:block;color:#25334c;font-weight:800;font-size:13px;overflow-wrap:anywhere;cursor:pointer}
+#studioSettingsRoot .ss-visibility-copy small{display:block;color:var(--ss-muted);font-size:11px;line-height:1.75;margin-top:3px}
+#studioSettingsRoot .ss-visibility-item .ss-switch-row{flex:0 0 auto;gap:8px;min-height:44px;margin:0;white-space:nowrap}
+#studioSettingsRoot .ss-switch input:disabled{cursor:not-allowed}
+#studioSettingsRoot .ss-switch input:disabled+.ss-slider{opacity:.55}
+#studioSettingsRoot .ss-visibility-preview{min-height:42px}
+@media(max-width:1100px){#studioSettingsRoot .ss-visibility-list{grid-template-columns:1fr}}
+@media(max-width:440px){#studioSettingsRoot .ss-visibility-item{padding:10px 9px;gap:8px}#studioSettingsRoot .ss-visibility-item .ss-switch-row{gap:5px;font-size:11px}}
