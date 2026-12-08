@@ -26,6 +26,7 @@ let cacheAlbumTypes = [];
 
 let prefillDate = '';
 let prefillTime = '';
+let prefillDuration = null;
 let prefillFamilyId = '';
 let prefillLocationId = 0;
 let prefillHallId = 0;
@@ -189,8 +190,7 @@ function addNewProjectTime() {
         time: prefillTime || '',
         locationId: prefillLocationId || '',
         hallId: prefillHallId || '',
-        rentalCost: 0,
-        duration: null,
+        duration: prefillDuration,
         description: '',
         team: [],          // [{beneficiary:{id,title}, role:{id,title}, fee, desc}]
         equipments: [],     // [{equipment:{id,title}, cost, desc}]
@@ -201,6 +201,7 @@ function addNewProjectTime() {
 
     prefillDate = '';
     prefillTime = '';
+    prefillDuration = null;
     projectTimes.push(time);
     renderProjectTime(time);
     updateTimeSummary();
@@ -287,12 +288,13 @@ function renderProjectTime(timeData, expanded = true) {
                         </select>
                     </div>
                     <div class="col-md-2">
-                        <label class="form-label">هزینه اجاره لوکیشن</label>
+                        <label class="form-label">مدت زمان (دقیقه)</label>
                         <input type="number" class="form-control"
-                               id="time_rental_${cid}"
+                               id="time_duration_${cid}"
+                               min="0"
                                placeholder="۰"
-                               value="${timeData.rentalCost}"
-                               onchange="updateTimeData('${cid}', 'rentalCost', this.value)" />
+                               value="${timeData.duration ?? ''}"
+                               oninput="updateTimeData('${cid}', 'duration', this.value); updateTimeSummary()" />
                     </div>
                 </div>
             </div>
@@ -333,10 +335,6 @@ function renderProjectTime(timeData, expanded = true) {
                                 <select class="form-select" id="photoDesigner_${cid}" disabled>
                                     <option value="">انتخاب طراح...</option>
                                 </select>
-                            </div>
-                            <div class="col-md-2">
-                                <label class="form-label">مدت زمان (دقیقه)</label>
-                                <input type="number" oninput="updateTimeSummary()" class="form-control" id="photoDuration_${cid}" disabled>
                             </div>
                             <div class="col-md-2">
                                 <label class="form-label">تعداد عکس انتخابی</label>
@@ -507,7 +505,6 @@ function fillPhotoInfo(timeData) {
     if (timeData.photos.length === 1) {
         const photo = timeData.photos[0];
         document.getElementById(`photoDesigner_${cid}`).value = photo.designer?.id;
-        document.getElementById(`photoDuration_${cid}`).value = photo.duration;
         document.getElementById(`photoSelectedCount_${cid}`).value = photo.selectCount;
         document.getElementById(`photoThemeCount_${cid}`).value = photo.themeCount;
         document.getElementById(`photoShootCount_${cid}`).value = photo.shotCount;
@@ -660,7 +657,7 @@ function updateTimeSummary() {
     let totalSelectedCount = 0;
     let totalThemeCount = 0;
     let totalShootCount = 0;
-    let totalPhotoDuration = 0;
+    let totalDuration = 0;
 
     let totalFinalDuration = 0;
     let totalClips = 0;
@@ -679,11 +676,12 @@ function updateTimeSummary() {
     projectTimes.forEach(time => {
         const tid = time.clientId;
 
+        totalDuration += parseFloat(time.duration) || 0;
+
         // ── عکس‌ها ──
         totalSelectedCount += parseFloat(document.getElementById(`photoSelectedCount_${tid}`)?.value) || 0;
         totalThemeCount += parseFloat(document.getElementById(`photoThemeCount_${tid}`)?.value) || 0;
         totalShootCount += parseFloat(document.getElementById(`photoShootCount_${tid}`)?.value) || 0;
-        totalPhotoDuration += parseFloat(document.getElementById(`photoDuration_${tid}`)?.value) || 0;
 
         // ── فیلم‌ها ──
         if (time.videos?.length > 0) {
@@ -707,12 +705,19 @@ function updateTimeSummary() {
         });
     });
 
+    if (totalDuration > 0) {
+        items.push(`
+            <div class="sum-group">
+                <span class="sum-group-label"><i class="fas fa-clock"></i> مدت زمان</span>
+                <span class="sum-item">${totalDuration} دقیقه</span>
+            </div>`);
+    }
+
     // ── بخش عکس‌ها ──
     const photoItems = [];
     if (totalSelectedCount > 0) photoItems.push(`<span class="sum-item"><i class="fas fa-images"></i> ${totalSelectedCount} عکس</span>`);
     if (totalThemeCount > 0) photoItems.push(`<span class="sum-item"><i class="fas fa-palette"></i> ${totalThemeCount} تم</span>`);
     if (totalShootCount > 0) photoItems.push(`<span class="sum-item"><i class="fas fa-crosshairs"></i> ${totalShootCount} شوت</span>`);
-    if (totalPhotoDuration > 0) photoItems.push(`<span class="sum-item"><i class="fas fa-clock"></i> ${totalPhotoDuration} دقیقه</span>`);
 
     if (photoItems.length > 0) {
         items.push(`
@@ -1170,8 +1175,6 @@ function calculateTotals() {
     // هزینه‌های تایم‌ها
     if (Array.isArray(projectTimes)) {
         projectTimes.forEach(time => {
-            totalExpense += time.rentalCost || 0;
-
             if (Array.isArray(time.participants)) {
                 time.participants.forEach(p => {
                     totalExpense += p.fee || 0;
@@ -1316,6 +1319,7 @@ function buildPayload(typeIds, familyId, code) {
 
         projectTimes[i].date = document.getElementById(`time_date_${cid}`).value;
         projectTimes[i].time = document.getElementById(`time_time_${cid}`).value;
+        projectTimes[i].duration = document.getElementById(`time_duration_${cid}`).value;
         projectTimes[i].locationId = locationId ? Number(locationId) : null;
         projectTimes[i].hallId = hallId ? Number(hallId) : null;
 
@@ -1336,7 +1340,7 @@ function buildPayload(typeIds, familyId, code) {
             time: t.time,
             location: t.locationId ? { id: Number(t.locationId), title: '' } : null,
             hall: t.hallId ? { id: Number(t.hallId), title: '' } : null,
-            rentalCost: t.rentalCost ? Number(t.rentalCost) : 0,
+            duration: t.duration ? Number(t.duration) : null,
             staffsActive: t.staffsActive,
             team: t.team,
             equipmentsActive: t.equipmentsActive,
@@ -1349,7 +1353,6 @@ function buildPayload(typeIds, familyId, code) {
                 id: p.id,
                 codes: p.codes,
                 designer: p.designer,
-                duration: p.duration,
                 selectCount: p.selectCount,
                 themeCount: p.themeCount,
                 shotCount: p.shotCount,
@@ -1521,7 +1524,6 @@ function setPhotoFormData(time) {
     const el = document.getElementById(`photoDesigner_${cid}`);
 
     const designerId = el?.value;
-    const duration = document.getElementById(`photoDuration_${cid}`)?.value;
     const selectCount = document.getElementById(`photoSelectedCount_${cid}`)?.value;
     const themeCount = document.getElementById(`photoThemeCount_${cid}`)?.value;
     const shotCount = document.getElementById(`photoShootCount_${cid}`)?.value;
@@ -1531,7 +1533,6 @@ function setPhotoFormData(time) {
     time.photos.push({
         ...(existingPhotoId != null ? { id: existingPhotoId } : {}),
         designer: designerId ? { id: Number(designerId), title: el.selectedOptions[0].text } : null,
-        duration: duration || null,
         selectCount: selectCount ? Number(selectCount) : null,
         themeCount: themeCount ? Number(themeCount) : null,
         shotCount: shotCount ? Number(shotCount) : null,
@@ -2236,6 +2237,7 @@ async function loadScheduleInfoForPrefillProjectTimeAsync(scheduleId) {
             const schedule = items[0];
             prefillDate = schedule.date;
             prefillTime = schedule.shortTime;
+            prefillDuration = Number(schedule.duration) || null;
             prefillFamilyId = schedule.familyId;
             prefillLocationId = schedule.location?.id;
             prefillHallId = schedule.hall?.id;
@@ -2670,7 +2672,6 @@ function fillFormFromProject(d) {
             time: pt.time || '',
             locationId: pt.location?.id ? String(pt.location.id) : '',
             hallId: pt.hall?.id ? String(pt.hall.id) : '',
-            rentalCost: pt.rentalCost,
             duration: pt.duration ?? null,
             description: pt.description || '',
             staffsActive: pt.staffsActive,
@@ -2693,7 +2694,6 @@ function fillFormFromProject(d) {
                 id: p.id,
                 codes: p.codes,
                 designer: p.designer,
-                duration: p.duration,
                 selectCount: p.selectCount,
                 themeCount: p.themeCount,
                 shotCount: p.shotCount,
