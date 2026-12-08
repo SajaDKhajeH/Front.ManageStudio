@@ -108,3 +108,7 @@ Verification (2026-11-16): `aspnet_compiler` exit 0 after the page deletion; bac
 
 ## Release notes feature (2026-12-07)
 `ReleaseNotes.aspx` (all staff, header icon), `Panels/Admin/ReleaseNotesAdmin.aspx` (items are written there by hand since 2026-12-08; no CI job) and tenant create/edit in `Panels/Admin/` (platform accounts, `Login.aspx?admin=1`). `aspnet_compiler` clean; layouts checked with stubbed data. Pending: browser check in a real session (incl. the header icon on a phone). Deploy the backend first.
+
+## ManageProject.aspx performance (2026-12-08)
+Board columns load in parallel (were one after another); the list view pages on the server (`skip`/`take`, needs the backend change of
+the same date) instead of downloading up to 500 projects per status.

@@ -92,7 +92,7 @@
         if(Array.isArray(projects)){
           unsupported=false;
           const filtered=projects.filter(p=>matchesMissing(p,viewFilter()));
-          response={...response,data:{...response.data,projects:filtered,count:filtered.length}};
+          response={...response,data:{...response.data,projects:filtered,count:filtered.length===projects.length?response.data.count:filtered.length}};
           notice();
         }
         return typeof success==='function' ? success(response) : undefined;
@@ -159,16 +159,17 @@
     const id=validNumber(p.id),familyId=validNumber(p.familyId),debt=validNumber(p.debtAmount);
     return `<div class="pmv2-card-actions"><button onclick="btnEditProjectClicked(${id})">ویرایش</button><button class="money" onclick="modalBeianeClicked(${familyId},${id},${debt},${esc(JSON.stringify(String(p.family || '')))})">${p.debt?'بدهی':'بیعانه'}</button><button data-bs-toggle="modal" data-bs-target="#kt_modal_add_factor" onclick="onModalInvoiceClickedAsync(${id},${familyId},${esc(JSON.stringify(String(p.creationDate||'')))})">فاکتور</button><button class="danger" onclick="btnDeleteProjectClicked(${id})">حذف</button></div>`;
   }
-  // Custom list table, reuse original allProjects / listFilteredProjects / currentPage / pageSize.
+  // Custom list table; listFilteredProjects is the current server page, listTotal the server count.
   if(typeof window.renderListView==='function'){
     window.renderListView=function(){
       const target=byId('kanban-container');if(!target)return;
-      const total=listFilteredProjects.length,pages=Math.max(1,Math.ceil(total/pageSize));
-      if(currentPage>pages)currentPage=pages;
-      const start=(currentPage-1)*pageSize,rows=listFilteredProjects.slice(start,start+pageSize);
+      const total=listTotal,pages=Math.max(1,Math.ceil(total/pageSize));
+      // the rows of the last page were deleted meanwhile: step back and fetch again
+      if(currentPage>pages){currentPage=pages;loadListPageAsync();return;}
+      const start=(currentPage-1)*pageSize,rows=listFilteredProjects;
       const statusOptions=statuses.map(s=>`<option value="${esc(s.key)}" ${String(selectedListStatusFilter)===String(s.key)?'selected':''}>${esc(s.label)}</option>`).join('');
       target.innerHTML=`<section class="pmv2-listwrap" aria-label="نمای لیستی پروژه‌ها">
-        <div class="pmv2-listbar"><strong>پروژه‌ها <small class="text-muted">(${total.toLocaleString('fa-IR')} در داده‌های دریافت‌شده)</small></strong>
+        <div class="pmv2-listbar"><strong>پروژه‌ها <small class="text-muted">(${total.toLocaleString('fa-IR')} پروژه)</small></strong>
         <div class="d-flex gap-2 flex-wrap"><select class="form-select form-select-sm" style="width:auto" onchange="onListStatusFilterChanged(this.value)"><option value="all">تمام وضعیت‌ها</option>${statusOptions}</select>
         <select class="form-select form-select-sm" style="width:auto" onchange="changePageSize(this.value)">${[10,15,25,50,100].map(n=>`<option value="${n}" ${n===pageSize?'selected':''}>${n} ردیف</option>`).join('')}</select></div></div>
         <div class="pmv2-list-scroll"><table class="pmv2-table"><thead><tr><th>پروژه</th><th>مشتری</th><th>خدمات / نوبت</th><th>وضعیت و عوامل</th><th>مالی</th><th>عملیات</th></tr></thead><tbody>
