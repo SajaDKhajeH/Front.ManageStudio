@@ -2140,8 +2140,8 @@ let TeamRoleInfo = [];
 let TEAM_FRONT_INFO = [
     { key: 'Photographer', title: 'عکاس', icon: 'camera', endpoint: '/User/GetAllPhotographers' },
     { key: 'Videographer', title: 'فیلمبردار', icon: 'video', endpoint: '/User/GetAllVideographers' },
-    { key: 'Editor', title: 'تدوینگر', icon: 'film', endpoint: '/User/GetAllEditors' },
-    { key: 'Designer', title: 'طراح', icon: 'palette', endpoint: '/User/GetAllDesigners' },
+    // { key: 'Editor', title: 'تدوینگر', icon: 'film', endpoint: '/User/GetAllEditors' },
+    // { key: 'Designer', title: 'طراح', icon: 'palette', endpoint: '/User/GetAllDesigners' },
     { key: 'Secretary', title: 'منشی', icon: 'clipboard', endpoint: '/User/GetAllSecretaries' },
     { key: 'Helishot', title: 'هلی شات - fpv', icon: 'clipboard', endpoint: '/User/GetAllHelishots' },
     { key: 'Crane', title: 'کرین', icon: 'clipboard', endpoint: '/User/GetAllCranes' },
