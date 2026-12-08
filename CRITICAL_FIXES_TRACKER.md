@@ -112,3 +112,4 @@ Verification (2026-11-16): `aspnet_compiler` exit 0 after the page deletion; bac
 ## ManageProject.aspx performance (2026-12-08)
 Board columns load in parallel (were one after another); the list view pages on the server (`skip`/`take`, needs the backend change of
 the same date) instead of downloading up to 500 projects per status.
+Date filters got their Jalali picker; the «بدون مسئول» filter is now sent to the API (`missingAssignment`).

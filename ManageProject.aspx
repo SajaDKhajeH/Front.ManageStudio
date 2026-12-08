@@ -461,8 +461,7 @@
                             <label class="pmv3-switch" for="filter_RulesNotAgreed"><span>عدم تأیید قوانین</span><input id="filter_RulesNotAgreed" class="form-check-input" type="checkbox" role="switch" /></label>
                             <label class="pmv3-switch" for="filter_RulesSmsNotSent"><span>عدم ارسال پیامک</span><input id="filter_RulesSmsNotSent" class="form-check-input" type="checkbox" role="switch" /></label>
                         </div>
-                        <p class="pmv3-assignment-help">فیلتر «نیازمند تخصیص نیرو» روی نتایج دریافت‌شده اعمال می‌شود؛ نتیجه به داده‌های تکمیلی API وابسته است.</p>
-                        <p id="pmv2FilterNotice" class="text-warning mt-2 mb-0" role="status" hidden></p>
+                        <p class="pmv3-assignment-help">«از تاریخ / تا تاریخ» روی تاریخ تایم‌های پروژه اعمال می‌شود.</p>
                     </div>
                     <div class="pmv3-bottom">
                         <div class="pmv3-active"><span class="pmv3-active-label">فیلترهای اعمال‌شده</span><div id="pmv2ActiveChips" class="pmv2-chipbar" aria-live="polite"><span>فیلتری اعمال نشده است.</span></div></div>
@@ -1156,6 +1155,10 @@
         window.addEventListener('DOMContentLoaded', async () => {
 
             showProgress();
+            $('#filter_From_Date, #filter_To_Date').persianDatepicker({
+                format: 'YYYY/MM/DD', initialValue: false, autoClose: true,
+                calendar: { persian: { locale: 'fa' } }
+            });
 
             // فیلترها و وضعیت‌ها به هم وابسته نیستند؛ هم‌زمان دریافت می‌شوند
             await Promise.allSettled([fillAllFiltersAsync(), getStatusesAsync()]);
@@ -1455,6 +1458,11 @@
                 query += `&endDate=${encodeURIComponent(toDate)}`;
             }
 
+            const missingAssignment = $('#pmv2MissingAssign').val();
+            if (missingAssignment && missingAssignment !== 'all') {
+                query += `&missingAssignment=${missingAssignment}`;
+            }
+
             const creatorId = $('#filter_Causer').val();
             if (creatorId) {
                 query += `&creatorId=${creatorId}`;
@@ -1726,7 +1734,7 @@
         }
     </script>
 
-    <script src="assets/js/studio-v2/manage-project-v2.js?v=3"></script>
+    <script src="assets/js/studio-v2/manage-project-v2.js?v=4"></script>
     <script src="assets/js/studio-v3/manage-project-filter-unified.js?v=3"></script>
     <script src="assets/js/studio-v3/mahya-kanban-mobile.js?v=1.0" charset="utf-8"></script>
 </asp:Content>

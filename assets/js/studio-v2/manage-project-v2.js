@@ -55,51 +55,8 @@
     return [place, when].filter(Boolean).join(' · ');
   };
   const filterNames = {photo:'دارای عکس، بدون روتوش‌کار',video:'دارای فیلم، بدون تدوینگر',album:'دارای آلبوم، بدون طراح آلبوم'};
-  let unsupported = false;
-  let appliedMissingFilter = 'all';
-  function viewFilter() {return appliedMissingFilter;}
-  function matchesMissing(p, mode) {
-    const cfg={
-      photo:{flags:['hasPhoto','hasPhotos','hasPhotography','hasPhotoService'],counts:['photoCount','photosCount'],people:['designerId','photoDesignerId','retoucherId','designer']},
-      video:{flags:['hasVideo','hasFilm','hasVideoService'],counts:['videoCount','videosCount'],people:['editorId','videoEditorId','editor']},
-      album:{flags:['hasAlbum','hasAlbumService'],counts:['albumCount','albumsCount'],people:['albumDesignerId','designerAlbumId','albumDesigner']}
-    }[mode];
-    if(!cfg)return true;
-    let has = first(p,cfg.flags);
-    if(has===null){const count=first(p,cfg.counts); if(count!==null)has=Number(count)>0;}
-    if(has===null){unsupported=true;return true;} // unknown => never discard silently
-    if(has===false || has===0 || has==='false')return false;
-    const person=first(p,cfg.people);
-    if(person===null){ // if API doesn't expose assignee, don't claim unassigned
-      const keyExists=cfg.people.some(k=>Object.prototype.hasOwnProperty.call(p,k));
-      if(!keyExists){unsupported=true;return true;}
-    }
-    return missing(person);
-  }
-  function notice() {
-    const el=byId('pmv2FilterNotice'); if(!el)return;
-    el.hidden = !unsupported || viewFilter()==='all';
-    el.textContent='برای فیلتر دقیق، API باید وجود عکس/فیلم/آلبوم و شناسه مسئول آن را برگرداند؛ موارد با داده نامشخص پنهان نشده‌اند.';
-  }
-  // Use exact existing GET endpoint; post-filter only records already returned.
-  if(typeof window.ajaxGet === 'function'){
-    const get=window.ajaxGet;
-    window.ajaxGet=function(url,success,error){
-      if(!String(url).includes('/Project/GetAllProjectsWithDetail') || viewFilter()==='all')
-        return get.apply(this,arguments);
-      const wrapped=function(response){
-        const projects=response && response.data && response.data.projects;
-        if(Array.isArray(projects)){
-          unsupported=false;
-          const filtered=projects.filter(p=>matchesMissing(p,viewFilter()));
-          response={...response,data:{...response.data,projects:filtered,count:filtered.length===projects.length?response.data.count:filtered.length}};
-          notice();
-        }
-        return typeof success==='function' ? success(response) : undefined;
-      };
-      return get.call(this,url,wrapped,error);
-    };
-  }
+  // The filter itself runs on the server (missingAssignment in getPageQuery).
+  function viewFilter() {return byId('pmv2MissingAssign')?.value || 'all';}
   // Prevent customer creation on this read/search-only screen.
   if (typeof window.openNewFamilyPopup === 'function') {
     const create = window.openNewFamilyPopup;
@@ -228,7 +185,7 @@
       const el=byId(b.dataset.clear);if(!el)return;
       if(el.type==='checkbox')el.checked=false;else el.value='';
       if(b.dataset.clear==='mProject_family')el.removeAttribute('data-id');
-      if(el.id==='pmv2MissingAssign'){el.value='all';appliedMissingFilter='all';}
+      if(el.id==='pmv2MissingAssign')el.value='all';
       chips();
       if(typeof reloadPageAsync==='function')reloadPageAsync();
     }));
@@ -257,12 +214,10 @@
   }
   document.addEventListener('DOMContentLoaded',()=>{
     if(window.location.search.includes('pmv2Mode=')){} // reserved; no mutation of original URLs
-    const apply=byId('filterBtn');if(apply){apply.addEventListener('click',()=>{appliedMissingFilter=byId('pmv2MissingAssign')?.value||'all';},true);apply.addEventListener('click',()=>setTimeout(chips,0));}
-    byId('filterInput')?.addEventListener('keypress',e=>{if(e.key==='Enter')appliedMissingFilter=byId('pmv2MissingAssign')?.value||'all';},true);
+    byId('filterBtn')?.addEventListener('click',()=>setTimeout(chips,0));
     const customer=byId('mProject_familyDisplay');if(customer)customer.setAttribute('aria-label','فقط انتخاب مشتری موجود؛ ثبت مشتری جدید در این صفحه غیرفعال است');
     setupSMS();chips();
     // Preserve original Master Page and staff-specific toolbar permissions.
-    const missingSelect=byId('pmv2MissingAssign');if(missingSelect)missingSelect.addEventListener('change',()=>{unsupported=false;notice();});
     if(typeof statuses!=='undefined'&&statuses.length)renderTabs();
     if(typeof setViewMode==='function')setTimeout(()=>{if(typeof updateToggleButtons==='function')updateToggleButtons();},0);
   });
