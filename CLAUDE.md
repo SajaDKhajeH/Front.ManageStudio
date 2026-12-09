@@ -133,9 +133,10 @@ using a tenant origin that exists in the `base.Tenant` table (the API resolves t
 - Before saying anything about what gets deployed, read the `exclude:` list in `.github/workflows/deploy.yml`; this summary and the
   trackers can lag behind it. Update them in the same change when the workflow changes.
 
-## Release notes («تازه‌ها»)
-Written by hand on `Panels/Admin/ReleaseNotesAdmin.aspx` (platform admins) and read on `ReleaseNotes.aspx` (all staff); see
-`../backend/CLAUDE.md`.
+## Release notes («تازه‌ها») — after every task
+After any change that studio staff can see, add a draft release note as a migration in `../backend`, without being asked: follow
+"Release notes" in `../backend/CLAUDE.md`. Platform admins review and publish on `Panels/Admin/ReleaseNotesAdmin.aspx`; staff read
+`ReleaseNotes.aspx`.
 
 ## Working rules for agents
 - Read only the files related to the current tracker item (`grep` first; MasPage.Master and the big pages are huge).

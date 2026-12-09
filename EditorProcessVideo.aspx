@@ -331,7 +331,7 @@
     </div>
     <%--<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>--%>
     <script src="assets/js/cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
-    <script src="assets/js/users/forcmb.js"></script>
+    <script src="assets/js/users/forcmb.js?v=2"></script>
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="End" runat="Server">
     <script>
@@ -752,14 +752,6 @@
             });
         }
 
-        function escapeHtml(text) {
-            return text
-                .replace(/&/g, "&amp;")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;")
-                .replace(/"/g, "&quot;")
-                .replace(/'/g, "&#039;");
-        }
         function showFullDescription(desc) {
             const modalHtml = `
         <div class="modal fade" id="descModal" tabindex="-1">
@@ -966,8 +958,8 @@
             });
         }
         async function fillAllFiltersAsync() {
-            fillInvoiceCreatorsCMBAsync('filter_Causer', false);
-            await Promise.all([
+            await Promise.allSettled([
+                fillInvoiceCreatorsCMBAsync('filter_Causer', false),
                 fillEditorsAsync()
             ]);
         }
@@ -979,9 +971,8 @@
                 $('#filter_Editor').hide();
             }
 
-            await fillAllFiltersAsync();
-
-            await getWorkerStepsAsync();
+            // فیلترها و مراحل به هم وابسته نیستند؛ هم‌زمان دریافت می‌شوند
+            await Promise.allSettled([fillAllFiltersAsync(), getWorkerStepsAsync()]);
 
             await loadPageAsync(false);
 
@@ -1031,7 +1022,7 @@
 
             let searchText = $('#filterInput').val();
             if (searchText) {
-                query += `&searchText=${searchText}`;
+                query += `&searchText=${encodeURIComponent(searchText)}`;
             }
 
             let familyId = $("#videoProcess_familyDisplay").attr('data-id');
@@ -1083,7 +1074,9 @@
 
             const query = getPageQuery();
             let route = '/ProjectWorker/GetAllProjectsWithDetailForEditor';
-            await ajaxGet(route + query, function (res) {
+            const page = ProcessBoard.begin(route, query);
+            await ajaxGet(page.url, function (res) {
+                if (!page.isCurrent()) return;
 
                 if (!res.success) {
                     ShowError(res.message);
@@ -1118,6 +1111,7 @@
 
 
 
+            if (!page.isCurrent()) return;
             setupChecklistModal();
 
             // فرض بر اینه که sortable ها توی تابع createColumn ساخته شدن و گروه shared دارند.
@@ -1356,6 +1350,7 @@
 
 
     <script src="assets/js/studio-v3/process-family-filter-v4.js?v=4"></script>
-    <script src="assets/js/studio-v3/editor-process-video-v3.js?v=4.1"></script>
+    <script src="assets/js/studio-v3/process-board-paging.js?v=1"></script>
+    <script src="assets/js/studio-v3/editor-process-video-v3.js?v=4.2"></script>
     <script src="assets/js/studio-v3/mahya-kanban-mobile.js?v=1.0" charset="utf-8"></script>
 </asp:Content>

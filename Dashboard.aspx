@@ -4,7 +4,7 @@
     <%--<link href="assets/css/cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/all.min.css" rel="stylesheet" />--%>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link href="assets/css/studio-v2/dashboard-base-scoped.css?v=3" rel="stylesheet" />
-    <link href="assets/css/studio-v2/dashboard-studio-v2.css?v=8" rel="stylesheet" />
+    <link href="assets/css/studio-v2/dashboard-studio-v2.css?v=11" rel="stylesheet" />
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="Server">
     <div class="st2-root" id="st2Root" dir="rtl">
@@ -214,10 +214,15 @@
                     <div class="st2-slot-filter" role="group" aria-label="فیلتر نوبت‌ها">
                         <button type="button" id="st2ShowAll" aria-pressed="true">همه نوبت‌ها</button>
                         <button type="button" id="st2ShowFree" aria-pressed="false"><i class="fa-regular fa-clock" aria-hidden="true"></i> فقط نوبت‌های خالی</button>
+                        <button type="button" id="st2ShowCanceled" aria-pressed="false"><i class="fa-solid fa-ban" aria-hidden="true"></i> نوبت‌های کنسل‌شده</button>
                     </div>
                     <span id="st2SlotFilterStatus" aria-live="polite"></span>
                 </div>
                 <div class="timeslots-container" id="timeslotsContainer"></div>
+                <section id="st2CanceledPanel" class="st2-canceled-panel" hidden aria-label="نوبت‌های کنسل‌شده">
+                    <div class="st2-canceled-head"><div><strong>نوبت‌های کنسل‌شده</strong><p>این نوبت‌ها ظرفیت سالن را اشغال نمی‌کنند. برای فعال‌سازی دوباره، «بازگردانی نوبت» را بزنید.</p></div><button type="button" id="st2ReloadCanceled" class="st2-restore-btn">به‌روزرسانی</button></div>
+                    <div id="st2CanceledList" aria-live="polite"></div>
+                </section>
                 <div id="st2NoFree" class="st2-no-free" hidden role="status">در این روز و سالن، نوبت خالی قابل انتخاب وجود ندارد.</div>
             </div>
 
@@ -320,14 +325,31 @@
                 <label><input type="checkbox" id="st2DayProjectsOnlyMissing" onchange="st2RenderDayProjects()" /> فقط نوبت‌های فاقد پروژه</label>
                 <button type="button" onclick="st2ReloadDayProjects()"><i class="fa-solid fa-rotate"></i> به‌روزرسانی</button>
             </div>
+            <p class="st2-dp-scope">مشتریان سالن انتخابی و نوبت‌های دیگر همان مشتریان در سایر سالن‌های این شعبه، در روز انتخاب‌شده.</p>
             <div class="st2-day-projects-list" id="st2DayProjectsList" role="list" aria-live="polite"></div>
             <div class="st2-dp-modal-footer">
-                <span>ثبت هر پروژه از مسیر اصلی «ثبت پروژه» انجام می‌شود.</span>
+                <span>نحوه ثبت هر مشتری را انتخاب کنید؛ نوبت‌های دارای پروژه تغییر نمی‌کنند.</span>
                 <div class="st2-dp-footer-buttons">
                     <button type="button" class="st2-dp-dismiss" onclick="st2CloseDayProjects()">بستن</button>
                     <button type="button" class="st2-dp-bulk" id="st2CreateAllProjectsBtn" onclick="st2CreateAllDayProjects()" disabled>ثبت گروهی پروژه‌ها</button>
                 </div>
             </div>
+        </div>
+    </div>
+    <!-- V8: انتخاب پروژه موجود یا پروژه جدید برای یک نوبت -->
+    <div class="modal-overlay" id="st2SingleProjectModal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="st2SingleProjectTitle" onclick="if(event.target===this)st2SingleClose()">
+        <div class="modal-box st2-day-projects-box st2-single-box" dir="rtl">
+            <div class="st2-dp-modal-header">
+                <div><h3 id="st2SingleProjectTitle"><i class="fa-solid fa-folder-plus"></i> ثبت پروژه نوبت</h3><p id="st2SingleProjectSubtitle"></p></div>
+                <button type="button" class="st2-dp-close" id="st2SingleCloseBtn" onclick="st2SingleClose()" aria-label="بستن">×</button>
+            </div>
+            <div class="st2-single-body" aria-live="polite">
+                <p id="st2SinglePrompt"></p>
+                <p id="st2SingleMessage" role="status"></p>
+                <button type="button" id="st2SingleRetry" class="st2-dp-row-btn" onclick="st2SingleLookup(false)" hidden>بررسی مجدد</button>
+                <div id="st2SingleChoices" hidden></div>
+            </div>
+            <div class="st2-dp-modal-footer"><span>سوابق پروژه و نوبت باید حفظ شوند.</span><div class="st2-dp-footer-buttons"><button type="button" class="st2-dp-dismiss" onclick="st2SingleClose()">انصراف</button><button type="button" class="st2-dp-bulk" id="st2SingleSubmit" onclick="st2SingleSubmit()" disabled>تأیید و ادامه</button></div></div>
         </div>
     </div>
     </div> <!-- /st2Root -->
@@ -1090,17 +1112,16 @@
                 a.familyId || 0,
                 false,
                 a.requiredGetDeposit,
-                showSchedulesAsync
+                showSchedulesAsync,
+                a
             );
         }
 
         function registerProject(apptId) {
             const a = findAppt(apptId);
             if (!a) return;
-            // ثبت پروژه از طریق فلوی موجود پروژه؛ فعلاً کاربر را به صفحه پروژه هدایت می‌کنیم
-            if (a.familyId) {
-                window.location.href = `AddEditProject.aspx?scheduleId=${a.id}&projectTypeId=${a.typeId}&familyId=${a.familyId}`;
-            }
+            if (st2DpId(a.projectId)) {window.location.href = 'AddEditProject.aspx?id=' + encodeURIComponent(a.projectId);return;}
+            return st2OpenSingleProject(a);
         }
 
         function payDeposit(apptId) {
@@ -1520,7 +1541,7 @@
                     return;
                 }
                 const days = res.data.days;
-                daySchedulesForAllHalls = (days || []).map(x => ({
+                daySchedulesForAllHalls = (days || []).filter(x => x.isCanceled !== true).map(x => ({
                     id: x.id,
                     client: x.family.title,
                     typeLabel: x.projectType.title,
@@ -1535,7 +1556,9 @@
                     photographerId: x.photographerId,
                     familyId: x.family.id,
                     PaidPrice: x.scheduleDepositPaidPrice,
-                    requiredGetDeposit: x.requiredGetDeposit
+                    requiredGetDeposit: x.requiredGetDeposit,
+                    bookingMethodId: x.bookingMethodId,
+                    minimumPhotoCount: x.minimumPhotoCount
                 }));
                 daySchedules = daySchedulesForAllHalls
                     .filter(x => String(x.hallId) === String(hallId));
@@ -2838,10 +2861,15 @@
     </script>
 
     <script>
-        // نوبت‌های روز و سالن انتخاب‌شده؛ فقط داده‌های واقعی API نمایش داده می‌شود.
+        // Group daily appointments by stable family ID. Keep all other dashboard actions unchanged.
         let st2ProjectRows = [];
         let st2ProjectContext = null;
         let st2ProjectRequestVersion = 0;
+        let st2ProjectChoices = new Map();
+        let st2ProjectLoading = false;
+        let st2ProjectSaving = false;
+        let st2ProjectReady = false;
+        const st2GroupedCreateRoute = '/Project/CreateGroupedProjectsForDaySchedules'; // Proposed backend contract; never fall back to legacy bulk creation.
 
         function st2Escape(value) {
             return String(value == null ? '' : value)
@@ -2852,163 +2880,311 @@
             if (window.toastr && typeof window.toastr[type] === 'function') window.toastr[type](message);
             else if (type === 'error') window.alert(message);
         }
-        function st2ReadDayProjectRows(context) {
-            return new Promise((resolve, reject) => {
-                const url = '/Dashboard/DaySchedules?hallId=' + encodeURIComponent(context.hallId)
-                    + '&date=' + encodeURIComponent(context.date);
-                try {
-                    ajaxGet(url, res => {
-                        if (!res || res.success === false || !Array.isArray(res.data?.days)) {
-                            reject(new Error(res?.message || 'اطلاعات نوبت‌های روز دریافت نشد'));
-                            return;
-                        }
-                        resolve(res.data.days.filter(x => Number(x.hall?.id) === Number(context.hallId)).map(x => ({
-                            id: Number(x.id) || 0,
-                            client: String(x.family?.title || 'بدون عنوان مشتری'),
-                            familyId: Number(x.family?.id) || 0,
-                            projectId: Number(x.projectId) || 0,
-                            type: String(x.projectType?.title || '—'),
-                            typeId: Number(x.projectType?.id) || 0,
-                            time: String(x.time || '—'),
-                            duration: Number(x.duration) || 0,
-                            hall: String(x.hall?.title || context.hallName)
-                        })).filter(x => x.id > 0).sort((a,b) => a.time.localeCompare(b.time)));
-                    }, err => reject(err instanceof Error ? err : new Error('خطا در ارتباط با سرور')));
-                } catch(e) { reject(e); }
+        const st2DpId = value => Number.isSafeInteger(Number(value)) && Number(value) > 0 ? Number(value) : 0;
+        function st2DpError(e, fallback) {
+            return (typeof getApiErrorMessage === 'function' && getApiErrorMessage(e)) || e?.message || fallback;
+        }
+        function st2DpNormalize(x, hall, context) {
+            return {
+                id: st2DpId(x.id), familyId: st2DpId(x.family?.id),
+                client: String(x.family?.title || 'بدون عنوان مشتری'),
+                projectId: st2DpId(x.projectId), type: String(x.projectType?.title || '—'),
+                typeId: st2DpId(x.projectType?.id), time: String(x.time || '—'),
+                duration: Number(x.duration) || 0, hallId: st2DpId(x.hall?.id),
+                hall: String(x.hall?.title || hall.title || 'سالن'), location: context.locationName
+            };
+        }
+        async function st2ReadDayProjectRows(context) {
+            const halls = await ajaxGet('/Dashboard/Halls?locationId=' + encodeURIComponent(context.locationId));
+            if (!Array.isArray(halls)) throw new Error('فهرست سالن‌های شعبه دریافت نشد.');
+            const uniqueHalls = [...new Map(halls.filter(h => st2DpId(h.id)).map(h => [st2DpId(h.id), h])).values()];
+            if (!uniqueHalls.some(h => st2DpId(h.id) === context.hallId)) throw new Error('سالن انتخابی در فهرست سالن‌های مجاز موجود نیست.');
+            const records = new Map();
+            // Some deployments return multiple halls in DaySchedules. Filter each response to the requested hall and deduplicate by schedule ID.
+            for (let i = 0; i < uniqueHalls.length; i += 4) {
+                await Promise.all(uniqueHalls.slice(i, i + 4).map(async hall => {
+                    const res = await ajaxGet('/Dashboard/DaySchedules?hallId=' + encodeURIComponent(hall.id) + '&date=' + encodeURIComponent(context.date));
+                    if (!res || res.success !== true || !Array.isArray(res.data?.days)) throw new Error('دریافت نوبت‌های ' + (hall.title || 'سالن') + ' ناموفق بود.');
+                    const canceled = new Set((Array.isArray(res.data.canceledSchedules) ? res.data.canceledSchedules : []).map(x => st2DpId(x.id)));
+                    res.data.days.filter(x => x.isCanceled !== true && !canceled.has(st2DpId(x.id)) && st2DpId(x.hall?.id) === st2DpId(hall.id)).forEach(x => {
+                        const row = st2DpNormalize(x, hall, context);
+                        if (row.id) records.set(row.id, row);
+                    });
+                }));
+            }
+            // Preserve original selected-hall scope: include only its customers, plus their other same-day bookings in this branch.
+            const all = [...records.values()];
+            const families = new Set(all.filter(r => r.hallId === context.hallId && r.familyId).map(r => r.familyId));
+            return all.filter(r => r.hallId === context.hallId || (r.familyId && families.has(r.familyId)))
+                .sort((a,b) => a.time.localeCompare(b.time) || a.id-b.id);
+        }
+        function st2DpGroups(rows = st2ProjectRows) {
+            const groups = new Map();
+            rows.forEach(row => {
+                const key = row.familyId ? 'f' + row.familyId : 's' + row.id;
+                if (!groups.has(key)) groups.set(key, {key, familyId:row.familyId, client:row.client, rows:[]});
+                groups.get(key).rows.push(row);
+            });
+            return [...groups.values()].map(g => {
+                const missing = g.rows.filter(r => !r.projectId);
+                return {...g, missing, valid:!!g.familyId && missing.length > 0 && missing.every(r => r.typeId && r.id && r.hallId),
+                    mode: st2ProjectChoices.get(g.key) === 'separate' ? 'separate' : 'combined'};
             });
         }
-        function onBtnSetProjectForAllTurnClicked() {
-            if (!state.selectedHallId || !state.selectedDateShamsi) {
-                st2NotifyProject('warning', 'ابتدا یک روز و سالن را انتخاب کنید.');
-                return;
-            }
-            st2ProjectContext = {
-                hallId: Number(state.selectedHallId),
-                hallName: state.selectedHall?.title || 'سالن انتخاب‌شده',
-                date: toLatinNum(state.selectedDateShamsi)
-            };
+        function st2DpPlan(groups) {
+            return groups.filter(g => g.valid).flatMap(g => {
+                const ids = g.missing.map(r => r.id);
+                return (g.mode === 'separate' ? ids.map(id => [id]) : [ids]).map(scheduleIds => ({familyId:g.familyId, scheduleIds}));
+            });
+        }
+        function st2DpControls() {
             const modal = document.getElementById('st2DayProjectsModal');
-            document.getElementById('st2DayProjectsSubtitle').textContent =
-                st2ProjectContext.date + ' • ' + st2ProjectContext.hallName;
+            modal.querySelectorAll('.st2-dp-close,.st2-dp-dismiss,.st2-dp-toolbar button,.st2-dp-toolbar input').forEach(el => {el.disabled = st2ProjectSaving || (st2ProjectLoading && !el.matches('.st2-dp-close,.st2-dp-dismiss'));});
+        }
+        function onBtnSetProjectForAllTurnClicked() {
+            if (st2ProjectSaving) return;
+            if (!state.selectedHallId || !state.selectedLocationId || !state.selectedDateShamsi) {
+                st2NotifyProject('warning', 'ابتدا یک روز و سالن را انتخاب کنید.'); return;
+            }
+            st2ProjectContext = {hallId:st2DpId(state.selectedHallId), hallName:state.selectedHall?.title || 'سالن انتخاب‌شده',
+                locationId:st2DpId(state.selectedLocationId), locationName:locationsData.find(l => st2DpId(l.id) === st2DpId(state.selectedLocationId))?.title || 'شعبه انتخاب‌شده',
+                date:toLatinNum(state.selectedDateShamsi)};
+            st2ProjectChoices.clear(); st2ProjectRows = []; st2ProjectReady = false;
+            const modal = document.getElementById('st2DayProjectsModal');
+            document.getElementById('st2DayProjectsSubtitle').textContent = st2ProjectContext.date + ' • ' + st2ProjectContext.locationName + ' / ' + st2ProjectContext.hallName;
             document.getElementById('st2DayProjectsOnlyMissing').checked = false;
-            modal.classList.add('open');
-            modal.setAttribute('aria-hidden', 'false');
-            document.body.classList.add('st2-day-projects-open');
+            modal.classList.add('open'); modal.setAttribute('aria-hidden', 'false'); document.body.classList.add('st2-day-projects-open');
             st2ReloadDayProjects();
         }
         function st2CloseDayProjects() {
-            st2ProjectRequestVersion++;
+            if (st2ProjectSaving) return;
+            st2ProjectRequestVersion++; st2ProjectLoading = false; st2ProjectReady = false;
             const modal = document.getElementById('st2DayProjectsModal');
-            modal.classList.remove('open');
-            modal.setAttribute('aria-hidden', 'true');
-            document.body.classList.remove('st2-day-projects-open');
+            modal.classList.remove('open'); modal.setAttribute('aria-hidden', 'true'); document.body.classList.remove('st2-day-projects-open');
         }
         async function st2ReloadDayProjects() {
-            if (!st2ProjectContext) return;
+            if (!st2ProjectContext || st2ProjectSaving) return false;
             const requestVersion = ++st2ProjectRequestVersion;
             const list = document.getElementById('st2DayProjectsList');
-            const action = document.getElementById('st2CreateAllProjectsBtn');
-            action.disabled = true;
-            list.innerHTML = '<div class="st2-day-projects-empty"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span> در حال دریافت نوبت‌های روز...</div>';
+            st2ProjectLoading = true; st2ProjectReady = false; st2ProjectRows = []; st2DpControls();
+            document.getElementById('st2CreateAllProjectsBtn').disabled = true;
+            document.getElementById('st2DayProjectsStats').textContent = 'در حال دریافت اطلاعات...';
+            list.innerHTML = '<div class="st2-day-projects-empty">در حال دریافت نوبت‌های سالن‌های شعبه...</div>';
             try {
                 const rows = await st2ReadDayProjectRows(st2ProjectContext);
-                if (requestVersion !== st2ProjectRequestVersion) return;
-                st2ProjectRows = rows;
-                st2RenderDayProjects();
+                if (requestVersion !== st2ProjectRequestVersion) return false;
+                st2ProjectRows = rows; st2ProjectReady = true; st2ProjectLoading = false; st2DpControls(); st2RenderDayProjects(); return true;
             } catch(e) {
-                if (requestVersion !== st2ProjectRequestVersion) return;
-                st2ProjectRows = [];
+                if (requestVersion !== st2ProjectRequestVersion) return false;
+                st2ProjectLoading = false; st2DpControls();
                 document.getElementById('st2DayProjectsStats').textContent = 'اطلاعات قابل نمایش نیست';
-                list.innerHTML = '<div class="st2-day-projects-error">' + st2Escape(e.message || 'خطا در دریافت نوبت‌ها') + '</div>';
-                st2NotifyProject('error', e.message || 'خطا در دریافت نوبت‌ها');
+                list.innerHTML = '<div class="st2-day-projects-error">' + st2Escape(st2DpError(e, 'خطا در دریافت نوبت‌ها')) + ' — برای جلوگیری از ثبت ناقص، ابتدا به‌روزرسانی کنید.</div>';
+                return false;
             }
         }
         function st2RenderDayProjects() {
-            const all = st2ProjectRows;
-            const registered = all.filter(x => x.projectId > 0).length;
-            const missing = all.length - registered;
+            if (!st2ProjectReady) return;
+            const all = st2ProjectRows, groups = st2DpGroups();
+            const registered = all.filter(x => x.projectId).length, missing = all.length - registered;
+            const plan = st2DpPlan(groups), blocked = groups.some(g => g.missing.length && !g.valid);
+            const onlyMissing = document.getElementById('st2DayProjectsOnlyMissing').checked;
             document.getElementById('st2DayProjectsStats').innerHTML =
                 '<span>کل نوبت‌ها: <b>' + toPersianNum(all.length) + '</b></span>' +
-                '<span class="st2-dp-success">پروژه ثبت‌شده: <b>' + toPersianNum(registered) + '</b></span>' +
-                '<span class="st2-dp-pending">فاقد پروژه: <b>' + toPersianNum(missing) + '</b></span>';
-            const filtered = document.getElementById('st2DayProjectsOnlyMissing').checked ? all.filter(x => !x.projectId) : all;
-            const list = document.getElementById('st2DayProjectsList');
-            const action = document.getElementById('st2CreateAllProjectsBtn');
-            action.disabled = !missing;
-            action.textContent = 'ثبت گروهی پروژه‌ها (' + toPersianNum(missing) + ')';
-            if (!filtered.length) {
-                list.innerHTML = '<div class="st2-day-projects-empty">' +
-                    (all.length ? 'همه نوبت‌ها دارای پروژه هستند.' : 'برای این روز و سالن نوبتی ثبت نشده است.') + '</div>';
-                return;
-            }
-            list.innerHTML = filtered.map(row => {
-                const has = row.projectId > 0;
-                const valid = has || (row.familyId && row.typeId);
-                return '<div class="st2-dp-row" role="listitem">' +
-                    '<div class="st2-dp-clock"><i class="fa-regular fa-clock"></i> ' + st2Escape(row.time) + '</div>' +
-                    '<div class="st2-dp-person"><strong>' + st2Escape(row.client) + '</strong><small>' + st2Escape(row.type) + ' · ' +
-                    toPersianNum(row.duration) + ' دقیقه</small></div>' +
-                    '<span class="st2-dp-status ' + (has ? 'st2-dp-status-has' : 'st2-dp-status-no') + '">' +
-                    (has ? 'پروژه ثبت شده' : 'فاقد پروژه') + '</span>' +
-                    '<button type="button" class="st2-dp-row-btn" data-schedule="' + row.id + '"' +
-                    (!valid ? ' disabled title="اطلاعات مشتری یا نوع پروژه ناقص است"' : '') + '>' +
-                    (has ? 'مشاهده پروژه' : 'ثبت پروژه') + ' <i class="fa-solid fa-arrow-up-left-from-square"></i></button></div>';
+                '<span class="st2-dp-success">دارای پروژه: <b>' + toPersianNum(registered) + '</b></span>' +
+                '<span class="st2-dp-pending">فاقد پروژه: <b>' + toPersianNum(missing) + '</b></span>' +
+                '<span>پروژه‌های جدید: <b>' + toPersianNum(plan.length) + '</b></span>';
+            const list = document.getElementById('st2DayProjectsList'), action = document.getElementById('st2CreateAllProjectsBtn');
+            action.disabled = st2ProjectSaving || !plan.length || blocked;
+            action.textContent = st2ProjectSaving ? 'در حال ثبت...' : 'ثبت گروهی (' + toPersianNum(plan.length) + ' پروژه)';
+            action.title = blocked ? 'اطلاعات بعضی نوبت‌ها ناقص است؛ ابتدا اصلاح کنید.' : '';
+            const visible = groups.filter(g => !onlyMissing || g.missing.length);
+            if (!visible.length) {list.innerHTML = '<div class="st2-day-projects-empty">' + (all.length ? 'همه نوبت‌ها دارای پروژه هستند.' : 'برای این روز و سالن نوبتی ثبت نشده است.') + '</div>'; return;}
+            list.innerHTML = visible.map(g => {
+                const m = g.missing.length, multi = m > 1, locked = st2ProjectSaving ? ' disabled' : '';
+                const rows = onlyMissing ? g.missing : g.rows;
+                const count = g.mode === 'separate' ? m : (m ? 1 : 0);
+                return '<section class="st2-dp-group" role="listitem">' +
+                    '<div class="st2-dp-group-head"><div><strong>' + st2Escape(g.client) + '</strong><small>' + toPersianNum(g.rows.length) + ' نوبت · ' + toPersianNum(m) + ' فاقد پروژه</small></div>' +
+                    (m ? '<span class="st2-dp-status st2-dp-status-no">' + toPersianNum(m) + ' نوبت برای ثبت</span>' : '<span class="st2-dp-status st2-dp-status-has">دارای پروژه</span>') + '</div>' +
+                    rows.map(r => '<div class="st2-dp-booking"><div class="st2-dp-booking-time"><i class="fa-regular fa-clock"></i> <bdi>' + st2Escape(r.time) + '</bdi></div>' +
+                        '<div class="st2-dp-person"><strong>' + st2Escape(r.location + ' / ' + r.hall) + '</strong><small>' + st2Escape(r.type) + ' · ' + toPersianNum(r.duration) + ' دقیقه</small></div>' +
+                        (r.projectId ? '<button type="button" class="st2-dp-row-btn" data-project="' + r.projectId + '"' + locked + '>مشاهده پروژه</button>' : '<span class="st2-dp-status st2-dp-status-no">فاقد پروژه</span>') + '</div>').join('') +
+                    (m && g.rows.some(r => r.projectId) ? '<p class="st2-dp-note">نوبت‌های دارای پروژه بدون تغییر باقی می‌مانند؛ ثبت فقط برای نوبت‌های فاقد پروژه است.</p>' : '') +
+                    (multi ? '<fieldset class="st2-dp-mode"><legend>نحوه ثبت پروژه برای این مشتری</legend>' +
+                        ['combined','separate'].map(mode => '<label><input type="radio" name="st2-dp-mode-' + g.key + '" data-group="' + g.key + '" value="' + mode + '"' + (g.mode === mode ? ' checked' : '') + locked + '><span><strong>' + (mode === 'combined' ? 'یک پروژه مشترک' : 'پروژه‌های مجزا') + '</strong><small>' + (mode === 'combined' ? '۱ پروژه با ' + toPersianNum(m) + ' تایم' : toPersianNum(m) + ' پروژه مستقل') + '</small></span></label>').join('') + '</fieldset>' : '') +
+                    (m ? '<div class="st2-dp-group-footer"><span>' + (g.valid ? toPersianNum(count) + ' پروژه جدید · ' + toPersianNum(m) + ' نوبت' : 'اطلاعات مشتری یا نوع پروژه ناقص است.') + '</span>' +
+                    '<button type="button" class="st2-dp-bulk st2-dp-group-btn" data-create-group="' + g.key + '"' + (!g.valid || st2ProjectSaving ? ' disabled' : '') + '>' + (m === 1 ? 'ثبت پروژه' : g.mode === 'combined' ? 'ثبت پروژه مشترک' : 'ثبت ' + toPersianNum(count) + ' پروژه مجزا') + '</button></div>' : '') + '</section>';
             }).join('');
         }
-        function st2OpenProjectForDayRow(id) {
-            const row = st2ProjectRows.find(x => x.id === id);
-            if (!row) return;
-            if (row.projectId) {
-                window.location.href = 'AddEditProject.aspx?id=' + encodeURIComponent(row.projectId);
-            } else if (row.familyId && row.typeId) {
-                // همان مسیر ثبت پروژه از منوی تک‌نوبت، بدون تغییر قرارداد API.
-                window.location.href = 'AddEditProject.aspx?scheduleId=' + encodeURIComponent(row.id)
-                    + '&projectTypeId=' + encodeURIComponent(row.typeId)
-                    + '&familyId=' + encodeURIComponent(row.familyId);
-            }
-        }
-        async function st2CreateAllDayProjects() {
-            if (!st2ProjectContext || !st2ProjectRows.length) return;
-            const missing = st2ProjectRows.filter(x => !x.projectId).length;
-            if (!missing) return;
-            // API شناخته‌شده پروژه‌ها فقط date و hallId می‌پذیرد؛ هیچ API جدید یا مصنوعی ساخته نمی‌شود.
-            const confirmed = window.confirm('برای ' + toPersianNum(missing) +
-                ' نوبت فاقد پروژه، درخواست ثبت گروهی به سرور ارسال شود؟\n');
-            if (!confirmed) return;
-            const btn = document.getElementById('st2CreateAllProjectsBtn');
-            btn.disabled = true;
-            btn.textContent = 'در حال ثبت...';
+        async function st2DpSubmit(groups) {
+            if (!st2ProjectReady || st2ProjectSaving || st2ProjectLoading || !groups.length || groups.some(g => !g.valid)) return;
+            const plan = st2DpPlan(groups), total = plan.reduce((s,p) => s+p.scheduleIds.length,0);
+            if (!plan.length || !window.confirm('برای ' + toPersianNum(total) + ' نوبت، ' + toPersianNum(plan.length) + ' پروژه جدید طبق انتخاب شما ثبت شود؟')) return;
+            st2ProjectSaving = true; st2DpControls(); st2RenderDayProjects();
+            let confirmed = false;
+            let expectedProjects = null;
             try {
-                await new Promise((resolve,reject) => {
-                    ajaxPost('/Project/CreateProjectsForDaySchedules', {
-                        date: st2ProjectContext.date,
-                        hallId: st2ProjectContext.hallId
-                    }, res => {
-                        if (res?.success) resolve(res);
-                        else reject(new Error(res?.message || 'ثبت گروهی توسط API انجام نشد'));
-                    }, () => reject(new Error('ارتباط با API ثبت گروهی برقرار نشد')));
-                });
-                st2NotifyProject('success', 'درخواست ثبت گروهی با موفقیت انجام شد.');
-                await st2ReloadDayProjects();
-                if (typeof showSchedulesAsync === 'function') await showSchedulesAsync();
+                const res = await ajaxPost(st2GroupedCreateRoute, {date:st2ProjectContext.date, locationId:st2ProjectContext.locationId, groups:plan});
+                if (res?.success !== true) throw new Error(res?.message || 'ثبت گروهی تأیید نشد.');
+                // A plain legacy success is insufficient: require an explicit one-project-to-many-schedules result.
+                const returned = res.data?.projects;
+                const sig = ids => ids.map(Number).sort((a,b)=>a-b).join(',');
+                if (!Array.isArray(returned) || returned.length !== plan.length || new Set(returned.map(p=>st2DpId(p.projectId))).size !== plan.length || returned.some(p => !st2DpId(p.projectId) || !Array.isArray(p.scheduleIds)) || !plan.every(g => returned.some(p=>sig(p.scheduleIds)===sig(g.scheduleIds))))
+                    throw new Error('پاسخ سرور ارتباط همه نوبت‌ها با پروژه‌ها را تأیید نکرد؛ اطلاعات دوباره دریافت می‌شود.');
+                expectedProjects = new Map(returned.flatMap(p => p.scheduleIds.map(id => [Number(id),Number(p.projectId)])));
+                confirmed = true;
             } catch(e) {
-                st2NotifyProject('error', e.message || 'ثبت گروهی انجام نشد');
-                st2RenderDayProjects();
+                st2NotifyProject('error', e?.status === 404 || e?.status === 405 ? 'سرویس ثبت پروژه مشترک هنوز در بک‌اند فعال نشده است.' : st2DpError(e,'ثبت پروژه تأیید نشد؛ وضعیت دوباره بررسی می‌شود.'));
+            } finally {
+                st2ProjectSaving = false; st2DpControls();
+                const refreshed = await st2ReloadDayProjects();
+                if (confirmed && refreshed) {
+                    const actual = new Map(st2ProjectRows.map(r=>[r.id,r.projectId]));
+                    const ids = plan.map(g=>actual.get(g.scheduleIds[0]));
+                    if (ids.every(Boolean) && new Set(ids).size===plan.length && plan.every((g,i)=>g.scheduleIds.every(id=>actual.get(id)===ids[i] && actual.get(id)===expectedProjects.get(id)))) {
+                        st2NotifyProject('success','پروژه‌ها و ارتباط نوبت‌ها با موفقیت ثبت شدند.');
+                    } else {st2NotifyProject('warning','ثبت از سرور پاسخ موفق گرفت، اما ارتباط نوبت‌ها هنوز تأیید نشده است.');}
+                } else if (confirmed) {st2NotifyProject('warning','پاسخ ثبت موفق بود؛ دریافت وضعیت نهایی نوبت‌ها ناموفق بود.');}
+                if (typeof showSchedulesAsync === 'function') {try {await showSchedulesAsync();} catch(e) { /* Modal is already refreshed. */ }}
             }
         }
+        function st2CreateAllDayProjects() {
+            return st2DpSubmit(st2DpGroups().filter(g => g.missing.length));
+        }
+        document.getElementById('st2DayProjectsList').addEventListener('change', e => {
+            if (st2ProjectSaving || !e.target.matches('input[data-group]')) return;
+            st2ProjectChoices.set(e.target.dataset.group, e.target.value); st2RenderDayProjects();
+        });
         document.getElementById('st2DayProjectsList').addEventListener('click', e => {
-            const btn = e.target.closest('[data-schedule]');
-            if (btn && !btn.disabled) st2OpenProjectForDayRow(Number(btn.dataset.schedule));
+            if (st2ProjectSaving || !st2ProjectReady) return;
+            const project = e.target.closest('[data-project]');
+            if (project && !project.disabled) {window.location.href = 'AddEditProject.aspx?id=' + encodeURIComponent(project.dataset.project); return;}
+            const button = e.target.closest('[data-create-group]');
+            if (!button || button.disabled) return;
+            const group = st2DpGroups().find(g => g.key === button.dataset.createGroup);
+            if (!group || !group.valid) return;
+            if (group.missing.length === 1) {
+                const row = group.missing[0];
+                window.location.href = 'AddEditProject.aspx?scheduleId=' + encodeURIComponent(row.id) + '&projectTypeId=' + encodeURIComponent(row.typeId) + '&familyId=' + encodeURIComponent(row.familyId);
+                return;
+            }
+            st2DpSubmit([group]);
         });
         document.addEventListener('keydown', e => {
-            if (e.key === 'Escape' && document.getElementById('st2DayProjectsModal')?.classList.contains('open')) {
-                st2CloseDayProjects();
+            if (e.key === 'Escape' && document.getElementById('st2DayProjectsModal')?.classList.contains('open')) st2CloseDayProjects();
+        });
+        // V8: authoritative same-day project lookup and explicit appointment attachment.
+        const st2SingleRoutes = { lookup:'/Project/GetAppointmentProjectOptions', attach:'/Project/AttachScheduleToProject' }; // Proposed contracts; see Claude_EN.md.
+        let st2SingleContext = null, st2SingleProjects = [], st2SingleSeq = 0, st2SingleBusy = false, st2SingleReady = false;
+        let st2SingleFocus = null;
+        const st2SingleEl = id => document.getElementById(id);
+        function st2SingleClose() {
+            if (st2SingleBusy) return;
+            ++st2SingleSeq; st2SingleReady = false; st2SingleContext = null; st2SingleProjects = [];
+            st2SingleEl('st2SingleProjectModal').classList.remove('open');
+            st2SingleEl('st2SingleProjectModal').setAttribute('aria-hidden','true');
+            document.body.classList.remove('st2-single-project-open');
+            if (st2SingleFocus?.isConnected) st2SingleFocus.focus();
+        }
+        function st2SingleNew(context) {
+            window.location.href = 'AddEditProject.aspx?scheduleId=' + encodeURIComponent(context.id) + '&projectTypeId=' + encodeURIComponent(context.typeId) + '&familyId=' + encodeURIComponent(context.familyId);
+        }
+        function st2SingleStatus(message, retry = false) {
+            st2SingleReady = false;
+            st2SingleEl('st2SinglePrompt').textContent = '';
+            st2SingleEl('st2SingleChoices').hidden = true;
+            st2SingleEl('st2SingleMessage').hidden = false;
+            st2SingleEl('st2SingleMessage').textContent = message;
+            st2SingleEl('st2SingleRetry').hidden = !retry;
+            st2SingleEl('st2SingleSubmit').disabled = true;
+        }
+        function st2SingleControls() {
+            const modal = st2SingleEl('st2SingleProjectModal');
+            modal.querySelectorAll('input, button').forEach(el => {el.disabled = st2SingleBusy;});
+            st2SingleEl('st2SingleSubmit').disabled = st2SingleBusy || !st2SingleReady || !modal.querySelector('input[name="st2-single-choice"]:checked');
+        }
+        async function st2OpenSingleProject(a) {
+            if (st2SingleBusy) return;
+            if (!st2DpId(a.id) || !st2DpId(a.familyId) || !st2DpId(a.typeId) || !state.selectedDateShamsi) {
+                st2NotifyProject('error','اطلاعات نوبت یا مشتری ناقص است.'); return;
+            }
+            st2SingleFocus = document.activeElement;
+            st2SingleContext = {id:st2DpId(a.id),familyId:st2DpId(a.familyId),typeId:st2DpId(a.typeId),date:toLatinNum(state.selectedDateShamsi),client:a.client,time:a.time,hall:a.hallTitle};
+            st2SingleEl('st2SingleProjectSubtitle').textContent = [a.client,st2SingleContext.date,a.time,a.hallTitle].filter(Boolean).join(' • ');
+            st2SingleEl('st2SingleProjectModal').classList.add('open');
+            st2SingleEl('st2SingleProjectModal').setAttribute('aria-hidden','false');
+            document.body.classList.add('st2-single-project-open');
+            st2SingleEl('st2SingleCloseBtn').focus();
+            await st2SingleLookup(true);
+        }
+        async function st2SingleLookup(autoNew = true) {
+            if (!st2SingleContext || st2SingleBusy) return;
+            const context = st2SingleContext, seq = ++st2SingleSeq;
+            st2SingleProjects = []; st2SingleStatus('در حال بررسی پروژه‌های مشتری در تاریخ نوبت...');
+            try {
+                const res = await ajaxGet(st2SingleRoutes.lookup + '?scheduleId=' + encodeURIComponent(context.id));
+                if (seq !== st2SingleSeq) return;
+                const d = res?.data;
+                if (res?.success !== true || !d || st2DpId(d.scheduleId)!==context.id || st2DpId(d.familyId)!==context.familyId || toLatinNum(String(d.date || ''))!==context.date || !Object.prototype.hasOwnProperty.call(d,'linkedProjectId') || !(d.linkedProjectId===null || d.linkedProjectId===0 || st2DpId(d.linkedProjectId)) || !Array.isArray(d.projects)) throw new Error(res?.message || 'پاسخ بررسی پروژه‌های مشتری معتبر نیست.');
+                if (st2DpId(d.linkedProjectId)) { window.location.href = 'AddEditProject.aspx?id=' + encodeURIComponent(d.linkedProjectId); return; }
+                const ids = d.projects.map(p => st2DpId(p?.id));
+                if (ids.some(id=>!id) || new Set(ids).size!==ids.length) throw new Error('فهرست پروژه‌های موجود معتبر نیست.');
+                st2SingleProjects = d.projects;
+                if (!ids.length && autoNew) {st2SingleNew(context);return;}
+                st2SingleEl('st2SingleMessage').hidden = true;
+                st2SingleEl('st2SingleRetry').hidden = true;
+                st2SingleEl('st2SinglePrompt').textContent = ids.length ? 'برای این مشتری در تاریخ نوبت پروژه ثبت شده است. می‌خواهید این نوبت به کدام پروژه اضافه شود؟' : 'برای این مشتری در تاریخ نوبت پروژه‌ای یافت نشد.';
+                st2SingleEl('st2SingleChoices').innerHTML = d.projects.map(p => {
+                    const id = st2DpId(p.id), title = p.code ? 'پروژه شماره ' + p.code : 'پروژه #' + id;
+                    const times = Array.isArray(p.times) ? p.times.map(t=>[t.time,t.locationTitle,t.hallTitle].filter(v=>typeof v==='string' && v).join(' • ')).filter(Boolean) : [];
+                    return '<label class="st2-single-option"><input type="radio" name="st2-single-choice" value="'+id+'"><span><strong>'+st2Escape(title)+'</strong><small>'+st2Escape([p.title,p.typeTitle,p.statusTitle].filter(v=>typeof v==='string' && v).join(' | '))+'</small>'+times.map(t=>'<small>'+st2Escape(t)+'</small>').join('')+'</span></label>';
+                }).join('') + '<label class="st2-single-option st2-single-new"><input type="radio" name="st2-single-choice" value="new"><span><strong>ثبت پروژه جدید</strong><small>این نوبت در یک پروژه مستقل ثبت شود.</small></span></label>';
+                st2SingleEl('st2SingleChoices').hidden = false; st2SingleReady = true; st2SingleControls();
+            } catch(e) {
+                if (seq !== st2SingleSeq) return;
+                st2SingleStatus(e?.status===404 || e?.status===405 ? 'سرویس بررسی پروژه‌های روز هنوز در بک‌اند فعال نشده است.' : st2DpError(e,'بررسی پروژه‌های مشتری ناموفق بود. لطفاً دوباره تلاش کنید.'),true);
+            }
+        }
+        async function st2SingleSubmit() {
+            if (!st2SingleReady || st2SingleBusy || !st2SingleContext) return;
+            const choice = st2SingleEl('st2SingleProjectModal').querySelector('input[name="st2-single-choice"]:checked')?.value;
+            if (!choice) return;
+            const context = st2SingleContext;
+            if (choice==='new') {st2SingleNew(context);return;}
+            const projectId = st2DpId(choice);
+            if (!st2SingleProjects.some(p=>st2DpId(p.id)===projectId)) return;
+            st2SingleBusy = true; st2SingleControls();
+            let verified = false;
+            try {
+                const res = await ajaxPost(st2SingleRoutes.attach,{scheduleId:context.id,projectId});
+                if (res?.success !== true || st2DpId(res.data?.scheduleId)!==context.id || st2DpId(res.data?.projectId)!==projectId) throw new Error(res?.message || 'اتصال نوبت به پروژه از طرف سرور تأیید نشد.');
+                const fresh = await ajaxGet(st2SingleRoutes.lookup+'?scheduleId='+encodeURIComponent(context.id));
+                if (fresh?.success!==true || st2DpId(fresh.data?.scheduleId)!==context.id || st2DpId(fresh.data?.familyId)!==context.familyId || st2DpId(fresh.data?.linkedProjectId)!==projectId) throw new Error('وضعیت نهایی اتصال هنوز تأیید نشده است.');
+                verified = true;
+            } catch(e) {st2NotifyProject('error',st2DpError(e,'اتصال نوبت ناموفق بود. وضعیت دوباره بررسی می‌شود.'));}
+            finally {st2SingleBusy = false;st2SingleControls();}
+            if (verified) {
+                st2SingleClose(); st2NotifyProject('success','نوبت به پروژه موجود اضافه شد.');
+                try {await showSchedulesAsync();} catch(e) {st2NotifyProject('warning','اتصال ثبت شد، اما تازه‌سازی داشبورد ناموفق بود.');}
+            } else {
+                st2SingleStatus('برای جلوگیری از ثبت تکراری، ابتدا وضعیت نوبت را دوباره بررسی کنید.',true);
+                try {await showSchedulesAsync();} catch(e) {/* retry remains available */}
+            }
+        }
+        st2SingleEl('st2SingleChoices').addEventListener('change',()=>st2SingleControls());
+        st2SingleEl('st2SingleProjectModal').addEventListener('keydown',e=>{
+            if(e.key==='Escape'){e.preventDefault();st2SingleClose();}
+            if(e.key==='Tab'){
+                const nodes=[...e.currentTarget.querySelectorAll('button:not(:disabled),input:not(:disabled)')].filter(el=>el.getClientRects().length);
+                if(!nodes.length)return;
+                if(e.shiftKey && document.activeElement===nodes[0]){e.preventDefault();nodes[nodes.length-1].focus();}
+                else if(!e.shiftKey && document.activeElement===nodes[nodes.length-1]){e.preventDefault();nodes[0].focus();}
             }
         });
     </script>
 <script src="assets/js/studio-v2/family-selector-options.js?v=2"></script>
 <script src="assets/js/studio-v2/family-title-priority.js?v=2"></script>
 <script src="assets/js/studio-v2/dashboard-studio-v2.js?v=3"></script>
-<script defer src="assets/js/studio-v2/dashboard-booking-actions.js?v=4"></script>
+<script defer src="assets/js/studio-v2/dashboard-booking-actions.js?v=5"></script>
 </asp:Content>
 

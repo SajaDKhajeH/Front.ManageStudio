@@ -31,6 +31,16 @@
     <link href="assets/css/components/studio-survey-navigation.css?v=5.0" rel="stylesheet" />
     <link href="assets/css/loyalty-bridge.css?v=2" rel="stylesheet" />
     <link href="assets/css/loyalty-shared-v2.css?v=2" rel="stylesheet" />
+    <%-- Studio Finance V3: per-entity financial status (payment/invoice modals, customer finance modal) --%>
+    <link href="assets/css/studio-v3/studio-finance-v3.css?v=<%Response.Write(Constants.Version); %>-fin1" rel="stylesheet" />
+    <style>
+        #appointmentModal #turn_BookingDetails {text-align:right;align-items:start;margin-top:10px}
+        #appointmentModal #turn_BookingDetails label {display:block;font-weight:700;margin-bottom:6px}
+        #appointmentModal #turn_BookingDetails select {width:100%;min-height:44px;min-width:0}
+        #appointmentModal #turn_BookingDetails [hidden] {display:none!important}
+        #appointmentModal #turn_BookingDetails small:empty {display:none!important}
+        @media(max-width:767.98px) {#appointmentModal #turn_BookingDetails select {font-size:16px}}
+    </style>
     <style>
         @font-face {
             font-family: 'ISW';
@@ -3813,6 +3823,8 @@
                     <button type="button" onclick="CloseModalPayFactor()" class="st-pay-close" aria-label="بستن پنجره" title="بستن">&#215;</button>
                 </div>
                 <div class="modal-body st-pay-body">
+                    <!-- Finance V3: balance strip (this invoice / this project / whole customer / free credit) -->
+                    <div id="stFinStrip" class="st-fin-strip" aria-live="polite" hidden></div>
                     <section class="st-pay-panel st-pay-method-panel" aria-label="انتخاب نوع پرداخت">
                         <div class="st-pay-section-title">
                             <span class="st-pay-step">۱</span>
@@ -3963,6 +3975,8 @@
                             </section>
                         </div>
                     </div>
+                    <!-- Finance V3: what the payment is for (deposit / project invoices / invoice) and excess handling -->
+                    <section id="stFinBabat" class="st-pay-panel st-fin-babat" aria-label="بابت پرداخت" aria-live="polite" hidden></section>
                 </div>
                 <div class="modal-footer st-pay-footer">
                     <div class="st-pay-footer-note"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><span>ثبت امن اطلاعات پرداخت</span></div>
@@ -3971,6 +3985,38 @@
                         <button type="button" onclick="SetPay(this)" id="btn_SetPaid" class="btn btn-success st-pay-submit"><i class="fa-solid fa-check" aria-hidden="true"></i>ثبت پرداخت حضوری</button>
                         <button type="button" onclick="SendSMSPay(this);" id="btn_SendSMSPay" class="btn btn-primary st-pay-submit" style="display: none;"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i>ارسال پیامک پرداخت</button>
                     </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Finance V3: customer financial status + refund of free credit. Content is filled by studio-finance-v3.js with textContent. -->
+    <div class="modal fade" id="stFinCustomerModal" tabindex="-1" aria-labelledby="stFinCustomerTitle" aria-hidden="true" dir="rtl">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title" id="stFinCustomerTitle">وضعیت مالی مشتری</h2>
+                    <div class="st-fin-actions">
+                        <button type="button" class="st-fin-btn st-fin-btn-primary" id="stFinCustomerPay">دریافت وجه</button>
+                        <button type="button" class="st-fin-btn" id="stFinRefundOpen" disabled>برگشت اعتبار به مشتری</button>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button>
+                    </div>
+                </div>
+                <div class="modal-body">
+                    <section class="st-fin-refund" id="stFinRefundForm" aria-label="برگشت اعتبار به مشتری" hidden>
+                        <div class="st-fin-list-title">برگشت اعتبار آزاد به مشتری <small class="st-fin-sub">هیچ، بخشی یا همه‌ی اعتبار آزاد را می‌توانید برگردانید.</small></div>
+                        <div class="st-fin-refund-grid">
+                            <div><label for="stFinRefundAmount">مبلغ برگشتی *</label><input type="text" inputmode="numeric" maxlength="15" class="form-control" id="stFinRefundAmount" onkeyup="TextFormatPrice(this)" onchange="TextFormatPrice(this)" /><small class="st-fin-sub" id="stFinRefundMax"></small></div>
+                            <div><label for="stFinRefundDate">تاریخ *</label><input type="text" class="form-control datepicker selectedShamsiDate" id="stFinRefundDate" /></div>
+                            <div><label for="stFinRefundTime">ساعت *</label><input type="time" class="form-control" id="stFinRefundTime" /></div>
+                            <div><label for="stFinRefundCash">پرداخت از صندوق / بانک *</label><select class="form-select" id="stFinRefundCash"></select></div>
+                        </div>
+                        <div style="margin-top:10px"><label for="stFinRefundReason">دلیل برگشت *</label><input type="text" maxlength="500" class="form-control" id="stFinRefundReason" placeholder="مثلاً اضافه‌پرداخت پروژه" /></div>
+                        <div class="st-fin-refund-foot">
+                            <small class="st-fin-sub">برگشت وجه در دفتر حساب و لاگ مالی ثبت می‌شود.</small>
+                            <div class="st-fin-actions"><button type="button" class="st-fin-btn" id="stFinRefundCancel">انصراف</button><button type="button" class="st-fin-btn st-fin-btn-primary" id="stFinRefundSave">ثبت برگشت وجه</button></div>
+                        </div>
+                    </section>
+                    <div id="stFinCustomerBody" aria-live="polite"></div>
                 </div>
             </div>
         </div>
@@ -4115,8 +4161,17 @@
                             </div>
                         </div>
                     </div>
-                    <div class="row mb-3" id="turn_BookingMethodRow" hidden style="display:none">
-                        <div class="col-12"><label for="turn_BookingMethod">طریقه نوبت‌گیری</label><select id="turn_BookingMethod" class="form-select"><option value="">انتخاب کنید...</option></select></div>
+                    <div class="row g-3 mb-3" id="turn_BookingDetails">
+                        <div class="col-12 col-md-6" id="turn_BookingMethodRow">
+                            <label for="turn_BookingMethod" class="form-label">طریقه نوبت‌گیری</label>
+                            <select id="turn_BookingMethod" class="form-select" disabled><option value="">انتخاب کنید...</option></select>
+                            <small id="turn_BookingMethodHint" class="text-muted d-block mt-1"></small>
+                        </div>
+                        <div class="col-12 col-md-6" id="turn_MinimumPhotoRow" hidden style="display:none">
+                            <label for="turn_MinimumPhotoCount" class="form-label">حداقل تعداد عکس</label>
+                            <select id="turn_MinimumPhotoCount" class="form-select" disabled><option value="">تعیین نشده</option></select>
+                            <small id="turn_MinimumPhotoHint" class="text-muted d-block mt-1"></small>
+                        </div>
                     </div>
                     <label for="turn_desc">توضیحات</label>
                     <textarea style="margin: 3px" placeholder="توضیحات" class="form-control" id="turn_desc"></textarea>
@@ -4329,6 +4384,8 @@
                 </div>
 
                 <div id="modalInvoiceBody" class="modal-body invoice-v2-body">
+                    <!-- Finance V3: status of this invoice (edit mode only) -->
+                    <section id="stFinInvoiceStatus" class="invoice-v2-panel" aria-label="وضعیت مالی فاکتور" hidden></section>
                     <section class="invoice-v2-panel invoice-v2-general" aria-label="اطلاعات فاکتور">
                         <div class="invoice-v2-section-heading">
                             <span class="invoice-v2-step">۰۱</span><div><strong>اطلاعات فاکتور</strong><small>تاریخ و توضیحات فاکتور</small></div>
@@ -4431,6 +4488,8 @@
                             </div>
                         </div>
                     </section>
+                    <!-- Finance V3: deposits / free credit / project prepayment usable on a new invoice -->
+                    <section id="stFinInvoiceCredit" class="invoice-v2-panel" aria-label="اعتبار قابل استفاده" hidden></section>
                 </div>
 
                 <div id="modalInvoiceFooter" class="modal-footer invoice-v2-footer">
@@ -5077,6 +5136,8 @@
             });
         };
         function SetPay(button) {
+            // Finance V3: the excess over this project's debt needs a target when other projects owe (also guards cheques).
+            if (window.StudioFinanceV3 && !window.StudioFinanceV3.validatePayment()) return;
             // Cheques are receivables until cleared; never fall back to legacy /Pay/Create.
             var selectedPayType = document.getElementById('pay_PaidType');
             var selectedOption = selectedPayType && selectedPayType.options[selectedPayType.selectedIndex];
@@ -5176,7 +5237,9 @@
                 date: date,
                 time: time,
                 scheduleId: scheduleId,
-                shortUrlPaymentType: getShortUrlPaymentType()
+                shortUrlPaymentType: getShortUrlPaymentType(),
+                // Finance V3: { mode, excessTarget: null|"credit"|"project", excessProjectId }. null = server default.
+                allocation: window.StudioFinanceV3 ? window.StudioFinanceV3.getAllocation() : null
             };
             ajaxPost('/Pay/Create', createPaymentCommand, function (res) {
                 setTimeout(setEnable, 256);
@@ -5249,18 +5312,78 @@
         var btn_AddEditRequeest = "btn_AddEditRequeest";
         // باز کردن مدال
         let turnSaveSuccessAction = null;
-        async function openModalTurn(id = 0, time = "", date = "", turnType = "", desc = "", photographerId = 0, duration = 0, hallId = 0, projectId = 0, familyId = 0, fromProject = false, successAction = null, hideHall = false, presetProjectTypeId = null, requiredGetDeposit = true) {
+        // Booking method / minimum photo count of the appointment modal; choices and visibility come from /Setting/FormDefaults.
+        let turnExtraReady = false;
+        let turnOpenSequence = 0;
+        function turnHasValue(source, key) { return source != null && Object.prototype.hasOwnProperty.call(source, key) && source[key] !== undefined; }
+        function turnResetExtraFields() {
+            turnExtraReady = false;
+            const method = document.getElementById('turn_BookingMethod');
+            method.replaceChildren(new Option('انتخاب کنید...', '')); method.disabled = true;
+            document.getElementById('turn_BookingMethodRow').classList.remove('col-md-6');
+            const count = document.getElementById('turn_MinimumPhotoCount');
+            count.replaceChildren(new Option('تعیین نشده', ''));
+            for (let i=1; i<=50; i++) count.add(new Option(i.toLocaleString('fa-IR'), String(i)));
+            count.value = ''; count.disabled = true;
+            const row = document.getElementById('turn_MinimumPhotoRow'); row.hidden = true; row.style.display = 'none';
+            for (const id of ['turn_BookingMethodHint','turn_MinimumPhotoHint']) document.getElementById(id).textContent = 'در حال دریافت تنظیمات…';
+        }
+        function turnApplyExtraFields(defaults, id, source) {
+            const isNew = !id || id == 0;
+            const method = document.getElementById('turn_BookingMethod');
+            const methodHint = document.getElementById('turn_BookingMethodHint');
+            const hasMethods = Array.isArray(defaults?.bookingMethods);
+            const knownMethod = turnHasValue(source,'bookingMethodId');
+            if (hasMethods) {
+                defaults.bookingMethods.forEach(item => { if (item && item.id != null && typeof item.title === 'string' && !Array.from(method.options).some(o=>o.value===String(item.id))) method.add(new Option(item.title,String(item.id))); });
+                // Use real lookup IDs only. Phone is the fallback for a NEW booking if no default is configured.
+                const phone = defaults.bookingMethods.find(item => item && item.id != null && /^(تلفنی|تماس تلفنی|phone|telephone)$/i.test(String(item.title || '').trim().replace(/ي/g,'ی').replace(/ك/g,'ک')));
+                const configured = defaults.defaultBookingMethodId;
+                const value = knownMethod ? source.bookingMethodId : isNew ? (configured != null && configured !== '' && configured !== 0 && configured !== '0' ? configured : phone?.id ?? null) : null;
+                const validLookup = value != null && Array.from(method.options).some(o=>o.value===String(value));
+                if (knownMethod && value != null && !validLookup) method.add(new Option('مقدار قبلی (خارج از فهرست فعلی)',String(value)));
+                method.value = value == null ? '' : String(value);
+                method.disabled = method.options.length <= 1 || (!isNew && !knownMethod);
+            }
+            methodHint.textContent = !method.disabled ? '' : hasMethods && !defaults.bookingMethods.length
+                ? 'طریقه نوبت‌گیری در «اطلاعات پایه» تعریف نشده است.' : 'اطلاعات طریقه نوبت‌گیری دریافت نشده است.';
+            document.getElementById('turn_BookingMethodRow').classList.toggle('col-md-6', defaults?.showMinimumPhotoCount === true);
+            const row = document.getElementById('turn_MinimumPhotoRow'), count = document.getElementById('turn_MinimumPhotoCount');
+            const shown = defaults?.showMinimumPhotoCount === true;
+            row.hidden = !shown; row.style.display = shown ? '' : 'none';
+            const knownCount = turnHasValue(source,'minimumPhotoCount');
+            const oldCount = knownCount ? source.minimumPhotoCount : null;
+            const valid = oldCount == null || (Number.isInteger(Number(oldCount)) && Number(oldCount)>=1 && Number(oldCount)<=50);
+            if (!valid) count.add(new Option('مقدار قبلی: '+String(oldCount),String(oldCount)));
+            count.value = oldCount == null ? '' : String(oldCount);
+            count.disabled = !shown || (!isNew && !knownCount) || !valid;
+            document.getElementById('turn_MinimumPhotoHint').textContent = count.disabled && shown ? 'مقدار قبلی قابل تغییر نیست تا اطلاعات معتبر دریافت شود.' : '';
+            turnExtraReady = true;
+        }
+        function turnAppendExtraFields(command) {
+            if (!turnExtraReady) throw new Error('تنظیمات نوبت هنوز بارگذاری نشده است.');
+            const method = document.getElementById('turn_BookingMethod');
+            const count = document.getElementById('turn_MinimumPhotoCount');
+            if (!method.disabled) command.bookingMethodId = method.value || null;
+            if (!count.disabled && !document.getElementById('turn_MinimumPhotoRow').hidden) {
+                const n = count.value === '' ? null : Number(count.value);
+                if (n !== null && (!Number.isInteger(n) || n<1 || n>50)) throw new Error('حداقل تعداد عکس باید بین ۱ تا ۵۰ باشد.');
+                command.minimumPhotoCount = n;
+            }
+            return command;
+        }
+
+        async function openModalTurn(id = 0, time = "", date = "", turnType = "", desc = "", photographerId = 0, duration = 0, hallId = 0, projectId = 0, familyId = 0, fromProject = false, successAction = null, hideHall = false, presetProjectTypeId = null, requiredGetDeposit = true, appointmentDetails = null) {
             if (id == 0) {
                 document.getElementById("header_modalSetRequest").textContent = "ثبت نوبت";
             }
             turnSaveSuccessAction = successAction;
-            const bookingMethodRow = document.getElementById('turn_BookingMethodRow');
-            const bookingMethodSelect = document.getElementById('turn_BookingMethod');
-            bookingMethodRow.hidden = true; bookingMethodRow.style.display = 'none';
-            bookingMethodSelect.textContent = '';
-            bookingMethodSelect.add(new Option('انتخاب کنید...', ''));
+            const sequence = ++turnOpenSequence;
+            turnResetExtraFields();
             await fillScheduleCmbs();
+            if (sequence !== turnOpenSequence) return;
             requestIdForEditTurnDate_A_Time = id;
+            if (hallId) masterPageHallId = hallId;
             btnAddEdit_ChangeDisable(btn_AddEditRequeest, false);
             document.getElementById("appointmentModal").style.display = "flex";
 
@@ -5281,23 +5404,12 @@
             document.getElementById("turn_RequiredGetDeposit").checked = requiredGetDeposit;
             document.getElementById("turn_RequiredGetDeposit").disabled = false;
 
-            // Settings.aspx defaults, new appointments only (editing keeps the stored values).
+            // Load current studio preferences for both registration and editing; never replace saved edit values with defaults.
+            const formDefaults = await getFormDefaultsAsync();
+            if (sequence !== turnOpenSequence) return;
+            turnApplyExtraFields(formDefaults, id, appointmentDetails);
             if (!id || id == 0) {
-                const formDefaults = await getFormDefaultsAsync();
                 if (formDefaults) {
-                    // Only new ordinary appointments; never overwrite a stored method during edit/transfer.
-                    // The dashboard's separate copy flow is kept unchanged until its backend contract is confirmed.
-                    if (!document.getElementById('appointmentModal').classList.contains('st2-destination-modal') &&
-                        Object.prototype.hasOwnProperty.call(formDefaults, 'defaultBookingMethodId') && Array.isArray(formDefaults.bookingMethods)) {
-                        formDefaults.bookingMethods.forEach(function(item) {
-                            if (item && item.id != null && typeof item.title === 'string') bookingMethodSelect.add(new Option(item.title, String(item.id)));
-                        });
-                        if (bookingMethodSelect.options.length > 1) {
-                            const wanted = formDefaults.defaultBookingMethodId;
-                            bookingMethodSelect.value = wanted != null && Array.from(bookingMethodSelect.options).some(o => o.value === String(wanted)) ? String(wanted) : '';
-                            bookingMethodRow.hidden = false; bookingMethodRow.style.display = '';
-                        }
-                    }
                     if ((!duration || duration == 0) && formDefaults.defaultDurationMinutes > 0) {
                         document.getElementById("turn_Duration").value = String(formDefaults.defaultDurationMinutes);
                     }
@@ -5326,15 +5438,16 @@
             updateEndTime();
         };
 
-        function updateTurn(requestId, time, date, title, turnid, desc, photographerId, duration, hallId, projectId, familyId, fromProject = false, defaultDepositAmount = 0, successAction = null) {
+        function updateTurn(requestId, time, date, title, turnid, desc, photographerId, duration, hallId, projectId, familyId, fromProject = false, defaultDepositAmount = 0, successAction = null, appointmentDetails = null) {
             document.getElementById("btnEditRequestModal").click();
-            openModalTurn(requestId, time, date, turnid, desc, photographerId, duration, hallId, projectId, familyId, fromProject, successAction, false, null, defaultDepositAmount);
+            openModalTurn(requestId, time, date, turnid, desc, photographerId, duration, hallId, projectId, familyId, fromProject, successAction, false, null, defaultDepositAmount, appointmentDetails);
             document.getElementById("div_Family_For_Request").style.display = "none";
             document.getElementById("header_modalSetRequest").textContent = "اصلاح نوبت مشتری " + title;
         };
 
         // بستن مدال
         function closeModalRequest() {
+            ++turnOpenSequence; turnExtraReady = false;
             $('#appointmentModal').modal('hide');
             requestIdForEditTurnDate_A_Time = 0;
         };
@@ -5395,6 +5508,7 @@
         // ذخیره نوبت
         let masterPageHallId;
         function saveAppointment(button, openGetDeposit = 0) {
+            if (!turnExtraReady) { toastr.warning('ابتدا منتظر دریافت تنظیمات نوبت بمانید.'); return; }
 
             const turn_Date = document.getElementById("turn_Date").value;
             const turn_Time = document.getElementById("turn_Time").value;
@@ -5452,10 +5566,8 @@
                 projectId: turn_project || null,
                 requiredGetDeposit: requiredGetDeposit
             };
-            if ((!requestIdForEditTurnDate_A_Time || requestIdForEditTurnDate_A_Time == 0) && !document.getElementById('turn_BookingMethodRow').hidden) {
-                const selectedMethod = document.getElementById('turn_BookingMethod').value;
-                createScheduleCommand.bookingMethodId = selectedMethod || null;
-            }
+            try { turnAppendExtraFields(createScheduleCommand); }
+            catch (e) { setEnable(); toastr.warning(e.message); return; }
             let isInsert = true;
             let method = 'POST';
             let route = '/Schedule/Create';
@@ -7087,6 +7199,7 @@
         }
 
         function SendSMSPay(button) {
+            if (window.StudioFinanceV3 && !window.StudioFinanceV3.validatePayment()) return;
 
             var pay_PaidPrice = $("#pay_PaidPriceOnline").val();
             pay_PaidPrice = convertPersianToEnglishNumbers(pay_PaidPrice);
@@ -7181,7 +7294,8 @@
                 expireDate,
                 expireTime,
                 expireNotifText,
-                shortUrlPaymentType: getShortUrlPaymentType()
+                shortUrlPaymentType: getShortUrlPaymentType(),
+                allocation: window.StudioFinanceV3 ? window.StudioFinanceV3.getAllocation() : null
             };
 
             let btn = $(button);
@@ -7610,6 +7724,8 @@
                 discountPrice: factor_discountPrice,
                 desc: desc,
                 setTaxPercent: taxPercent > 0 && $('#chkTax').is(':checked'),
+                // Finance V3: [{ paymentId, amount }] picked in «اعتبار قابل استفاده» (new invoices only).
+                applyCredits: window.StudioFinanceV3 ? window.StudioFinanceV3.getInvoiceCredits() : [],
                 invoiceDetails: Productitems.map(item => ({
                     productId: item.productId,
                     price: item.price,
@@ -8186,6 +8302,7 @@
     <script src="assets/js/loyalty/loyalty-family.js?v=3"></script>
     <script src="assets/js/loyalty/loyalty-bridge.js?v=3"></script>
     <script src="<%= ResolveUrl("~/assets/js/components/studio-payment-defaults.js") %>?v=<%=Constants.Version%>&amp;fix=3"></script>
+    <script src="<%= ResolveUrl("~/assets/js/studio-v3/studio-finance-v3.js") %>?v=<%=Constants.Version%>&amp;fin=1"></script>
     <script src="<%= ResolveUrl("~/assets/js/components/release-notes-badge.js") %>?v=<%=Constants.Version%>"></script>
 </body>
 </html>

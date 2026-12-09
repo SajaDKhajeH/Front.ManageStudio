@@ -86,8 +86,11 @@
       wrap.classList.remove('empty-dropzone');
       list.slice(0,pref.limit===-1?list.length:pref.limit).forEach(item=>wrap.appendChild(window.createCard(item)));
     }
-    const count=col.querySelector('.ev3-count');if(count)count.textContent=activeOverdue?`${list.length} / ${all.length}`:String(all.length);
-    const hint=col.querySelector('.ev3-col-limit-hint');if(hint)hint.textContent=`نمایش ${Math.min(list.length,pref.limit===-1?list.length:pref.limit)} از ${list.length}`;
+    const total=ProcessBoard.total(key);
+    const count=col.querySelector('.ev3-count');if(count)count.textContent=activeOverdue?`${list.length} / ${total}`:String(total);
+    const hint=col.querySelector('.ev3-col-limit-hint');if(hint)hint.textContent=`نمایش ${Math.min(list.length,pref.limit===-1?list.length:pref.limit)} از ${activeOverdue?list.length:total}`;
+    const loading=ProcessBoard.sync(key,pref.sort,pref.limit,()=>columnUpdate(col,key),()=>{if(hint)hint.textContent='دریافت پروژه‌ها ناموفق بود.';});
+    if(loading&&hint)hint.textContent='در حال دریافت پروژه‌ها…';
   }
   // Global function overrides keep the original loadPageAsync / Sortable transition API intact.
   window.createCard = function(item) {
@@ -158,7 +161,7 @@
     else if(checked&&known<all.length)notify(`از ${all.length} پروژه، تاریخ تحویل آلبوم ${all.length-known} پروژه مشخص نیست؛ فیلتر فقط روی پروژه‌های دارای تاریخ معتبر اعمال شده است.`);
     else notify('');
     if(activeOverdue)board?.querySelectorAll('.kanban-column').forEach(col=>columnUpdate(col,col.dataset.status));
-    const count=el('ev3-stage-summary');if(count)count.textContent=`${statuses.length} مرحله · ${all.length} پروژه`;
+    const count=el('ev3-stage-summary');if(count)count.textContent=`${statuses.length} مرحله · ${ProcessBoard.sum()} پروژه`;
   };
   // Old loadPageAsync calls setupChecklistModal for each filter; avoid duplicate event handlers.
   const legacyChecklist=window.setupChecklistModal;

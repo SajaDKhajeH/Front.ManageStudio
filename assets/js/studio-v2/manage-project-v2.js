@@ -55,51 +55,8 @@
     return [place, when].filter(Boolean).join(' · ');
   };
   const filterNames = {photo:'دارای عکس، بدون روتوش‌کار',video:'دارای فیلم، بدون تدوینگر',album:'دارای آلبوم، بدون طراح آلبوم'};
-  let unsupported = false;
-  let appliedMissingFilter = 'all';
-  function viewFilter() {return appliedMissingFilter;}
-  function matchesMissing(p, mode) {
-    const cfg={
-      photo:{flags:['hasPhoto','hasPhotos','hasPhotography','hasPhotoService'],counts:['photoCount','photosCount'],people:['designerId','photoDesignerId','retoucherId','designer']},
-      video:{flags:['hasVideo','hasFilm','hasVideoService'],counts:['videoCount','videosCount'],people:['editorId','videoEditorId','editor']},
-      album:{flags:['hasAlbum','hasAlbumService'],counts:['albumCount','albumsCount'],people:['albumDesignerId','designerAlbumId','albumDesigner']}
-    }[mode];
-    if(!cfg)return true;
-    let has = first(p,cfg.flags);
-    if(has===null){const count=first(p,cfg.counts); if(count!==null)has=Number(count)>0;}
-    if(has===null){unsupported=true;return true;} // unknown => never discard silently
-    if(has===false || has===0 || has==='false')return false;
-    const person=first(p,cfg.people);
-    if(person===null){ // if API doesn't expose assignee, don't claim unassigned
-      const keyExists=cfg.people.some(k=>Object.prototype.hasOwnProperty.call(p,k));
-      if(!keyExists){unsupported=true;return true;}
-    }
-    return missing(person);
-  }
-  function notice() {
-    const el=byId('pmv2FilterNotice'); if(!el)return;
-    el.hidden = !unsupported || viewFilter()==='all';
-    el.textContent='برای فیلتر دقیق، API باید وجود عکس/فیلم/آلبوم و شناسه مسئول آن را برگرداند؛ موارد با داده نامشخص پنهان نشده‌اند.';
-  }
-  // Use exact existing GET endpoint; post-filter only records already returned.
-  if(typeof window.ajaxGet === 'function'){
-    const get=window.ajaxGet;
-    window.ajaxGet=function(url,success,error){
-      if(!String(url).includes('/Project/GetAllProjectsWithDetail') || viewFilter()==='all')
-        return get.apply(this,arguments);
-      const wrapped=function(response){
-        const projects=response && response.data && response.data.projects;
-        if(Array.isArray(projects)){
-          unsupported=false;
-          const filtered=projects.filter(p=>matchesMissing(p,viewFilter()));
-          response={...response,data:{...response.data,projects:filtered,count:filtered.length}};
-          notice();
-        }
-        return typeof success==='function' ? success(response) : undefined;
-      };
-      return get.call(this,url,wrapped,error);
-    };
-  }
+  // The filter itself runs on the server (missingAssignment in getPageQuery).
+  function viewFilter() {return byId('pmv2MissingAssign')?.value || 'all';}
   // Prevent customer creation on this read/search-only screen.
   if (typeof window.openNewFamilyPopup === 'function') {
     const create = window.openNewFamilyPopup;
@@ -119,7 +76,7 @@
       const date=esc(p.creationDate || p.date || '—');
       const invoiceDate=esc(String(p.creationDate || '').replace(/[^0-9/]/g,''));
       const card=document.createElement('div');
-      card.className='project-card'+(isDebt?' debtor':'');
+      card.className='project-card'+((projectFinance(p)?Number(p.projectBalance)>0:isDebt)?' debtor':'');
       card.dataset.id=String(id);
       card.setAttribute('status-id',String(p.statusId || ''));
       card.draggable=true;
@@ -135,6 +92,7 @@
       // Unassigned stages are not shown at all.
       const stage=(label,person,step)=> missing(person) ? '' : '<span class="pmv2-stage">'+esc(label)+': '+esc(person)+(step&&!missing(step)?' · '+esc(step):'')+'</span>';
       const moneyLabel=isDebt?`بدهی ${debt.toLocaleString('fa-IR',{maximumFractionDigits:0})} ${typeof getCurrency==='function'?esc(getCurrency()):''}`:'بدون بدهی ثبت‌شده';
+      const fin=projectFinance(p);
       card.innerHTML=`
         <div class="pmv2-card-top"><span class="pmv2-project-code">#${code}</span><span class="badge pmv2-type-badge ${p.urgent || p.isForce?'bg-light-warning text-warning':'bg-light-primary text-primary'}">${esc(types || 'پروژه')}</span></div>
         <div class="pmv2-card-name">${title}</div>
@@ -144,10 +102,10 @@
         ${appt?`<div class="pmv2-detail"><i class="bi bi-calendar-event"></i> آخرین عکاسی: ${esc(appt)}</div>`:''}
         <div class="pmv2-stages">${stage('روتوش',p.designer,p.designerStep)}${stage('تدوین',p.editor,p.editorStep)}${stage('آلبوم',album,albumStage)}</div>
         ${selectedCount!=null?`<div class="pmv2-detail"><i class="bi bi-images"></i> ${esc(selectedCount)} عکس انتخابی</div>`:''}
-        <div class="pmv2-finance ${isDebt?'debt':'paid'}"><span>${isDebt?'● بدهکار':'● وضعیت مالی'}</span><span>${moneyLabel}</span></div>
+        ${fin?fin.html:`<div class="pmv2-finance ${isDebt?'debt':'paid'}"><span>${isDebt?'● بدهکار':'● وضعیت مالی'}</span><span>${moneyLabel}</span></div>`}
         <div class="pmv2-card-actions">
           <button type="button" onclick="btnEditProjectClicked(${id})"><i class="bi bi-pencil"></i>ویرایش</button>
-          <button type="button" onclick="modalBeianeClicked(${familyId},${id},${debt},${esc(JSON.stringify(String(p.family || '')))})" class="money"><i class="bi bi-wallet2"></i>${isDebt?'پرداخت بدهی':'بیعانه'}</button>
+          <button type="button" onclick="modalBeianeClicked(${familyId},${id},${fin?fin.payPrice:debt},${esc(JSON.stringify(String(p.family || '')))})" class="money"><i class="bi bi-wallet2"></i>${fin?fin.payLabel:(isDebt?'پرداخت بدهی':'بیعانه')}</button>
           <button type="button" data-bs-toggle="modal" data-bs-target="#kt_modal_add_factor" onclick="onModalInvoiceClickedAsync(${id},${familyId},${esc(JSON.stringify(String(p.creationDate || '')))})"><i class="bi bi-receipt"></i>فاکتور</button>
           <button type="button" onclick="btnDeleteProjectClicked(${id})" class="danger"><i class="bi bi-trash3"></i>حذف</button>
         </div>
@@ -155,20 +113,38 @@
       return card;
     };
   }
-  function actions(p){
-    const id=validNumber(p.id),familyId=validNumber(p.familyId),debt=validNumber(p.debtAmount);
-    return `<div class="pmv2-card-actions"><button onclick="btnEditProjectClicked(${id})">ویرایش</button><button class="money" onclick="modalBeianeClicked(${familyId},${id},${debt},${esc(JSON.stringify(String(p.family || '')))})">${p.debt?'بدهی':'بیعانه'}</button><button data-bs-toggle="modal" data-bs-target="#kt_modal_add_factor" onclick="onModalInvoiceClickedAsync(${id},${familyId},${esc(JSON.stringify(String(p.creationDate||'')))})">فاکتور</button><button class="danger" onclick="btnDeleteProjectClicked(${id})">حذف</button></div>`;
+  // Finance V3: the card shows THIS project's balance (projectBalance: >0 remaining, <0 prepayment, 0 settled)
+  // plus a muted line with the customer's total debt (customerDebt). Without these fields the old customer-wide label stays.
+  function projectFinance(p){
+    if(!p || p.projectBalance===undefined || p.projectBalance===null || !Number.isFinite(Number(p.projectBalance))) return null;
+    const bal=Number(p.projectBalance), custDebt=Number(p.customerDebt)||0;
+    const c=typeof getCurrency==='function'?esc(getCurrency()):'';
+    const f=n=>Math.abs(n).toLocaleString('fa-IR',{maximumFractionDigits:0});
+    const cls=bal>0?'debt':(bal<0?'prepay':'paid');
+    const label=bal>0?'● مانده این پروژه':(bal<0?'● پیش‌پرداخت':'● این پروژه');
+    const value=bal>0?`${f(bal)} ${c}`:(bal<0?`${f(bal)} ${c}`:'تسویه');
+    const customer=custDebt>0?`${f(custDebt)} بدهکار`:'بدون بدهی';
+    return {
+      html:`<div class="pmv2-finance ${cls}"><span>${label}</span><span>${value}</span></div><div class="pmv2-finance-customer"><span>کل مشتری</span><span>${customer}</span></div>`,
+      payPrice:bal>0?bal:0,
+      payLabel:bal>0?'دریافت وجه':'بیعانه'
+    };
   }
-  // Custom list table, reuse original allProjects / listFilteredProjects / currentPage / pageSize.
+  function actions(p){
+    const id=validNumber(p.id),familyId=validNumber(p.familyId),debt=validNumber(p.debtAmount),fin=projectFinance(p);
+    return `<div class="pmv2-card-actions"><button onclick="btnEditProjectClicked(${id})">ویرایش</button><button class="money" onclick="modalBeianeClicked(${familyId},${id},${fin?fin.payPrice:debt},${esc(JSON.stringify(String(p.family || '')))})">${fin?fin.payLabel:(p.debt?'بدهی':'بیعانه')}</button><button data-bs-toggle="modal" data-bs-target="#kt_modal_add_factor" onclick="onModalInvoiceClickedAsync(${id},${familyId},${esc(JSON.stringify(String(p.creationDate||'')))})">فاکتور</button><button class="danger" onclick="btnDeleteProjectClicked(${id})">حذف</button></div>`;
+  }
+  // Custom list table; listFilteredProjects is the current server page, listTotal the server count.
   if(typeof window.renderListView==='function'){
     window.renderListView=function(){
       const target=byId('kanban-container');if(!target)return;
-      const total=listFilteredProjects.length,pages=Math.max(1,Math.ceil(total/pageSize));
-      if(currentPage>pages)currentPage=pages;
-      const start=(currentPage-1)*pageSize,rows=listFilteredProjects.slice(start,start+pageSize);
+      const total=listTotal,pages=Math.max(1,Math.ceil(total/pageSize));
+      // the rows of the last page were deleted meanwhile: step back and fetch again
+      if(currentPage>pages){currentPage=pages;loadListPageAsync();return;}
+      const start=(currentPage-1)*pageSize,rows=listFilteredProjects;
       const statusOptions=statuses.map(s=>`<option value="${esc(s.key)}" ${String(selectedListStatusFilter)===String(s.key)?'selected':''}>${esc(s.label)}</option>`).join('');
       target.innerHTML=`<section class="pmv2-listwrap" aria-label="نمای لیستی پروژه‌ها">
-        <div class="pmv2-listbar"><strong>پروژه‌ها <small class="text-muted">(${total.toLocaleString('fa-IR')} در داده‌های دریافت‌شده)</small></strong>
+        <div class="pmv2-listbar"><strong>پروژه‌ها <small class="text-muted">(${total.toLocaleString('fa-IR')} پروژه)</small></strong>
         <div class="d-flex gap-2 flex-wrap"><select class="form-select form-select-sm" style="width:auto" onchange="onListStatusFilterChanged(this.value)"><option value="all">تمام وضعیت‌ها</option>${statusOptions}</select>
         <select class="form-select form-select-sm" style="width:auto" onchange="changePageSize(this.value)">${[10,15,25,50,100].map(n=>`<option value="${n}" ${n===pageSize?'selected':''}>${n} ردیف</option>`).join('')}</select></div></div>
         <div class="pmv2-list-scroll"><table class="pmv2-table"><thead><tr><th>پروژه</th><th>مشتری</th><th>خدمات / نوبت</th><th>وضعیت و عوامل</th><th>مالی</th><th>عملیات</th></tr></thead><tbody>
@@ -227,7 +203,7 @@
       const el=byId(b.dataset.clear);if(!el)return;
       if(el.type==='checkbox')el.checked=false;else el.value='';
       if(b.dataset.clear==='mProject_family')el.removeAttribute('data-id');
-      if(el.id==='pmv2MissingAssign'){el.value='all';appliedMissingFilter='all';}
+      if(el.id==='pmv2MissingAssign')el.value='all';
       chips();
       if(typeof reloadPageAsync==='function')reloadPageAsync();
     }));
@@ -256,12 +232,10 @@
   }
   document.addEventListener('DOMContentLoaded',()=>{
     if(window.location.search.includes('pmv2Mode=')){} // reserved; no mutation of original URLs
-    const apply=byId('filterBtn');if(apply){apply.addEventListener('click',()=>{appliedMissingFilter=byId('pmv2MissingAssign')?.value||'all';},true);apply.addEventListener('click',()=>setTimeout(chips,0));}
-    byId('filterInput')?.addEventListener('keypress',e=>{if(e.key==='Enter')appliedMissingFilter=byId('pmv2MissingAssign')?.value||'all';},true);
+    byId('filterBtn')?.addEventListener('click',()=>setTimeout(chips,0));
     const customer=byId('mProject_familyDisplay');if(customer)customer.setAttribute('aria-label','فقط انتخاب مشتری موجود؛ ثبت مشتری جدید در این صفحه غیرفعال است');
     setupSMS();chips();
     // Preserve original Master Page and staff-specific toolbar permissions.
-    const missingSelect=byId('pmv2MissingAssign');if(missingSelect)missingSelect.addEventListener('change',()=>{unsupported=false;notice();});
     if(typeof statuses!=='undefined'&&statuses.length)renderTabs();
     if(typeof setViewMode==='function')setTimeout(()=>{if(typeof updateToggleButtons==='function')updateToggleButtons();},0);
   });
