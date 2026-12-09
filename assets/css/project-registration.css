@@ -1773,7 +1773,6 @@
 #projectRegistrationApp .section-title h4 {font-size:15px;font-weight:850;color:#1b2944;margin:0!important;line-height:1.6}
 #projectRegistrationApp .section-title .badge {border-radius:8px;padding:6px 10px;white-space:nowrap;font-size:11px;font-weight:800}
 #projectRegistrationApp .section-title > .btn {margin-inline-start:auto!important;margin-inline-end:0!important;border-radius:8px;font-size:12px;font-weight:780;min-height:39px;white-space:nowrap;padding:7px 12px}
-#projectRegistrationApp #save-project-alert-step-3,#projectRegistrationApp #save-project-alert-step-4 {font-size:11px!important;font-weight:700!important;color:#cd5060!important;margin-inline-start:auto!important;line-height:1.65}
 #projectRegistrationApp #pr-step-1 > .card {border:1px solid #e5ebf4;border-radius:12px;background:#fbfcff;margin:0!important;box-shadow:none}
 #projectRegistrationApp #pr-step-1 > .card > .card-body {padding:18px}
 #projectRegistrationApp .form-label {font-size:11.5px;font-weight:780;color:#435571;line-height:1.6;margin-bottom:6px;white-space:normal}
@@ -1904,7 +1903,6 @@
 #projectRegistrationApp .status-step h6,#projectRegistrationApp [class*="worker-step_"] h6 {font-size:11px;line-height:1.6;overflow-wrap:anywhere}
 #projectRegistrationApp .status-step.active .status-circle,#projectRegistrationApp [class*="worker-step_"].active .status-circle {width:54px!important;height:54px!important;animation:none}
 #projectRegistrationApp .status-circle {width:45px!important;height:45px!important;box-shadow:0 2px 7px #132a4419!important}
-#projectRegistrationApp .pr-mobile-save {display:none}
 
 /* Dynamic Bootstrap modals are appended directly to body by project JS. */
 #videoModal .modal-dialog {max-width:min(800px,calc(100vw - 24px));margin-inline:auto}
@@ -1926,7 +1924,7 @@
  #projectRegistrationApp .team-columns-wrapper {grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media (max-width:850px) {
- #projectRegistrationApp {padding:12px 10px 85px}
+ #projectRegistrationApp {padding:12px 10px 24px}
  #projectRegistrationApp .pr-section-nav {top:59px;gap:6px;padding:6px;margin-bottom:11px}
  #projectRegistrationApp .pr-nav-item {font-size:10.5px;min-height:35px;padding:6px 9px}
  #projectRegistrationApp .pr-nav-save {min-height:36px;padding:7px 10px}
@@ -1963,13 +1961,6 @@
  #projectRegistrationApp .photo-inline-form .row > .col-md-3 {width:100%;max-width:100%}
  #projectRegistrationApp .team-columns-wrapper {grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
  #projectRegistrationApp #div-step-3 .card-body,#projectRegistrationApp #div-step-4 .card-body {padding:12px}
- #projectRegistrationApp .pr-mobile-save {display:flex;align-items:center;justify-content:space-between;gap:10px;position:fixed;bottom:0;right:0;left:0;padding:10px 15px max(10px,env(safe-area-inset-bottom));background:#fff;border-top:1px solid #dce5f3;box-shadow:0 -7px 30px #1d315d17;z-index:105}
- #projectRegistrationApp .pr-mobile-save-label {display:flex;flex-direction:column;gap:1px;min-width:0;color:#354967;font-size:11px}
- #projectRegistrationApp .pr-mobile-save-label strong {font-size:12px}
- #projectRegistrationApp .pr-mobile-save-label small {font-size:10px;color:#8c9bb2}
- #projectRegistrationApp .pr-mobile-save-button {min-width:126px;min-height:44px;border:0;border-radius:9px;background:var(--pr-primary);color:#fff;font-size:12px;font-weight:850;display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
- #projectRegistrationApp .pr-mobile-save-button:disabled {opacity:.5}
- #projectRegistrationApp .shortcut-helper {bottom:85px;left:13px}
  #projectRegistrationApp #project-status-time-line > .card-body {padding:12px!important}
  #projectRegistrationApp .log-container,#projectRegistrationApp .sms-container {max-height:350px}
  #projectRegistrationApp .modal-dialog {width:auto;margin:10px auto;max-width:calc(100vw - 24px)!important}
@@ -1991,8 +1982,6 @@
  #projectRegistrationApp .album-inline-form .row > .col-md-2 {width:100%;max-width:100%}
  #projectRegistrationApp .team-columns-wrapper {grid-template-columns:minmax(0,1fr)}
  #projectRegistrationApp .equipment-list {grid-template-columns:repeat(2,minmax(0,1fr))}
- #projectRegistrationApp .pr-mobile-save-label small {display:none}
- #projectRegistrationApp .pr-mobile-save-button {min-width:120px}
  #projectRegistrationApp .section-header .form-check-custom .form-check-label {font-size:10px}
 }
 @media(prefers-reduced-motion:reduce) {
@@ -2244,3 +2233,68 @@
 @media (max-width: 767px) {
     #projectRegistrationApp .photo-codes-clear { min-height: 44px; }
 }
+
+/* =======================================================================
+   Save bar and header cleanup. The bar sticks to the viewport inside the
+   form card, so Save is reachable from any scroll position.
+   ======================================================================= */
+#projectRegistrationApp .pr-save-bar {position:sticky;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:90;display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 10px 10px;padding:12px 16px;background:#fff;border:1px solid #cfdaf0;border-radius:13px;box-shadow:0 12px 34px rgba(23,43,80,.16)}
+#projectRegistrationApp .pr-save-copy {display:flex;flex-direction:column;min-width:0}
+#projectRegistrationApp .pr-save-copy strong {font-size:13px;color:#1b2944}
+#projectRegistrationApp .pr-save-copy small {font-size:11px;color:#7b89a3;line-height:1.8}
+#projectRegistrationApp .pr-save-bar .btn {flex:none;min-height:42px;min-width:150px;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+#projectRegistrationApp .pr-save-bar .btn i {color:inherit;padding:0}
+#projectRegistrationApp :is(input,select,textarea,button) {scroll-margin-bottom:100px}
+#projectRegistrationApp .shortcut-helper {bottom:100px}
+#projectRegistrationApp .pr-hero-heading {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#projectRegistrationApp .pr-hero-actions {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#projectRegistrationApp .pr-balance {display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 12px;border-radius:9px;background:#fff0f3;color:#c72f4e;font-size:12px}
+#projectRegistrationApp .pr-balance i {color:inherit}
+#projectRegistrationApp .pr-lock-hint {margin-inline-start:auto;display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:20px;background:#f0f3fa;color:#657895;font-size:11px}
+#projectRegistrationApp .pr-lock-hint.d-none {display:none}
+#projectRegistrationApp .pr-lock-hint i {color:inherit;font-size:10px}
+#projectRegistrationApp .section-title > .btn i {color:inherit;font-size:12px}
+#projectRegistrationApp #div-step-3 .card-header button {gap:6px;font-size:12px;font-weight:780;white-space:nowrap}
+#projectRegistrationApp #divRulesNotify .info-item i {margin-inline-end:3px}
+@media (max-width:767px) {
+ #projectRegistrationApp .pr-save-bar {margin:0 6px 6px;padding:9px 11px;gap:10px}
+ #projectRegistrationApp .pr-save-copy small {display:none}
+ #projectRegistrationApp .pr-save-bar .btn {min-width:140px;min-height:44px}
+ #projectRegistrationApp .shortcut-helper {display:none}
+}
+
+/* ===== Photo and album forms: one grid instead of uneven Bootstrap columns ===== */
+#projectRegistrationApp .pr-fields {display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:12px}
+#projectRegistrationApp .pr-field {min-width:0}
+#projectRegistrationApp .pr-field > .form-label {display:block;white-space:normal}
+#projectRegistrationApp .pr-fields :is(.form-control,.form-select) {height:40px}
+#projectRegistrationApp .pr-note {margin-top:12px}
+#projectRegistrationApp .pr-codes {margin-top:14px;padding:12px;border:1px solid #e1e7f3;border-radius:10px;background:#fff}
+#projectRegistrationApp .pr-codes-head {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+#projectRegistrationApp .pr-codes-head > .form-label {margin:0}
+#projectRegistrationApp .pr-codes-head .photo-codes-toolbar {margin:0;padding:0;border:0;gap:12px}
+#projectRegistrationApp .pr-codes-entry {display:flex;gap:8px}
+#projectRegistrationApp .pr-codes-entry .form-control {height:40px;min-width:0;flex:1}
+#projectRegistrationApp .pr-codes-entry .btn {flex:none;min-height:40px;display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:6px 14px}
+#projectRegistrationApp .pr-codes .photo-tags-container {margin-top:10px;min-height:0;max-height:150px;overflow-y:auto}
+#projectRegistrationApp .pr-codes .photo-tags-container:empty::before {content:"هنوز کدی اضافه نشده است";color:#93a0b8;font-size:11px}
+#projectRegistrationApp .pr-codes .photo-tag {direction:ltr;unicode-bidi:isolate;height:28px}
+#projectRegistrationApp .pr-photo-extra {display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px;margin-top:14px}
+#projectRegistrationApp .pr-photo-extra textarea.form-control {min-height:84px}
+#projectRegistrationApp .pr-photo-extra span.form-label {display:block}
+#projectRegistrationApp .pr-soon {width:100%;min-height:84px;display:flex;align-items:center;justify-content:center;gap:8px;border:1px dashed #cfd8ea;border-radius:10px;background:#f8fafd;color:#7b89a3;font-size:12px;cursor:help}
+#projectRegistrationApp .pr-soon span {padding:2px 8px;border-radius:20px;background:#eef1f8;font-size:10px}
+@media (max-width:767px) {
+ #projectRegistrationApp .pr-fields {grid-template-columns:repeat(2,minmax(0,1fr))}
+ #projectRegistrationApp .pr-photo-extra {grid-template-columns:minmax(0,1fr)}
+}
+
+/* ===== Section headers, team and time input ===== */
+#projectRegistrationApp .section-enabled .section-header .section-title {cursor:pointer}
+#projectRegistrationApp .team-members-container:empty::before {color:#93a0b8;font-style:normal}
+#projectRegistrationApp .time-input {font-family:inherit;letter-spacing:0;direction:ltr}
+
+/* ===== Field errors (the two dialogs are appended to <body>) ===== */
+:is(#projectRegistrationApp,#videoModal,#equipmentModal) .pr-field-error {margin-top:5px;color:#c72f4e;font-size:11px;font-weight:700;line-height:1.7}
+:is(#projectRegistrationApp,#videoModal,#equipmentModal) .pr-has-error :is(.form-control,.form-select,.select2-selection,.family-search-row) {border-color:#dc4760!important}
+#projectRegistrationApp #emptyTimesState.pr-has-error button {outline:2px solid #dc4760;outline-offset:3px}
