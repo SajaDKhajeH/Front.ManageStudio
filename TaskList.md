@@ -453,3 +453,7 @@ The page was a finished UI that ran on **no data** (`window.StudioReportsAPI` di
 ## [PERF] Photo / video / album preparation boards (2026-12-09)
 
 - [x] **[FE-PERF-01]** See `CRITICAL_FIXES_TRACKER.md` (backend **PERF-BRD-01**). Checked in headless Edge with a stubbed API: load, sort, page size, card move, double reload, old API. **Not done:** check in a real session, including drag and checklist, and the phone move dialog.
+
+## [FEATURE] Finance V3 — per-entity financial status (2026-12-09)
+
+- [x] **[FE-FIN-V3-01]** `assets/js/studio-v3/studio-finance-v3.js` + `assets/css/studio-v3/studio-finance-v3.css` (as described in `finan-dev-doc/TASKLIST-ENTRY.md`): payment modal «بابت» and excess rule, invoice credits, kanban project balance, project «مالی» status, customer finance modal. Backend counterpart **FIN-V3-01** now provides every route and field the module calls (checked against the module; no frontend change was needed). **Not done:** `aspnet_compiler` check and a browser check against a local Studio.Api (payment with excess, cheque batch, payment link, invoice with credits, void, refund).
