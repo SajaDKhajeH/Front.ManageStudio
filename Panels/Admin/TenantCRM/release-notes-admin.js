@@ -8,7 +8,7 @@
     var CATEGORY = { 1: 'امکانات جدید', 2: 'بهبودها', 3: 'رفع اشکال' };
     var STATUS = { 1: { title: 'پیش‌نویس', tone: 'warn' }, 2: { title: 'منتشرشده', tone: 'ok' }, 3: { title: 'مخفی', tone: 'off' } };
     var PAGE_SIZE = 5;
-    var state = { seq: 0, pageIndex: 0, status: '', busy: false };
+    var state = { seq: 0, pageIndex: 0, status: '', busy: false, replica: false };
 
     function byId(id) { return document.getElementById(id); }
     function noop() { }
@@ -62,16 +62,18 @@
         var pick = element('label', 'rn-pick');
         var check = input('', 0, 'checkbox');
         check.setAttribute('data-pick', '');
-        pick.appendChild(check);
+        if (!state.replica) pick.appendChild(check);
         pick.appendChild(element('span', 'rn-status ' + STATUS[item.status].tone, STATUS[item.status].title));
         head.appendChild(pick);
         var actions = element('div', 'rn-actions');
+        if (state.replica) { head.appendChild(actions); } else {
         actions.appendChild(button('ذخیره', 'save'));
         if (item.status !== 2) actions.appendChild(button('انتشار', 'publish', 'primary'));
         if (item.status === 2) actions.appendChild(button('لغو انتشار', 'draft'));
         if (item.status !== 3) actions.appendChild(button('مخفی', 'hide', 'danger'));
         if (item.status === 3) actions.appendChild(button('بازگشت به پیش‌نویس', 'draft'));
         head.appendChild(actions);
+        }
         card.appendChild(head);
 
         var grid = element('div', 'rn-edit-grid');
@@ -89,6 +91,8 @@
         description.rows = 2;
         description.value = item.description || '';
         grid.appendChild(field('توضیح (اختیاری)', description, 'description'));
+        // On production the text is copied from stage: show it, do not offer to change it.
+        if (state.replica) Array.prototype.forEach.call(grid.querySelectorAll('input,select,textarea'), function (control) { control.disabled = true; });
         card.appendChild(grid);
 
         return card;
@@ -100,8 +104,10 @@
         head.appendChild(element('h2', null, fa(release.date)));
         var actions = element('div', 'rn-actions');
         actions.appendChild(button('پیش‌نمایش', 'preview'));
-        actions.appendChild(button('انتشار انتخاب‌شده‌ها', 'publish-picked'));
-        actions.appendChild(button('انتشار همه پیش‌نویس‌ها', 'publish-all', 'primary'));
+        if (!state.replica) {
+            actions.appendChild(button('انتشار انتخاب‌شده‌ها', 'publish-picked'));
+            actions.appendChild(button('انتشار همه پیش‌نویس‌ها', 'publish-all', 'primary'));
+        }
         head.appendChild(actions);
         day.appendChild(head);
 
@@ -314,11 +320,29 @@
     byId('rnaPrev').addEventListener('click', function () { if (leaveEditsBehind()) { state.pageIndex--; load(); } });
     byId('rnaNext').addEventListener('click', function () { if (leaveEditsBehind()) { state.pageIndex++; load(); } });
     byId('rnaRetry').addEventListener('click', load);
+    byId('rnaSync').addEventListener('click', function () {
+        if (state.busy) return;
+        state.busy = true;
+        this.disabled = true;
+        var self = this;
+        send('POST', '/ReleaseNote/Sync').then(function (result) {
+            var data = result.data || {};
+            toast(data.updated ? fa(data.updated) + ' مورد از stage به‌روز شد' : 'همه‌چیز با stage یکسان است', 'success');
+            load();
+        }).catch(noop).then(function () { state.busy = false; self.disabled = false; });
+    });
     window.addEventListener('beforeunload', function (event) {
         if (hasUnsaved() || newItemTyped()) { event.preventDefault(); event.returnValue = ''; }
     });
 
     document.addEventListener('DOMContentLoaded', function () {
-        if (C.requireAuth()) load();
+        if (!C.requireAuth()) return;
+        // Whether this environment copies its notes from stage decides what the page offers; on failure it behaves as before.
+        C.api('GET', '/ReleaseNote/Mode').then(function (result) {
+            state.replica = !!(result && result.data && result.data.isReplica);
+            root.classList.toggle('rn-replica', state.replica);
+            byId('rnaReplica').hidden = !state.replica;
+            byId('rnaMasterHint').hidden = !(result && result.data && result.data.isMaster);
+        }).catch(noop).then(load);
     });
 })();

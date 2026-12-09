@@ -108,3 +108,19 @@ Verification (2026-11-16): `aspnet_compiler` exit 0 after the page deletion; bac
 
 ## Release notes feature (2026-12-07)
 `ReleaseNotes.aspx` (all staff, header icon), `Panels/Admin/ReleaseNotesAdmin.aspx` (items are written there by hand since 2026-12-08; no CI job) and tenant create/edit in `Panels/Admin/` (platform accounts, `Login.aspx?admin=1`). `aspnet_compiler` clean; layouts checked with stubbed data. Pending: browser check in a real session (incl. the header icon on a phone). Deploy the backend first.
+
+## ManageProject.aspx performance (2026-12-08)
+Board columns load in parallel (were one after another); the list view pages on the server (`skip`/`take`, needs the backend change of
+the same date) instead of downloading up to 500 projects per status.
+Date filters got their Jalali picker; the «بدون مسئول» filter is now sent to the API (`missingAssignment`).
+
+## Settings.aspx new options wired (2026-12-08)
+Appointment modal reads booking methods / minimum photo count visibility from `/Setting/FormDefaults` only (the fallback to
+the admin-only `/Setting/StudioSettings` showed non-admins an access warning on each open). Project times hide the sections
+switched off in Settings (display only, data is kept). Needs the backend change of the same date. Not yet checked in a browser.
+
+## Preparation boards performance (2026-12-09)
+`DesignerProcessPhoto`, `DesignerProcessAlbum`, `EditorProcessVideo`: filters and steps load in parallel; each column receives only
+the cards it shows (`assets/js/studio-v3/process-board-paging.js`, needs the backend change of the same date, works without it as
+before). Also fixed: a page-local `escapeHtml` threw on numeric ids, leaving the creator / retoucher / editor filters empty; double
+"apply filter" could duplicate cards; search text is now URL-encoded.

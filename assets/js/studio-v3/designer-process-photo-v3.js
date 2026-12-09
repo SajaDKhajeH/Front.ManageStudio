@@ -60,9 +60,14 @@
             data.slice(0,max).forEach(item => list.appendChild(window.createCard(item)));
         }
         const count = col.querySelector('.dp3-count');
-        if (count) count.textContent = data.length === all.length ? String(all.length) : (data.length + ' / ' + all.length);
+        const total = ProcessBoard.total(statusKey);
+        if (count) count.textContent = onlyLate ? (data.length + ' / ' + total) : String(total);
         const hint = col.querySelector('.dp3-col-limit-hint');
-        if (hint) hint.textContent = `نمایش ${Math.min(max,data.length)} از ${data.length}`;
+        if (hint) hint.textContent = `نمایش ${Math.min(max,data.length)} از ${onlyLate ? data.length : total}`;
+        const loading = ProcessBoard.sync(statusKey, order, limit,
+            () => refreshColumnItems(col, statusKey, order, limit),
+            () => { if (hint) hint.textContent = 'دریافت پروژه‌ها ناموفق بود.'; });
+        if (loading && hint) hint.textContent = 'در حال دریافت پروژه‌ها…';
     }
     window.createCard = function (item) {
         const card = document.createElement('article');
@@ -145,7 +150,7 @@
             } else note('');
             const cols = D('kanban-container')?.querySelectorAll('.kanban-column') || [];
             const label = D('dp3-stage-summary');
-            if (label) label.textContent = `${cols.length} مرحله · ${all.length} پروژه`;
+            if (label) label.textContent = `${cols.length} مرحله · ${ProcessBoard.sum()} پروژه`;
         };
     }
     const originalChecklistSetup = window.setupChecklistModal;
@@ -176,7 +181,7 @@
             };
             if (photoCache.has(projectId)) {show(photoCache.get(projectId));return;}
             ajaxGet('/Project/GetPhotos?ProjectId=' + encodeURIComponent(projectId), res => {
-                if (!res || !res.success) {box.textContent='دریافت کد عکس‌ها ناموفق بود.';return;}
+                if (!res || !res.success) { box.textContent = res?.message || 'دریافت کد عکس‌ها ناموفق بود.'; return; }
                 const photos=Array.isArray(res.data)?res.data:[];
                 photoCache.set(projectId, photos);show(photos);
             }, () => {box.textContent='ارتباط برای دریافت کد عکس‌ها برقرار نشد.';});

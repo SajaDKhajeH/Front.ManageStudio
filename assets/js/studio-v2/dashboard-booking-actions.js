@@ -18,7 +18,9 @@
   const fmt=x=>String(x??'').replace(/\d/g,c=>'۰۱۲۳۴۵۶۷۸۹'[+c]);
   const min=x=>{const m=latin(x).match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);return m&&+m[1]<=24&&+m[2]<60?+m[1]*60+ +m[2]:NaN;};
   const eq=(a,b)=>String(a)===String(b);
-  let freeOnly=false, operation=null, confirming=false, modalSession=null, saving=false, navBusy=0;
+  let freeOnly=false, canceledOnly=false, operation=null, confirming=false, modalSession=null, saving=false, navBusy=0;
+  let canceledKey=null, canceledRequest=0, canceledRows=[], restoring=false;
+  const canceledPanel=by('st2CanceledPanel'), canceledList=by('st2CanceledList'), canceledButton=by('st2ShowCanceled');
   const wrap=by('st2BookingMode'), status=by('st2SlotFilterStatus');
   // Match the fixed desktop/mobile header of the supplied MasPage.Master.
   function syncModeOffset(){
@@ -70,6 +72,84 @@
       else if(e.dataset.st2ModeDisabled){delete e.dataset.st2ModeDisabled;e.disabled=false;}
     }
   }
+  function canceledContext(){
+    if(!state.selectedHallId||navBusy||!st2LoadedSchedule||!eq(st2LoadedSchedule.hallId,state.selectedHallId)||st2LoadedSchedule.date!==currentDate())return null;
+    return {hallId:state.selectedHallId,date:currentDate(),key:[state.selectedHallId,currentDate(),st2ScheduleSequence].join('|')};
+  }
+  function canceledMessage(message,kind){
+    const p=document.createElement('p');p.className='st2-canceled-message'+(kind==='error'?' is-error':'');p.textContent=message;canceledList.replaceChildren(p);
+  }
+  function canceledRecord(x,ctx){
+    const hallId=x.hall?.id??x.hallId;
+    if(!eq(hallId,ctx.hallId)||x.id==null||!x.time)return null;
+    return {id:x.id,client:x.family?.title??x.client??'مشتری',type:x.projectType?.title??x.typeLabel??'',time:x.time,duration:Number(x.duration),reason:x.cancelReason?.title??x.cancelReasonTitle??'',description:x.cancelDescription??x.cancelDesc??'',hallId};
+  }
+  function canceledData(data,ctx){
+    if(!data||!Array.isArray(data.days))throw new Error('اطلاعات نوبت‌های روز دریافت نشد.');
+    const separate=Array.isArray(data.canceledSchedules);
+    const flagged=data.days.filter(x=>x.isCanceled===true);
+    if(!separate&&data.includesCanceled!==true&&!flagged.length)throw new Error('API هنوز دریافت نوبت‌های کنسل‌شده را تأیید نکرده است.');
+    if(!separate&&data.includesCanceled===true&&data.days.some(x=>typeof x.isCanceled!=='boolean'))throw new Error('وضعیت کنسلی برخی نوبت‌ها از سرور دریافت نشده است.');
+    const found=new Map();
+    (separate?data.canceledSchedules:flagged).forEach(x=>{const a=canceledRecord(x,ctx);if(a)found.set(String(a.id),a);});
+    return [...found.values()].sort((a,b)=>min(a.time)-min(b.time));
+  }
+  function renderCanceled(ctx){
+    canceledList.replaceChildren();
+    status.textContent=fmt(canceledRows.length)+' نوبت کنسل‌شده در روز انتخابی';
+    if(!canceledRows.length){canceledMessage('در این روز و سالن نوبت کنسل‌شده‌ای وجود ندارد.');return;}
+    for(const a of canceledRows){
+      const card=document.createElement('article');card.className='st2-canceled-card';
+      const details=document.createElement('div');details.className='st2-canceled-details';
+      const title=document.createElement('strong');title.textContent=a.client;
+      const meta=document.createElement('span');meta.textContent=[fmt(a.time),Number.isFinite(a.duration)?fmt(a.duration)+' دقیقه':'',a.type].filter(Boolean).join(' · ');
+      const badge=document.createElement('span');badge.className='st2-canceled-tag';badge.textContent='کنسل‌شده';
+      details.append(title,meta,badge);
+      if(a.reason||a.description){const desc=document.createElement('small');desc.textContent=[a.reason,a.description].filter(Boolean).join(' — ');details.append(desc);}
+      const btn=document.createElement('button');btn.type='button';btn.className='st2-restore-btn';btn.textContent='بازگردانی نوبت';btn.disabled=restoring||!!window.StudioAppointmentV2?.readOnly;btn.addEventListener('click',()=>restoreCanceled(a,ctx));
+      card.append(details,btn);canceledList.append(card);
+    }
+  }
+  async function loadCanceled(ctx){
+    const seq=++canceledRequest;canceledKey=ctx.key;canceledRows=[];status.textContent='در حال دریافت نوبت‌های کنسل‌شده…';canceledMessage('در حال دریافت اطلاعات…');
+    const current=()=>seq===canceledRequest&&canceledOnly&&!operation&&canceledContext()?.key===ctx.key;
+    try{
+      const res=await ajaxAuthCall('GET','/Dashboard/DaySchedules?hallId='+encodeURIComponent(ctx.hallId)+'&date='+encodeURIComponent(ctx.date)+'&includeCanceled=true',null);
+      if(!res?.success)throw new Error(res?.message||'دریافت نوبت‌ها ناموفق بود.');
+      const rows=canceledData(res.data,ctx);if(!current())return;canceledRows=rows;renderCanceled(ctx);
+    }catch(e){if(!current())return;status.textContent='دریافت ناموفق';canceledMessage(errorMessage(e,'دریافت نوبت‌های کنسل‌شده ناموفق بود.'),'error');}
+  }
+  async function restoreCanceled(a,ctx){
+    if(restoring||window.StudioAppointmentV2?.readOnly||canceledContext()?.key!==ctx.key)return;
+    if(!window.confirm('نوبت '+a.client+' در ساعت '+fmt(a.time)+' از حالت کنسلی خارج شود؟'))return;
+    restoring=true;renderCanceled(ctx);
+    try{
+      const res=await ajaxAuthCall('GET','/Dashboard/DaySchedules?hallId='+encodeURIComponent(ctx.hallId)+'&date='+encodeURIComponent(ctx.date)+'&includeCanceled=true',null);
+      if(!res?.success)throw new Error(res?.message||'بررسی ظرفیت ممکن نشد.');
+      const rows=canceledData(res.data,ctx), latest=rows.find(x=>eq(x.id,a.id));
+      if(!latest)throw new Error('نوبت دیگر در فهرست کنسلی نیست؛ فهرست را به‌روز کنید.');
+      if(!canceledOnly||canceledContext()?.key!==ctx.key)throw new Error('روز یا سالن تغییر کرده است؛ دوباره انتخاب کنید.');
+      const start=min(latest.time),end=start+latest.duration;
+      if(!Number.isFinite(start)||!Number.isFinite(end)||end<=start)throw new Error('اطلاعات زمان نوبت معتبر نیست.');
+      const canceledIds=new Set(rows.map(x=>String(x.id)));
+      const conflicts=res.data.days.filter(x=>eq(x.hall?.id??x.hallId,ctx.hallId)&&x.isCanceled!==true&&!canceledIds.has(String(x.id))).some(x=>{const t=min(x.time),d=Number(x.duration);return !Number.isFinite(t)||!Number.isFinite(d)||d<=0||(t<end&&t+d>start);});
+      if(conflicts)throw new Error('این ساعت با یک نوبت فعال تداخل دارد؛ بازگردانی ممکن نیست.');
+      const result=await ajaxAuthCall('PATCH','/Schedule/Cancel',{id:latest.id,isCanceled:false});
+      if(!result?.success)throw new Error(result?.message||'بازگردانی توسط سرور تأیید نشد.');
+      notify('نوبت از حالت کنسلی خارج شد.','success');
+      try{await showSchedulesAsync();}catch(e){notify('بازگردانی انجام شد، اما دریافت مجدد تقویم ناموفق بود.');}
+    }catch(e){notify(errorMessage(e,'بازگردانی انجام نشد.'),'error');}
+    finally{restoring=false;canceledKey=null;if(canceledOnly)decorate();}
+  }
+  function syncCanceled(){
+    const active=canceledOnly&&!operation;
+    canceledPanel.hidden=!active;by('timeslotsContainer').hidden=active;
+    canceledButton.setAttribute('aria-pressed',String(active));canceledButton.disabled=!!operation;
+    if(!active){if(canceledKey!==null){canceledKey=null;++canceledRequest;}return;}
+    const ctx=canceledContext();
+    if(!ctx){if(canceledKey!==null){canceledKey=null;++canceledRequest;}status.textContent='در حال دریافت تقویم یا انتخاب سالن…';canceledMessage('اطلاعات روز و سالن انتخابی هنوز آماده نیست.');return;}
+    if(canceledKey!==ctx.key)loadCanceled(ctx);
+  }
   function decorate(){
     const filter=freeOnly||!!operation;
     let count=0;
@@ -89,12 +169,13 @@
     for(const e of root.querySelectorAll('#timeslotsContainer .empty-state'))e.classList.toggle('st2-filtered-row',filter&&count>0&&!!e.querySelector('.fa-calendar-xmark'));
     by('st2NoFree').hidden=!filter||count>0||!loaded();
     if(filter&&!loaded())status.textContent=navBusy?'در حال دریافت اطلاعات…':'روز تعطیل است یا اطلاعات معتبر در دسترس نیست.';
-    else status.textContent=filter?fmt(count)+' زمان '+(operation?'مناسب مقصد':'خالی')+' در این روز':'';
-    by('st2ShowAll').setAttribute('aria-pressed',String(!filter));
+    else if(!canceledOnly||operation) status.textContent=filter?fmt(count)+' زمان '+(operation?'مناسب مقصد':'خالی')+' در این روز':'';
+    by('st2ShowAll').setAttribute('aria-pressed',String(!filter&&!canceledOnly));
     by('st2ShowFree').setAttribute('aria-pressed',String(filter));
     by('st2ShowAll').disabled=!!operation;
     by('st2ShowFree').disabled=!!operation;
     renderMode();
+    syncCanceled();
   }
   async function ask(kind,a){
     const title=kind==='move'?'آیا از انتقال نوبت مطمئن هستید؟':'آیا نوبت مشابه ثبت شود؟';
@@ -134,8 +215,10 @@
   window.st2StartBookingAction=start;
   function end(){if(!operation)return;freeOnly=operation.previousFilter;operation=null;decorate();for(const id of ['st2ModeTitle','st2ModeSource','st2ModeTarget','st2ModeHint'])by(id).textContent='';}
   by('st2CancelMode').addEventListener('click',()=>{if(!modalSession&&!saving)end();});
-  by('st2ShowAll').addEventListener('click',()=>{if(!operation){freeOnly=false;decorate();}});
-  by('st2ShowFree').addEventListener('click',()=>{if(!operation){freeOnly=true;decorate();}});
+  by('st2ShowAll').addEventListener('click',()=>{if(!operation){freeOnly=false;canceledOnly=false;decorate();}});
+  by('st2ShowFree').addEventListener('click',()=>{if(!operation){freeOnly=true;canceledOnly=false;decorate();}});
+  canceledButton.addEventListener('click',()=>{if(!operation){freeOnly=false;canceledOnly=true;decorate();}});
+  by('st2ReloadCanceled').addEventListener('click',()=>{if(!restoring){canceledKey=null;decorate();}});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&operation&&!modalSession&&!confirming){end();}});
   // Keep mode across navigation, block stale results and navigation during an active modal.
   for(const name of ['selectDay','selectHall','selectLocation','changeWeek','goToday','goToDate','showSchedulesAsync']){
@@ -197,7 +280,7 @@
     masterPageHallId=x.hallId;
     try{
       // Initialize before showing to avoid a partially populated form or a cancellation during async setup.
-      await openModalTurn(op.kind==='move'?a.id:0,x.time,x.date,String(x.type||''),a.note||'',a.photographerId||0,a.duration,x.hallId,op.kind==='move'?(a.projectId||0):0,a.familyId,false,null,false,null,!!a.requiredGetDeposit);
+      await openModalTurn(op.kind==='move'?a.id:0,x.time,x.date,String(x.type||''),a.note||'',a.photographerId||0,a.duration,x.hallId,op.kind==='move'?(a.projectId||0):0,a.familyId,false,null,false,null,!!a.requiredGetDeposit,a);
       if(x.cancelled||modalSession!==x)return;
       by('header_modalSetRequest').textContent=op.kind==='move'?'تأیید انتقال نوبت':'ثبت نوبت مشابه';
       by('turn_Date').value=x.date;by('turn_Date').readOnly=true;by('turn_Date').disabled=true;
@@ -227,9 +310,10 @@
       if(!result?.success||!Array.isArray(result.data?.days))throw new Error(result?.message||'دریافت ظرفیت مقصد انجام نشد.');
       const info=result.data.shiftInfo;
       const shifts=serverShifts(info);
-      const appts=result.data.days.filter(z=>eq(z.hall?.id??z.hallId,x.hallId));
+      const appts=result.data.days.filter(z=>z.isCanceled!==true&&eq(z.hall?.id??z.hallId,x.hallId));
       if(!available(x.time,duration,shifts,appts,move?a.id:null))throw new Error('مقصد دیگر برای این مدت آزاد نیست. مدت را اصلاح کنید یا مقصد دیگری انتخاب کنید.');
       const command={id:move?a.id:0,date:x.date,time:x.time,duration,desc:by('turn_desc').value,familyId:a.familyId,hallId:x.hallId,photoTopicId:type,projectId:move?(a.projectId||null):null,requiredGetDeposit:move?!!a.requiredGetDeposit:by('turn_RequiredGetDeposit').checked};
+      turnAppendExtraFields(command);
       const res=await ajaxAuthCall(move?'PUT':'POST',move?'/Schedule/Update':'/Schedule/Create',command);
       if(!res?.success)throw new Error(res?.message||'ثبت توسط سرور انجام نشد.');
       x.committed=true;

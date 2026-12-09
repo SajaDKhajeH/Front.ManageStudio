@@ -5,13 +5,21 @@
 <meta charset="utf-8"/><meta http-equiv="Content-Type" content="text/html; charset=utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <title>مدیریت تازه‌ها | پنل مدیریت سامانه</title>
 <link rel="stylesheet" href="TenantCRM/tenant-crm.css?v=2"/>
-<link rel="stylesheet" href="../../assets/css/studio-v3/release-notes-v3.css?v=3"/>
+<link rel="stylesheet" href="../../assets/css/studio-v3/release-notes-v3.css?v=4"/>
 </head>
 <body class="crm-body">
 <main class="crm-shell">
  <header class="crm-top"><div class="crm-topline"><div><div class="crm-eyebrow">پنل مدیریت سامانه · اطلاع‌رسانی</div><h1>مدیریت تازه‌ها</h1><p>تازه‌ها را بنویسید و منتشر کنید؛ موارد منتشرشده برای همه مجموعه‌ها دیده می‌شود</p></div></div></header>
  <nav class="crm-nav" aria-label="بخش‌های پنل"><a href="ManageTenants.aspx">مشتریان</a><a href="NewTenant.aspx">افزودن مشتری</a><a class="is-active" href="ReleaseNotesAdmin.aspx">تازه‌های سامانه</a><a href="#" data-logout onclick="return false">خروج</a></nav>
  <div id="releaseNotesAdminApp" class="rn-page" dir="rtl">
+            <section class="rn-panel rn-replica-note" id="rnaReplica" role="status" hidden>
+                <div>
+                    <strong>تازه‌ها در این محیط از مرحلهٔ آزمایشی (stage) دریافت می‌شوند</strong>
+                    <p>متن‌ها را در پنل stage ویرایش و منتشر کنید؛ به‌طور خودکار هر ۱۵ دقیقه (یا با دکمهٔ روبه‌رو) اینجا هم به‌روز می‌شوند. فقط مواردی نمایش داده می‌شوند که نسخهٔ آن‌ها روی این محیط آمده باشد.</p>
+                </div>
+                <button type="button" class="rn-btn primary" id="rnaSync">همگام‌سازی همین حالا</button>
+            </section>
+
             <section class="rn-panel" id="rnaNew" aria-labelledby="rnaNewHeading">
                 <div class="rn-day-head"><h2 id="rnaNewHeading">مورد جدید</h2></div>
                 <div class="rn-edit-grid rn-new-grid">
@@ -20,6 +28,7 @@
                     <label class="rn-field"><span>بخش</span><input type="text" id="rnaNewArea" maxlength="50" list="rnaAreas" value="عمومی"/></label>
                     <label class="rn-field rn-field-description"><span>توضیح (اختیاری)</span><textarea id="rnaNewDescription" maxlength="2000" rows="3"></textarea></label>
                 </div>
+                <p class="rn-master-hint" id="rnaMasterHint" hidden>مورد جدیدی که اینجا اضافه می‌کنید فقط روی stage می‌ماند و به محیط اصلی نمی‌رود. برای اینکه در محیط اصلی هم دیده شود، باید همراه تغییر برنامه ثبت شود (از توسعه‌دهنده بخواهید).</p>
                 <div class="rn-actions rn-new-actions">
                     <button type="button" class="rn-btn light" data-action="new-draft">ذخیره پیش‌نویس</button>
                     <button type="button" class="rn-btn primary" data-action="new-publish">انتشار</button>
@@ -56,5 +65,5 @@
 <div id="rnaToast" class="rn-toast" role="status" hidden></div>
 <script>window.TENANTCRM_DEMO=false;window.TENANTCRM_API_BASE='<%=Constants.BaseApiUrl%>';</script>
 <script charset="utf-8" src="TenantCRM/tenant-crm-common.js?v=2"></script>
-<script charset="utf-8" src="TenantCRM/release-notes-admin.js?v=2"></script>
+<script charset="utf-8" src="TenantCRM/release-notes-admin.js?v=4"></script>
 </body></html>

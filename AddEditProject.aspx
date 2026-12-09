@@ -1,7 +1,7 @@
 ﻿<%@ Page Title="" Language="C#" MasterPageFile="~/MasPage.Master" AutoEventWireup="true" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="Head" runat="Server">
-    <link href="assets/css/project-registration.css?v=<%Response.Write(Constants.Version); %>-4.2-photocodes1" rel="stylesheet" />
+    <link href="assets/css/project-registration.css?v=<%Response.Write(Constants.Version); %>-4.4-ux" rel="stylesheet" />
     <!-- Scoped invoice-note styling: keeps the existing shared CSS and master page untouched. -->
     <style>
         #projectRegistrationApp #modalInvoiceDetail .pr-invoice-notes {
@@ -69,13 +69,21 @@
             <div class="pr-hero-title">
                 <span class="pr-hero-icon" aria-hidden="true"><i class="fas fa-folder-open"></i></span>
                 <div>
-                    <h1 id="prPageHeading">ثبت پروژه جدید</h1>
+                    <div class="pr-hero-heading">
+                        <h1 id="prPageHeading">ثبت پروژه جدید</h1>
+                        <span id="prModeBadge" class="pr-mode-badge">پروژه جدید</span>
+                    </div>
                     <p>اطلاعات مشتری، زمان‌بندی، خدمات، تیم اجرایی و امور مالی پروژه را در یک صفحه مدیریت کنید.</p>
                 </div>
             </div>
-            <span id="prModeBadge" class="pr-mode-badge">پروژه جدید</span>
-            <%-- Loyalty Club: navigation only. Invoice, payments, project functions remain unmodified. --%>
-            <a href="LoyaltyMembers.aspx" data-lc-entry class="btn btn-sm btn-light-primary" title="بررسی باشگاه مشتریان">✦ باشگاه مشتری</a>
+            <div class="pr-hero-actions">
+                <div class="pr-balance d-none" id="customerBalanceDisplay">
+                    <i class="fas fa-money-bill-wave" aria-hidden="true"></i>
+                    مانده بدهی: <strong id="balanceAmount">0</strong> <span class="currency-label"></span>
+                </div>
+                <%-- Loyalty Club: navigation only. Invoice, payments, project functions remain unmodified. --%>
+                <a href="LoyaltyMembers.aspx" data-lc-entry class="btn btn-sm btn-light-primary" title="بررسی باشگاه مشتریان">✦ باشگاه مشتری</a>
+            </div>
         </header>
 
 <div class="d-flex-column-auto flex-fill">
@@ -170,21 +178,21 @@
 
                         <!-- اطلاعات ارسال پیامک -->
                         <div class="info-item">
-                            <span class="text-muted">📅 تاریخ ارسال:</span>
+                            <span class="text-muted"><i class="fas fa-calendar-alt" aria-hidden="true"></i> تاریخ ارسال:</span>
                             <span id="rules_sms_time" class="badge bg-light text-dark">-</span>
                         </div>
                         <div class="info-item">
-                            <span class="text-muted">📨 ارسال کننده:</span>
+                            <span class="text-muted"><i class="fas fa-paper-plane" aria-hidden="true"></i> ارسال کننده:</span>
                             <span id="rules_sms_creator" class="badge bg-light text-dark">-</span>
                         </div>
 
                         <!-- اطلاعات تایید قوانین -->
                         <div class="info-item">
-                            <span class="text-muted">📅 تاریخ تایید:</span>
+                            <span class="text-muted"><i class="fas fa-calendar-alt" aria-hidden="true"></i> تاریخ تایید:</span>
                             <span id="rules_sms_agreed_date" class="badge bg-light text-dark">-</span>
                         </div>
                         <div class="info-item">
-                            <span class="text-muted">👩‍👦 تایید کننده:</span>
+                            <span class="text-muted"><i class="fas fa-user-check" aria-hidden="true"></i> تایید کننده:</span>
                             <span id="rules_sms_agreed_by" class="badge bg-light text-dark">-</span>
                         </div>
                     </div>
@@ -203,8 +211,6 @@
                         <ul class="list-unstyled">
                             <li><kbd>Alt + S</kbd> ذخیره پروژه</li>
                             <li><kbd>Alt + T</kbd> افزودن تایم جدید</li>
-                            <li><kbd>Alt + E</kbd> انتخاب تایم برای تجهیزات (در حال توسعه)</li>
-                            <li><kbd>Alt + V</kbd> انتخاب تایم برای فیلم (در حال توسعه)</li>
                             <li><kbd>Tab</kbd> حرکت بین فیلدها</li>
                             <li><kbd>Shift + Tab</kbd> بازگشت به فیلد قبلی</li>
                             <li><kbd>Esc</kbd> بستن مودال‌ها</li>
@@ -213,24 +219,6 @@
                 </div>
 
                 <div class="card">
-                    <div class="card-header">
-                        <h3 class="card-title">ثبت پروژه جدید</h3>
-
-                        <!-- نمایش بدهی مشتری در وسط -->
-                        <div class="card-toolbar-center d-none" id="customerBalanceDisplay">
-                            <span class="badge badge-light-danger fs-5 fw-bold py-3 px-5 currency-text">
-                                <i class="fas fa-money-bill-wave me-2"></i>
-                                مانده بدهی: <span id="balanceAmount">0</span> <span class="currency-label"></span>
-                            </span>
-                        </div>
-
-                        <div class="card-toolbar">
-                            <button type="button" class="btn btn-success" onclick="saveProject();" accesskey="s">
-                                <i class="fas fa-save"></i>ذخیره پروژه
-                            </button>
-                        </div>
-                    </div>
-
                     <div class="card-body">
 
                         <!-- بخش ۱: اطلاعات اولیه پروژه -->
@@ -270,7 +258,7 @@
                                                         class="family-search-button"
                                                         aria-label="جستجوی مشتری"
                                                         title="جستجوی مشتری">
-                                                        <i class="fa-solid fa-magnifying-glass"
+                                                        <i class="fas fa-search"
                                                             aria-hidden="true"></i>
                                                         <span>جستجو</span>
                                                     </button>
@@ -401,7 +389,7 @@
                             <div class="section-title">
                                 <span class="badge badge-light-info badge-lg">مرحله 3</span>
                                 <h4 class="ms-3 mb-0">مالی</h4>
-                                <h4 class="ms-3 mb-0" id="save-project-alert-step-3" style="color: red">(ابتدا پروژه را ذخیره کنید)</h4>
+                                <span class="pr-lock-hint" id="save-project-alert-step-3"><i class="fas fa-lock" aria-hidden="true"></i> پس از ذخیره پروژه فعال می‌شود</span>
                             </div>
 
                             <div id="div-step-3" class="row g-4 mt-2 d-none">
@@ -413,7 +401,7 @@
                                             <h5 class="card-title mb-0">فاکتورهای پروژه</h5>
                                             <button type="button" class="btn btn-sm btn-light-primary"
                                                 onclick="onModalInvoiceClicked();">
-                                                <i class="fas fa-plus"></i>
+                                                <i class="fas fa-plus" aria-hidden="true"></i> فاکتور جدید
                                             </button>
                                         </div>
                                         <div class="card-body">
@@ -449,7 +437,7 @@
                                             <h5 class="card-title mb-0">پرداختی‌ها</h5>
                                             <button type="button" class="btn btn-sm btn-light-primary"
                                                 onclick="onBtnPaymentClicked();">
-                                                <i class="fas fa-plus"></i>
+                                                <i class="fas fa-plus" aria-hidden="true"></i> ثبت پرداخت
                                             </button>
                                         </div>
                                         <div class="card-body">
@@ -477,7 +465,7 @@
                             <div class="section-title">
                                 <span class="badge badge-light-warning badge-lg">مرحله 4</span>
                                 <h4 class="ms-3 mb-0">اطلاعات بیشتر</h4>
-                                <h4 class="ms-3 mb-0" id="save-project-alert-step-4" style="color: red">(ابتدا پروژه را ذخیره کنید)</h4>
+                                <span class="pr-lock-hint" id="save-project-alert-step-4"><i class="fas fa-lock" aria-hidden="true"></i> پس از ذخیره پروژه فعال می‌شود</span>
                             </div>
                             <div id="div-step-4" class="row g-4 d-none">
                                 <!-- لاگ‌های پروژه -->
@@ -522,14 +510,9 @@
 
                     </div>
 
-                    <div class="card-footer text-end">
-                        <%--<button type="button" class="btn btn-light me-2" onclick="resetForm();">
-                            پاک کردن فرم
-                        </button>--%>
-                        <button type="button" class="btn btn-success" onclick="saveProject();">
-                            <i class="fas fa-save"></i>ذخیره پروژه
-           
-                        </button>
+                    <div class="pr-save-bar" role="group" aria-label="ذخیره پروژه">
+                        <div class="pr-save-copy"><strong>ذخیره پروژه</strong><small>تغییرات فرم فقط پس از ذخیره ثبت می‌شوند. (<span dir="ltr">Alt + S</span>)</small></div>
+                        <button type="button" class="btn btn-success" onclick="saveProject();" accesskey="s"><i class="fas fa-save" aria-hidden="true"></i> ذخیره پروژه</button>
                     </div>
                 </div>
 
@@ -761,14 +744,12 @@
         </div>
     </div>
 
-    <div class="pr-mobile-save" role="group" aria-label="ذخیره پروژه">
-        <div class="pr-mobile-save-label"><strong>ثبت / ویرایش پروژه</strong><small>برای جلوگیری از حذف تغییرات، ذخیره کنید.</small></div>
-        <button type="button" class="pr-mobile-save-button" onclick="saveProject();"><i class="fas fa-save" aria-hidden="true"></i> ذخیره پروژه</button>
-    </div>
     </div>
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="End" runat="Server">
-    <script src="assets/js/project-registration.js?v=<%Response.Write(Constants.Version); %>-4.4-photocodes1"></script>
+    <script src="assets/js/studio-v3/add-edit-project-form-v3.js?v=<%Response.Write(Constants.Version); %>-3"></script>
+    <script src="assets/js/studio-v3/add-edit-project-draft-v3.js?v=<%Response.Write(Constants.Version); %>-2"></script>
+    <script src="assets/js/project-registration.js?v=<%Response.Write(Constants.Version); %>-4.8-draft"></script>
     <script>
         $(document).ready(() => {
             $('#customerBalanceDisplay .currency-label').text(getCurrency());

@@ -461,8 +461,7 @@
                             <label class="pmv3-switch" for="filter_RulesNotAgreed"><span>عدم تأیید قوانین</span><input id="filter_RulesNotAgreed" class="form-check-input" type="checkbox" role="switch" /></label>
                             <label class="pmv3-switch" for="filter_RulesSmsNotSent"><span>عدم ارسال پیامک</span><input id="filter_RulesSmsNotSent" class="form-check-input" type="checkbox" role="switch" /></label>
                         </div>
-                        <p class="pmv3-assignment-help">فیلتر «نیازمند تخصیص نیرو» روی نتایج دریافت‌شده اعمال می‌شود؛ نتیجه به داده‌های تکمیلی API وابسته است.</p>
-                        <p id="pmv2FilterNotice" class="text-warning mt-2 mb-0" role="status" hidden></p>
+                        <p class="pmv3-assignment-help">«از تاریخ / تا تاریخ» روی تاریخ تایم‌های پروژه اعمال می‌شود.</p>
                     </div>
                     <div class="pmv3-bottom">
                         <div class="pmv3-active"><span class="pmv3-active-label">فیلترهای اعمال‌شده</span><div id="pmv2ActiveChips" class="pmv2-chipbar" aria-live="polite"><span>فیلتری اعمال نشده است.</span></div></div>
@@ -593,14 +592,15 @@
     <script>
 
         // ==================== متغیرهای حالت لیستی ====================
-        let allProjects = [];               // کل پروژه‌های دریافت شده از سرور
-        let listFilteredProjects = [];      // پروژه‌های فیلتر شده (بر اساس فیلتر وضعیت داخل جدول)
+        let listFilteredProjects = [];      // ردیف‌های صفحه جاری
         let currentViewMode = localStorage.getItem('studio_pmv2_view_mode') || 'kanban';
 
         // تنظیمات صفحه‌بندی (Pagination State)
         let currentPage = 1;
         let pageSize = 15;
         let selectedListStatusFilter = 'all';
+        let listTotal = 0;                  // تعداد کل نتایج در سرور
+        let listRequestSeq = 0;
 
         // ==================== مدیریت حالت نمایش ====================
         function setViewMode(mode) {
@@ -614,31 +614,38 @@
             }
         }
 
-        // ==================== واکشی دیتای تجمیعی ====================
+        // ==================== واکشی صفحه جاری از سرور ====================
         async function loadListViewDataAsync() {
-            const container = document.getElementById('kanban-container');
+            currentPage = 1;
+            selectedListStatusFilter = 'all';
+            await loadListPageAsync();
+        }
+
+        // فقط ردیف‌های همین صفحه دریافت می‌شوند (صفحه‌بندی سمت سرور)
+        async function loadListPageAsync() {
+            const seq = ++listRequestSeq;
+            const params = new URLSearchParams({ skip: (currentPage - 1) * pageSize, take: pageSize });
+            if (selectedListStatusFilter !== 'all') params.set('statusId', selectedListStatusFilter);
+
             showProgress();
-
-            allProjects = [];
             try {
-                // واکشی هم‌زمان دیتای تمام وضعیت‌ها با Promise.all برای حداکثر سرعت
-                const fetchPromises = statuses.map(statusObj => fetchProjectsByStatus(statusObj));
-                const results = await Promise.all(fetchPromises);
-
-                results.forEach(res => {
-                    allProjects = allProjects.concat(res);
+                await ajaxGet(`/Project/GetAllProjectsWithDetail${getPageQuery()}&${params}`, function (res) {
+                    if (seq !== listRequestSeq || currentViewMode !== 'list') return;
+                    if (!res.success) {
+                        ShowError(res.message);
+                        return;
+                    }
+                    listTotal = res.data.count;
+                    listFilteredProjects = res.data.projects.map(p => {
+                        const status = statuses.find(s => s.key === String(p.statusId));
+                        return { ...p, statusTitle: status?.label, statusColor: status?.color || '#64748b' };
+                    });
+                    renderListView();
                 });
-
-                // مرتب‌سازی پیش‌فرض (جدیدترین‌ها بر اساس Id یا تاریخ)
-                allProjects.sort((a, b) => (b.id || 0) - (a.id || 0));
-
-                currentPage = 1;
-                selectedListStatusFilter = 'all';
-                applyListFilterAndRender();
             } catch (err) {
-                console.error("Error fetching projects for list view:", err);
+                // پیام خطا را ajaxAuthCall نمایش می‌دهد
             } finally {
-                hideProgress();
+                if (seq === listRequestSeq) hideProgress();
             }
         }
 
@@ -655,186 +662,8 @@
                 }
             }
         }
-        function renderListView() {
-            const container = document.getElementById('kanban-container');
-            if (!container) return;
-            const totalItems = listFilteredProjects.length;
-            const totalPages = Math.ceil(totalItems / pageSize) || 1;
-            const startIndex = (currentPage - 1) * pageSize;
-            const paginatedItems = listFilteredProjects.slice(startIndex, startIndex + pageSize);
-
-            // تولید گزینه‌های دراپ‌داون وضعیت
-            const statusOptionsHtml = statuses.map(s => `
-        <option value="${escapeHtml(s.key)}" ${selectedListStatusFilter == s.key ? 'selected' : ''}>
-            ${escapeHtml(s.label)}
-        </option>
-    `).join('');
-            container.innerHTML = `
-        <div class="table-custom-card">
-            <!-- نوار ابزار بالای جدول -->
-            <div class="p-4 d-flex flex-wrap justify-content-between align-items-center gap-3 border-bottom bg-white">
-                <div class="d-flex align-items-center gap-3">
-                    <div class="d-flex align-items-center gap-2">
-                        <i class="bi bi-funnel text-primary fs-5"></i>
-                        <span class="fw-bold text-gray-700 fs-7">فیلتر بر اساس وضعیت:</span>
-                        <select class="form-select form-select-sm" style="width: 200px; border-radius: 8px;" onchange="onListStatusFilterChanged(this.value)">
-                            <option value="all" ${selectedListStatusFilter === 'all' ? 'selected' : ''}>همه وضعیت‌ها (${escapeHtml(allProjects.length)})</option>
-                            ${statusOptionsHtml}
-                        </select>
-                    </div>
-                </div>
-
-                <div class="d-flex align-items-center gap-2">
-                    <span class="text-muted fs-7">تعداد در صفحه:</span>
-                    <select class="form-select form-select-sm" style="width: 80px; border-radius: 8px;" onchange="changePageSize(this.value)">
-                        <option value="10" ${pageSize === 10 ? 'selected' : ''}>10</option>
-                        <option value="15" ${pageSize === 15 ? 'selected' : ''}>15</option>
-                        <option value="25" ${pageSize === 25 ? 'selected' : ''}>25</option>
-                        <option value="50" ${pageSize === 50 ? 'selected' : ''}>50</option>
-                        <option value="100" ${pageSize === 100 ? 'selected' : ''}>100</option>
-                    </select>
-                </div>
-            </div>
-
-            <!-- بدنه جدول -->
-            <div class="table-responsive">
-                <table class="table table-custom align-middle">
-                    <thead>
-                        <tr>
-                            <th style="width: 70px;">کد</th>
-                            <th>عنوان و تاریخ پروژه</th>
-                            <th>مشتری</th>
-                            <th>وضعیت</th>
-                            <th>عوامل (طراح / تدوین)</th>
-                            <th>وضعیت مالی و بدهی</th>
-                            <th class="text-center" style="width: 170px;">عملیات</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        ${paginatedItems.length === 0 ? `
-                            <tr>
-                                <td colspan="7" class="text-center py-5 text-muted">
-                                    <i class="bi bi-inbox fs-1 d-block mb-2 text-gray-400"></i>
-                                    هیچ پروژه‌ای در این وضعیت یافت نشد
-                                </td>
-                            </tr>
-                        ` : paginatedItems.map(item => {
-                const isForce = item.isForce ? `<span class="badge bg-danger ms-1" style="font-size: 10px;">فورس</span>` : '';
-                const title = item.title && item.title !== 'null' ? item.title : 'بدون عنوان';
-                const family = item.family && item.family !== 'null' ? item.family : '---';
-
-                const designer = (item.designer && item.designer !== 'null') ? item.designer : 'تعیین نشده';
-                const editor = (item.editor && item.editor !== 'null') ? item.editor : 'تعیین نشده';
-
-                const debtValue = Number(item.debtAmount || item.debt || 0);
-                const hasDebt = item.isDebtor || debtValue > 0;
-
-                return `
-                                <tr>
-                                    <td>
-                                        <span class="fw-bold text-dark font-monospace">#${item.code || item.id}</span>
-                                    </td>
-                                    <td>
-                                        <div class="d-flex flex-column">
-                                            <div class="d-flex align-items-center">
-                                                <span class="fw-bold text-gray-800">${title}</span>
-                                                ${isForce}
-                                            </div>
-                                            <small class="text-muted mt-1">
-                                                <i class="bi bi-calendar3 fs-8"></i> ${item.startDate || item.registerDate || '---'}
-                                            </small>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <div class="d-flex align-items-center">
-                                            <div class="symbol symbol-30px symbol-circle bg-light-primary text-primary d-flex align-items-center justify-content-center fw-bold me-2" style="width:30px; height:30px; border-radius:50%;">
-                                                ${family.charAt(0)}
-                                            </div>
-                                            <span class="fw-semibold text-gray-700">${family}</span>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <span class="badge-status" style="background-color: ${item.statusColor}18; color: ${item.statusColor}; border: 1px solid ${item.statusColor}40;">
-                                            ${item.statusTitle}
-                                        </span>
-                                    </td>
-                                    <td>
-                                        <div class="fs-7">
-                                            <div><span class="text-muted">طراح:</span> <span class="fw-medium">${designer}</span></div>
-                                            <div><span class="text-muted">تدوین:</span> <span class="fw-medium">${editor}</span></div>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        ${hasDebt ? `
-                                            <div class="badge bg-light-danger text-danger border border-danger-subtle p-2">
-                                                <i class="bi bi-exclamation-circle me-1"></i>
-                                                ${debtValue.toLocaleString('fa-IR', { maximumFractionDigits: 0 })} ریال
-                                            </div>
-                                        ` : `
-                                            <span class="badge bg-light-success text-success border border-success-subtle p-2">
-                                                <i class="bi bi-check2-circle me-1"></i> تسویه شده
-                                            </span>
-                                        `}
-                                    </td>
-                                    <td class="text-center">
-                                        <div class="d-flex justify-content-center align-items-center">
-                                            <button onclick="btnCheckListClicked('${item.id}');" title="چک لیست" class="table-action-btn">
-                                                <i class="bi bi-check2-square text-primary"></i>
-                                            </button>
-                                            <button onclick="btnFinancialClicked('${item.id}');" title="امور مالی و بیعانه" class="table-action-btn">
-                                                <i class="bi bi-cash-stack text-success"></i>
-                                            </button>
-                                            <button onclick="btnEditProjectClicked('${item.id}');" title="ویرایش" class="table-action-btn">
-                                                <i class="bi bi-pencil-square text-warning"></i>
-                                            </button>
-                                            <button onclick="btnDeleteProjectClicked('${item.id}');" title="حذف" class="table-action-btn btn-delete">
-                                                <i class="bi bi-trash3 text-danger"></i>
-                                            </button>
-                                        </div>
-                                    </td>
-                                </tr>
-                            `;
-            }).join('')}
-                    </tbody>
-                </table>
-            </div>
-
-            <!-- نوار صفحه‌بندی پایین جدول -->
-            <div class="p-3 d-flex flex-wrap justify-content-between align-items-center gap-3 border-top bg-light">
-                <div class="text-muted fs-7">
-                    نمایش ردیف <b class="text-dark">${totalItems === 0 ? 0 : startIndex + 1}</b> تا <b class="text-dark">${Math.min(startIndex + pageSize, totalItems)}</b> از مجموع <b class="text-dark">${totalItems}</b> پروژه
-                </div>
-
-                <ul class="pagination pagination-sm m-0 gap-1">
-                    <li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
-                        <button class="page-link rounded" onclick="changeListPage(${currentPage - 1})">قبلی</button>
-                    </li>
-                    ${generatePaginationNumbers(currentPage, totalPages)}
-                    <li class="page-item ${currentPage === totalPages || totalPages === 0 ? 'disabled' : ''}">
-                        <button class="page-link rounded" onclick="changeListPage(${currentPage + 1})">بعدی</button>
-                    </li>
-                </ul>
-            </div>
-        </div>
-    `;
-        }
-        // ساخت دکمه‌های شماره صفحه
-        function generatePaginationNumbers(current, total) {
-            let html = '';
-            let start = Math.max(1, current - 2);
-            let end = Math.min(total, current + 2);
-
-            for (let i = start; i <= end; i++) {
-                html += `
-            <li class="page-item ${i === current ? 'active' : ''}">
-                <button class="page-link rounded" onclick="changeListPage(${i})">${i}</button>
-            </li>
-        `;
-            }
-            return html;
-        }
-    </script>
-    <script>
+        // پیاده‌سازی نمای لیستی در assets/js/studio-v2/manage-project-v2.js
+        function renderListView() { }
         function moveFiltersForMobile() { /* V2 CSS handles responsive filters. */ }
         window.addEventListener("load", moveFiltersForMobile);
         window.addEventListener("resize", moveFiltersForMobile);
@@ -1025,9 +854,12 @@
             }
 
             let route = '/Project/GetAllProjectsWithDetail';
+            const seq = colElement._seq = (colElement._seq || 0) + 1;
             await ajaxGet(route + query, function (res) {
+                if (seq !== colElement._seq) return;
                 if (!res.success) {
                     ShowError(res.message);
+                    colElement.querySelector('.kanban-content').innerHTML = '<div class="text-center text-danger py-5">خطا در دریافت اطلاعات</div>';
                     return;
                 }
 
@@ -1323,9 +1155,13 @@
         window.addEventListener('DOMContentLoaded', async () => {
 
             showProgress();
+            $('#filter_From_Date, #filter_To_Date').persianDatepicker({
+                format: 'YYYY/MM/DD', initialValue: false, autoClose: true,
+                calendar: { persian: { locale: 'fa' } }
+            });
 
-            await fillAllFiltersAsync();
-            await getStatusesAsync();
+            // فیلترها و وضعیت‌ها به هم وابسته نیستند؛ هم‌زمان دریافت می‌شوند
+            await Promise.allSettled([fillAllFiltersAsync(), getStatusesAsync()]);
             await loadPageAsync(false);
 
             hideProgress();
@@ -1344,6 +1180,7 @@
             }
 
             container.innerHTML = '';
+            const columnLoads = [];
 
             for (let i = 0; i < statuses.length; i++) {
                 let statusObj = statuses[i];
@@ -1404,72 +1241,34 @@
                     hideProgress();
                 });
 
-                await reloadSingleColumn(statusKey, col, 50, 'des');
+                col.querySelector('.kanban-content').innerHTML = '<div class="text-center text-muted py-5"><span class="spinner-border spinner-border-sm"></span></div>';
+                columnLoads.push([statusKey, col]);
             }
+
+            // ستون‌ها بلافاصله دیده می‌شوند و هم‌زمان (نه یکی‌یکی) پر می‌شوند
+            hideProgress();
+            await Promise.allSettled(columnLoads.map(([statusKey, col]) =>
+                reloadSingleColumn(statusKey, col, 50, 'des').catch(() => {
+                    col.querySelector('.kanban-content').innerHTML = '<div class="text-center text-danger py-5">خطا در دریافت اطلاعات</div>';
+                })));
         }
-        function fetchProjectsByStatus(statusObj) {
-            let query = getPageQuery() + `&statusId=${statusObj.key}&take=500`;
-            return new Promise((resolve) => {
-                ajaxGet('/Project/GetAllProjectsWithDetail' + query, (res) => {
-                    // هندل کردن هم success و هم isSuccess
-                    const isOk = res && (res.success === true || res.isSuccess === true);
-
-                    if (isOk && res.data) {
-                        // استخراج لیست پروژه‌ها چه داخل projects باشد چه خود data
-                        let rawList = [];
-                        if (Array.isArray(res.data.projects)) {
-                            rawList = res.data.projects;
-                        } else if (Array.isArray(res.data)) {
-                            rawList = res.data;
-                        } else if (res.data.items && Array.isArray(res.data.items)) {
-                            rawList = res.data.items;
-                        }
-
-                        const mapped = rawList.map(p => ({
-                            ...p,
-                            statusKey: statusObj.key,
-                            statusTitle: statusObj.label,
-                            statusColor: statusObj.color || '#64748b'
-                        }));
-
-                        resolve(mapped);
-                    } else {
-                        resolve([]);
-                    }
-                }, (err) => {
-                    console.error(err);
-                    resolve([]);
-                });
-            });
-        }
-        // ==================== فیلتر و رندر جدول ====================
-        function applyListFilterAndRender() {
-
-            if (selectedListStatusFilter === 'all') {
-                listFilteredProjects = [...allProjects];
-            } else {
-                listFilteredProjects = allProjects.filter(p => String(p.statusKey) === String(selectedListStatusFilter));
-            }
-            renderListView();
-        }
-
         function onListStatusFilterChanged(statusKey) {
             selectedListStatusFilter = statusKey;
             currentPage = 1;
-            applyListFilterAndRender();
+            loadListPageAsync();
         }
 
         function changeListPage(page) {
-            const totalPages = Math.ceil(listFilteredProjects.length / pageSize) || 1;
+            const totalPages = Math.ceil(listTotal / pageSize) || 1;
             if (page < 1 || page > totalPages) return;
             currentPage = page;
-            renderListView();
+            loadListPageAsync();
         }
 
         function changePageSize(newSize) {
             pageSize = parseInt(newSize, 10);
             currentPage = 1;
-            renderListView();
+            loadListPageAsync();
         }
 
 
@@ -1605,7 +1404,7 @@
 
             const filterText = $('#filterInput').val();
             if (filterText) {
-                query += `&filterText=${filterText}`;
+                query += `&filterText=${encodeURIComponent(filterText)}`;
             }
 
             const familyId = $("#mProject_familyDisplay").attr('data-id');
@@ -1657,6 +1456,11 @@
             const toDate = $('#filter_To_Date').val();
             if (toDate) {
                 query += `&endDate=${encodeURIComponent(toDate)}`;
+            }
+
+            const missingAssignment = $('#pmv2MissingAssign').val();
+            if (missingAssignment && missingAssignment !== 'all') {
+                query += `&missingAssignment=${missingAssignment}`;
             }
 
             const creatorId = $('#filter_Causer').val();
@@ -1930,7 +1734,7 @@
         }
     </script>
 
-    <script src="assets/js/studio-v2/manage-project-v2.js?v=2"></script>
+    <script src="assets/js/studio-v2/manage-project-v2.js?v=4"></script>
     <script src="assets/js/studio-v3/manage-project-filter-unified.js?v=3"></script>
     <script src="assets/js/studio-v3/mahya-kanban-mobile.js?v=1.0" charset="utf-8"></script>
 </asp:Content>

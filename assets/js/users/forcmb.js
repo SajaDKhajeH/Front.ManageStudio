@@ -41,7 +41,7 @@ function fillDesignersCMBAsync(cmbId, required, callBack) {
 }
 function getInvoiceCreatorsForCMBAsync(required, callBack) {
     const defaultOption = '<option value="">انتخاب ثبت کننده</option>';
-    ajaxGet('/User/GetInvoiceCreators', function (items) {
+    return ajaxGet('/User/GetInvoiceCreators', function (items) {
         let options = items.map(item =>
             `<option value='${escapeHtml(item.id)}'>${escapeHtml(item.title)}</option>`
         ).join('');
@@ -52,7 +52,7 @@ function getInvoiceCreatorsForCMBAsync(required, callBack) {
     });
 }
 function fillInvoiceCreatorsCMBAsync(cmbId, required, callBack) {
-    getInvoiceCreatorsForCMBAsync(required, function (html) {
+    return getInvoiceCreatorsForCMBAsync(required, function (html) {
         $('#' + cmbId).html(html);
         if (callBack) {
             callBack();

@@ -26,6 +26,7 @@ let cacheAlbumTypes = [];
 
 let prefillDate = '';
 let prefillTime = '';
+let prefillDuration = null;
 let prefillFamilyId = '';
 let prefillLocationId = 0;
 let prefillHallId = 0;
@@ -49,8 +50,6 @@ document.addEventListener('DOMContentLoaded', async function () {
     const badgeEl = document.getElementById('prModeBadge');
     if (titleEl) titleEl.textContent = editMode ? 'ویرایش پروژه' : 'ثبت پروژه جدید';
     if (badgeEl) badgeEl.textContent = editMode ? 'حالت ویرایش' : 'پروژه جدید';
-    const headerEl = document.querySelector('#projectRegistrationApp .card-title');
-    if (headerEl && headerEl.textContent.trim() === 'ثبت پروژه جدید' && editMode) headerEl.textContent = 'ویرایش پروژه';
     scheduleId = params.get('scheduleId') || '';
     prefillDate = params.get('date') || '';
     prefillTime = params.get('time') || '';
@@ -88,6 +87,7 @@ document.addEventListener('DOMContentLoaded', async function () {
     wireLogModal();
     setupChecklistModal();
     hideProgress();
+    document.dispatchEvent(new CustomEvent('project-form:ready'));
 });
 
 // ===== داده پیش‌فرض (بعداً از API جایگزین می‌شه) =====
@@ -166,7 +166,10 @@ function getLastProjectCode() {
     ajaxGet('/Project/GetLastProjectCode', function (res) {
         const code = res?.data ?? res;
         const el = document.getElementById('project_code');
-        if (el && code) el.value = code;
+        if (el && code) {
+            el.value = code;
+            document.dispatchEvent(new CustomEvent('project-form:autofill'));
+        }
     });
 }
 
@@ -189,8 +192,7 @@ function addNewProjectTime() {
         time: prefillTime || '',
         locationId: prefillLocationId || '',
         hallId: prefillHallId || '',
-        rentalCost: 0,
-        duration: null,
+        duration: prefillDuration,
         description: '',
         team: [],          // [{beneficiary:{id,title}, role:{id,title}, fee, desc}]
         equipments: [],     // [{equipment:{id,title}, cost, desc}]
@@ -201,6 +203,7 @@ function addNewProjectTime() {
 
     prefillDate = '';
     prefillTime = '';
+    prefillDuration = null;
     projectTimes.push(time);
     renderProjectTime(time);
     updateTimeSummary();
@@ -279,7 +282,7 @@ function renderProjectTime(timeData, expanded = true) {
                         </select>
                     </div>
                     <div class="col-md-3">
-                        <label class="form-label" required>نام سالن</label>
+                        <label class="form-label required">نام سالن</label>
                         <select class="form-select hall-select" 
                                 id="time_hall_${cid}"
                                 onchange="onHallChanged('${cid}')">
@@ -287,12 +290,13 @@ function renderProjectTime(timeData, expanded = true) {
                         </select>
                     </div>
                     <div class="col-md-2">
-                        <label class="form-label">هزینه اجاره لوکیشن</label>
+                        <label class="form-label">مدت زمان (دقیقه)</label>
                         <input type="number" class="form-control"
-                               id="time_rental_${cid}"
+                               id="time_duration_${cid}"
+                               min="0"
                                placeholder="۰"
-                               value="${timeData.rentalCost}"
-                               onchange="updateTimeData('${cid}', 'rentalCost', this.value)" />
+                               value="${timeData.duration ?? ''}"
+                               oninput="updateTimeData('${cid}', 'duration', this.value); updateTimeSummary()" />
                     </div>
                 </div>
             </div>
@@ -310,8 +314,7 @@ function renderProjectTime(timeData, expanded = true) {
                                         <i class="fas fa-${getRoleIcon(role)}"></i>
                                         ${getRoleTitle(role)}
                                     </div>
-                                    <div class="team-members-container team-members-${cid}" id="team${role}_${cid}">
-                                    </div>
+                                    <div class="team-members-container team-members-${cid}" id="team${role}_${cid}"></div>
                                     <select class="form-select form-select-sm team-member-select" 
                                             data-role="${role}" 
                                             data-time-id="${cid}"
@@ -327,45 +330,35 @@ function renderProjectTime(timeData, expanded = true) {
                 <!-- بخش عکس‌ها -->
                 ${renderCollapsibleSection(cid, 'photosActive', cid, 'photo', 'عکس‌ها', 'image', `
                     <div class="photo-inline-form" id="photoForm_${cid}">
-                        <div class="row g-2">
-                            <div class="col-md-2">
-                                <label class="form-label">طراح</label>
+                        <div class="pr-fields">
+                            <div class="pr-field">
+                                <label class="form-label" for="photoDesigner_${cid}">طراح</label>
                                 <select class="form-select" id="photoDesigner_${cid}" disabled>
                                     <option value="">انتخاب طراح...</option>
                                 </select>
                             </div>
-                            <div class="col-md-2">
-                                <label class="form-label">مدت زمان (دقیقه)</label>
-                                <input type="number" oninput="updateTimeSummary()" class="form-control" id="photoDuration_${cid}" disabled>
-                            </div>
-                            <div class="col-md-2">
-                                <label class="form-label">تعداد عکس انتخابی</label>
-                                <input type="number" oninput="updateTimeSummary()" class="form-control" id="photoSelectedCount_${cid}" disabled>
-                            </div>
-                            <div class="col-md-2">
-                                <label class="form-label">تعداد تم</label>
-                                <input type="number" oninput="updateTimeSummary()" class="form-control" id="photoThemeCount_${cid}" disabled>
-                            </div>
-                            <div class="col-md-2">
-                                <label class="form-label">تعداد شات</label>
-                                <input type="number" oninput="updateTimeSummary()" class="form-control" id="photoShootCount_${cid}" disabled>
-                            </div>
-                             <div class="col-md-2">
-                                <label class="form-label">تاریخ تحویل</label>
+                            <div class="pr-field">
+                                <label class="form-label" for="photoDeliveryDate_${cid}">تاریخ تحویل</label>
                                 <input class="form-control datepicker selectedDateWithoutInitialValue"
                                        id="photoDeliveryDate_${cid}"
                                        placeholder="۱۴۰۵/۰۴/۰۳" />
                             </div>
-                            <div class="col-md-6">
-                                <label class="form-label">کد عکس‌ها</label>
-                                <div class="input-group">
-                                    <input type="text" class="form-control" id="photoCodesInput_${cid}" disabled>
-                                    <input type="file" class="form-control form-control-sm d-none" id="folderPicker_${cid}" onchange="onFolderPickerChange('${cid}', event)" webkitdirectory multiple>
-                                    <button onclick="btnMultiPhotoAdd('${cid}')" type="button" class="btn btn-light-primary" disabled>
-                                        <i class="fas fa-folder-open"></i>
-                                    </button>
-                                </div>
-                                <div class="photo-tags-container mt-1" id="photoTags_${cid}"></div>
+                            <div class="pr-field">
+                                <label class="form-label" for="photoSelectedCount_${cid}">تعداد عکس انتخابی</label>
+                                <input type="number" min="0" inputmode="numeric" placeholder="0" oninput="updateTimeSummary()" class="form-control" id="photoSelectedCount_${cid}" disabled>
+                            </div>
+                            <div class="pr-field">
+                                <label class="form-label" for="photoThemeCount_${cid}">تعداد تم</label>
+                                <input type="number" min="0" inputmode="numeric" placeholder="0" oninput="updateTimeSummary()" class="form-control" id="photoThemeCount_${cid}" disabled>
+                            </div>
+                            <div class="pr-field">
+                                <label class="form-label" for="photoShootCount_${cid}">تعداد شات</label>
+                                <input type="number" min="0" inputmode="numeric" placeholder="0" oninput="updateTimeSummary()" class="form-control" id="photoShootCount_${cid}" disabled>
+                            </div>
+                        </div>
+                        <div class="pr-codes">
+                            <div class="pr-codes-head">
+                                <label class="form-label" for="photoCodesInput_${cid}">کد عکس‌ها</label>
                                 <div class="photo-codes-toolbar" id="photoCodesToolbar_${cid}">
                                     <span class="photo-codes-count" role="status" aria-live="polite" aria-atomic="true">
                                         تعداد کدها: <strong id="photoCodesCount_${cid}">۰</strong>
@@ -376,16 +369,26 @@ function renderProjectTime(timeData, expanded = true) {
                                     </button>
                                 </div>
                             </div>
-                            <div class="col-md-3">
-                                <label class="form-label">برگه انتخاب عکس</label>
-                                <input type="file" class="form-control form-control-sm d-none" id="photoFileInput_${cid}" accept="image/*" disabled onchange="handlePhotoFileSelect('${cid}')">
+                            <div class="pr-codes-entry">
+                                <input type="text" class="form-control" id="photoCodesInput_${cid}" placeholder="کد را بنویسید و Enter بزنید" disabled>
+                                <input type="file" class="d-none" id="folderPicker_${cid}" onchange="onFolderPickerChange('${cid}', event)" webkitdirectory multiple>
+                                <button onclick="btnMultiPhotoAdd('${cid}')" type="button" class="btn btn-light-primary" title="کد عکس‌ها از نام فایل‌های یک پوشه خوانده می‌شود" disabled>
+                                    <i class="fas fa-folder-open" aria-hidden="true"></i> از پوشه
+                                </button>
+                            </div>
+                            <div class="photo-tags-container" id="photoTags_${cid}"></div>
+                        </div>
+                        <div class="pr-photo-extra">
+                            <div class="pr-field">
+                                <label class="form-label" for="photoDesignerNote_${cid}">توضیحات طراح</label>
+                                <textarea class="form-control" id="photoDesignerNote_${cid}" rows="3" disabled></textarea>
+                            </div>
+                            <div class="pr-field">
+                                <span class="form-label">برگه انتخاب عکس</span>
+                                <input type="file" class="d-none" id="photoFileInput_${cid}" accept="image/*" disabled onchange="handlePhotoFileSelect('${cid}')">
                                 <div class="photo-preview-container" id="photoPreview_${cid}">
                                     ${getPreviewContainer(cid)}
                                 </div>
-                            </div>
-                            <div class="col-md-3">
-                                <label class="form-label">توضیحات طراح</label>
-                                <textarea class="form-control form-control-sm" id="photoDesignerNote_${cid}" rows="2" disabled></textarea>
                             </div>
                         </div>
                     </div>
@@ -399,7 +402,7 @@ function renderProjectTime(timeData, expanded = true) {
                                 onclick="openVideoModal('${cid}')"
                                 id="btnAddVideo_${cid}"
                                 disabled>
-                            <i class="fas fa-plus"></i> افزودن
+                            <i class="fas fa-plus"></i> افزودن فیلم
                         </button>
                     </div>
                     <ul class="video-list" id="videoList_${cid}">
@@ -410,43 +413,43 @@ function renderProjectTime(timeData, expanded = true) {
                 <!-- بخش آلبوم -->
                 ${renderCollapsibleSection(cid, 'albumActive', cid, 'album', 'اطلاعات آلبوم', 'book', `
                     <div class="album-inline-form" id="albumForm_${cid}">
-                        <div class="row g-2">
-                            <div class="col-md-2">
-                                <label class="form-label">طراح آلبوم</label>
+                        <div class="pr-fields">
+                            <div class="pr-field">
+                                <label class="form-label" for="albumDesigner_${cid}">طراح آلبوم</label>
                                 <select class="form-select" id="albumDesigner_${cid}" disabled>
                                     <option value="">انتخاب طراح...</option>
                                 </select>
                             </div>
-                            <div class="col-md-2">
-                                <label class="form-label">سایز آلبوم</label>
+                            <div class="pr-field">
+                                <label class="form-label" for="albumSize_${cid}">سایز آلبوم</label>
                                 <select class="form-select" id="albumSize_${cid}" disabled>
                                     <option value="">انتخاب سایز...</option>
                                 </select>
                             </div>
-                            <div class="col-md-2">
-                                <label class="form-label">نوع آلبوم</label>
+                            <div class="pr-field">
+                                <label class="form-label" for="albumType_${cid}">نوع آلبوم</label>
                                 <select class="form-select" id="albumType_${cid}" disabled>
                                     <option value="">انتخاب نوع...</option>
                                 </select>
                             </div>
-                            <div class="col-md-2">
-                                <label class="form-label">تعداد برگ</label>
-                                <input type="number" oninput="updateTimeSummary()" class="form-control" id="albumPageCount_${cid}" disabled>
+                            <div class="pr-field">
+                                <label class="form-label" for="albumPageCount_${cid}">تعداد برگ</label>
+                                <input type="number" min="0" inputmode="numeric" placeholder="0" oninput="updateTimeSummary()" class="form-control" id="albumPageCount_${cid}" disabled>
                             </div>
-                            <div class="col-md-2">
-                                <label class="form-label">برگ اضافی</label>
-                                <input type="number" oninput="updateTimeSummary()" class="form-control" id="albumExtraPage_${cid}" disabled>
+                            <div class="pr-field">
+                                <label class="form-label" for="albumExtraPage_${cid}">برگ اضافی</label>
+                                <input type="number" min="0" inputmode="numeric" placeholder="0" oninput="updateTimeSummary()" class="form-control" id="albumExtraPage_${cid}" disabled>
                             </div>
-                             <div class="col-md-2">
-                                <label class="form-label">تاریخ تحویل آلبوم</label>
+                            <div class="pr-field">
+                                <label class="form-label" for="albumDeliveryDate_${cid}">تاریخ تحویل آلبوم</label>
                                 <input class="form-control datepicker selectedDateWithoutInitialValue"
                                        id="albumDeliveryDate_${cid}"
                                        placeholder="۱۴۰۵/۰۴/۰۳" />
                             </div>
-                            <div class="col-12">
-                                <label class="form-label">توضیحات طراح آلبوم</label>
-                                <textarea class="form-control"  id="albumDesignerNote_${cid}" rows="2" disabled></textarea>
-                            </div>
+                        </div>
+                        <div class="pr-field pr-note">
+                            <label class="form-label" for="albumDesignerNote_${cid}">توضیحات طراح آلبوم</label>
+                            <textarea class="form-control" id="albumDesignerNote_${cid}" rows="2" disabled></textarea>
                         </div>
                     </div>
                 `)}
@@ -458,7 +461,7 @@ function renderProjectTime(timeData, expanded = true) {
                                 onclick="openEquipmentModal('${cid}')"
                                 id="btnAddEquipment_${cid}"
                                 disabled>
-                            <i class="fas fa-plus"></i> افزودن
+                            <i class="fas fa-plus"></i> افزودن تجهیزات
                         </button>
                     </div>
                     <ul class="equipment-list" id="equipmentList_${cid}">
@@ -483,11 +486,22 @@ function renderProjectTime(timeData, expanded = true) {
     initPhotoTagInput(timeData);
     initTeamForm(cid);
     setSwitchsState(timeData);
+    applyTimeSectionVisibility(cid);
     renderVideos(cid);
     renderEquipments(cid);
     updateTimeHeader(cid);
     // Keep all controls initialized and their values intact before collapsing.
     setMainTimeCardExpanded(cid, expanded);
+}
+
+// Settings.aspx display preference: hidden sections stay in the DOM (they are filled and read as usual), so their data
+// and active switch are saved unchanged.
+let hiddenTimeSections = [];
+function applyTimeSectionVisibility(cid) {
+    for (const name of hiddenTimeSections) {
+        const section = document.getElementById(`section_${name}_${cid}`);
+        if (section) section.style.display = 'none';
+    }
 }
 
 function setSwitchsState(timeData) {
@@ -507,7 +521,6 @@ function fillPhotoInfo(timeData) {
     if (timeData.photos.length === 1) {
         const photo = timeData.photos[0];
         document.getElementById(`photoDesigner_${cid}`).value = photo.designer?.id;
-        document.getElementById(`photoDuration_${cid}`).value = photo.duration;
         document.getElementById(`photoSelectedCount_${cid}`).value = photo.selectCount;
         document.getElementById(`photoThemeCount_${cid}`).value = photo.themeCount;
         document.getElementById(`photoShootCount_${cid}`).value = photo.shotCount;
@@ -556,10 +569,11 @@ function renderCollapsibleSection(cid, fieldName, timeId, sectionName, title, ic
                 <div class="section-header-right">
                     <button type="button" class="btn-section-toggle" 
                             onclick="toggleSection('${timeId}', '${sectionName}')"
-                            id="toggleBtn_${sectionName}_${timeId}">
+                            id="toggleBtn_${sectionName}_${timeId}"
+                            aria-label="باز یا بسته کردن ${title}">
                         <i class="fas fa-chevron-left"></i>
                     </button>
-                    <div class="section-title">
+                    <div class="section-title" onclick="toggleSection('${timeId}', '${sectionName}')">
                         <i class="fas fa-${icon}"></i>
                         <span>${title}</span>
                     </div>
@@ -569,7 +583,7 @@ function renderCollapsibleSection(cid, fieldName, timeId, sectionName, title, ic
                            id="switch_${sectionName}_${timeId}"
                            onchange="toggleSectionEnabled('${cid}','${fieldName}','${timeId}', '${sectionName}', this.checked)">
                     <label class="form-check-label text-muted" for="switch_${sectionName}_${timeId}">
-                        فعال
+                        ${active ? 'فعال' : 'غیرفعال'}
                     </label>
                 </div>
             </div>
@@ -608,15 +622,17 @@ function toggleSection(timeId, sectionName) {
 
     if (!isEnabled) return; // اگر غیرفعال است، اجازه باز شدن ندهیم
 
-    if (body.style.display === 'none') {
-        body.style.display = 'block';
-        btn.classList.remove('fa-chevron-left');
-        btn.classList.add('fa-chevron-down');
-    } else {
-        body.style.display = 'none';
-        btn.classList.remove('fa-chevron-down');
-        btn.classList.add('fa-chevron-left');
-    }
+    setSectionOpen(timeId, sectionName, body.style.display === 'none');
+}
+
+function setSectionOpen(timeId, sectionName, open) {
+    const body = document.getElementById(`body_${sectionName}_${timeId}`);
+    const button = document.getElementById(`toggleBtn_${sectionName}_${timeId}`);
+    body.style.display = open ? 'block' : 'none';
+    button.setAttribute('aria-expanded', String(open));
+    const icon = button.querySelector('i');
+    icon.classList.toggle('fa-chevron-down', open);
+    icon.classList.toggle('fa-chevron-left', !open);
 }
 
 // فعال/غیرفعال کردن بخش
@@ -628,16 +644,19 @@ function toggleSectionEnabled(cid, fieldName, timeId, sectionName, isEnabled) {
     if (isEnabled) {
         section.classList.add('section-enabled');
         toggleBtn.disabled = false;
-        body.style.display = 'block';
+        setSectionOpen(timeId, sectionName, true);
         // فعال کردن فیلدها
         body.querySelectorAll('input, select, textarea, button').forEach(el => el.disabled = false);
     } else {
         section.classList.remove('section-enabled');
         toggleBtn.disabled = true;
-        body.style.display = 'none';
+        setSectionOpen(timeId, sectionName, false);
         // غیرفعال کردن فیلدها
         body.querySelectorAll('input, select, textarea, button').forEach(el => el.disabled = true);
     }
+
+    const switchLabel = section.querySelector(`label[for="switch_${sectionName}_${timeId}"]`);
+    if (switchLabel) switchLabel.textContent = isEnabled ? 'فعال' : 'غیرفعال';
 
     updateTimeData(cid, fieldName, isEnabled)
     if (sectionName === 'photo') updatePhotoCodesToolbar(cid);
@@ -660,7 +679,7 @@ function updateTimeSummary() {
     let totalSelectedCount = 0;
     let totalThemeCount = 0;
     let totalShootCount = 0;
-    let totalPhotoDuration = 0;
+    let totalDuration = 0;
 
     let totalFinalDuration = 0;
     let totalClips = 0;
@@ -679,11 +698,12 @@ function updateTimeSummary() {
     projectTimes.forEach(time => {
         const tid = time.clientId;
 
+        totalDuration += parseFloat(time.duration) || 0;
+
         // ── عکس‌ها ──
         totalSelectedCount += parseFloat(document.getElementById(`photoSelectedCount_${tid}`)?.value) || 0;
         totalThemeCount += parseFloat(document.getElementById(`photoThemeCount_${tid}`)?.value) || 0;
         totalShootCount += parseFloat(document.getElementById(`photoShootCount_${tid}`)?.value) || 0;
-        totalPhotoDuration += parseFloat(document.getElementById(`photoDuration_${tid}`)?.value) || 0;
 
         // ── فیلم‌ها ──
         if (time.videos?.length > 0) {
@@ -707,12 +727,19 @@ function updateTimeSummary() {
         });
     });
 
+    if (totalDuration > 0) {
+        items.push(`
+            <div class="sum-group">
+                <span class="sum-group-label"><i class="fas fa-clock"></i> مدت زمان</span>
+                <span class="sum-item">${totalDuration} دقیقه</span>
+            </div>`);
+    }
+
     // ── بخش عکس‌ها ──
     const photoItems = [];
     if (totalSelectedCount > 0) photoItems.push(`<span class="sum-item"><i class="fas fa-images"></i> ${totalSelectedCount} عکس</span>`);
     if (totalThemeCount > 0) photoItems.push(`<span class="sum-item"><i class="fas fa-palette"></i> ${totalThemeCount} تم</span>`);
     if (totalShootCount > 0) photoItems.push(`<span class="sum-item"><i class="fas fa-crosshairs"></i> ${totalShootCount} شوت</span>`);
-    if (totalPhotoDuration > 0) photoItems.push(`<span class="sum-item"><i class="fas fa-clock"></i> ${totalPhotoDuration} دقیقه</span>`);
 
     if (photoItems.length > 0) {
         items.push(`
@@ -810,21 +837,21 @@ function updateTimeHeader(cid) {
 
 function getTime(cid) { return projectTimes.find(t => t.clientId === cid); }
 
+// Returns [[element, message], ...] for one time card, in page order.
 function validateTimeFields(cid) {
-    const t = getTime(cid);
-    if (!t) return false;
-
-    let ok = true;
-    const dateEl = document.getElementById(`time_date_${cid}`);
-    const timeEl = document.getElementById(`time_time_${cid}`);
-    const locEl = document.getElementById(`time_location_${cid}`);
-    const halEl = document.getElementById(`time_hall_${cid}`);
-    [dateEl, timeEl, locEl, halEl].forEach(el => {
-        if (!el || !el.value) { el?.classList.add('is-invalid'); ok = false; }
-        else el.classList.remove('is-invalid');
-    });
-    if (timeEl && timeEl.value && timeEl.value.length !== 5) { timeEl.classList.add('is-invalid'); ok = false; }
-    return ok;
+    const field = name => document.getElementById(`time_${name}_${cid}`);
+    const errors = [];
+    const check = (el, invalid, message) => {
+        if (!el) return;
+        if (invalid) errors.push([el, message]);
+        else ProjectForm.clearError(el);
+    };
+    const date = field('date'), time = field('time'), location = field('location'), hall = field('hall');
+    check(date, !date?.value, 'تاریخ را انتخاب کنید');
+    check(time, !time?.value || time.value.length !== 5, time?.value ? 'ساعت را کامل وارد کنید، مانند 16:30' : 'ساعت را وارد کنید');
+    check(location, !location?.value, 'لوکیشن را انتخاب کنید');
+    check(hall, !hall?.value, 'سالن را انتخاب کنید');
+    return errors;
 }
 
 
@@ -842,7 +869,7 @@ function toggleTimeCard(timeId) {
 }
 
 function removeProjectTime(cid, index) {
-    if (confirm(`آیا از حذف تایم ${index + 1} اطمینان دارید؟`)) {
+    ProjectForm.confirmRemove(`تایم ${index + 1} و همه اطلاعات آن حذف شود؟`, () => {
         projectTimes = projectTimes.filter(t => t.clientId !== cid);
         document.getElementById(`timeCard_${cid}`).remove();
 
@@ -854,7 +881,7 @@ function removeProjectTime(cid, index) {
         // به‌روزرسانی شماره‌گذاری
         reindexTimes();
         updateTimeSummary();
-    }
+    });
 }
 
 function reindexTimes() {
@@ -922,7 +949,7 @@ function openEquipmentModal(cid) {
 function addEquipment(cid) {
     const el = document.getElementById(`equipmentType_${cid}`);
     if (!el.value) {
-        showNotification('warning', 'لطفاً نوع تجهیزات را انتخاب کنید');
+        ProjectForm.fail([[el, 'نوع تجهیزات را انتخاب کنید']]);
         return;
     }
 
@@ -982,10 +1009,12 @@ function renderEquipments(cid) {
 
 function removeEquipment(cid, index) {
     const time = projectTimes.find(t => t.clientId === cid);
-    if (time) {
-        time.equipments.splice(index, 1);
+    const item = time?.equipments[index];
+    if (!item) return;
+    ProjectForm.confirmRemove(`«${item.equipment.title}» از تجهیزات این تایم حذف شود؟`, () => {
+        time.equipments.splice(time.equipments.indexOf(item), 1);
         renderEquipments(cid);
-    }
+    });
 }
 
 // ===== مدیریت عکس‌ها =====
@@ -1005,16 +1034,16 @@ function openVideoModal(cid) {
                     </div>
                     <div class="modal-body">
                         <div class="row g-3">
-                            <div class="col-md-5">
+                            <div class="col-md-4">
                                 <label class="form-label required">عنوان فیلم</label>
                                 <input type="text" id="videoCode_${cid}" class="form-control" />
                             </div>
-                            <div class="col-md-5">
+                            <div class="col-md-4">
                                 <label class="form-label">تدوینگر</label>
                                 <select id="videoEditor_${cid}" class="form-select">
                                 </select>
                             </div>
-                             <div class="col-md-2">
+                             <div class="col-md-4">
                                 <label class="form-label">تاریخ تحویل فیلم</label>
                                 <input class="form-control datepicker selectedDateWithoutInitialValue"
                                        id="videoDeliveryDate_${cid}"
@@ -1063,7 +1092,7 @@ function openVideoModal(cid) {
 }
 function addVideo(cid) {
     const elEditor = document.getElementById(`videoEditor_${cid}`);
-    const ed = { id: elEditor.value, title: elEditor.selectedOptions[0].text };
+    const ed = elEditor.value ? { id: elEditor.value, title: elEditor.selectedOptions[0].text } : null;
 
     const elClipType = document.getElementById(`clipType_${cid}`);
     const ct = elClipType.value ? { id: elClipType.value, title: elClipType.selectedOptions[0].text } : null;
@@ -1071,7 +1100,7 @@ function addVideo(cid) {
     const code = document.getElementById(`videoCode_${cid}`).value;
 
     if (!code) {
-        alert('لطفاً کد فیلم را وارد کنید');
+        ProjectForm.fail([[document.getElementById(`videoCode_${cid}`), 'عنوان فیلم را وارد کنید']]);
         return;
     }
 
@@ -1117,7 +1146,7 @@ function renderVideos(cid) {
                     <i class="fas fa-video"></i>
                 </div>
                 <div class="video-details">
-                    <h6>عنوان: ${escapeHtml(video.title)}</h6>
+                    <h6>${escapeHtml(video.title)}</h6>
                     <div class="video-meta">
                         ${video.editor?.title ? `<span><i class="fas fa-user"></i> ${escapeHtml(video.editor.title)}</span>` : ''}
                         ${video.videoLength ? `<span><i class="fas fa-clock"></i> ${video.videoLength} دقیقه</span>` : ''}
@@ -1140,11 +1169,13 @@ function renderVideos(cid) {
 
 function removeVideo(cid, index) {
     const time = projectTimes.find(t => t.clientId === cid);
-    if (time) {
-        time.videos.splice(index, 1);
+    const item = time?.videos[index];
+    if (!item) return;
+    ProjectForm.confirmRemove(`فیلم «${item.title}» حذف شود؟`, () => {
+        time.videos.splice(time.videos.indexOf(item), 1);
         renderVideos(cid);
         updateTimeSummary();
-    }
+    });
 }
 
 // ===== مدیریت آلبوم =====
@@ -1170,8 +1201,6 @@ function calculateTotals() {
     // هزینه‌های تایم‌ها
     if (Array.isArray(projectTimes)) {
         projectTimes.forEach(time => {
-            totalExpense += time.rentalCost || 0;
-
             if (Array.isArray(time.participants)) {
                 time.participants.forEach(p => {
                     totalExpense += p.fee || 0;
@@ -1210,38 +1239,33 @@ function calculateTotals() {
 
 // ===== ذخیره پروژه =====
 function saveProject() {
-    const familyId = $('#project_familyDisplay').attr('data-id');
-    if (!familyId) {
-        showNotification('warning', 'لطفاً مشتری را انتخاب کنید');
-        return;
-    }
+    const errors = [];
+    const familyInput = document.getElementById('project_familyDisplay');
+    const familyId = $(familyInput).attr('data-id');
+    if (!familyId) errors.push([familyInput, 'مشتری را جستجو و انتخاب کنید']);
 
     const typeIds = ($('#projectTypeSelect').val() || []).map(Number);
-    if (!typeIds.length) {
-        showNotification('warning', 'لطفاً نوع خدمات را انتخاب کنید');
-        return;
-    }
+    if (!typeIds.length) errors.push([document.getElementById('projectTypeSelect'), 'نوع خدمات را انتخاب کنید']);
 
     const codeEl = document.getElementById('project_code');
     const code = codeEl ? codeEl.value.trim() : '';
-    if (!code) {
-        showNotification('warning', 'کد پروژه را وارد کنید');
-        return;
-    }
+    if (!code) errors.push([codeEl, 'کد پروژه را وارد کنید']);
 
     if (projectTimes.length === 0) {
-        showNotification('warning', 'لطفاً حداقل یک تایم برای پروژه ثبت کنید');
-        return;
+        errors.push([document.querySelector('#emptyTimesState button'), 'حداقل یک تایم برای پروژه ثبت کنید']);
     }
 
+    projectTimes.forEach((time, i) => {
+        const timeErrors = validateTimeFields(time.clientId);
+        if (!timeErrors.length) return;
+        // Reveal invalid fields if the saved time card was collapsed.
+        setMainTimeCardExpanded(time.clientId, true);
+        timeErrors.forEach(([el, message]) => errors.push([el, `تایم ${i + 1}: ${message}`]));
+    });
 
-    for (let i = 0; i < projectTimes.length; i++) {
-        if (!validateTimeFields(projectTimes[i].clientId)) {
-            // Reveal invalid fields if the saved time card was collapsed.
-            setMainTimeCardExpanded(projectTimes[i].clientId, true);
-            showNotification('warning', `لطفاً فیلدهای ضروری تایم ${i + 1} را تکمیل کنید`);
-            return;
-        }
+    if (errors.length) {
+        ProjectForm.fail(errors);
+        return;
     }
 
 
@@ -1264,12 +1288,14 @@ function saveProject() {
                 // (for a brand-new project, files are uploaded after first save below)
             }
             showNotification('success', 'پروژه با موفقیت ذخیره شد');
+            document.dispatchEvent(new CustomEvent('project-form:saved'));
             if (isUpdate) {
                 await loadProjectAsync();
                 await loadFinancialsAsync();
+                document.dispatchEvent(new CustomEvent('project-form:ready'));
             } else {
                 // reload as edit mode
-                setTimeout(() => { window.location.href = `AddEditProject.aspx?id=${projectId}`; }, 800);
+                setTimeout(() => { window.ProjectDraft?.allowLeave(); window.location.href = `AddEditProject.aspx?id=${projectId}`; }, 800);
             }
         } else {
             showNotification('error', (res && res.message) || 'خطا در ذخیره پروژه');
@@ -1316,6 +1342,7 @@ function buildPayload(typeIds, familyId, code) {
 
         projectTimes[i].date = document.getElementById(`time_date_${cid}`).value;
         projectTimes[i].time = document.getElementById(`time_time_${cid}`).value;
+        projectTimes[i].duration = document.getElementById(`time_duration_${cid}`).value;
         projectTimes[i].locationId = locationId ? Number(locationId) : null;
         projectTimes[i].hallId = hallId ? Number(hallId) : null;
 
@@ -1336,7 +1363,7 @@ function buildPayload(typeIds, familyId, code) {
             time: t.time,
             location: t.locationId ? { id: Number(t.locationId), title: '' } : null,
             hall: t.hallId ? { id: Number(t.hallId), title: '' } : null,
-            rentalCost: t.rentalCost ? Number(t.rentalCost) : 0,
+            duration: t.duration ? Number(t.duration) : null,
             staffsActive: t.staffsActive,
             team: t.team,
             equipmentsActive: t.equipmentsActive,
@@ -1349,7 +1376,6 @@ function buildPayload(typeIds, familyId, code) {
                 id: p.id,
                 codes: p.codes,
                 designer: p.designer,
-                duration: p.duration,
                 selectCount: p.selectCount,
                 themeCount: p.themeCount,
                 shotCount: p.shotCount,
@@ -1432,21 +1458,24 @@ function initPhotoTagInput(timeData) {
     const initialCodes = (timeData.photos?.length ?? 0) === 1 ? timeData.photos[0].codes : [];
     let tags = Array.isArray(initialCodes) ? initialCodes.slice() : (typeof initialCodes === 'string' ? initialCodes.split(',').map(x => x.trim()).filter(Boolean) : []);
 
+    const addTypedCode = () => {
+        const val = input.value.trim();
+        if (!val) return;
+        if (tags.includes(val)) {
+            showNotification('warning', 'این کد عکس قبلاً انتخاب شده است');
+            return;
+        }
+        tags.push(val);
+        input.value = '';
+        renderTags(cid, tags);
+    };
     input.addEventListener('keydown', function (e) {
         if (e.key === 'Enter' || e.key === ',') {
             e.preventDefault();
-            const val = input.value.trim();
-            if (val) {
-                if (tags.includes(val)) {
-                    showNotification('warning', 'این کد عکس قبلاً انتخاب شده است');
-                } else {
-                    tags.push(val);
-                    input.value = '';
-                    renderTags(cid, tags);
-                }
-            }
+            addTypedCode();
         }
     });
+    input.addEventListener('blur', addTypedCode);
 
     window[`photoTags_${cid}`] = tags;
 
@@ -1521,7 +1550,6 @@ function setPhotoFormData(time) {
     const el = document.getElementById(`photoDesigner_${cid}`);
 
     const designerId = el?.value;
-    const duration = document.getElementById(`photoDuration_${cid}`)?.value;
     const selectCount = document.getElementById(`photoSelectedCount_${cid}`)?.value;
     const themeCount = document.getElementById(`photoThemeCount_${cid}`)?.value;
     const shotCount = document.getElementById(`photoShootCount_${cid}`)?.value;
@@ -1531,7 +1559,6 @@ function setPhotoFormData(time) {
     time.photos.push({
         ...(existingPhotoId != null ? { id: existingPhotoId } : {}),
         designer: designerId ? { id: Number(designerId), title: el.selectedOptions[0].text } : null,
-        duration: duration || null,
         selectCount: selectCount ? Number(selectCount) : null,
         themeCount: themeCount ? Number(themeCount) : null,
         shotCount: shotCount ? Number(shotCount) : null,
@@ -1862,8 +1889,8 @@ function getPreviewContainer(timeId) {
     // `;
 
     return `
-            <button type="button" class="btn btn-sm btn-light-primary w-100" onclick="showNotification('warning', 'این قابلیت در آپدیت بعدی اضافه خواهد شد');" id="photoUploadBtn_${timeId}">
-                <i class="fas fa-upload"></i> انتخاب عکس
+            <button type="button" class="pr-soon" onclick="showNotification('warning', 'این قابلیت در آپدیت بعدی اضافه خواهد شد');" id="photoUploadBtn_${timeId}">
+                <i class="fas fa-upload" aria-hidden="true"></i> انتخاب عکس <span>به‌زودی</span>
             </button>
         `;
 }
@@ -1926,6 +1953,7 @@ function wireLogModal() {
         const text = (textInput?.value || '').trim();
         if (text.length < 10) {
             textInput?.classList.add('is-invalid');
+            textInput?.focus();
             textInput?.focus();
             return;
         }
@@ -2113,6 +2141,8 @@ async function loadInitialDataAsync() {
     // Presentation preference only. Unknown/deleted IDs never remove an available role.
     try {
         const formDefaults = await getFormDefaultsAsync();
+        const visible = (formDefaults && formDefaults.visibleTimeSections) || {};
+        hiddenTimeSections = Object.keys(visible).filter(name => visible[name] === false);
         const order = formDefaults && formDefaults.teamRoleOrder;
         if (Array.isArray(order)) {
             const ranks = new Map(order.map((id, index) => [String(id), index]));
@@ -2123,6 +2153,12 @@ async function loadInitialDataAsync() {
     for (const col of TeamRoleInfo) {
         await ajaxGet(col.endpoint, function (users) {
             cacheUsersByRole[col.key] = users || [];
+        });
+    }
+    // Editors and designers are not team columns, but their people still fill the video, photo and album selects.
+    for (const [role, endpoint] of [['Editor', '/User/GetAllEditors'], ['Designer', '/User/GetAllDesigners']]) {
+        await ajaxGet(endpoint, function (users) {
+            cacheUsersByRole[role] = users || [];
         });
     }
 
@@ -2140,8 +2176,8 @@ let TeamRoleInfo = [];
 let TEAM_FRONT_INFO = [
     { key: 'Photographer', title: 'عکاس', icon: 'camera', endpoint: '/User/GetAllPhotographers' },
     { key: 'Videographer', title: 'فیلمبردار', icon: 'video', endpoint: '/User/GetAllVideographers' },
-    { key: 'Editor', title: 'تدوینگر', icon: 'film', endpoint: '/User/GetAllEditors' },
-    { key: 'Designer', title: 'طراح', icon: 'palette', endpoint: '/User/GetAllDesigners' },
+    // { key: 'Editor', title: 'تدوینگر', icon: 'film', endpoint: '/User/GetAllEditors' },
+    // { key: 'Designer', title: 'طراح', icon: 'palette', endpoint: '/User/GetAllDesigners' },
     { key: 'Secretary', title: 'منشی', icon: 'clipboard', endpoint: '/User/GetAllSecretaries' },
     { key: 'Helishot', title: 'هلی شات - fpv', icon: 'clipboard', endpoint: '/User/GetAllHelishots' },
     { key: 'Crane', title: 'کرین', icon: 'clipboard', endpoint: '/User/GetAllCranes' },
@@ -2236,6 +2272,7 @@ async function loadScheduleInfoForPrefillProjectTimeAsync(scheduleId) {
             const schedule = items[0];
             prefillDate = schedule.date;
             prefillTime = schedule.shortTime;
+            prefillDuration = Number(schedule.duration) || null;
             prefillFamilyId = schedule.familyId;
             prefillLocationId = schedule.location?.id;
             prefillHallId = schedule.hall?.id;
@@ -2641,13 +2678,7 @@ function fillFormFromProject(d) {
         getStepsAsync(d.albumDesignerStepId, 'album_status_timeline', AlbumSteps);
     }
 
-    // re-init family selector with the project's family
-    setupFamilySelector('project_family', d.familyId, onFamilyChanged);
-
-    $('#projectTypeSelect').val(d.projectTypeIds && d.projectTypeIds.length ? d.projectTypeIds : [d.projectTypeId]).trigger('change');
-    $('#ProjectDescription').val(d.description || '');
-    $('#project_code').val(d.projectCode || '');
-    $('#urgentCheckbox').prop('checked', !!d.isForce);
+    fillProjectFields(d);
 
     // customer balance
     if (typeof d.customerDebitBalance !== 'undefined') {
@@ -2657,6 +2688,17 @@ function fillFormFromProject(d) {
 
     // rules notification block (shown only when the project type defines rules)
     fillRulesBlock(d);
+}
+
+// Customer, service types, texts and time cards: shared by a loaded project and a restored draft.
+function fillProjectFields(d) {
+    // re-init family selector with the project's family
+    setupFamilySelector('project_family', d.familyId || null, onFamilyChanged);
+
+    $('#projectTypeSelect').val(d.projectTypeIds && d.projectTypeIds.length ? d.projectTypeIds : [d.projectTypeId].filter(Boolean)).trigger('change');
+    $('#ProjectDescription').val(d.description || '');
+    $('#project_code').val(d.projectCode || '');
+    $('#urgentCheckbox').prop('checked', !!d.isForce);
 
     // project times (nested tree)
     projectTimes = [];
@@ -2670,7 +2712,6 @@ function fillFormFromProject(d) {
             time: pt.time || '',
             locationId: pt.location?.id ? String(pt.location.id) : '',
             hallId: pt.hall?.id ? String(pt.hall.id) : '',
-            rentalCost: pt.rentalCost,
             duration: pt.duration ?? null,
             description: pt.description || '',
             staffsActive: pt.staffsActive,
@@ -2693,7 +2734,6 @@ function fillFormFromProject(d) {
                 id: p.id,
                 codes: p.codes,
                 designer: p.designer,
-                duration: p.duration,
                 selectCount: p.selectCount,
                 themeCount: p.themeCount,
                 shotCount: p.shotCount,
@@ -2722,7 +2762,7 @@ function fillFormFromProject(d) {
 
         projectTimes.push(time);
         // Existing project times start collapsed; newly added times stay open.
-        renderProjectTime(time, false);
+        renderProjectTime(time, !pt.id);
         // restore selects values after render populated options
         if (time.locationId) {
             const hallId = time.hallId;
@@ -2738,6 +2778,17 @@ function fillFormFromProject(d) {
     else document.getElementById('emptyTimesState').style.display = 'none';
     updateTimeSummary();
     updateCharCounter('ProjectDescription', 'descCounter');
+}
+
+// The form as it would be sent to the API (used for the unsaved-changes draft).
+function readProjectForm() {
+    const familyId = Number($('#project_familyDisplay').attr('data-id')) || 0;
+    const typeIds = ($('#projectTypeSelect').val() || []).map(Number);
+    return buildPayload(typeIds, familyId, ($('#project_code').val() || '').trim());
+}
+
+function applyProjectForm(data) {
+    fillProjectFields(data);
 }
 
 function fillRulesBlock(d) {
@@ -2854,6 +2905,7 @@ function changeProjectStatus(statusId, number, isClicked) {
             toastr.success('تغییر وضعیت پروژه ذخیره شد');
             showChangeProjectStatus(number);
             setTimeout(function () {
+                window.ProjectDraft?.allowLeave();
                 window.location.reload();
             }, 59);
         });
