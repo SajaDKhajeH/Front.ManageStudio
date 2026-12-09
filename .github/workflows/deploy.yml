@@ -5,10 +5,14 @@ on:
     branches:
       - main
       - stage
+      - demo
 
 jobs:
   build-and-deploy:
     runs-on: windows-latest
+    # The same file lives on every branch: the branch picks the GitHub Environment (main = production), and the
+    # environment's own FTP_USERNAME / FTP_PASSWORD secrets and FTP_SERVER variable decide where this deploys.
+    environment: ${{ github.ref_name == 'main' && 'production' || github.ref_name }}
     steps:
 
       - name: Checkout code
@@ -49,8 +53,8 @@ jobs:
         uses: SamKirkland/FTP-Deploy-Action@4.3.3
         with:
           server:   ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME_Stage }}
-          password: ${{ secrets.FTP_PASSWORD_Stage }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
           protocol: ftp
           timeout: 600000
           dangerous-clean-slate: false
@@ -99,8 +103,8 @@ jobs:
         shell: pwsh
         env:
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
-          FTP_USERNAME: ${{ secrets.FTP_USERNAME_Stage }}
-          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD_Stage }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
         run: |
           $source = Join-Path "${{ github.workspace }}" "Files\web.config"
           if (-not (Test-Path $source)) { throw "Files/web.config is missing from the repository (FE-CRIT-01)." }
