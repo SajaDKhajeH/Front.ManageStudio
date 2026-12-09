@@ -2305,8 +2305,21 @@ async function loadFinancialsAsync() {
 
         return;
     }
-    await Promise.all([loadInvoicesAsync(), loadPaymentsAsync()]);
+    await Promise.all([loadInvoicesAsync(), loadPaymentsAsync(), loadProjectFinanceSummaryAsync()]);
 }
+
+// Finance V3: per-project summary (payable / paid / remaining or prepayment, customer free credit).
+function loadProjectFinanceSummaryAsync() {
+    if (!projectId || !window.StudioFinanceV3) return Promise.resolve();
+    const familyId = $('#project_familyDisplay').attr('data-id');
+    const familyTitle = $('#project_familyDisplay').attr('data-family-title') || '';
+    return window.StudioFinanceV3.loadProjectSummary(projectId, familyId, familyTitle);
+}
+
+// Finance V3: credit applied / refunded / payment voided elsewhere on the page → refresh this project's numbers.
+window.addEventListener('studio:finance:changed', function () {
+    if (projectId) loadFinancialsAsync();
+});
 
 async function loadInvoicesAsync() {
     await ajaxGet(`/Invoice/InvoicesOfProject?projectId=${projectId}`, function (items) {
@@ -2329,6 +2342,15 @@ async function loadPaymentsAsync() {
     });
 }
 
+// Finance V3: this invoice's own status. Shown only when the API sends balance/paidAmount.
+function invoiceFinanceChip(inv) {
+    if (inv == null || inv.balance === undefined || inv.balance === null) return '';
+    const balance = Number(inv.balance) || 0, paid = Number(inv.paidAmount) || 0;
+    if (balance <= 0) return '<span class="st-fin-chip st-fin-chip-ok">تسویه</span>';
+    const label = (paid > 0 ? 'مانده ' : 'پرداخت نشده · ') + toValidCurrency(balance);
+    return `<span class="st-fin-chip ${paid > 0 ? 'st-fin-chip-part' : 'st-fin-chip-debt'}">${escapeHtml(label)}</span>`;
+}
+
 function renderInvoices(invoices) {
     const total = invoices.reduce((s, i) => s + (Number(i.price) || 0), 0);
     const discount = invoices.reduce((s, i) => s + (Number(i.discount) || 0), 0);
@@ -2349,6 +2371,7 @@ function renderInvoices(invoices) {
             <div>
                 <span class="fw-bold">#${escapeHtml(inv.code || inv.id)}</span>
                 <small class="text-muted ms-2">${escapeHtml(convertEnglishToPersianNumbers(inv.date || ''))}</small>
+                ${invoiceFinanceChip(inv)}
             </div>
             <div class="d-flex align-items-center gap-2">
                 <span class="fw-bold">${toValidCurrency(inv.price)}</span>
@@ -2442,7 +2465,7 @@ async function showInvoiceDetailAsync(id) {
 }
 
 function renderPayments(payments) {
-    const sum = payments.reduce((s, p) => s + (Number(p.price) || 0), 0);
+    const sum = payments.reduce((s, p) => s + (p.isVoided ? 0 : (Number(p.price) || 0)), 0); // Finance V3: voided payments don't count
     setCurrencyText('sumPayments', sum);
     // remaining debt = invoice payable - payments (informational)
     const payable = readCurrencyNumber('sumPayable');
@@ -2453,18 +2476,35 @@ function renderPayments(payments) {
     if (!payments.length) { list.innerHTML = ''; toggleEmpty('paymentEmpty', true, 'پرداختی ثبت نشده'); return; }
     toggleEmpty('paymentEmpty', false);
     list.innerHTML = payments.map(p => `
-        <li class="d-flex justify-content-between align-items-center py-2 border-bottom">
+        <li class="d-flex justify-content-between align-items-center py-2 border-bottom${p.isVoided ? ' is-void' : ''}">
             <div>
                 <span class="fw-bold">${toValidCurrency(p.price)}</span>
+                ${p.isVoided ? `<span class="st-fin-chip st-fin-chip-muted">باطل‌شده${p.voidReason ? ' · ' + escapeHtml(p.voidReason) : ''}</span>` : ''}
+                ${paymentAllocationText(p)}
                 <small class="text-muted ms-2">${escapeHtml(p.payType || '')}</small>
                 ${p.trackingCode ? `<small class="text-muted">کد: ${escapeHtml(p.trackingCode)}</small>` : ''}
                 <small class="text-muted d-block">${escapeHtml(convertEnglishToPersianNumbers(p.dateTime || ''))} · ${escapeHtml(p.creator || '')}</small>
             </div>
-            <button class="btn btn-icon btn-sm btn-light-danger" onclick="deletePayment(${p.id})" title="حذف">
-                <i class="fas fa-trash fs-7"></i>
-            </button>
+            ${p.isVoided === undefined
+                ? `<button class="btn btn-icon btn-sm btn-light-danger" onclick="deletePayment(${p.id})" title="حذف"><i class="fas fa-trash fs-7"></i></button>`
+                : (p.isVoided ? '' : `<button type="button" class="btn btn-sm btn-light-danger" data-fin-void="${Number(p.id) || 0}" title="ابطال">ابطال</button>`)}
         </li>`).join('');
 }
+
+// Finance V3: what each payment was for, from the API's allocations [{ invoiceCode, projectCode, amount }].
+function paymentAllocationText(p) {
+    if (!p || !Array.isArray(p.allocations)) return '';
+    if (!p.allocations.length) return '<small class="st-fin-alloc">بابت: اعتبار آزاد مشتری</small>';
+    const parts = p.allocations.map(a => (a.invoiceCode ? 'فاکتور #' + a.invoiceCode : 'پروژه #' + (a.projectCode || '')) + ' (' + toValidCurrency(a.amount) + ')');
+    return `<small class="st-fin-alloc">بابت: ${escapeHtml(parts.join('، '))}</small>`;
+}
+
+// Finance V3: void with a reason instead of delete (only rendered when the API sends isVoided).
+document.addEventListener('click', function (e) {
+    const btn = e.target.closest && e.target.closest('#paymentList [data-fin-void]');
+    if (!btn || !window.StudioFinanceV3) return;
+    window.StudioFinanceV3.voidPayment(btn.getAttribute('data-fin-void')); // reload via studio:finance:changed
+});
 
 // ── Invoice modal: reuse the master-page product-picker modal (#kt_modal_add_factor).
 //    We set the projectId/familyId on #btn_SetFactor, reset the line-items, then the

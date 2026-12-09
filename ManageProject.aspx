@@ -1734,7 +1734,7 @@
         }
     </script>
 
-    <script src="assets/js/studio-v2/manage-project-v2.js?v=4"></script>
+    <script src="assets/js/studio-v2/manage-project-v2.js?v=5"></script>
     <script src="assets/js/studio-v3/manage-project-filter-unified.js?v=3"></script>
     <script src="assets/js/studio-v3/mahya-kanban-mobile.js?v=1.0" charset="utf-8"></script>
 </asp:Content>

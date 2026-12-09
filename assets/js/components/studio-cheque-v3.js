@@ -202,7 +202,9 @@
       trackingCode: document.getElementById('pay_RefNumber').value.trim(),
       shortUrlPaymentType: typeof global.getShortUrlPaymentType === 'function' ? global.getShortUrlPaymentType() : null,
       idempotencyKey: currentRequestKey,
-      checks: detail.cheques
+      checks: detail.cheques,
+      // Finance V3: same «بابت» rule as /Pay/Create (null = server default).
+      allocation: global.StudioFinanceV3 ? global.StudioFinanceV3.getAllocation() : null
     };
     busy = true; button.disabled = true; button.dataset.previousHtml = button.innerHTML;
     button.textContent = 'در حال ثبت چک‌ها…'; updateTotal(); error('');

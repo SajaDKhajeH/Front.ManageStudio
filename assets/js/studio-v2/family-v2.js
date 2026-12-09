@@ -60,6 +60,19 @@
     } else b.addEventListener('click', () => w.FamilyDelete(row.id));
     return b;
   }
+  // Finance V3: opens the customer financial status (summary, per-project status, ledger, refund of free credit).
+  const financeIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 14h2"/></svg>';
+  function financeBtn(row) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'f2-action btnDataTable f2-finance';
+    b.title = 'وضعیت مالی'; b.setAttribute('aria-label', 'وضعیت مالی مشتری ' + safe(row.title));
+    b.innerHTML = financeIcon;
+    b.addEventListener('click', () => {
+      if (w.StudioFinanceV3) w.StudioFinanceV3.openCustomer(row.id, safe(row.title));
+      else notification('ماژول وضعیت مالی بارگذاری نشده است.', true);
+    });
+    return b;
+  }
   function badge(active) { return createText('span','f2-state '+(active?'f2-state-on':'f2-state-off'),active?'فعال':'غیرفعال'); }
   function buildTableRow(row) {
     const tr=document.createElement('tr');
@@ -67,7 +80,7 @@
       const td=createText('td',i===3||i===4?'f2-phone':(i===6?'f2-timestamp':''),v);td.title=v; tr.appendChild(td);
     });
     const state=document.createElement('td');state.appendChild(badge(row.active));tr.appendChild(state);
-    const actions=document.createElement('td'), group=document.createElement('div');group.className='f2-actions';group.appendChild(actionBtn(row,'edit'));group.appendChild(actionBtn(row,'delete'));actions.appendChild(group);tr.appendChild(actions);
+    const actions=document.createElement('td'), group=document.createElement('div');group.className='f2-actions';group.appendChild(financeBtn(row));group.appendChild(actionBtn(row,'edit'));group.appendChild(actionBtn(row,'delete'));actions.appendChild(group);tr.appendChild(actions);
     return tr;
   }
   function buildCard(row) {
@@ -78,7 +91,7 @@
       const cell=document.createElement('div');cell.appendChild(createText('small','',pair[0]));cell.appendChild(createText('span',i===2||i===3?'f2-phone':'',val(pair[1])));info.appendChild(cell);
     });card.appendChild(info);
     const foot=document.createElement('div');foot.className='f2-customer-card-foot';
-    const group=document.createElement('div');group.className='f2-actions';group.appendChild(actionBtn(row,'edit'));group.appendChild(actionBtn(row,'delete'));foot.appendChild(group);
+    const group=document.createElement('div');group.className='f2-actions';group.appendChild(financeBtn(row));group.appendChild(actionBtn(row,'edit'));group.appendChild(actionBtn(row,'delete'));foot.appendChild(group);
     foot.appendChild(createText('small','f2-muted','مشتری'));card.appendChild(foot);
     return card;
   }

@@ -393,6 +393,8 @@
                             </div>
 
                             <div id="div-step-3" class="row g-4 mt-2 d-none">
+                                <!-- Finance V3: this project's own financial status (filled by studio-finance-v3.js) -->
+                                <div class="col-12"><div id="stFinProjectSummary" aria-live="polite" hidden></div></div>
 
                                 <!-- فاکتورها -->
                                 <div class="col-md-6">
@@ -749,7 +751,7 @@
 <asp:Content ID="Content3" ContentPlaceHolderID="End" runat="Server">
     <script src="assets/js/studio-v3/add-edit-project-form-v3.js?v=<%Response.Write(Constants.Version); %>-3"></script>
     <script src="assets/js/studio-v3/add-edit-project-draft-v3.js?v=<%Response.Write(Constants.Version); %>-2"></script>
-    <script src="assets/js/project-registration.js?v=<%Response.Write(Constants.Version); %>-4.8-draft"></script>
+    <script src="assets/js/project-registration.js?v=<%Response.Write(Constants.Version); %>-4.9-fin"></script>
     <script>
         $(document).ready(() => {
             $('#customerBalanceDisplay .currency-label').text(getCurrency());
