@@ -52,6 +52,7 @@
         { key: 'equipment', id: 'ssShowProjectEquipment', title: 'تجهیزات استفاده شده' }
     ];
     var minimumPhotoEditable = false, projectVisibilityEditable = false;
+    var projectTimeLockEditable = false;
     // Same role names as TEAM_FRONT_INFO in project-registration.js. IDs and titles are from the existing API.
     var teamRoleKeys = ['Photographer','Videographer','Editor','Designer','Secretary','Helishot','Crane'];
     function demoLoyalty() { return !!(window.StudioLoyaltyConfig && window.StudioLoyaltyConfig.demo === true); }
@@ -157,6 +158,25 @@
         var flags = settings.projectRegistration && settings.projectRegistration.visibleTimeSections;
         return !!flags && projectSections.every(function (s) { return hasOwn(flags, s.key) && typeof flags[s.key] === 'boolean'; });
     }
+    // Optional setting: only an explicit boolean from the server enables editing.
+    function supportsProjectTimeLock(settings) {
+        return !!(settings && settings.projectRegistration && typeof settings.projectRegistration.lockScheduleLinkedTimeFields === 'boolean');
+    }
+    function updateProjectTimeLockLabel() {
+        var input = byId('ssLockScheduleLinkedTimeFields');
+        byId('ssLockScheduleLinkedTimeFieldsLabel').textContent = input.checked ? 'فعال' : 'غیرفعال';
+        input.closest('.ss-switch-row').classList.toggle('ss-off', !input.checked);
+    }
+    function fillProjectTimeLock(settings) {
+        projectTimeLockEditable = loaded && supportsProjectTimeLock(settings);
+        byId('ssLockScheduleLinkedTimeFields').checked = supportsProjectTimeLock(settings) && settings.projectRegistration.lockScheduleLinkedTimeFields;
+        byId('ssProjectTimeLockStatus').textContent = projectTimeLockEditable
+            ? 'پیش‌فرض: خاموش. پس از ذخیره، در ثبت و ویرایش تایم‌های متصل به نوبت اعمال می‌شود.'
+            : !loaded ? 'پیش‌فرض: خاموش؛ در انتظار دریافت تنظیمات.'
+            : 'API تنظیمات هنوز از این گزینه پشتیبانی نمی‌کند؛ امکان تغییر و ذخیره آن وجود ندارد.';
+        updateProjectTimeLockLabel();
+    }
+
     function updateVisibilityLabels() {
         var min = byId('ssShowMinimumPhotoCount');
         byId('ssShowMinimumPhotoCountLabel').textContent = min.checked ? 'نمایش' : 'مخفی';
@@ -323,6 +343,11 @@
             projectSections.forEach(function (section) { visibility[section.key] = byId(section.id).checked; });
             result.projectRegistration = Object.assign({}, savedState.projectRegistration, result.projectRegistration || {}, { visibleTimeSections: visibility });
         }
+        if (projectTimeLockEditable) {
+            result.projectRegistration = Object.assign({}, savedState.projectRegistration, result.projectRegistration || {}, {
+                lockScheduleLinkedTimeFields: byId('ssLockScheduleLinkedTimeFields').checked
+            });
+        }
         if (loyaltyFlagSupported && !demoLoyalty()) result.loyaltyClubEnabled = !!byId('ssLoyaltyEnabled').checked;
         return Object.assign({}, savedState, result, {
             financial: Object.assign({}, savedState.financial, result.financial),
@@ -377,6 +402,7 @@
         teamRoleDraft = null;
         updateNewSettingsUI(settings);
         fillVisibility(settings);
+        fillProjectTimeLock(settings);
         renderOrder();
         updateToggleLabels();
         updateSaveStatus();
@@ -434,6 +460,7 @@
         });
         byId('ssBookingMethod').disabled = busy || !bookingEditable;
         byId('ssShowMinimumPhotoCount').disabled = busy || !minimumPhotoEditable;
+        byId('ssLockScheduleLinkedTimeFields').disabled = busy || !loaded || !projectTimeLockEditable;
         byId('ssProjectVisibilityReset').disabled = busy || !projectVisibilityEditable;
         projectSections.forEach(function (section) { byId(section.id).disabled = busy || !projectVisibilityEditable; });
         byId('ssTeamRoleReset').disabled = busy || !roleEditable;
@@ -503,6 +530,12 @@
             var result = await request('PUT', config.saveEndpoint, { settings: settings, version: serverVersion });
             var data = result.data && result.data.settings;
             if (!validIncoming(data)) throw new Error('پاسخ ذخیره‌سازی کامل نیست؛ برای جلوگیری از اختلاف، صفحه را مجدداً بارگذاری کنید.');
+            if (projectTimeLockEditable && (!supportsProjectTimeLock(data) || settings.projectRegistration.lockScheduleLinkedTimeFields !== data.projectRegistration.lockScheduleLinkedTimeFields)) {
+                savedState = clone(data); serverVersion = result.data.version == null ? null : result.data.version;
+                if (hasOwn(result.data, 'bookingMethods')) setBookingLookups(result.data);
+                fillForm(savedState);
+                throw new Error('سرور تنظیم قفل تایم‌های متصل به نوبت را تأیید نکرد؛ اطلاعات برگشتی نمایش داده شد.');
+            }
             if ((supportsBooking(savedState) && (!supportsBooking(data) || !sameId(settings.appointment.defaultBookingMethodId, data.appointment.defaultBookingMethodId))) ||
                 (supportsRoles(savedState) && (!supportsRoles(data) || !sameOrder(settings.projectRegistration.teamRoleOrder, data.projectRegistration.teamRoleOrder)))) {
                 savedState = clone(data); serverVersion = result.data.version == null ? null : result.data.version;
@@ -540,6 +573,7 @@
     function onFieldChanged() {
         updateToggleLabels();
         updateVisibilityLabels();
+        updateProjectTimeLockLabel();
         byId('ssLoyaltyEnabledLabel').textContent = byId('ssLoyaltyEnabled').checked ? 'فعال' : 'غیرفعال';
         updateSaveStatus();
     }
@@ -560,6 +594,7 @@
     });
     byId('ssBookingMethod').addEventListener('change', onFieldChanged);
     byId('ssShowMinimumPhotoCount').addEventListener('change', onFieldChanged);
+    byId('ssLockScheduleLinkedTimeFields').addEventListener('change', onFieldChanged);
     projectSections.forEach(function (section) { byId(section.id).addEventListener('change', onFieldChanged); });
     byId('ssProjectVisibilityReset').addEventListener('click', function () {
         if (busy || !projectVisibilityEditable) return;

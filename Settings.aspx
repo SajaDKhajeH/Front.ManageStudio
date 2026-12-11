@@ -1,6 +1,6 @@
 ﻿<%@ Page Language="C#" AutoEventWireup="true" MasterPageFile="~/MasPage.Master" ResponseEncoding="utf-8" %>
 <asp:Content ID="SettingsPageContent" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
-    <link rel="stylesheet" type="text/css" href="<%= ResolveUrl("~/assets/css/studio-settings.css") %>?v=<%=Constants.Version%>&amp;fix=settings8" />
+    <link rel="stylesheet" type="text/css" href="<%= ResolveUrl("~/assets/css/studio-settings.css") %>?v=<%=Constants.Version%>&amp;fix=settings9" />
 
     <style>
         #studioSettingsRoot button.ss-nav-link { width: 100%; border: 0; background: transparent; text-align: right; font-family: inherit; }
@@ -117,7 +117,7 @@
                 </section>
 
                 <section class="ss-section" id="ssProjects" aria-labelledby="ssProjectsTitle">
-                    <div class="ss-section-heading"><div class="ss-section-icon ss-customers">▦</div><div><h2 id="ssProjectsTitle">تنظیمات ثبت و ویرایش پروژه</h2><p>انتخاب بخش‌های قابل نمایش و ترتیب نقش‌های تیم اجرایی در تایم‌های پروژه</p></div></div>
+                    <div class="ss-section-heading"><div class="ss-section-icon ss-customers">▦</div><div><h2 id="ssProjectsTitle">تنظیمات ثبت و ویرایش پروژه</h2><p>انتخاب بخش‌های قابل نمایش، کنترل ویرایش تایم‌ها و ترتیب نقش‌های تیم اجرایی</p></div></div>
                     <div class="ss-card ss-visibility-card">
                         <div class="ss-customer-head"><div><h3>بخش‌های قابل نمایش در تایم‌های پروژه</h3><p>به‌صورت مستقل مشخص کنید کدام بخش‌ها در ثبت و ویرایش هر تایم دیده شوند.</p></div><span class="ss-mini-label" id="ssVisibleSectionCount">۵ از ۵ بخش</span></div>
                         <div id="ssProjectVisibilityStatus" class="ss-alert ss-alert-info" role="status">در حال دریافت تنظیمات...</div>
@@ -131,6 +131,21 @@
                         <div class="ss-preview-label">پیش‌نمایش بخش‌های قابل نمایش (از بالا به پایین)</div>
                         <div id="ssProjectVisibilityPreview" class="ss-team-preview ss-visibility-preview" aria-live="polite"></div>
                         <div class="ss-profile-actions ss-role-controls"><p>مخفی کردن بخش‌ها، اطلاعات قبلی پروژه یا وضعیت فعال بودن آن‌ها را تغییر نمی‌دهد.</p><button type="button" class="ss-btn ss-btn-subtle" id="ssProjectVisibilityReset" disabled>نمایش همه بخش‌ها</button></div>
+                    </div>
+                    <div class="ss-card ss-project-lock-card">
+                        <div class="ss-customer-head"><div><h3>کنترل ویرایش اطلاعات تایم پروژه</h3><p>مشخص کنید اطلاعات تایم‌هایی که از نوبت ایجاد می‌شوند قابل تغییر باشند یا خیر.</p></div><span class="ss-mini-label">تنظیم اختیاری</span></div>
+                        <div class="ss-field">
+                            <div class="ss-field-copy">
+                                <label for="ssLockScheduleLinkedTimeFields">قفل ویرایش اطلاعات تایم‌های متصل به نوبت</label>
+                                <p>با فعال‌سازی این گزینه، تاریخ، ساعت، لوکیشن، سالن و مدت زمان تایم‌های متصل به نوبت در فرم ثبت و ویرایش پروژه قابل تغییر نخواهند بود.</p>
+                            </div>
+                            <div class="ss-control-col">
+                                <label class="ss-switch-row ss-off" for="ssLockScheduleLinkedTimeFields"><span id="ssLockScheduleLinkedTimeFieldsLabel">غیرفعال</span><span class="ss-switch"><input id="ssLockScheduleLinkedTimeFields" type="checkbox" disabled aria-describedby="ssProjectTimeLockStatus" /><span class="ss-slider"></span></span></label>
+                                <small id="ssProjectTimeLockStatus" role="status">پیش‌فرض: خاموش؛ در انتظار دریافت تنظیمات.</small>
+                            </div>
+                        </div>
+                        <div class="ss-lock-scope"><strong>فیلدهایی که در صورت فعال بودن قفل می‌شوند:</strong><span>تاریخ</span><span>ساعت</span><span>لوکیشن</span><span>نام سالن</span><span>مدت زمان</span></div>
+                        <div class="ss-lock-help"><b>نکته</b><span>تایم‌های دستی و مستقل از نوبت همچنان قابل ویرایش هستند. سایر اطلاعات پروژه تحت تأثیر این گزینه نیستند.</span></div>
                     </div>
                     <div class="ss-card">
                         <div class="ss-customer-head"><div><h3>ترتیب نمایش تیم اجرایی</h3><p>نقش‌ها را بکشید و در جای دلخواه رها کنید تا مرتب شوند. اولین نقش، اولین ستون از راست در فرم پروژه خواهد بود.</p></div><span class="ss-mini-label">قابل مرتب‌سازی</span></div>
@@ -200,5 +215,5 @@
     <script src="<%= ResolveUrl("~/assets/js/loyalty/loyalty-config.js") %>?v=<%=Constants.Version%>"></script>
     <script src="<%= ResolveUrl("~/assets/js/loyalty/loyalty-feature.js") %>?v=<%=Constants.Version%>"></script>
     <script src="<%= ResolveUrl("~/assets/js/cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js") %>"></script>
-    <script src="<%= ResolveUrl("~/assets/js/studio-settings.js") %>?v=<%=Constants.Version%>&amp;fix=settings8"></script>
+    <script src="<%= ResolveUrl("~/assets/js/studio-settings.js") %>?v=<%=Constants.Version%>&amp;fix=settings9"></script>
 </asp:Content>
