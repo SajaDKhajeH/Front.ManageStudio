@@ -1206,6 +1206,11 @@
         color: #b91c1c;
     }
 
+    #projectRegistrationApp .sms-status.status-canceled {
+        background: #e5e7eb;
+        color: #4b5563;
+    }
+
 #projectRegistrationApp .sms-phone {
     display: flex;
     align-items: center;

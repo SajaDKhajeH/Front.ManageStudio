@@ -2843,10 +2843,73 @@ function fillRulesBlock(d) {
     set('rules_sms_agreed_by', d.rulesAgreedBy);
 }
 
-async function loadSmsAsync() {
-    // SMS history is not a separate endpoint in the current API surface; left empty intentionally.
+let smsSeq = 0;
+const SMS_STATUS = { sent: 'ارسال شده', pending: 'در انتظار', failed: 'ناموفق', canceled: 'لغو شده' };
+
+function smsEl(tag, cls, text) {
+    const el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (text !== undefined) el.textContent = text;
+    return el;
+}
+
+function smsMeta(icon, text) {
+    const span = smsEl('span', 'sms-meta-item');
+    span.appendChild(smsEl('i', icon));
+    span.appendChild(document.createTextNode(' ' + text));
+    return span;
+}
+
+function renderSms(items) {
     const container = document.getElementById('smsContainer');
-    if (container) container.innerHTML = '<div class="empty-hint" id="smsEmpty">پیامکی ارسال نشده</div>';
+    if (!container) return;
+    container.textContent = '';
+    if (!items.length) {
+        const empty = smsEl('div', 'empty-hint', 'پیامکی ارسال نشده');
+        empty.id = 'smsEmpty';
+        container.appendChild(empty);
+        return;
+    }
+    items.forEach(function (sms) {
+        const status = SMS_STATUS[sms.status] ? sms.status : 'pending';
+        const card = smsEl('div', 'sms-card');
+
+        const header = smsEl('div', 'sms-header');
+        const badge = smsEl('span', 'sms-type-badge');
+        badge.appendChild(smsEl('i', 'fas fa-tag'));
+        badge.appendChild(document.createTextNode(' ' + (sms.template || 'پیامک دستی')));
+        header.appendChild(badge);
+        header.appendChild(smsEl('span', 'sms-status status-' + status, SMS_STATUS[status]));
+        card.appendChild(header);
+
+        const phone = smsEl('div', 'sms-phone');
+        phone.appendChild(smsEl('i', 'fas fa-mobile-alt'));
+        phone.appendChild(document.createTextNode(' ' + convertEnglishToPersianNumbers(sms.mobile || '')));
+        card.appendChild(phone);
+
+        card.appendChild(smsEl('div', 'sms-text', sms.text || ''));
+
+        const meta = smsEl('div', 'sms-meta');
+        meta.appendChild(smsMeta('far fa-user', sms.creator || ''));
+        meta.appendChild(smsMeta('far fa-clock', 'ثبت: ' + convertEnglishToPersianNumbers(sms.registeredAt || '')));
+        if (sms.sentAt) meta.appendChild(smsMeta('far fa-paper-plane', 'ارسال: ' + convertEnglishToPersianNumbers(sms.sentAt)));
+        card.appendChild(meta);
+
+        container.appendChild(card);
+    });
+}
+
+async function loadSmsAsync() {
+    if (!projectId) return;
+    const seq = ++smsSeq;
+    await ajaxGet(`/Project/GetSms?projectId=${encodeURIComponent(projectId)}`, function (items) {
+        if (seq !== smsSeq) return;
+        renderSms(Array.isArray(items) ? items : []);
+    }, function () {
+        if (seq !== smsSeq) return;
+        const container = document.getElementById('smsContainer');
+        if (container) { container.textContent = ''; container.appendChild(smsEl('div', 'empty-hint', 'دریافت پیامک‌ها ناموفق بود')); }
+    });
 }
 
 function setCurrencyText(id, val) {
