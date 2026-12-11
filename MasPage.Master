@@ -6240,9 +6240,9 @@
                 document.getElementById("kt_aside").style.display = "none";
             }
             else {
-                document.getElementById("exportData").style.display = "block";
-                document.getElementById("gotoFactor").style.display = "block";
-                document.getElementById("Btn_AddRequest").style.display = "block";
+                document.getElementById("exportData").style.display = ""; // keep the menu item's own flex layout
+                document.getElementById("gotoFactor").style.display = ""; // keep the menu item's own flex layout
+                document.getElementById("Btn_AddRequest").style.display = ""; // keep the menu item's own flex layout
                 document.getElementById("kt_aside").style.display = "block";
             }
         };
