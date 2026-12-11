@@ -2877,7 +2877,7 @@ function renderSms(items) {
         const header = smsEl('div', 'sms-header');
         const badge = smsEl('span', 'sms-type-badge');
         badge.appendChild(smsEl('i', 'fas fa-tag'));
-        badge.appendChild(document.createTextNode(' ' + (sms.template || 'پیامک دستی')));
+        badge.appendChild(document.createTextNode(' ' + (sms.isManual ? 'پیامک دستی' : (sms.template || 'پیامک سیستمی'))));
         header.appendChild(badge);
         header.appendChild(smsEl('span', 'sms-status status-' + status, SMS_STATUS[status]));
         card.appendChild(header);
