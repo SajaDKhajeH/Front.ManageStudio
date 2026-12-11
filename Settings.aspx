@@ -1,6 +1,6 @@
 ﻿<%@ Page Language="C#" AutoEventWireup="true" MasterPageFile="~/MasPage.Master" ResponseEncoding="utf-8" %>
 <asp:Content ID="SettingsPageContent" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
-    <link rel="stylesheet" type="text/css" href="<%= ResolveUrl("~/assets/css/studio-settings.css") %>?v=<%=Constants.Version%>&amp;fix=settings9" />
+    <link rel="stylesheet" type="text/css" href="<%= ResolveUrl("~/assets/css/studio-settings.css") %>?v=<%=Constants.Version%>&amp;fix=survey6" />
 
     <style>
         #studioSettingsRoot button.ss-nav-link { width: 100%; border: 0; background: transparent; text-align: right; font-family: inherit; }
@@ -62,6 +62,7 @@
                 <button type="button" class="ss-nav-link" data-ss-nav="projects" aria-controls="ssProjects"><span class="ss-nav-glyph ss-customers">▦</span><span>ثبت پروژه</span><span class="ss-nav-arrow">‹</span></button>
                 <button type="button" class="ss-nav-link" data-ss-nav="customers" aria-controls="ssCustomers"><span class="ss-nav-glyph ss-customers">♧</span><span>ثبت مشتری</span><span class="ss-nav-arrow">‹</span></button>
                 <button type="button" class="ss-nav-link" data-ss-nav="loyalty" aria-controls="ssLoyaltyClub"><span class="ss-nav-glyph">✦</span><span>باشگاه مشتریان</span><span class="ss-nav-arrow">‹</span></button>
+                <button type="button" class="ss-nav-link" data-ss-nav="survey" aria-controls="ssSurvey"><span class="ss-nav-glyph ss-financial">★</span><span>نظرسنجی</span><span class="ss-nav-arrow">›</span></button>
                 <div class="ss-nav-foot">این ساختار برای افزودن تنظیمات جدید در نسخه‌های بعدی در نظر گرفته شده است.</div>
             </nav>
 
@@ -194,6 +195,12 @@
                     </div>
                 </section>
 
+                <section class="ss-section" id="ssSurvey" aria-labelledby="ssSurveyTitle">
+                    <div class="ss-section-heading"><div class="ss-section-icon ss-financial">★</div><div><h2 id="ssSurveyTitle">نظرسنجی و رضایت مشتری</h2><p>کنترل ارسال خودکار لینک نظرسنجی براساس وضعیت پروژه</p></div></div>
+                    <div class="ss-card"><div class="ss-field"><div class="ss-field-copy"><label for="ssSurveyEnabled">فعال بودن نظرسنجی</label><p>در حالت غیرفعال، دعوت‌نامه و یادآوری جدید ارسال نمی‌شود. پاسخ‌های قبلی حفظ می‌شوند و لینک‌های ارسال‌شده تا پایان اعتبار قابل استفاده هستند.</p></div><div class="ss-control-col"><label class="ss-switch-row" for="ssSurveyEnabled"><span id="ssSurveyEnabledLabel">در حال بررسی...</span><span class="ss-switch"><input id="ssSurveyEnabled" type="checkbox" disabled /><span class="ss-slider"></span></span></label><small id="ssSurveySupportMessage" role="status">در انتظار تنظیمات سرور...</small></div></div>
+                    <div class="ss-divider"></div><div class="ss-field"><div class="ss-field-copy"><strong>تعریف پرسشنامه و قوانین ارسال</strong><p>برای تعیین وضعیت پروژه، گیرنده، زمان ارسال و متن پیامک به بخش نظرسنجی بروید.</p></div><div class="ss-control-col"><a class="ss-btn ss-btn-subtle" href="<%= ResolveUrl("~/SurveySettings.aspx") %>">تنظیمات نظرسنجی</a></div></div></div>
+                </section>
+
                 <div class="ss-bottom-bar" id="ssBottomBar">
                     <div role="status" aria-live="polite"><strong id="ssBarTitle">تغییرات چه زمانی اعمال می‌شوند؟</strong><p id="ssBarText">پس از ذخیره موفق در سرور، برای باز شدن بعدی پنجره‌های مربوطه اعمال می‌شوند.</p></div>
                     <div class="ss-bar-actions"><button id="ssResetBottom" type="button" class="ss-btn ss-btn-subtle" hidden>انصراف</button><button id="ssSaveBottom" type="button" class="ss-btn ss-btn-primary" disabled>ذخیره تنظیمات</button></div>
@@ -215,5 +222,5 @@
     <script src="<%= ResolveUrl("~/assets/js/loyalty/loyalty-config.js") %>?v=<%=Constants.Version%>"></script>
     <script src="<%= ResolveUrl("~/assets/js/loyalty/loyalty-feature.js") %>?v=<%=Constants.Version%>"></script>
     <script src="<%= ResolveUrl("~/assets/js/cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js") %>"></script>
-    <script src="<%= ResolveUrl("~/assets/js/studio-settings.js") %>?v=<%=Constants.Version%>&amp;fix=settings9"></script>
+    <script src="<%= ResolveUrl("~/assets/js/studio-settings.js") %>?v=<%=Constants.Version%>&amp;fix=survey6"></script>
 </asp:Content>
