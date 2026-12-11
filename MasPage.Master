@@ -3692,6 +3692,7 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="<%= ResolveUrl("~/assets/css/studio-v3/execution-workspace-v2.css") %>?v=2.0" />
 </head>
 <body id="kt_body" class="header-fixed header-tablet-and-mobile-fixed aside-enabled aside-fixed">
     <!--begin::Main-->
@@ -4167,6 +4168,7 @@
                             <select id="turn_BookingMethod" class="form-select" disabled><option value="">انتخاب کنید...</option></select>
                             <small id="turn_BookingMethodHint" class="text-muted d-block mt-1"></small>
                         </div>
+                        <div class="col-12" id="erReservationRow" hidden style="display:none"><label for="erReservation" class="form-label">مسئول واقعی رزرواسیون</label><select class="form-select" id="erReservation" disabled><option value="">تعیین نشده</option></select><small class="text-muted d-block mt-1" id="erReservationHint"></small></div>
                         <div class="col-12 col-md-6" id="turn_MinimumPhotoRow" hidden style="display:none">
                             <label for="turn_MinimumPhotoCount" class="form-label">حداقل تعداد عکس</label>
                             <select id="turn_MinimumPhotoCount" class="form-select" disabled><option value="">تعیین نشده</option></select>
@@ -5321,6 +5323,7 @@
         let turnOpenSequence = 0;
         function turnHasValue(source, key) { return source != null && Object.prototype.hasOwnProperty.call(source, key) && source[key] !== undefined; }
         function turnResetExtraFields() {
+            window.MahyaExecutionCommon?.bookingReset();
             turnExtraReady = false;
             const method = document.getElementById('turn_BookingMethod');
             method.replaceChildren(new Option('انتخاب کنید...', '')); method.disabled = true;
@@ -5333,6 +5336,7 @@
             for (const id of ['turn_BookingMethodHint','turn_MinimumPhotoHint']) document.getElementById(id).textContent = 'در حال دریافت تنظیمات…';
         }
         function turnApplyExtraFields(defaults, id, source) {
+            window.MahyaExecutionCommon?.bookingFill(defaults,id,source);
             const isNew = !id || id == 0;
             const method = document.getElementById('turn_BookingMethod');
             const methodHint = document.getElementById('turn_BookingMethodHint');
@@ -5365,6 +5369,7 @@
             turnExtraReady = true;
         }
         function turnAppendExtraFields(command) {
+            window.MahyaExecutionCommon?.bookingAppend(command);
             if (!turnExtraReady) throw new Error('تنظیمات نوبت هنوز بارگذاری نشده است.');
             const method = document.getElementById('turn_BookingMethod');
             const count = document.getElementById('turn_MinimumPhotoCount');
@@ -6715,6 +6720,7 @@
                 { id: 'finance', title: 'مالی و حسابداری', icon: 'fa-wallet' },
                 { id: 'communications', title: 'پیامک و ارتباطات', icon: 'fa-comment-dots' },
                 { id: 'reports', title: 'گزارش‌ها و تحلیل', icon: 'fa-chart-line' },
+                { id: 'personnel', title: 'پرسنل و پورسانت', icon: 'fa-users' },
                 { id: 'administration', title: 'مدیریت سامانه', icon: 'fa-cog' },
                 { id: 'other', title: 'سایر بخش‌ها', icon: 'fa-ellipsis-h' }
             ];
@@ -6754,6 +6760,8 @@
                 const page = pageKey(menu.name);
                 const title = textKey(menu.title);
                 if (page === 'alertcenter') return 'alerts';
+                // No fabricated shortcuts or grants: only registered API menus enter this group.
+                if (['personnel','personnelperformance','commissionrules','commissioncalculation','commissionsettlements'].includes(page)) return 'personnel';
                 if (page === 'customerbalances') return 'finance';
                 if (page.indexOf('survey') === 0) return 'survey';
                 if (page.indexOf('loyalty') === 0) return 'loyalty';
@@ -7890,6 +7898,7 @@
     </script >
             <script src="<%= ResolveUrl("~/assets/js/alerts/alert-config.js") %>?v=1.0"></script>
     <script src="<%= ResolveUrl("~/assets/js/alerts/alert-api.js") %>?v=1.2"></script>
+    <script src="<%= ResolveUrl("~/assets/js/studio-v3/execution-common-v2.js") %>?v=2.0"></script>
     <asp:ContentPlaceHolder ID="End" runat="server"></asp:ContentPlaceHolder>
     <script src="<%= ResolveUrl("~/assets/js/components/mahya-page-guides.js") %>?v=1.0"></script>
     <script src="<%= ResolveUrl("~/assets/js/components/mahya-workspace.js") %>?v=1.2" data-root="<%= ResolveUrl("~/") %>"></script>

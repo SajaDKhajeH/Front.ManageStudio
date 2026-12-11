@@ -60,6 +60,7 @@ document.addEventListener('DOMContentLoaded', async function () {
     initializeShortcuts();
     initializeSelect2();
     await loadInitialDataAsync();
+    window.MahyaExecutionTeam?.bind({times:()=>projectTimes,types:()=>$('#projectTypeSelect').val()||[]});
 
     setupFamilySelector('project_family', projectId ? null : prefillFamilyId, function () { /* onFamilyChanged */ });
 
@@ -204,6 +205,7 @@ function addNewProjectTime() {
     prefillDate = '';
     prefillTime = '';
     prefillDuration = null;
+    window.MahyaExecutionTeam?.initNew(time);
     projectTimes.push(time);
     renderProjectTime(time);
     updateTimeSummary();
@@ -309,7 +311,7 @@ function renderProjectTime(timeData, expanded = true) {
                     <div class="team-inline-form" id="teamForm_${cid}">
                         <div class="team-columns-wrapper">
                             ${TeamRoleInfo.map(col => col.key).filter(role => Object.prototype.hasOwnProperty.call(cacheUsersByRole, role)).map(role => `
-                                <div class="team-role-column">
+                                <div class="team-role-column" data-et-key="legacy:${TeamRoleInfo.find(col=>col.key===role)?.roleId}">
                                     <div class="team-role-header">
                                         <i class="fas fa-${getRoleIcon(role)}"></i>
                                         ${getRoleTitle(role)}
@@ -486,6 +488,7 @@ function renderProjectTime(timeData, expanded = true) {
     initPhotoTagInput(timeData);
     initTeamForm(cid);
     setSwitchsState(timeData);
+    window.MahyaExecutionTeam?.refresh(timeData);
     applyTimeSectionVisibility(cid);
     renderVideos(cid);
     renderEquipments(cid);
@@ -660,6 +663,7 @@ function toggleSectionEnabled(cid, fieldName, timeId, sectionName, isEnabled) {
 
     updateTimeData(cid, fieldName, isEnabled)
     if (sectionName === 'photo') updatePhotoCodesToolbar(cid);
+    if (sectionName === 'team') { const t=getTime(cid); if(t) window.MahyaExecutionTeam?.refresh(t); }
 }
 
 function getRoleIcon(role) {
@@ -1239,6 +1243,8 @@ function calculateTotals() {
 
 // ===== ذخیره پروژه =====
 function saveProject() {
+    const executionError=window.MahyaExecutionTeam?.validate(projectTimes);
+    if(executionError){showNotification('warning',executionError);return;}
     const errors = [];
     const familyInput = document.getElementById('project_familyDisplay');
     const familyId = $(familyInput).attr('data-id');
@@ -1366,6 +1372,7 @@ function buildPayload(typeIds, familyId, code) {
             duration: t.duration ? Number(t.duration) : null,
             staffsActive: t.staffsActive,
             team: t.team,
+            ...(window.MahyaExecutionTeam?.payload(t)||{}),
             equipmentsActive: t.equipmentsActive,
             equipments: t.equipmentsActive ? t.equipments.map(m => ({
                 equipment: m.equipment, cost: Number(m.cost) || 0, desc: m.desc || ''
@@ -2141,6 +2148,7 @@ async function loadInitialDataAsync() {
     // Presentation preference only. Unknown/deleted IDs never remove an available role.
     try {
         const formDefaults = await getFormDefaultsAsync();
+        window.MahyaExecutionTeam?.configure(formDefaults);
         const visible = (formDefaults && formDefaults.visibleTimeSections) || {};
         hiddenTimeSections = Object.keys(visible).filter(name => visible[name] === false);
         const order = formDefaults && formDefaults.teamRoleOrder;
@@ -2270,6 +2278,7 @@ async function loadScheduleInfoForPrefillProjectTimeAsync(scheduleId) {
     await ajaxGet(route, function (items) {
         if (items && items.length === 1) {
             const schedule = items[0];
+            window.MahyaExecutionTeam?.setPrefill(schedule);
             prefillDate = schedule.date;
             prefillTime = schedule.shortTime;
             prefillDuration = Number(schedule.duration) || null;
@@ -2800,6 +2809,7 @@ function fillProjectFields(d) {
             }))
         };
 
+        window.MahyaExecutionTeam?.hydrate(time,pt);
         projectTimes.push(time);
         // Existing project times start collapsed; newly added times stay open.
         renderProjectTime(time, !pt.id);
@@ -2989,9 +2999,12 @@ let stepColors = [];
 let currentStepId = 0; // Legacy fallback only
 const currentStepByType = Object.create(null);
 
-function changeProjectStatus(statusId, number, isClicked) {
+let executionTransitionBusy = false;
+async function changeProjectStatus(statusId, number, isClicked) {
     if (isClicked) {
-        showProgress();
+        if (executionTransitionBusy) return;
+        if(window.ProjectDraft?.hasUnsavedChanges?.() && !confirm('تغییرات ذخیره نشده دارید. ابتدا پروژه را ذخیره کنید یا با حفظ پیش‌نویس به تغییر وضعیت ادامه دهید. ادامه؟'))return;
+        executionTransitionBusy=true;
         let changeProjectStatusCommand =
         {
             id: projectId,
@@ -2999,7 +3012,15 @@ function changeProjectStatus(statusId, number, isClicked) {
         };
 
         let route = '/Project/ChangeStatus';
+        try {
+            if(!window.MahyaExecutionCommon)throw Error('سرویس تأیید مسئولیت در دسترس نیست.');
+            const command=await window.MahyaExecutionCommon.prepareTransition(changeProjectStatusCommand);
+            if(!command){executionTransitionBusy=false;return;}
+            changeProjectStatusCommand=command;
+        }catch(e){window.MahyaExecutionCommon?.showError(e);executionTransitionBusy=false;return;}
+        showProgress();
         ajaxAuthCall('PATCH', route, changeProjectStatusCommand, function (res) {
+            executionTransitionBusy=false;
             hideProgress();
             if (!res.success) {
                 ShowError(res.message);
@@ -3011,7 +3032,7 @@ function changeProjectStatus(statusId, number, isClicked) {
                 window.ProjectDraft?.allowLeave();
                 window.location.reload();
             }, 59);
-        });
+        },function(){executionTransitionBusy=false;hideProgress();}).catch(function(){executionTransitionBusy=false;hideProgress();});
     } else {
         showChangeProjectStatus(number);
     }

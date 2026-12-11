@@ -609,6 +609,7 @@
                        <button class='btnDataTable btnDataTable-edit sa-icon-action' data-bs-toggle='modal' data-bs-target='#kt_modal_add_personnel' onclick='EditPerseonnel("${row.id}")' title='ویرایش'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 11-11 4 4-11 11-5 1 1-5zM13 7l4 4"/></svg></button>
                        <button class='btnDataTable btnDataTable-delete sa-icon-action' onclick='DeletePersonnel("${row.id}")' title='حذف'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-9 0 1 14h10l1-14M10 11v6m4-6v6"/></svg></button>
                        `;
+                    actions += `<button type='button' class='btnDataTable btnDataTable-edit sa-icon-action er-eligibility-btn' data-er-legacy='eligibility' data-user-id='${personnelV2Escape(row.id)}' title='مسئولیت‌های اجرایی' aria-label='مسئولیت‌های اجرایی'><i class='fas fa-user-check' aria-hidden='true'></i></button>`;
                     actions += '</div>';
 
                     let status = '';
@@ -1060,4 +1061,5 @@
             return data;
         }
     </script>
+<script src="<%= ResolveUrl("~/assets/js/studio-v3/execution-workspace-v2.js") %>?v=2.0"></script>
 </asp:Content>

@@ -211,6 +211,7 @@
     function supportsBooking(settings) { return hasOwn(settings.appointment, 'defaultBookingMethodId') && validDefaultId(settings.appointment.defaultBookingMethodId); }
     function supportsRoles(settings) { return !!settings.projectRegistration && validRoleOrder(settings.projectRegistration.teamRoleOrder); }
     function setBookingLookups(data) {
+        window.MahyaExecutionSettings?.setCatalog(data);
         bookingMethodsReady = validLookupList(data && data.bookingMethods);
         bookingMethods = bookingMethodsReady ? data.bookingMethods : [];
     }
@@ -349,6 +350,7 @@
                 lockScheduleLinkedTimeFields: byId('ssLockScheduleLinkedTimeFields').checked
             });
         }
+        window.MahyaExecutionSettings?.merge(savedState,result);
         if (surveyFlagSupported) result.surveyEnabled = !!byId('ssSurveyEnabled').checked;
         if (loyaltyFlagSupported && !demoLoyalty()) result.loyaltyClubEnabled = !!byId('ssLoyaltyEnabled').checked;
         return Object.assign({}, savedState, result, {
@@ -410,6 +412,7 @@
         updateNewSettingsUI(settings);
         fillVisibility(settings);
         fillProjectTimeLock(settings);
+        window.MahyaExecutionSettings?.fill(settings,loaded,updateSaveStatus);
         renderOrder();
         updateToggleLabels();
         updateSaveStatus();
@@ -462,6 +465,9 @@
         setText('ssSaveBottom', pending && busy ? 'در حال ذخیره...' : 'ذخیره تنظیمات');
     }
     function updateSaveStatus() {
+        window.MahyaExecutionSettings?.lock(busy);
+        var legacyRoleCard=byId("erLegacyRoleOrder");
+        if(legacyRoleCard) legacyRoleCard.hidden=window.MahyaExecutionSettings?.isEnabled()===true;
         var dirty = JSON.stringify(currentState()) !== JSON.stringify(savedState);
         byId('ssDirtyBadge').hidden = !dirty;
         byId('ssSaveBottom').disabled = !connected || !loaded || busy || !dirty;
@@ -543,6 +549,11 @@
             var result = await request('PUT', config.saveEndpoint, { settings: settings, version: serverVersion });
             var data = result.data && result.data.settings;
             if (!validIncoming(data)) throw new Error('پاسخ ذخیره‌سازی کامل نیست؛ برای جلوگیری از اختلاف، صفحه را مجدداً بارگذاری کنید.');
+            if(window.MahyaExecutionSettings && !window.MahyaExecutionSettings.matches(settings,data)){
+                savedState=clone(data);serverVersion=result.data.version==null?null:result.data.version;
+                window.MahyaExecutionSettings.setCatalog(result.data);fillForm(savedState);
+                throw new Error('سرور تنظیمات نقش‌های اجرایی را تأیید نکرد؛ اطلاعات برگشتی نمایش داده شد.');
+            }
             if (projectTimeLockEditable && (!supportsProjectTimeLock(data) || settings.projectRegistration.lockScheduleLinkedTimeFields !== data.projectRegistration.lockScheduleLinkedTimeFields)) {
                 savedState = clone(data); serverVersion = result.data.version == null ? null : result.data.version;
                 if (hasOwn(result.data, 'bookingMethods')) setBookingLookups(result.data);
@@ -581,6 +592,7 @@
                 throw new Error('سرور پیش‌فرض‌های پرداخت را تأیید نکرد؛ اطلاعات برگشتی سرور نمایش داده شد.');
             }
             savedState = clone(data); serverVersion = result.data.version == null ? null : result.data.version;
+            window.MahyaExecutionSettings?.setCatalog(result.data);
             fillForm(savedState);
             if (loyaltyFlagSupported && loyaltyFeature()) loyaltyFeature().refresh();
             message('تنظیمات با موفقیت روی سرور ذخیره شد.', 'success');

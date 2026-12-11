@@ -1,6 +1,6 @@
 ﻿<%@ Page Language="C#" AutoEventWireup="true" MasterPageFile="~/MasPage.Master" ResponseEncoding="utf-8" %>
 <asp:Content ID="SettingsPageContent" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
-    <link rel="stylesheet" type="text/css" href="<%= ResolveUrl("~/assets/css/studio-settings.css") %>?v=<%=Constants.Version%>&amp;fix=survey6" />
+    <link rel="stylesheet" type="text/css" href="<%= ResolveUrl("~/assets/css/studio-settings.css") %>?v=<%=Constants.Version%>&amp;fix=execution2" />
 
     <style>
         #studioSettingsRoot button.ss-nav-link { width: 100%; border: 0; background: transparent; text-align: right; font-family: inherit; }
@@ -148,7 +148,8 @@
                         <div class="ss-lock-scope"><strong>فیلدهایی که در صورت فعال بودن قفل می‌شوند:</strong><span>تاریخ</span><span>ساعت</span><span>لوکیشن</span><span>نام سالن</span><span>مدت زمان</span></div>
                         <div class="ss-lock-help"><b>نکته</b><span>تایم‌های دستی و مستقل از نوبت همچنان قابل ویرایش هستند. سایر اطلاعات پروژه تحت تأثیر این گزینه نیستند.</span></div>
                     </div>
-                    <div class="ss-card">
+                    <div class="ss-card" style="margin-bottom:14px;padding-top:16px;padding-bottom:16px" id="erSettings"></div>
+                    <div class="ss-card" id="erLegacyRoleOrder">
                         <div class="ss-customer-head"><div><h3>ترتیب نمایش تیم اجرایی</h3><p>نقش‌ها را بکشید و در جای دلخواه رها کنید تا مرتب شوند. اولین نقش، اولین ستون از راست در فرم پروژه خواهد بود.</p></div><span class="ss-mini-label">قابل مرتب‌سازی</span></div>
                         <div id="ssTeamRoleStatus" class="ss-alert ss-alert-info" role="status">در حال دریافت نقش‌ها...</div>
                         <div id="ssTeamRoleOrder" class="ss-sort-list" aria-label="ترتیب نقش‌های تیم اجرایی"></div>
@@ -222,5 +223,6 @@
     <script src="<%= ResolveUrl("~/assets/js/loyalty/loyalty-config.js") %>?v=<%=Constants.Version%>"></script>
     <script src="<%= ResolveUrl("~/assets/js/loyalty/loyalty-feature.js") %>?v=<%=Constants.Version%>"></script>
     <script src="<%= ResolveUrl("~/assets/js/cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js") %>"></script>
-    <script src="<%= ResolveUrl("~/assets/js/studio-settings.js") %>?v=<%=Constants.Version%>&amp;fix=survey6"></script>
+    <script src="<%= ResolveUrl("~/assets/js/studio-v3/execution-settings-v2.js") %>?v=2.0"></script>
+    <script src="<%= ResolveUrl("~/assets/js/studio-settings.js") %>?v=<%=Constants.Version%>&amp;fix=execution2"></script>
 </asp:Content>

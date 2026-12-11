@@ -118,6 +118,7 @@
 
     window.ProjectDraft = {
         // For navigations the page starts itself. Unsaved work stays in the draft.
+        hasUnsavedChanges: function () { return persist(); },
         allowLeave: function () { leaving = true; }
     };
 })();
