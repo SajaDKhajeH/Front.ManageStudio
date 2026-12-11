@@ -69,7 +69,23 @@ var pageSize = 5;
   function loadTableDataPaids(){var size=parseInt($('#s_pageSize').val(),10);pageSize=Number.isFinite(size)&&size>0?size:5;var f=state.filters||readFilters(),token=++state.request;show('paidsV3Loading',true);show('paidsV3Empty',false);show('paidsV3Error',false);
     requestPage(f,pageIndex,pageSize,function(r){if(token!==state.request)return;state.rows=r.items;state.total=Number(r.totalCount)||0;if(state.total>0&&state.rows.length===0&&pageIndex>0){pageIndex--;loadTableDataPaids();return;}renderTable(state.rows);renderMobile(state.rows);stats();show('paidsV3Loading',false);},function(message){if(token!==state.request)return;show('paidsV3Loading',false);setText('paidsV3Error',message);show('paidsV3Error',true);});}
   function applyFilters(){pageIndex=0;state.filters=readFilters();chips();loadTableDataPaids();}
-  function PaidDelete(id){if(!w.confirm('آیا از حذف این سند پرداخت مطمئن هستید؟'))return;w.ajaxDelete('/Pay/Delete?id='+encodeURIComponent(id),function(r){if(r&&r.success){if(w.toastr)w.toastr.success('سند پرداخت حذف شد','موفق');if(state.rows.length===1&&pageIndex>0)pageIndex--;loadTableDataPaids();}else if(typeof w.ShowError==='function')w.ShowError(r&&r.message||'خطا در حذف پرداخت');else alert(r&&r.message||'خطا در حذف پرداخت');},function(){alert('خطا در ارتباط با سرور هنگام حذف');});}
+  // Deleting a payment also removes what it paid: the confirm lists the invoices (and their projects) it settled.
+  var deleting=false;
+  function deleteWarning(d){
+    var lines=['با حذف این پرداخت، موارد زیر نیز از حالت پرداخت‌شده خارج می‌شوند:',''];
+    (d.invoices||[]).forEach(function(inv){lines.push('• فاکتور شماره '+date(inv.invoiceNumber)+(inv.projectTitle?' در پروژه «'+inv.projectTitle+'»':'')+' — '+money(inv.amount)+' '+cur()+' از پرداختی آن حذف می‌شود');});
+    (d.refunds||[]).forEach(function(rf){lines.push('• بازپرداخت '+money(rf.amount)+' '+cur()+(rf.date?' ('+date(rf.date)+')':''));});
+    if(d.remainderAmount>0)lines.push('• '+text(d.remainderLabel)+': '+money(d.remainderAmount)+' '+cur());
+    lines.push('','آیا از حذف این سند پرداخت مطمئن هستید؟');
+    return lines.length>4?lines.join('\n'):'آیا از حذف این سند پرداخت مطمئن هستید؟';
+  }
+  function runDelete(id){w.ajaxDelete('/Pay/Delete?id='+encodeURIComponent(id),function(r){deleting=false;if(r&&r.success){if(w.toastr)w.toastr.success('سند پرداخت حذف شد','موفق');if(state.rows.length===1&&pageIndex>0)pageIndex--;loadTableDataPaids();}else if(typeof w.ShowError==='function')w.ShowError(r&&r.message||'خطا در حذف پرداخت');else alert(r&&r.message||'خطا در حذف پرداخت');},function(){deleting=false;alert('خطا در ارتباط با سرور هنگام حذف');});}
+  function PaidDelete(id){if(deleting)return;deleting=true;
+    w.ajaxGet('/Pay/GetPaymentBreakdown?paymentId='+encodeURIComponent(id),function(res){
+      var message=res&&res.success&&res.data?deleteWarning(res.data):'آیا از حذف این سند پرداخت مطمئن هستید؟';
+      if(!w.confirm(message)){deleting=false;return;}
+      runDelete(id);
+    },function(){deleting=false;alert('دریافت اطلاعات پرداخت انجام نشد؛ دوباره تلاش کنید.');});}
   function fillPayTypes(){w.ajaxGet('/BasicData/PayTypes',function(items){if(!Array.isArray(items))return;var selected=$('#filter_PaidType').val(),select=el('filter_PaidType');select.replaceChildren();var def=document.createElement('option');def.value='';def.textContent='همه روش‌های پرداخت';select.appendChild(def);items.forEach(function(item){var opt=document.createElement('option');opt.value=String(item.id);opt.textContent=String(item.title);select.appendChild(opt);});$('#filter_PaidType').val(selected||'');},function(){});}
   function guardSelector(){if(typeof w.studioConfigureFamilySelector==='function')w.studioConfigureFamilySelector('selector_family',{allowCreate:false});
     // Older shared family-selector.js creates a new family when no results exist.
