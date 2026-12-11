@@ -4115,7 +4115,7 @@
                     </div>
                     <div class="row mb-3">
                         <div class="col-md-6">
-                            <label for="appointmentTime">موضوع</label>
+                            <label for="appointmentTime">خدمات</label>
                             <select id="turn_Type">
                             </select>
                         </div>
@@ -6754,6 +6754,7 @@
                 const page = pageKey(menu.name);
                 const title = textKey(menu.title);
                 if (page === 'alertcenter') return 'alerts';
+                if (page === 'customerbalances') return 'finance';
                 if (page.indexOf('survey') === 0) return 'survey';
                 if (page.indexOf('loyalty') === 0) return 'loyalty';
                 if (hasAny(page, ['managementreports', 'reports', 'report', 'analytics', 'insight', 'statistics']) || hasAny(title, ['گزارش', 'تحلیل', 'آمار'])) return 'reports';
