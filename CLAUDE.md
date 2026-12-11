@@ -133,7 +133,7 @@ using a tenant origin that exists in the `base.Tenant` table (the API resolves t
 - Before saying anything about what gets deployed, read the `exclude:` list in `.github/workflows/deploy.yml`; this summary and the
   trackers can lag behind it. Update them in the same change when the workflow changes.
 
-## Release notes («تازه‌ها») — after every task
+## Release notes («به‌روزرسانی‌ها») — after every task
 After any change that studio staff can see, add a draft release note as a migration in `../backend`, without being asked: follow
 "Release notes" in `../backend/CLAUDE.md`. Platform admins review and publish on `Panels/Admin/ReleaseNotesAdmin.aspx`; staff read
 `ReleaseNotes.aspx`.
