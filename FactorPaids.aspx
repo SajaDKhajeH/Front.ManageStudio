@@ -1,7 +1,7 @@
 ﻿<%@ Page Title="" Language="C#" MasterPageFile="~/MasPage.Master" AutoEventWireup="true" ResponseEncoding="utf-8" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="Head" runat="server">
 <link rel="stylesheet" href="/assets/css/studio-v3/studio-admin.css?v=3" />
-<link rel="stylesheet" href="/assets/css/studio-v3/factor-paids-v3.css?v=1" />
+<link rel="stylesheet" href="/assets/css/studio-v3/factor-paids-v3.css?v=<%=Constants.Version%>" />
     <link rel="stylesheet" href="<%= ResolveUrl("~/assets/css/studio-v3/studio-responsive-tables.css") %>?v=1.0" />
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
@@ -77,5 +77,5 @@
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="End" runat="server">
   <script src="/assets/js/studio-v3/payments-excel-v3.js?v=1"></script>
-  <script src="/assets/js/studio-v3/factor-paids-v3.js?v=1"></script>
+  <script src="/assets/js/studio-v3/factor-paids-v3.js?v=<%=Constants.Version%>"></script>
 </asp:Content>

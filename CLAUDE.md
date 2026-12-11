@@ -77,7 +77,10 @@ using a tenant origin that exists in the `base.Tenant` table (the API resolves t
   - The API resolves the tenant from the browser `Origin`.
   - Server-side calls (`SpecialStudio`) build `Origin` from `Request.Url.Host` and cache results 30 min in `HttpRuntime.Cache`.
   - Per-tenant files live under `Files/{host-without-www}/`.
-- **Cache busting**: `?v=<%=Constants.Version%>` (bump `Constants.Version` when JS/CSS changes).
+- **Cache busting**: `?v=<%=Constants.Version%>`. **After every change to any JS or CSS file, always bump `Constants.Version`**
+  (`App_Code/Constants.cs`, format `yyyy.MM.dd.n`) in the same task, without being asked, so browsers don't load the old cached files.
+  Pages that hard-code `?v=N` on their own links (e.g. `FactorPaids.aspx`) should use `<%=Constants.Version%>` instead; if you
+  touch such a link, switch it over.
 - **Dates and numbers**:
   - Jalali dates are strings (`yyyy/MM/dd`). Times are `HH:mm`; the API rejects anything else and requires duration > 0 ending by midnight.
   - Normalize Persian/Arabic digits before sending: `convertPersianToEnglishNumbers` in main.js. Do not add another converter.
