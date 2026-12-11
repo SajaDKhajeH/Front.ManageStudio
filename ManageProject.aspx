@@ -1039,7 +1039,7 @@
         //    updateEmptyDropzoneState(sourceColumnElement);
         //    updateEmptyDropzoneState(targetColumnElement);
         //}
-        function onCardDrop(cardElement, sourceColumnElement, targetColumnElement) {
+        async function onCardDrop(cardElement, sourceColumnElement, targetColumnElement) {
             const targetStatus = targetColumnElement.dataset.status;
             const targetStatusFailed = targetColumnElement.dataset.failed;
             let projectId = $(cardElement).attr('data-id');
@@ -1743,5 +1743,6 @@
     <script src="assets/js/studio-v2/manage-project-v2.js?v=5"></script>
     <script src="assets/js/studio-v3/manage-project-filter-unified.js?v=3"></script>
     <script src="assets/js/studio-v3/mahya-kanban-mobile.js?v=2.0-execution" charset="utf-8"></script>
+    <script src="assets/js/studio-v3/manage-project-payment-refresh-v3.js?v=<%=Constants.Version%>"></script>
 </asp:Content>
 

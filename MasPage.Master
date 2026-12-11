@@ -5256,6 +5256,7 @@
                     }
                     toastr.success('سند پرداخت ذخیره شد', "موفق");
                     CloseModalPayFactor();
+                    try { window.dispatchEvent(new CustomEvent('studio:payment:saved', { detail: { familyId: Number(familyId) || 0, projectId: Number(projectId) || 0 } })); } catch (_) { }
                     if (location.href.includes("ManageInvoice")) {
                         loadTableDataFacotrs();
                     }
