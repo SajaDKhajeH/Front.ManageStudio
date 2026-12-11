@@ -21,8 +21,9 @@
 
   async function publicCall(method, route, data) {
     const base=String((w.StudioSurveyConfig||{}).publicApiBase||'').replace(/\/$/,'');
+    if(!base||!/^https?:\/\//i.test(base))throw new Error('Public API base not configured');
     const response=await fetch(base+route,{method,credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json','Accept':'application/json'},body:data===undefined?undefined:JSON.stringify(data)});
-    if(!response.ok)throw new Error('Survey public HTTP '+response.status);
+    if(!response.ok){let body=null;try{body=await response.json();}catch(_){}throw Object.assign(new Error('Survey public HTTP '+response.status),{status:response.status,code:body?.code});}
     return response.json();
   }
   w.StudioSurveyApi = {

@@ -1,1 +1,1 @@
-window.StudioSurveyConfig={demo:true,previewNav:false,basePath:'',publicApiBase:''};
+window.StudioSurveyConfig={demo:false,previewNav:false,basePath:'',publicApiBase:''};

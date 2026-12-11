@@ -31,6 +31,7 @@
     var sortLists = {};
     // True only if existing StudioSettings API explicitly supports the new boolean.
     var loyaltyFlagSupported = false;
+    var surveyFlagSupported = false;
     var paymentProfiles = [
         { key: 'depositPaymentDefaults', type: 'ssDepositPayType', account: 'ssDepositCashBank', clear: 'ssDepositClearDefaults', online: 'ssDepositOnline', inPerson: 'ssDepositInPerson' },
         { key: 'debtPaymentDefaults', type: 'ssDebtPayType', account: 'ssDebtCashBank', clear: 'ssDebtClearDefaults', online: 'ssDebtOnline', inPerson: 'ssDebtInPerson' }
@@ -348,6 +349,7 @@
                 lockScheduleLinkedTimeFields: byId('ssLockScheduleLinkedTimeFields').checked
             });
         }
+        if (surveyFlagSupported) result.surveyEnabled = !!byId('ssSurveyEnabled').checked;
         if (loyaltyFlagSupported && !demoLoyalty()) result.loyaltyClubEnabled = !!byId('ssLoyaltyEnabled').checked;
         return Object.assign({}, savedState, result, {
             financial: Object.assign({}, savedState.financial, result.financial),
@@ -398,6 +400,11 @@
                 : 'API فعلی فیلد loyaltyClubEnabled ندارد؛ فعال‌سازی واقعی تا توسعه بک‌اند در دسترس نیست.';
         }
         byId('ssLoyaltyEnabledLabel').textContent = byId('ssLoyaltyEnabled').checked ? 'فعال' : 'غیرفعال';
+        surveyFlagSupported = loaded && typeof settings.surveyEnabled === 'boolean';
+        byId('ssSurveyEnabled').checked = surveyFlagSupported && settings.surveyEnabled;
+        byId('ssSurveyEnabled').disabled = !surveyFlagSupported || busy;
+        byId('ssSurveySupportMessage').textContent = surveyFlagSupported ? 'با ذخیره تنظیمات، همین وضعیت در تنظیمات نظرسنجی نیز اعمال می‌شود.' : 'API تنظیمات هنوز فیلد surveyEnabled را تأیید نکرده است؛ این گزینه قابل تغییر نیست.';
+        updateSurveyLabel();
         updatePaymentProfilesUI(f);
         teamRoleDraft = null;
         updateNewSettingsUI(settings);
@@ -406,6 +413,11 @@
         renderOrder();
         updateToggleLabels();
         updateSaveStatus();
+    }
+    function updateSurveyLabel() {
+        var input = byId('ssSurveyEnabled');
+        byId('ssSurveyEnabledLabel').textContent = surveyFlagSupported ? (input.checked ? 'فعال' : 'غیرفعال') : 'در دسترس نیست';
+        input.closest('.ss-switch-row').classList.toggle('ss-off', !input.checked);
     }
     function updateToggleLabels() {
         var tax = byId('ssTaxEnabled').checked;
@@ -458,6 +470,7 @@
             [profile.type, profile.account, profile.clear].forEach(function (id) { byId(id).disabled = busy || !paymentFieldsEditable; });
             [profile.online, profile.inPerson].forEach(function (id) { byId(id).disabled = busy || !loaded || !paymentTabsSupported; });
         });
+        byId('ssSurveyEnabled').disabled = busy || !loaded || !surveyFlagSupported;
         byId('ssBookingMethod').disabled = busy || !bookingEditable;
         byId('ssShowMinimumPhotoCount').disabled = busy || !minimumPhotoEditable;
         byId('ssLockScheduleLinkedTimeFields').disabled = busy || !loaded || !projectTimeLockEditable;
@@ -551,6 +564,11 @@
                 throw new Error('سرور تنظیمات نمایش فیلد نوبت یا بخش‌های پروژه را تأیید نکرد؛ اطلاعات برگشتی نمایش داده شد.');
             }
             if (hasOwn(result.data, 'bookingMethods')) setBookingLookups(result.data);
+            if (surveyFlagSupported && data.surveyEnabled !== settings.surveyEnabled) {
+                savedState = clone(data); serverVersion = result.data.version == null ? null : result.data.version;
+                fillForm(savedState);
+                throw new Error('سرور وضعیت نظرسنجی را تأیید نکرد؛ اطلاعات برگشتی نمایش داده شد.');
+            }
             if (loyaltyFlagSupported && data.loyaltyClubEnabled !== settings.loyaltyClubEnabled) {
                 throw new Error('سرور تغییر فعال‌سازی باشگاه را تأیید نکرد؛ وضعیت را دوباره دریافت کنید.');
             }
@@ -571,6 +589,7 @@
         finally { busy = false; updateSaveStatus(); }
     }
     function onFieldChanged() {
+        updateSurveyLabel();
         updateToggleLabels();
         updateVisibilityLabels();
         updateProjectTimeLockLabel();
@@ -582,7 +601,7 @@
         loyaltyFeature().setDemoEnabled(byId('ssLoyaltyEnabled').checked);
         toast('حالت آزمایشی باشگاه تغییر کرد؛ داده واقعی تغییر نکرده است.');
     });
-    ['ssDepositAmount', 'ssTaxEnabled', 'ssTaxRate', 'ssDefaultDuration', 'ssRequireDeposit', 'ssLoyaltyEnabled'].forEach(function (id) {
+    ['ssDepositAmount', 'ssTaxEnabled', 'ssTaxRate', 'ssDefaultDuration', 'ssRequireDeposit', 'ssLoyaltyEnabled', 'ssSurveyEnabled'].forEach(function (id) {
         var el = byId(id); el.addEventListener('input', onFieldChanged); el.addEventListener('change', onFieldChanged);
     });
     paymentProfiles.forEach(function (profile) {
