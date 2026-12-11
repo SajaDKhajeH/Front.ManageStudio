@@ -62,15 +62,6 @@
 #sentSmsApp .ss-applied{min-height:40px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:8px 17px 11px;border-top:1px solid #f1f3f7}
 #sentSmsApp .ss-applied-empty{font-size:10px;color:#91a0b6}
 #sentSmsApp .ss-chip{padding:5px 9px;border-radius:7px;background:#edf1ff;color:#4658be;font-size:10px;font-weight:700}
-#sentSmsApp .ss-family-selector{display:flex;align-items:center;min-height:43px;gap:7px;padding:4px 6px;position:relative;background:#fff;border:1px solid #dce4ef;border-radius:9px;min-width:0;width:100%;margin:0!important}
-#sentSmsApp .ss-family-selector .family-display{flex:1;min-width:0;line-height:1.4;padding:6px 5px;border:0;background:transparent;color:#62728d;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:11px}
-#sentSmsApp .ss-family-selector .select-button{flex:none;min-width:70px;border:0;border-radius:7px;min-height:32px;padding:5px 12px;background:#edf1ff;color:#475bdd;font-size:11px;font-weight:800}
-#sentSmsApp .ss-family-selector .remove-family-btn{flex:none;border:0;background:transparent;padding:5px 8px;min-width:24px;color:#8c9bb6;box-shadow:none}
-#sentSmsApp .ss-family-selector .popup-box-family{position:absolute;top:calc(100% + 5px);right:0;left:0;min-width:230px;max-height:300px;overflow-y:auto;z-index:105;box-shadow:0 15px 30px #20355c20;border:1px solid #dce4f0;border-radius:9px;background:#fff;display:none;padding:9px}
-#sentSmsApp .ss-family-selector .search-container input{width:100%;min-height:37px;border:1px solid #e0e7f1;border-radius:7px;padding:7px 9px;text-align:right}
-#sentSmsApp .ss-family-selector ul.family-list{padding:0;margin:7px 0 0;list-style:none;max-height:230px;overflow-y:auto}
-#sentSmsApp .ss-family-selector ul.family-list li{padding:7px 9px;border-radius:6px;cursor:pointer}
-#sentSmsApp .ss-family-selector ul.family-list li:hover{background:#f2f5fd}
 #sentSmsApp .ss-list-header{padding:17px;display:flex;align-items:center;justify-content:space-between;gap:11px}
 #sentSmsApp .ss-total-pill{background:#edf1ff;color:var(--ss-blue);border-radius:40px;padding:6px 11px;white-space:nowrap;font-size:11px;font-weight:800}
 #sentSmsApp .ss-message{margin:0 17px 12px;padding:11px 12px;border-radius:9px;background:#eef4ff;color:#45659b;font-size:11px}
@@ -127,7 +118,7 @@
 @media(max-width:767px){#sentSmsApp .ss-table-scroller{display:none}#sentSmsApp .ss-filter-content{display:none}#sentSmsApp .ss-filter-content.is-open{display:block}#sentSmsApp .ss-header-meta{display:none}#sentSmsApp .ss-pagination>#nextPageBtn{order:2}#sentSmsApp .ss-pagination>#prevPageBtn{order:1}#sentSmsApp .ss-pagination-info{order:3}#sentSmsApp .ss-pagination .ss-page-size-label{order:4}}
 @media(min-width:768px){#sentSmsApp .ss-wrap{padding:22px 22px 45px;gap:17px}#sentSmsApp .ss-filter-content{display:block!important}#sentSmsApp .ss-filter-toggle{display:none}#sentSmsApp .ss-search-row{grid-template-columns:minmax(0,1fr) 170px}#sentSmsApp .ss-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#sentSmsApp .ss-filter-footer{flex-direction:row;align-items:center}#sentSmsApp .ss-check-row{width:min(350px,100%)}#sentSmsApp .ss-mobile-list{display:none}#sentSmsApp .ss-pagination{display:flex;justify-content:space-between}#sentSmsApp .ss-pagination-info{justify-content:center}#sentSmsApp .ss-pagination .ss-btn{min-width:94px}}
 @media(min-width:1150px){#sentSmsApp .ss-filter-grid{grid-template-columns:repeat(4,minmax(0,1fr))}#sentSmsApp .ss-wrap{padding:24px 30px 55px}#sentSmsApp h1{font-size:20px}}
-@media(max-width:380px){#sentSmsApp .ss-wrap{padding:11px 9px 28px}#sentSmsApp .ss-section-heading{padding:13px}#sentSmsApp .ss-filter-content{padding:12px}#sentSmsApp .ss-family-selector .select-button{min-width:58px;padding-inline:7px}#sentSmsApp .ss-pagination{padding:12px}#sentSmsApp .ss-page-header p{font-size:10px}}
+@media(max-width:380px){#sentSmsApp .ss-wrap{padding:11px 9px 28px}#sentSmsApp .ss-section-heading{padding:13px}#sentSmsApp .ss-filter-content{padding:12px}#sentSmsApp .ss-pagination{padding:12px}#sentSmsApp .ss-page-header p{font-size:10px}}
 @media(prefers-reduced-motion:reduce){#sentSmsApp *,#sentSmsApp *::before,#sentSmsApp *::after{animation:none!important;transition:none!important}}
 
 /* Keep this view contained within the existing master-page grid. */
@@ -184,3 +175,26 @@
  #sentSmsApp .ss-table .ss-row-status { flex-wrap:wrap; }
  #sentSmsApp .ss-table > thead > tr > th:nth-child(6) { min-width:130px!important; }
 }
+
+/* Customer selector (same component as ManageProject) + retry-all dialog */
+#sentSmsApp .ss-family-field .family-selector-container{width:100%;margin:0;position:relative}
+#sentSmsApp .ss-list-header-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#sentSmsApp .ss-btn-warn{color:#8a5a06;background:#fff7e6;border-color:#f3dba6}
+#sentSmsApp .ss-btn-warn:hover:not(:disabled){background:#ffefc9}
+#sentSmsApp .ss-btn-warn svg{width:16px;height:16px}
+#sentSmsApp .ss-modal{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(20,32,56,.45)}
+#sentSmsApp .ss-modal[hidden]{display:none}
+#sentSmsApp .ss-modal-box{background:#fff;border-radius:16px;max-width:520px;width:100%;max-height:90vh;overflow:auto;padding:20px;box-shadow:0 20px 50px rgba(20,32,56,.25)}
+#sentSmsApp .ss-modal-box h3{font-size:15px;font-weight:800;color:#1b2c4d;margin:0 0 12px}
+#sentSmsApp .ss-modal-body{font-size:12px;color:#33435f;line-height:2}
+#sentSmsApp .ss-sum-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:8px 0}
+#sentSmsApp .ss-sum-item{background:#f5f8ff;border:1px solid #e4eafd;border-radius:10px;padding:8px 10px}
+#sentSmsApp .ss-sum-item span{display:block;font-size:10px;color:#8290aa}
+#sentSmsApp .ss-sum-item strong{font-size:14px;color:#1b2c4d}
+#sentSmsApp .ss-sum-list{margin:6px 0 0;padding:0;list-style:none;font-size:11px}
+#sentSmsApp .ss-sum-list li{padding:4px 0;border-bottom:1px dashed #e2e8f3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sentSmsApp .ss-sum-note{font-size:11px;color:#c98512;margin-top:6px}
+#sentSmsApp .ss-sum-error{color:#dc4760}
+#sentSmsApp .ss-modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+#sentSmsApp .ss-selection-actions{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:767px){#sentSmsApp .ss-selection-actions{flex-direction:column}}

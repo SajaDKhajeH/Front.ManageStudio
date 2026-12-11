@@ -1,6 +1,6 @@
 ﻿<%@ Page Title="" Language="C#" MasterPageFile="~/MasPage.Master" AutoEventWireup="true" CodePage="65001"  %>
 <asp:Content ID="Content1" ContentPlaceHolderID="Head" runat="Server">
-    <link rel="stylesheet" href="assets/css/studio-v3/sent-sms-v3.css?v=4.2" />
+    <link rel="stylesheet" href="assets/css/studio-v3/sent-sms-v3.css?v=<%=Constants.Version%>" />
 </asp:Content>
 
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="Server">
@@ -65,14 +65,23 @@
                             </div>
                         </div>
                         <div class="ss-field ss-family-field">
-                            <label>مشتری</label>
-                            <%-- ساختار و همه IDهای انتخاب مشتری مطابق صفحه اصلی حفظ شده‌اند --%>
-                            <div class="family-selector-container ss-family-selector" id="div_selector_family" data-allow-create="false">
-                                <div class="family-display" id="selector_familyDisplay">انتخاب مشتری</div>
-                                <button type="button" class="select-button" id="selector_familyButton">انتخاب</button>
+                            <label for="selector_familyDisplay">مشتری</label>
+                            <%-- همان ساختار انتخاب مشتری در ManageProject.aspx (جستجو با نام یا موبایل + Enter) --%>
+                            <div class="family-selector-container" id="div_selector_family" data-allow-create="false">
+                                <div class="family-search-row">
+                                    <input type="text" id="selector_familyDisplay" class="form-control"
+                                        placeholder="نام یا شماره موبایل مشتری را بنویسید و Enter را بزنید"
+                                        autocomplete="off" enterkeyhint="search"
+                                        aria-controls="selector_familyList" aria-autocomplete="list"
+                                        aria-label="نام یا شماره موبایل مشتری" />
+                                    <button type="button" id="selector_familySearchButton" class="family-search-button"
+                                        aria-label="جستجوی مشتری" title="جستجوی مشتری">
+                                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                                        <span>جستجو</span>
+                                    </button>
+                                </div>
                                 <button type="button" class="btn remove-family-btn" id="selector_familyRemoveButton" aria-label="حذف مشتری انتخاب‌شده"><i class="fas fa-times" aria-hidden="true"></i></button>
                                 <div class="popup-box-family" id="selector_familypopupBox">
-                                    <div class="search-container"><input type="text" placeholder="جستجوی مشتری..." id="selector_familysearchBox" autocomplete="off" /></div>
                                     <ul class="family-list" id="selector_familyList"></ul>
                                 </div>
                             </div>
@@ -96,7 +105,13 @@
             <section class="ss-panel ss-list-panel" aria-labelledby="ssListTitle">
                 <div class="ss-list-header">
                     <div><h2 id="ssListTitle">فهرست پیامک‌ها</h2><p>شماره گیرنده، متن، وضعیت ارسال و زمان‌بندی پیامک‌ها</p></div>
-                    <span class="ss-total-pill"><span id="ssHeaderCount">۰</span> پیامک</span>
+                    <div class="ss-list-header-actions">
+                        <button type="button" class="ss-btn ss-btn-warn" id="ssRetryAll">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/></svg>
+                            تلاش مجدد همه پیامک‌های ناموفق
+                        </button>
+                        <span class="ss-total-pill"><span id="ssHeaderCount">۰</span> پیامک</span>
+                    </div>
                 </div>
                 <div class="ss-selection-bar" id="ssSelectionBar">
                     <div class="ss-selection-info">
@@ -104,10 +119,16 @@
                         <span class="ss-selection-count" aria-live="polite"><b id="ssSelectedCount">۰</b> پیامک انتخاب شده</span>
                         <small>فقط پیامک‌های خطادار و ارسال‌نشده قابل حذف هستند.</small>
                     </div>
+                    <div class="ss-selection-actions">
+                    <button type="button" class="ss-btn ss-btn-warn" id="ssRetrySelected" disabled>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/></svg>
+                        تلاش مجدد انتخاب‌شده‌ها
+                    </button>
                     <button type="button" class="ss-btn ss-btn-danger" id="ssDeleteSelected" disabled>
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5"/></svg>
                         حذف انتخاب‌شده‌ها
                     </button>
+                    </div>
                 </div>
                 <div id="ssDeleteFeedback" class="ss-message" role="status" aria-live="polite" hidden></div>
                 <div id="ssMessage" class="ss-message" role="status" aria-live="polite" hidden></div>
@@ -141,6 +162,17 @@
                     <button type="button" id="nextPageBtn" class="ss-btn ss-btn-light">صفحه بعد</button>
                 </div>
             </section>
+
+            <div class="ss-modal" id="ssRetryModal" role="dialog" aria-modal="true" aria-labelledby="ssRetryTitle" hidden>
+                <div class="ss-modal-box">
+                    <h3 id="ssRetryTitle">تلاش مجدد پیامک‌های ناموفق</h3>
+                    <div id="ssRetryBody" class="ss-modal-body" aria-live="polite"></div>
+                    <div class="ss-modal-actions">
+                        <button type="button" class="ss-btn ss-btn-light" id="ssRetryCancel">بستن</button>
+                        <button type="button" class="ss-btn ss-btn-primary" id="ssRetryConfirm" disabled>ارسال مجدد</button>
+                    </div>
+                </div>
+            </div>
         </main>
     </div>
     </div>
@@ -148,5 +180,5 @@
 
 <asp:Content ID="Content3" ContentPlaceHolderID="End" runat="Server">
     <script src="assets/js/users/forcmb.js"></script>
-    <script src="assets/js/studio-v3/sent-sms-v3.js?v=4.2"charset="utf-8"></script>
+    <script src="assets/js/studio-v3/sent-sms-v3.js?v=<%=Constants.Version%>" charset="utf-8"></script>
 </asp:Content>
