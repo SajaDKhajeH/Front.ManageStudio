@@ -1134,9 +1134,8 @@
             let title = 'دریافت وجه از ' + familyTitle;
             ajaxGet('/Setting/DefaultDepositAmount', function (defaultDepositAmount) {
                 showModalBeiane(familyId, a.projectId, 0, defaultDepositAmount, title, scheduleId, true, function () {
-                    setTimeout(function () {
-                        window.location.reload();
-                    }, 59);
+                    // بدون رفرش صفحه تا سالن و روز انتخاب‌شده حفظ شود
+                    Promise.resolve(showSchedulesAsync()).catch(function () { /* تازه‌سازی ناموفق؛ کاربر می‌تواند دوباره تلاش کند */ });
                 });
 
             });
