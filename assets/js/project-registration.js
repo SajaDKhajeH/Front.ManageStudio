@@ -30,6 +30,11 @@ let prefillDuration = null;
 let prefillFamilyId = '';
 let prefillLocationId = 0;
 let prefillHallId = 0;
+// Studio setting "lock schedule-linked time fields": true | false | null (not resolved — treated as locked, never as off).
+let scheduleLockSetting = null;
+// The appointment prefill (?scheduleId=) is verified from the API; only the first time created from it is appointment-derived.
+let prefillScheduleLinked = false;
+const SCHEDULE_LOCK_NOTE = 'این تایم به نوبت متصل است و اطلاعات زمانی آن طبق تنظیمات مجموعه قابل ویرایش نیست.';
 
 // ===== مدیریت کلیدهای میانبر =====
 document.addEventListener('DOMContentLoaded', async function () {
@@ -194,6 +199,8 @@ function addNewProjectTime() {
         locationId: prefillLocationId || '',
         hallId: prefillHallId || '',
         duration: prefillDuration,
+        scheduleLinked: prefillScheduleLinked, // only the time built from the verified appointment prefill
+        scheduleLinkId: prefillScheduleLinked ? Number(scheduleId) : null,
         description: '',
         team: [],          // [{beneficiary:{id,title}, role:{id,title}, fee, desc}]
         equipments: [],     // [{equipment:{id,title}, cost, desc}]
@@ -205,6 +212,7 @@ function addNewProjectTime() {
     prefillDate = '';
     prefillTime = '';
     prefillDuration = null;
+    prefillScheduleLinked = false;
     window.MahyaExecutionTeam?.initNew(time);
     projectTimes.push(time);
     renderProjectTime(time);
@@ -301,6 +309,7 @@ function renderProjectTime(timeData, expanded = true) {
                                oninput="updateTimeData('${cid}', 'duration', this.value); updateTimeSummary()" />
                     </div>
                 </div>
+                <div class="time-lock-note" id="timeLockNote_${cid}" role="note" hidden><i class="fas fa-lock"></i><span></span></div>
             </div>
             
             <!-- بخش‌های تکمیلی -->
@@ -478,7 +487,10 @@ function renderProjectTime(timeData, expanded = true) {
     container.appendChild(timeCard);
 
     fillLocationSelect(cid);
-    initDatepicker(`#time_date_${cid}`);
+    if (!isScheduleLockedTime(timeData)) {
+        initDatepicker(`#time_date_${cid}`);
+        document.getElementById(`time_date_${cid}`).dataset.dpReady = '1';
+    }
     initDatepicker(`#photoDeliveryDate_${cid}`);
     initDatepicker(`#albumDeliveryDate_${cid}`);
     $(`#time_date_${cid}`).val(timeData.date);
@@ -493,8 +505,89 @@ function renderProjectTime(timeData, expanded = true) {
     renderVideos(cid);
     renderEquipments(cid);
     updateTimeHeader(cid);
+    applyScheduleLock(cid);
     // Keep all controls initialized and their values intact before collapsing.
     setMainTimeCardExpanded(cid, expanded);
+}
+
+// ===== Lock of appointment-linked time fields (the server enforces the same rule) =====
+function isScheduleLockedTime(t) {
+    return !!(t && t.scheduleLinked) && scheduleLockSetting !== false;
+}
+
+function applyScheduleLock(cid) {
+    const t = getTime(cid);
+    if (!t) return;
+    const locked = isScheduleLockedTime(t);
+    const dateEl = document.getElementById(`time_date_${cid}`);
+    ['date', 'time', 'duration'].forEach(name => {
+        const el = document.getElementById(`time_${name}_${cid}`);
+        if (el) el.readOnly = locked;
+    });
+    ['location', 'hall'].forEach(name => {
+        const el = document.getElementById(`time_${name}_${cid}`);
+        if (el) el.disabled = locked; // a disabled select still reports its value
+    });
+    if (dateEl) {
+        dateEl.classList.toggle('datepicker', !locked);
+        dateEl.classList.toggle('selectedDateWithoutInitialValue', !locked);
+        if (!locked && !dateEl.dataset.dpReady) {
+            initDatepicker(`#time_date_${cid}`);
+            dateEl.dataset.dpReady = '1';
+        }
+    }
+    const note = document.getElementById(`timeLockNote_${cid}`);
+    if (note) {
+        note.hidden = !locked;
+        note.querySelector('span').textContent = SCHEDULE_LOCK_NOTE;
+    }
+    const remove = document.querySelector(`#timeCard_${cid} .time-card-actions .btn-danger`);
+    if (remove) {
+        remove.disabled = locked;
+        remove.title = locked ? 'تایم متصل به نوبت طبق تنظیمات مجموعه قابل حذف نیست' : 'حذف تایم';
+    }
+    updateScheduleLockBanner();
+}
+
+function applyAllScheduleLocks() {
+    projectTimes.forEach(t => applyScheduleLock(t.clientId));
+    updateScheduleLockBanner();
+}
+
+// Setting unresolved: linked times stay locked and the user can retry; it is never treated as "off".
+function updateScheduleLockBanner() {
+    const container = document.getElementById('projectTimesContainer');
+    if (!container) return;
+    let banner = document.getElementById('scheduleLockBanner');
+    const needed = scheduleLockSetting === null && projectTimes.some(t => t.scheduleLinked);
+    if (!needed) {
+        if (banner) banner.hidden = true;
+        return;
+    }
+    if (!banner) {
+        banner = document.createElement('div');
+        banner.id = 'scheduleLockBanner';
+        banner.className = 'time-lock-banner';
+        banner.setAttribute('role', 'status');
+        const text = document.createElement('span');
+        text.textContent = 'تنظیمات قفل تایم‌های متصل به نوبت دریافت نشد؛ تا برقراری ارتباط، اطلاعات زمانی این تایم‌ها قفل می‌ماند.';
+        const retry = document.createElement('button');
+        retry.type = 'button';
+        retry.className = 'btn btn-sm btn-light';
+        retry.textContent = 'تلاش مجدد';
+        retry.addEventListener('click', () => refreshScheduleLockSetting());
+        banner.append(text, retry);
+        container.parentNode.insertBefore(banner, container);
+    }
+    banner.hidden = false;
+}
+
+async function refreshScheduleLockSetting() {
+    const defaults = await getFormDefaultsAsync();
+    scheduleLockSetting = defaults && typeof defaults.lockScheduleLinkedTimeFields === 'boolean'
+        ? defaults.lockScheduleLinkedTimeFields : null;
+    applyAllScheduleLocks();
+    return scheduleLockSetting;
 }
 
 // Settings.aspx display preference: hidden sections stay in the DOM (they are filled and read as usual), so their data
@@ -1305,6 +1398,8 @@ function saveProject() {
             }
         } else {
             showNotification('error', (res && res.message) || 'خطا در ذخیره پروژه');
+            // Rejected by the lock rule: re-read the setting; the unsaved edits stay in the form.
+            if (res && /تنظیمات مجموعه|تنظیمات قفل/.test(res.message || '')) refreshScheduleLockSetting();
         }
     }, function (err) {
         showNotification('error', 'خطا در ذخیره پروژه');
@@ -1365,6 +1460,9 @@ function buildPayload(typeIds, familyId, code) {
         isForce: $('#urgentCheckbox').is(':checked'),
         projectTimes: projectTimes.map(t => ({
             id: t.id,
+            // Informational for the draft restore; the API ignores both and uses its persisted link.
+            isScheduleLinked: !!t.scheduleLinked,
+            scheduleId: t.scheduleLinkId || null,
             date: t.date,
             time: t.time,
             location: t.locationId ? { id: Number(t.locationId), title: '' } : null,
@@ -2149,6 +2247,8 @@ async function loadInitialDataAsync() {
     try {
         const formDefaults = await getFormDefaultsAsync();
         window.MahyaExecutionTeam?.configure(formDefaults);
+        scheduleLockSetting = formDefaults && typeof formDefaults.lockScheduleLinkedTimeFields === 'boolean'
+            ? formDefaults.lockScheduleLinkedTimeFields : null;
         const visible = (formDefaults && formDefaults.visibleTimeSections) || {};
         hiddenTimeSections = Object.keys(visible).filter(name => visible[name] === false);
         const order = formDefaults && formDefaults.teamRoleOrder;
@@ -2285,6 +2385,7 @@ async function loadScheduleInfoForPrefillProjectTimeAsync(scheduleId) {
             prefillFamilyId = schedule.familyId;
             prefillLocationId = schedule.location?.id;
             prefillHallId = schedule.hall?.id;
+            prefillScheduleLinked = !!(schedule.location?.id && schedule.hall?.id && schedule.id == scheduleId);
         }
     });
 }
@@ -2765,6 +2866,8 @@ function fillProjectFields(d) {
         const time = {
             clientId,
             id: pt.id,
+            scheduleLinked: pt.isScheduleLinked === true && !!pt.scheduleId, // persisted per-time link from the API
+            scheduleLinkId: pt.scheduleId || null,
             date: pt.date || '',
             time: pt.time || '',
             locationId: pt.location?.id ? String(pt.location.id) : '',
