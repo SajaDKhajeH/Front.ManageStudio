@@ -1030,7 +1030,7 @@
 
         }
 
-        //function onCardDrop(cardElement, sourceColumnElement, targetColumnElement) {
+        //async function onCardDrop(cardElement, sourceColumnElement, targetColumnElement) {
         //    // انتقال کارت به ستون جدید
         //    const targetList = targetColumnElement.querySelector(".project-list");
         //    targetList.appendChild(cardElement);
@@ -1075,6 +1075,12 @@
                 };
 
                 let route = '/Project/ChangeStatus';
+                try {
+                    if (!window.MahyaExecutionCommon) throw new Error('سرویس تأیید مسئولیت در دسترس نیست.');
+                    const prepared = await window.MahyaExecutionCommon.prepareTransition(changeProjectStatusCommand);
+                    if (!prepared) { failedAction(); return; }
+                    changeProjectStatusCommand = prepared;
+                } catch(e) { window.MahyaExecutionCommon?.showError(e); failedAction(); return; }
                 ajaxAuthCall('PATCH', route, changeProjectStatusCommand, function (res) {
                     if (!res.success) {
                         ShowError(res.message);
@@ -1736,6 +1742,6 @@
 
     <script src="assets/js/studio-v2/manage-project-v2.js?v=5"></script>
     <script src="assets/js/studio-v3/manage-project-filter-unified.js?v=3"></script>
-    <script src="assets/js/studio-v3/mahya-kanban-mobile.js?v=1.0" charset="utf-8"></script>
+    <script src="assets/js/studio-v3/mahya-kanban-mobile.js?v=2.0-execution" charset="utf-8"></script>
 </asp:Content>
 

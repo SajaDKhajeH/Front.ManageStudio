@@ -283,6 +283,7 @@
       await openModalTurn(op.kind==='move'?a.id:0,x.time,x.date,String(x.type||''),a.note||'',a.photographerId||0,a.duration,x.hallId,op.kind==='move'?(a.projectId||0):0,a.familyId,false,null,false,null,!!a.requiredGetDeposit,a);
       if(x.cancelled||modalSession!==x)return;
       by('header_modalSetRequest').textContent=op.kind==='move'?'تأیید انتقال نوبت':'ثبت نوبت مشابه';
+      if(op.kind==='move'&&by('erReservation')){by('erReservation').disabled=true;if(by('erReservationHint'))by('erReservationHint').textContent='مسئول رزرواسیون نوبت قبلی در انتقال حفظ می‌شود.';}
       by('turn_Date').value=x.date;by('turn_Date').readOnly=true;by('turn_Date').disabled=true;
       by('turn_Time').value=x.time;by('turn_Time').readOnly=true;by('turn_Time').disabled=true;
       by('turn_Type').value=String(x.type||'');
@@ -314,6 +315,7 @@
       if(!available(x.time,duration,shifts,appts,move?a.id:null))throw new Error('مقصد دیگر برای این مدت آزاد نیست. مدت را اصلاح کنید یا مقصد دیگری انتخاب کنید.');
       const command={id:move?a.id:0,date:x.date,time:x.time,duration,desc:by('turn_desc').value,familyId:a.familyId,hallId:x.hallId,photoTopicId:type,projectId:move?(a.projectId||null):null,requiredGetDeposit:move?!!a.requiredGetDeposit:by('turn_RequiredGetDeposit').checked};
       turnAppendExtraFields(command);
+      if(move) delete command.reservationPersonnelId; // transfer is not a new reservation activity
       const res=await ajaxAuthCall(move?'PUT':'POST',move?'/Schedule/Update':'/Schedule/Create',command);
       if(!res?.success)throw new Error(res?.message||'ثبت توسط سرور انجام نشد.');
       x.committed=true;

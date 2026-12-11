@@ -7,7 +7,7 @@
  <main id="srApp" class="sr-app" dir="rtl" data-mode="live" aria-label="گزارش‌های مدیریتی آتلیه">
    <div class="sr-header">
      <div class="sr-header-brand"><span class="sr-icon-bubble sr-main-logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V8m5 11V5m5 14v-7m5 7V3" stroke-linecap="round"/><path d="M3 3h3m3 0h3m3 0h3" opacity=".5"/></svg></span><div><div class="sr-eyebrow">STUDIO INSIGHTS <span class="sr-dot"></span> مرکز تحلیل عملکرد</div><h1>گزارش‌های مدیریتی</h1><p>تصمیم‌های بهتر با تصویری روشن از عملکرد آتلیه</p></div></div>
-     <div class="sr-header-actions"><span class="sr-data-badge" id="srDataBadge">وضعیت داده: در حال بررسی</span><button class="sr-btn sr-btn-light" type="button" id="srPrintButton"><span class="sr-ico" data-symbol="print"></span> چاپ گزارش</button><button class="sr-btn sr-btn-main" type="button" id="srExportTop"><span class="sr-ico" data-symbol="download"></span> خروجی اکسل</button></div>
+     <div class="sr-header-actions"><a class="sr-btn sr-btn-light" href="<%= ResolveUrl("~/PersonnelPerformance.aspx") %>" data-er-cap="canViewPerformance" hidden>گزارش عملکرد پرسنل</a><span class="sr-data-badge" id="srDataBadge">وضعیت داده: در حال بررسی</span><button class="sr-btn sr-btn-light" type="button" id="srPrintButton"><span class="sr-ico" data-symbol="print"></span> چاپ گزارش</button><button class="sr-btn sr-btn-main" type="button" id="srExportTop"><span class="sr-ico" data-symbol="download"></span> خروجی اکسل</button></div>
    </div>
    <div class="sr-workspace">
      <aside class="sr-side" aria-label="دسته‌بندی گزارش‌ها"><div class="sr-side-head"><div class="sr-side-mark">R</div><div><strong>مرکز گزارش‌ها</strong><span>گزارش مورد نظر را انتخاب کنید</span></div></div><nav id="srNavigation" class="sr-navigation"></nav><div class="sr-side-footer"><span class="sr-ico" data-symbol="shield"></span><span>نمایش گزارش‌ها بر اساس دسترسی کاربر</span></div></aside>
@@ -38,4 +38,5 @@
  <script src="assets/js/studio-v3/studio-reports-config-v1.js?v=2.0.0"></script>
  <script src="assets/js/studio-v3/studio-reports-api-v1.js?v=1"></script>
  <script src="assets/js/studio-v3/studio-reports-v1.js?v=2.1.0"></script>
+<script src="<%= ResolveUrl("~/assets/js/studio-v3/execution-workspace-v2.js") %>?v=2.0"></script>
 </asp:Content>
