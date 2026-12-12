@@ -9,6 +9,6 @@
 <asp:Content ID="AlertSettingsScripts" ContentPlaceHolderID="End" runat="server">
 <script src="<%= ResolveUrl("~/assets/js/alerts/alert-config.js") %>?v=2.0"></script>
 <script src="<%= ResolveUrl("~/assets/js/alerts/alert-api.js") %>?v=2.0"></script>
-<script src="<%= ResolveUrl("~/assets/js/alerts/alert-engine.js") %>?v=2.2-settings"></script>
-<script src="<%= ResolveUrl("~/assets/js/alerts/alert-app.js") %>?v=2.2-settings"></script>
+<script src="<%= ResolveUrl("~/assets/js/alerts/alert-engine.js") %>?v=2.1-execution"></script>
+<script src="<%= ResolveUrl("~/assets/js/alerts/alert-app.js") %>?v=2.3-settings"></script>
 </asp:Content>
