@@ -1,6 +1,6 @@
 ﻿<%@ Page Title="بدهکاران و بستانکاران" Language="C#" MasterPageFile="~/MasPage.Master" AutoEventWireup="true" ResponseEncoding="utf-8" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="Head" runat="server">
-    <link rel="stylesheet" href="<%= ResolveUrl("~/assets/css/studio-v3/customer-balances-v1.css") %>?v=1" />
+    <link rel="stylesheet" href="<%= ResolveUrl("~/assets/css/studio-v3/customer-balances-v1.css") %>?v=<%=Constants.Version%>" />
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
 <div class="post d-flex flex-column-fluid" id="kt_post"><div id="kt_content_container" class="container-fluid">
@@ -51,5 +51,5 @@
 </div></div>
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="End" runat="server">
-    <script src="<%= ResolveUrl("~/assets/js/studio-v3/customer-balances-v1.js") %>?v=1"></script>
+    <script src="<%= ResolveUrl("~/assets/js/studio-v3/customer-balances-v1.js") %>?v=<%=Constants.Version%>"></script>
 </asp:Content>

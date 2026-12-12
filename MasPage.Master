@@ -3693,6 +3693,7 @@
         }
     </style>
     <link rel="stylesheet" href="<%= ResolveUrl("~/assets/css/studio-v3/execution-workspace-v2.css") %>?v=2.0" />
+    <link rel="stylesheet" href="<%= ResolveUrl("~/assets/css/studio-v3/release-notes-modal.css") %>?v=<%=Constants.Version%>" />
 </head>
 <body id="kt_body" class="header-fixed header-tablet-and-mobile-fixed aside-enabled aside-fixed">
     <!--begin::Main-->
@@ -3759,36 +3760,53 @@
 
                             </div>
                             <div class="d-flex align-items-center flex-shrink-0 studio-header-actions">
-                                <div id="divAdminActions" class="d-flex align-items-center flex-shrink-0 studio-header-actions-bar">
-                                    <button hidden="hidden" class="btn btn-success me-2" onclick="exportExcel(this)" id="exportData">خروجی اکسل</button>
-
-
-
-                                    <button id="btnTracking" hidden="hidden" class="btn btn-warning me-2" id="btnFollowup">
-                                        <i class="fas fa-tasks me-1"></i>پیگیری
+                                <%-- Header actions V5: one "create" dropdown (primary), then a compact tool strip. Original element IDs/handlers are kept. --%>
+                                <div id="divAdminActions" class="dropdown flex-shrink-0 studio-header-actions-bar">
+                                    <button hidden="hidden" type="button" class="btn btn-primary studio-create-toggle" id="btnHeaderCreate" data-bs-toggle="dropdown" data-bs-offset="0,8" aria-expanded="false" aria-haspopup="true" aria-label="ایجاد مورد جدید" title="ایجاد مورد جدید">
+                                        <i class="fas fa-plus studio-create-icon" aria-hidden="true"></i><span class="studio-create-plus" aria-hidden="true">+</span><span class="studio-create-label">ایجاد جدید</span><i class="fas fa-chevron-down studio-create-caret" aria-hidden="true"></i>
                                     </button>
-                                    <button hidden="hidden" class="btn btn-primary me-2" onclick="GoToAddEditProject()" id="gotoFactor">ثبت پروژه</button>
-                                    <button hidden="hidden" class="btn btn-primary open-modal-btn" onclick="ResetFeildsFamily()" data-bs-toggle="modal" data-bs-target="#modal_addedit_family" id="Btn_AddRequest">
-                                        ثبت مشتری
-                                    </button>
-                                    <button class="btn btn-primary open-modal-btn" id="btnEditRequestModal" data-bs-toggle="modal" data-bs-target="#appointmentModal" style="display: none">
-                                        ویرایش درخواست
-                                    </button>
+                                    <ul class="dropdown-menu studio-header-menu studio-create-menu" aria-labelledby="btnHeaderCreate">
+                                        <li class="studio-menu-caption">ایجاد سریع</li>
+                                        <li>
+                                            <button hidden="hidden" type="button" class="dropdown-item studio-menu-item" onclick="ResetFeildsFamily()" data-bs-toggle="modal" data-bs-target="#modal_addedit_family" id="Btn_AddRequest">
+                                                <span class="studio-menu-icon tone-blue"><i class="fas fa-user-plus" aria-hidden="true"></i></span>
+                                                <span class="studio-menu-text"><strong>ثبت مشتری</strong><small>افزودن مشتری جدید</small></span>
+                                            </button>
+                                        </li>
+                                        <li>
+                                            <button hidden="hidden" type="button" class="dropdown-item studio-menu-item" onclick="GoToAddEditProject()" id="gotoFactor">
+                                                <span class="studio-menu-icon tone-green"><i class="fas fa-folder-plus" aria-hidden="true"></i></span>
+                                                <span class="studio-menu-text"><strong>ثبت پروژه</strong><small>ایجاد پروژه برای مشتری</small></span>
+                                            </button>
+                                        </li>
+                                        <li>
+                                            <button hidden="hidden" type="button" class="dropdown-item studio-menu-item" id="btnTracking">
+                                                <span class="studio-menu-icon tone-amber"><i class="fas fa-tasks" aria-hidden="true"></i></span>
+                                                <span class="studio-menu-text"><strong>ثبت پیگیری</strong><small>پیگیری جدید برای مشتری</small></span>
+                                            </button>
+                                        </li>
+                                    </ul>
+                                    <%-- Programmatic trigger only (Dashboard clicks it); never shown. --%>
+                                    <button type="button" class="btn btn-primary open-modal-btn" id="btnEditRequestModal" data-bs-toggle="modal" data-bs-target="#appointmentModal" style="display: none" tabindex="-1" aria-hidden="true">ویرایش درخواست</button>
                                 </div>
-                                <div class="d-flex align-items-center ms-1 ms-lg-3 studio-header-tools">
-                                    <button type="button" class="btn btn-sm btn-light-primary me-2 mahya-header-help" id="mahyaPageHelp" title="راهنمای این صفحه" aria-label="راهنمای این صفحه"><i class="fas fa-question-circle" aria-hidden="true"></i><span>راهنما</span></button>
-                                    <a class="btn btn-icon btn-light-primary position-relative me-2" id="mahyaAlertLink" href="<%= ResolveUrl("~/AlertCenter.aspx") %>" title="مرکز هشدارهای هوشمند" aria-label="مرکز هشدارهای هوشمند" hidden><i class="fas fa-exclamation-circle" aria-hidden="true"></i><span id="mahyaAlertBadge" class="badge badge-circle badge-danger position-absolute top-0 start-100 translate-middle fs-9" hidden></span></a>
-                                    <a class="btn btn-icon btn-light-primary position-relative me-2" id="releaseNotesLink" href="<%= ResolveUrl("~/ReleaseNotes.aspx") %>" title="تازه‌های سامانه" aria-label="تازه‌های سامانه"><i class="fas fa-bullhorn" aria-hidden="true"></i><span id="releaseNotesDot" class="position-absolute top-0 start-100 translate-middle p-1 bg-danger rounded-circle" hidden></span></a>
-                                    <button class="btn btn-icon btn-secondary position-relative me-2" id="btnMyFollowups" onclick="openMyFollowupsModal()" title="پیگیری‌های من">
-                                        <i class="fas fa-bell"></i>
+                                <div class="d-flex align-items-center studio-header-tools">
+                                    <span class="studio-header-divider" aria-hidden="true"></span>
+                                    <button type="button" class="btn btn-icon studio-hbtn mahya-header-help" id="mahyaPageHelp" title="راهنمای این صفحه" aria-label="راهنمای این صفحه"><i class="fas fa-question-circle" aria-hidden="true"></i><span>راهنما</span></button>
+                                    <a class="btn btn-icon studio-hbtn position-relative" id="mahyaAlertLink" href="<%= ResolveUrl("~/AlertCenter.aspx") %>" title="مرکز هشدارهای هوشمند" aria-label="مرکز هشدارهای هوشمند" hidden><i class="fas fa-exclamation-circle" aria-hidden="true"></i><span id="mahyaAlertBadge" class="badge badge-circle badge-danger position-absolute top-0 start-100 translate-middle fs-9" hidden></span></a>
+                                    <a class="btn btn-icon studio-hbtn position-relative studio-hbtn-release" id="releaseNotesLink" href="<%= ResolveUrl("~/ReleaseNotes.aspx") %>" title="به‌روزرسانی‌های سامانه" aria-label="به‌روزرسانی‌های سامانه"><i class="fas fa-bullhorn" aria-hidden="true"></i><span id="releaseNotesDot" class="position-absolute top-0 start-100 translate-middle p-1 bg-danger rounded-circle" hidden></span></a>
+                                    <button type="button" class="btn btn-icon studio-hbtn position-relative" id="btnMyFollowups" onclick="openMyFollowupsModal()" title="پیگیری‌های من" aria-label="پیگیری‌های من">
+                                        <i class="fas fa-bell" aria-hidden="true"></i>
                                         <span id="myFuBadge" class="badge badge-circle badge-danger position-absolute top-0 start-100 translate-middle fs-9" style="display: none;">0</span>
                                     </button>
                                     <div class="dropdown">
-                                        <button class="btn btn-secondary dropdown-toggle" type="button" id="userMenuButton" data-bs-toggle="dropdown" aria-expanded="false">
-                                            <i class="fas fa-user-cog"></i>
+                                        <button class="btn studio-hbtn studio-user-toggle" type="button" id="userMenuButton" data-bs-toggle="dropdown" data-bs-offset="0,8" aria-expanded="false" aria-label="منوی کاربر" title="منوی کاربر">
+                                            <i class="fas fa-user-circle" aria-hidden="true"></i><i class="fas fa-chevron-down studio-user-caret" aria-hidden="true"></i>
                                         </button>
-                                        <ul id="menuProfile" class="dropdown-menu dropdown-menu-end" aria-labelledby="userMenuButton">
-
+                                        <ul id="menuProfile" class="dropdown-menu dropdown-menu-end studio-header-menu" aria-labelledby="userMenuButton">
+                                            <li class="studio-menu-only-sm"><a class="dropdown-item d-flex align-items-center" href="#" onclick="document.getElementById('mahyaPageHelp').click();return false;"><i class="fas fa-question-circle me-2"></i>راهنمای این صفحه</a></li>
+                                            <li class="studio-menu-only-sm"><a class="dropdown-item d-flex align-items-center" href="<%= ResolveUrl("~/ReleaseNotes.aspx") %>"><i class="fas fa-bullhorn me-2"></i>به‌روزرسانی‌های سامانه</a></li>
+                                            <li id="exportDataItem" hidden="hidden"><a hidden="hidden" href="#" class="dropdown-item d-flex align-items-center" onclick="exportExcel(this);return false;" id="exportData"><i class="fas fa-file-excel me-2"></i>خروجی اکسل (پشتیبان)</a></li>
+                                            <li><hr class="dropdown-divider"></li>
                                             <li>
                                                 <a class="dropdown-item d-flex align-items-center text-danger" href="#" onclick="logout()">
                                                     <i class="fas fa-power-off me-2"></i>خروج
@@ -5255,6 +5273,7 @@
                     }
                     toastr.success('سند پرداخت ذخیره شد', "موفق");
                     CloseModalPayFactor();
+                    try { window.dispatchEvent(new CustomEvent('studio:payment:saved', { detail: { familyId: Number(familyId) || 0, projectId: Number(projectId) || 0 } })); } catch (_) { }
                     if (location.href.includes("ManageInvoice")) {
                         loadTableDataFacotrs();
                     }
@@ -6221,9 +6240,9 @@
                 document.getElementById("kt_aside").style.display = "none";
             }
             else {
-                document.getElementById("exportData").style.display = "block";
-                document.getElementById("gotoFactor").style.display = "block";
-                document.getElementById("Btn_AddRequest").style.display = "block";
+                document.getElementById("exportData").style.display = ""; // keep the menu item's own flex layout
+                document.getElementById("gotoFactor").style.display = ""; // keep the menu item's own flex layout
+                document.getElementById("Btn_AddRequest").style.display = ""; // keep the menu item's own flex layout
                 document.getElementById("kt_aside").style.display = "block";
             }
         };
@@ -6653,10 +6672,7 @@
         function setViewByRole(role) {
             if (isStaffTeam(role)) {
                 //$('#divAdminActions').removeAttr('hidden');
-                const parent = document.getElementById('divAdminActions');
-                Array.from(parent.children).forEach(child => {
-                    $(child).removeAttr('hidden');
-                });
+                $('#divAdminActions [hidden]').removeAttr('hidden');
             }
 
             showMenusAsync();
@@ -6673,11 +6689,7 @@
                     `);
             }
 
-            if (isAdmin(role)) {
-                $('#exportData').removeAttr('hidden');
-            } else {
-                $('#exportData').attr('hidden', 'hidden');
-            }
+            $('#exportData, #exportDataItem').prop('hidden', !isAdmin(role));
         }
         function isDesignTeam(role) {
             return (role == 'Designer' || role == "DesignSupervisor");

@@ -2303,3 +2303,11 @@
 :is(#projectRegistrationApp,#videoModal,#equipmentModal) .pr-field-error {margin-top:5px;color:#c72f4e;font-size:11px;font-weight:700;line-height:1.7}
 :is(#projectRegistrationApp,#videoModal,#equipmentModal) .pr-has-error :is(.form-control,.form-select,.select2-selection,.family-search-row) {border-color:#dc4760!important}
 #projectRegistrationApp #emptyTimesState.pr-has-error button {outline:2px solid #dc4760;outline-offset:3px}
+
+/* Appointment-linked time: protected fields are read-only (the API enforces the same rule). */
+.project-time-card .time-lock-note{display:flex;align-items:center;gap:8px;margin-top:12px;padding:9px 12px;border:1px solid #e8eef7;border-radius:10px;background:#f7f9fd;color:#687992;font-size:11.5px;line-height:1.9}
+.project-time-card .time-lock-note[hidden]{display:none}
+.project-time-card .time-lock-note i{color:#45618b;flex:0 0 auto}
+.project-time-card input[readonly].form-control,.project-time-card select.form-select:disabled{background-color:#f3f6fb;cursor:not-allowed}
+.time-lock-banner{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px;padding:10px 14px;border:1px solid #f1dfb4;border-radius:10px;background:#fff8e7;color:#7a5a12;font-size:12px}
+.time-lock-banner[hidden]{display:none}

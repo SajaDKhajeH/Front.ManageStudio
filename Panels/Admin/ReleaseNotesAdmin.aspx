@@ -3,18 +3,18 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8"/><meta http-equiv="Content-Type" content="text/html; charset=utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
-<title>مدیریت تازه‌ها | پنل مدیریت سامانه</title>
+<title>مدیریت به‌روزرسانی‌ها | پنل مدیریت سامانه</title>
 <link rel="stylesheet" href="TenantCRM/tenant-crm.css?v=2"/>
-<link rel="stylesheet" href="../../assets/css/studio-v3/release-notes-v3.css?v=4"/>
+<link rel="stylesheet" href="../../assets/css/studio-v3/release-notes-v3.css?v=<%=Constants.Version%>"/>
 </head>
 <body class="crm-body">
 <main class="crm-shell">
- <header class="crm-top"><div class="crm-topline"><div><div class="crm-eyebrow">پنل مدیریت سامانه · اطلاع‌رسانی</div><h1>مدیریت تازه‌ها</h1><p>تازه‌ها را بنویسید و منتشر کنید؛ موارد منتشرشده برای همه مجموعه‌ها دیده می‌شود</p></div></div></header>
- <nav class="crm-nav" aria-label="بخش‌های پنل"><a href="ManageTenants.aspx">مشتریان</a><a href="NewTenant.aspx">افزودن مشتری</a><a class="is-active" href="ReleaseNotesAdmin.aspx">تازه‌های سامانه</a><a href="#" data-logout onclick="return false">خروج</a></nav>
+ <header class="crm-top"><div class="crm-topline"><div><div class="crm-eyebrow">پنل مدیریت سامانه · اطلاع‌رسانی</div><h1>مدیریت به‌روزرسانی‌ها</h1><p>به‌روزرسانی‌ها را بنویسید و منتشر کنید؛ موارد منتشرشده برای همه مجموعه‌ها دیده می‌شود</p></div></div></header>
+ <nav class="crm-nav" aria-label="بخش‌های پنل"><a href="ManageTenants.aspx">مشتریان</a><a href="NewTenant.aspx">افزودن مشتری</a><a class="is-active" href="ReleaseNotesAdmin.aspx">به‌روزرسانی‌های سامانه</a><a href="#" data-logout onclick="return false">خروج</a></nav>
  <div id="releaseNotesAdminApp" class="rn-page" dir="rtl">
             <section class="rn-panel rn-replica-note" id="rnaReplica" role="status" hidden>
                 <div>
-                    <strong>تازه‌ها در این محیط از مرحلهٔ آزمایشی (stage) دریافت می‌شوند</strong>
+                    <strong>به‌روزرسانی‌ها در این محیط از مرحلهٔ آزمایشی (stage) دریافت می‌شوند</strong>
                     <p>متن‌ها را در پنل stage ویرایش و منتشر کنید؛ به‌طور خودکار هر ۱۵ دقیقه (یا با دکمهٔ روبه‌رو) اینجا هم به‌روز می‌شوند. فقط مواردی نمایش داده می‌شوند که نسخهٔ آن‌ها روی این محیط آمده باشد.</p>
                 </div>
                 <button type="button" class="rn-btn primary" id="rnaSync">همگام‌سازی همین حالا</button>
