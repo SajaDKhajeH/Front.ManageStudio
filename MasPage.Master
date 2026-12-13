@@ -7910,12 +7910,15 @@
         }
 
     </script >
-            <script src="<%= ResolveUrl("~/assets/js/alerts/alert-config.js") %>?v=1.0"></script>
-    <script src="<%= ResolveUrl("~/assets/js/alerts/alert-api.js") %>?v=1.2"></script>
+            <% if (Constants.AlertCenterMode.Length > 0) { %>
+    <script>window.MahyaAlertConfig = { mode: '<%= Constants.AlertCenterMode %>' };</script>
+    <% } %>
+    <script src="<%= ResolveUrl("~/assets/js/alerts/alert-config.js") %>?v=<%= Constants.Version %>"></script>
+    <script src="<%= ResolveUrl("~/assets/js/alerts/alert-api.js") %>?v=<%= Constants.Version %>"></script>
     <script src="<%= ResolveUrl("~/assets/js/studio-v3/execution-common-v2.js") %>?v=2.0"></script>
     <asp:ContentPlaceHolder ID="End" runat="server"></asp:ContentPlaceHolder>
     <script src="<%= ResolveUrl("~/assets/js/components/mahya-page-guides.js") %>?v=1.0"></script>
-    <script src="<%= ResolveUrl("~/assets/js/components/mahya-workspace.js") %>?v=1.2" data-root="<%= ResolveUrl("~/") %>"></script>
+    <script src="<%= ResolveUrl("~/assets/js/components/mahya-workspace.js") %>?v=<%= Constants.Version %>" data-root="<%= ResolveUrl("~/") %>"></script>
     <%-- فاکتور V2: دستیار رابط کاربری؛ مسیرهای API و محاسبات قبلی بدون تغییر --%>
     <script>
 /* Scoped invoice UX adapter. No API endpoints, original IDs, or original
