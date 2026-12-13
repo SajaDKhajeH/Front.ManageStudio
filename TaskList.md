@@ -458,3 +458,9 @@ The page was a finished UI that ran on **no data** (`window.StudioReportsAPI` di
 ## [FEATURE] Finance V3 — per-entity financial status (2026-12-09)
 
 - [x] **[FE-FIN-V3-01]** `assets/js/studio-v3/studio-finance-v3.js` + `assets/css/studio-v3/studio-finance-v3.css` (as described in `finan-dev-doc/TASKLIST-ENTRY.md`): payment modal «بابت» and excess rule, invoice credits, kanban project balance, project «مالی» status, customer finance modal. Backend counterpart **FIN-V3-01** now provides every route and field the module calls (checked against the module; no frontend change was needed). **Not done:** `aspnet_compiler` check and a browser check against a local Studio.Api (payment with excess, cheque batch, payment link, invoice with credits, void, refund).
+
+## [FEATURE] Execution team V2 (2026-12-13)
+
+- [x] **[FE-TR-V2-01]** Backend phase 1 for the pages of commit `0221707` exists (backend **TR-V2-01**); no page or script change was needed.
+  `aspnet_compiler` passes. **Not done:** browser check against the real API (project form, booking modal, status change on desktop and
+  phone, BasicData / Personnel / Settings, performance report). Commission pages open empty until backend **TR-V2-02**.
