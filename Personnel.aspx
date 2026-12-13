@@ -618,9 +618,11 @@
                     } else {
                         status = `<div class='badge badge-light-danger'>غیرفعال</div>`;
                     }
+                    const profileName = MahyaPersonnelProfileLink.html(row.fullName, row.personnelId, row.canViewPersonnelProfile,
+                        '<%= ResolveUrl("~/") %>');
                     tbody.append(`
                        <tr>
-                           <td>${personnelV2Escape(row.fullName)}</td>
+                           <td>${profileName}</td>
                            <td>${personnelV2RolesMarkup(row.roles)}</td>
                            <td>${personnelV2Escape(row.mobile)}</td>
                            <td>${personnelV2Escape(row.userName)}</td>
@@ -630,7 +632,7 @@
                    `);
                     $('#personnelV3MobileCards').append(`
                       <article class="sa-staff-card">
-                        <div class="sa-staff-card-head"><strong>${personnelV2Escape(row.fullName)}</strong>${status}</div>
+                        <div class="sa-staff-card-head"><strong>${profileName}</strong>${status}</div>
                         <div class="sa-staff-details">
                           <div class="sa-staff-roles"><small>نقش‌ها</small>${personnelV2RolesMarkup(row.roles)}</div>
                           <div><small>موبایل</small><span dir="ltr">${personnelV2Escape(row.mobile) || '—'}</span></div>
@@ -1062,4 +1064,5 @@
         }
     </script>
 <script src="<%= ResolveUrl("~/assets/js/studio-v3/execution-workspace-v2.js") %>?v=2.0"></script>
+<script src="<%= ResolveUrl("~/assets/js/studio-v3/personnel-profile-link.js") %>?v=<%= Constants.Version %>"></script>
 </asp:Content>

@@ -117,8 +117,16 @@ function trackingCallApi(method, payload) {
     }
 }
 /* بارگذاری گزینه‌های لیست‌باکس‌های پیگیری از سرویس واقعی */
+/* Follow-up data is served to these roles only (API «AllStaffs»). For photographers, videographers and the like the
+   calls always answered 403, which only produced «عدم دسترسی» warnings. */
+function trackingUserMayTrack() {
+    try {
+        var login = JSON.parse(getLocalStorage("login") || "null");
+        return ["Admin", "Secretary", "Designer", "DesignSupervisor", "Editor", "EditorSupervisor"].indexOf(login && login.role) >= 0;
+    } catch (error) { return false; }
+}
 function trackingLoadLookupOptions() {
-    if (typeof ajaxGet !== "function") return;
+    if (typeof ajaxGet !== "function" || !trackingUserMayTrack()) return;
     ajaxGet("/BasicData/TrackTypes", function (items) {
         (Array.isArray(items) ? items : []).forEach(function (item) {
             if (!$("#caseType option").filter(function () { return String(this.value) === String(item.id); }).length) {
@@ -1110,7 +1118,7 @@ function myFollowupsShowMessage(message, iconClass) {
 }
 
 function loadMyFollowups(silent) {
-    if (!trackingApiReady("getMyFollowups")) return;
+    if (!trackingUserMayTrack() || !trackingApiReady("getMyFollowups")) return;
     var requestToken = ++myFollowupsRequestToken;
     if (!silent) myFollowupsShowMessage("در حال دریافت پیگیری‌های امروز و معوق...", "la la-spinner la-spin");
     var request = trackingCallApi("getMyFollowups", {});

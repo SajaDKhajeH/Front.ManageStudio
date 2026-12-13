@@ -6781,6 +6781,7 @@
                 if (page === 'alertcenter' || page === 'alertsettings') return 'alerts';
                 // No fabricated shortcuts or grants: only registered API menus enter this group.
                 if (['personnel','personnelperformance','commissionrules','commissioncalculation','commissionsettlements'].includes(page)) return 'personnel';
+                if (page === 'personnelprofile') return 'overview';
                 if (page === 'customerbalances') return 'finance';
                 if (page.indexOf('survey') === 0) return 'survey';
                 if (page.indexOf('loyalty') === 0) return 'loyalty';
@@ -6835,6 +6836,10 @@
                     coreStaffPages.forEach(function (m) {
                         if (!existingCore.has(pageKey(m.name))) { items.push(m); existingCore.add(pageKey(m.name)); }
                     });
+                }
+                // «میز کار من»: every staff member has their own profile, so it is not a grantable page.
+                if (getLoginRole() && getLoginRole() !== 'SystemAdmin') {
+                    items.push({ name: '<%= ResolveUrl("~/PersonnelProfile.aspx") %>', title: 'میز کار من', icon: '<span class="menu-icon"><i class="fas fa-id-badge"></i></span>' });
                 }
                 // Feature flag on all roles; permissions API still determines other users' menus.
                 const featureAllowed = !!(window.StudioLoyaltyFeature && window.StudioLoyaltyFeature.isEnabled());
@@ -6910,17 +6915,23 @@
             }
             window.showMenusAsync = function showMenusAsync() {
                 // Original backend endpoint unchanged. No extra request or server change.
+                function withoutMenus() {
+                    window.MahyaGrantedMenuKeys = new Set();
+                    window.MahyaMenuAccessReady = true;
+                    document.dispatchEvent(new Event('mahya-menu-access-ready'));
+                    // Roles without menu access (photographer, videographer, …) still get «میز کار من».
+                    renderNav([]);
+                }
+                // The API serves menus to these roles only; asking for the others just raised a «عدم دسترسی» warning.
+                const role = getLoginRole();
+                if (!(isStaffTeam(role) || isDesignTeam(role) || isEditTeam(role))) { withoutMenus(); return; }
                 ajaxGet('/Permission/GetMenus', function (menus) {
                     const granted = Array.isArray(menus) ? menus : (menus && Array.isArray(menus.data) ? menus.data : []);
                     window.MahyaGrantedMenuKeys = new Set(granted.map(m => pageKey(m && m.name)));
                     window.MahyaMenuAccessReady = true;
                     document.dispatchEvent(new Event('mahya-menu-access-ready'));
                     renderNav(menus);
-                }, function () {
-                    window.MahyaGrantedMenuKeys = new Set();
-                    window.MahyaMenuAccessReady = true;
-                    document.dispatchEvent(new Event('mahya-menu-access-ready'));
-                });
+                }, withoutMenus);
             };
         })();
     </script>

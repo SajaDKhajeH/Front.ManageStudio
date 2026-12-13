@@ -360,7 +360,8 @@
         } else if (isEditTeam(role)) {
             redirectPage = 'EditorProcessVideo.aspx';
         }
-        location.href = redirectPage;
+        // Roles without a page of their own (secretary, videographer, …) land on their own desk.
+        location.href = redirectPage || 'PersonnelProfile.aspx';
     }
     function isDesignTeam(role) {
         return (role == 'Designer' || role == "DesignSupervisor");
