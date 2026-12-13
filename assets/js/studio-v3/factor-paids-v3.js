@@ -35,6 +35,7 @@ var pageSize = 5;
   function cur(){return typeof w.getCurrency==='function'?w.getCurrency():'';}
   function renderBreakdown(body,d){body.replaceChildren();
     var sum=document.createElement('div');sum.className='pay-bd-summary';sum.appendChild(bdLine('مشتری',text(d.family)));sum.appendChild(bdLine('مبلغ پرداخت',money(d.price)+' '+cur()));if(d.projectTitle)sum.appendChild(bdLine('پروژه',d.projectTitle));body.appendChild(sum);
+    if(d.isVoided){var voided=document.createElement('p');voided.className='pay-bd-none';voided.textContent='این پرداخت باطل شده است (حذف سند یا برگشت چک) و مبلغی از آن قابل استفاده نیست.';body.appendChild(voided);return;}
     body.appendChild(bdSection('فاکتورهای تسویه‌شده'));
     if(!d.invoices.length){var none=document.createElement('p');none.className='pay-bd-none';none.textContent='این پرداخت به فاکتوری اختصاص داده نشده است.';body.appendChild(none);}
     else{d.invoices.forEach(function(inv){var card=document.createElement('div');card.className='pay-bd-item';

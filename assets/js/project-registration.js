@@ -3022,6 +3022,12 @@ function renderSms(items) {
 
 async function loadSmsAsync() {
     if (!projectId) return;
+    // The SMS history (numbers, amounts, links) is served to Admin and Secretary only.
+    if (!isAdmin(currentUserRole) && currentUserRole !== 'Secretary') {
+        const card = document.getElementById('smsContainer')?.closest('.col-md-6');
+        if (card) card.style.display = 'none';
+        return;
+    }
     const seq = ++smsSeq;
     await ajaxGet(`/Project/GetSms?projectId=${encodeURIComponent(projectId)}`, function (items) {
         if (seq !== smsSeq) return;
