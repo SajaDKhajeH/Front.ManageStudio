@@ -104,6 +104,11 @@
 #sentSmsApp .ss-retry{border:1px solid #f2d3d8;color:#b43b52;background:#fff8f9;border-radius:7px;padding:6px 8px;font-size:10px;font-weight:800;white-space:nowrap}
 #sentSmsApp .ss-retry:hover{background:#ffedf0}
 #sentSmsApp .ss-row-status{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+#sentSmsApp .ss-error-view{display:inline-flex;align-items:center;justify-content:center;flex:none;width:30px;height:30px;padding:0;border:1px solid #dce5f3;color:#465bdd;background:#eef1ff;border-radius:7px}
+#sentSmsApp .ss-error-view:hover{background:#e2e7ff}
+#sentSmsApp .ss-error-view svg{width:16px;height:16px}
+#sentSmsApp .ss-error-text{margin:8px 0 0;padding:10px 12px;background:#fff0f2;color:#be3d52;border-radius:9px;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:767px){#sentSmsApp .ss-error-view{width:40px;height:40px}}
 #sentSmsApp .ss-date{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:plaintext;text-align:right;white-space:nowrap;color:#6e7d96}
 #sentSmsApp .ss-text-cell{min-width:0}
 #sentSmsApp .ss-mobile-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding-top:9px;border-top:1px dashed #e7ecf4}

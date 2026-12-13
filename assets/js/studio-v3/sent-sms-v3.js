@@ -163,6 +163,33 @@
         button.addEventListener('click', function () { retrySend(this, row.id); });
         return button;
     }
+    // Not an .ss-retry: reading the error stays available while the page is locked.
+    function errorBtn(row) {
+        const button = el('button', 'ss-error-view');
+        button.type = 'button';
+        button.title = 'مشاهده متن خطا';
+        button.setAttribute('aria-label', 'مشاهده متن خطای پیامک به شماره ' + clean(row.mobile));
+        button.setAttribute('aria-haspopup', 'dialog');
+        // Static markup only; API data never goes through innerHTML.
+        button.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+        button.addEventListener('click', function () { openError(row, button); });
+        return button;
+    }
+    let errorOpener = null;
+    function openError(row, opener) {
+        errorOpener = opener;
+        document.getElementById('ssErrorMobile').textContent = 'شماره گیرنده: ' + showValue(row.mobile);
+        document.getElementById('ssErrorText').textContent = clean(row.failedText) || 'متن خطایی برای این پیامک ثبت نشده است.';
+        document.getElementById('ssErrorModal').hidden = false;
+        document.getElementById('ssErrorClose').focus();
+    }
+    function closeError() {
+        const modal = document.getElementById('ssErrorModal');
+        if (modal.hidden) return;
+        modal.hidden = true;
+        if (errorOpener && errorOpener.isConnected) errorOpener.focus();
+        errorOpener = null;
+    }
     function textContentWithExpand(text) {
         const box = el('div', 'ss-text-cell');
         const excerpt = el('div', 'ss-message-preview ss-preview-truncate', messageText(text));
@@ -193,6 +220,7 @@
         const creator = el('td', '', showValue(row.creator));
         const statusTd = el('td'); const stat = el('div', 'ss-row-status');
         const meta = statusMeta(row); stat.appendChild(badge(meta));
+        if (meta.retry) { stat.appendChild(errorBtn(row)); }
         if (meta.retry && row.id !== undefined && row.id !== null) { stat.appendChild(retryBtn(row)); }
         statusTd.appendChild(stat);
         const sent = el('td', 'ss-date', persian(showValue(row.sendDateTime)));
@@ -222,8 +250,10 @@
         item('زمان ارسال', persian(showValue(row.sendDateTime)));
         item('ثبت‌کننده', showValue(row.creator));
         card.appendChild(info);
-        if (meta.retry && row.id !== undefined && row.id !== null) {
-            const actions = el('div', 'ss-row-status'); actions.appendChild(retryBtn(row)); card.appendChild(actions);
+        if (meta.retry) {
+            const actions = el('div', 'ss-row-status'); actions.appendChild(errorBtn(row));
+            if (row.id !== undefined && row.id !== null) { actions.appendChild(retryBtn(row)); }
+            card.appendChild(actions);
         }
         return card;
     }
@@ -537,6 +567,9 @@
         $('#ssRetryConfirm').on('click', confirmRetryAll);
         $('#ssRetryModal').on('click', function (e) { if (e.target === this && !retrying) closeRetryAll(); });
         $(document).on('keydown', function (e) { if (e.key === 'Escape' && !retrying && !document.getElementById('ssRetryModal').hidden) closeRetryAll(); });
+        $('#ssErrorClose').on('click', closeError);
+        $('#ssErrorModal').on('click', function (e) { if (e.target === this) closeError(); });
+        $(document).on('keydown', function (e) { if (e.key === 'Escape') closeError(); });
         $('#ssToggleFilters').on('click', function () {
             const expanded = this.getAttribute('aria-expanded') === 'true';
             this.setAttribute('aria-expanded', String(!expanded));

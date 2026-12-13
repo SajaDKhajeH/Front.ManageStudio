@@ -173,6 +173,19 @@
                     </div>
                 </div>
             </div>
+
+            <div class="ss-modal" id="ssErrorModal" role="dialog" aria-modal="true" aria-labelledby="ssErrorTitle" aria-describedby="ssErrorText" hidden>
+                <div class="ss-modal-box">
+                    <h3 id="ssErrorTitle">متن خطای ارسال</h3>
+                    <div class="ss-modal-body">
+                        <div id="ssErrorMobile" class="ss-caption"></div>
+                        <p id="ssErrorText" class="ss-error-text" dir="auto"></p>
+                    </div>
+                    <div class="ss-modal-actions">
+                        <button type="button" class="ss-btn ss-btn-light" id="ssErrorClose">بستن</button>
+                    </div>
+                </div>
+            </div>
         </main>
     </div>
     </div>
