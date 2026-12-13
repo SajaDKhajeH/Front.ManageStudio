@@ -1040,6 +1040,10 @@
         }
     </style>
     <link href="<%= ResolveUrl("~/assets/css/components/mahya-workspace.css") %>?v=1.0" rel="stylesheet" />
+    <%-- Customer profile name links (lists add them only when the API says the user may open the profile) --%>
+    <script>window.MahyaCustomerProfileBase = '<%= ResolveUrl("~/") %>';</script>
+    <script src="<%= ResolveUrl("~/assets/js/studio-v3/customer-profile-link.js") %>?v=<%= Constants.Version %>"></script>
+    <style>.mahya-customer-profile-link{color:inherit;text-decoration:underline dotted;text-underline-offset:4px}.mahya-customer-profile-link:hover{color:#4659d8}</style>
     <asp:ContentPlaceHolder ID="Head" runat="server"></asp:ContentPlaceHolder>
 
     <%-- فاکتور V2: استایل اختصاصی و ریسپانسیو، بدون وابستگی به فایل جدید --%>
@@ -6104,8 +6108,10 @@
                 btnAddEdit_ChangeDisable("btn_submitdataFamily", false);
                 if (res.success) {
                     toastr.success('اطلاعات مشتری ذخیره شد', "موفق");
+                    // before closeModalFamily(): pages (customer profile) listen for this and stop listening on modal close
+                    document.dispatchEvent(new CustomEvent('studio:family:saved'));
                     closeModalFamily();
-                    loadTableDataFamily();
+                    if (typeof loadTableDataFamily === 'function') loadTableDataFamily();
                 }
                 else {
                     ShowError(res.message);

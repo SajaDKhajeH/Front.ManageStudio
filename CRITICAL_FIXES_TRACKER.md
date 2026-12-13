@@ -124,3 +124,9 @@ switched off in Settings (display only, data is kept). Needs the backend change 
 the cards it shows (`assets/js/studio-v3/process-board-paging.js`, needs the backend change of the same date, works without it as
 before). Also fixed: a page-local `escapeHtml` threw on numeric ids, leaving the creator / retoucher / editor filters empty; double
 "apply filter" could duplicate cards; search text is now URL-encoded.
+
+## Customer profile, phase 1 (2026-12-13)
+`CustomerProfile.aspx` wired up; the customer name links to it in the family, project, invoice and tracking lists when the API sends
+`canViewCustomerProfile` (needs the backend of the same date; without it the lists look as before). "Edit customer" on the profile
+reuses the master family form (`studio-v3/customer-profile-actions.js`, event `studio:family:saved`). Phase 2: booking, refund,
+follow-up and SMS buttons, links on the other pages.

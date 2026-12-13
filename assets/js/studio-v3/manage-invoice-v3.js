@@ -45,11 +45,14 @@ var pageSize = 5;
   }
   function status(r){var s=document.createElement('span'),debt=Number(r.debitPrice)>0;s.className='inv-status '+(debt?'is-debt':'is-settled');s.textContent=txt(r.finanStatus);return s;}
   function valueCell(v,cls){var td=document.createElement('td');if(cls)td.className=cls;td.textContent=v;return td;}
+  function profileLink(r){var link=w.MahyaCustomerProfileLink;return link&&r.canViewCustomerProfile===true?link.anchor(r.familyId,txt(r.familyTitle),true):null;}
+  // With profile access the name opens the profile and the family editor moves to a small button next to it.
+  function familyCell(r){var link=profileLink(r);if(!link)return familyButton(r);var box=document.createElement('span');box.appendChild(link);var edit=familyButton(r);edit.textContent='✎';edit.title='ویرایش مشتری';edit.setAttribute('aria-label','ویرایش مشتری '+txt(r.familyTitle));edit.style.marginInlineStart='6px';box.appendChild(edit);return box;}
   function familyButton(r){var b=document.createElement('button');b.type='button';b.className='inv-customer-link';b.textContent=txt(r.familyTitle);b.setAttribute('data-bs-toggle','modal');b.setAttribute('data-bs-target','#modal_addedit_family');b.addEventListener('click',function(){w.HideBtnAdd_Family(String(r.familyId));});return b;}
   function renderTable(rows){var body=el('dt_Invoice');body.replaceChildren();var frag=document.createDocumentFragment();rows.forEach(function(r){
     var tr=document.createElement('tr'),number=document.createElement('span');number.className='inv-number';number.textContent=txt(r.invoiceNumber);
     var c0=document.createElement('td');c0.appendChild(number);tr.appendChild(c0);
-    var c1=document.createElement('td');c1.appendChild(familyButton(r));tr.appendChild(c1);
+    var c1=document.createElement('td');c1.appendChild(familyCell(r));tr.appendChild(c1);
     tr.appendChild(valueCell(formatDate(r.date)));
     tr.appendChild(valueCell(money(r.sumPrice)+'', 'inv-value'));
     tr.appendChild(valueCell(money(r.sumDiscount)+'', 'inv-value'));
@@ -65,6 +68,7 @@ var pageSize = 5;
     var card=document.createElement('article');card.className='inv-card';
     var h=document.createElement('div');h.className='inv-card-head';
     var left=document.createElement('div');left.innerHTML='<span class="inv-number">'+esc(txt(r.invoiceNumber))+'</span><strong>'+esc(txt(r.familyTitle))+'</strong>';
+    var link=profileLink(r);if(link)left.querySelector('strong').replaceChildren(link);
     h.appendChild(left);h.appendChild(status(r));card.appendChild(h);
     var info=document.createElement('div');info.className='inv-card-info';info.innerHTML=
       mobileField('تاریخ ثبت',formatDate(r.date))+mobileField('مجموع فاکتور',money(r.sumPrice))+

@@ -110,6 +110,13 @@
           <button type="button" onclick="btnDeleteProjectClicked(${id})" class="danger"><i class="bi bi-trash3"></i>حذف</button>
         </div>
         <div class="pmv2-card-minor">ثبت: ${val(p,['creator'])} · ${date} ${val(p,['creationTime'])}</div>`;
+      const profile=window.MahyaCustomerProfileLink;
+      if(profile && p.canViewCustomerProfile===true && p.family){
+        const link=profile.anchor(familyId,p.family,true);
+        link.draggable=false; // the card itself is draggable
+        link.addEventListener('click',e=>e.stopPropagation());
+        card.querySelector('.pmv2-card-name').replaceChildren(link);
+      }
       return card;
     };
   }
@@ -151,7 +158,7 @@
         ${rows.length?rows.map(p=>{
           const debt=validNumber(p.debtAmount);const types=typeText(p)||'—';const lastPhoto=appointmentText(p);
           return `<tr><td data-label="پروژه"><strong style="color:#4659d8">#${val(p,['code','id'])}</strong><br><small>${val(p,['creationDate','date'])}</small></td>
-          <td data-label="مشتری"><strong>${val(p,['family'])}</strong><br><small>آقا: ${val(p,['fatherMobile','fatherPhone'])} · خانم: ${val(p,['motherMobile','motherPhone'])}</small></td>
+          <td data-label="مشتری"><strong>${window.MahyaCustomerProfileLink && p.family ? window.MahyaCustomerProfileLink.html(p.familyId,p.family,p.canViewCustomerProfile===true) : val(p,['family'])}</strong><br><small>آقا: ${val(p,['fatherMobile','fatherPhone'])} · خانم: ${val(p,['motherMobile','motherPhone'])}</small></td>
           <td data-label="خدمات">${esc(types)}<br><small>${lastPhoto?('آخرین عکاسی: '+esc(lastPhoto)):(esc(lookupFrom(p,['locationTitle','location','placeTitle'])||'—')+' / '+esc(lookupFrom(p,['hallTitle','hall','salonTitle'])||'—')+' · '+val(p,['date']))}</small></td>
           <td data-label="وضعیت">${val(p,['statusTitle'])}<br><small>روتوش: ${val(p,['designer'])} · تدوین: ${val(p,['editor'])} · آلبوم: ${val(p,['albumDesigner'])}</small></td>
           <td data-label="مالی"><strong style="color:${debt>0?'#c03939':'#168056'}">${debt>0?debt.toLocaleString('fa-IR',{maximumFractionDigits:0})+' بدهی':'بدون بدهی ثبت‌شده'}</strong></td><td>${actions(p)}</td></tr>`;

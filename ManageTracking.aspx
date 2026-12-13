@@ -43,5 +43,5 @@
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="End" runat="server">
 <script src="assets/js/studio-v3/manage-tracking-excel.js?v=3"></script>
-<script src="assets/js/studio-v3/manage-tracking-v3.js?v=3.2"></script>
+<script src="assets/js/studio-v3/manage-tracking-v3.js?v=<%= Constants.Version %>"></script>
 </asp:Content>
