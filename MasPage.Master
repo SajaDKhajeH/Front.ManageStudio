@@ -5707,6 +5707,27 @@
                 reminderFields.style.display = "none";
             }
         }
+        // Deposit-link reminder suggestions (Settings.aspx) are filled once per modal open, so later edits survive.
+        let _depositReminderFilled = false;
+        const reminderInputIds = { suggestedRemindDate: 'pay_firstReminderDate', suggestedRemindTime: 'pay_firstReminderTime', suggestedExpireDate: 'pay_secondReminderDate', suggestedExpireTime: 'pay_secondReminderTime' };
+        function resetDepositReminder() {
+            _depositReminderFilled = false;
+            document.getElementById('reminderCheckbox').checked = false;
+            Object.values(reminderInputIds).forEach(function (id) { document.getElementById(id).value = ''; });
+            toggleReminderFields();
+        }
+        function applyDepositReminder(data) {
+            if (_depositReminderFilled || $('#m_SetPaidPrice').attr('isScheduleDeposit') !== 'true') return;
+            _depositReminderFilled = true;
+            Object.entries(reminderInputIds).forEach(function ([key, id]) {
+                const input = document.getElementById(id);
+                if (!input.value && data[key]) input.value = data[key];
+            });
+            if (data.reminderOnByDefault) {
+                document.getElementById('reminderCheckbox').checked = true;
+                toggleReminderFields();
+            }
+        }
         function togglePaymentFields() {
 
             $("#KeyforPaySMSText").text("{{لینک}}");
@@ -5726,6 +5747,8 @@
 
                 let query = `?id=${scheduleId}`;
                 ajaxGet('/Schedule/GetScheduleDepositState' + query, function (res) {
+                    // The modal may have been reopened for another appointment meanwhile.
+                    if ($('#m_SetPaidPrice').attr('scheduleId') !== String(scheduleId)) return;
                     if (res.success) {
                         let data = res.data;
                         //گرفتن تاریخ و ساعت نوبت
@@ -5751,6 +5774,7 @@
 
                             $('#firstReminderMessage').val(data.reminderNotifText);
                             $('#secondReminderMessage').val(data.cancelNotifText);
+                            applyDepositReminder(data);
                         }
                     }
                     else {
@@ -7161,6 +7185,7 @@
             $('#m_SetPaidPrice').attr('projectId', projectId);
             $('#m_SetPaidPrice').attr('scheduleId', scheduleId);
             $('#m_SetPaidPrice').attr('isScheduleDeposit', isScheduleDeposit);
+            resetDepositReminder();
 
             var tt = new Date();
             $("#pay_Date").val(toJalaliDate(tt));
@@ -7178,6 +7203,8 @@
 
             const paymentContext = window.StudioPaymentDefaults ? window.StudioPaymentDefaults.begin(isScheduleDeposit === true || isPayWithoutDebt(price, invoiceId)) : null;
             $('#m_SetPaidPrice').modal('show');
+            // A tab left on "online" by the previous open would otherwise keep that appointment's state.
+            if (document.getElementById('payOnline').checked) togglePaymentFields();
             applyPayModalDefaults(price, invoiceId, paymentContext);
 
             let notificationKey = '';

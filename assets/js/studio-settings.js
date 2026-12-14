@@ -42,6 +42,8 @@
     var paymentDefaultsSupported = false;
     var paymentFieldsEditable = false;
     var paymentTabsSupported = false;
+    var depositReminderSupported = false;
+    var depositReminderIds = ['ssDepositReminderEnabled', 'ssDepositRemindHours', 'ssDepositCancelHours'];
     var bookingMethods = [], bookingMethodsReady = false;
     var bookingEditable = false, roleEditable = false, roleLookupReady = false, roleLookupError = false;
     var teamRoles = [], teamRoleDraft = null;
@@ -337,6 +339,13 @@
                 result.financial[profile.key].defaultPaymentTab = byId(profile.online).checked ? 'online' : 'inPerson';
             }
         });
+        if (depositReminderSupported) {
+            result.financial.depositReminderDefaults = {
+                reminderEnabled: byId('ssDepositReminderEnabled').checked,
+                reminderHoursBefore: Number(normalizeDigits(byId('ssDepositRemindHours').value)),
+                cancelHoursBefore: Number(normalizeDigits(byId('ssDepositCancelHours').value))
+            };
+        }
         if (bookingEditable) result.appointment.defaultBookingMethodId = optionValue('ssBookingMethod', bookingMethods, savedState.appointment.defaultBookingMethodId);
         if (roleEditable && teamRoleDraft !== null) result.projectRegistration = Object.assign({}, savedState.projectRegistration, { teamRoleOrder: teamRoleDraft.slice() });
         if (minimumPhotoEditable) result.appointment.showMinimumPhotoCount = byId('ssShowMinimumPhotoCount').checked;
@@ -369,6 +378,11 @@
             return 'درصد مالیات باید عددی بین ۰ تا ۱۰۰، با حداکثر دو رقم اعشار باشد.';
         }
         if (f.defaultPaymentTab !== 'online' && f.defaultPaymentTab !== 'inPerson') return 'تب پیش‌فرض پرداخت معتبر نیست.';
+        var r = f.depositReminderDefaults;
+        if (depositReminderSupported && !(Number.isInteger(r.reminderHoursBefore) && Number.isInteger(r.cancelHoursBefore)
+            && r.cancelHoursBefore >= 1 && r.reminderHoursBefore <= 720 && r.reminderHoursBefore > r.cancelHoursBefore)) {
+            return 'ساعت یادآوری و لغو باید عدد صحیح بین ۱ تا ۷۲۰ باشد و یادآوری پیش از لغو انجام شود.';
+        }
         if (!Array.from(byId('ssDefaultDuration').options).some(function(o) { return Number(o.value) === settings.appointment.defaultDurationMinutes; })) {
             return 'مدت زمان پیش‌فرض باید یکی از گزینه‌های مجاز باشد.';
         }
@@ -408,6 +422,11 @@
         byId('ssSurveySupportMessage').textContent = surveyFlagSupported ? 'با ذخیره تنظیمات، همین وضعیت در تنظیمات نظرسنجی نیز اعمال می‌شود.' : 'API تنظیمات هنوز فیلد surveyEnabled را تأیید نکرده است؛ این گزینه قابل تغییر نیست.';
         updateSurveyLabel();
         updatePaymentProfilesUI(f);
+        var reminder = f.depositReminderDefaults;
+        depositReminderSupported = loaded && !!reminder && typeof reminder.reminderEnabled === 'boolean';
+        byId('ssDepositReminderEnabled').checked = depositReminderSupported && reminder.reminderEnabled;
+        byId('ssDepositRemindHours').value = depositReminderSupported ? String(reminder.reminderHoursBefore) : '';
+        byId('ssDepositCancelHours').value = depositReminderSupported ? String(reminder.cancelHoursBefore) : '';
         teamRoleDraft = null;
         updateNewSettingsUI(settings);
         fillVisibility(settings);
@@ -430,6 +449,9 @@
         var deposit = byId('ssRequireDeposit').checked;
         byId('ssRequireDepositLabel').textContent = deposit ? 'فعال' : 'غیرفعال';
         byId('ssRequireDeposit').closest('.ss-switch-row').classList.toggle('ss-off', !deposit);
+        var remind = byId('ssDepositReminderEnabled').checked;
+        byId('ssDepositReminderEnabledLabel').textContent = remind ? 'فعال' : 'غیرفعال';
+        byId('ssDepositReminderEnabled').closest('.ss-switch-row').classList.toggle('ss-off', !remind);
     }
     function renderOrder() {
         var list = byId('ssSectionOrder'), preview = byId('ssAccordionPreview');
@@ -477,6 +499,7 @@
             [profile.online, profile.inPerson].forEach(function (id) { byId(id).disabled = busy || !loaded || !paymentTabsSupported; });
         });
         byId('ssSurveyEnabled').disabled = busy || !loaded || !surveyFlagSupported;
+        depositReminderIds.forEach(function (id) { byId(id).disabled = busy || !loaded || !depositReminderSupported; });
         byId('ssBookingMethod').disabled = busy || !bookingEditable;
         byId('ssShowMinimumPhotoCount').disabled = busy || !minimumPhotoEditable;
         byId('ssLockScheduleLinkedTimeFields').disabled = busy || !loaded || !projectTimeLockEditable;
@@ -591,6 +614,11 @@
                 fillForm(savedState);
                 throw new Error('سرور پیش‌فرض‌های پرداخت را تأیید نکرد؛ اطلاعات برگشتی سرور نمایش داده شد.');
             }
+            if (depositReminderSupported && JSON.stringify(data.financial.depositReminderDefaults) !== JSON.stringify(settings.financial.depositReminderDefaults)) {
+                savedState = clone(data); serverVersion = result.data.version == null ? null : result.data.version;
+                fillForm(savedState);
+                throw new Error('سرور تنظیمات یادآوری لینک بیعانه را تأیید نکرد؛ اطلاعات برگشتی نمایش داده شد.');
+            }
             savedState = clone(data); serverVersion = result.data.version == null ? null : result.data.version;
             window.MahyaExecutionSettings?.setCatalog(result.data);
             fillForm(savedState);
@@ -614,6 +642,9 @@
         toast('حالت آزمایشی باشگاه تغییر کرد؛ داده واقعی تغییر نکرده است.');
     });
     ['ssDepositAmount', 'ssTaxEnabled', 'ssTaxRate', 'ssDefaultDuration', 'ssRequireDeposit', 'ssLoyaltyEnabled', 'ssSurveyEnabled'].forEach(function (id) {
+        var el = byId(id); el.addEventListener('input', onFieldChanged); el.addEventListener('change', onFieldChanged);
+    });
+    depositReminderIds.forEach(function (id) {
         var el = byId(id); el.addEventListener('input', onFieldChanged); el.addEventListener('change', onFieldChanged);
     });
     paymentProfiles.forEach(function (profile) {

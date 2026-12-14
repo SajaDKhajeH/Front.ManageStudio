@@ -98,6 +98,13 @@
                             <div class="ss-profile-actions"><p>در مدال پرداخت قابل تغییر است.</p><button type="button" class="ss-btn ss-btn-subtle" id="ssDebtClearDefaults" disabled>پاک کردن روش و حساب</button></div>
                         </div>
                     </div>
+                    <div class="ss-card" id="ssDepositReminderCard">
+                        <div class="ss-field"><div class="ss-field-copy"><label for="ssDepositReminderEnabled">یادآوری لینک بیعانه فعال باشد</label><p>وضعیت پیش‌فرض گزینه «ارسال پیامک یادآوری» در تب پرداخت آنلاین. در مدال پرداخت قابل تغییر است.</p></div><div class="ss-control-col"><label class="ss-switch-row ss-off" for="ssDepositReminderEnabled"><span id="ssDepositReminderEnabledLabel">غیرفعال</span><span class="ss-switch"><input id="ssDepositReminderEnabled" type="checkbox" disabled /><span class="ss-slider"></span></span></label></div></div>
+                        <div class="ss-divider"></div>
+                        <div class="ss-field"><div class="ss-field-copy"><label for="ssDepositRemindHours">ارسال یادآوری، چند ساعت مانده به نوبت</label><p>تاریخ و ساعت یادآوری از روی زمان نوبت پر می‌شود.</p></div><div class="ss-control-col"><div class="ss-input-unit ss-compact"><input id="ssDepositRemindHours" type="number" min="2" max="720" step="1" inputmode="numeric" disabled /><span>ساعت</span></div></div></div>
+                        <div class="ss-divider"></div>
+                        <div class="ss-field"><div class="ss-field-copy"><label for="ssDepositCancelHours">لغو نوبت پرداخت‌نشده، چند ساعت مانده به نوبت</label><p>مهلت پرداخت لینک؛ باید بعد از یادآوری باشد (عدد کوچک‌تر).</p></div><div class="ss-control-col"><div class="ss-input-unit ss-compact"><input id="ssDepositCancelHours" type="number" min="1" max="719" step="1" inputmode="numeric" disabled /><span>ساعت</span></div></div></div>
+                    </div>
                     <p class="ss-profile-note">تب پیش‌فرض فقط تعیین می‌کند کدام بخش ابتدا باز شود؛ هر دو تب همچنان قابل انتخاب هستند. طریقه پرداخت و صندوق / بانک فقط برای پرداخت حضوری اعمال می‌شوند. ثبت پرداخت نیاز به تأیید کاربر دارد.</p>
                 </section>
 
