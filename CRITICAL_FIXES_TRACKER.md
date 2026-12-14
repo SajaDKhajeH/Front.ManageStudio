@@ -151,3 +151,9 @@ Inert until the backend flag `Authentication:TwoFactor:Enabled` is on. `Login.as
 `Personnel.aspx`, platform reset in tenant management. `PersonnelProfile.aspx` got a UTF-8 BOM (its Persian markup was
 read with the system code page). Checked in headless Edge against a local API; not checked with a real authenticator app.
 Seen while testing, not from this change: `custom/authentication/sign-in/general.js` throws on `Login.aspx` (no such form).
+
+## Password recovery and forced change (2026-12-15, AUTH 3)
+`Login.aspx`: a three-step recovery (code countdown, live rules) when `Session/Options` says `passwordRecovery`, and a new-password
+step when `Login` answers `passwordChangeRequired` (`assets/js/studio-v3/auth-password-v3.js`). With an older API or the backend
+flag off, recovery and sign-in behave as before. `LoginAuditLogs.aspx` names the new outcome. `Constants.Version` 2026.12.15.1.
+Verified: `aspnet_compiler`, headless Edge at 1440px and 390px against a local API.

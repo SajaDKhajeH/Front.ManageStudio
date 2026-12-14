@@ -63,6 +63,7 @@
                             <option value="RoleSelectionRequired">انتخاب سمت</option>
                             <option value="SecondFactorRequired">در انتظار کد تأیید</option>
                             <option value="WrongSecondFactor">کد تأیید اشتباه</option>
+                            <option value="PasswordChangeRequired">در انتظار تغییر رمز</option>
                             <option value="UnknownUser">کاربر ناشناس</option>
                             <option value="WrongPassword">رمز عبور اشتباه</option>
                             <option value="AccountInactive">حساب غیرفعال</option>

@@ -25,6 +25,7 @@
     <link href="assets/css/style.bundle.rtl.css" rel="stylesheet" type="text/css" />
     <link href="assets/css/login-modern.css" rel="stylesheet" type="text/css" />
     <link href="assets/css/studio-v3/two-factor-v3.css?v=<%=Constants.Version%>" rel="stylesheet" type="text/css" />
+    <link href="assets/css/studio-v3/auth-password-v3.css?v=<%=Constants.Version%>" rel="stylesheet" type="text/css" />
     <style>
         @font-face {
             font-family: 'ISW_Login';
@@ -132,6 +133,8 @@
                 </div>
                 <!-- Two-factor step (auth-two-factor-v3.js); replaces the form above while a code is asked for. -->
                 <div id="two-factor-step" class="tf-panel" hidden></div>
+                <!-- A password someone else chose is replaced here before sign-in continues (auth-password-v3.js). -->
+                <div id="new-password-step" class="tf-panel" hidden></div>
                 <div class="auth-enamad"><%Response.Write(SpecialStudio.Enamad.HTML); %></div>
                 <div class="auth-footer">سامانه مدیریت آتلیه | ویژه پرسنل مجموعه</div>
             </section>
@@ -171,8 +174,14 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button>
                 </div>
                 <div class="modal-body">
+                    <!-- Shown only while the API lets the person choose the new password (Session/Options). -->
+                    <ol class="ap-steps" id="recovery-steps" hidden>
+                        <li data-step="mobile">۱. شماره موبایل</li>
+                        <li data-step="otp">۲. کد تأیید</li>
+                        <li data-step="password">۳. رمز جدید</li>
+                    </ol>
                     <div id="recovery-step-mobile" class="recovery-step is-active">
-                        <div class="recovery-icon" aria-hidden="true">✉</div>
+                        <div class="recovery-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5.5" width="18" height="13" rx="2.5"></rect><path d="m4 7 8 6 8-6"></path></svg></div>
                         <p class="recovery-description">شماره موبایل ثبت‌شده خود در سامانه را وارد کنید. اگر شماره شما ثبت شده باشد، کد تأیید پیامک می‌شود.</p>
                         <label class="recovery-label" for="recovery-mobile">شماره موبایل</label>
                         <input id="recovery-mobile" class="form-control recovery-input" type="tel" inputmode="tel" maxlength="13" autocomplete="tel" dir="ltr" placeholder="09123456789" />
@@ -181,8 +190,8 @@
                         </div>
                     </div>
                     <div id="recovery-step-otp" class="recovery-step">
-                        <div class="recovery-icon" aria-hidden="true">✓</div>
-                        <p class="recovery-description">کد پیامک‌شده به <span id="recovery-phone-display" class="recovery-phone-hint"></span> را وارد کنید. پس از تأیید، رمز <strong>موقت</strong> برایتان پیامک می‌شود.</p>
+                        <div class="recovery-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6l-7-3Z"></path><path d="m9 12 2 2 4-4"></path></svg></div>
+                        <p class="recovery-description">کد پیامک‌شده به <span id="recovery-phone-display" class="recovery-phone-hint"></span> را وارد کنید. <span id="recovery-temporary-hint">پس از تأیید، رمز <strong>موقت</strong> برایتان پیامک می‌شود.</span></p>
                         <label class="recovery-label" for="recovery-code">کد تأیید</label>
                         <input id="recovery-code" class="form-control recovery-input" type="text" maxlength="8" inputmode="numeric" dir="ltr" autocomplete="one-time-code" placeholder="کد تأیید" />
                         <div class="recovery-actions">
@@ -191,11 +200,25 @@
                             <button type="button" id="recovery-edit-mobile" class="btn btn-light">ویرایش شماره</button>
                         </div>
                         <div id="recovery-timer" class="recovery-countdown mt-3" aria-live="polite"></div>
+                        <div class="recovery-countdown recovery-lifetime" aria-live="off"></div>
+                    </div>
+                    <div id="recovery-step-password" class="recovery-step">
+                        <p class="recovery-description">رمز عبور جدید خود را انتخاب کنید.</p>
+                        <label class="recovery-label" for="recovery-password">رمز عبور جدید</label>
+                        <input id="recovery-password" class="form-control recovery-input mb-3" type="password" maxlength="64" autocomplete="new-password" />
+                        <label class="recovery-label" for="recovery-password-confirm">تکرار رمز عبور جدید</label>
+                        <input id="recovery-password-confirm" class="form-control recovery-input mb-3" type="password" maxlength="64" autocomplete="new-password" />
+                        <ul class="ap-rules" id="recovery-rules"></ul>
+                        <div class="recovery-actions">
+                            <button type="button" id="recovery-save-password" class="btn btn-primary">ذخیرهٔ رمز جدید</button>
+                            <button type="button" id="recovery-edit-code" class="btn btn-light">بازگشت به کد</button>
+                        </div>
+                        <div class="recovery-countdown recovery-lifetime mt-3" aria-live="off"></div>
                     </div>
                     <div id="recovery-step-done" class="recovery-step">
-                        <div class="recovery-success">درخواست بازیابی تأیید شد. رمز موقت برای شماره <span id="recovery-done-phone" class="recovery-phone-hint"></span> پیامک شد. پس از ورود، رمز خود را تغییر دهید.</div>
+                        <div class="recovery-success" id="recovery-success">درخواست بازیابی تأیید شد. رمز موقت برای شماره <span id="recovery-done-phone" class="recovery-phone-hint"></span> پیامک شد. پس از ورود، رمز خود را تغییر دهید.</div>
                     </div>
-                    <div class="recovery-status">برای امنیت حساب، رمز فعلی قابل نمایش یا ارسال نیست؛ پس از تأیید کد، سامانه باید رمز موقت جدید صادر کند.</div>
+                    <div class="recovery-status" id="recovery-temporary-note">برای امنیت حساب، رمز فعلی قابل نمایش یا ارسال نیست؛ پس از تأیید کد، سامانه باید رمز موقت جدید صادر کند.</div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-light" data-bs-dismiss="modal">بستن</button>
@@ -210,6 +233,7 @@
     <script src="assets/js/studio-v3/auth-session-v3.js?v=<%=Constants.Version%>"></script>
     <script src="assets/js/studio-v3/two-factor-ui-v3.js?v=<%=Constants.Version%>"></script>
     <script src="assets/js/studio-v3/auth-two-factor-v3.js?v=<%=Constants.Version%>"></script>
+    <script src="assets/js/studio-v3/auth-password-v3.js?v=<%=Constants.Version%>"></script>
     <script src="assets/js/scripts.bundle.js"></script>
     <script src="assets/js/custom/authentication/sign-in/general.js"></script>
     <script src="assets/js/custom/authentication/forgot-password.config.js?v=<%=Constants.Version%>"></script>
@@ -255,6 +279,8 @@
             rememberMe: $('#remember-me').prop('checked'),
             // This page can ask for a code; an API without two-factor ignores both fields.
             twoFactor: true,
+            // Likewise for the new-password step.
+            passwordChange: true,
             deviceToken: StudioTwoFactorLogin.deviceToken(username)
         };
         if (captchaNeeded) {
@@ -341,7 +367,22 @@
                 contentType: "application/json; charset=utf-8",
                 dataType: "json",
                 success: function (res) {
-                    if (res.success) {
+                    if (res.success && res.data.passwordChangeRequired) {
+                        StudioPasswordStep.start({
+                            form: document.getElementById('staff-login'),
+                            panel: document.getElementById('new-password-step'),
+                            username: data.username,
+                            submit: function (newPassword) {
+                                return callLoginStaffAsync(Object.assign({}, data, { newPassword: newPassword }));
+                            }
+                        });
+                    } else if (res.success) {
+                        if (data.newPassword) {
+                            // A multi-role sign-in without a ticket sends the password box again.
+                            StudioPasswordStep.done();
+                            $('#password').val(data.newPassword);
+                            toastr.success('رمز عبور جدید ذخیره شد');
+                        }
                         if (res.data.twoFactorRequired) {
                             StudioTwoFactorLogin.start({
                                 form: document.getElementById('staff-login'),
@@ -523,6 +564,7 @@
         // Silent: an API without sessions (or without this route) simply shows no checkbox.
         $.getJSON(baseUrl + '/Session/Options').done(function (res) {
             $('#login-remember').prop('hidden', !(res && res.enabled));
+            StudioPasswordRecovery.setChoosesPassword(!!(res && res.passwordRecovery));
         });
     });
 

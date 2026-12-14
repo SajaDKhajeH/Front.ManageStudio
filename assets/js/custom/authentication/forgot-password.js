@@ -6,6 +6,13 @@
     var timerId = null;
     var isSubmitting = false;
     var config = window.StudioPasswordRecoveryConfig || {};
+    // With this on (AUTH 3, told by Session/Options) the person chooses the new password instead of getting one by SMS.
+    var choosesPassword = false;
+    var codeExpiresAt = 0;
+    var lifetimeId = null;
+    var passwordRules = null;
+    var confirmLabel = 'تایید و ارسال رمز موقت';
+    var allButtons = '#recovery-send-code, #recovery-confirm-code, #recovery-resend-code, #recovery-save-password';
 
     function showMessage(kind, message) {
         if (window.toastr && typeof window.toastr[kind] === 'function') {
@@ -41,12 +48,42 @@
         return !!(resolveApiUrl(config.requestCode) && resolveApiUrl(config.verifyAndSendTemporaryPassword));
     }
     function enterStep(step) {
-        $('#recovery-step-mobile, #recovery-step-otp, #recovery-step-done').removeClass('is-active');
+        $('#recovery-step-mobile, #recovery-step-otp, #recovery-step-password, #recovery-step-done').removeClass('is-active');
         $('#recovery-step-' + step).addClass('is-active');
+        var order = ['mobile', 'otp', 'password', 'done'];
+        $('#recovery-steps li').each(function () {
+            var at = order.indexOf(this.getAttribute('data-step'));
+            $(this).toggleClass('is-done', at < order.indexOf(step));
+            if (at === order.indexOf(step)) { this.setAttribute('aria-current', 'step'); }
+            else { this.removeAttribute('aria-current'); }
+        });
+    }
+    function setChoosesPassword(value) {
+        choosesPassword = value;
+        confirmLabel = value ? 'ادامه' : 'تایید و ارسال رمز موقت';
+        $('#recovery-steps').prop('hidden', !value);
+        $('#recovery-temporary-hint, #recovery-temporary-note').prop('hidden', value);
+        $('#recovery-confirm-code').text(confirmLabel);
+    }
+    function showLifetime() {
+        var left = Math.max(0, Math.ceil((codeExpiresAt - Date.now()) / 1000));
+        var clock = Math.floor(left / 60) + ':' + ('0' + (left % 60)).slice(-2);
+        $('.recovery-lifetime').text(left > 0 ? 'اعتبار کد: ' + clock : 'اعتبار کد تمام شده است؛ کد جدید بگیرید.');
+        if (left <= 0) { stopLifetime(); }
+    }
+    function stopLifetime() {
+        if (lifetimeId) { clearInterval(lifetimeId); lifetimeId = null; }
+    }
+    function beginLifetime() {
+        stopLifetime();
+        if (!choosesPassword) { return; }
+        codeExpiresAt = Date.now() + (Number(config.codeLifetimeSeconds) || 120) * 1000;
+        lifetimeId = setInterval(showLifetime, 1000);
+        showLifetime();
     }
     function setWorking(isWorking, buttonSelector, label) {
         isSubmitting = isWorking;
-        $('#recovery-send-code, #recovery-confirm-code, #recovery-resend-code').prop('disabled', isWorking);
+        $(allButtons).prop('disabled', isWorking);
         if (buttonSelector) { $(buttonSelector).text(isWorking ? 'در حال ارسال...' : label); }
         if (!isWorking) { refreshCooldown(); }
     }
@@ -121,6 +158,7 @@
                 $('#recovery-code').val('');
                 enterStep('otp');
                 beginCooldown();
+                beginLifetime();
                 showMessage('success', serverMessage(res, 'اگر این شماره در سامانه ثبت شده باشد، کد تایید ارسال می‌شود.'));
             })
             .fail(function (xhr) { showMessage('error', errorMessage(xhr)); })
@@ -134,7 +172,13 @@
             showMessage('warning', 'کد تایید معتبر را وارد کنید.');
             return;
         }
-        setWorking(true, '#recovery-confirm-code', 'تایید و ارسال رمز موقت');
+        if (choosesPassword) {
+            // Nothing is sent yet: the code and the new password go together.
+            enterStep('password');
+            $('#recovery-password').focus();
+            return;
+        }
+        setWorking(true, '#recovery-confirm-code', confirmLabel);
         postRecovery(config.verifyAndSendTemporaryPassword, { mobile: mobile, code: code })
             .done(function (res) {
                 if (!res || res.success !== true) {
@@ -147,22 +191,61 @@
                 enterStep('done');
             })
             .fail(function (xhr) { showMessage('error', errorMessage(xhr)); })
-            .always(function () { setWorking(false, '#recovery-confirm-code', 'تایید و ارسال رمز موقت'); });
+            .always(function () { setWorking(false, '#recovery-confirm-code', confirmLabel); });
+    }
+    function savePassword() {
+        if (isSubmitting) { return; }
+        var unmet = passwordRules.error();
+        if (unmet) {
+            showMessage('warning', 'این مورد برقرار نیست: ' + unmet);
+            return;
+        }
+        var code = normalizeDigits($('#recovery-code').val()).replace(/\D/g, '');
+        setWorking(true, '#recovery-save-password', 'ذخیرهٔ رمز جدید');
+        postRecovery(config.verifyAndSendTemporaryPassword,
+            { mobile: mobile, code: code, newPassword: $('#recovery-password').val() })
+            .done(function (res) {
+                if (!res || res.success !== true) {
+                    showMessage('error', serverMessage(res, 'رمز ذخیره نشد. کد و رمز را بررسی کنید.'));
+                    return;
+                }
+                stopLifetime();
+                // The server says what happened: saved, or (if the switch was turned off meanwhile) sent by SMS.
+                $('#recovery-success').text(serverMessage(res, 'رمز عبور جدید ذخیره شد.'));
+                showMessage('success', serverMessage(res, 'رمز عبور جدید ذخیره شد.'));
+                $('#recovery-code, #recovery-password, #recovery-password-confirm').val('');
+                enterStep('done');
+            })
+            .fail(function (xhr) { showMessage('error', errorMessage(xhr)); })
+            .always(function () { setWorking(false, '#recovery-save-password', 'ذخیرهٔ رمز جدید'); });
     }
     function reset() {
         mobile = '';
         cooldownUntil = 0;
         if (timerId) { clearInterval(timerId); timerId = null; }
-        $('#recovery-mobile,#recovery-code').val('');
+        stopLifetime();
+        $('.recovery-lifetime').text('');
+        $('#recovery-mobile,#recovery-code,#recovery-password,#recovery-password-confirm').val('');
+        if (passwordRules) { passwordRules.update(); }
         $('#recovery-timer,#recovery-phone-display,#recovery-done-phone').text('');
         setWorking(false, null, '');
         enterStep('mobile');
     }
+    window.StudioPasswordRecovery = { setChoosesPassword: setChoosesPassword };
+
     $(function () {
         $('#recovery-send-code').on('click', function () { sendCode(false); });
         $('#recovery-resend-code').on('click', function () { sendCode(true); });
         $('#recovery-confirm-code').on('click', submitCode);
         $('#recovery-edit-mobile').on('click', function () { enterStep('mobile'); });
+        // A page without the step (mid-deploy) never turns choosesPassword on.
+        passwordRules = window.StudioPasswordStep && window.StudioPasswordStep.rules(document.getElementById('recovery-rules'),
+            document.getElementById('recovery-password'), document.getElementById('recovery-password-confirm'));
+        $('#recovery-save-password').on('click', savePassword);
+        $('#recovery-edit-code').on('click', function () { enterStep('otp'); $('#recovery-code').focus(); });
+        $('#recovery-password,#recovery-password-confirm').on('keydown', function (event) {
+            if (event.key === 'Enter') { event.preventDefault(); savePassword(); }
+        });
         $('#forgotPasswordModal').on('hidden.bs.modal', reset);
         $('#recovery-mobile').on('input', function () { this.value = normalizeDigits(this.value).replace(/[^\d+]/g, ''); });
         $('#recovery-code').on('input', function () { this.value = normalizeDigits(this.value).replace(/\D/g, ''); });

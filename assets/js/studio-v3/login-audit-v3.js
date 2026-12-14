@@ -22,6 +22,7 @@
         RoleSelectionRequired: { label: 'انتخاب سمت', tone: 'info' },
         SecondFactorRequired: { label: 'در انتظار کد تأیید', tone: 'info' },
         WrongSecondFactor: { label: 'کد تأیید اشتباه', tone: 'bad' },
+        PasswordChangeRequired: { label: 'در انتظار تغییر رمز', tone: 'info' },
         UnknownUser: { label: 'کاربر ناشناس', tone: 'warn' },
         WrongPassword: { label: 'رمز عبور اشتباه', tone: 'bad' },
         AccountInactive: { label: 'حساب غیرفعال', tone: 'warn' },
