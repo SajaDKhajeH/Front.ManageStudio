@@ -538,6 +538,15 @@
         if (!Number.isFinite(data.financial.invoiceTaxRatePercent) || !Number.isFinite(data.appointment.defaultDurationMinutes)) return false;
         return true;
     }
+    /** Sections of modules the platform did not give this studio are not offered at all. */
+    function showFeatureSections(features) {
+        [{ key: 'loyalty', id: 'ssLoyaltyClub' }, { key: 'survey', id: 'ssSurvey' }].forEach(function (module) {
+            var missing = !Array.isArray(features) || features.indexOf(module.key) === -1;
+            byId(module.id).hidden = missing;
+            var link = root.querySelector('[data-ss-nav="' + module.key + '"]');
+            if (link) link.hidden = missing;
+        });
+    }
     async function load() {
         if (!connected) {
             savedState = clone(defaults); loaded = false; fillForm(savedState);
@@ -552,6 +561,7 @@
             if (!validIncoming(data)) throw new Error('ساختار تنظیمات دریافتی با قرارداد صفحه مطابقت ندارد.');
             savedState = clone(data); serverVersion = result.data.version == null ? null : result.data.version;
             setBookingLookups(result.data);
+            showFeatureSections(result.data.features);
             loaded = true; fillForm(savedState);
             message('تنظیمات مجموعه بارگذاری شد. تغییرات پس از ذخیره موفق در سرور اعمال می‌شوند.', 'success');
             loadPaymentLookups();

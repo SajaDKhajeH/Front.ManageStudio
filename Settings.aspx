@@ -61,8 +61,8 @@
                 <button type="button" class="ss-nav-link" data-ss-nav="appointments" aria-controls="ssAppointments"><span class="ss-nav-glyph ss-appointments">◷</span><span>نوبت‌دهی</span><span class="ss-nav-arrow">‹</span></button>
                 <button type="button" class="ss-nav-link" data-ss-nav="projects" aria-controls="ssProjects"><span class="ss-nav-glyph ss-customers">▦</span><span>ثبت پروژه</span><span class="ss-nav-arrow">‹</span></button>
                 <button type="button" class="ss-nav-link" data-ss-nav="customers" aria-controls="ssCustomers"><span class="ss-nav-glyph ss-customers">♧</span><span>ثبت مشتری</span><span class="ss-nav-arrow">‹</span></button>
-                <button type="button" class="ss-nav-link" data-ss-nav="loyalty" aria-controls="ssLoyaltyClub"><span class="ss-nav-glyph">✦</span><span>باشگاه مشتریان</span><span class="ss-nav-arrow">‹</span></button>
-                <button type="button" class="ss-nav-link" data-ss-nav="survey" aria-controls="ssSurvey"><span class="ss-nav-glyph ss-financial">★</span><span>نظرسنجی</span><span class="ss-nav-arrow">›</span></button>
+                <button type="button" class="ss-nav-link" data-ss-nav="loyalty" aria-controls="ssLoyaltyClub" hidden><span class="ss-nav-glyph">✦</span><span>باشگاه مشتریان</span><span class="ss-nav-arrow">‹</span></button>
+                <button type="button" class="ss-nav-link" data-ss-nav="survey" aria-controls="ssSurvey" hidden><span class="ss-nav-glyph ss-financial">★</span><span>نظرسنجی</span><span class="ss-nav-arrow">›</span></button>
                 <div class="ss-nav-foot">این ساختار برای افزودن تنظیمات جدید در نسخه‌های بعدی در نظر گرفته شده است.</div>
             </nav>
 
@@ -178,7 +178,7 @@
 
 
                 <!-- Loyalty club feature gate. New independent IDs; original settings forms untouched. -->
-                <section class="ss-section" id="ssLoyaltyClub" aria-labelledby="ssLoyaltyTitle">
+                <section class="ss-section" id="ssLoyaltyClub" aria-labelledby="ssLoyaltyTitle" hidden>
                     <div class="ss-section-heading"><div class="ss-section-icon ss-appointments">✦</div><div>
                         <h2 id="ssLoyaltyTitle">باشگاه مشتریان</h2>
                         <p>فعال‌سازی باشگاه، ثبت معرف در فرم مشتری و نمایش آفرهای مرتبط</p>
@@ -203,7 +203,7 @@
                     </div>
                 </section>
 
-                <section class="ss-section" id="ssSurvey" aria-labelledby="ssSurveyTitle">
+                <section class="ss-section" id="ssSurvey" aria-labelledby="ssSurveyTitle" hidden>
                     <div class="ss-section-heading"><div class="ss-section-icon ss-financial">★</div><div><h2 id="ssSurveyTitle">نظرسنجی و رضایت مشتری</h2><p>کنترل ارسال خودکار لینک نظرسنجی براساس وضعیت پروژه</p></div></div>
                     <div class="ss-card"><div class="ss-field"><div class="ss-field-copy"><label for="ssSurveyEnabled">فعال بودن نظرسنجی</label><p>در حالت غیرفعال، دعوت‌نامه و یادآوری جدید ارسال نمی‌شود. پاسخ‌های قبلی حفظ می‌شوند و لینک‌های ارسال‌شده تا پایان اعتبار قابل استفاده هستند.</p></div><div class="ss-control-col"><label class="ss-switch-row" for="ssSurveyEnabled"><span id="ssSurveyEnabledLabel">در حال بررسی...</span><span class="ss-switch"><input id="ssSurveyEnabled" type="checkbox" disabled /><span class="ss-slider"></span></span></label><small id="ssSurveySupportMessage" role="status">در انتظار تنظیمات سرور...</small></div></div>
                     <div class="ss-divider"></div><div class="ss-field"><div class="ss-field-copy"><strong>تعریف پرسشنامه و قوانین ارسال</strong><p>برای تعیین وضعیت پروژه، گیرنده، زمان ارسال و متن پیامک به بخش نظرسنجی بروید.</p></div><div class="ss-control-col"><a class="ss-btn ss-btn-subtle" href="<%= ResolveUrl("~/SurveySettings.aspx") %>">تنظیمات نظرسنجی</a></div></div></div>
