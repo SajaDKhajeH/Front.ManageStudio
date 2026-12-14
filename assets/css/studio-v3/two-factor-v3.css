@@ -1,0 +1,28 @@
+/* Two-factor (AUTH 2): the sign-in step and the account security card. */
+.tf-panel,.tf-card{direction:rtl;text-align:right;color:#1b2c4d;font-family:inherit}
+.tf-card{background:#fff;border:1px solid #e2e8f3;border-radius:16px;box-shadow:0 5px 20px rgba(27,49,88,.045);padding:20px;margin:15px 0}
+.tf-card h2{font-size:14px;font-weight:800;margin:0 0 12px}
+.tf-title{font-size:18px;font-weight:800;margin:0 0 12px}
+.tf-body{display:flex;flex-direction:column;gap:10px;max-width:420px}
+.tf-text{font-size:12px;line-height:1.9;margin:0;color:#5c6b87}
+.tf-strong{color:#1b2c4d;font-weight:800}
+.tf-field label{display:block;font-size:11px;font-weight:750;margin-bottom:5px}
+.tf-field input{height:44px;border-radius:9px;border:1px solid #dce5f3}
+.tf-field input[dir=ltr]{text-align:center;letter-spacing:2px;font-size:16px}
+.tf-check{font-size:12px;display:flex;align-items:center;gap:6px;min-height:44px}
+.tf-message{font-size:12px;color:#b32f47;margin:0;line-height:1.8}
+.tf-message:empty{display:none}
+.tf-actions{display:flex;flex-wrap:wrap;gap:8px}
+.tf-btn{min-height:44px;border-radius:9px;border:1px solid #dce5f3;background:#fff;color:#1b2c4d;font:inherit;font-size:12px;font-weight:800;padding:0 16px}
+.tf-btn:hover{background:#f5f8ff}
+.tf-btn:focus-visible{outline:3px solid #455bdd66;outline-offset:2px}
+.tf-btn:disabled{opacity:.55;cursor:not-allowed}
+.tf-primary,.tf-primary:hover{background:#465bdd;border-color:#465bdd;color:#fff}
+.tf-primary:hover{background:#3348d1}
+.tf-danger{color:#dc4760}
+.tf-link{border:0;background:transparent;color:#465bdd}
+.tf-qr{width:200px;max-width:100%;height:auto;align-self:center;image-rendering:pixelated}
+.tf-key{direction:ltr;text-align:center;font-size:13px;background:#eef1ff;border-radius:9px;padding:10px;word-spacing:4px;user-select:all}
+.tf-codes{direction:ltr;list-style:none;margin:0;padding:10px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;background:#f0f4fa;border-radius:11px;font-family:monospace;font-size:14px;text-align:center}
+#studioPersonnelV3 [data-tf-reset]{display:none}
+#studioPersonnelV3.tf-available [data-tf-reset]{display:inline-flex}

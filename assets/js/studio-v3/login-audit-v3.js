@@ -20,6 +20,8 @@
     const OUTCOMES = {
         Succeeded: { label: 'ورود موفق', tone: 'ok' },
         RoleSelectionRequired: { label: 'انتخاب سمت', tone: 'info' },
+        SecondFactorRequired: { label: 'در انتظار کد تأیید', tone: 'info' },
+        WrongSecondFactor: { label: 'کد تأیید اشتباه', tone: 'bad' },
         UnknownUser: { label: 'کاربر ناشناس', tone: 'warn' },
         WrongPassword: { label: 'رمز عبور اشتباه', tone: 'bad' },
         AccountInactive: { label: 'حساب غیرفعال', tone: 'warn' },

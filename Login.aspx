@@ -24,6 +24,7 @@
     <link href="assets/plugins/global/plugins.bundle.rtl.css" rel="stylesheet" type="text/css" />
     <link href="assets/css/style.bundle.rtl.css" rel="stylesheet" type="text/css" />
     <link href="assets/css/login-modern.css" rel="stylesheet" type="text/css" />
+    <link href="assets/css/studio-v3/two-factor-v3.css?v=<%=Constants.Version%>" rel="stylesheet" type="text/css" />
     <style>
         @font-face {
             font-family: 'ISW_Login';
@@ -129,6 +130,8 @@
                     </button>
                     <div class="auth-help"><span class="auth-help-symbol">i</span><span>اگر چند نقش کاربری دارید، بعد از ورود می‌توانید نقش موردنظر را انتخاب کنید.</span></div>
                 </div>
+                <!-- Two-factor step (auth-two-factor-v3.js); replaces the form above while a code is asked for. -->
+                <div id="two-factor-step" class="tf-panel" hidden></div>
                 <div class="auth-enamad"><%Response.Write(SpecialStudio.Enamad.HTML); %></div>
                 <div class="auth-footer">سامانه مدیریت آتلیه | ویژه پرسنل مجموعه</div>
             </section>
@@ -205,6 +208,8 @@
     <script src="assets/plugins/global/plugins.bundle.js"></script>
     <script src="assets/js/studio-storage.js?v=<%=Constants.Version%>"></script>
     <script src="assets/js/studio-v3/auth-session-v3.js?v=<%=Constants.Version%>"></script>
+    <script src="assets/js/studio-v3/two-factor-ui-v3.js?v=<%=Constants.Version%>"></script>
+    <script src="assets/js/studio-v3/auth-two-factor-v3.js?v=<%=Constants.Version%>"></script>
     <script src="assets/js/scripts.bundle.js"></script>
     <script src="assets/js/custom/authentication/sign-in/general.js"></script>
     <script src="assets/js/custom/authentication/forgot-password.config.js?v=<%=Constants.Version%>"></script>
@@ -247,7 +252,10 @@
             username: username,
             password: password,
             selectedRole: selectedRole,
-            rememberMe: $('#remember-me').prop('checked')
+            rememberMe: $('#remember-me').prop('checked'),
+            // This page can ask for a code; an API without two-factor ignores both fields.
+            twoFactor: true,
+            deviceToken: StudioTwoFactorLogin.deviceToken(username)
         };
         if (captchaNeeded) {
             data.captchaId = captchaId;
@@ -295,6 +303,32 @@
             error: showSignInError
         });
     }
+    // What a finished sign-in returns: a token, or the roles to choose from (with a ticket).
+    function continueSignIn(data) {
+        takeSignIn(data);
+        const ticket = data.loginTicket;
+        const roles = data.roles;
+        if (roles.length === 0) {
+            toastr.warning('هیچ نقشی برای شما در سیستم تعریف نشده', 'نقش کاربر');
+            return;
+        }
+        if (roles.length === 1) {
+            redirectPageByRole(roles[0].name);
+            return;
+        }
+        const rolesBox = $('#table-roles').empty();
+        roles.forEach(x => {
+            $('<button type="button" class="btn btn-secondary" style="margin:10px"></button>')
+                .text(x.title)
+                .on('click', function () {
+                    $('#roleSelectorModal').modal('hide');
+                    if (ticket) selectRole(ticket, x.name);
+                    else redirectPageByRole(x.name);
+                })
+                .appendTo(rolesBox);
+        });
+        $('#roleSelectorModal').modal('show');
+    }
     async function callLoginStaffAsync(data) {
         jwtToken = '';
         fullName = '';
@@ -308,47 +342,25 @@
                 dataType: "json",
                 success: function (res) {
                     if (res.success) {
-                        takeSignIn(res.data);
-                        const ticket = res.data.loginTicket;
-                        let roles = res.data.roles;
-                        let role = '';
-                        let hasRole = true;
-                        let isMultiRole = false;
-
-                        if (roles.length === 0) {
-                            hasRole = false;
-                        }
-                        else if (roles.length === 1) {
-                            role = roles[0].name;
-                        }
-                        else if (roles.length > 1) {
-                            isMultiRole = true;
-                        }
-
-                        if (!hasRole) {
-                            toastr.warning('هیچ نقشی برای شما در سیستم تعریف نشده', 'نقش کاربر');
-                            resolve(res);
-                            return;
-                        }
-                        if (isMultiRole) {
-                            const rolesBox = $('#table-roles').empty();
-                            roles.forEach(x => {
-                                $('<button type="button" class="btn btn-secondary" style="margin:10px"></button>')
-                                    .text(x.title)
-                                    .on('click', function () {
-                                        $('#roleSelectorModal').modal('hide');
-                                        if (ticket) selectRole(ticket, x.name);
-                                        else redirectPageByRole(x.name);
-                                    })
-                                    .appendTo(rolesBox);
+                        if (res.data.twoFactorRequired) {
+                            StudioTwoFactorLogin.start({
+                                form: document.getElementById('staff-login'),
+                                panel: document.getElementById('two-factor-step'),
+                                username: data.username,
+                                login: res.data,
+                                onSignedIn: continueSignIn
                             });
-                            $('#roleSelectorModal').modal('show');
-                            resolve(res);
-                            return;
+                        } else if (res.data.twoFactorGraceDaysLeft && window.Swal) {
+                            Swal.fire({
+                                icon: 'warning',
+                                title: 'ورود دومرحله‌ای',
+                                text: 'برای حساب مدیر الزامی می‌شود. ' + res.data.twoFactorGraceDaysLeft.toLocaleString('fa-IR') +
+                                    ' روز فرصت دارید آن را از «میز کار من» راه‌اندازی کنید.',
+                                confirmButtonText: 'متوجه شدم'
+                            }).then(function () { continueSignIn(res.data); });
+                        } else {
+                            continueSignIn(res.data);
                         }
-
-                        redirectPageByRole(role);
-
                     } else {
                         toastr.error(res.message);
                         updateCaptcha(res);

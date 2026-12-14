@@ -61,6 +61,8 @@
                             <option value="">همه وضعیت‌ها</option>
                             <option value="Succeeded">ورود موفق</option>
                             <option value="RoleSelectionRequired">انتخاب سمت</option>
+                            <option value="SecondFactorRequired">در انتظار کد تأیید</option>
+                            <option value="WrongSecondFactor">کد تأیید اشتباه</option>
                             <option value="UnknownUser">کاربر ناشناس</option>
                             <option value="WrongPassword">رمز عبور اشتباه</option>
                             <option value="AccountInactive">حساب غیرفعال</option>

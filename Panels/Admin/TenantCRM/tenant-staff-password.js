@@ -5,7 +5,7 @@ if(!overlay)return;
 const form=$('staffPasswordForm'),password=$('staffPassword'),confirmation=$('staffPasswordConfirm'),show=$('staffPasswordShow'),save=$('staffPasswordSave');
 // No look-alike characters (0/O, 1/l/I), so the password is easy to read out to the person.
 const ALPHABET='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-let tenant=null,selected=null,seq=0,saving=false;
+let tenant=null,selected=null,seq=0,saving=false,twoFactor=false;
 
 function status(message,type){const el=$('staffStatus');el.textContent=message||'';el.className='crm-alert'+(type?' crm-alert--'+type:'');el.hidden=!message}
 function element(tag,className,value){const el=document.createElement(tag);if(className)el.className=className;if(value!==undefined)el.textContent=value;return el}
@@ -24,11 +24,30 @@ function render(users){
     button.type='button';
     if(user.userName){button.addEventListener('click',()=>{if(!saving)select(user)})}
     else{button.disabled=true;button.title='بدون نام کاربری'}
-    tr.append(cell('نام',name),cell('نام کاربری',ltr(user.userName)),cell('موبایل',ltr(user.mobile)),cell('سمت',element('span','',(user.roles||[]).join('، ')||'—')),cell('عملیات',button));
+    const actions=element('div','');actions.append(button);
+    if(twoFactor&&user.userName){
+      // For a studio whose Admin lost the phone and has no backup code.
+      const reset=element('button','crm-button crm-button--soft crm-button--sm','بازنشانی ورود دومرحله‌ای');
+      reset.type='button';
+      reset.addEventListener('click',()=>resetTwoFactor(user,reset));
+      actions.append(' ',reset);
+    }
+    tr.append(cell('نام',name),cell('نام کاربری',ltr(user.userName)),cell('موبایل',ltr(user.mobile)),cell('سمت',element('span','',(user.roles||[]).join('، ')||'—')),cell('عملیات',actions));
     return tr;
   }));
 }
 
+async function resetTwoFactor(user,button){
+  if(saving||!confirm('ورود دومرحله‌ای «'+fullName(user)+'» غیرفعال و این شخص از همهٔ دستگاه‌ها خارج می‌شود. هویت درخواست‌کننده را بررسی کرده‌اید؟'))return;
+  const current=seq;
+  button.disabled=true;status('در حال انجام…');
+  try{
+    const res=await C.api('POST','/Tenant/ResetUserTwoFactor',{tenantId:tenant.id,userId:user.id});
+    if(current===seq)status(res?.message||'انجام شد.','success');
+  }catch(err){
+    if(current===seq)status(err.message,'error');
+  }finally{button.disabled=false}
+}
 function select(user){
   selected=user;form.reset();setVisible(false);form.hidden=false;status('');
   C.text('staffSelected','رمز جدید برای '+fullName(user)+' (نام کاربری: '+user.userName+')');
@@ -50,6 +69,8 @@ async function open(row){
   emptyRow('در حال دریافت فهرست پرسنل…');
   overlay.hidden=false;document.body.style.overflow='hidden';
   try{
+    // Silent: an API without two-factor shows no reset button.
+    twoFactor=await C.api('GET','/Session/Options').then(o=>!!o?.twoFactor,()=>false);
     const res=await C.api('GET','/Tenant/GetUsers?tenantId='+encodeURIComponent(row.id));
     if(current===seq)render(Array.isArray(res?.data)?res.data:[]);
   }catch(err){
