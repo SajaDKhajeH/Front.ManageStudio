@@ -136,3 +136,11 @@ The change-password dialog (`MasPage.Master`) asks for the current password and 
 
 ## Login captcha (2026-12-14, AUTH 0-3)
 `Login.aspx` shows a captcha when the API answers `captchaRequired` and sends `captchaId` / `captchaCode` (an older API never asks). `LoginAuditLogs` knows the `Throttled` outcome. After deploying, set `Authentication:LoginThrottle:Enforce=true` on the API. Verified: `aspnet_compiler` and a script syntax check, not exercised in a browser.
+
+## Staff sessions (2026-12-14, AUTH 1)
+`assets/js/studio-v3/auth-session-v3.js` (`StudioAuth`): stores the session, refreshes before expiry and once on a 401, one refresh
+across tabs (`navigator.locks`; without it the API's 30 s grace), only while someone is using the browser, sign-out on the server.
+`ajaxAuthCall` and the two designer upload pages go through it; `studio-storage.js` keeps a `login` entry that has a refresh token.
+`Login.aspx`: "remember me" (shown only when `Session/Options` says sessions are on) and role choice with the login ticket. With an
+older API, or the flag off, the token is used as before. FE-HIGH-01 still matters: an XSS can read the refresh token.
+Verified: `aspnet_compiler`, and the two JS files run in Node against a local API. **Not tested in a browser.**

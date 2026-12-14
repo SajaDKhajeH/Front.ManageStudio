@@ -5647,7 +5647,8 @@
     <!--begin::Global Javascript Bundle(used by all pages)-->
 
     <script src="assets/plugins/global/plugins.bundle.js"></script>
-    <script src="assets/js/studio-storage.js?v=1"></script>
+    <script src="assets/js/studio-storage.js?v=<%=Constants.Version%>"></script>
+    <script src="assets/js/studio-v3/auth-session-v3.js?v=<%=Constants.Version%>"></script>
     <script src="assets/js/scripts.bundle.js"></script>
     <script src="assets/js/sweetalert2.js"></script>
     <script src="assets/js/persian-date.min.js"></script>
@@ -6447,7 +6448,8 @@
 
                 const hasBody = !isFile && data !== null && data !== undefined;
                 let nativeXhr = null;
-                $.ajax({
+                // Adds the token, refreshing it when due (studio-v3/auth-session-v3.js).
+                StudioAuth.ajax({
                     type: method,
                     url: baseUrl + route,
                     async: isAsync,
@@ -6456,9 +6458,6 @@
                     processData: false,
                     xhr: function () { nativeXhr = new XMLHttpRequest(); return nativeXhr; },
                     xhrFields: isFile ? { responseType: 'blob' } : {}, // برای فایل خروجی
-                    beforeSend: function (request) {
-                        request.setRequestHeader("Authorization", "Bearer " + login.token);
-                    },
                     success: function (data) {
                         // A JSON body on a file request is an envelope, not the file (failures arrive as HTTP 200
                         // while the backend keeps MapFailuresToHttpStatusCodes=false).
@@ -6596,8 +6595,7 @@
         function logout() {
             if (isLoggingOut) return; // parallel 401s must not trigger multiple redirects
             isLoggingOut = true;
-            localStorage.removeItem('login');
-            location.href = 'Logout.aspx';
+            StudioAuth.logout().then(function () { location.href = 'Logout.aspx'; });
         }
         //async function getSettingAsync() {
         //    await AppConfig.init();
@@ -6659,7 +6657,7 @@
         $(document).ready(async () => {
             let loginJson = getLocalStorage('login');
             let login = JSON.parse(loginJson);
-            if (login == null || !login.token || isJwtExpired(login.token)) {
+            if (login == null || !login.token || (!login.refreshToken && isJwtExpired(login.token))) {
                 logout();
             } else {
                 await AppConfig.init();

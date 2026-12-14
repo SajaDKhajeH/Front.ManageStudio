@@ -3,8 +3,9 @@
  * getLocalStorage / saveLocalStorage / isJwtExpired inline.
  *
  * Stored shape: { data, expire }. Reads honour `expire`; the auth keys (`login`, `login-admin`, `login-customer`)
- * additionally require a JWT whose `exp` is still in the future. Expired or unreadable entries are removed and read
- * as null, so callers treat them exactly like "not logged in".
+ * additionally require a JWT whose `exp` is still in the future — except an entry with a `refreshToken` (staff
+ * session, studio-v3/auth-session-v3.js), which lasts until its `expire`. Expired or unreadable entries are removed
+ * and read as null, so callers treat them exactly like "not logged in".
  *
  * Tokens still live in localStorage (readable by any XSS) — moving them to an HttpOnly cookie is the long-term fix
  * and needs backend auth + CORS-credentials work (see backend tracker).
@@ -58,7 +59,7 @@
         if (AUTH_KEYS[key]) {
             var login = null;
             try { login = JSON.parse(entry.data || 'null'); } catch (e) { login = null; }
-            if (!login || !login.token || isJwtExpired(login.token)) {
+            if (!login || !login.token || (!login.refreshToken && isJwtExpired(login.token))) {
                 removeLocalStorage(key);
                 return null;
             }

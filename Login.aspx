@@ -115,6 +115,11 @@
                         </div>
                         <input class="form-control form-control-lg form-control-solid" type="text" id="captcha-code" inputmode="numeric" autocomplete="off" maxlength="6" dir="ltr" placeholder="کد داخل تصویر را وارد کنید" />
                     </div>
+                    <!-- Shown only while the API keeps server-side sessions (Session/Options). -->
+                    <div class="form-check mb-3" id="login-remember" hidden>
+                        <input class="form-check-input" type="checkbox" id="remember-me" />
+                        <label class="form-check-label" for="remember-me">مرا به خاطر بسپار (روی کامپیوتر مشترک فعال نکنید)</label>
+                    </div>
                     <div class="auth-forgot-row">
                         <button type="button" class="auth-forgot-link" data-bs-toggle="modal" data-bs-target="#forgotPasswordModal">رمز عبورم را فراموش کرده‌ام</button>
                     </div>
@@ -198,7 +203,8 @@
 
     <script>var hostUrl = "assets/";</script>
     <script src="assets/plugins/global/plugins.bundle.js"></script>
-    <script src="assets/js/studio-storage.js?v=1"></script>
+    <script src="assets/js/studio-storage.js?v=<%=Constants.Version%>"></script>
+    <script src="assets/js/studio-v3/auth-session-v3.js?v=<%=Constants.Version%>"></script>
     <script src="assets/js/scripts.bundle.js"></script>
     <script src="assets/js/custom/authentication/sign-in/general.js"></script>
     <script src="assets/js/custom/authentication/forgot-password.config.js?v=<%=Constants.Version%>"></script>
@@ -240,7 +246,8 @@
         {
             username: username,
             password: password,
-            selectedRole: selectedRole
+            selectedRole: selectedRole,
+            rememberMe: $('#remember-me').prop('checked')
         };
         if (captchaNeeded) {
             data.captchaId = captchaId;
@@ -257,9 +264,41 @@
     }
     let jwtToken = '';
     let fullName = '';
+    let sessionTokens = null; // { refreshToken, refreshExpiresInSeconds } when the API keeps sessions
+    function takeSignIn(data) {
+        jwtToken = data.token;
+        fullName = data.fullName;
+        sessionTokens = data.refreshToken
+            ? { refreshToken: data.refreshToken, refreshExpiresInSeconds: data.refreshExpiresInSeconds }
+            : null;
+    }
+    function showSignInError(err) {
+        const json = err.responseJSON;
+        if (json && json.success === false && json.message) toastr.error(json.message);
+        else ajaxCallErrorLog(err);
+    }
+    // Multi-role with a login ticket: the role is chosen without sending the password again.
+    function selectRole(ticket, role) {
+        $.ajax({
+            type: 'POST',
+            url: baseUrl + '/Authentication/SelectRole',
+            data: JSON.stringify({ loginTicket: ticket, role: role }),
+            contentType: 'application/json; charset=utf-8',
+            success: function (res) {
+                if (!res.success) {
+                    toastr.error(res.message);
+                    return;
+                }
+                takeSignIn(res.data);
+                redirectPageByRole(role);
+            },
+            error: showSignInError
+        });
+    }
     async function callLoginStaffAsync(data) {
         jwtToken = '';
         fullName = '';
+        sessionTokens = null;
         return new Promise((resolve, reject) => {
             $.ajax({
                 type: "POST",
@@ -269,8 +308,8 @@
                 dataType: "json",
                 success: function (res) {
                     if (res.success) {
-                        jwtToken = res.data.token;
-                        fullName = res.data.fullName;
+                        takeSignIn(res.data);
+                        const ticket = res.data.loginTicket;
                         let roles = res.data.roles;
                         let role = '';
                         let hasRole = true;
@@ -298,7 +337,8 @@
                                     .text(x.title)
                                     .on('click', function () {
                                         $('#roleSelectorModal').modal('hide');
-                                        redirectPageByRole(x.name);
+                                        if (ticket) selectRole(ticket, x.name);
+                                        else redirectPageByRole(x.name);
                                     })
                                     .appendTo(rolesBox);
                             });
@@ -385,6 +425,14 @@
                     role: role,
                     fullName: fullName
                 }), 90000);
+            } else if (sessionTokens) {
+                StudioAuth.save({
+                    token: jwtToken,
+                    role: role,
+                    fullName: fullName,
+                    refreshToken: sessionTokens.refreshToken,
+                    refreshExpiresInSeconds: sessionTokens.refreshExpiresInSeconds
+                });
             } else {
                 saveLocalStorage('login', JSON.stringify({
                     token: jwtToken,
@@ -459,6 +507,11 @@
 
 
         loginIfSessionNotExpired();
+
+        // Silent: an API without sessions (or without this route) simply shows no checkbox.
+        $.getJSON(baseUrl + '/Session/Options').done(function (res) {
+            $('#login-remember').prop('hidden', !(res && res.enabled));
+        });
     });
 
     function isStaleJwt(token) {
@@ -491,7 +544,8 @@
         }
 
         // Tokens now really expire: do not auto-enter the panel with a stale one.
-        if (!login.token || isStaleJwt(login.token)) {
+        // With a refresh token the next page renews an expired access token itself.
+        if (!login.token || (!login.refreshToken && isStaleJwt(login.token))) {
             localStorage.removeItem('login');
             return;
         }

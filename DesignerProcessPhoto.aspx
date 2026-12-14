@@ -901,19 +901,13 @@
             let formData = new FormData();
             formData.append("file", photo);
 
-            let loginJson = getLocalStorage('login');
-            let login = JSON.parse(loginJson);
-
             let baseUrl = '<%=Constants.BaseApiUrl%>';
             let route = `/Upload/CreateDesignerPhotoForProject?projectFileId=${projectFileId}`;
 
             return new Promise((resolve, reject) => {
-                $.ajax({
+                StudioAuth.ajax({
                     type: 'post',
                     url: baseUrl + route,
-                    beforeSend: function (request) {
-                        request.setRequestHeader("Authorization", "Bearer " + login.token);
-                    },
                     data: formData,
                     contentType: false,
                     processData: false,

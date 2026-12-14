@@ -246,7 +246,7 @@
 
 <script src="/assets/js/jquery-3.6.0.min.js"></script>
 <script src="/assets/js/safe-redirect.js?v=1"></script>
-<script src="/assets/js/studio-storage.js?v=1"></script>
+<script src="/assets/js/studio-storage.js?v=<%=Constants.Version%>"></script>
 <script src="/assets/js/public-api.js?v=1"></script>
 
 <script>
