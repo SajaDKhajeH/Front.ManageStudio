@@ -129,7 +129,8 @@ using a tenant origin that exists in the `base.Tenant` table (the API resolves t
 - CI (`deploy.yml`) runs on push to `main` / `stage`, compiles with `aspnet_compiler` and FTPs the output. **`assets/**` is deployed**
   (since 2026-12-04, commit `f4bcdd0`) — never tell the user to upload JS/CSS by hand. Not deployed: `web.config`, `Files/**` (except
   `Files/web.config`), `Stimulsoft/**`, `*.md`, solution files and the listed `bin/*` DLLs. Deleted files stay on the server (rest of FE-HIGH-04).
-  `deploy.yml` differs per branch: `main` uses `FTP_USERNAME`/`FTP_PASSWORD` (production), `stage` the `*_Stage` secrets.
+  `deploy.yml` is the same on `main` and `stage`: the branch picks the GitHub Environment (`main` = `production`), whose own
+  `FTP_USERNAME`/`FTP_PASSWORD` secrets and `FTP_SERVER` variable decide the target.
 - Before saying anything about what gets deployed, read the `exclude:` list in `.github/workflows/deploy.yml`; this summary and the
   trackers can lag behind it. Update them in the same change when the workflow changes.
 
