@@ -23,7 +23,7 @@ using a tenant origin that exists in the `base.Tenant` table (the API resolves t
 
 | Path | What it is |
 |---|---|
-| `MasPage.Master` (5.9k lines) | Shared shell for staff pages: CSS, nav (`/Permission/GetMenus`), **API helpers**, global modals (schedule, cancel, payment/cheque, family, invoice, change password), role-based view toggles. |
+| `MasPage.Master` (5.9k lines) | Shared shell for staff pages: CSS, nav (`/Permission/GetMenus`), **API helpers**, global modals (schedule, cancel, payment/cheque, family, invoice), role-based view toggles. |
 | `*.aspx` (root) | Staff pages. Markup + large inline `<script>` blocks. Most have no code-behind (deleted 2026-11-20); a page that still has one must keep `CodeFile` pointing at an existing `.aspx.cs`, or the `aspnet_compiler` check fails. |
 | `Login.aspx` | Staff login (has its own copies of the storage/ajax helpers). |
 | `r.aspx`, `PayResult.aspx`, `Panels/Customer/*` | **Public / customer surface**: short links, printable invoice (`r.aspx?invoice={guid}` ← `/Invoice/GetForPrint`, also opened by the staff `PrintFactor(guid)`), payment result, rules acceptance, customer OTP login and panel. Highest risk. |

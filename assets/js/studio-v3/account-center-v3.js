@@ -225,6 +225,11 @@
         select(buttons[(at + 1) % buttons.length], true);
     });
 
+    // The account menu links to #security; on this page that changes only the hash.
+    w.addEventListener('hashchange', function () {
+        if (!tabs.hidden && location.hash === '#security') select(buttons[1], false);
+    });
+
     $.getJSON(baseUrl + '/Session/Options').done(function (options) {
         if (!options || !options.accountUi) return;
         sessionsOn = !!options.enabled;

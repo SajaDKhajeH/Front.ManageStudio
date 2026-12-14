@@ -4047,30 +4047,6 @@
     <!-- Modal Structure -->
 
     <!--end::Main-->
-    <%--ویرایش رمز عبور--%>
-    <div class="modal fade" id="changePasswordModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">ویرایش رمز عبور</h5>
-                    <button type="button" class="btn-close" id="btnClose_changePassModal" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <label class="form-label" for="currentPassword">رمز عبور فعلی</label>
-                    <input type="password" class="form-control mb-3" id="currentPassword" placeholder="رمز فعلی را وارد کنید" autocomplete="current-password">
-                    <label class="form-label" for="newPassword">رمز عبور جدید</label>
-                    <input type="password" class="form-control mb-1" id="newPassword" placeholder="رمز جدید را وارد کنید" autocomplete="new-password" maxlength="64">
-                    <div class="form-text mb-3">حداقل ۸ نویسه، متفاوت از نام کاربری و غیر از رمزهای رایج</div>
-                    <label class="form-label">تکرار رمز عبور</label>
-                    <input type="password" class="form-control" id="confirmPassword" placeholder="رمز جدید را دوباره وارد کنید" autocomplete="new-password" maxlength="64">
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">لغو</button>
-                    <button type="button" class="btn btn-primary" onclick="changePassword(this)">ذخیره تغییرات</button>
-                </div>
-            </div>
-        </div>
-    </div>
     <%-- مدال ثبت درخواست عکاسی --%>
     <!-- مدال -->
     <div class="modal fade" id="appointmentModal">
@@ -5042,61 +5018,10 @@
     <script src="assets/js/studio-v2/family-birthdates-v2.js?v=<%Response.Write(Constants.Version); %>"></script>
     <script src="assets/js/components/tracking-modals.js?v=<%Response.Write(Constants.Version); %>"></script>
     <script>var hostUrl = "assets/";</script>
-    <%--ویرایش رمز عبور--%>
     <script>
         function toggleAccountMenu() {
             var menu = document.getElementById("accountMenu");
             menu.style.display = menu.style.display === "block" ? "none" : "block";
-        }
-        function changePassword(button) {
-            var currentPassword = document.getElementById("currentPassword").value;
-            var newPassword = document.getElementById("newPassword").value;
-            var confirmPassword = document.getElementById("confirmPassword").value;
-
-            if (currentPassword === "" || newPassword === "" || confirmPassword === "") {
-                ShowError("لطفاً رمز عبور را وارد کنید.");
-                return;
-            }
-
-            if (newPassword !== confirmPassword) {
-                ShowError("رمز عبور با تاییدیه آن مطابقت ندارد!");
-                return;
-            }
-
-            let btn = $(button);
-            let defaultText = btn.html();
-            function setDisable() {
-                btn.attr('disabled', 'disabed');
-                btn.html('لطفاً منتظر بمانید ...');
-            }
-            function setEnable() {
-                setTimeout(function () {
-                    btn.removeAttr('disabled');
-                    btn.html(defaultText);
-                }, 256);
-            }
-            setDisable();
-
-            let changePasswordCommand =
-            {
-                password: newPassword,
-                currentPassword: currentPassword
-            };
-
-            let route = '/Authentication/ChangePassword';
-            ajaxAuthCall('PATCH', route, changePasswordCommand, function (res) {
-                if (res.success) {
-                    toastr.success('کلمه عبور با موفقیت تغییر کرد', "موفق");
-                    $("#currentPassword, #newPassword, #confirmPassword").val("");
-                    $("#btnClose_changePassModal").click();
-                } else {
-                    ShowError(res.message);
-                }
-                setEnable();
-            }, function (err) {
-                setEnable();
-                ajaxCallErrorLog(err);
-            });
         }
     </script>
     <%-- script Pay Factor Modal --%>
@@ -6721,8 +6646,8 @@
                 $('#menuProfile').prepend(
                     `
                         <li>
-                            <a class="dropdown-item d-flex align-items-center" href="#" data-bs-toggle="modal" data-bs-target="#changePasswordModal">
-                                <i class="fas fa-key me-2"></i>ویرایش رمز
+                            <a class="dropdown-item d-flex align-items-center" href="<%= ResolveUrl("~/PersonnelProfile.aspx") %>#security">
+                                <i class="fas fa-shield-alt me-2"></i>امنیت حساب
                             </a>
                         </li>
                     `);
