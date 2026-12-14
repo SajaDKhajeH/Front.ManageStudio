@@ -4,16 +4,28 @@
 <link rel="stylesheet" href="<%= ResolveUrl("~/assets/css/studio-v3/personnel-profile-v1.css") %>?v=<%= Constants.Version %>" />
 <link rel="stylesheet" href="<%= ResolveUrl("~/assets/css/studio-v3/two-factor-v3.css") %>?v=<%= Constants.Version %>" />
 <link rel="stylesheet" href="<%= ResolveUrl("~/assets/css/studio-v3/auth-password-v3.css") %>?v=<%= Constants.Version %>" />
+<link rel="stylesheet" href="<%= ResolveUrl("~/assets/css/studio-v3/account-center-v3.css") %>?v=<%= Constants.Version %>" />
 </asp:Content>
 <asp:Content ID="StaffProfileBody" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
 <div id="kt_content_container" class="container-fluid">
 <nav id="profileTabs" class="acu-tabs" role="tablist" aria-label="میز کار من" dir="rtl" hidden><button type="button" role="tab" id="tab-profile" aria-controls="mahyaStaffProfile" aria-selected="true">پرونده من</button><button type="button" role="tab" id="tab-security" aria-controls="securityPanel" aria-selected="false">امنیت حساب</button></nav>
 <main id="mahyaStaffProfile" data-base="<%= ResolveUrl("~/") %>" dir="rtl" aria-label="پرونده پرسنل"><p>در حال دریافت اطلاعات…</p></main>
 <div id="securityPanel" dir="rtl">
-<section id="accountPassword" class="tf-card" hidden><h2>تغییر رمز عبور</h2><div data-acu-body></div></section>
-<section id="accountSecurity" class="tf-card" dir="rtl" hidden><h2>امنیت حساب کاربری شما</h2><div class="tf-body" data-tf-body></div></section>
-<section id="accountDevices" class="tf-card" hidden><h2>دستگاه‌های فعال</h2><div data-acu-body></div></section>
-<section id="accountSignIns" class="tf-card" hidden><h2>ورودهای اخیر</h2><div data-acu-body></div></section>
+<div data-acs-head hidden><p class="acs-muted">مدیریت آتلیه / میز کار من</p><h1>امنیت حساب</h1><section class="acs-card acs-header"><div class="acs-avatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6zM9 12l2 2 4-4"/></svg></div><div><h2>حساب کاربری شما</h2><p class="acs-muted">رمز عبور، ورود دومرحله‌ای، دستگاه‌ها و سابقهٔ ورود</p></div></section></div>
+<div class="acs-layout">
+<nav class="acs-card acs-nav" aria-label="بخش‌های امنیت حساب" hidden>
+<button type="button" data-acs="accountPassword"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4"/></svg>تغییر رمز عبور</button>
+<button type="button" data-acs="accountSecurity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6zM9 12l2 2 4-4"/></svg>ورود دومرحله‌ای</button>
+<button type="button" data-acs="accountDevices"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v11H3zM8 20h8M12 16v4"/></svg>دستگاه‌های فعال</button>
+<button type="button" data-acs="accountSignIns"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7v5l4 2"/></svg>ورودهای اخیر</button>
+</nav>
+<div>
+<section id="accountPassword" class="tf-card" hidden><div class="acs-card-head"><h2>تغییر رمز عبور</h2><p class="acs-muted">رمز ورود خود را تغییر دهید.</p></div><div data-acu-body></div></section>
+<section id="accountSecurity" class="tf-card" hidden><div class="acs-card-head"><h2>ورود دومرحله‌ای</h2><p class="acs-muted">علاوه بر رمز عبور، کد برنامهٔ تأیید هویت هم پرسیده می‌شود.</p></div><div class="tf-body" data-tf-body></div></section>
+<section id="accountDevices" class="tf-card" hidden><div class="acs-card-head"><h2>دستگاه‌های فعال</h2><p class="acs-muted">مرورگرهایی که هم‌اکنون به حساب شما وارد شده‌اند.</p></div><div data-acu-body></div></section>
+<section id="accountSignIns" class="tf-card" hidden><div class="acs-card-head"><h2>ورودهای اخیر</h2><p class="acs-muted">تلاش‌های موفق و ناموفق ورود به حساب شما.</p></div><div data-acu-body></div></section>
+</div>
+</div>
 </div>
 </div>
 </asp:Content>

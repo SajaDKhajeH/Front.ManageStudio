@@ -191,6 +191,34 @@
         });
     }
 
+    // ---------- side menu (one section at a time, like the profile's) ----------
+
+    var menu = panel.querySelector('.acs-nav');
+    var items = Array.prototype.slice.call(menu.querySelectorAll('[data-acs]'));
+
+    function show(id) {
+        items.forEach(function (item) {
+            var on = item.getAttribute('data-acs') === id;
+            if (on) item.setAttribute('aria-current', 'page');
+            else item.removeAttribute('aria-current');
+            d.getElementById(item.getAttribute('data-acs')).classList.toggle('is-current', on);
+        });
+    }
+
+    // A menu item is offered only while its card is; account-security-v3.js reveals the two-factor card later.
+    function syncMenu() {
+        items.forEach(function (item) { item.hidden = d.getElementById(item.getAttribute('data-acs')).hidden; });
+    }
+
+    items.forEach(function (item) {
+        new MutationObserver(syncMenu).observe(d.getElementById(item.getAttribute('data-acs')),
+            { attributes: true, attributeFilter: ['hidden'] });
+    });
+    menu.addEventListener('click', function (e) {
+        var item = e.target.closest('[data-acs]');
+        if (item) show(item.getAttribute('data-acs'));
+    });
+
     // ---------- tabs ----------
 
     var buttons = Array.prototype.slice.call(tabs.querySelectorAll('[role="tab"]'));
@@ -239,6 +267,11 @@
         signInsCard.hidden = false;
         devicesCard.hidden = !sessionsOn;
         tabs.hidden = false;
+        panel.classList.add('is-split');
+        panel.querySelector('[data-acs-head]').hidden = false;
+        menu.hidden = false;
+        syncMenu();
+        show('accountPassword');
         select(buttons[location.hash === '#security' ? 1 : 0], false);
     });
 })(window, document, jQuery);
