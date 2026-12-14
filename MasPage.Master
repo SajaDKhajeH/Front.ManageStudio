@@ -6418,7 +6418,7 @@
                 function fail(err) {
                     if (err.status) {
                         if (err.status === 401) {
-                            logout();
+                            endSession();
                         } else if (err.status === 403) {
                             // FE-MED-01: 403 = "this role may not do this", not "session over" (inactive users and
                             // invalid sessions get 401 from UserValidationMiddleware). Keep the session and the
@@ -6592,6 +6592,11 @@
 
 
         let isLoggingOut = false;
+        // The API refused the session: sign in again over the page (account-ui-v3.js), or leave as before.
+        function endSession() {
+            if (isLoggingOut) return;
+            if (!(window.StudioAccountUi && StudioAccountUi.sessionEnded())) logout();
+        }
         function logout() {
             if (isLoggingOut) return; // parallel 401s must not trigger multiple redirects
             isLoggingOut = true;
@@ -6741,7 +6746,7 @@
             let loginJson = getLocalStorage('login');
             let login = JSON.parse(loginJson);
             if (login == null || login.token == '') {
-                logout();
+                endSession();
             } else {
                 role = login.role;
             }
@@ -8389,5 +8394,8 @@
     <script src="<%= ResolveUrl("~/assets/js/components/studio-payment-defaults.js") %>?v=<%=Constants.Version%>&amp;fix=3"></script>
     <script src="<%= ResolveUrl("~/assets/js/studio-v3/studio-finance-v3.js") %>?v=<%=Constants.Version%>&amp;fin=1"></script>
     <script src="<%= ResolveUrl("~/assets/js/components/release-notes-badge.js") %>?v=<%=Constants.Version%>"></script>
+    <link rel="stylesheet" href="<%= ResolveUrl("~/assets/css/studio-v3/account-ui-v3.css") %>?v=<%=Constants.Version%>" />
+    <script src="<%= ResolveUrl("~/assets/js/studio-v3/auth-landing-v3.js") %>?v=<%=Constants.Version%>"></script>
+    <script src="<%= ResolveUrl("~/assets/js/studio-v3/account-ui-v3.js") %>?v=<%=Constants.Version%>" data-root="<%= ResolveUrl("~/") %>"></script>
 </body>
 </html>

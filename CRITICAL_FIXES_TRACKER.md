@@ -157,3 +157,16 @@ Seen while testing, not from this change: `custom/authentication/sign-in/general
 step when `Login` answers `passwordChangeRequired` (`assets/js/studio-v3/auth-password-v3.js`). With an older API or the backend
 flag off, recovery and sign-in behave as before. `LoginAuditLogs.aspx` names the new outcome. `Constants.Version` 2026.12.15.1.
 Verified: `aspnet_compiler`, headless Edge at 1440px and 390px against a local API.
+
+## Account UI (2026-12-15, AUTH 4)
+On only while `Session/Options` says `accountUi`; with an older API or the backend flag off, pages behave as before.
+- `Login.aspx`: inline errors, Caps Lock hint, role cards inside the card, no fixed 2 s delay.
+- Account menu: role switch (`account-ui-v3.js`; role landing pages now in `auth-landing-v3.js`).
+- Session: warning five minutes before the end; an ended session opens `Login.aspx?reauth=1` over the page instead of
+  leaving it. A refusal well before the expected end (signed out elsewhere, deactivated) still leaves the page; a role or
+  account change in another tab blocks the page until reload. **The server's `web.config` must allow same-origin framing** (the committed one does); otherwise only the
+  "new tab" link in that dialog works.
+- `PersonnelProfile.aspx`: «امنیت حساب» tab with password, 2FA, devices and recent sign-ins (`account-center-v3.js`).
+- Not behind the flag: `lang="fa"`, removal of the Metronic metadata and of the failing `general.js` on `Login.aspx`.
+- `Constants.Version` 2026.12.15.2. Verified: `aspnet_compiler`, headless Edge at 390px and 1440px, flag on and off.
+  Not checked: Caps Lock by hand, two-factor and captcha inside the sign-in-again frame.

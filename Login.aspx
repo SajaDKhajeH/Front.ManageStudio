@@ -2,7 +2,7 @@
 
 <!DOCTYPE html>
 
-<html lang="en" direction="rtl" dir="rtl" style="direction: rtl">
+<html lang="fa" dir="rtl">
 <head>
     <base href="../../../" />
     <title>مدیریت آتلیه</title>
@@ -10,12 +10,6 @@
     <meta name="keywords" content="آتلیه" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta charset="utf-8" />
-    <meta property="og:locale" content="en_US" />
-    <meta property="og:type" content="article" />
-    <meta property="og:title" content="مدیریت آتلیه" />
-    <meta property="og:url" content="https://keenthemes.com/metronic" />
-    <meta property="og:site_name" content="Keenthemes | Metronic" />
-    <link rel="canonical" href="https://preview.keenthemes.com/metronic8" />
     <link rel="shortcut icon" href="<%Response.Write(SpecialStudio.Logo); %>" />
     <!--begin::Fonts-->
     <%--<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Poppins:300,400,500,600,700" />--%>
@@ -26,6 +20,7 @@
     <link href="assets/css/login-modern.css" rel="stylesheet" type="text/css" />
     <link href="assets/css/studio-v3/two-factor-v3.css?v=<%=Constants.Version%>" rel="stylesheet" type="text/css" />
     <link href="assets/css/studio-v3/auth-password-v3.css?v=<%=Constants.Version%>" rel="stylesheet" type="text/css" />
+    <link href="assets/css/studio-v3/account-ui-v3.css?v=<%=Constants.Version%>" rel="stylesheet" type="text/css" />
     <style>
         @font-face {
             font-family: 'ISW_Login';
@@ -92,6 +87,7 @@
 
                 <!-- Existing login IDs and LoginToPortal() are deliberately unchanged. -->
                 <div id="staff-login" class="user-login">
+                    <div id="login-error" class="auth-error" role="alert" hidden></div>
                     <div class="auth-field">
                         <label for="username" class="form-label fs-6 fw-bolder text-dark">نام کاربری</label>
                         <div class="auth-input-wrap">
@@ -108,6 +104,7 @@
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2.4 12s3.6-6.5 9.6-6.5 9.6 6.5 9.6 6.5-3.6 6.5-9.6 6.5S2.4 12 2.4 12Z"></path><circle cx="12" cy="12" r="2.6"></circle></svg>
                             </button>
                         </div>
+                        <div id="caps-hint" class="auth-caps" role="status" hidden>کلید Caps Lock روشن است.</div>
                     </div>
                     <div class="auth-field" id="login-captcha" hidden>
                         <label for="captcha-code" class="form-label fs-6 fw-bolder text-dark">کد امنیتی</label>
@@ -135,6 +132,8 @@
                 <div id="two-factor-step" class="tf-panel" hidden></div>
                 <!-- A password someone else chose is replaced here before sign-in continues (auth-password-v3.js). -->
                 <div id="new-password-step" class="tf-panel" hidden></div>
+                <!-- Role choice inside the card (accountUi); the modal below serves while it is off. -->
+                <div id="role-step" class="tf-panel" hidden></div>
                 <div class="auth-enamad"><%Response.Write(SpecialStudio.Enamad.HTML); %></div>
                 <div class="auth-footer">سامانه مدیریت آتلیه | ویژه پرسنل مجموعه</div>
             </section>
@@ -234,8 +233,8 @@
     <script src="assets/js/studio-v3/two-factor-ui-v3.js?v=<%=Constants.Version%>"></script>
     <script src="assets/js/studio-v3/auth-two-factor-v3.js?v=<%=Constants.Version%>"></script>
     <script src="assets/js/studio-v3/auth-password-v3.js?v=<%=Constants.Version%>"></script>
+    <script src="assets/js/studio-v3/auth-landing-v3.js?v=<%=Constants.Version%>"></script>
     <script src="assets/js/scripts.bundle.js"></script>
-    <script src="assets/js/custom/authentication/sign-in/general.js"></script>
     <script src="assets/js/custom/authentication/forgot-password.config.js?v=<%=Constants.Version%>"></script>
     <script src="assets/js/custom/authentication/forgot-password.js?v=<%=Constants.Version%>"></script>
 </body>
@@ -244,16 +243,33 @@
     let baseUrl = '<%=Constants.BaseApiUrl%>';
     toastr.options.escapeHtml = true;
 
+    // Session/Options `accountUi`: inline errors, Caps Lock hint, role cards, no fixed delay. Off until the API says so.
+    let accountUi = false;
+    // Opened over a page whose session ended (account-ui-v3.js): sign in, then stay here.
+    const query = new URLSearchParams(location.search);
+    const reauth = query.get('reauth') === '1';
+    if (reauth) document.body.classList.add('auth-reauth', 'ux');
+
+    // A message about the sign-in form: next to it when it is on screen, otherwise a toast.
+    function signInProblem(message, title, kind) {
+        if ((accountUi || reauth) && !document.getElementById('staff-login').hidden) {
+            $('#login-error').text(message).prop('hidden', false);
+        } else {
+            toastr[kind || 'error'](message, title);
+        }
+    }
+
     function LoginToPortal() {
         var username = $("#username").val();
         var password = $("#password").val();
+        $('#login-error').prop('hidden', true);
         if (!username) {
-            toastr.warning('لطفاً نام کاربری را وارد نمایید', 'نام کاربری');
+            signInProblem('لطفاً نام کاربری را وارد نمایید', 'نام کاربری', 'warning');
         }
         else if (!password) {
-            toastr.warning('لطفاً کلمه عبور را وارد نمایید', 'کلمه عبور');
+            signInProblem('لطفاً کلمه عبور را وارد نمایید', 'کلمه عبور', 'warning');
         } else if (captchaNeeded && !$('#captcha-code').val().trim()) {
-            toastr.warning('لطفاً کد امنیتی را وارد نمایید', 'کد امنیتی');
+            signInProblem('لطفاً کد امنیتی را وارد نمایید', 'کد امنیتی', 'warning');
         } else {
             loginStaffAsync(username, password);
         }
@@ -294,7 +310,7 @@
             buttonText.style.opacity = '1'; // Show text again
             spinner.style.visibility = 'hidden';
             spinner.style.opacity = '0';
-        }, 2002);
+        }, accountUi || reauth ? 0 : 2002);
     }
     let jwtToken = '';
     let fullName = '';
@@ -308,7 +324,7 @@
     }
     function showSignInError(err) {
         const json = err.responseJSON;
-        if (json && json.success === false && json.message) toastr.error(json.message);
+        if (json && json.success === false && json.message) signInProblem(json.message);
         else ajaxCallErrorLog(err);
     }
     // Multi-role with a login ticket: the role is chosen without sending the password again.
@@ -320,7 +336,8 @@
             contentType: 'application/json; charset=utf-8',
             success: function (res) {
                 if (!res.success) {
-                    toastr.error(res.message);
+                    closeRoleStep();
+                    signInProblem(res.message);
                     return;
                 }
                 takeSignIn(res.data);
@@ -335,11 +352,25 @@
         const ticket = data.loginTicket;
         const roles = data.roles;
         if (roles.length === 0) {
-            toastr.warning('هیچ نقشی برای شما در سیستم تعریف نشده', 'نقش کاربر');
+            signInProblem('هیچ نقشی برای شما در سیستم تعریف نشده', 'نقش کاربر', 'warning');
             return;
         }
         if (roles.length === 1) {
             redirectPageByRole(roles[0].name);
+            return;
+        }
+        const choose = function (role) {
+            if (ticket) selectRole(ticket, role);
+            else redirectPageByRole(role);
+        };
+        // Signing in again keeps the role of the page underneath.
+        const previous = reauth && roles.find(x => x.name === query.get('role'));
+        if (previous) {
+            choose(previous.name);
+            return;
+        }
+        if (accountUi || reauth) {
+            showRoleStep(roles, choose);
             return;
         }
         const rolesBox = $('#table-roles').empty();
@@ -348,12 +379,59 @@
                 .text(x.title)
                 .on('click', function () {
                     $('#roleSelectorModal').modal('hide');
-                    if (ticket) selectRole(ticket, x.name);
-                    else redirectPageByRole(x.name);
+                    choose(x.name);
                 })
                 .appendTo(rolesBox);
         });
         $('#roleSelectorModal').modal('show');
+    }
+    const roleIcons = {
+        Admin: 'M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6l-7-3Zm-3 9 2 2 4-4',
+        Secretary: 'M4 5h16v15H4zM4 10h16M8 3v4M16 3v4',
+        Photographer: 'M4 8h4l2-3h4l2 3h4v11H4zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z',
+        Design: 'M4 20l4-1L19 8l-3-3L5 16l-1 4Zm10-13 3 3',
+        Editor: 'M3 6h13v12H3zM16 10l5-3v10l-5-3',
+        other: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM5 21c0-4 2.6-6.5 7-6.5s7 2.5 7 6.5'
+    };
+    function roleIcon(name) {
+        const kind = /^Design/.test(name) ? 'Design' : String(name).replace('Supervisor', '');
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        const path = document.createElementNS(svg.namespaceURI, 'path');
+        const attributes = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.7', 'aria-hidden': 'true' };
+        Object.keys(attributes).forEach(k => svg.setAttribute(k, attributes[k]));
+        path.setAttribute('d', roleIcons[kind] || roleIcons.other);
+        svg.append(path);
+        return svg;
+    }
+    function showRoleStep(roles, choose) {
+        const panel = document.getElementById('role-step');
+        const ui = StudioTwoFactorUi;
+        const cards = ui.el('div', 'acu-roles');
+        roles.forEach(x => {
+            const card = ui.el('button', 'acu-role');
+            card.type = 'button';
+            card.append(roleIcon(x.name), ui.el('span', '', x.title));
+            card.addEventListener('click', function () {
+                cards.querySelectorAll('button').forEach(b => b.disabled = true);
+                choose(x.name);
+            });
+            cards.append(card);
+        });
+        panel.replaceChildren(ui.el('h3', 'tf-title', 'نقش خود را انتخاب کنید'), cards,
+            ui.button('بازگشت به ورود', 'tf-link', function () {
+                closeRoleStep();
+                $('#password').val('').trigger('focus');
+            }));
+        $('#staff-login').prop('hidden', true);
+        panel.hidden = false;
+        cards.querySelector('button').focus();
+    }
+    function closeRoleStep() {
+        const panel = document.getElementById('role-step');
+        if (panel.hidden) return;
+        panel.hidden = true;
+        panel.replaceChildren();
+        $('#staff-login').prop('hidden', false);
     }
     async function callLoginStaffAsync(data) {
         jwtToken = '';
@@ -403,7 +481,7 @@
                             continueSignIn(res.data);
                         }
                     } else {
-                        toastr.error(res.message);
+                        signInProblem(res.message);
                         updateCaptcha(res);
                     }
                     resolve(res);
@@ -412,7 +490,7 @@
                     // Login failures may arrive as 401/403 with the Result envelope body.
                     const json = err.responseJSON;
                     if (json && json.success === false && json.message) {
-                        toastr.error(json.message);
+                        signInProblem(json.message);
                         updateCaptcha(json);
                         resolve(json);
                         return;
@@ -461,7 +539,7 @@
     function ajaxCallErrorLog(err) {
         const json = err.responseJSON;
         const message = json && (json.message || (json.errors && Object.values(json.errors).flat().join('\n')) || json.title);
-        toastr.error(message || 'خطایی در ارسال درخواست رخ داده. لحظاتی دیگر تلاش کنید');
+        signInProblem(message || 'خطایی در ارسال درخواست رخ داده. لحظاتی دیگر تلاش کنید');
     }
     let selectedRole = '';
     function redirectPageByRole(role, saveJwt = true) {
@@ -497,29 +575,14 @@
         }
 
 
-        let redirectPage = '';
-        if (role == 'SystemAdmin') {
-            redirectPage = 'Panels/Admin/ManageTenants.aspx';
+        if (reauth) {
+            // The page underneath notices the new sign-in and closes this frame.
+            $('#staff-login, #role-step, #two-factor-step, #new-password-step').prop('hidden', true);
+            $('.auth-form-side').append($('<p class="acu-success" role="status"></p>')
+                .text('وارد شدید. به صفحهٔ قبلی برگردید.'));
+            return;
         }
-        else if (role == 'Admin') {
-            redirectPage = 'Dashboard.aspx';
-        } else if (role == 'Secretary') {
-            //GoToPage = AdakDB.Db.usp_Page_Select(LoginId).ToList().Where(x => (x.P_ShowOnMenu ?? false) && x.HasPermission == 1).ToList().OrderBy(b => b.P_Sort).FirstOrDefault().P_Url;
-        } else if (role == 'Photographer') {
-            redirectPage = 'Dashboard.aspx'; // AddFamilyFromHospital.aspx was deleted (FE-LOW-02)
-        } else if (isDesignTeam(role)) {
-            redirectPage = 'DesignerProcessPhoto.aspx';
-        } else if (isEditTeam(role)) {
-            redirectPage = 'EditorProcessVideo.aspx';
-        }
-        // Roles without a page of their own (secretary, videographer, …) land on their own desk.
-        location.href = redirectPage || 'PersonnelProfile.aspx';
-    }
-    function isDesignTeam(role) {
-        return (role == 'Designer' || role == "DesignSupervisor");
-    }
-    function isEditTeam(role) {
-        return (role == 'Editor' || role == "EditorSupervisor");
+        location.href = StudioLanding(role);
     }
     function isStaffTeam(role) {
         return (role == 'Admin' || role == "Secretary");
@@ -559,13 +622,22 @@
         $("#password").val("");
 
 
-        loginIfSessionNotExpired();
+        if (!reauth) loginIfSessionNotExpired();
 
         // Silent: an API without sessions (or without this route) simply shows no checkbox.
         $.getJSON(baseUrl + '/Session/Options').done(function (res) {
             $('#login-remember').prop('hidden', !(res && res.enabled));
             StudioPasswordRecovery.setChoosesPassword(!!(res && res.passwordRecovery));
+            accountUi = !!(res && res.accountUi);
+            document.body.classList.toggle('ux', accountUi || reauth);
         });
+
+        $('#password').on('keydown keyup', function (e) {
+            const event = e.originalEvent;
+            if ((accountUi || reauth) && event && event.getModifierState) {
+                $('#caps-hint').prop('hidden', !event.getModifierState('CapsLock'));
+            }
+        }).on('blur', function () { $('#caps-hint').prop('hidden', true); });
     });
 
     function isStaleJwt(token) {
