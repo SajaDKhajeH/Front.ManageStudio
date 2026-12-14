@@ -25,6 +25,7 @@
         AccountInactive: { label: 'حساب غیرفعال', tone: 'warn' },
         NoActiveRole: { label: 'بدون سمت فعال', tone: 'warn' },
         InvalidRole: { label: 'سمت نامعتبر', tone: 'warn' },
+        Throttled: { label: 'توقف به‌دلیل تلاش زیاد', tone: 'bad' },
         InvalidOtp: { label: 'کد یکبار مصرف نامعتبر', tone: 'bad' }
     };
     const METHODS = { Password: 'رمز عبور (پرسنل)', Otp: 'کد یکبار مصرف (مشتری)' };

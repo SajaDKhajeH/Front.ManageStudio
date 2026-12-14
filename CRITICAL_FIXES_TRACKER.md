@@ -130,3 +130,9 @@ before). Also fixed: a page-local `escapeHtml` threw on numeric ids, leaving the
 `canViewCustomerProfile` (needs the backend of the same date; without it the lists look as before). "Edit customer" on the profile
 reuses the master family form (`studio-v3/customer-profile-actions.js`, event `studio:family:saved`). Phase 2: booking, refund,
 follow-up and SMS buttons, links on the other pages.
+
+## Staff password rules (2026-12-14, SEC-A08)
+The change-password dialog (`MasPage.Master`) asks for the current password and sends `currentPassword` (an older API ignores it). `Personnel.aspx` allows up to 64 characters (was 10); tenant staff passwords need at least 8. After deploying, turn on `Authentication:Passwords:RequireCurrentPassword` on the API. Verified: `aspnet_compiler` only, not exercised in a browser.
+
+## Login captcha (2026-12-14, AUTH 0-3)
+`Login.aspx` shows a captcha when the API answers `captchaRequired` and sends `captchaId` / `captchaCode` (an older API never asks). `LoginAuditLogs` knows the `Throttled` outcome. After deploying, set `Authentication:LoginThrottle:Enforce=true` on the API. Verified: `aspnet_compiler` and a script syntax check, not exercised in a browser.

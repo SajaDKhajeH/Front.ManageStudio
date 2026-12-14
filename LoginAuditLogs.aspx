@@ -1,6 +1,6 @@
 ﻿<%@ Page Title="گزارش ورود کاربران" Language="C#" MasterPageFile="~/MasPage.Master" AutoEventWireup="true" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="Head" runat="Server">
-    <link rel="stylesheet" href="assets/css/studio-v3/login-audit-v3.css?v=1" />
+    <link rel="stylesheet" href="assets/css/studio-v3/login-audit-v3.css?v=<%=Constants.Version%>" />
 </asp:Content>
 
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="Server">
@@ -66,6 +66,7 @@
                             <option value="AccountInactive">حساب غیرفعال</option>
                             <option value="NoActiveRole">بدون سمت فعال</option>
                             <option value="InvalidRole">سمت نامعتبر</option>
+                            <option value="Throttled">توقف به‌دلیل تلاش زیاد</option>
                             <option value="InvalidOtp">کد یکبار مصرف نامعتبر</option>
                         </select>
                     </div>
@@ -183,5 +184,5 @@
 
 <asp:Content ID="Content3" ContentPlaceHolderID="End" runat="Server">
     <script src="assets/js/cdn.jsdelivr.net/npm/jalaali-js/dist/jalaali.min.js"></script>
-    <script src="assets/js/studio-v3/login-audit-v3.js?v=1"></script>
+    <script src="assets/js/studio-v3/login-audit-v3.js?v=<%=Constants.Version%>"></script>
 </asp:Content>

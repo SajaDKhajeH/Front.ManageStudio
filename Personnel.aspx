@@ -61,7 +61,7 @@
               <div class="pv2-section-title"><span class="pv2-step">۲</span><div><h3>اطلاعات ورود</h3><p>نام کاربری و رمز عبور این حساب</p></div></div>
               <div class="pv2-fields">
                 <div class="pv2-field"><label for="p_username">نام کاربری</label><input id="p_username" maxlength="10" class="form-control" title="فقط حروف انگلیسی و اعداد" placeholder="مثلاً mahdiye" autocomplete="off" dir="ltr" /></div>
-                <div class="pv2-field"><label for="p_pass">رمز عبور</label><div class="pv2-password"><input type="password" id="p_pass" maxlength="10" class="form-control" placeholder="رمز عبور" autocomplete="new-password" dir="ltr" /><button type="button" id="togglePassword" aria-label="نمایش یا مخفی کردن رمز"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+                <div class="pv2-field"><label for="p_pass">رمز عبور</label><div class="pv2-password"><input type="password" id="p_pass" maxlength="64" class="form-control" placeholder="حداقل ۸ نویسه" autocomplete="new-password" dir="ltr" /><button type="button" id="togglePassword" aria-label="نمایش یا مخفی کردن رمز"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
               </div>
             </section>
             <section class="pv2-form-card">

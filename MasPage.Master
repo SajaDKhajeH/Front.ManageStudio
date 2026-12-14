@@ -4056,10 +4056,13 @@
                     <button type="button" class="btn-close" id="btnClose_changePassModal" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <label class="form-label">رمز عبور جدید</label>
-                    <input type="password" class="form-control mb-3" id="newPassword" placeholder="رمز جدید را وارد کنید">
+                    <label class="form-label" for="currentPassword">رمز عبور فعلی</label>
+                    <input type="password" class="form-control mb-3" id="currentPassword" placeholder="رمز فعلی را وارد کنید" autocomplete="current-password">
+                    <label class="form-label" for="newPassword">رمز عبور جدید</label>
+                    <input type="password" class="form-control mb-1" id="newPassword" placeholder="رمز جدید را وارد کنید" autocomplete="new-password" maxlength="64">
+                    <div class="form-text mb-3">حداقل ۸ نویسه، متفاوت از نام کاربری و غیر از رمزهای رایج</div>
                     <label class="form-label">تکرار رمز عبور</label>
-                    <input type="password" class="form-control" id="confirmPassword" placeholder="رمز جدید را دوباره وارد کنید">
+                    <input type="password" class="form-control" id="confirmPassword" placeholder="رمز جدید را دوباره وارد کنید" autocomplete="new-password" maxlength="64">
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">لغو</button>
@@ -5046,10 +5049,11 @@
             menu.style.display = menu.style.display === "block" ? "none" : "block";
         }
         function changePassword(button) {
+            var currentPassword = document.getElementById("currentPassword").value;
             var newPassword = document.getElementById("newPassword").value;
             var confirmPassword = document.getElementById("confirmPassword").value;
 
-            if (newPassword === "" || confirmPassword === "") {
+            if (currentPassword === "" || newPassword === "" || confirmPassword === "") {
                 ShowError("لطفاً رمز عبور را وارد کنید.");
                 return;
             }
@@ -5075,13 +5079,15 @@
 
             let changePasswordCommand =
             {
-                password: newPassword
+                password: newPassword,
+                currentPassword: currentPassword
             };
 
             let route = '/Authentication/ChangePassword';
             ajaxAuthCall('PATCH', route, changePasswordCommand, function (res) {
                 if (res.success) {
                     toastr.success('کلمه عبور با موفقیت تغییر کرد', "موفق");
+                    $("#currentPassword, #newPassword, #confirmPassword").val("");
                     $("#btnClose_changePassModal").click();
                 } else {
                     ShowError(res.message);

@@ -64,7 +64,7 @@ form.addEventListener('submit',async e=>{
   if(!selected||saving)return;
   // Sent exactly as typed: the login page does not convert digits or trim either.
   const value=password.value;
-  if(value.trim()===''||value.length<6){status('رمز عبور باید حداقل ۶ نویسه باشد.','error');return}
+  if(value.trim()===''||value.length<8){status('رمز عبور باید حداقل ۸ نویسه باشد.','error');return}
   if(value!==confirmation.value){status('رمز عبور و تکرار آن یکسان نیستند.','error');return}
   const current=seq,user=selected;
   saving=true;save.disabled=true;status('در حال ذخیره…');

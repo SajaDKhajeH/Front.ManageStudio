@@ -107,6 +107,14 @@
                             </button>
                         </div>
                     </div>
+                    <div class="auth-field" id="login-captcha" hidden>
+                        <label for="captcha-code" class="form-label fs-6 fw-bolder text-dark">کد امنیتی</label>
+                        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+                            <img id="captcha-image" alt="تصویر کد امنیتی" style="max-width:100%;border-radius:8px" />
+                            <button type="button" id="captcha-refresh" class="auth-forgot-link">کد جدید</button>
+                        </div>
+                        <input class="form-control form-control-lg form-control-solid" type="text" id="captcha-code" inputmode="numeric" autocomplete="off" maxlength="6" dir="ltr" placeholder="کد داخل تصویر را وارد کنید" />
+                    </div>
                     <div class="auth-forgot-row">
                         <button type="button" class="auth-forgot-link" data-bs-toggle="modal" data-bs-target="#forgotPasswordModal">رمز عبورم را فراموش کرده‌ام</button>
                     </div>
@@ -209,6 +217,8 @@
         }
         else if (!password) {
             toastr.warning('لطفاً کلمه عبور را وارد نمایید', 'کلمه عبور');
+        } else if (captchaNeeded && !$('#captcha-code').val().trim()) {
+            toastr.warning('لطفاً کد امنیتی را وارد نمایید', 'کد امنیتی');
         } else {
             loginStaffAsync(username, password);
         }
@@ -232,6 +242,10 @@
             password: password,
             selectedRole: selectedRole
         };
+        if (captchaNeeded) {
+            data.captchaId = captchaId;
+            data.captchaCode = $('#captcha-code').val().trim();
+        }
         await callLoginStaffAsync(data);
         setTimeout(function () {
             // Revert button state after some delay (fake response time)
@@ -297,6 +311,7 @@
 
                     } else {
                         toastr.error(res.message);
+                        updateCaptcha(res);
                     }
                     resolve(res);
                 },
@@ -305,6 +320,7 @@
                     const json = err.responseJSON;
                     if (json && json.success === false && json.message) {
                         toastr.error(json.message);
+                        updateCaptcha(json);
                         resolve(json);
                         return;
                     }
@@ -314,6 +330,41 @@
             });
         });
     }
+    // The API asks for a captcha after several wrong passwords for a user name. A captcha works once.
+    let captchaNeeded = false;
+    let captchaId = null;
+    function updateCaptcha(res) {
+        captchaNeeded = captchaNeeded || !!(res.data && res.data.captchaRequired);
+        if (captchaNeeded) {
+            loadCaptcha();
+        }
+    }
+    function loadCaptcha() {
+        captchaId = null;
+        $('#captcha-code').val('');
+        $('#captcha-image').removeAttr('src');
+        $('#login-captcha').prop('hidden', false);
+        $.ajax({
+            type: 'POST',
+            url: baseUrl + '/Authentication/GenerateCaptcha',
+            success: function (res) {
+                if (!res.success) {
+                    toastr.error(res.message);
+                    return;
+                }
+                captchaId = res.data.captchaId;
+                $('#captcha-image').attr('src', res.data.captchaImage);
+            },
+            error: ajaxCallErrorLog
+        });
+    }
+    $('#captcha-refresh').on('click', loadCaptcha);
+    $('#captcha-code').on('keydown', function (e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            if (!document.getElementById('btn_Login').disabled) LoginToPortal();
+        }
+    });
     function ajaxCallErrorLog(err) {
         const json = err.responseJSON;
         const message = json && (json.message || (json.errors && Object.values(json.errors).flat().join('\n')) || json.title);
