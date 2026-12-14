@@ -6872,6 +6872,11 @@
                     if (key === 'alertsettings' && getLoginRole() !== 'Admin') { items.splice(n, 1); continue; }
                     if (key === 'loyaltyreferrals' || (!featureAllowed && key.indexOf('loyalty') === 0)) items.splice(n, 1);
                 }
+                // Modules the platform did not give this studio stay out of the menu, whatever the permissions say.
+                const surveyAllowed = !!(window.StudioTenantFeatures && window.StudioTenantFeatures.isEnabled('survey'));
+                for (let n = items.length - 1; n >= 0; n--) {
+                    if (!surveyAllowed && pageKey(items[n] && items[n].name).indexOf('survey') === 0) items.splice(n, 1);
+                }
                 // Canonical survey labels and paths: retain permission API membership for non-admin roles.
                 const surveyPages = new Map(newAdminPages.filter(m => pageKey(m.name).startsWith('survey')).map(m => [pageKey(m.name), m]));
                 const surveyRoot = <%= System.Web.HttpUtility.JavaScriptStringEncode(ResolveUrl("~/"), true) %>;
@@ -8372,6 +8377,7 @@
 
     </script>
 
+    <script src="assets/js/studio-v3/tenant-features-v1.js?v=<%=Constants.Version%>"></script>
     <script src="assets/js/loyalty/loyalty-config.js?v=3"></script>
     <script src="assets/js/loyalty/loyalty-feature.js?v=3"></script>
     <script src="assets/js/loyalty/loyalty-family.js?v=3"></script>
