@@ -170,3 +170,9 @@ On only while `Session/Options` says `accountUi`; with an older API or the backe
 - Not behind the flag: `lang="fa"`, removal of the Metronic metadata and of the failing `general.js` on `Login.aspx`.
 - `Constants.Version` 2026.12.15.2. Verified: `aspnet_compiler`, headless Edge at 390px and 1440px, flag on and off.
   Not checked: Caps Lock by hand, two-factor and captcha inside the sign-in-again frame.
+
+## Security events in the login report (2026-12-15, AUTH 5)
+`LoginAuditLogs.aspx` gets a «نوع رویداد» filter (sign-ins by default, all, security events, one event), Persian event names and
+the acting person's name. The filter shows only when `LoginAudit/Summary` says `securityEventsAvailable` (flag on, new API), so
+either deploy order works. `Constants.Version` 2026.12.15.3. Verified: `aspnet_compiler`, headless Edge at 1440px and 390px
+with the flag on and off. At 390px the page is 9px wider than the screen because of the shared off-canvas menu, not this page.

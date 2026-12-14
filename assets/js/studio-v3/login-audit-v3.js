@@ -31,6 +31,24 @@
         Throttled: { label: 'توقف به‌دلیل تلاش زیاد', tone: 'bad' },
         InvalidOtp: { label: 'کد یکبار مصرف نامعتبر', tone: 'bad' }
     };
+    // Security events: listed only when asked for, never counted in the summary.
+    const EVENTS = {
+        PasswordChanged: { label: 'تغییر رمز عبور', tone: 'info' },
+        PasswordResetBySms: { label: 'بازیابی رمز با پیامک', tone: 'warn' },
+        PasswordSetByAdmin: { label: 'تعیین رمز توسط مدیر یا منشی', tone: 'warn' },
+        PasswordSetByPlatform: { label: 'تعیین رمز توسط پشتیبانی سامانه', tone: 'warn' },
+        TwoFactorEnabled: { label: 'فعال‌سازی ورود دومرحله‌ای', tone: 'ok' },
+        TwoFactorDisabled: { label: 'غیرفعال‌سازی ورود دومرحله‌ای', tone: 'warn' },
+        TwoFactorResetByAdmin: { label: 'بازنشانی ورود دومرحله‌ای توسط مدیر', tone: 'warn' },
+        TwoFactorResetByPlatform: { label: 'بازنشانی ورود دومرحله‌ای توسط پشتیبانی سامانه', tone: 'warn' },
+        RecoveryCodesRegenerated: { label: 'ساخت کدهای پشتیبان جدید', tone: 'info' },
+        SessionRevoked: { label: 'خروج از یک دستگاه', tone: 'info' },
+        SessionRevokedByAdmin: { label: 'خروج یک دستگاه توسط مدیر', tone: 'warn' },
+        SignedOutEverywhere: { label: 'خروج از همه دستگاه‌ها', tone: 'info' },
+        SignedOutEverywhereByAdmin: { label: 'خروج از همه دستگاه‌ها توسط مدیر', tone: 'warn' },
+        RefreshTokenReused: { label: 'ابطال نشست به‌دلیل استفاده دوباره از توکن', tone: 'bad' },
+        AccountPaused: { label: 'توقف موقت حساب', tone: 'bad' }
+    };
     const METHODS = { Password: 'رمز عبور (پرسنل)', Otp: 'کد یکبار مصرف (مشتری)' };
     const ROLES = {
         Admin: 'مدیر', DesignSupervisor: 'سرپرست طراحی', Designer: 'طراح', Photographer: 'عکاس', Secretary: 'منشی',
@@ -86,8 +104,14 @@
         if (method) period.set('method', method);
 
         const list = new URLSearchParams(period);
-        const result = byId('lalResult').value;
-        const outcome = byId('lalOutcome').value;
+        const kind = byId('lalCategoryField').hidden ? '' : byId('lalCategory').value;
+        const securityOnly = isSecurityOnly(kind);
+        if (kind.indexOf('event:') === 0) list.set('eventType', kind.slice(6));
+        else if (kind) list.set('category', kind);
+        // Events have no sign-in result or method; those filters would only empty the list.
+        if (securityOnly) list.delete('method');
+        const result = securityOnly ? '' : byId('lalResult').value;
+        const outcome = securityOnly ? '' : byId('lalOutcome').value;
         const search = byId('lalSearch').value.trim();
         const ip = toEn(byId('lalIp').value).trim();
         if (result) list.set('succeeded', result);
@@ -99,11 +123,24 @@
         if (fromText) labels.push('از ' + fromText);
         if (toText) labels.push('تا ' + toText);
         if (method) labels.push('روش: ' + METHODS[method]);
+        if (kind) labels.push('رویداد: ' + byId('lalCategory').selectedOptions[0].textContent);
         if (result) labels.push(result === 'true' ? 'فقط موفق' : 'فقط ناموفق');
         if (outcome) labels.push('وضعیت: ' + (OUTCOMES[outcome] ? OUTCOMES[outcome].label : outcome));
         if (search) labels.push('جستجو: ' + search);
         if (ip) labels.push('IP: ' + ip);
         return { period: period, list: list, labels: labels };
+    }
+    const isSecurityOnly = (kind) => kind === 'Security' || kind.indexOf('event:') === 0;
+    function syncCategory() {
+        const securityOnly = isSecurityOnly(byId('lalCategory').value);
+        byId('lalResult').disabled = securityOnly;
+        byId('lalOutcome').disabled = securityOnly;
+    }
+    function fillCategories() {
+        const group = document.createElement('optgroup');
+        group.label = 'فقط یک رویداد امنیتی';
+        Object.keys(EVENTS).forEach(function (key) { group.appendChild(new Option(EVENTS[key].label, 'event:' + key)); });
+        byId('lalCategory').appendChild(group);
     }
     function fail(message) {
         if (window.toastr) window.toastr.error(message, 'خطا'); else if (typeof window.ShowError === 'function') window.ShowError(message);
@@ -151,8 +188,8 @@
         const text = [browser, os].filter(Boolean).join(' · ');
         return text || (ua.length > 40 ? ua.slice(0, 40) + '…' : ua);
     }
-    function badge(outcome) {
-        const meta = OUTCOMES[outcome] || { label: outcome || '—', tone: 'info' };
+    function badge(outcome, eventType) {
+        const meta = (eventType ? EVENTS[eventType] : OUTCOMES[outcome]) || { label: eventType || outcome || '—', tone: 'info' };
         return el('span', 'lal-badge lal-tone-' + meta.tone, meta.label);
     }
     function rowView(row) {
@@ -163,10 +200,11 @@
         const who = row.fullName || (row.method === 'Otp' ? 'مشتری' : 'کاربر ناشناس');
         const ident = row.attemptedIdentifier || '—';
         const role = row.role ? (ROLES[row.role] || row.role) : '—';
-        const method = METHODS[row.method] || row.method || '—';
+        const method = row.eventType ? '—' : METHODS[row.method] || row.method || '—';
+        const actor = row.actorName ? 'توسط ' + row.actorName : '';
         const ip = row.ipAddress || '—';
         const ua = uaSummary(row.userAgent);
-        return { dateText, clock, who, ident, role, method, ip, ua, outcome: row.outcome, fullUa: row.userAgent || '' };
+        return { dateText, clock, who, ident, role, method, ip, ua, actor, outcome: row.outcome, eventType: row.eventType, fullUa: row.userAgent || '' };
     }
     function renderRows(items) {
         const body = byId('lalBody');
@@ -181,8 +219,9 @@
             timeCell.appendChild(el('small', null, v.clock));
             const userCell = el('td', 'lal-cell-user');
             userCell.append(el('strong', null, v.who), el('small', null, v.ident));
+            if (v.actor) userCell.appendChild(el('small', null, v.actor));
             const outcomeCell = document.createElement('td');
-            outcomeCell.appendChild(badge(v.outcome));
+            outcomeCell.appendChild(badge(v.outcome, v.eventType));
             const uaCell = el('td', 'lal-cell-ua', v.ua);
             if (v.fullUa) uaCell.title = v.fullUa;
             tr.append(timeCell, userCell, el('td', null, v.method), outcomeCell, el('td', null, v.role), el('td', 'lal-cell-ip', v.ip), uaCell);
@@ -190,10 +229,11 @@
 
             const card = el('article', 'lal-mobile-card');
             const head = el('div', 'lal-mobile-card-head');
-            head.append(el('strong', null, v.who), badge(v.outcome));
+            head.append(el('strong', null, v.who), badge(v.outcome, v.eventType));
             card.appendChild(head);
-            [['زمان', v.dateText + (v.clock ? ' — ' + v.clock : '')], ['شناسه', v.ident], ['روش', v.method], ['سمت', v.role], ['IP', v.ip], ['دستگاه', v.ua]]
-                .forEach(function (pair) {
+            const lines = [['زمان', v.dateText + (v.clock ? ' — ' + v.clock : '')], ['شناسه', v.ident], ['روش', v.method], ['سمت', v.role], ['IP', v.ip], ['دستگاه', v.ua]];
+            if (v.actor) lines.splice(2, 0, ['انجام‌دهنده', v.actor.slice(5)]);
+            lines.forEach(function (pair) {
                     const line = el('div', 'lal-mobile-row');
                     line.append(el('span', null, pair[0]), el('b', null, pair[1]));
                     card.appendChild(line);
@@ -281,6 +321,8 @@
         byId('lalAxisEnd').textContent = daily.length ? toFa(jalaliText(new Date(daily[daily.length - 1].date), 'UTC')) : '';
     }
     function renderSummary(s) {
+        // Absent on an older API and false while recording is off: the filter then stays hidden.
+        byId('lalCategoryField').hidden = !s.securityEventsAvailable;
         const period = byId('lalPeriod');
         period.textContent = 'بازه: ' + toFa(jalaliText(new Date(s.fromUtc))) + ' تا ' + toFa(jalaliText(new Date(s.toUtc)));
         period.hidden = false;
@@ -342,11 +384,14 @@
             });
         }
         setDefaultRange();
+        fillCategories();
+        byId('lalCategory').addEventListener('change', syncCategory);
         byId('lalApply').addEventListener('click', apply);
         byId('lalSearch').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); apply(); } });
         byId('lalIp').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); apply(); } });
         byId('lalResetFilters').addEventListener('click', function () {
-            ['lalMethod', 'lalResult', 'lalOutcome', 'lalSearch', 'lalIp'].forEach(function (id) { byId(id).value = ''; });
+            ['lalCategory', 'lalMethod', 'lalResult', 'lalOutcome', 'lalSearch', 'lalIp'].forEach(function (id) { byId(id).value = ''; });
+            syncCategory();
             setDefaultRange();
             apply();
         });
