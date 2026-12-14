@@ -65,5 +65,5 @@
 <div id="rnaToast" class="rn-toast" role="status" hidden></div>
 <script>window.TENANTCRM_DEMO=false;window.TENANTCRM_API_BASE='<%=Constants.BaseApiUrl%>';</script>
 <script charset="utf-8" src="TenantCRM/tenant-crm-common.js?v=2"></script>
-<script charset="utf-8" src="TenantCRM/release-notes-admin.js?v=4"></script>
+<script charset="utf-8" src="TenantCRM/release-notes-admin.js?v=<%=Constants.Version%>"></script>
 </body></html>

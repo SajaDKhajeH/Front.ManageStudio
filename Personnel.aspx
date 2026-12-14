@@ -1063,6 +1063,6 @@
             return data;
         }
     </script>
-<script src="<%= ResolveUrl("~/assets/js/studio-v3/execution-workspace-v2.js") %>?v=2.0"></script>
+<script src="<%= ResolveUrl("~/assets/js/studio-v3/execution-workspace-v2.js") %>?v=<%=Constants.Version%>"></script>
 <script src="<%= ResolveUrl("~/assets/js/studio-v3/personnel-profile-link.js") %>?v=<%= Constants.Version %>"></script>
 </asp:Content>

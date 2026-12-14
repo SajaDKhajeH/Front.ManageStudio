@@ -38,5 +38,5 @@
  <script src="assets/js/studio-v3/studio-reports-config-v1.js?v=2.0.0"></script>
  <script src="assets/js/studio-v3/studio-reports-api-v1.js?v=1"></script>
  <script src="assets/js/studio-v3/studio-reports-v1.js?v=2.1.0"></script>
-<script src="<%= ResolveUrl("~/assets/js/studio-v3/execution-workspace-v2.js") %>?v=2.0"></script>
+<script src="<%= ResolveUrl("~/assets/js/studio-v3/execution-workspace-v2.js") %>?v=<%=Constants.Version%>"></script>
 </asp:Content>

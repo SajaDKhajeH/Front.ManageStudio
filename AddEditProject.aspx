@@ -2,7 +2,7 @@
 
 <asp:Content ID="Content1" ContentPlaceHolderID="Head" runat="Server">
     <link href="assets/css/project-registration.css?v=<%Response.Write(Constants.Version); %>-4.4-ux" rel="stylesheet" />
-    <link href="assets/css/studio-v3/execution-team-v1.css?v=1" rel="stylesheet" />
+    <link href="assets/css/studio-v3/execution-team-v1.css?v=<%Response.Write(Constants.Version); %>" rel="stylesheet" />
     <!-- Scoped invoice-note styling: keeps the existing shared CSS and master page untouched. -->
     <style>
         #projectRegistrationApp #modalInvoiceDetail .pr-invoice-notes {
@@ -752,7 +752,7 @@
 <asp:Content ID="Content3" ContentPlaceHolderID="End" runat="Server">
     <script src="assets/js/studio-v3/add-edit-project-form-v3.js?v=<%Response.Write(Constants.Version); %>-3"></script>
     <script src="assets/js/studio-v3/add-edit-project-draft-v3.js?v=<%Response.Write(Constants.Version); %>-3-execution"></script>
-    <script src="assets/js/studio-v3/execution-team-v1.js?v=1"></script>
+    <script src="assets/js/studio-v3/execution-team-v1.js?v=<%=Constants.Version%>"></script>
     <script src="assets/js/project-registration.js?v=<%Response.Write(Constants.Version); %>-5.1-execution"></script>
     <script>
         $(document).ready(() => {

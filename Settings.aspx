@@ -223,6 +223,6 @@
     <script src="<%= ResolveUrl("~/assets/js/loyalty/loyalty-config.js") %>?v=<%=Constants.Version%>"></script>
     <script src="<%= ResolveUrl("~/assets/js/loyalty/loyalty-feature.js") %>?v=<%=Constants.Version%>"></script>
     <script src="<%= ResolveUrl("~/assets/js/cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js") %>"></script>
-    <script src="<%= ResolveUrl("~/assets/js/studio-v3/execution-settings-v2.js") %>?v=2.0"></script>
+    <script src="<%= ResolveUrl("~/assets/js/studio-v3/execution-settings-v2.js") %>?v=<%=Constants.Version%>"></script>
     <script src="<%= ResolveUrl("~/assets/js/studio-settings.js") %>?v=<%=Constants.Version%>&amp;fix=execution2"></script>
 </asp:Content>

@@ -3,5 +3,5 @@
   <div id="kt_content_container" class="container-fluid"><main id="erWorkspace" class="er-ui" data-page="performance" dir="rtl" aria-label="عملکرد پرسنل"><div class="er-panel" role="status">در حال دریافت اطلاعات…</div></main></div>
 </asp:Content>
 <asp:Content ID="ExecutionScripts" ContentPlaceHolderID="End" runat="server">
-  <script src="<%= ResolveUrl("~/assets/js/studio-v3/execution-workspace-v2.js") %>?v=2.0"></script>
+  <script src="<%= ResolveUrl("~/assets/js/studio-v3/execution-workspace-v2.js") %>?v=<%=Constants.Version%>"></script>
 </asp:Content>

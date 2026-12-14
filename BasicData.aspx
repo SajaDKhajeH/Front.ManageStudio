@@ -2705,5 +2705,5 @@
 </script>
 
     <script src="assets/js/studio-v3/basicdata-v3.js?v=<%Response.Write(Constants.Version); %>"></script>
-<script src="<%= ResolveUrl("~/assets/js/studio-v3/execution-workspace-v2.js") %>?v=2.0"></script>
+<script src="<%= ResolveUrl("~/assets/js/studio-v3/execution-workspace-v2.js") %>?v=<%=Constants.Version%>"></script>
 </asp:Content>

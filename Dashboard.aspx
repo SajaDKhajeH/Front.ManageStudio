@@ -3186,6 +3186,6 @@
 <script src="assets/js/studio-v2/family-selector-options.js?v=2"></script>
 <script src="assets/js/studio-v2/family-title-priority.js?v=2"></script>
 <script src="assets/js/studio-v2/dashboard-studio-v2.js?v=3"></script>
-<script defer src="assets/js/studio-v2/dashboard-booking-actions.js?v=6-execution"></script>
+<script defer src="assets/js/studio-v2/dashboard-booking-actions.js?v=<%=Constants.Version%>"></script>
 </asp:Content>
 

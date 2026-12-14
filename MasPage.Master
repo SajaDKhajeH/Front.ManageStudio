@@ -3696,7 +3696,7 @@
             }
         }
     </style>
-    <link rel="stylesheet" href="<%= ResolveUrl("~/assets/css/studio-v3/execution-workspace-v2.css") %>?v=2.0" />
+    <link rel="stylesheet" href="<%= ResolveUrl("~/assets/css/studio-v3/execution-workspace-v2.css") %>?v=<%Response.Write(Constants.Version); %>" />
     <link rel="stylesheet" href="<%= ResolveUrl("~/assets/css/studio-v3/release-notes-modal.css") %>?v=<%=Constants.Version%>" />
 </head>
 <body id="kt_body" class="header-fixed header-tablet-and-mobile-fixed aside-enabled aside-fixed">
@@ -7932,9 +7932,9 @@
     <% } %>
     <script src="<%= ResolveUrl("~/assets/js/alerts/alert-config.js") %>?v=<%= Constants.Version %>"></script>
     <script src="<%= ResolveUrl("~/assets/js/alerts/alert-api.js") %>?v=<%= Constants.Version %>"></script>
-    <script src="<%= ResolveUrl("~/assets/js/studio-v3/execution-common-v2.js") %>?v=2.0"></script>
+    <script src="<%= ResolveUrl("~/assets/js/studio-v3/execution-common-v2.js") %>?v=<%=Constants.Version%>"></script>
     <asp:ContentPlaceHolder ID="End" runat="server"></asp:ContentPlaceHolder>
-    <script src="<%= ResolveUrl("~/assets/js/components/mahya-page-guides.js") %>?v=1.0"></script>
+    <script src="<%= ResolveUrl("~/assets/js/components/mahya-page-guides.js") %>?v=<%=Constants.Version%>"></script>
     <script src="<%= ResolveUrl("~/assets/js/components/mahya-workspace.js") %>?v=<%= Constants.Version %>" data-root="<%= ResolveUrl("~/") %>"></script>
     <%-- فاکتور V2: دستیار رابط کاربری؛ مسیرهای API و محاسبات قبلی بدون تغییر --%>
     <script>
