@@ -1134,9 +1134,8 @@
             let title = 'دریافت وجه از ' + familyTitle;
             ajaxGet('/Setting/DefaultDepositAmount', function (defaultDepositAmount) {
                 showModalBeiane(familyId, a.projectId, 0, defaultDepositAmount, title, scheduleId, true, function () {
-                    setTimeout(function () {
-                        window.location.reload();
-                    }, 59);
+                    // بدون رفرش صفحه تا سالن و روز انتخاب‌شده حفظ شود
+                    Promise.resolve(showSchedulesAsync()).catch(function () { /* تازه‌سازی ناموفق؛ کاربر می‌تواند دوباره تلاش کند */ });
                 });
 
             });
@@ -1558,7 +1557,9 @@
                     PaidPrice: x.scheduleDepositPaidPrice,
                     requiredGetDeposit: x.requiredGetDeposit,
                     bookingMethodId: x.bookingMethodId,
-                    minimumPhotoCount: x.minimumPhotoCount
+                    minimumPhotoCount: x.minimumPhotoCount,
+                    reservationPersonnelId: x.reservationPersonnelId,
+                    reservationPersonnelTitle: x.reservationPersonnelTitle
                 }));
                 daySchedules = daySchedulesForAllHalls
                     .filter(x => String(x.hallId) === String(hallId));
@@ -3110,7 +3111,7 @@
             }
             st2SingleFocus = document.activeElement;
             st2SingleContext = {id:st2DpId(a.id),familyId:st2DpId(a.familyId),typeId:st2DpId(a.typeId),date:toLatinNum(state.selectedDateShamsi),client:a.client,time:a.time,hall:a.hallTitle};
-            st2SingleEl('st2SingleProjectSubtitle').textContent = [a.client,st2SingleContext.date,a.time,a.hallTitle].filter(Boolean).join(' • ');
+            st2SingleEl('st2SingleProjectSubtitle').textContent = [a.client,st2SingleContext.date,a.time,a.hallTitle,a.reservationPersonnelTitle?'رزرواسیون: '+a.reservationPersonnelTitle:''].filter(Boolean).join(' • ');
             st2SingleEl('st2SingleProjectModal').classList.add('open');
             st2SingleEl('st2SingleProjectModal').setAttribute('aria-hidden','false');
             document.body.classList.add('st2-single-project-open');
@@ -3185,6 +3186,6 @@
 <script src="assets/js/studio-v2/family-selector-options.js?v=2"></script>
 <script src="assets/js/studio-v2/family-title-priority.js?v=2"></script>
 <script src="assets/js/studio-v2/dashboard-studio-v2.js?v=3"></script>
-<script defer src="assets/js/studio-v2/dashboard-booking-actions.js?v=5"></script>
+<script defer src="assets/js/studio-v2/dashboard-booking-actions.js?v=<%=Constants.Version%>"></script>
 </asp:Content>
 

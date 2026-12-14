@@ -13,6 +13,9 @@
     const selectedIds = new Set();
     let deleting = false;
     let retrying = false;
+    let lastFilter = null;
+    let retryAllPlan = null;
+    let retryAllSerial = 0;
     // DELETE /Notification/Delete?id= (NotificationController): soft-deletes a failed/unsent history row only.
     // Never use NotificationSchedule/Delete here: its IDs belong to the SMS queue.
     const deleteRoute = '/Notification/Delete';
@@ -82,12 +85,37 @@
         document.getElementById('ssSelectedCount').textContent = persian(selectedIds.size);
         const del = document.getElementById('ssDeleteSelected');
         del.disabled = blocked || !selectedIds.size;
+        document.getElementById('ssRetrySelected').disabled = blocked || !selectedFailedIds().length;
         root.querySelectorAll('.ss-row-checkbox').forEach(cb => {
             cb.checked = selectedIds.has(Number(cb.dataset.smsId)); cb.disabled = blocked;
         });
         root.querySelectorAll('.ss-retry').forEach(btn => { btn.disabled = blocked; });
-        $('#filterBtn, #ssClearFilters, #s_pageSize').prop('disabled', blocked);
+        $('#filterBtn, #ssClearFilters, #s_pageSize, #ssRetryAll').prop('disabled', blocked);
         if (blocked) $('#prevPageBtn, #nextPageBtn').prop('disabled', true);
+    }
+    function selectedFailedIds() {
+        return currentRows.filter(function (r) { return Number(r.status) === -1; })
+            .map(eligibleId).filter(function (id) { return id !== null && selectedIds.has(id); });
+    }
+    async function retrySelected() {
+        if (locked()) return;
+        const ids = [...new Set(selectedFailedIds())];
+        if (!ids.length) return;
+        if (typeof window.ajaxAuthCall !== 'function') { feedback('امکان تلاش مجدد در این صفحه فراهم نیست.', true); return; }
+        const skipped = selectedIds.size - ids.length;
+        if (!window.confirm('تعداد ' + persian(ids.length) + ' پیامک ناموفقِ انتخاب‌شده دوباره ارسال می‌شود.' +
+            (skipped > 0 ? '\n' + persian(skipped) + ' پیامک انتخاب‌شده ناموفق نیست و ارسال نمی‌شود.' : '') + '\nادامه می‌دهید؟')) return;
+        retrying = true; updateSelection();
+        let ok = 0, fail = 0, firstError = '';
+        for (let i = 0; i < ids.length; i += 50) {
+            feedback('در حال ارسال مجدد: ' + persian(Math.min(i, ids.length)) + ' از ' + persian(ids.length), false);
+            const r = await postRetryChunk(ids.slice(i, i + 50));
+            ok += r.ok; fail += r.fail; if (r.message && !firstError) firstError = clean(r.message);
+        }
+        retrying = false; selectedIds.clear();
+        feedback(persian(ok) + ' پیامک ارسال شد.' + (fail ? ' ارسال ' + persian(fail) + ' پیامک انجام نشد.' + (firstError ? ' ' + firstError : '') : ''), fail > 0);
+        if (ok && window.toastr && typeof window.toastr.success === 'function') window.toastr.success(persian(ok) + ' پیامک ارسال شد.');
+        loadTableDataSMS();
     }
     function selectVisible(checked) {
         if (locked()) return;
@@ -135,6 +163,33 @@
         button.addEventListener('click', function () { retrySend(this, row.id); });
         return button;
     }
+    // Not an .ss-retry: reading the error stays available while the page is locked.
+    function errorBtn(row) {
+        const button = el('button', 'ss-error-view');
+        button.type = 'button';
+        button.title = 'مشاهده متن خطا';
+        button.setAttribute('aria-label', 'مشاهده متن خطای پیامک به شماره ' + clean(row.mobile));
+        button.setAttribute('aria-haspopup', 'dialog');
+        // Static markup only; API data never goes through innerHTML.
+        button.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+        button.addEventListener('click', function () { openError(row, button); });
+        return button;
+    }
+    let errorOpener = null;
+    function openError(row, opener) {
+        errorOpener = opener;
+        document.getElementById('ssErrorMobile').textContent = 'شماره گیرنده: ' + showValue(row.mobile);
+        document.getElementById('ssErrorText').textContent = clean(row.failedText) || 'متن خطایی برای این پیامک ثبت نشده است.';
+        document.getElementById('ssErrorModal').hidden = false;
+        document.getElementById('ssErrorClose').focus();
+    }
+    function closeError() {
+        const modal = document.getElementById('ssErrorModal');
+        if (modal.hidden) return;
+        modal.hidden = true;
+        if (errorOpener && errorOpener.isConnected) errorOpener.focus();
+        errorOpener = null;
+    }
     function textContentWithExpand(text) {
         const box = el('div', 'ss-text-cell');
         const excerpt = el('div', 'ss-message-preview ss-preview-truncate', messageText(text));
@@ -165,6 +220,7 @@
         const creator = el('td', '', showValue(row.creator));
         const statusTd = el('td'); const stat = el('div', 'ss-row-status');
         const meta = statusMeta(row); stat.appendChild(badge(meta));
+        if (meta.retry) { stat.appendChild(errorBtn(row)); }
         if (meta.retry && row.id !== undefined && row.id !== null) { stat.appendChild(retryBtn(row)); }
         statusTd.appendChild(stat);
         const sent = el('td', 'ss-date', persian(showValue(row.sendDateTime)));
@@ -194,8 +250,10 @@
         item('زمان ارسال', persian(showValue(row.sendDateTime)));
         item('ثبت‌کننده', showValue(row.creator));
         card.appendChild(info);
-        if (meta.retry && row.id !== undefined && row.id !== null) {
-            const actions = el('div', 'ss-row-status'); actions.appendChild(retryBtn(row)); card.appendChild(actions);
+        if (meta.retry) {
+            const actions = el('div', 'ss-row-status'); actions.appendChild(errorBtn(row));
+            if (row.id !== undefined && row.id !== null) { actions.appendChild(retryBtn(row)); }
+            card.appendChild(actions);
         }
         return card;
     }
@@ -231,8 +289,9 @@
         return {
             fromDate: clean($('#filter_From_Date').val()),
             toDate: clean($('#filter_To_Date').val()),
-            familyId: clean($('#selector_familyDisplay').attr('data-id')),
-            familyText: clean($('#selector_familyDisplay').text()),
+            familyId: (function () { const id = clean($('#selector_familyDisplay').attr('data-id')); return id === '0' ? '' : id; })(),
+            familyText: clean($('#selector_familyDisplay').attr('data-family-title') || $('#selector_familyDisplay').val()),
+            familyTyped: clean($('#selector_familyDisplay').val()),
             creatorId: clean($('#filter_Causer').val()),
             creatorText: clean($('#filter_Causer option:selected').text()),
             onlyQueued: $('#filter_OnlyQueued').prop('checked'),
@@ -240,6 +299,10 @@
         };
     }
     function validateFilter(filter) {
+        if (filter.familyTyped && !filter.familyId) {
+            state(false, false, 'مشتری را جستجو کنید (Enter) و از فهرست نتایج انتخاب کنید، یا کادر مشتری را خالی بگذارید.', true);
+            return false;
+        }
         const a = digitsEnglish(filter.fromDate).replace(/[^0-9]/g, '');
         const b = digitsEnglish(filter.toDate).replace(/[^0-9]/g, '');
         // Calendar dates are Jalali YYYY/MM/DD; avoid comparing if values are incomplete.
@@ -287,6 +350,7 @@
         const filter = readFilter();
         if (!validateFilter(filter)) { return; }
         renderAppliedFilters(filter);
+        lastFilter = filter;
         const current = ++requestSerial;
         clearRendered();
         state(true, false, '', false);
@@ -349,12 +413,121 @@
             loadTableDataSMS();
         });
     }
+
+    // ---- Retry all failed SMS (current filters) -------------------------------------------
+    // No bulk endpoint exists: collect failed ids page by page via GetNotifications (isFailed=true),
+    // show a summary, then POST /Notification/RetrySend in chunks.
+    const RETRY_PAGE = 100, RETRY_MAX_PAGES = 50, RETRY_CHUNK = 50;
+    function fetchFailedPage(filter, index) {
+        return new Promise(function (resolve, reject) {
+            const f = Object.assign({}, filter, { onlyQueued: true });
+            const saveIndex = pageIndex, saveSize = pageSize;
+            pageIndex = index; pageSize = RETRY_PAGE;
+            const query = buildQuery(f);
+            pageIndex = saveIndex; pageSize = saveSize;
+            window.ajaxGet('/Notification/GetNotifications' + query, resolve, reject);
+        });
+    }
+    function setModal(open) { document.getElementById('ssRetryModal').hidden = !open; }
+    function modalBody() { const b = document.getElementById('ssRetryBody'); b.replaceChildren(); return b; }
+    function closeRetryAll() { retryAllSerial++; retryAllPlan = null; setModal(false); }
+    function sumItem(label, value) {
+        const d = el('div', 'ss-sum-item'); d.appendChild(el('span', '', label)); d.appendChild(el('strong', '', value)); return d;
+    }
+    function renderPlan(plan) {
+        const body = modalBody();
+        if (!plan.ids.length) {
+            body.appendChild(el('p', '', 'پیامک ناموفقی مطابق فیلترهای فعلی وجود ندارد.'));
+            $('#ssRetryConfirm').prop('disabled', true); return;
+        }
+        body.appendChild(el('p', '', 'پیامک‌های ناموفقِ مطابق فیلترهای فعلی دوباره ارسال می‌شوند:'));
+        const grid = el('div', 'ss-sum-grid');
+        grid.appendChild(sumItem('تعداد پیامک', persian(plan.ids.length)));
+        grid.appendChild(sumItem('تعداد شماره گیرنده', persian(plan.mobiles.size)));
+        body.appendChild(grid);
+        if (activeFilterLabels.length) { body.appendChild(el('div', 'ss-caption', 'فیلترها: ' + activeFilterLabels.join(' | '))); }
+        const creators = Array.from(plan.creators.entries()).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 5);
+        if (creators.length) {
+            body.appendChild(el('div', 'ss-caption', 'به تفکیک ثبت‌کننده:'));
+            const ul = el('ul', 'ss-sum-list');
+            creators.forEach(function (c) { ul.appendChild(el('li', '', c[0] + ': ' + persian(c[1]))); });
+            body.appendChild(ul);
+        }
+        body.appendChild(el('div', 'ss-caption', 'نمونه پیامک‌ها:'));
+        const sample = el('ul', 'ss-sum-list');
+        plan.sample.forEach(function (r) { sample.appendChild(el('li', '', showValue(r.mobile) + ' — ' + messageText(r.text))); });
+        body.appendChild(sample);
+        if (plan.truncated) { body.appendChild(el('div', 'ss-sum-note', 'فقط ' + persian(plan.ids.length) + ' پیامک اول بارگذاری شد؛ پس از ارسال، دوباره اجرا کنید.')); }
+        body.appendChild(el('div', 'ss-sum-note', 'پیامک‌هایی که دیگر معتبر نباشند (مثلاً نوبت لغوشده) توسط سرور ارسال نمی‌شوند.'));
+        $('#ssRetryConfirm').prop('disabled', false);
+    }
+    async function openRetryAll() {
+        if (locked()) return;
+        if (typeof window.ajaxGet !== 'function' || typeof window.ajaxAuthCall !== 'function') { state(false, false, 'ابزار ارتباط با سرور در این صفحه بارگذاری نشده است.', true); return; }
+        const filter = readFilter();
+        if (!validateFilter(filter)) return;
+        const serial = ++retryAllSerial;
+        retryAllPlan = null;
+        setModal(true);
+        $('#ssRetryConfirm').prop('disabled', true);
+        const loading = modalBody(); loading.appendChild(el('p', '', 'در حال بررسی پیامک‌های ناموفق...'));
+        const plan = { ids: [], mobiles: new Set(), creators: new Map(), sample: [], truncated: false };
+        try {
+            for (let i = 0; i < RETRY_MAX_PAGES; i++) {
+                const res = await fetchFailedPage(filter, i);
+                if (serial !== retryAllSerial) return;
+                if (!res || !Array.isArray(res.items)) throw new Error('bad response');
+                res.items.forEach(function (r) {
+                    const id = eligibleId(r);
+                    if (id === null || Number(r.status) !== -1 || plan.ids.includes(id)) return;
+                    plan.ids.push(id); plan.mobiles.add(clean(r.mobile));
+                    const c = showValue(r.creator); plan.creators.set(c, (plan.creators.get(c) || 0) + 1);
+                    if (plan.sample.length < 5) plan.sample.push(r);
+                });
+                if (!res.hasNextPage) break;
+                if (i === RETRY_MAX_PAGES - 1) plan.truncated = true;
+            }
+        } catch (err) {
+            if (serial !== retryAllSerial) return;
+            const b = modalBody(); b.appendChild(el('p', 'ss-sum-error', 'دریافت فهرست پیامک‌های ناموفق انجام نشد. دوباره تلاش کنید.'));
+            return;
+        }
+        retryAllPlan = plan;
+        renderPlan(plan);
+    }
+    function postRetryChunk(ids) {
+        return new Promise(function (resolve) {
+            window.ajaxAuthCall('POST', '/Notification/RetrySend', { ids: ids }, function (res) {
+                if (res && res.success && Array.isArray(res.data)) {
+                    const ok = res.data.filter(function (x) { return x && x.success; }).length;
+                    resolve({ ok: ok, fail: ids.length - ok });
+                } else { resolve({ ok: 0, fail: ids.length, message: res && res.message }); }
+            }, function () { resolve({ ok: 0, fail: ids.length, message: 'خطا در ارتباط با سرور.' }); });
+        });
+    }
+    async function confirmRetryAll() {
+        const plan = retryAllPlan;
+        if (!plan || !plan.ids.length || retrying) return;
+        retrying = true; updateSelection();
+        $('#ssRetryConfirm, #ssRetryCancel').prop('disabled', true);
+        let ok = 0, fail = 0, firstError = '';
+        for (let i = 0; i < plan.ids.length; i += RETRY_CHUNK) {
+            const b = modalBody(); b.appendChild(el('p', '', 'در حال ارسال: ' + persian(Math.min(i, plan.ids.length)) + ' از ' + persian(plan.ids.length)));
+            const r = await postRetryChunk(plan.ids.slice(i, i + RETRY_CHUNK));
+            ok += r.ok; fail += r.fail; if (r.message && !firstError) firstError = clean(r.message);
+        }
+        retrying = false; retryAllPlan = null;
+        const b = modalBody();
+        b.appendChild(el('p', '', persian(ok) + ' پیامک با موفقیت ارسال شد.'));
+        if (fail) { b.appendChild(el('p', 'ss-sum-error', persian(fail) + ' پیامک ارسال نشد.' + (firstError ? ' ' + firstError : ''))); }
+        $('#ssRetryCancel').prop('disabled', false);
+        loadTableDataSMS();
+    }
     function resetFamily() {
         // Reuse the existing selector's clear action and normalize the visible state.
         const remove = $('#selector_familyRemoveButton');
         if (remove.length) { remove.trigger('click'); }
-        $('#selector_familyDisplay').removeAttr('data-id').text('انتخاب مشتری');
-        $('#selector_familysearchBox').val('');
+        $('#selector_familyDisplay').val('').attr('data-id', '').attr('data-family-title', '');
         $('#selector_familypopupBox').hide();
     }
     function resetFilters() {
@@ -380,6 +553,7 @@
     function attachEvents() {
         $('#ssSelectAll').on('change', function () { selectVisible(this.checked); });
         $('#ssDeleteSelected').on('click', deleteSelected);
+        $('#ssRetrySelected').on('click', retrySelected);
         $('#filterBtn').on('click', function () { if (!locked()) { pageIndex = 0; loadTableDataSMS(); } });
         $('#filterInput').on('keydown', function (event) {
             if (event.key === 'Enter') { event.preventDefault(); if (!locked()) { pageIndex = 0; loadTableDataSMS(); } }
@@ -388,6 +562,14 @@
         $('#prevPageBtn').on('click', function () { if (!locked() && pageIndex > 0) { pageIndex -= 1; loadTableDataSMS(); } });
         $('#s_pageSize').on('change', function () { if (!locked()) { pageIndex = 0; loadTableDataSMS(); } });
         $('#ssClearFilters').on('click', resetFilters);
+        $('#ssRetryAll').on('click', openRetryAll);
+        $('#ssRetryCancel').on('click', closeRetryAll);
+        $('#ssRetryConfirm').on('click', confirmRetryAll);
+        $('#ssRetryModal').on('click', function (e) { if (e.target === this && !retrying) closeRetryAll(); });
+        $(document).on('keydown', function (e) { if (e.key === 'Escape' && !retrying && !document.getElementById('ssRetryModal').hidden) closeRetryAll(); });
+        $('#ssErrorClose').on('click', closeError);
+        $('#ssErrorModal').on('click', function (e) { if (e.target === this) closeError(); });
+        $(document).on('keydown', function (e) { if (e.key === 'Escape') closeError(); });
         $('#ssToggleFilters').on('click', function () {
             const expanded = this.getAttribute('aria-expanded') === 'true';
             this.setAttribute('aria-expanded', String(!expanded));

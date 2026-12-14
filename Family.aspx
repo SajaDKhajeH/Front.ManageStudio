@@ -72,5 +72,5 @@
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="End" runat="server">
   <script src="/assets/js/studio-v2/family-excel-v2.js?v=3"></script>
-  <script src="/assets/js/studio-v2/family-v2.js?v=4"></script>
+  <script src="/assets/js/studio-v2/family-v2.js?v=<%= Constants.Version %>"></script>
 </asp:Content>

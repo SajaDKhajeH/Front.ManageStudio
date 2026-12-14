@@ -1476,6 +1476,6 @@
     <script src="assets/js/studio-v3/process-family-filter-v4.js?v=4"></script>
     <script src="assets/js/studio-v3/process-board-paging.js?v=1"></script>
     <script src="assets/js/studio-v3/designer-process-album-v3.js?v=4.2"></script>
-    <script src="assets/js/studio-v3/mahya-kanban-mobile.js?v=1.0" charset="utf-8"></script>
+    <script src="assets/js/studio-v3/mahya-kanban-mobile.js?v=<%=Constants.Version%>" charset="utf-8"></script>
 </asp:Content>
 

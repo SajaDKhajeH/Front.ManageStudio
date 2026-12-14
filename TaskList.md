@@ -385,6 +385,7 @@ Backend counterpart: `../backend/TaskList.md` **SVY-01…SVY-05** (phase 1) and 
 - [x] **[FE-SVY-03]** Settings: follow-up assignee is now a real staff `<select>` (`/User/GetAllUsers`) and saves `followupAssigneeUserId`; client check now also requires `{SurveyLink}` in the reminder text. Version history loads on demand (`GET /SurveyTemplate/GetVersions`). Demo-only controls (invitation tables, «تست گردش‌کار», invitation counts) are hidden in live mode.
 - [x] **[FE-SVY-04]** Pages `Survey{Dashboard,Guide,Reports,Responses,Rules,Settings,Templates}.aspx` load `survey-api.js`; cache bust `survey-*.js?v=3`. `node --check` passes on both scripts.
 - [x] Pages not yet backed by an API (`SurveyDashboard`, `SurveyResponses`, `SurveyReports`) keep the «اتصال API انجام نشده» placeholder — live mode blocks their actions instead of showing demo data.
+- [x] **[FE-SVY-V6-VAL]** Rule modal («تعریف قانون نظرسنجی»): inline per-field validation (name trimmed/≤100, status, project types, published template of that status, delay integer 0–720, receiver, mode) with `aria-invalid`, error text under each field, focus on the first invalid field, errors clear on edit; overlap conflict shown under the status field. Same pattern added to the template modal (name, status, per-question text/options/overall) and the settings page (expiry, reminder/follow-up hours, assignee, track type, both SMS texts with `{SurveyLink}`, ≤500). Not browser-verified.
 - [ ] **[FE-SVY-05]** Browser verification against a local `Studio.Api` with migrations `AddSurveyConfiguration` + `AddSurveyPages` applied, as Admin and Secretary (Secretary must get 403 on Settings save): create template → edit draft → publish → history → create rule → save settings. **Not done — no browser/DB run in this session.**
 - [ ] **[FE-SVY-06]** Grant the new survey pages to roles (permissions screen) so the menu entries appear; `aspnet_compiler` check not run (only `.aspx` script tags changed).
 
@@ -453,3 +454,13 @@ The page was a finished UI that ran on **no data** (`window.StudioReportsAPI` di
 ## [PERF] Photo / video / album preparation boards (2026-12-09)
 
 - [x] **[FE-PERF-01]** See `CRITICAL_FIXES_TRACKER.md` (backend **PERF-BRD-01**). Checked in headless Edge with a stubbed API: load, sort, page size, card move, double reload, old API. **Not done:** check in a real session, including drag and checklist, and the phone move dialog.
+
+## [FEATURE] Finance V3 — per-entity financial status (2026-12-09)
+
+- [x] **[FE-FIN-V3-01]** `assets/js/studio-v3/studio-finance-v3.js` + `assets/css/studio-v3/studio-finance-v3.css` (as described in `finan-dev-doc/TASKLIST-ENTRY.md`): payment modal «بابت» and excess rule, invoice credits, kanban project balance, project «مالی» status, customer finance modal. Backend counterpart **FIN-V3-01** now provides every route and field the module calls (checked against the module; no frontend change was needed). **Not done:** `aspnet_compiler` check and a browser check against a local Studio.Api (payment with excess, cheque batch, payment link, invoice with credits, void, refund).
+
+## [FEATURE] Execution team V2 (2026-12-13)
+
+- [x] **[FE-TR-V2-01]** Backend phase 1 for the pages of commit `0221707` exists (backend **TR-V2-01**); no page or script change was needed.
+  `aspnet_compiler` passes. **Not done:** browser check against the real API (project form, booking modal, status change on desktop and
+  phone, BasicData / Personnel / Settings, performance report). Commission pages open empty until backend **TR-V2-02**.

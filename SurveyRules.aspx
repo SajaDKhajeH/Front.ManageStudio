@@ -1,15 +1,15 @@
 ﻿<%@ Page Language="C#" MasterPageFile="~/MasPage.Master" ResponseEncoding="utf-8" Title="قوانین ارسال بر اساس وضعیت پروژه" %>
 <asp:Content ID="SurveyHead" ContentPlaceHolderID="Head" runat="server">
 <link rel="stylesheet" href="<%= ResolveUrl("~/assets/css/studio-v3/studio-admin.css") %>?v=3" />
-<link rel="stylesheet" href="<%= ResolveUrl("~/assets/css/studio-survey.css") %>?v=5.2.1" />
+<link rel="stylesheet" href="<%= ResolveUrl("~/assets/css/studio-survey.css") %>?v=<%Response.Write(Constants.Version); %>" />
 </asp:Content>
 <asp:Content ID="SurveyBody" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
-<div id="kt_content_container" class="container-fluid"><section class="studio-admin sv-app" id="sv-app" data-page="rules" data-demo="1" dir="rtl" aria-label="قوانین ارسال"></section></div>
+<div id="kt_content_container" class="container-fluid"><section class="studio-admin sv-app" id="sv-app" data-page="rules" data-demo="0" dir="rtl" aria-label="قوانین ارسال"></section></div>
 </asp:Content>
 <asp:Content ID="SurveyScript" ContentPlaceHolderID="End" runat="server">
-<script src="<%= ResolveUrl("~/assets/js/survey/survey-config.js") %>?v=5.2.1"></script>
-<script src="<%= ResolveUrl("~/assets/js/survey/survey-api.js") %>?v=5.2.1"></script>
-<script>window.StudioSurveyConfig.demo=true;window.StudioSurveyConfig.basePath=<%= System.Web.HttpUtility.JavaScriptStringEncode(ResolveUrl("~/"), true) %>;</script>
-<script src="<%= ResolveUrl("~/assets/js/survey/survey-engine.js") %>?v=5.2.1"></script>
-<script src="<%= ResolveUrl("~/assets/js/survey/survey-app.js") %>?v=5.2.1"></script>
+<script src="<%= ResolveUrl("~/assets/js/survey/survey-config.js") %>?v=<%=Constants.Version%>"></script>
+<script src="<%= ResolveUrl("~/assets/js/survey/survey-api.js") %>?v=<%=Constants.Version%>"></script>
+<script>window.StudioSurveyConfig.demo=false;window.StudioSurveyConfig.basePath=<%= System.Web.HttpUtility.JavaScriptStringEncode(ResolveUrl("~/"), true) %>;</script>
+<script src="<%= ResolveUrl("~/assets/js/survey/survey-engine.js") %>?v=<%=Constants.Version%>"></script>
+<script src="<%= ResolveUrl("~/assets/js/survey/survey-app.js") %>?v=<%=Constants.Version%>"></script>
 </asp:Content>

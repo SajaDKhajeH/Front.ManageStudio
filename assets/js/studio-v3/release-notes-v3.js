@@ -1,4 +1,4 @@
-/* تازه‌های سامانه: published release notes, grouped by Jalali month. All API text is set with textContent. */
+/* به‌روزرسانی‌های سامانه: published release notes, grouped by Jalali month. All API text is set with textContent. */
 (function () {
     'use strict';
     var root = document.getElementById('releaseNotesApp');
@@ -18,7 +18,8 @@
         pageIndex: 0,
         category: '',
         date: /^1[34]\d{2}\/\d{2}\/\d{2}$/.test(linked) ? linked : '',
-        lastMonth: ''
+        lastMonth: '',
+        stats: false
     };
 
     function byId(id) { return document.getElementById(id); }
@@ -38,8 +39,18 @@
         card.open = open;
 
         var summary = element('summary');
-        summary.appendChild(element('h2', null, fa(Number(parts[2])) + ' ' + MONTHS[Number(parts[1]) - 1] + ' ' + fa(parts[0])));
-        summary.appendChild(element('span', 'rn-count', fa(release.items.length) + ' مورد'));
+        var title = element('div', 'rn-release-title');
+        title.appendChild(element('h2', null, fa(Number(parts[2])) + ' ' + MONTHS[Number(parts[1]) - 1] + ' ' + fa(parts[0])));
+        if (open && !state.date && !state.category && !byId('rnArea').value && !byId('rnSearch').value.trim() && state.pageIndex === 0)
+            title.appendChild(element('span', 'rn-badge-latest', 'تازه‌ترین'));
+        summary.appendChild(title);
+        var meta = element('div', 'rn-release-meta');
+        CATEGORIES.forEach(function (category) {
+            var n = release.items.filter(function (item) { return item.category === category.id; }).length;
+            if (n) meta.appendChild(element('span', 'rn-mini ' + category.tone, fa(n) + ' ' + category.title));
+        });
+        summary.appendChild(meta);
+        summary.appendChild(element('span', 'rn-chevron'));
         card.appendChild(summary);
 
         CATEGORIES.forEach(function (category) {
@@ -61,7 +72,7 @@
             card.appendChild(group);
         });
 
-        var link = element('a', 'rn-permalink', 'پیوند این به‌روزرسانی');
+        var link = element('a', 'rn-permalink', 'پیوند مستقیم این به‌روزرسانی');
         link.href = 'ReleaseNotes.aspx?date=' + encodeURIComponent(release.date.replace(/\//g, '-'));
         card.appendChild(link);
         return card;
@@ -107,11 +118,18 @@
             fillAreas(data.areas);
 
             var timeline = byId('rnTimeline');
+            if (!state.stats && data.releases.length) {
+                state.stats = true;
+                var first = data.releases[0].date.split('/');
+                byId('rnStatLatest').textContent = fa(Number(first[2])) + ' ' + MONTHS[Number(first[1]) - 1];
+                byId('rnStatCount').textContent = fa(data.totalCount);
+                byId('rnStats').hidden = false;
+            }
             data.releases.forEach(function (release) {
                 var month = release.date.slice(0, 7);
                 if (month !== state.lastMonth) {
                     state.lastMonth = month;
-                    timeline.appendChild(element('h2', 'rn-month', MONTHS[Number(month.slice(5)) - 1] + ' ' + fa(month.slice(0, 4))));
+                    timeline.appendChild(element('h3', 'rn-month', MONTHS[Number(month.slice(5)) - 1] + ' ' + fa(month.slice(0, 4))));
                 }
                 timeline.appendChild(renderRelease(release, !timeline.querySelector('.rn-release')));
             });
@@ -146,7 +164,14 @@
     byId('rnRetry').addEventListener('click', function () { load(true); });
 
     document.addEventListener('DOMContentLoaded', function () {
-        document.title = 'تازه‌های سامانه';
+        document.title = 'به‌روزرسانی‌های سامانه';
+        var pref = byId('rnModalPref');
+        if (window.StudioReleaseNotesBadge) {
+            pref.checked = window.StudioReleaseNotesBadge.modalEnabled();
+            pref.addEventListener('change', function () { window.StudioReleaseNotesBadge.setModalEnabled(pref.checked); });
+        } else {
+            pref.closest('.rn-pref').hidden = true;
+        }
         byId('rnSingle').hidden = !state.date;
         load(true);
     });

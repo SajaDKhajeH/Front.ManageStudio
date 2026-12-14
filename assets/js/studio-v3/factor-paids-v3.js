@@ -7,6 +7,7 @@ var pageSize = 5;
   var state = { filters: null, rows: [], total: 0, request: 0, exporting: false, initialized: false };
   var icons = {
     info:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>',
+    eye:'<svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
     del:'<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></svg>'
   };
   function el(id){return document.getElementById(id);}
@@ -21,10 +22,39 @@ var pageSize = 5;
   function makeUrl(f,ix,size){return '/Pay/GetPayments?pageIndex='+encodeURIComponent(ix)+'&pageSize='+encodeURIComponent(size)+'&searchText='+encodeURIComponent(f.search)+'&fromDate='+encodeURIComponent(f.from)+'&toDate='+encodeURIComponent(f.to)+'&familyId='+encodeURIComponent(f.familyId)+'&payTypeId='+encodeURIComponent(f.payTypeId);}
   function requestPage(f,ix,size,ok,fail){w.ajaxGet(makeUrl(f,ix,size),function(r){if(!r||!Array.isArray(r.items)){fail('پاسخ API پرداختی‌ها نامعتبر است');return;}ok(r);},function(){fail('ارتباط با سرور برقرار نشد');});}
   function makeCell(value,cls){var td=document.createElement('td');if(cls)td.className=cls;td.textContent=text(value);return td;}
+
+  var kindLabels={Receipt:'هنگام دریافت',CreditApplied:'از اعتبار مشتری',Released:'جابه‌جایی از فاکتور دیگر',Backfill:'سابقه قبلی'};
+  var bdSeq=0;
+  function ensureDialog(){var d=el('paidsV3BreakdownDialog');if(d)return d;d=document.createElement('dialog');d.id='paidsV3BreakdownDialog';d.className='pay-bd-dialog';d.setAttribute('dir','rtl');
+    d.innerHTML='<div class="pay-bd-head"><h3>بابت پرداخت</h3><button type="button" class="pay-bd-close" aria-label="بستن">×</button></div><div class="pay-bd-body" id="paidsV3BreakdownBody" aria-live="polite"></div>';
+    d.querySelector('.pay-bd-close').addEventListener('click',function(){d.close();});
+    d.addEventListener('click',function(e){if(e.target===d)d.close();});
+    (el('studioPaidsV3')||document.body).appendChild(d);return d;}
+  function bdLine(label,value,cls){var row=document.createElement('div');row.className='pay-bd-row'+(cls?' '+cls:'');var a=document.createElement('span');a.textContent=label;var b=document.createElement('strong');b.textContent=value;row.appendChild(a);row.appendChild(b);return row;}
+  function bdSection(title){var h=document.createElement('h4');h.textContent=title;return h;}
+  function cur(){return typeof w.getCurrency==='function'?w.getCurrency():'';}
+  function renderBreakdown(body,d){body.replaceChildren();
+    var sum=document.createElement('div');sum.className='pay-bd-summary';sum.appendChild(bdLine('مشتری',text(d.family)));sum.appendChild(bdLine('مبلغ پرداخت',money(d.price)+' '+cur()));if(d.projectTitle)sum.appendChild(bdLine('پروژه',d.projectTitle));body.appendChild(sum);
+    if(d.isVoided){var voided=document.createElement('p');voided.className='pay-bd-none';voided.textContent='این پرداخت باطل شده است (حذف سند یا برگشت چک) و مبلغی از آن قابل استفاده نیست.';body.appendChild(voided);return;}
+    body.appendChild(bdSection('فاکتورهای تسویه‌شده'));
+    if(!d.invoices.length){var none=document.createElement('p');none.className='pay-bd-none';none.textContent='این پرداخت به فاکتوری اختصاص داده نشده است.';body.appendChild(none);}
+    else{d.invoices.forEach(function(inv){var card=document.createElement('div');card.className='pay-bd-item';
+      var t=document.createElement('div');t.className='pay-bd-item-title';t.textContent='فاکتور شماره '+date(inv.invoiceNumber)+(inv.date?' — '+date(inv.date):'');card.appendChild(t);
+      if(inv.projectTitle)card.appendChild(bdLine('پروژه',inv.projectTitle));
+      card.appendChild(bdLine('مبلغ فاکتور',money(inv.finalPrice)+' '+cur()));
+      card.appendChild(bdLine('تسویه‌شده با این پرداخت',money(inv.amount)+' '+cur(),'pay-bd-ok'));
+      if(kindLabels[inv.kind])card.appendChild(bdLine('نحوه تخصیص',kindLabels[inv.kind]));
+      body.appendChild(card);});}
+    if(d.refunds.length){body.appendChild(bdSection('مبالغ بازگردانده‌شده'));d.refunds.forEach(function(rf){body.appendChild(bdLine(rf.date?date(rf.date):'بازپرداخت',money(rf.amount)+' '+cur(),'pay-bd-bad'));});}
+    if(d.remainderAmount>0){body.appendChild(bdSection('باقی‌مانده پرداخت'));body.appendChild(bdLine(d.remainderLabel,money(d.remainderAmount)+' '+cur(),'pay-bd-warn'));}
+  }
+  function openBreakdown(r){var dlg=ensureDialog(),body=el('paidsV3BreakdownBody'),seq=++bdSeq;body.replaceChildren();var l=document.createElement('p');l.className='pay-bd-none';l.textContent='در حال دریافت اطلاعات...';body.appendChild(l);if(!dlg.open)dlg.showModal();
+    w.ajaxGet('/Pay/GetPaymentBreakdown?paymentId='+encodeURIComponent(r.id),function(res){if(seq!==bdSeq)return;if(!res||!res.success||!res.data){body.replaceChildren();var e=document.createElement('p');e.className='pay-bd-none';e.textContent=(res&&res.message)||'دریافت اطلاعات انجام نشد';body.appendChild(e);return;}renderBreakdown(body,res.data);},function(){if(seq!==bdSeq)return;body.replaceChildren();var e=document.createElement('p');e.className='pay-bd-none';e.textContent='ارتباط با سرور برقرار نشد';body.appendChild(e);});}
   function makeActions(r){var area=document.createElement('div');area.className='pay-actions';
     var details=document.createElement('details');details.className='pay-details';
     var summary=document.createElement('summary');summary.setAttribute('aria-label','توضیحات پرداخت');summary.setAttribute('title','توضیحات پرداخت');summary.innerHTML=icons.info;details.appendChild(summary);
     var desc=document.createElement('div');desc.className='pay-details-content';desc.textContent=text(r.desc);details.appendChild(desc);area.appendChild(details);
+    var eye=document.createElement('button');eye.type='button';eye.className='pay-action pay-action-eye';eye.setAttribute('title','مشاهده بابت پرداخت');eye.setAttribute('aria-label','مشاهده بابت پرداخت');eye.innerHTML=icons.eye;eye.addEventListener('click',function(){openBreakdown(r);});area.appendChild(eye);
     var del=document.createElement('button');del.type='button';del.className='pay-action pay-action-delete';del.setAttribute('title','حذف پرداخت');del.setAttribute('aria-label','حذف پرداخت');del.innerHTML=icons.del;del.addEventListener('click',function(){PaidDelete(r.id);});area.appendChild(del);
     return area;
   }
@@ -40,7 +70,23 @@ var pageSize = 5;
   function loadTableDataPaids(){var size=parseInt($('#s_pageSize').val(),10);pageSize=Number.isFinite(size)&&size>0?size:5;var f=state.filters||readFilters(),token=++state.request;show('paidsV3Loading',true);show('paidsV3Empty',false);show('paidsV3Error',false);
     requestPage(f,pageIndex,pageSize,function(r){if(token!==state.request)return;state.rows=r.items;state.total=Number(r.totalCount)||0;if(state.total>0&&state.rows.length===0&&pageIndex>0){pageIndex--;loadTableDataPaids();return;}renderTable(state.rows);renderMobile(state.rows);stats();show('paidsV3Loading',false);},function(message){if(token!==state.request)return;show('paidsV3Loading',false);setText('paidsV3Error',message);show('paidsV3Error',true);});}
   function applyFilters(){pageIndex=0;state.filters=readFilters();chips();loadTableDataPaids();}
-  function PaidDelete(id){if(!w.confirm('آیا از حذف این سند پرداخت مطمئن هستید؟'))return;w.ajaxDelete('/Pay/Delete?id='+encodeURIComponent(id),function(r){if(r&&r.success){if(w.toastr)w.toastr.success('سند پرداخت حذف شد','موفق');if(state.rows.length===1&&pageIndex>0)pageIndex--;loadTableDataPaids();}else if(typeof w.ShowError==='function')w.ShowError(r&&r.message||'خطا در حذف پرداخت');else alert(r&&r.message||'خطا در حذف پرداخت');},function(){alert('خطا در ارتباط با سرور هنگام حذف');});}
+  // Deleting a payment also removes what it paid: the confirm lists the invoices (and their projects) it settled.
+  var deleting=false;
+  function deleteWarning(d){
+    var lines=['با حذف این پرداخت، موارد زیر نیز از حالت پرداخت‌شده خارج می‌شوند:',''];
+    (d.invoices||[]).forEach(function(inv){lines.push('• فاکتور شماره '+date(inv.invoiceNumber)+(inv.projectTitle?' در پروژه «'+inv.projectTitle+'»':'')+' — '+money(inv.amount)+' '+cur()+' از پرداختی آن حذف می‌شود');});
+    (d.refunds||[]).forEach(function(rf){lines.push('• بازپرداخت '+money(rf.amount)+' '+cur()+(rf.date?' ('+date(rf.date)+')':''));});
+    if(d.remainderAmount>0)lines.push('• '+text(d.remainderLabel)+': '+money(d.remainderAmount)+' '+cur());
+    lines.push('','آیا از حذف این سند پرداخت مطمئن هستید؟');
+    return lines.length>4?lines.join('\n'):'آیا از حذف این سند پرداخت مطمئن هستید؟';
+  }
+  function runDelete(id){w.ajaxDelete('/Pay/Delete?id='+encodeURIComponent(id),function(r){deleting=false;if(r&&r.success){if(w.toastr)w.toastr.success('سند پرداخت حذف شد','موفق');if(state.rows.length===1&&pageIndex>0)pageIndex--;loadTableDataPaids();}else if(typeof w.ShowError==='function')w.ShowError(r&&r.message||'خطا در حذف پرداخت');else alert(r&&r.message||'خطا در حذف پرداخت');},function(){deleting=false;alert('خطا در ارتباط با سرور هنگام حذف');});}
+  function PaidDelete(id){if(deleting)return;deleting=true;
+    w.ajaxGet('/Pay/GetPaymentBreakdown?paymentId='+encodeURIComponent(id),function(res){
+      var message=res&&res.success&&res.data?deleteWarning(res.data):'آیا از حذف این سند پرداخت مطمئن هستید؟';
+      if(!w.confirm(message)){deleting=false;return;}
+      runDelete(id);
+    },function(){deleting=false;alert('دریافت اطلاعات پرداخت انجام نشد؛ دوباره تلاش کنید.');});}
   function fillPayTypes(){w.ajaxGet('/BasicData/PayTypes',function(items){if(!Array.isArray(items))return;var selected=$('#filter_PaidType').val(),select=el('filter_PaidType');select.replaceChildren();var def=document.createElement('option');def.value='';def.textContent='همه روش‌های پرداخت';select.appendChild(def);items.forEach(function(item){var opt=document.createElement('option');opt.value=String(item.id);opt.textContent=String(item.title);select.appendChild(opt);});$('#filter_PaidType').val(selected||'');},function(){});}
   function guardSelector(){if(typeof w.studioConfigureFamilySelector==='function')w.studioConfigureFamilySelector('selector_family',{allowCreate:false});
     // Older shared family-selector.js creates a new family when no results exist.

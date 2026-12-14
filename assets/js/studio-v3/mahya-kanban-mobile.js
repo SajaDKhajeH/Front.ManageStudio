@@ -162,7 +162,12 @@
       if(step==='destination'&&manage&&truth(target.dataset.failed)){await reason();return;}
       if(step==='reason')ensureSuccess(await request('PATCH','/Project/Failed',{id:tx.id,isFailed:true,desc,failedReasonId:reasonId}));
       else if(step==='checklist')ensureSuccess(await request('PUT',config.checklist,{items:checks,projectId:tx.id,currentStep:tx.source,targetStep:tx.target}));
-      else if(manage)ensureSuccess(await request('PATCH',config.change,{id:tx.id,statusId:tx.target}));
+      else if(manage){
+        if(!window.MahyaExecutionCommon)throw Error('سرویس تأیید مسئولیت در دسترس نیست.');
+        const command=await window.MahyaExecutionCommon.prepareTransition({id:tx.id,statusId:tx.target});
+        if(!command){setError('تغییر وضعیت لغو شد؛ اطلاعات اصلی دست‌نخورده‌اند.');return;}
+        ensureSuccess(await request('PATCH',config.change,command));
+      }
       else {
         const res=ensureSuccess(await request('PATCH',config.change,{id:tx.id,targetStepId:tx.target}));
         if(!res.data||typeof res.data.hasUnDoneCheckList==='undefined'){

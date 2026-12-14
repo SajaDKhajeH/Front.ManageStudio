@@ -15,9 +15,9 @@
 .studio-invoice-v3 #selector_familyList li:hover{background:#f0f3ff}
 .studio-invoice-v3 .inv-family-hint,.studio-invoice-v3 .inv-creator-hint{display:block;margin-top:7px;font-size:10px;color:#929fb2;line-height:1.8}
 .studio-invoice-v3 .inv-creator-hint{color:#a06b1f}
-.studio-invoice-v3 .inv-table{min-width:1110px;width:100%;table-layout:fixed!important}
+.studio-invoice-v3 .inv-table{min-width:1500px;width:100%;table-layout:fixed!important}
 .studio-invoice-v3 .inv-table td:nth-child(2){white-space:normal!important;overflow-wrap:anywhere;line-height:1.65}
-.studio-invoice-v3 .inv-table td:nth-child(4),.studio-invoice-v3 .inv-table td:nth-child(5),.studio-invoice-v3 .inv-table td:nth-child(6){direction:ltr;text-align:right!important;font-variant-numeric:tabular-nums}
+.studio-invoice-v3 .inv-table td:nth-child(4),.studio-invoice-v3 .inv-table td:nth-child(5),.studio-invoice-v3 .inv-table td:nth-child(6),.studio-invoice-v3 .inv-table td:nth-child(7),.studio-invoice-v3 .inv-table td:nth-child(8),.studio-invoice-v3 .inv-table td:nth-child(9){direction:ltr;text-align:right!important;font-variant-numeric:tabular-nums}
 .studio-invoice-v3 .inv-table td:last-child{white-space:normal!important}
 .studio-invoice-v3 .inv-table .inv-customer-link{background:none;border:0;padding:0;color:#4659d8;font:inherit;font-weight:750;text-decoration:underline;text-underline-offset:3px;text-align:right;cursor:pointer}
 .studio-invoice-v3 .inv-number{display:inline-flex;padding:5px 8px;background:#edf1ff;color:#4254cd;border-radius:8px;font-weight:800;unicode-bidi:plaintext;font-variant-numeric:tabular-nums}

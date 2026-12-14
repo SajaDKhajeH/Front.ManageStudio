@@ -1040,6 +1040,10 @@
         }
     </style>
     <link href="<%= ResolveUrl("~/assets/css/components/mahya-workspace.css") %>?v=1.0" rel="stylesheet" />
+    <%-- Customer profile name links (lists add them only when the API says the user may open the profile) --%>
+    <script>window.MahyaCustomerProfileBase = '<%= ResolveUrl("~/") %>';</script>
+    <script src="<%= ResolveUrl("~/assets/js/studio-v3/customer-profile-link.js") %>?v=<%= Constants.Version %>"></script>
+    <style>.mahya-customer-profile-link{color:inherit;text-decoration:underline dotted;text-underline-offset:4px}.mahya-customer-profile-link:hover{color:#4659d8}</style>
     <asp:ContentPlaceHolder ID="Head" runat="server"></asp:ContentPlaceHolder>
 
     <%-- فاکتور V2: استایل اختصاصی و ریسپانسیو، بدون وابستگی به فایل جدید --%>
@@ -3692,6 +3696,8 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="<%= ResolveUrl("~/assets/css/studio-v3/execution-workspace-v2.css") %>?v=<%Response.Write(Constants.Version); %>" />
+    <link rel="stylesheet" href="<%= ResolveUrl("~/assets/css/studio-v3/release-notes-modal.css") %>?v=<%=Constants.Version%>" />
 </head>
 <body id="kt_body" class="header-fixed header-tablet-and-mobile-fixed aside-enabled aside-fixed">
     <!--begin::Main-->
@@ -3758,36 +3764,53 @@
 
                             </div>
                             <div class="d-flex align-items-center flex-shrink-0 studio-header-actions">
-                                <div id="divAdminActions" class="d-flex align-items-center flex-shrink-0 studio-header-actions-bar">
-                                    <button hidden="hidden" class="btn btn-success me-2" onclick="exportExcel(this)" id="exportData">خروجی اکسل</button>
-
-
-
-                                    <button id="btnTracking" hidden="hidden" class="btn btn-warning me-2" id="btnFollowup">
-                                        <i class="fas fa-tasks me-1"></i>پیگیری
+                                <%-- Header actions V5: one "create" dropdown (primary), then a compact tool strip. Original element IDs/handlers are kept. --%>
+                                <div id="divAdminActions" class="dropdown flex-shrink-0 studio-header-actions-bar">
+                                    <button hidden="hidden" type="button" class="btn btn-primary studio-create-toggle" id="btnHeaderCreate" data-bs-toggle="dropdown" data-bs-offset="0,8" aria-expanded="false" aria-haspopup="true" aria-label="ایجاد مورد جدید" title="ایجاد مورد جدید">
+                                        <i class="fas fa-plus studio-create-icon" aria-hidden="true"></i><span class="studio-create-plus" aria-hidden="true">+</span><span class="studio-create-label">ایجاد جدید</span><i class="fas fa-chevron-down studio-create-caret" aria-hidden="true"></i>
                                     </button>
-                                    <button hidden="hidden" class="btn btn-primary me-2" onclick="GoToAddEditProject()" id="gotoFactor">ثبت پروژه</button>
-                                    <button hidden="hidden" class="btn btn-primary open-modal-btn" onclick="ResetFeildsFamily()" data-bs-toggle="modal" data-bs-target="#modal_addedit_family" id="Btn_AddRequest">
-                                        ثبت مشتری
-                                    </button>
-                                    <button class="btn btn-primary open-modal-btn" id="btnEditRequestModal" data-bs-toggle="modal" data-bs-target="#appointmentModal" style="display: none">
-                                        ویرایش درخواست
-                                    </button>
+                                    <ul class="dropdown-menu studio-header-menu studio-create-menu" aria-labelledby="btnHeaderCreate">
+                                        <li class="studio-menu-caption">ایجاد سریع</li>
+                                        <li>
+                                            <button hidden="hidden" type="button" class="dropdown-item studio-menu-item" onclick="ResetFeildsFamily()" data-bs-toggle="modal" data-bs-target="#modal_addedit_family" id="Btn_AddRequest">
+                                                <span class="studio-menu-icon tone-blue"><i class="fas fa-user-plus" aria-hidden="true"></i></span>
+                                                <span class="studio-menu-text"><strong>ثبت مشتری</strong><small>افزودن مشتری جدید</small></span>
+                                            </button>
+                                        </li>
+                                        <li>
+                                            <button hidden="hidden" type="button" class="dropdown-item studio-menu-item" onclick="GoToAddEditProject()" id="gotoFactor">
+                                                <span class="studio-menu-icon tone-green"><i class="fas fa-folder-plus" aria-hidden="true"></i></span>
+                                                <span class="studio-menu-text"><strong>ثبت پروژه</strong><small>ایجاد پروژه برای مشتری</small></span>
+                                            </button>
+                                        </li>
+                                        <li>
+                                            <button hidden="hidden" type="button" class="dropdown-item studio-menu-item" id="btnTracking">
+                                                <span class="studio-menu-icon tone-amber"><i class="fas fa-tasks" aria-hidden="true"></i></span>
+                                                <span class="studio-menu-text"><strong>ثبت پیگیری</strong><small>پیگیری جدید برای مشتری</small></span>
+                                            </button>
+                                        </li>
+                                    </ul>
+                                    <%-- Programmatic trigger only (Dashboard clicks it); never shown. --%>
+                                    <button type="button" class="btn btn-primary open-modal-btn" id="btnEditRequestModal" data-bs-toggle="modal" data-bs-target="#appointmentModal" style="display: none" tabindex="-1" aria-hidden="true">ویرایش درخواست</button>
                                 </div>
-                                <div class="d-flex align-items-center ms-1 ms-lg-3 studio-header-tools">
-                                    <button type="button" class="btn btn-sm btn-light-primary me-2 mahya-header-help" id="mahyaPageHelp" title="راهنمای این صفحه" aria-label="راهنمای این صفحه"><i class="fas fa-question-circle" aria-hidden="true"></i><span>راهنما</span></button>
-                                    <a class="btn btn-icon btn-light-primary position-relative me-2" id="mahyaAlertLink" href="<%= ResolveUrl("~/AlertCenter.aspx") %>" title="مرکز هشدارهای هوشمند" aria-label="مرکز هشدارهای هوشمند" hidden><i class="fas fa-exclamation-circle" aria-hidden="true"></i><span id="mahyaAlertBadge" class="badge badge-circle badge-danger position-absolute top-0 start-100 translate-middle fs-9" hidden></span></a>
-                                    <a class="btn btn-icon btn-light-primary position-relative me-2" id="releaseNotesLink" href="<%= ResolveUrl("~/ReleaseNotes.aspx") %>" title="تازه‌های سامانه" aria-label="تازه‌های سامانه"><i class="fas fa-bullhorn" aria-hidden="true"></i><span id="releaseNotesDot" class="position-absolute top-0 start-100 translate-middle p-1 bg-danger rounded-circle" hidden></span></a>
-                                    <button class="btn btn-icon btn-secondary position-relative me-2" id="btnMyFollowups" onclick="openMyFollowupsModal()" title="پیگیری‌های من">
-                                        <i class="fas fa-bell"></i>
+                                <div class="d-flex align-items-center studio-header-tools">
+                                    <span class="studio-header-divider" aria-hidden="true"></span>
+                                    <button type="button" class="btn btn-icon studio-hbtn mahya-header-help" id="mahyaPageHelp" title="راهنمای این صفحه" aria-label="راهنمای این صفحه"><i class="fas fa-question-circle" aria-hidden="true"></i><span>راهنما</span></button>
+                                    <a class="btn btn-icon studio-hbtn position-relative" id="mahyaAlertLink" href="<%= ResolveUrl("~/AlertCenter.aspx") %>" title="مرکز هشدارهای هوشمند" aria-label="مرکز هشدارهای هوشمند" hidden><i class="fas fa-exclamation-circle" aria-hidden="true"></i><span id="mahyaAlertBadge" class="badge badge-circle badge-danger position-absolute top-0 start-100 translate-middle fs-9" hidden></span></a>
+                                    <a class="btn btn-icon studio-hbtn position-relative studio-hbtn-release" id="releaseNotesLink" href="<%= ResolveUrl("~/ReleaseNotes.aspx") %>" title="به‌روزرسانی‌های سامانه" aria-label="به‌روزرسانی‌های سامانه"><i class="fas fa-bullhorn" aria-hidden="true"></i><span id="releaseNotesDot" class="position-absolute top-0 start-100 translate-middle p-1 bg-danger rounded-circle" hidden></span></a>
+                                    <button type="button" class="btn btn-icon studio-hbtn position-relative" id="btnMyFollowups" onclick="openMyFollowupsModal()" title="پیگیری‌های من" aria-label="پیگیری‌های من">
+                                        <i class="fas fa-bell" aria-hidden="true"></i>
                                         <span id="myFuBadge" class="badge badge-circle badge-danger position-absolute top-0 start-100 translate-middle fs-9" style="display: none;">0</span>
                                     </button>
                                     <div class="dropdown">
-                                        <button class="btn btn-secondary dropdown-toggle" type="button" id="userMenuButton" data-bs-toggle="dropdown" aria-expanded="false">
-                                            <i class="fas fa-user-cog"></i>
+                                        <button class="btn studio-hbtn studio-user-toggle" type="button" id="userMenuButton" data-bs-toggle="dropdown" data-bs-offset="0,8" aria-expanded="false" aria-label="منوی کاربر" title="منوی کاربر">
+                                            <i class="fas fa-user-circle" aria-hidden="true"></i><i class="fas fa-chevron-down studio-user-caret" aria-hidden="true"></i>
                                         </button>
-                                        <ul id="menuProfile" class="dropdown-menu dropdown-menu-end" aria-labelledby="userMenuButton">
-
+                                        <ul id="menuProfile" class="dropdown-menu dropdown-menu-end studio-header-menu" aria-labelledby="userMenuButton">
+                                            <li class="studio-menu-only-sm"><a class="dropdown-item d-flex align-items-center" href="#" onclick="document.getElementById('mahyaPageHelp').click();return false;"><i class="fas fa-question-circle me-2"></i>راهنمای این صفحه</a></li>
+                                            <li class="studio-menu-only-sm"><a class="dropdown-item d-flex align-items-center" href="<%= ResolveUrl("~/ReleaseNotes.aspx") %>"><i class="fas fa-bullhorn me-2"></i>به‌روزرسانی‌های سامانه</a></li>
+                                            <li id="exportDataItem" hidden="hidden"><a hidden="hidden" href="#" class="dropdown-item d-flex align-items-center" onclick="exportExcel(this);return false;" id="exportData"><i class="fas fa-file-excel me-2"></i>خروجی اکسل (پشتیبان)</a></li>
+                                            <li><hr class="dropdown-divider"></li>
                                             <li>
                                                 <a class="dropdown-item d-flex align-items-center text-danger" href="#" onclick="logout()">
                                                     <i class="fas fa-power-off me-2"></i>خروج
@@ -4115,7 +4138,7 @@
                     </div>
                     <div class="row mb-3">
                         <div class="col-md-6">
-                            <label for="appointmentTime">موضوع</label>
+                            <label for="appointmentTime">خدمات</label>
                             <select id="turn_Type">
                             </select>
                         </div>
@@ -4167,6 +4190,7 @@
                             <select id="turn_BookingMethod" class="form-select" disabled><option value="">انتخاب کنید...</option></select>
                             <small id="turn_BookingMethodHint" class="text-muted d-block mt-1"></small>
                         </div>
+                        <div class="col-12" id="erReservationRow" hidden style="display:none"><label for="erReservation" class="form-label">مسئول واقعی رزرواسیون</label><select class="form-select" id="erReservation" disabled><option value="">تعیین نشده</option></select><small class="text-muted d-block mt-1" id="erReservationHint"></small></div>
                         <div class="col-12 col-md-6" id="turn_MinimumPhotoRow" hidden style="display:none">
                             <label for="turn_MinimumPhotoCount" class="form-label">حداقل تعداد عکس</label>
                             <select id="turn_MinimumPhotoCount" class="form-select" disabled><option value="">تعیین نشده</option></select>
@@ -5249,6 +5273,7 @@
                     }
                     toastr.success('سند پرداخت ذخیره شد', "موفق");
                     CloseModalPayFactor();
+                    try { window.dispatchEvent(new CustomEvent('studio:payment:saved', { detail: { familyId: Number(familyId) || 0, projectId: Number(projectId) || 0 } })); } catch (_) { }
                     if (location.href.includes("ManageInvoice")) {
                         loadTableDataFacotrs();
                     }
@@ -5317,6 +5342,7 @@
         let turnOpenSequence = 0;
         function turnHasValue(source, key) { return source != null && Object.prototype.hasOwnProperty.call(source, key) && source[key] !== undefined; }
         function turnResetExtraFields() {
+            window.MahyaExecutionCommon?.bookingReset();
             turnExtraReady = false;
             const method = document.getElementById('turn_BookingMethod');
             method.replaceChildren(new Option('انتخاب کنید...', '')); method.disabled = true;
@@ -5329,6 +5355,7 @@
             for (const id of ['turn_BookingMethodHint','turn_MinimumPhotoHint']) document.getElementById(id).textContent = 'در حال دریافت تنظیمات…';
         }
         function turnApplyExtraFields(defaults, id, source) {
+            window.MahyaExecutionCommon?.bookingFill(defaults,id,source);
             const isNew = !id || id == 0;
             const method = document.getElementById('turn_BookingMethod');
             const methodHint = document.getElementById('turn_BookingMethodHint');
@@ -5361,6 +5388,7 @@
             turnExtraReady = true;
         }
         function turnAppendExtraFields(command) {
+            window.MahyaExecutionCommon?.bookingAppend(command);
             if (!turnExtraReady) throw new Error('تنظیمات نوبت هنوز بارگذاری نشده است.');
             const method = document.getElementById('turn_BookingMethod');
             const count = document.getElementById('turn_MinimumPhotoCount');
@@ -5675,6 +5703,27 @@
                 reminderFields.style.display = "none";
             }
         }
+        // Deposit-link reminder suggestions (Settings.aspx) are filled once per modal open, so later edits survive.
+        let _depositReminderFilled = false;
+        const reminderInputIds = { suggestedRemindDate: 'pay_firstReminderDate', suggestedRemindTime: 'pay_firstReminderTime', suggestedExpireDate: 'pay_secondReminderDate', suggestedExpireTime: 'pay_secondReminderTime' };
+        function resetDepositReminder() {
+            _depositReminderFilled = false;
+            document.getElementById('reminderCheckbox').checked = false;
+            Object.values(reminderInputIds).forEach(function (id) { document.getElementById(id).value = ''; });
+            toggleReminderFields();
+        }
+        function applyDepositReminder(data) {
+            if (_depositReminderFilled || $('#m_SetPaidPrice').attr('isScheduleDeposit') !== 'true') return;
+            _depositReminderFilled = true;
+            Object.entries(reminderInputIds).forEach(function ([key, id]) {
+                const input = document.getElementById(id);
+                if (!input.value && data[key]) input.value = data[key];
+            });
+            if (data.reminderOnByDefault) {
+                document.getElementById('reminderCheckbox').checked = true;
+                toggleReminderFields();
+            }
+        }
         function togglePaymentFields() {
 
             $("#KeyforPaySMSText").text("{{لینک}}");
@@ -5694,6 +5743,8 @@
 
                 let query = `?id=${scheduleId}`;
                 ajaxGet('/Schedule/GetScheduleDepositState' + query, function (res) {
+                    // The modal may have been reopened for another appointment meanwhile.
+                    if ($('#m_SetPaidPrice').attr('scheduleId') !== String(scheduleId)) return;
                     if (res.success) {
                         let data = res.data;
                         //گرفتن تاریخ و ساعت نوبت
@@ -5719,6 +5770,7 @@
 
                             $('#firstReminderMessage').val(data.reminderNotifText);
                             $('#secondReminderMessage').val(data.cancelNotifText);
+                            applyDepositReminder(data);
                         }
                     }
                     else {
@@ -6076,8 +6128,10 @@
                 btnAddEdit_ChangeDisable("btn_submitdataFamily", false);
                 if (res.success) {
                     toastr.success('اطلاعات مشتری ذخیره شد', "موفق");
+                    // before closeModalFamily(): pages (customer profile) listen for this and stop listening on modal close
+                    document.dispatchEvent(new CustomEvent('studio:family:saved'));
                     closeModalFamily();
-                    loadTableDataFamily();
+                    if (typeof loadTableDataFamily === 'function') loadTableDataFamily();
                 }
                 else {
                     ShowError(res.message);
@@ -6212,9 +6266,9 @@
                 document.getElementById("kt_aside").style.display = "none";
             }
             else {
-                document.getElementById("exportData").style.display = "block";
-                document.getElementById("gotoFactor").style.display = "block";
-                document.getElementById("Btn_AddRequest").style.display = "block";
+                document.getElementById("exportData").style.display = ""; // keep the menu item's own flex layout
+                document.getElementById("gotoFactor").style.display = ""; // keep the menu item's own flex layout
+                document.getElementById("Btn_AddRequest").style.display = ""; // keep the menu item's own flex layout
                 document.getElementById("kt_aside").style.display = "block";
             }
         };
@@ -6644,10 +6698,7 @@
         function setViewByRole(role) {
             if (isStaffTeam(role)) {
                 //$('#divAdminActions').removeAttr('hidden');
-                const parent = document.getElementById('divAdminActions');
-                Array.from(parent.children).forEach(child => {
-                    $(child).removeAttr('hidden');
-                });
+                $('#divAdminActions [hidden]').removeAttr('hidden');
             }
 
             showMenusAsync();
@@ -6664,11 +6715,7 @@
                     `);
             }
 
-            if (isAdmin(role)) {
-                $('#exportData').removeAttr('hidden');
-            } else {
-                $('#exportData').attr('hidden', 'hidden');
-            }
+            $('#exportData, #exportDataItem').prop('hidden', !isAdmin(role));
         }
         function isDesignTeam(role) {
             return (role == 'Designer' || role == "DesignSupervisor");
@@ -6711,6 +6758,7 @@
                 { id: 'finance', title: 'مالی و حسابداری', icon: 'fa-wallet' },
                 { id: 'communications', title: 'پیامک و ارتباطات', icon: 'fa-comment-dots' },
                 { id: 'reports', title: 'گزارش‌ها و تحلیل', icon: 'fa-chart-line' },
+                { id: 'personnel', title: 'پرسنل و پورسانت', icon: 'fa-users' },
                 { id: 'administration', title: 'مدیریت سامانه', icon: 'fa-cog' },
                 { id: 'other', title: 'سایر بخش‌ها', icon: 'fa-ellipsis-h' }
             ];
@@ -6736,6 +6784,7 @@
             // Admin-only shortcuts until seeded. Secretary menus require real /Permission/GetMenus entries; API independently authorizes.
             const coreStaffPages = [
                 { name: '<%= ResolveUrl("~/AlertCenter.aspx") %>', title: 'مرکز هشدارها', icon: '<span class="menu-icon"><i class="fas fa-exclamation-circle"></i></span>' },
+                { name: '<%= ResolveUrl("~/AlertSettings.aspx") %>', title: 'تنظیمات و قوانین هشدار', icon: '<span class="menu-icon"><i class="fas fa-sliders-h"></i></span>' },
                 { name: 'ManagementReports.aspx', title: 'گزارش‌های مدیریتی', icon: '<span class="menu-icon"><i class="fas fa-chart-bar"></i></span>' },
                 { name: 'LoginAuditLogs.aspx', title: 'گزارش ورود کاربران', icon: '<span class="menu-icon"><i class="fas fa-user-shield"></i></span>' }
             ];
@@ -6749,7 +6798,11 @@
             function groupOf(menu) {
                 const page = pageKey(menu.name);
                 const title = textKey(menu.title);
-                if (page === 'alertcenter') return 'alerts';
+                if (page === 'alertcenter' || page === 'alertsettings') return 'alerts';
+                // No fabricated shortcuts or grants: only registered API menus enter this group.
+                if (['personnel','personnelperformance','commissionrules','commissioncalculation','commissionsettlements'].includes(page)) return 'personnel';
+                if (page === 'personnelprofile') return 'overview';
+                if (page === 'customerbalances') return 'finance';
                 if (page.indexOf('survey') === 0) return 'survey';
                 if (page.indexOf('loyalty') === 0) return 'loyalty';
                 if (hasAny(page, ['managementreports', 'reports', 'report', 'analytics', 'insight', 'statistics']) || hasAny(title, ['گزارش', 'تحلیل', 'آمار'])) return 'reports';
@@ -6804,10 +6857,15 @@
                         if (!existingCore.has(pageKey(m.name))) { items.push(m); existingCore.add(pageKey(m.name)); }
                     });
                 }
+                // «میز کار من»: every staff member has their own profile, so it is not a grantable page.
+                if (getLoginRole() && getLoginRole() !== 'SystemAdmin') {
+                    items.push({ name: '<%= ResolveUrl("~/PersonnelProfile.aspx") %>', title: 'میز کار من', icon: '<span class="menu-icon"><i class="fas fa-id-badge"></i></span>' });
+                }
                 // Feature flag on all roles; permissions API still determines other users' menus.
                 const featureAllowed = !!(window.StudioLoyaltyFeature && window.StudioLoyaltyFeature.isEnabled());
                 for (let n = items.length - 1; n >= 0; n--) {
                     const key = pageKey(items[n] && items[n].name);
+                    if (key === 'alertsettings' && getLoginRole() !== 'Admin') { items.splice(n, 1); continue; }
                     if (key === 'loyaltyreferrals' || (!featureAllowed && key.indexOf('loyalty') === 0)) items.splice(n, 1);
                 }
                 // Canonical survey labels and paths: retain permission API membership for non-admin roles.
@@ -6877,17 +6935,23 @@
             }
             window.showMenusAsync = function showMenusAsync() {
                 // Original backend endpoint unchanged. No extra request or server change.
+                function withoutMenus() {
+                    window.MahyaGrantedMenuKeys = new Set();
+                    window.MahyaMenuAccessReady = true;
+                    document.dispatchEvent(new Event('mahya-menu-access-ready'));
+                    // Roles without menu access (photographer, videographer, …) still get «میز کار من».
+                    renderNav([]);
+                }
+                // The API serves menus to these roles only; asking for the others just raised a «عدم دسترسی» warning.
+                const role = getLoginRole();
+                if (!(isStaffTeam(role) || isDesignTeam(role) || isEditTeam(role))) { withoutMenus(); return; }
                 ajaxGet('/Permission/GetMenus', function (menus) {
                     const granted = Array.isArray(menus) ? menus : (menus && Array.isArray(menus.data) ? menus.data : []);
                     window.MahyaGrantedMenuKeys = new Set(granted.map(m => pageKey(m && m.name)));
                     window.MahyaMenuAccessReady = true;
                     document.dispatchEvent(new Event('mahya-menu-access-ready'));
                     renderNav(menus);
-                }, function () {
-                    window.MahyaGrantedMenuKeys = new Set();
-                    window.MahyaMenuAccessReady = true;
-                    document.dispatchEvent(new Event('mahya-menu-access-ready'));
-                });
+                }, withoutMenus);
             };
         })();
     </script>
@@ -7117,6 +7181,7 @@
             $('#m_SetPaidPrice').attr('projectId', projectId);
             $('#m_SetPaidPrice').attr('scheduleId', scheduleId);
             $('#m_SetPaidPrice').attr('isScheduleDeposit', isScheduleDeposit);
+            resetDepositReminder();
 
             var tt = new Date();
             $("#pay_Date").val(toJalaliDate(tt));
@@ -7134,6 +7199,8 @@
 
             const paymentContext = window.StudioPaymentDefaults ? window.StudioPaymentDefaults.begin(isScheduleDeposit === true || isPayWithoutDebt(price, invoiceId)) : null;
             $('#m_SetPaidPrice').modal('show');
+            // A tab left on "online" by the previous open would otherwise keep that appointment's state.
+            if (document.getElementById('payOnline').checked) togglePaymentFields();
             applyPayModalDefaults(price, invoiceId, paymentContext);
 
             let notificationKey = '';
@@ -7883,11 +7950,15 @@
         }
 
     </script >
-            <script src="<%= ResolveUrl("~/assets/js/alerts/alert-config.js") %>?v=1.0"></script>
-    <script src="<%= ResolveUrl("~/assets/js/alerts/alert-api.js") %>?v=1.2"></script>
+            <% if (Constants.AlertCenterMode.Length > 0) { %>
+    <script>window.MahyaAlertConfig = { mode: '<%= Constants.AlertCenterMode %>' };</script>
+    <% } %>
+    <script src="<%= ResolveUrl("~/assets/js/alerts/alert-config.js") %>?v=<%= Constants.Version %>"></script>
+    <script src="<%= ResolveUrl("~/assets/js/alerts/alert-api.js") %>?v=<%= Constants.Version %>"></script>
+    <script src="<%= ResolveUrl("~/assets/js/studio-v3/execution-common-v2.js") %>?v=<%=Constants.Version%>"></script>
     <asp:ContentPlaceHolder ID="End" runat="server"></asp:ContentPlaceHolder>
-    <script src="<%= ResolveUrl("~/assets/js/components/mahya-page-guides.js") %>?v=1.0"></script>
-    <script src="<%= ResolveUrl("~/assets/js/components/mahya-workspace.js") %>?v=1.2" data-root="<%= ResolveUrl("~/") %>"></script>
+    <script src="<%= ResolveUrl("~/assets/js/components/mahya-page-guides.js") %>?v=<%=Constants.Version%>"></script>
+    <script src="<%= ResolveUrl("~/assets/js/components/mahya-workspace.js") %>?v=<%= Constants.Version %>" data-root="<%= ResolveUrl("~/") %>"></script>
     <%-- فاکتور V2: دستیار رابط کاربری؛ مسیرهای API و محاسبات قبلی بدون تغییر --%>
     <script>
 /* Scoped invoice UX adapter. No API endpoints, original IDs, or original

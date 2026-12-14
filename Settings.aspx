@@ -1,6 +1,6 @@
 ﻿<%@ Page Language="C#" AutoEventWireup="true" MasterPageFile="~/MasPage.Master" ResponseEncoding="utf-8" %>
 <asp:Content ID="SettingsPageContent" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
-    <link rel="stylesheet" type="text/css" href="<%= ResolveUrl("~/assets/css/studio-settings.css") %>?v=<%=Constants.Version%>&amp;fix=settings8" />
+    <link rel="stylesheet" type="text/css" href="<%= ResolveUrl("~/assets/css/studio-settings.css") %>?v=<%=Constants.Version%>&amp;fix=execution2" />
 
     <style>
         #studioSettingsRoot button.ss-nav-link { width: 100%; border: 0; background: transparent; text-align: right; font-family: inherit; }
@@ -62,6 +62,7 @@
                 <button type="button" class="ss-nav-link" data-ss-nav="projects" aria-controls="ssProjects"><span class="ss-nav-glyph ss-customers">▦</span><span>ثبت پروژه</span><span class="ss-nav-arrow">‹</span></button>
                 <button type="button" class="ss-nav-link" data-ss-nav="customers" aria-controls="ssCustomers"><span class="ss-nav-glyph ss-customers">♧</span><span>ثبت مشتری</span><span class="ss-nav-arrow">‹</span></button>
                 <button type="button" class="ss-nav-link" data-ss-nav="loyalty" aria-controls="ssLoyaltyClub"><span class="ss-nav-glyph">✦</span><span>باشگاه مشتریان</span><span class="ss-nav-arrow">‹</span></button>
+                <button type="button" class="ss-nav-link" data-ss-nav="survey" aria-controls="ssSurvey"><span class="ss-nav-glyph ss-financial">★</span><span>نظرسنجی</span><span class="ss-nav-arrow">›</span></button>
                 <div class="ss-nav-foot">این ساختار برای افزودن تنظیمات جدید در نسخه‌های بعدی در نظر گرفته شده است.</div>
             </nav>
 
@@ -97,6 +98,13 @@
                             <div class="ss-profile-actions"><p>در مدال پرداخت قابل تغییر است.</p><button type="button" class="ss-btn ss-btn-subtle" id="ssDebtClearDefaults" disabled>پاک کردن روش و حساب</button></div>
                         </div>
                     </div>
+                    <div class="ss-card" id="ssDepositReminderCard">
+                        <div class="ss-field"><div class="ss-field-copy"><label for="ssDepositReminderEnabled">یادآوری لینک بیعانه فعال باشد</label><p>وضعیت پیش‌فرض گزینه «ارسال پیامک یادآوری» در تب پرداخت آنلاین. در مدال پرداخت قابل تغییر است.</p></div><div class="ss-control-col"><label class="ss-switch-row ss-off" for="ssDepositReminderEnabled"><span id="ssDepositReminderEnabledLabel">غیرفعال</span><span class="ss-switch"><input id="ssDepositReminderEnabled" type="checkbox" disabled /><span class="ss-slider"></span></span></label></div></div>
+                        <div class="ss-divider"></div>
+                        <div class="ss-field"><div class="ss-field-copy"><label for="ssDepositRemindHours">ارسال یادآوری، چند ساعت مانده به نوبت</label><p>تاریخ و ساعت یادآوری از روی زمان نوبت پر می‌شود.</p></div><div class="ss-control-col"><div class="ss-input-unit ss-compact"><input id="ssDepositRemindHours" type="number" min="2" max="720" step="1" inputmode="numeric" disabled /><span>ساعت</span></div></div></div>
+                        <div class="ss-divider"></div>
+                        <div class="ss-field"><div class="ss-field-copy"><label for="ssDepositCancelHours">لغو نوبت پرداخت‌نشده، چند ساعت مانده به نوبت</label><p>مهلت پرداخت لینک؛ باید بعد از یادآوری باشد (عدد کوچک‌تر).</p></div><div class="ss-control-col"><div class="ss-input-unit ss-compact"><input id="ssDepositCancelHours" type="number" min="1" max="719" step="1" inputmode="numeric" disabled /><span>ساعت</span></div></div></div>
+                    </div>
                     <p class="ss-profile-note">تب پیش‌فرض فقط تعیین می‌کند کدام بخش ابتدا باز شود؛ هر دو تب همچنان قابل انتخاب هستند. طریقه پرداخت و صندوق / بانک فقط برای پرداخت حضوری اعمال می‌شوند. ثبت پرداخت نیاز به تأیید کاربر دارد.</p>
                 </section>
 
@@ -117,7 +125,7 @@
                 </section>
 
                 <section class="ss-section" id="ssProjects" aria-labelledby="ssProjectsTitle">
-                    <div class="ss-section-heading"><div class="ss-section-icon ss-customers">▦</div><div><h2 id="ssProjectsTitle">تنظیمات ثبت و ویرایش پروژه</h2><p>انتخاب بخش‌های قابل نمایش و ترتیب نقش‌های تیم اجرایی در تایم‌های پروژه</p></div></div>
+                    <div class="ss-section-heading"><div class="ss-section-icon ss-customers">▦</div><div><h2 id="ssProjectsTitle">تنظیمات ثبت و ویرایش پروژه</h2><p>انتخاب بخش‌های قابل نمایش، کنترل ویرایش تایم‌ها و ترتیب نقش‌های تیم اجرایی</p></div></div>
                     <div class="ss-card ss-visibility-card">
                         <div class="ss-customer-head"><div><h3>بخش‌های قابل نمایش در تایم‌های پروژه</h3><p>به‌صورت مستقل مشخص کنید کدام بخش‌ها در ثبت و ویرایش هر تایم دیده شوند.</p></div><span class="ss-mini-label" id="ssVisibleSectionCount">۵ از ۵ بخش</span></div>
                         <div id="ssProjectVisibilityStatus" class="ss-alert ss-alert-info" role="status">در حال دریافت تنظیمات...</div>
@@ -132,7 +140,23 @@
                         <div id="ssProjectVisibilityPreview" class="ss-team-preview ss-visibility-preview" aria-live="polite"></div>
                         <div class="ss-profile-actions ss-role-controls"><p>مخفی کردن بخش‌ها، اطلاعات قبلی پروژه یا وضعیت فعال بودن آن‌ها را تغییر نمی‌دهد.</p><button type="button" class="ss-btn ss-btn-subtle" id="ssProjectVisibilityReset" disabled>نمایش همه بخش‌ها</button></div>
                     </div>
-                    <div class="ss-card">
+                    <div class="ss-card ss-project-lock-card">
+                        <div class="ss-customer-head"><div><h3>کنترل ویرایش اطلاعات تایم پروژه</h3><p>مشخص کنید اطلاعات تایم‌هایی که از نوبت ایجاد می‌شوند قابل تغییر باشند یا خیر.</p></div><span class="ss-mini-label">تنظیم اختیاری</span></div>
+                        <div class="ss-field">
+                            <div class="ss-field-copy">
+                                <label for="ssLockScheduleLinkedTimeFields">قفل ویرایش اطلاعات تایم‌های متصل به نوبت</label>
+                                <p>با فعال‌سازی این گزینه، تاریخ، ساعت، لوکیشن، سالن و مدت زمان تایم‌های متصل به نوبت در فرم ثبت و ویرایش پروژه قابل تغییر نخواهند بود.</p>
+                            </div>
+                            <div class="ss-control-col">
+                                <label class="ss-switch-row ss-off" for="ssLockScheduleLinkedTimeFields"><span id="ssLockScheduleLinkedTimeFieldsLabel">غیرفعال</span><span class="ss-switch"><input id="ssLockScheduleLinkedTimeFields" type="checkbox" disabled aria-describedby="ssProjectTimeLockStatus" /><span class="ss-slider"></span></span></label>
+                                <small id="ssProjectTimeLockStatus" role="status">پیش‌فرض: خاموش؛ در انتظار دریافت تنظیمات.</small>
+                            </div>
+                        </div>
+                        <div class="ss-lock-scope"><strong>فیلدهایی که در صورت فعال بودن قفل می‌شوند:</strong><span>تاریخ</span><span>ساعت</span><span>لوکیشن</span><span>نام سالن</span><span>مدت زمان</span></div>
+                        <div class="ss-lock-help"><b>نکته</b><span>تایم‌های دستی و مستقل از نوبت همچنان قابل ویرایش هستند. سایر اطلاعات پروژه تحت تأثیر این گزینه نیستند.</span></div>
+                    </div>
+                    <div class="ss-card" style="margin-bottom:14px;padding-top:16px;padding-bottom:16px" id="erSettings"></div>
+                    <div class="ss-card" id="erLegacyRoleOrder">
                         <div class="ss-customer-head"><div><h3>ترتیب نمایش تیم اجرایی</h3><p>نقش‌ها را بکشید و در جای دلخواه رها کنید تا مرتب شوند. اولین نقش، اولین ستون از راست در فرم پروژه خواهد بود.</p></div><span class="ss-mini-label">قابل مرتب‌سازی</span></div>
                         <div id="ssTeamRoleStatus" class="ss-alert ss-alert-info" role="status">در حال دریافت نقش‌ها...</div>
                         <div id="ssTeamRoleOrder" class="ss-sort-list" aria-label="ترتیب نقش‌های تیم اجرایی"></div>
@@ -179,6 +203,12 @@
                     </div>
                 </section>
 
+                <section class="ss-section" id="ssSurvey" aria-labelledby="ssSurveyTitle">
+                    <div class="ss-section-heading"><div class="ss-section-icon ss-financial">★</div><div><h2 id="ssSurveyTitle">نظرسنجی و رضایت مشتری</h2><p>کنترل ارسال خودکار لینک نظرسنجی براساس وضعیت پروژه</p></div></div>
+                    <div class="ss-card"><div class="ss-field"><div class="ss-field-copy"><label for="ssSurveyEnabled">فعال بودن نظرسنجی</label><p>در حالت غیرفعال، دعوت‌نامه و یادآوری جدید ارسال نمی‌شود. پاسخ‌های قبلی حفظ می‌شوند و لینک‌های ارسال‌شده تا پایان اعتبار قابل استفاده هستند.</p></div><div class="ss-control-col"><label class="ss-switch-row" for="ssSurveyEnabled"><span id="ssSurveyEnabledLabel">در حال بررسی...</span><span class="ss-switch"><input id="ssSurveyEnabled" type="checkbox" disabled /><span class="ss-slider"></span></span></label><small id="ssSurveySupportMessage" role="status">در انتظار تنظیمات سرور...</small></div></div>
+                    <div class="ss-divider"></div><div class="ss-field"><div class="ss-field-copy"><strong>تعریف پرسشنامه و قوانین ارسال</strong><p>برای تعیین وضعیت پروژه، گیرنده، زمان ارسال و متن پیامک به بخش نظرسنجی بروید.</p></div><div class="ss-control-col"><a class="ss-btn ss-btn-subtle" href="<%= ResolveUrl("~/SurveySettings.aspx") %>">تنظیمات نظرسنجی</a></div></div></div>
+                </section>
+
                 <div class="ss-bottom-bar" id="ssBottomBar">
                     <div role="status" aria-live="polite"><strong id="ssBarTitle">تغییرات چه زمانی اعمال می‌شوند؟</strong><p id="ssBarText">پس از ذخیره موفق در سرور، برای باز شدن بعدی پنجره‌های مربوطه اعمال می‌شوند.</p></div>
                     <div class="ss-bar-actions"><button id="ssResetBottom" type="button" class="ss-btn ss-btn-subtle" hidden>انصراف</button><button id="ssSaveBottom" type="button" class="ss-btn ss-btn-primary" disabled>ذخیره تنظیمات</button></div>
@@ -200,5 +230,6 @@
     <script src="<%= ResolveUrl("~/assets/js/loyalty/loyalty-config.js") %>?v=<%=Constants.Version%>"></script>
     <script src="<%= ResolveUrl("~/assets/js/loyalty/loyalty-feature.js") %>?v=<%=Constants.Version%>"></script>
     <script src="<%= ResolveUrl("~/assets/js/cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js") %>"></script>
-    <script src="<%= ResolveUrl("~/assets/js/studio-settings.js") %>?v=<%=Constants.Version%>&amp;fix=settings8"></script>
+    <script src="<%= ResolveUrl("~/assets/js/studio-v3/execution-settings-v2.js") %>?v=<%=Constants.Version%>"></script>
+    <script src="<%= ResolveUrl("~/assets/js/studio-settings.js") %>?v=<%=Constants.Version%>&amp;fix=execution2"></script>
 </asp:Content>

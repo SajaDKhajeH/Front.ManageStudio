@@ -73,11 +73,17 @@
     });
     return b;
   }
+  // The name as a profile link when the server allows it, otherwise plain text.
+  function nameInto(node, row) {
+    const link = w.MahyaCustomerProfileLink;
+    if (link && row.canViewCustomerProfile === true) node.replaceChildren(link.anchor(row.id, val(row.title), true));
+    return node;
+  }
   function badge(active) { return createText('span','f2-state '+(active?'f2-state-on':'f2-state-off'),active?'فعال':'غیرفعال'); }
   function buildTableRow(row) {
     const tr=document.createElement('tr');
     [val(row.title),val(row.motherFullName),val(row.fatherFullName),val(row.motherMobile),val(row.fatherMobile),val(row.creationBy),formatDate(row.creationTime)].forEach((v,i)=>{
-      const td=createText('td',i===3||i===4?'f2-phone':(i===6?'f2-timestamp':''),v);td.title=v; tr.appendChild(td);
+      const td=createText('td',i===3||i===4?'f2-phone':(i===6?'f2-timestamp':''),v);td.title=v; if(i===0) nameInto(td,row); tr.appendChild(td);
     });
     const state=document.createElement('td');state.appendChild(badge(row.active));tr.appendChild(state);
     const actions=document.createElement('td'), group=document.createElement('div');group.className='f2-actions';group.appendChild(financeBtn(row));group.appendChild(actionBtn(row,'edit'));group.appendChild(actionBtn(row,'delete'));actions.appendChild(group);tr.appendChild(actions);
@@ -85,7 +91,7 @@
   }
   function buildCard(row) {
     const card=document.createElement('article');card.className='f2-customer-card';
-    const h=document.createElement('div');h.className='f2-customer-card-head';h.appendChild(createText('h3','',val(row.title)));h.appendChild(badge(row.active));card.appendChild(h);
+    const h=document.createElement('div');h.className='f2-customer-card-head';h.appendChild(nameInto(createText('h3','',val(row.title)),row));h.appendChild(badge(row.active));card.appendChild(h);
     const info=document.createElement('div');info.className='f2-customer-info';
     [['نام خانم',row.motherFullName],['نام آقا',row.fatherFullName],['موبایل خانم',row.motherMobile],['موبایل آقا',row.fatherMobile],['ثبت‌کننده',row.creationBy],['زمان ثبت',formatDate(row.creationTime)]].forEach((pair,i)=>{
       const cell=document.createElement('div');cell.appendChild(createText('small','',pair[0]));cell.appendChild(createText('span',i===2||i===3?'f2-phone':'',val(pair[1])));info.appendChild(cell);
