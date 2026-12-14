@@ -4,7 +4,7 @@
 </asp:Content>
 
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="Server">
-    <div id="kt_content_container">
+    <div id="kt_content_container" class="container-fluid">
         <main id="releaseNotesApp" class="rn-page rn-public" dir="rtl">
             <header class="rn-hero">
                 <div class="rn-hero-text">

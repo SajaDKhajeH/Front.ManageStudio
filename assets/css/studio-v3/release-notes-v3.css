@@ -94,7 +94,10 @@
 
 
 /* ===== Public page: به‌روزرسانی‌های سامانه (desktop-first layout, scoped to .rn-public) ===== */
-.rn-page.rn-public{max-width:1320px;margin:0 auto;--rn-new:#11906b;--rn-better:#465bdd;--rn-fix:#c98512}
+/* حاشیه‌ها هم‌اندازه‌ی .f2-container در Family.aspx (studio-admin.css) */
+.rn-page.rn-public{max-width:1660px;margin:0 auto;padding:20px 12px 32px;--rn-new:#11906b;--rn-better:#465bdd;--rn-fix:#c98512}
+@media (min-width:980px){.rn-page.rn-public{padding:20px 25px 40px}}
+@media (max-width:767px){.rn-page.rn-public{padding:12px 10px 26px}}
 .rn-public .rn-hero{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:20px;padding:26px 30px;border-radius:20px;color:#fff;background:linear-gradient(135deg,#1b2c4d 0%,#33489f 55%,#465bdd 100%);box-shadow:0 14px 34px rgba(40,60,140,.22);animation:rn-rise .5s cubic-bezier(.2,.8,.2,1) both}
 .rn-public .rn-hero::before,.rn-public .rn-hero::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.07);pointer-events:none}
 .rn-public .rn-hero::before{width:260px;height:260px;inset-block-start:-120px;inset-inline-end:-60px}
