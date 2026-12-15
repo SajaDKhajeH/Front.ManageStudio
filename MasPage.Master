@@ -1466,7 +1466,7 @@
             }
 
             #kt_modal_add_factor #itemTableBody td:nth-child(3)::before {
-                content: 'فی (تومان)';
+                content: 'فی (' var(--currency-unit, '') ')';
             }
 
             #kt_modal_add_factor #itemTableBody td:nth-child(4)::before {
@@ -3840,7 +3840,7 @@
                         <div class="st-pay-heading-icon"><i class="fa-solid fa-wallet" aria-hidden="true"></i></div>
                         <div>
                             <h2 class="fw-bolder" id="header_modalSetPay">ثبت پرداختی</h2>
-                            <p>اطلاعات پرداخت را وارد کنید؛ همه مبالغ به تومان هستند.</p>
+                            <p>اطلاعات پرداخت را وارد کنید؛ همه مبالغ به <span data-currency>ریال</span> هستند.</p>
                         </div>
                     </div>
                     <button type="button" onclick="CloseModalPayFactor()" class="st-pay-close" aria-label="بستن پنجره" title="بستن">&#215;</button>
@@ -3868,9 +3868,9 @@
                         </div>
                         <div class="st-pay-form-grid">
                             <div class="st-pay-field st-pay-full">
-                                <label class="lbl-beiane-price" for="pay_PaidPrice">مبلغ پرداختی (تومان) <span class="st-pay-required">*</span></label>
+                                <label class="lbl-beiane-price" for="pay_PaidPrice">مبلغ پرداختی (<span data-currency>ریال</span>) <span class="st-pay-required">*</span></label>
                                 <div class="st-pay-money-wrap">
-                                    <input type="text" inputmode="numeric" class="form-control" maxlength="15" id="pay_PaidPrice" onchange="TextFormatPrice(this)" onkeyup="TextFormatPrice(this)" placeholder="مثلاً ۵٬۰۰۰٬۰۰۰"><span>تومان</span>
+                                    <input type="text" inputmode="numeric" class="form-control" maxlength="15" id="pay_PaidPrice" onchange="TextFormatPrice(this)" onkeyup="TextFormatPrice(this)" placeholder="مثلاً ۵٬۰۰۰٬۰۰۰"><span data-currency>ریال</span>
                                 </div>
                             </div>
                             <div class="st-pay-field">
@@ -3906,7 +3906,7 @@
                             <div class="st-cheque-list" id="stChequeList"></div>
                             <div class="st-cheque-summary" role="status" aria-live="polite">
                                 <div class="st-cheque-summary-label"><strong>جمع مبالغ چک‌ها</strong><small id="stChequeCount">۰ فقره چک</small></div>
-                                <strong id="stChequeTotal">۰ تومان</strong>
+                                <strong id="stChequeTotal">۰ <span data-currency>ریال</span></strong>
                             </div>
                             <div class="st-cheque-policy"><i class="fa-solid fa-circle-info" aria-hidden="true"></i>چک‌ها تا زمان وصول، بدهی مشتری را تسویه نمی‌کنند.</div>
                             <p id="stChequeMessage" class="st-cheque-message" role="alert" hidden></p>
@@ -3938,8 +3938,8 @@
                                     <span class="st-pay-step">۲</span><div><strong>تنظیم لینک پرداخت</strong><small>لینک پرداخت همراه پیامک برای مشتری ارسال می‌شود</small></div>
                                 </div>
                                 <div class="st-pay-field">
-                                    <label class="lbl-beiane-price" for="pay_PaidPriceOnline">مبلغ پرداختی (تومان) <span class="st-pay-required">*</span></label><div class="st-pay-money-wrap">
-                                        <input type="text" inputmode="numeric" class="form-control" maxlength="15" id="pay_PaidPriceOnline" onchange="TextFormatPrice(this)" onkeyup="TextFormatPrice(this)" placeholder="مثلاً ۵٬۰۰۰٬۰۰۰"><span>تومان</span>
+                                    <label class="lbl-beiane-price" for="pay_PaidPriceOnline">مبلغ پرداختی (<span data-currency>ریال</span>) <span class="st-pay-required">*</span></label><div class="st-pay-money-wrap">
+                                        <input type="text" inputmode="numeric" class="form-control" maxlength="15" id="pay_PaidPriceOnline" onchange="TextFormatPrice(this)" onkeyup="TextFormatPrice(this)" placeholder="مثلاً ۵٬۰۰۰٬۰۰۰"><span data-currency>ریال</span>
                                     </div>
                                 </div>
                                 <div class="st-pay-field st-pay-sms-field">
@@ -4492,7 +4492,7 @@
                                     <div id="discountAmountContainer" class="invoice-v2-field d-none">
                                         <label for="factor_discountAmount">مبلغ تخفیف</label>
                                         <div class="invoice-v2-input-suffix">
-                                            <input type="number" id="factor_discountAmount" class="form-control" min="0" placeholder="۰" onchange="updateTable()" /><span>تومان</span>
+                                            <input type="number" id="factor_discountAmount" class="form-control" min="0" placeholder="۰" onchange="updateTable()" /><span data-currency>ریال</span>
                                         </div>
                                     </div>
                                 </div>
@@ -5796,7 +5796,7 @@
             document.querySelector("#depositSmsInfo").classList.add("d-none");
             document.querySelector("#depositPaidInfo").style.display = "block";
             document.querySelector("#depositPaidInfo .flex-grow-1 > .fw-bold").innerText =
-                `بیعانه به مبلغ ${amount} تومان در تاریخ ${date} و ساعت ${time} پرداخت شده است.`;
+                `بیعانه به مبلغ ${amount} ${getCurrency()} در تاریخ ${date} و ساعت ${time} پرداخت شده است.`;
         }
 
         let selectedFamilyIdForEdit = 0;
@@ -6615,6 +6615,12 @@
             }
             return '';
         }
+        // Fills every [data-currency] label (and the --currency-unit CSS variable) with the tenant's unit.
+        function applyCurrencyLabels() {
+            const unit = getCurrency();
+            document.documentElement.style.setProperty('--currency-unit', JSON.stringify(unit));
+            document.querySelectorAll('[data-currency]').forEach(el => { el.textContent = unit; });
+        }
         function getStudioName() {
             let name = getLocalStorage('studioName');
             if (!name) {
@@ -6653,6 +6659,7 @@
                 logout();
             } else {
                 await AppConfig.init();
+                applyCurrencyLabels();
                 setViewByRole(login.role);
 
                 setupFamilySelector(
@@ -8168,7 +8175,7 @@
     if (text && global.toastr && typeof global.toastr.warning === 'function') global.toastr.warning(text);
     else if (text) console.warn('[Studio Cheque]', text);
   }
-  function formatTotal(amount) { return numberFormatter.format(amount || 0) + ' تومان'; }
+  function formatTotal(amount) { return numberFormatter.format(amount || 0) + ' ' + (typeof getCurrency === 'function' ? getCurrency() : ''); }
   function rows() { return Array.prototype.slice.call(list.querySelectorAll('.st-cheque-card')); }
   function sumRows() {
     return rows().reduce(function (sum, row) {
@@ -8213,7 +8220,7 @@
       '<div class="st-cheque-field"><label for="stChequeDueDate_' + n + '">تاریخ سررسید شمسی <span>*</span></label><input id="stChequeDueDate_' + n + '" data-field="dueDate" class="form-control" type="text" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="۱۴۰۵/۰۹/۲۰"></div>' +
       '<div class="st-cheque-field"><label for="stChequeBank_' + n + '">بانک صادرکننده <span>*</span></label><input id="stChequeBank_' + n + '" data-field="bankName" class="form-control" type="text" maxlength="120" autocomplete="off" placeholder="مثلاً بانک ملت"></div>' +
       '<div class="st-cheque-field"><label for="stChequeOwner_' + n + '">صاحب چک <span>*</span></label><input id="stChequeOwner_' + n + '" data-field="ownerName" class="form-control" type="text" maxlength="200" autocomplete="off" placeholder="نام صاحب حساب"></div>' +
-      '<div class="st-cheque-field"><label for="stChequeAmount_' + n + '">مبلغ چک (تومان) <span>*</span></label><div class="st-cheque-money"><input id="stChequeAmount_' + n + '" data-field="amount" class="form-control" type="text" inputmode="numeric" maxlength="18" autocomplete="off" placeholder="مبلغ هر فقره"><small>تومان</small></div></div>' +
+      '<div class="st-cheque-field"><label for="stChequeAmount_' + n + '">مبلغ چک (' + (typeof getCurrency === 'function' ? getCurrency() : '') + ') <span>*</span></label><div class="st-cheque-money"><input id="stChequeAmount_' + n + '" data-field="amount" class="form-control" type="text" inputmode="numeric" maxlength="18" autocomplete="off" placeholder="مبلغ هر فقره"><small>' + (typeof getCurrency === 'function' ? getCurrency() : '') + '</small></div></div>' +
       '<div class="st-cheque-field st-cheque-description"><label for="stChequeDescription_' + n + '">توضیحات <em>اختیاری</em></label><input id="stChequeDescription_' + n + '" data-field="description" class="form-control" type="text" maxlength="1000" autocomplete="off" placeholder="توضیح این چک"></div>' +
       '</div>';
     list.appendChild(row);

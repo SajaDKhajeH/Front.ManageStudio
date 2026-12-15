@@ -138,7 +138,7 @@
   padding-bottom:4px !important;border-bottom:1px solid var(--iv-border) !important;
 }
 #kt_modal_add_factor #itemTableBody td:nth-child(2)::before{content:'تعداد';}
-#kt_modal_add_factor #itemTableBody td:nth-child(3)::before{content:'فی (تومان)';}
+#kt_modal_add_factor #itemTableBody td:nth-child(3)::before{content:'فی (' var(--currency-unit,'') ')';}
 #kt_modal_add_factor #itemTableBody td:nth-child(4)::before{content:'توضیحات';}
 #kt_modal_add_factor #itemTableBody td:nth-child(2)::before,
 #kt_modal_add_factor #itemTableBody td:nth-child(3)::before,

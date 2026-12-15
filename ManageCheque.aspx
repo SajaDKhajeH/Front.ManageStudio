@@ -21,8 +21,8 @@
   <div class="f2-field"><label for="stcDueFrom">سررسید از تاریخ</label><input id="stcDueFrom" type="text" class="form-control stc-date datepicker" inputmode="numeric" maxlength="10" placeholder="۱۴۰۵/۰۸/۰۱" autocomplete="off" /></div>
   <div class="f2-field"><label for="stcDueTo">سررسید تا تاریخ</label><input id="stcDueTo" type="text" class="form-control stc-date datepicker" inputmode="numeric" maxlength="10" placeholder="۱۴۰۵/۰۸/۳۰" autocomplete="off" /></div>
   <div class="f2-field"><label for="stcStatus">وضعیت چک</label><select id="stcStatus" class="form-select"><option value="">تمام وضعیت‌ها</option><option value="Pending">در انتظار وصول</option><option value="Cleared">پاس شده</option><option value="Overdue">سررسید گذشته</option><option value="Bounced">برگشت خورده</option><option value="Returned">عودت داده شده</option></select></div>
-  <div class="f2-field"><label for="stcAmountMin">حداقل مبلغ (تومان)</label><input id="stcAmountMin" type="text" inputmode="numeric" class="form-control" placeholder="از مبلغ" autocomplete="off"/></div>
-  <div class="f2-field"><label for="stcAmountMax">حداکثر مبلغ (تومان)</label><input id="stcAmountMax" type="text" inputmode="numeric" class="form-control" placeholder="تا مبلغ" autocomplete="off"/></div>
+  <div class="f2-field"><label for="stcAmountMin">حداقل مبلغ (<span data-currency>ریال</span>)</label><input id="stcAmountMin" type="text" inputmode="numeric" class="form-control" placeholder="از مبلغ" autocomplete="off"/></div>
+  <div class="f2-field"><label for="stcAmountMax">حداکثر مبلغ (<span data-currency>ریال</span>)</label><input id="stcAmountMax" type="text" inputmode="numeric" class="form-control" placeholder="تا مبلغ" autocomplete="off"/></div>
  </div></div>
  </form>
  <div class="f2-applied"><div id="stcFilterChips" class="f2-filter-chips"><span class="f2-filter-none">فیلتری اعمال نشده</span></div><button type="button" id="stcClearAll" class="f2-clear" hidden>پاک‌کردن همه</button></div>
@@ -31,16 +31,16 @@
  <div class="f2-results-head"><div><h2>فهرست چک‌های دریافتی</h2><p>وضعیت و جزئیات هر چک را مشاهده یا مدیریت کنید</p></div><span class="f2-count"><span id="stcCount">۰</span> چک</span></div>
  <div class="stc-alert" id="stcAlert" role="status" hidden></div><div id="stcLoading" class="f2-loading" hidden>در حال دریافت اطلاعات چک‌ها...</div>
  <div id="stcEmpty" class="f2-empty" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 10h10M7 14h6"/></svg><h3>چکی پیدا نشد</h3><p>هنوز چکی ثبت نشده یا چکی مطابق فیلترهای انتخابی وجود ندارد.</p></div>
- <div id="stcTableWrap" class="f2-tablewrap"><table class="f2-table stc-table" aria-label="چک‌های دریافتی"><thead><tr><th>مشتری</th><th>مبلغ (تومان)</th><th>صاحب چک</th><th>شماره چک</th><th>تاریخ سررسید</th><th>وضعیت</th><th>تاریخ و ساعت ثبت</th><th>ثبت‌کننده</th><th>کد پروژه</th><th>عملیات</th></tr></thead><tbody id="stcTableBody"></tbody></table></div>
+ <div id="stcTableWrap" class="f2-tablewrap"><table class="f2-table stc-table" aria-label="چک‌های دریافتی"><thead><tr><th>مشتری</th><th>مبلغ (<span data-currency>ریال</span>)</th><th>صاحب چک</th><th>شماره چک</th><th>تاریخ سررسید</th><th>وضعیت</th><th>تاریخ و ساعت ثبت</th><th>ثبت‌کننده</th><th>کد پروژه</th><th>عملیات</th></tr></thead><tbody id="stcTableBody"></tbody></table></div>
  <div class="f2-mobile-cards" id="stcMobileCards"></div>
- <div class="stc-total"><span>جمع مبالغ صفحه فعلی</span><strong id="stcPageAmount">۰ تومان</strong><small>چک‌های در انتظار وصول، دریافت نقدی محسوب نمی‌شوند.</small></div>
+ <div class="stc-total"><span>جمع مبالغ صفحه فعلی</span><strong id="stcPageAmount">۰ <span data-currency>ریال</span></strong><small>چک‌های در انتظار وصول، دریافت نقدی محسوب نمی‌شوند.</small></div>
  <div class="f2-pagination"><button type="button" id="stcPrev" class="f2-btn f2-btn-light">صفحه قبل</button><div class="f2-pages"><span>صفحه <b id="stcPage">۱</b></span><span>کل رکوردها: <b id="stcTotal">۰</b></span></div><label class="f2-pagesize" for="stcPageSize">تعداد نمایش<select class="form-select" id="stcPageSize"><option value="5">۵</option><option value="10" selected>۱۰</option><option value="20">۲۰</option><option value="50">۵۰</option></select></label><button type="button" id="stcNext" class="f2-btn f2-btn-light">صفحه بعد</button></div>
 </section>
 </div></div></div></div>
 <!-- Modal is scoped to this page, never mutates the existing payment modal in Master -->
 <div class="stc-overlay" id="stcModalOverlay" hidden><div class="stc-dialog" role="dialog" aria-modal="true" aria-labelledby="stcModalTitle"><header class="stc-dialog-head"><div><h2 id="stcModalTitle">مدیریت چک</h2><p id="stcModalSubtitle"></p></div><button type="button" class="stc-modal-close" id="stcModalClose" aria-label="بستن">×</button></header><div class="stc-dialog-body">
  <form id="stcEditForm" hidden novalidate><div class="stc-form-grid">
- <div class="f2-field"><label for="stcEditAmount">مبلغ (تومان) <b>*</b></label><input id="stcEditAmount" class="form-control" inputmode="numeric" required/></div>
+ <div class="f2-field"><label for="stcEditAmount">مبلغ (<span data-currency>ریال</span>) <b>*</b></label><input id="stcEditAmount" class="form-control" inputmode="numeric" required/></div>
  <div class="f2-field"><label for="stcEditOwner">صاحب چک <b>*</b></label><input id="stcEditOwner" class="form-control" maxlength="200" required/></div>
  <div class="f2-field"><label for="stcEditBank">بانک <b>*</b></label><input id="stcEditBank" class="form-control" maxlength="120" required/></div>
  <div class="f2-field"><label for="stcEditBranch">شعبه بانک</label><input id="stcEditBranch" class="form-control" maxlength="150"/></div>
@@ -55,5 +55,5 @@
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="End" runat="server">
   <script src="assets/js/studio-v3/manage-cheque-excel.js?v=1"></script>
-  <script src="assets/js/studio-v3/manage-cheque-v3.js?v=1"></script>
+  <script src="assets/js/studio-v3/manage-cheque-v3.js?v=<%=Constants.Version%>"></script>
 </asp:Content>

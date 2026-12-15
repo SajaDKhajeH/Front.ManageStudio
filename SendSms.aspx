@@ -31,8 +31,8 @@
                             <!-- Keep legacy ID filter_Hospital; the old SendSms.aspx did not use it. It now represents DiscoveryMethods. -->
                             <div class="smsv3-field"><label for="filter_Hospital">نحوه آشنایی</label><select id="filter_Hospital" class="smsv3-control"><option value="">همه روش‌های آشنایی</option></select></div>
                             <div class="smsv3-field"><label for="filter_Tag">تگ مشتری</label><select id="filter_Tag" class="smsv3-control" disabled><option value="">در حال بررسی لیست تگ‌ها...</option></select></div>
-                            <div class="smsv3-field"><label for="filter_InvoiceMin">مجموع فاکتورها از (تومان)</label><input id="filter_InvoiceMin" type="text" inputmode="numeric" class="smsv3-control smsv3-money" placeholder="حداقل مبلغ" /></div>
-                            <div class="smsv3-field"><label for="filter_InvoiceMax">مجموع فاکتورها تا (تومان)</label><input id="filter_InvoiceMax" type="text" inputmode="numeric" class="smsv3-control smsv3-money" placeholder="حداکثر مبلغ" /></div>
+                            <div class="smsv3-field"><label for="filter_InvoiceMin">مجموع فاکتورها از (<span data-currency>ریال</span>)</label><input id="filter_InvoiceMin" type="text" inputmode="numeric" class="smsv3-control smsv3-money" placeholder="حداقل مبلغ" /></div>
+                            <div class="smsv3-field"><label for="filter_InvoiceMax">مجموع فاکتورها تا (<span data-currency>ریال</span>)</label><input id="filter_InvoiceMax" type="text" inputmode="numeric" class="smsv3-control smsv3-money" placeholder="حداکثر مبلغ" /></div>
                         </div>
                         <label class="smsv3-toggle-row" for="filter_BedFamily"><span class="smsv3-toggle-text"><strong>فقط مشتریان بدهکار</strong><small>فقط کسانی که مانده بدهی دارند</small></span><input id="filter_BedFamily" type="checkbox" class="smsv3-switch" /></label>
                         <div id="smsFilterWarning" class="smsv3-filter-warning" role="status" hidden></div>

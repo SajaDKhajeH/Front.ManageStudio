@@ -1015,7 +1015,7 @@ function openEquipmentModal(cid) {
                             </select>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">هزینه (تومان)</label>
+                            <label class="form-label">هزینه (${typeof getCurrency === 'function' ? getCurrency() : ''})</label>
                             <input type="number" id="equipmentCost_${cid}" class="form-control" placeholder="۰" />
                         </div>
                         <div class="mb-3">
