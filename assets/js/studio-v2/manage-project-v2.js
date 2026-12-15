@@ -107,6 +107,7 @@
           <button type="button" onclick="btnEditProjectClicked(${id})"><i class="bi bi-pencil"></i>ویرایش</button>
           <button type="button" onclick="modalBeianeClicked(${familyId},${id},${fin?fin.payPrice:debt},${esc(JSON.stringify(String(p.family || '')))})" class="money"><i class="bi bi-wallet2"></i>${fin?fin.payLabel:(isDebt?'پرداخت بدهی':'بیعانه')}</button>
           <button type="button" data-bs-toggle="modal" data-bs-target="#kt_modal_add_factor" onclick="onModalInvoiceClickedAsync(${id},${familyId},${esc(JSON.stringify(String(p.creationDate || '')))})"><i class="bi bi-receipt"></i>فاکتور</button>
+          ${window.StudioContractPrint?StudioContractPrint.cardButton(p):''}
           <button type="button" onclick="btnDeleteProjectClicked(${id})" class="danger"><i class="bi bi-trash3"></i>حذف</button>
         </div>
         <div class="pmv2-card-minor">ثبت: ${val(p,['creator'])} · ${date} ${val(p,['creationTime'])}</div>`;
@@ -139,7 +140,7 @@
   }
   function actions(p){
     const id=validNumber(p.id),familyId=validNumber(p.familyId),debt=validNumber(p.debtAmount),fin=projectFinance(p);
-    return `<div class="pmv2-card-actions"><button onclick="btnEditProjectClicked(${id})">ویرایش</button><button class="money" onclick="modalBeianeClicked(${familyId},${id},${fin?fin.payPrice:debt},${esc(JSON.stringify(String(p.family || '')))})">${fin?fin.payLabel:(p.debt?'بدهی':'بیعانه')}</button><button data-bs-toggle="modal" data-bs-target="#kt_modal_add_factor" onclick="onModalInvoiceClickedAsync(${id},${familyId},${esc(JSON.stringify(String(p.creationDate||'')))})">فاکتور</button><button class="danger" onclick="btnDeleteProjectClicked(${id})">حذف</button></div>`;
+    return `<div class="pmv2-card-actions"><button onclick="btnEditProjectClicked(${id})">ویرایش</button><button class="money" onclick="modalBeianeClicked(${familyId},${id},${fin?fin.payPrice:debt},${esc(JSON.stringify(String(p.family || '')))})">${fin?fin.payLabel:(p.debt?'بدهی':'بیعانه')}</button><button data-bs-toggle="modal" data-bs-target="#kt_modal_add_factor" onclick="onModalInvoiceClickedAsync(${id},${familyId},${esc(JSON.stringify(String(p.creationDate||'')))})">فاکتور</button>${window.StudioContractPrint?StudioContractPrint.cardButton(p,{icon:false}):''}<button class="danger" onclick="btnDeleteProjectClicked(${id})">حذف</button></div>`;
   }
   // Custom list table; listFilteredProjects is the current server page, listTotal the server count.
   if(typeof window.renderListView==='function'){

@@ -1,6 +1,7 @@
 ﻿<%@ Page Language="C#" AutoEventWireup="true" MasterPageFile="~/MasPage.Master" ResponseEncoding="utf-8" %>
 <asp:Content ID="SettingsPageContent" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
     <link rel="stylesheet" type="text/css" href="<%= ResolveUrl("~/assets/css/studio-settings.css") %>?v=<%=Constants.Version%>&amp;fix=execution2" />
+    <link rel="stylesheet" type="text/css" href="<%= ResolveUrl("~/assets/css/components/studio-contract.css") %>?v=<%=Constants.Version%>" />
 
     <style>
         #studioSettingsRoot button.ss-nav-link { width: 100%; border: 0; background: transparent; text-align: right; font-family: inherit; }
@@ -61,6 +62,7 @@
                 <button type="button" class="ss-nav-link" data-ss-nav="appointments" aria-controls="ssAppointments"><span class="ss-nav-glyph ss-appointments">◷</span><span>نوبت‌دهی</span><span class="ss-nav-arrow">‹</span></button>
                 <button type="button" class="ss-nav-link" data-ss-nav="projects" aria-controls="ssProjects"><span class="ss-nav-glyph ss-customers">▦</span><span>ثبت پروژه</span><span class="ss-nav-arrow">‹</span></button>
                 <button type="button" class="ss-nav-link" data-ss-nav="customers" aria-controls="ssCustomers"><span class="ss-nav-glyph ss-customers">♧</span><span>ثبت مشتری</span><span class="ss-nav-arrow">‹</span></button>
+                <button type="button" class="ss-nav-link" data-ss-nav="contracts" aria-controls="ssContracts"><span class="ss-nav-glyph ss-customers">✎</span><span>قالب‌های قرارداد</span></button>
                 <button type="button" class="ss-nav-link" data-ss-nav="loyalty" aria-controls="ssLoyaltyClub" hidden><span class="ss-nav-glyph">✦</span><span>باشگاه مشتریان</span><span class="ss-nav-arrow">‹</span></button>
                 <button type="button" class="ss-nav-link" data-ss-nav="survey" aria-controls="ssSurvey" hidden><span class="ss-nav-glyph ss-financial">★</span><span>نظرسنجی</span><span class="ss-nav-arrow">›</span></button>
                 <div class="ss-nav-foot">این ساختار برای افزودن تنظیمات جدید در نسخه‌های بعدی در نظر گرفته شده است.</div>
@@ -177,6 +179,18 @@
                 </section>
 
 
+                <!-- Contract templates (قالب قرارداد): independent list, not part of the settings save bar. -->
+                <section class="ss-section sct-root" id="ssContracts" aria-labelledby="ssContractsTitle">
+                    <div class="ss-section-heading"><div class="ss-section-icon ss-customers">✎</div><div><h2 id="ssContractsTitle">قالب‌های قرارداد</h2><p>فایل Word قرارداد آتلیه را معرفی کنید تا روی هر پروژه با دکمه «چاپ قرارداد» پر و چاپ شود.</p></div></div>
+                    <div class="ss-card">
+                        <div class="sct-list-head">
+                            <p>هر قالب به یک یا چند نوع پروژه وصل می‌شود. تغییرات این بخش جدا و فوری ذخیره می‌شوند و به دکمه «ذخیره تنظیمات» نیاز ندارند.</p>
+                            <a class="ss-btn ss-btn-primary" href="ContractTemplateEditor.aspx">+ قالب جدید</a>
+                        </div>
+                        <div id="sctTemplateList" class="sct-list" aria-live="polite"></div>
+                    </div>
+                </section>
+
                 <!-- Loyalty club feature gate. New independent IDs; original settings forms untouched. -->
                 <section class="ss-section" id="ssLoyaltyClub" aria-labelledby="ssLoyaltyTitle" hidden>
                     <div class="ss-section-heading"><div class="ss-section-icon ss-appointments">✦</div><div>
@@ -232,4 +246,6 @@
     <script src="<%= ResolveUrl("~/assets/js/cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js") %>"></script>
     <script src="<%= ResolveUrl("~/assets/js/studio-v3/execution-settings-v2.js") %>?v=<%=Constants.Version%>"></script>
     <script src="<%= ResolveUrl("~/assets/js/studio-settings.js") %>?v=<%=Constants.Version%>&amp;fix=execution2"></script>
+    <script src="<%= ResolveUrl("~/assets/js/components/studio-contract-print.js") %>?v=<%=Constants.Version%>"></script>
+    <script src="<%= ResolveUrl("~/assets/js/studio-v3/contract-settings-v1.js") %>?v=<%=Constants.Version%>"></script>
 </asp:Content>

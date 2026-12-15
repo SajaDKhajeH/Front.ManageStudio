@@ -1740,6 +1740,8 @@
         }
     </script>
 
+    <link rel="stylesheet" href="assets/css/components/studio-contract.css?v=<%= Constants.Version %>" />
+    <script src="assets/js/components/studio-contract-print.js?v=<%= Constants.Version %>"></script>
     <script src="assets/js/studio-v2/manage-project-v2.js?v=<%= Constants.Version %>"></script>
     <script src="assets/js/studio-v3/manage-project-filter-unified.js?v=3"></script>
     <script src="assets/js/studio-v3/mahya-kanban-mobile.js?v=<%=Constants.Version%>" charset="utf-8"></script>

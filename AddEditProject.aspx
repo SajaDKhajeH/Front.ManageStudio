@@ -83,6 +83,8 @@
                     مانده بدهی: <strong id="balanceAmount">0</strong> <span class="currency-label"></span>
                 </div>
                 <%-- Loyalty Club: navigation only. Invoice, payments, project functions remain unmodified. --%>
+                <%-- Contract templates: opens the print modal for this project (edit mode only). --%>
+                <button type="button" id="btnPrintContract" class="btn btn-sm btn-light-info d-none" onclick="StudioContractPrint.open((typeof projectId !== 'undefined' && projectId) || new URLSearchParams(window.location.search).get('id'));" title="چاپ قرارداد این پروژه"><i class="bi bi-printer"></i> چاپ قرارداد</button>
                 <a href="LoyaltyMembers.aspx" data-lc-entry class="btn btn-sm btn-light-primary" title="بررسی باشگاه مشتریان">✦ باشگاه مشتری</a>
             </div>
         </header>
@@ -754,6 +756,15 @@
     <script src="assets/js/studio-v3/add-edit-project-draft-v3.js?v=<%Response.Write(Constants.Version); %>-3-execution"></script>
     <script src="assets/js/studio-v3/execution-team-v1.js?v=<%=Constants.Version%>"></script>
     <script src="assets/js/project-registration.js?v=<%Response.Write(Constants.Version); %>-5.1-execution"></script>
+    <link rel="stylesheet" href="assets/css/components/studio-contract.css?v=<%Response.Write(Constants.Version); %>" />
+    <script src="assets/js/components/studio-contract-print.js?v=<%Response.Write(Constants.Version); %>"></script>
+    <script>
+        (function () {
+            // Shown only for a saved project (?id=...) that has an active contract template for its project type.
+            var id = new URLSearchParams(window.location.search).get('id');
+            if (id && window.StudioContractPrint) StudioContractPrint.showIfAvailable(id, document.getElementById('btnPrintContract'));
+        })();
+    </script>
     <script>
         $(document).ready(() => {
             $('#customerBalanceDisplay .currency-label').text(getCurrency());
