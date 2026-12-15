@@ -136,7 +136,7 @@ IDs: `FE-CRIT-*` critical, `FE-HIGH-*` high, `FE-MED-*` medium, `FE-LOW-*` low. 
 
 ### Deploy & Config
 
-- [ ] **[FE-HIGH-04]**: FTP deploy keeps deleted files, uses plain FTP and Stage secrets for every branch (`assets/**` now deployed)
+- [ ] **[FE-HIGH-04]**: FTP deploy keeps deleted files and uses plain FTP (`assets/**` now deployed)
   - **Priority & Layer**: [HIGH] — Deploy (CI/CD)
   - **Files & Lines**: `.github/workflows/deploy.yml` (excludes `Files/**`, `Stimulsoft/**`, `web.config`; FTP not FTPS; `dangerous-clean-slate: false`)
   - **Problem Analysis**: Production `web.config` is hand-maintained; plain FTP exposes credentials; deleted files (e.g. `Handler.ashx`) stay on the server.
@@ -146,7 +146,7 @@ IDs: `FE-CRIT-*` critical, `FE-HIGH-*` high, `FE-MED-*` medium, `FE-LOW-*` low. 
     3. Add an explicit cleanup step for removed server files.
     4. Bump `Constants.Version` (currently `2026.11.02.1`) with each JS change.
   - **Backend Impact**: None.
-  - **Status**: ⚠️ **Partial** — `assets/**` deployed since 2026-12-04; steps 2–3 and per-environment secrets still open. Older "copy by hand" notes below that cite FE-HIGH-04 for JS/CSS are obsolete (notes about **deleting** server files still apply).
+  - **Status**: ⚠️ **Partial** — `assets/**` deployed since 2026-12-04; steps 2–3 still open (`main` already uses its own secrets). Older "copy by hand" notes below that cite FE-HIGH-04 for JS/CSS are obsolete (notes about **deleting** server files still apply).
   - **Related**: FE-CRIT-01
 
 - [ ] **[FE-HIGH-05]** (**NEW**): Committed `web.config` runs in debug with stack traces and no security headers
