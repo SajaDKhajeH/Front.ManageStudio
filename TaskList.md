@@ -464,3 +464,7 @@ The page was a finished UI that ran on **no data** (`window.StudioReportsAPI` di
 - [x] **[FE-TR-V2-01]** Backend phase 1 for the pages of commit `0221707` exists (backend **TR-V2-01**); no page or script change was needed.
   `aspnet_compiler` passes. **Not done:** browser check against the real API (project form, booking modal, status change on desktop and
   phone, BasicData / Personnel / Settings, performance report). Commission pages open empty until backend **TR-V2-02**.
+
+## [FEATURE] Project invoices in the contract (2026-12-16)
+
+- [x] **[FE-CTR-INV-01]** Editor change of commit `b45c7cd` (service-table mapping, invoice placement) has its backend (see `../backend/TaskList.md`); no page or script change was needed. `Constants.Version` bumped to `2026.12.16.1` because that commit changed JS/CSS without it. `aspnet_compiler` passes. **Not done:** browser check against a local Studio.Api (upload a contract with a service table, map columns, save, reopen, print PDF and Word).
