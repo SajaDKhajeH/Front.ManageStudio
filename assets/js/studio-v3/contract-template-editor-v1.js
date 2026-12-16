@@ -17,7 +17,22 @@
         number: [['', 'عدد'], ['words', 'به حروف']],
         date: [['', '۱۴۰۵/۰۹/۲۴'], ['long', '۲۴ آذر ۱۴۰۵'], ['weekday', 'دوشنبه ۲۴ آذر ۱۴۰۵']]
     };
-    var MANUAL = '__manual', SKIP = '__skip';
+    var MANUAL = '__manual', SKIP = '__skip', INVOICES = '__invoices';
+    // Columns of an invoice line that a template table column can show.
+    var INV_COLS = [['', '— خالی بماند —'], ['rowNo', 'ردیف (۱، ۲، ۳…)'], ['title', 'شرح خدمات / نام خدمت'], ['count', 'تعداد / مقدار'],
+        ['unitPrice', 'فی / قیمت واحد'], ['discount', 'تخفیف ردیف'], ['total', 'جمع (تعداد × فی)'], ['description', 'توضیحات ردیف']];
+    function guessColumn(header) {
+        var h = String(header || '').replace(/\s+/g, ' ');
+        if (/ردیف|شماره/.test(h)) return 'rowNo';
+        if (/تخفیف/.test(h)) return 'discount';
+        if (/جمع|مبلغ کل|مبلغ نهایی/.test(h)) return 'total';
+        if (/فی|نرخ|قیمت|مبلغ واحد/.test(h)) return 'unitPrice';
+        if (/تعداد|مقدار|عدد/.test(h)) return 'count';
+        if (/توضیح/.test(h)) return 'description';
+        if (/شرح|خدمات|عنوان|نوع|محصول|کالا|سرویس/.test(h)) return 'title';
+        return '';
+    }
+    function cellText(cell) { return (cell && cell.parts || []).map(function (p) { return p.text || ''; }).join('').trim(); }
 
     var S = {
         id: new URLSearchParams(w.location.search).get('id') || null,
@@ -143,6 +158,7 @@
         var m = S.map[slot.slotId] || {};
         if (m.mode === 'manual') return 'c-manual';
         if (m.mode === 'skip') return 'c-skip';
+        if (m.mode === 'invoices') return m.confirmed || (slot.confidence || 0) >= 0.8 ? 'c-high' : 'c-mid';
         if (m.mode === 'field' && m.fieldKey) return m.confirmed || (slot.confidence || 0) >= 0.8 ? 'c-high' : 'c-mid';
         return 'c-none';
     }
@@ -152,7 +168,7 @@
         S.slots.forEach(function (s) {
             var st = status(s);
             if (st === 'c-mid' || st === 'c-none') c.todo++;
-            if (st === 'c-high' || st === 'c-mid') c.field++;
+            if ((st === 'c-high' || st === 'c-mid') && s.kind !== 'table') c.field++;
             if (st === 'c-manual') c.manual++;
             if (st === 'c-skip') c.skip++;
         });
@@ -160,6 +176,7 @@
     }
     function slotText(slot) {
         var m = S.map[slot.slotId] || {};
+        if (slot.kind === 'table') return m.mode === 'invoices' ? '🧾 فاکتورهای پروژه (هر فاکتور یک جدول)' : (m.mode === 'skip' ? 'این جدول همان‌طور چاپ می‌شود' : '؟ این جدول چیست');
         if (m.mode === 'manual') return '✎ ' + (m.manualLabel || slot.label || 'موقع چاپ');
         if (m.mode === 'skip') return '..........';
         if (m.mode === 'field' && S.fieldByKey[m.fieldKey]) return S.fieldByKey[m.fieldKey].label;
@@ -172,6 +189,13 @@
         (saved || []).forEach(function (m) { byId[m.slotId] = m; });
         S.slots.forEach(function (slot) {
             var m = byId[slot.slotId];
+            if (slot.kind === 'table') {
+                var cols = (slot.columns || []).map(function (c) { return { index: c.index, header: c.header, column: c.suggestedColumn != null ? c.suggestedColumn : guessColumn(c.header) }; });
+                if (m && m.columns) cols.forEach(function (c) { var o = m.columns.find(function (x) { return x.index === c.index; }); if (o) c.column = o.column || ''; });
+                S.map[slot.slotId] = { mode: m ? m.mode : (slot.suggestedKey === 'invoices' ? 'invoices' : ''), columns: cols,
+                    showTotals: m && m.showTotals === false ? false : true, confirmed: !!m };
+                return;
+            }
             if (m) {
                 S.map[slot.slotId] = { mode: m.mode, fieldKey: m.fieldKey || '', format: m.format || '', manualLabel: m.manualLabel || '', manualDefault: m.manualDefault || '', multiline: !!m.multiline, confirmed: true };
             } else if (slot.suggestedKey) {
@@ -210,7 +234,17 @@
         box.textContent = '';
         S.blocks.forEach(function (b) {
             if (b.type === 'table') {
+                if (b.tableSlotId) {
+                    var slot = S.slots.find(function (x) { return x.slotId === b.tableSlotId; });
+                    if (slot) {
+                        var bar = d.createElement('div');
+                        bar.className = 'sct-table-flag';
+                        partsInto(bar, [{ slotId: slot.slotId }]);
+                        box.appendChild(bar);
+                    }
+                }
                 var t = d.createElement('table');
+                if (b.tableSlotId) t.className = 'sct-table-slot';
                 (b.rows || []).forEach(function (row) {
                     var tr = d.createElement('tr');
                     (row || []).forEach(function (cell) { var td = d.createElement('td'); partsInto(td, cell && cell.parts); tr.appendChild(td); });
@@ -232,7 +266,46 @@
         return esc(c.slice(0, i)) + '<mark>' + esc(o.length > 14 ? o.slice(0, 14) + '…' : o) + '</mark>' + esc(c.slice(i + o.length));
     }
 
+    function tableCardHtml(slot) {
+        var n = S.slots.indexOf(slot) + 1, m = S.map[slot.slotId] || {}, st = status(slot);
+        var sel = m.mode === 'invoices' ? INVOICES : (m.mode === 'skip' ? SKIP : '');
+        var html = '<div class="sct-mcard sct-mcard-table ' + st + '" data-row="' + esc(slot.slotId) + '">' +
+            '<div class="sct-mcard-top"><span class="sct-mcard-num">' + fa(n) + '</span><div class="sct-ctx"><b>جدول در قرارداد:</b> ' + esc((slot.columns || []).map(function (c) { return c.header; }).filter(Boolean).join(' | ') || slot.context || '') + '</div></div>' +
+            '<div class="sct-mcard-row"><select data-table="' + esc(slot.slotId) + '" aria-label="این جدول چه چیزی نشان دهد">' +
+            '<option value=""' + (!sel ? ' selected' : '') + '>— انتخاب کنید —</option>' +
+            '<option value="' + INVOICES + '"' + (sel === INVOICES ? ' selected' : '') + '>🧾 فاکتورهای پروژه (پیشنهاد سامانه)</option>' +
+            '<option value="' + SKIP + '"' + (sel === SKIP ? ' selected' : '') + '>همین جدول خالی چاپ شود (با خودکار پر می‌کنم)</option></select>' +
+            (st === 'c-mid' ? '<button type="button" class="sct-btn sct-btn-sm sct-ok-btn" data-ok="' + esc(slot.slotId) + '">✓ درسته</button>' : '') + '</div>';
+        if (m.mode === 'invoices') {
+            html += '<div class="sct-tip" style="margin-top:8px"><span aria-hidden="true">🧾</span><span>هر فاکتور این پروژه یک جدول جدا با همین ظاهر می‌شود و بالای هر جدول «فاکتور شماره … تاریخ …» می‌آید. ردیف‌های خالی جدول حذف و با اقلام فاکتور پر می‌شوند.</span></div>' +
+                '<div class="sct-colmap"><div class="sct-colmap-title">هر ستون جدول شما چه چیزی نشان دهد؟</div>' +
+                (m.columns || []).map(function (c) {
+                    return '<label><span>' + esc(c.header || ('ستون ' + fa(c.index + 1))) + '</span><select data-col="' + esc(slot.slotId) + '" data-index="' + esc(c.index) + '">' +
+                        INV_COLS.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === (c.column || '') ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></label>';
+                }).join('') + '</div>' +
+                '<label class="sct-check"><input type="checkbox" data-totals="' + esc(slot.slotId) + '"' + (m.showTotals !== false ? ' checked' : '') + ' /> زیر هر جدول جمع کل، تخفیف، مالیات و مبلغ قابل پرداخت همان فاکتور نوشته شود</label>';
+        } else if (st === 'c-none') {
+            html += '<div class="sct-mcard-hint" style="color:#8a2a25">اگر این جدول برای خدمات و مبلغ‌هاست، «فاکتورهای پروژه» را انتخاب کنید.</div>';
+        }
+        return html + '</div>';
+    }
+
+    /* Templates without a service table: where do the project invoices go? */
+    function placementHtml() {
+        var hasTable = S.slots.some(function (s) { return s.kind === 'table' && (S.map[s.slotId] || {}).mode === 'invoices'; });
+        if (hasTable) return '';
+        var p = S.invoicePlacement;
+        return '<div class="sct-mcard sct-mcard-table ' + (p === 'none' ? 'c-skip' : 'c-high') + '">' +
+            '<div class="sct-mcard-top"><span class="sct-mcard-num">🧾</span><div class="sct-ctx"><b>فاکتورهای پروژه</b><br>' +
+            (S.slots.some(function (s) { return s.kind === 'table'; }) ? 'هیچ جدولی برای فاکتورها انتخاب نشده است.' : 'در این قرارداد جدول خدمات پیدا نشد.') + ' فاکتورها کجا چاپ شوند؟</div></div>' +
+            '<div class="sct-mcard-row"><select id="sctPlacement" aria-label="محل چاپ فاکتورها">' +
+            '<option value="end"' + (p !== 'none' ? ' selected' : '') + '>در انتهای قرارداد، قبل از امضاها (هر فاکتور یک جدول)</option>' +
+            '<option value="none"' + (p === 'none' ? ' selected' : '') + '>فاکتورها در قرارداد نیاید</option></select></div>' +
+            (p === 'none' ? '<div class="sct-mcard-hint">توجه: مبلغ‌ها (مثل مبلغ قرارداد) باز هم پر می‌شوند؛ فقط جدول اقلام چاپ نمی‌شود.</div>' : '') + '</div>';
+    }
+
     function cardHtml(slot) {
+        if (slot.kind === 'table') return tableCardHtml(slot);
         var n = S.slots.indexOf(slot) + 1, m = S.map[slot.slotId] || {}, st = status(slot);
         var sel = m.mode === 'manual' ? MANUAL : m.mode === 'skip' ? SKIP : (m.fieldKey || '');
         var f = S.fieldByKey[m.fieldKey];
@@ -261,8 +334,8 @@
     function drawMap() {
         var c = counts();
         var list = S.filter === 'todo' ? S.slots.filter(needsReview) : S.slots;
-        $('sctMap').innerHTML = list.length ? list.map(cardHtml).join('')
-            : '<div class="sct-done-all"><strong>عالی! همه جاهای خالی مشخص شد.</strong><br><span class="sct-small">می‌توانید در «همه» دوباره نگاه کنید یا به مرحله بعد بروید.</span><br><button type="button" class="sct-btn sct-btn-primary sct-btn-sm" data-go="4" style="margin-top:10px">مرحله بعد: امتحان و ذخیره ←</button></div>';
+        $('sctMap').innerHTML = placementHtml() + (list.length ? list.map(cardHtml).join('')
+            : '<div class="sct-done-all"><strong>عالی! همه جاهای خالی مشخص شد.</strong><br><span class="sct-small">می‌توانید در «همه» دوباره نگاه کنید یا به مرحله بعد بروید.</span><br><button type="button" class="sct-btn sct-btn-primary sct-btn-sm" data-go="4" style="margin-top:10px">مرحله بعد: امتحان و ذخیره ←</button></div>');
         var done = c.all - c.todo;
         $('sctProgressBar').style.width = (c.all ? Math.round(done * 100 / c.all) : 0) + '%';
         $('sctSummary').innerHTML = '<b>' + fa(done) + ' از ' + fa(c.all) + '</b> جای خالی مشخص شده است' +
@@ -293,14 +366,39 @@
         S.analysisId = a.analysisId || null;
         S.blocks = Array.isArray(a.blocks) ? a.blocks : [];
         S.slots = Array.isArray(a.slots) ? a.slots : [];
+        synthTableSlots();
+        S.invoicePlacement = a.invoicePlacement || S.invoicePlacement || 'end';
         initMap(savedMappings);
         S.filter = counts().todo ? 'todo' : 'all';
         redraw();
     }
 
+    /* A table with a header row and mostly empty body rows is a service table → suggest project invoices.
+     * Server may send it itself (slot kind "table"); otherwise the id is "table:{index of the table in the document}". */
+    function synthTableSlots() {
+        var tIndex = -1;
+        S.blocks.forEach(function (b) {
+            if (b.type !== 'table') return;
+            tIndex++;
+            if (b.tableSlotId || !Array.isArray(b.rows) || b.rows.length < 2) return;
+            var header = b.rows[0] || [], body = b.rows.slice(1);
+            var cells = 0, empty = 0;
+            body.forEach(function (r) { (r || []).forEach(function (c) { cells++; var t = cellText(c); if (!t || /^[\d۰-۹٠-٩.\-–]+$/.test(t)) empty++; }); });
+            var headers = header.map(cellText);
+            var known = headers.filter(function (h) { return guessColumn(h); }).length;
+            if (!cells || empty / cells < 0.7 || known < 2) return;
+            var id = 'table:' + tIndex;
+            b.tableSlotId = id;
+            S.slots.push({ slotId: id, kind: 'table', label: 'جدول خدمات', context: headers.join(' | '), suggestedKey: 'invoices',
+                confidence: known >= 3 ? 0.85 : 0.6, columns: headers.map(function (h, i) { return { index: i, header: h, suggestedColumn: guessColumn(h) }; }) });
+        });
+    }
+
     function drawFinal() {
         var c = counts();
         var parts = [fa(c.field) + ' جای خالی از سامانه پر می‌شود'];
+        var invTables = S.slots.filter(function (s) { return s.kind === 'table' && (S.map[s.slotId] || {}).mode === 'invoices'; }).length;
+        parts.push(invTables ? 'فاکتورهای پروژه در ' + fa(invTables) + ' جدول قرارداد چاپ می‌شوند' : (S.invoicePlacement === 'none' ? 'فاکتورها چاپ نمی‌شوند' : 'فاکتورهای پروژه در انتهای قرارداد چاپ می‌شوند'));
         if (c.manual) parts.push(fa(c.manual) + ' مورد موقع چاپ پرسیده می‌شود');
         if (c.skip) parts.push(fa(c.skip) + ' مورد خالی می‌ماند');
         if (c.todo) parts.push(fa(c.todo) + ' مورد هنوز بررسی نشده است');
@@ -355,6 +453,11 @@
     function collect() {
         return S.slots.map(function (s) {
             var m = S.map[s.slotId] || {};
+            if (s.kind === 'table') {
+                return { slotId: s.slotId, mode: m.mode === 'invoices' ? 'invoices' : 'skip', kind: 'table',
+                    columns: (m.columns || []).map(function (c) { return { index: c.index, header: c.header, column: c.column || null }; }),
+                    showTotals: m.showTotals !== false, fieldKey: null, format: null, manualLabel: null, manualDefault: null, multiline: false };
+            }
             var mode = m.mode === 'field' && !m.fieldKey ? 'skip' : (m.mode || 'skip');
             return {
                 slotId: s.slotId, mode: mode,
@@ -379,7 +482,8 @@
         S.busy = true; refreshChrome();
         api.call('POST', '/ContractTemplate/Save', {
             id: S.id, analysisId: S.analysisId, title: title, projectTypeIds: Array.from(S.types),
-            isActive: S.isActive, mappings: mappings
+            isActive: S.isActive, mappings: mappings,
+            invoicePlacement: S.slots.some(function (x) { return x.kind === 'table' && (S.map[x.slotId] || {}).mode === 'invoices'; }) ? 'table' : (S.invoicePlacement || 'end')
         }).then(function (res) {
             S.id = (res && res.id != null) ? String(res.id) : S.id;
             S.dirty = false; S.analysisId = null;
@@ -477,6 +581,20 @@
 
     $('sctMap').addEventListener('change', function (e) {
         var t = e.target, id;
+        if (t.id === 'sctPlacement') { S.invoicePlacement = t.value; markDirty(); drawMap(); return; }
+        if ((id = t.getAttribute('data-table'))) {
+            var tm = S.map[id];
+            tm.mode = t.value === INVOICES ? 'invoices' : (t.value === SKIP ? 'skip' : '');
+            tm.confirmed = !!tm.mode;
+            if (tm.mode === 'invoices' && S.filter === 'todo') S.filter = 'all'; // keep the column mapping visible
+            markDirty(); redraw(); focusSlot(id, false); return;
+        }
+        if ((id = t.getAttribute('data-col'))) {
+            var col = S.map[id].columns.find(function (c) { return String(c.index) === t.getAttribute('data-index'); });
+            if (col) col.column = t.value;
+            S.map[id].confirmed = true; markDirty(); return;
+        }
+        if ((id = t.getAttribute('data-totals'))) { S.map[id].showTotals = t.checked; markDirty(); return; }
         if ((id = t.getAttribute('data-field'))) {
             var v = t.value, m = S.map[id] || (S.map[id] = {});
             m.confirmed = true;

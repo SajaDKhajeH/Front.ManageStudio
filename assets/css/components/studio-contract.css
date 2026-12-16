@@ -181,3 +181,15 @@
 @media(max-width:1100px){.sct-stepper{grid-template-columns:repeat(2,minmax(0,1fr))}.sct-final,.sct-intro-steps{grid-template-columns:1fr}.sct-example{grid-template-columns:1fr}.sct-example-arrow{transform:rotate(-90deg);justify-self:center}}
 @media(max-width:600px){.sct-stepper{grid-template-columns:1fr 1fr}.sct-step small{display:none}.sct-panel{padding:16px}}
 .sct-panel h2:focus{outline:none}
+
+/* ===== Invoice tables ===== */
+.sct-table-flag{margin:10px 0 4px}
+.sct-table-flag .sct-slot{font-size:12px;padding:2px 10px}
+.sct-preview table.sct-table-slot{outline:2px dashed #9fd9c8;outline-offset:3px;border-radius:4px}
+.sct-mcard-table .sct-ctx b{color:var(--sct-text)}
+.sct-colmap{margin-top:10px;border:1px solid var(--sct-border);border-radius:10px;padding:10px;background:#fbfcff;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.sct-colmap-title{grid-column:1/-1;font-weight:700;font-size:12.5px}
+.sct-colmap label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:#3c4d66}
+.sct-colmap select{min-height:36px;border:1px solid #d9e2ef;border-radius:8px;padding:0 8px;font-family:inherit;background:#fff;font-weight:400}
+.sct-check{display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-size:12.5px;line-height:1.9;cursor:pointer}
+.sct-check input{width:18px;height:18px;flex:0 0 18px;margin-top:4px}
