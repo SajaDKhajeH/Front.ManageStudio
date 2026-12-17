@@ -1,4 +1,4 @@
-/* Mahya – Contract templates: shared API helper + «چاپ قرارداد» modal.
+/* Mahya – Contract templates: shared API helper + «فایل Word قرارداد» modal.
  * Used by ManageProject.aspx, AddEditProject.aspx, Settings.aspx and ContractTemplateEditor.aspx.
  * Calls go through MasPage.Master ajaxAuthCall (token refresh, 401 → logout, 403 toast).
  * No demo/fake data: when an API is missing the modal shows the server error. */
@@ -9,7 +9,7 @@
         templatesForProject: '/Contract/TemplatesForProject', // GET ?projectId
         manualFields: '/Contract/ManualFields',               // GET ?projectId&templateId
         render: '/Contract/Render',                           // POST → { printId, fileName }
-        file: '/Contract/File'                                // GET ?printId → pdf | docx
+        file: '/Contract/File'                                // GET ?printId → docx
     };
 
     function esc(v) {
@@ -40,7 +40,7 @@
                 unwrap(blob); // throws with the server message when success=false
                 throw new Error('فایل معتبر از سرور دریافت نشد.');
             }
-            if (/json|html/i.test(blob.type)) throw new Error('فایل معتبر از سرور دریافت نشد.');
+            if (!blob.size || /json|html/i.test(blob.type)) throw new Error('فایل معتبر از سرور دریافت نشد.');
             return blob;
         });
     }
@@ -50,21 +50,15 @@
         if (err.responseJSON && err.responseJSON.message) return err.responseJSON.message;
         if (err.status === 404) return 'این قابلیت هنوز در سرور فعال نشده است (API پیدا نشد).';
         if (err.status === 403) return 'دسترسی لازم برای این کار را ندارید.';
-        return err.message || err.statusText || 'خطا در ارتباط با سرور';
+        if (err.status >= 500) return 'خطای سرور؛ کار انجام نشد. کمی بعد دوباره تلاش کنید.';
+        if (err.status === 0) return 'خطا در ارتباط با سرور؛ اینترنت را بررسی کنید و دوباره تلاش کنید.';
+        return err.message || 'خطا در ارتباط با سرور';
     }
 
     function saveBlob(blob, name) {
         var url = URL.createObjectURL(blob), a = d.createElement('a');
         a.href = url; a.download = name; d.body.appendChild(a); a.click(); a.remove();
         setTimeout(function () { URL.revokeObjectURL(url); }, 3000);
-    }
-
-    /* Opens the PDF in a tab that was opened synchronously in the click (avoids popup blockers). */
-    function showPdf(blob, tab, name) {
-        var url = URL.createObjectURL(blob);
-        if (tab && !tab.closed) { tab.location.href = url; }
-        else { saveBlob(blob, name); return; }
-        setTimeout(function () { URL.revokeObjectURL(url); }, 120000);
     }
 
     /* ---------- modal ---------- */
@@ -80,18 +74,16 @@
         modalEl.setAttribute('aria-hidden', 'true');
         modalEl.innerHTML =
             '<div class="modal-dialog modal-dialog-centered modal-lg"><div class="modal-content sct-root">' +
-            '<div class="modal-header"><h3 class="modal-title fs-5" id="sctPrintTitle">چاپ قرارداد</h3>' +
+            '<div class="modal-header"><h3 class="modal-title fs-5" id="sctPrintTitle">فایل Word قرارداد</h3>' +
             '<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button></div>' +
             '<div class="modal-body" id="sctPrintBody"></div>' +
             '<div class="modal-footer" style="justify-content:flex-start;gap:8px">' +
-            '<button type="button" class="sct-btn sct-btn-primary" id="sctPrintPdf" disabled><i class="bi bi-printer"></i> نمایش و چاپ PDF</button>' +
-            '<button type="button" class="sct-btn" id="sctPrintDocx" disabled><i class="bi bi-file-earmark-word"></i> دانلود Word</button>' +
+            '<button type="button" class="sct-btn sct-btn-primary" id="sctPrintDocx" disabled><i class="bi bi-file-earmark-word"></i> دانلود فایل Word قرارداد</button>' +
             '<button type="button" class="sct-btn" data-bs-dismiss="modal">انصراف</button></div>' +
             '</div></div>';
         d.body.appendChild(modalEl);
         bsModal = w.bootstrap && w.bootstrap.Modal ? new w.bootstrap.Modal(modalEl) : null;
-        modalEl.querySelector('#sctPrintPdf').addEventListener('click', function () { render('pdf'); });
-        modalEl.querySelector('#sctPrintDocx').addEventListener('click', function () { render('docx'); });
+        modalEl.querySelector('#sctPrintDocx').addEventListener('click', function () { render(); });
         modalEl.addEventListener('change', function (e) {
             if (e.target && e.target.id === 'sctTemplateSelect' && e.target.value) loadManual(e.target.value);
         });
@@ -99,7 +91,6 @@
 
     function body(html) { modalEl.querySelector('#sctPrintBody').innerHTML = html; }
     function setButtons(enabled) {
-        modalEl.querySelector('#sctPrintPdf').disabled = !enabled;
         modalEl.querySelector('#sctPrintDocx').disabled = !enabled;
     }
 
@@ -123,7 +114,7 @@
             }).join('');
             var many = state.templates.length > 1;
             // Several types on one project can match several templates: the user must pick one, nothing is preselected.
-            body((many ? '<div class="sct-alert">برای نوع‌های این پروژه ' + state.templates.length + ' قالب قرارداد تعریف شده است. کدام را می‌خواهید چاپ کنید؟</div>' : '') +
+            body((many ? '<div class="sct-alert">برای نوع‌های این پروژه ' + state.templates.length + ' قالب قرارداد تعریف شده است. کدام را می‌خواهید دانلود کنید؟</div>' : '') +
                 '<div class="sct-field"><label for="sctTemplateSelect">قالب قرارداد</label>' +
                 '<select id="sctTemplateSelect" class="form-select"' + (many ? '' : ' disabled') + '>' +
                 (many ? '<option value="" selected disabled>— قالب را انتخاب کنید —</option>' : '') + opts + '</select></div>' +
@@ -145,7 +136,7 @@
             var missing = Array.isArray(res.missingData) ? res.missingData : [];
             var html = '';
             if (missing.length) {
-                html += '<div class="sct-alert is-warn">این اطلاعات در پروژه خالی است و در قرارداد به‌صورت نقطه‌چین چاپ می‌شود: ' +
+                html += '<div class="sct-alert is-warn">این اطلاعات در پروژه خالی است و در قرارداد به‌صورت نقطه‌چین می‌آید: ' +
                     missing.map(esc).join('، ') + '</div>';
             }
             if (state.fields.length) {
@@ -173,24 +164,21 @@
         });
     }
 
-    function render(format) {
+    function render() {
         if (!state || state.busy || !state.templateId) return;
         state.busy = true; setButtons(false);
-        var tab = format === 'pdf' ? w.open('', '_blank') : null;
-        if (tab) tab.document.write('<p style="font-family:tahoma;direction:rtl;padding:24px">در حال ساخت قرارداد...</p>');
-        var payload = { projectId: state.projectId, templateId: state.templateId, format: format, manualValues: collectManual() };
-        var name = 'Contract-' + state.projectId + (format === 'pdf' ? '.pdf' : '.docx');
+        var payload = { projectId: state.projectId, templateId: state.templateId, format: 'docx', manualValues: collectManual() };
+        var name = 'Contract-' + state.projectId + '.docx';
         call('POST', API.render, payload).then(function (res) {
             if (!res || res.printId == null) throw new Error('سرور شناسه فایل قرارداد را برنگرداند.');
             if (res.fileName) name = res.fileName;
             return callFile(API.file + '?printId=' + encodeURIComponent(res.printId));
         }).then(function (blob) {
-            if (format === 'pdf') showPdf(blob, tab, name); else saveBlob(blob, name);
+            saveBlob(blob, name);
             if (bsModal) bsModal.hide();
         }).catch(function (err) {
-            if (tab && !tab.closed) tab.close();
             var msg = errorText(err);
-            if (w.toastr) w.toastr.error(msg, 'چاپ قرارداد'); else alert(msg);
+            if (w.toastr) w.toastr.error(msg, 'فایل قرارداد ساخته نشد'); else alert(msg);
         }).then(function () { state.busy = false; setButtons(true); });
     }
 
@@ -232,8 +220,8 @@
         var id = encodeURIComponent(String(p.id == null ? '' : p.id));
         return '<button type="button" data-sct-print data-sct-ids="' + esc(ids.join(',')) + '" data-sct-titles="' + esc(titles.join('|')) + '"' +
             ' style="' + (matches(ids, titles) ? '' : 'display:none') + '"' + (opts.className ? ' class="' + esc(opts.className) + '"' : '') +
-            ' onclick="StudioContractPrint.open(decodeURIComponent(\'' + id + '\'))" title="چاپ قرارداد این پروژه">' +
-            (opts.icon === false ? '' : '<i class="bi bi-printer"></i>') + esc(opts.label || 'قرارداد') + '</button>';
+            ' onclick="StudioContractPrint.open(decodeURIComponent(\'' + id + '\'))" title="دانلود فایل Word قرارداد این پروژه">' +
+            (opts.icon === false ? '' : '<i class="bi bi-file-earmark-word"></i>') + esc(opts.label || 'قرارداد') + '</button>';
     }
     /* Project page: show `el` only when this saved project has at least one active template. */
     function showIfAvailable(projectId, el) {

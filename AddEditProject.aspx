@@ -84,7 +84,7 @@
                 </div>
                 <%-- Loyalty Club: navigation only. Invoice, payments, project functions remain unmodified. --%>
                 <%-- Contract templates: opens the print modal for this project (edit mode only). --%>
-                <button type="button" id="btnPrintContract" class="btn btn-sm btn-light-info d-none" onclick="StudioContractPrint.open((typeof projectId !== 'undefined' && projectId) || new URLSearchParams(window.location.search).get('id'));" title="چاپ قرارداد این پروژه"><i class="bi bi-printer"></i> چاپ قرارداد</button>
+                <button type="button" id="btnPrintContract" class="btn btn-sm btn-light-info d-none" onclick="StudioContractPrint.open((typeof projectId !== 'undefined' && projectId) || new URLSearchParams(window.location.search).get('id'));" title="دانلود فایل Word قرارداد این پروژه"><i class="bi bi-file-earmark-word"></i> دانلود فایل Word قرارداد</button>
                 <a href="LoyaltyMembers.aspx" data-lc-entry class="btn btn-sm btn-light-primary" title="بررسی باشگاه مشتریان">✦ باشگاه مشتری</a>
             </div>
         </header>

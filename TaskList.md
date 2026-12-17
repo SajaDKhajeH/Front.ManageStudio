@@ -476,3 +476,8 @@ The page was a finished UI that ran on **no data** (`window.StudioReportsAPI` di
   Tested: `aspnet_compiler` passes; the real page script in headless Edge with a **stubbed API** (default, type filter, chips, paging URL, clear all, page export, delete confirm, refund dialog, old-API response shows «—»); screenshots at desktop and narrow width.
   **Not done:** browser check against a local Studio.Api with a real login; «all results» export; date and customer pickers in the browser.
   Notes: the page has no project filter, column sorting or print action, so none was added. Refunds have no payment method, so choosing one hides them.
+
+## [FEATURE] Contract output is a Word file only (2026-12-17)
+
+- [x] **[FE-CTR-DOCX-01]** The contract modal (`studio-contract-print.js`) has one action, «دانلود فایل Word قرارداد» (`#sctPrintDocx`); the PDF button (`#sctPrintPdf`) and the preview tab are gone, also in the template editor's preview. Empty or failed files show a Persian error. Labels on `AddEditProject.aspx`, `Settings.aspx` and `ContractTemplateEditor.aspx` updated, with a help section on editing the file and saving PDF from Word. `Constants.Version` = `2026.12.17.2`. Backend: `../backend/TaskList.md` (CTR-DOCX-01); deploy the backend first.
+  - Tested: `aspnet_compiler` passes; headless Edge with a stubbed API (success, server failure, HTTP 500, empty file: one button, no new tab, server file name, Persian errors). **Not done:** real login against a deployed API. The template editor preview was also run with a stubbed API (sends `docx`, saves the server file name, no tab).

@@ -181,7 +181,7 @@
 
                 <!-- Contract templates (قالب قرارداد): independent list, not part of the settings save bar. -->
                 <section class="ss-section sct-root" id="ssContracts" aria-labelledby="ssContractsTitle">
-                    <div class="ss-section-heading"><div class="ss-section-icon ss-customers">✎</div><div><h2 id="ssContractsTitle">قالب‌های قرارداد</h2><p>فایل Word قرارداد آتلیه را معرفی کنید تا روی هر پروژه با دکمه «چاپ قرارداد» پر و چاپ شود.</p></div></div>
+                    <div class="ss-section-heading"><div class="ss-section-icon ss-customers">✎</div><div><h2 id="ssContractsTitle">قالب‌های قرارداد</h2><p>فایل Word قرارداد آتلیه را معرفی کنید تا روی هر پروژه با دکمه «قرارداد» پر شود و فایل Word آن را دانلود کنید.</p></div></div>
                     <div class="ss-card">
                         <div class="sct-list-head">
                             <p>هر قالب به یک یا چند نوع پروژه وصل می‌شود. تغییرات این بخش جدا و فوری ذخیره می‌شوند و به دکمه «ذخیره تنظیمات» نیاز ندارند.</p>

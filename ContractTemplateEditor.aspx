@@ -7,7 +7,7 @@
             <div>
                 <div class="sct-crumb">تنظیمات <span>/</span> قالب‌های قرارداد</div>
                 <h1 id="sctEditorTitle">قالب قرارداد جدید</h1>
-                <p class="sct-muted">قرارداد Word خودتان را یک بار معرفی کنید؛ از این به بعد روی هر پروژه با یک کلیک، قرارداد پرشده چاپ می‌شود.</p>
+                <p class="sct-muted">قرارداد Word خودتان را یک بار معرفی کنید؛ از این به بعد روی هر پروژه با یک کلیک، فایل Word قرارداد پرشده را دانلود می‌کنید.</p>
             </div>
             <div class="sct-head-actions">
                 <button type="button" class="sct-btn" data-help-open="all"><span aria-hidden="true">؟</span> راهنمای کامل</button>
@@ -19,14 +19,14 @@
         <section id="sctIntro" class="sct-intro" aria-labelledby="sctIntroTitle" hidden>
             <div class="sct-intro-copy">
                 <h2 id="sctIntroTitle">چطور کار می‌کند؟ فقط ۳ کار ساده</h2>
-                <p>لازم نیست چیزی طراحی کنید یا فایل را عوض کنید. همان قراردادی که الان چاپ می‌کنید کافی است.</p>
+                <p>لازم نیست چیزی طراحی کنید یا فایل را عوض کنید. همان قراردادی که الان استفاده می‌کنید کافی است.</p>
             </div>
             <ol class="sct-intro-steps">
                 <li><span class="sct-intro-num">۱</span><strong>فایل Word را بدهید</strong><small>همان قرارداد همیشگی، با نقطه‌چین‌هایش</small>
                     <div class="sct-mini-doc" aria-hidden="true"><i></i><i class="w60"></i><b>آقای ..........</b><i class="w80"></i></div></li>
                 <li><span class="sct-intro-num">۲</span><strong>جاهای خالی را تأیید کنید</strong><small>سامانه خودش حدس می‌زند هر نقطه‌چین چیست</small>
                     <div class="sct-mini-doc" aria-hidden="true"><i></i><b class="ok">آقای [نام داماد ✓]</b><i class="w60"></i></div></li>
-                <li><span class="sct-intro-num">۳</span><strong>روی پروژه «قرارداد» را بزنید</strong><small>قرارداد پرشده آماده چاپ است</small>
+                <li><span class="sct-intro-num">۳</span><strong>روی پروژه «قرارداد» را بزنید</strong><small>فایل Word پرشده آماده ویرایش و چاپ است</small>
                     <div class="sct-mini-doc" aria-hidden="true"><i></i><b class="ok">آقای علی رضایی</b><i class="w80"></i><em>🖨</em></div></li>
             </ol>
             <div class="sct-intro-foot">
@@ -136,7 +136,7 @@
         <section class="sct-card sct-panel" data-panel="4" aria-labelledby="sctP4Title" hidden>
             <div class="sct-panel-head">
                 <div><h2 id="sctP4Title">ذخیره کنید و نتیجه را روی یک پروژه واقعی ببینید</h2>
-                    <p class="sct-muted">بعد از ذخیره، کد یک پروژه را وارد کنید تا قرارداد پرشده را ببینید. اگر جایی اشتباه بود، به مرحله ۳ برگردید و درستش کنید.</p></div>
+                    <p class="sct-muted">بعد از ذخیره، کد یک پروژه را وارد کنید تا فایل Word قرارداد پرشده را دانلود کنید و ببینید. اگر جایی اشتباه بود، به مرحله ۳ برگردید و درستش کنید.</p></div>
             </div>
             <div class="sct-final">
                 <div class="sct-final-box">
@@ -151,7 +151,7 @@
                         <div class="sct-small sct-muted">کد پروژه را از کارت پروژه بردارید (مثلاً ۵۵۱۱).</div>
                         <div class="sct-inline">
                             <input type="text" id="sctPreviewProject" class="sct-input" placeholder="کد پروژه" inputmode="numeric" />
-                            <button type="button" class="sct-btn" id="sctPreviewBtn" disabled>دیدن قرارداد پرشده</button>
+                            <button type="button" class="sct-btn" id="sctPreviewBtn" disabled>دانلود فایل Word قرارداد</button>
                         </div>
                         <small id="sctPreviewHint" class="sct-muted">اول قالب را ذخیره کنید.</small></div>
                 </div>
@@ -191,7 +191,7 @@
                             <li><i class="sct-dot c-mid"></i><b>زرد:</b> حدس سامانه است. اگر درست است «✓ درسته» را بزنید، وگرنه از فهرست چیز درست را انتخاب کنید.</li>
                             <li><i class="sct-dot c-none"></i><b>قرمز:</b> سامانه نفهمید. از فهرست انتخاب کنید.</li>
                             <li><i class="sct-dot c-manual"></i><b>بنفش، «موقع چاپ بپرس»:</b> برای چیزهایی که در سامانه ثبت نمی‌شود، مثل شغل یا مبلغ جریمه. موقع چاپ یک کادر می‌آید که پرش کنید و برای همان پروژه ذخیره می‌شود.</li>
-                            <li><i class="sct-dot c-skip"></i><b>خاکستری، «خالی بماند»:</b> نقطه‌چین چاپ می‌شود تا با خودکار پر کنید، مثل امضا.</li>
+                            <li><i class="sct-dot c-skip"></i><b>خاکستری، «خالی بماند»:</b> نقطه‌چین می‌ماند تا با خودکار پر کنید، مثل امضا.</li>
                         </ul>
                         <h3>عروس و داماد را از کجا می‌فهمد؟</h3>
                         <p>در فرم مشتری، داماد در بخش <b>آقا</b> و عروس در بخش <b>خانم</b> ثبت می‌شود. «آقای ....» یعنی بخش آقا و «خانم ....» یعنی بخش خانم. برای «تلفن ....» یا «نشانی ....» نزدیک‌ترین «آقای» یا «خانم» قبل از آن تعیین می‌کند مال کیست.</p>
@@ -199,8 +199,17 @@
                         <p>دو راه دارید: ۱) «موقع چاپ بپرس» را انتخاب کنید. ۲) اگر از قبل گروه تگ مشتری ساخته‌اید (مثلاً «شغل داماد»)، همان تگ را از فهرست انتخاب کنید تا خودکار پر شود.</p>
                     </section>
                     <section data-help="all">
+                        <h3>خروجی قرارداد چیست؟</h3>
+                        <ul>
+                            <li>خروجی یک فایل <b>Word</b> (<span dir="ltr">.docx</span>) قابل ویرایش است، با همان قلم و شکل قالب شما و یک جدول برای هر فاکتور پروژه.</li>
+                            <li>پیش از امضا می‌توانید فایل را باز کنید و هر جا لازم است تغییر دهید؛ خود شما یا مشتری. این تغییرها در سامانه ذخیره نمی‌شود.</li>
+                            <li>برای چاپ، از خود Word چاپ بگیرید. اگر PDF می‌خواهید، در Word گزینه <span dir="ltr">Save As</span> و نوع <b>PDF</b> را انتخاب کنید.</li>
+                            <li>نام فایل شامل شماره قرارداد (اگر ثبت نشده باشد کد پروژه)، نام مشتری و تاریخ امروز است.</li>
+                        </ul>
+                    </section>
+                    <section data-help="all">
                         <h3>بعد از ذخیره چه می‌شود؟</h3>
-                        <p>روی کارت پروژه‌هایی که نوعشان با قالب جور است دکمه «قرارداد» می‌آید. اگر قالبی نباشد، دکمه هم نمی‌آید. هر بار قالب را عوض کنید نسخه جدید ساخته می‌شود و قراردادهای قبلاً چاپ‌شده دست نمی‌خورند.</p>
+                        <p>روی کارت پروژه‌هایی که نوعشان با قالب جور است دکمه «قرارداد» می‌آید و با آن «دانلود فایل Word قرارداد» را می‌زنید. اگر قالبی نباشد، دکمه هم نمی‌آید. هر بار قالب را عوض کنید نسخه جدید ساخته می‌شود و قراردادهای قبلاً ساخته‌شده دست نمی‌خورند.</p>
                     </section>
                 </div>
             </aside>

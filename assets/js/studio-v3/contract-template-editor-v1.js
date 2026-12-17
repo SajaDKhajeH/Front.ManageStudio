@@ -176,7 +176,7 @@
     }
     function slotText(slot) {
         var m = S.map[slot.slotId] || {};
-        if (slot.kind === 'table') return m.mode === 'invoices' ? '🧾 فاکتورهای پروژه (هر فاکتور یک جدول)' : (m.mode === 'skip' ? 'این جدول همان‌طور چاپ می‌شود' : '؟ این جدول چیست');
+        if (slot.kind === 'table') return m.mode === 'invoices' ? '🧾 فاکتورهای پروژه (هر فاکتور یک جدول)' : (m.mode === 'skip' ? 'این جدول بدون تغییر می‌ماند' : '؟ این جدول چیست');
         if (m.mode === 'manual') return '✎ ' + (m.manualLabel || slot.label || 'موقع چاپ');
         if (m.mode === 'skip') return '..........';
         if (m.mode === 'field' && S.fieldByKey[m.fieldKey]) return S.fieldByKey[m.fieldKey].label;
@@ -398,7 +398,7 @@
         var c = counts();
         var parts = [fa(c.field) + ' جای خالی از سامانه پر می‌شود'];
         var invTables = S.slots.filter(function (s) { return s.kind === 'table' && (S.map[s.slotId] || {}).mode === 'invoices'; }).length;
-        parts.push(invTables ? 'فاکتورهای پروژه در ' + fa(invTables) + ' جدول قرارداد چاپ می‌شوند' : (S.invoicePlacement === 'none' ? 'فاکتورها چاپ نمی‌شوند' : 'فاکتورهای پروژه در انتهای قرارداد چاپ می‌شوند'));
+        parts.push(invTables ? 'فاکتورهای پروژه در ' + fa(invTables) + ' جدول قرارداد می‌آیند' : (S.invoicePlacement === 'none' ? 'فاکتورها در قرارداد نمی‌آیند' : 'فاکتورهای پروژه در انتهای قرارداد می‌آیند'));
         if (c.manual) parts.push(fa(c.manual) + ' مورد موقع چاپ پرسیده می‌شود');
         if (c.skip) parts.push(fa(c.skip) + ' مورد خالی می‌ماند');
         if (c.todo) parts.push(fa(c.todo) + ' مورد هنوز بررسی نشده است');
@@ -502,17 +502,15 @@
         if (!code) { msg('کد یک پروژه را بنویسید (روی کارت پروژه نوشته شده است).', 'warn'); $('sctPreviewProject').focus(); return; }
         if (!S.id || S.dirty) return;
         S.busy = true; refreshChrome();
-        var tab = w.open('', '_blank');
-        if (tab) tab.document.write('<p style="font-family:tahoma;direction:rtl;padding:24px">در حال ساخت قرارداد...</p>');
-        api.call('POST', '/Contract/Render', { templateId: S.id, projectCode: code, format: 'pdf', preview: true }).then(function (res) {
+        var name = 'ContractPreview.docx';
+        api.call('POST', '/Contract/Render', { templateId: S.id, projectCode: code, format: 'docx', preview: true }).then(function (res) {
             if (!res || res.printId == null) throw new Error('سرور شناسه فایل را برنگرداند.');
+            if (res.fileName) name = res.fileName;
             return api.callFile('/Contract/File?printId=' + encodeURIComponent(res.printId));
         }).then(function (blob) {
-            var url = URL.createObjectURL(blob);
-            if (tab && !tab.closed) tab.location.href = url; else api.saveBlob(blob, 'ContractPreview.pdf');
-            setTimeout(function () { URL.revokeObjectURL(url); }, 120000);
+            api.saveBlob(blob, name);
+            msg('✓ فایل Word قرارداد دانلود شد. آن را باز کنید و نتیجه را ببینید.', '');
         }).catch(function (err) {
-            if (tab && !tab.closed) tab.close();
             msg(api.errorText(err), 'error');
         }).then(function () { S.busy = false; refreshChrome(); });
     }
