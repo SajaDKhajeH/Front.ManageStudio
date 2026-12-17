@@ -120,10 +120,14 @@
         var actions = el('div', 'tf-actions');
         actions.append(copy, download);
 
-        var label = el('label', 'tf-check');
+        // A whole card to click; the native checkbox stays for the keyboard and screen readers.
+        var label = el('label', 'tf-saved');
         var saved = el('input');
         saved.type = 'checkbox';
-        label.append(saved, d.createTextNode(' کدها را ذخیره کردم'));
+        var words = el('span', 'tf-saved-text');
+        words.append(el('strong', '', 'کدها را ذخیره کردم'),
+            el('span', '', 'در جای امنی نگه داشته‌ام و می‌توانم هنگام نیاز پیدایشان کنم.'));
+        label.append(saved, words);
 
         var next = button('ادامه', 'tf-primary', function () { done(); });
         next.disabled = true;

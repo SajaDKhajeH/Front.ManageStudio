@@ -10,6 +10,17 @@
 .tf-field input{height:44px;border-radius:9px;border:1px solid #dce5f3}
 .tf-field input[dir=ltr]{text-align:center;letter-spacing:2px;font-size:16px}
 .tf-check{font-size:12px;display:flex;align-items:center;gap:6px;min-height:44px}
+.tf-saved{display:flex;align-items:center;gap:13px;margin:2px 0;padding:13px 15px;border:1.5px solid #dce5f3;border-radius:13px;background:#fff;cursor:pointer;transition:border-color .2s,background-color .2s,box-shadow .2s}
+.tf-saved:hover{border-color:#9db0ea;background:#f8faff}
+.tf-saved input{appearance:none;-webkit-appearance:none;flex:none;width:26px;height:26px;margin:0;border:2px solid #b9c6de;border-radius:8px;background:#fff center/17px no-repeat;cursor:pointer;transition:border-color .2s,background-color .2s}
+.tf-saved input:checked{border-color:#14956f;background-color:#14956f;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");animation:tf-tick .3s cubic-bezier(.2,1.7,.4,1)}
+.tf-saved input:focus-visible{outline:3px solid #455bdd66;outline-offset:2px}
+.tf-saved-text{display:flex;flex-direction:column;gap:2px;min-width:0;line-height:1.8}
+.tf-saved-text strong{font-size:13px;font-weight:800;color:#1b2c4d}
+.tf-saved-text span{font-size:11px;color:#6c7d94}
+.tf-saved:has(input:checked){border-color:#14956f;background:#f0faf6;box-shadow:0 0 0 3px #14956f1a}
+@keyframes tf-tick{from{transform:scale(.7)}to{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.tf-saved,.tf-saved input{transition:none;animation:none!important}}
 .tf-message{font-size:12px;color:#b32f47;margin:0;line-height:1.8}
 .tf-message:empty{display:none}
 .tf-actions{display:flex;flex-wrap:wrap;gap:8px}

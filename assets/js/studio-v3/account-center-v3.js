@@ -258,8 +258,18 @@
         if (!tabs.hidden && location.hash === '#security') select(buttons[1], false);
     });
 
+    // account-2fa-coach-v3.js waits for data-account before it scrolls to the two-factor card.
+    w.addEventListener('studio:show-two-factor', function () {
+        if (tabs.hidden) return;
+        select(buttons[1], false);
+        show('accountSecurity');
+    });
+
     $.getJSON(baseUrl + '/Session/Options').done(function (options) {
-        if (!options || !options.accountUi) return;
+        if (!options || !options.accountUi) {
+            panel.dataset.account = 'off';
+            return;
+        }
         sessionsOn = !!options.enabled;
         profile.setAttribute('role', 'tabpanel');
         panel.setAttribute('role', 'tabpanel');
@@ -273,5 +283,6 @@
         syncMenu();
         show('accountPassword');
         select(buttons[location.hash === '#security' ? 1 : 0], false);
-    });
+        panel.dataset.account = 'on';
+    }).fail(function () { panel.dataset.account = 'off'; });
 })(window, document, jQuery);

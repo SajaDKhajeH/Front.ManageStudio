@@ -5,6 +5,7 @@
 <link rel="stylesheet" href="<%= ResolveUrl("~/assets/css/studio-v3/two-factor-v3.css") %>?v=<%= Constants.Version %>" />
 <link rel="stylesheet" href="<%= ResolveUrl("~/assets/css/studio-v3/auth-password-v3.css") %>?v=<%= Constants.Version %>" />
 <link rel="stylesheet" href="<%= ResolveUrl("~/assets/css/studio-v3/account-center-v3.css") %>?v=<%= Constants.Version %>" />
+<link rel="stylesheet" href="<%= ResolveUrl("~/assets/css/studio-v3/two-factor-enroll-v3.css") %>?v=<%= Constants.Version %>" />
 </asp:Content>
 <asp:Content ID="StaffProfileBody" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
 <div id="kt_content_container" class="container-fluid">
@@ -36,4 +37,5 @@
 <script src="<%= ResolveUrl("~/assets/js/studio-v3/auth-password-v3.js") %>?v=<%= Constants.Version %>"></script>
 <script src="<%= ResolveUrl("~/assets/js/studio-v3/account-center-v3.js") %>?v=<%= Constants.Version %>"></script>
 <script src="<%= ResolveUrl("~/assets/js/studio-v3/account-security-v3.js") %>?v=<%= Constants.Version %>"></script>
+<script src="<%= ResolveUrl("~/assets/js/studio-v3/account-2fa-coach-v3.js") %>?v=<%= Constants.Version %>"></script>
 </asp:Content>

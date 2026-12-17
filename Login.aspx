@@ -469,14 +469,10 @@
                                 login: res.data,
                                 onSignedIn: continueSignIn
                             });
-                        } else if (res.data.twoFactorGraceDaysLeft && window.Swal) {
-                            Swal.fire({
-                                icon: 'warning',
-                                title: 'ورود دومرحله‌ای',
-                                text: 'برای حساب مدیر الزامی می‌شود. ' + res.data.twoFactorGraceDaysLeft.toLocaleString('fa-IR') +
-                                    ' روز فرصت دارید آن را از «میز کار من» راه‌اندازی کنید.',
-                                confirmButtonText: 'متوجه شدم'
-                            }).then(function () { continueSignIn(res.data); });
+                        } else if (res.data.twoFactorGraceDaysLeft && enrollReminder !== data.username) {
+                            // Once per page: a multi-role sign-in without a ticket calls Login again.
+                            enrollReminder = data.username;
+                            showEnrollReminder(res.data.twoFactorGraceDaysLeft, function () { continueSignIn(res.data); });
                         } else {
                             continueSignIn(res.data);
                         }
@@ -500,6 +496,29 @@
                 }
             });
         });
+    }
+    // An Admin still inside the grace period: tell them, then take them to «امنیت حساب» (redirectPageByRole).
+    let enrollReminder = null; // the user name it was shown to
+    function showEnrollReminder(daysLeft, next) {
+        if (!window.Swal) {
+            next();
+            return;
+        }
+        Swal.fire({
+            icon: 'warning',
+            title: 'ورود دومرحله‌ای',
+            text: 'برای حساب مدیر الزامی می‌شود. ' + daysLeft.toLocaleString('fa-IR') +
+                ' روز فرصت دارید آن را از «میز کار من» راه‌اندازی کنید.',
+            // Signing in again over a page stays there, so nothing is promised or timed.
+            confirmButtonText: reauth ? 'متوجه شدم' : 'راه‌اندازی ورود دومرحله‌ای',
+            timer: reauth ? undefined : 8000,
+            timerProgressBar: !reauth,
+            didOpen: function (popup) {
+                // Reading takes as long as it takes: the countdown waits while the pointer is on the card.
+                popup.addEventListener('mouseenter', Swal.stopTimer);
+                popup.addEventListener('mouseleave', Swal.resumeTimer);
+            }
+        }).then(next);
     }
     // The API asks for a captcha after several wrong passwords for a user name. A captcha works once.
     let captchaNeeded = false;
@@ -580,6 +599,12 @@
             $('#staff-login, #role-step, #two-factor-step, #new-password-step').prop('hidden', true);
             $('.auth-form-side').append($('<p class="acu-success" role="status"></p>')
                 .text('وارد شدید. به صفحهٔ قبلی برگردید.'));
+            return;
+        }
+        if (enrollReminder !== null && enrollReminder === $('#username').val() && role !== 'SystemAdmin') {
+            // Read once by account-2fa-coach-v3.js; the hash opens the «امنیت حساب» tab.
+            try { sessionStorage.setItem('studio-2fa-enroll', '1'); } catch (e) { /* storage unavailable */ }
+            location.href = 'PersonnelProfile.aspx#security';
             return;
         }
         location.href = StudioLanding(role);
