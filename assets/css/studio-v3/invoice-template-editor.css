@@ -1,0 +1,44 @@
+/* InvoiceTemplateEditor.aspx — on top of components/studio-contract.css (sct-*). */
+.itp-page [hidden]{display:none!important}
+.itp-intro-steps{grid-template-columns:repeat(4,minmax(0,1fr))}
+.itp-work{display:grid;grid-template-columns:330px minmax(0,1fr);gap:14px;align-items:start}
+.itp-side .sct-card h2{font-size:14px}
+.itp-wide{width:100%;margin-top:10px}
+.itp-block{display:block;margin-top:12px;font-weight:700;font-size:12px}
+.itp-grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.itp-grid2 label{font-weight:700;font-size:12px}
+.itp-grid2 .sct-input,.itp-block .sct-input{min-height:38px;margin-top:4px;width:100%}
+.itp-check{display:flex;align-items:center;gap:6px}
+.itp-palette{max-height:60vh;overflow:auto}
+.itp-palette h3{font-size:12px;color:var(--sct-muted);margin:12px 0 6px}
+.itp-chips{display:flex;flex-wrap:wrap;gap:6px}
+.itp-chip{border:1px solid #d9e2ef;background:#fff;border-radius:8px;padding:6px 10px;font-family:inherit;font-size:12px;cursor:grab;touch-action:none}
+.itp-chip:hover{border-color:#9db8ee;background:#f7faff}
+.itp-chip.is-used{background:#e5f7f1;border-color:#bfe8da}
+.itp-ghost{position:fixed;z-index:2000;pointer-events:none;background:#2767ec;color:#fff;border-radius:8px;padding:6px 10px;font-size:12px}
+.itp-sample{padding:12px 16px}
+.itp-sample-row{display:grid;grid-template-columns:220px minmax(0,1fr);gap:8px}
+.itp-sample-row .sct-input{min-height:38px}
+.itp-stage-wrap{background:#eef1f7;border-radius:16px;padding:16px;text-align:center}
+.itp-empty{padding:80px 20px;color:var(--sct-muted);border:2px dashed #c9d5ea;border-radius:12px;background:#fff}
+.itp-stage{position:relative;display:inline-block;width:100%;max-width:794px;box-shadow:0 8px 30px rgba(27,48,89,.15);background:#fff;user-select:none}
+.itp-stage.is-landscape{max-width:1123px}
+.itp-stage canvas{display:block;width:100%;height:auto}
+.itp-overlay{position:absolute;inset:0;overflow:hidden}
+.itp-overlay.is-drawing{cursor:crosshair;touch-action:none}
+.itp-overlay.is-drawing .itp-box{pointer-events:none}
+.itp-box{position:absolute;box-sizing:border-box;border:1px dashed rgba(39,103,236,.65);cursor:move;touch-action:none}
+.itp-box:hover{background:rgba(39,103,236,.06)}
+.itp-box.is-selected{border:2px solid #2767ec;background:rgba(39,103,236,.08);z-index:2}
+.itp-box.is-locked{pointer-events:none;border-color:rgba(120,135,160,.35)}
+.itp-handle{position:absolute;right:-6px;bottom:-6px;width:12px;height:12px;border-radius:3px;background:#2767ec;cursor:nwse-resize;display:none}
+.itp-box.is-selected .itp-handle{display:block}
+.itp-table-box{border-color:#14956f}
+.itp-table-box .itp-handle{background:#14956f}
+.itp-colline,.itp-rowline{position:absolute;pointer-events:none}
+.itp-colline{top:0;bottom:0;border-left:1px dashed rgba(20,149,111,.6)}
+.itp-rowline{left:0;right:0;border-top:1px dotted rgba(20,149,111,.45)}
+.itp-column{display:grid;grid-template-columns:1fr 90px;gap:8px;align-items:center;margin-bottom:6px}
+.itp-column .sct-input{min-height:34px}
+@media(max-width:1100px){.itp-work{grid-template-columns:1fr}.itp-intro-steps{grid-template-columns:1fr}.itp-palette{max-height:none}}
+@media(max-width:600px){.itp-sample-row{grid-template-columns:1fr}}

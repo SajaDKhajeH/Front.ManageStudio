@@ -2487,6 +2487,9 @@ function renderInvoices(invoices) {
                 <span class="fw-bold">${toValidCurrency(inv.price)}</span>
                 ${Number(inv.discount) > 0 ? `<span class="badge bg-danger">تخفیف ${toValidCurrency(inv.discount)}</span>` : ''}
 
+            <button type="button" class="btn btn-icon btn-sm btn-light-primary w-25px h-25px" data-invtpl-print data-invoice-id="${escapeHtml(inv.id)}" data-invoice-guid="${escapeHtml(inv.guid || '')}" title="چاپ فاکتور" aria-label="چاپ فاکتور">
+                <i class="bi bi-printer fs-7"></i>
+            </button>
             <button type="button" class="btn btn-icon btn-sm btn-light-info w-25px h-25px" onclick="showInvoiceDetailAsync(${inv.id})" title="جزئیات">
                 <i class="bi bi-eye fs-7"></i>
             </button>
@@ -2499,9 +2502,18 @@ function renderInvoices(invoices) {
                 </button>
             </div>
         </li>`).join('');
+    // Asked only when there is something to print (the API is for Admin/Secretary, like the invoice list).
+    window.StudioInvoiceTemplate.refresh().catch(function () { /* shown on click */ });
     // refresh customer balance from invoice totals is NOT authoritative — server balance is.
 }
 
+
+// Print: the studio's invoice template when one exists, otherwise the default invoice page (PrintFactor).
+document.addEventListener('click', function (e) {
+    const button = e.target.closest && e.target.closest('#invoiceList [data-invtpl-print]');
+    if (!button) return;
+    window.StudioInvoiceTemplate.print({ id: button.dataset.invoiceId, guid: button.dataset.invoiceGuid });
+});
 
 async function showInvoiceDetailAsync(id) {
     // Existing endpoint, callback style and modal ID are deliberately preserved.

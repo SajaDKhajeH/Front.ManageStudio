@@ -88,5 +88,6 @@
   <script src="assets/js/basic-data/forcmb.js"></script>
   <script src="assets/js/users/forcmb.js"></script>
   <script src="/assets/js/studio-v3/invoice-excel-v3.js?v=1"></script>
+  <script src="/assets/js/components/studio-invoice-template.js?v=<%= Constants.Version %>"></script>
   <script src="/assets/js/studio-v3/manage-invoice-v3.js?v=<%= Constants.Version %>"></script>
 </asp:Content>

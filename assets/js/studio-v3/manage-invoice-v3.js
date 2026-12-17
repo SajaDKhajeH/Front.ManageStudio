@@ -37,7 +37,8 @@ var pageSize = 5;
       var title=(Number(r.debitPrice)>0?'دریافت بدهی از ':'دریافت بیعانه از ')+txt(r.familyTitle);
       w.showModalBeiane(r.familyId,0,r.id,r.debitPrice,title);
     });group.appendChild(pay);
-    var print=action('print','چاپ فاکتور',icons.print);print.addEventListener('click',function(){w.PrintFactor(r.guid);});group.appendChild(print);
+    // The studio's invoice template when one exists, otherwise PrintFactor (studio-invoice-template.js).
+    var print=action('print','چاپ فاکتور',icons.print);print.setAttribute('data-invtpl-print','');print.addEventListener('click',function(){w.StudioInvoiceTemplate.print({id:r.id,guid:r.guid});});group.appendChild(print);
     var edit=action('edit','ویرایش فاکتور',icons.edit);edit.setAttribute('data-bs-toggle','modal');edit.setAttribute('data-bs-target','#kt_modal_add_factor');
     edit.addEventListener('click',function(){w.onModalInvoiceClicked(r.id,r.familyId);});group.appendChild(edit);
     var del=action('delete','حذف فاکتور',icons.del);del.addEventListener('click',function(){w.FactorDelete(r.id);});group.appendChild(del);
@@ -91,7 +92,7 @@ var pageSize = 5;
   function applyFilters(){pageIndex=0;state.filters=readFilters();renderChips();loadTableDataFacotrs();}
   function loadTableDataFacotrs(){var f=state.filters||readFilters();var size=parseInt($('#s_pageSize').val(),10);pageSize=Number.isFinite(size)&&size>0?size:5;var token=++state.request;
     show('invoiceV3Loading',true);show('invoiceV3Error',false);show('invoiceV3Empty',false);
-    requestPage(f,pageIndex,pageSize,function(res){if(token!==state.request)return;state.rows=res.items;state.total=Number(res.totalCount)||0;show('invoiceV3Loading',false);renderTable(state.rows);renderMobile(state.rows);updateStats();},function(message){
+    requestPage(f,pageIndex,pageSize,function(res){if(token!==state.request)return;state.rows=res.items;state.total=Number(res.totalCount)||0;show('invoiceV3Loading',false);renderTable(state.rows);renderMobile(state.rows);w.StudioInvoiceTemplate.markButtons();updateStats();},function(message){
       if(token!==state.request)return;show('invoiceV3Loading',false);show('invoiceV3Error',true);setText('invoiceV3Error',message);
     });
   }
@@ -144,7 +145,7 @@ var pageSize = 5;
   }
   $(function(){if(!el('studioInvoiceV3'))return;
     $('#s_pageSize').val('5');
-    wire();fillInfo();applyCalendar('filter_From_Date');applyCalendar('filter_To_Date');show('invoiceV3ExportWrap',isAdmin());state.filters=readFilters();renderChips();loadTableDataFacotrs();
+    wire();fillInfo();applyCalendar('filter_From_Date');applyCalendar('filter_To_Date');w.StudioInvoiceTemplate.refresh().catch(function(){});show('invoiceV3ExportWrap',isAdmin());state.filters=readFilters();renderChips();loadTableDataFacotrs();
   });
   // Preserve names used by the shared Master after invoice save.
   w.loadTableDataFacotrs=loadTableDataFacotrs;w.FactorDelete=FactorDelete;w.PrintFactor=PrintFactor;

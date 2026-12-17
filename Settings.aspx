@@ -63,6 +63,7 @@
                 <button type="button" class="ss-nav-link" data-ss-nav="projects" aria-controls="ssProjects"><span class="ss-nav-glyph ss-customers">▦</span><span>ثبت پروژه</span><span class="ss-nav-arrow">‹</span></button>
                 <button type="button" class="ss-nav-link" data-ss-nav="customers" aria-controls="ssCustomers"><span class="ss-nav-glyph ss-customers">♧</span><span>ثبت مشتری</span><span class="ss-nav-arrow">‹</span></button>
                 <button type="button" class="ss-nav-link" data-ss-nav="contracts" aria-controls="ssContracts"><span class="ss-nav-glyph ss-customers">✎</span><span>قالب‌های قرارداد</span></button>
+                <button type="button" class="ss-nav-link" data-ss-nav="invoiceTemplate" aria-controls="ssInvoiceTemplate"><span class="ss-nav-glyph ss-financial">▥</span><span>قالب فاکتور</span></button>
                 <button type="button" class="ss-nav-link" data-ss-nav="loyalty" aria-controls="ssLoyaltyClub" hidden><span class="ss-nav-glyph">✦</span><span>باشگاه مشتریان</span><span class="ss-nav-arrow">‹</span></button>
                 <button type="button" class="ss-nav-link" data-ss-nav="survey" aria-controls="ssSurvey" hidden><span class="ss-nav-glyph ss-financial">★</span><span>نظرسنجی</span><span class="ss-nav-arrow">›</span></button>
                 <div class="ss-nav-foot">این ساختار برای افزودن تنظیمات جدید در نسخه‌های بعدی در نظر گرفته شده است.</div>
@@ -188,6 +189,14 @@
                             <a class="ss-btn ss-btn-primary" href="ContractTemplateEditor.aspx">+ قالب جدید</a>
                         </div>
                         <div id="sctTemplateList" class="sct-list" aria-live="polite"></div>
+                    </div>
+                </section>
+
+                <!-- Invoice print template (one per studio): its own page, not part of the settings save bar. -->
+                <section class="ss-section" id="ssInvoiceTemplate" aria-labelledby="ssInvoiceTemplateTitle">
+                    <div class="ss-section-heading"><div class="ss-section-icon ss-financial">▥</div><div><h2 id="ssInvoiceTemplateTitle">قالب فاکتور</h2><p>طرح فاکتور آتلیه (تصویر JPG یا PNG) را معرفی کنید تا فاکتورها با همان طرح چاپ شوند.</p></div></div>
+                    <div class="ss-card">
+                        <div class="ss-field"><div class="ss-field-copy"><strong>طراحی قالب</strong><p>آپلود طرح، جای اطلاعات و جدول اقلام. تغییرات همان‌جا ذخیره می‌شوند و به دکمه «ذخیره تنظیمات» نیاز ندارند.</p></div><div class="ss-control-col"><a class="ss-btn ss-btn-primary" href="InvoiceTemplateEditor.aspx">باز کردن قالب فاکتور</a></div></div>
                     </div>
                 </section>
 

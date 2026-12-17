@@ -755,6 +755,7 @@
     <script src="assets/js/studio-v3/add-edit-project-form-v3.js?v=<%Response.Write(Constants.Version); %>-3"></script>
     <script src="assets/js/studio-v3/add-edit-project-draft-v3.js?v=<%Response.Write(Constants.Version); %>-3-execution"></script>
     <script src="assets/js/studio-v3/execution-team-v1.js?v=<%=Constants.Version%>"></script>
+    <script src="assets/js/components/studio-invoice-template.js?v=<%=Constants.Version%>"></script>
     <script src="assets/js/project-registration.js?v=<%Response.Write(Constants.Version); %>-5.1-execution"></script>
     <link rel="stylesheet" href="assets/css/components/studio-contract.css?v=<%Response.Write(Constants.Version); %>" />
     <script src="assets/js/components/studio-contract-print.js?v=<%Response.Write(Constants.Version); %>"></script>
