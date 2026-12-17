@@ -10,7 +10,7 @@
 <body class="crm-body">
 <main class="crm-shell">
  <header class="crm-top"><div class="crm-topline"><div><div class="crm-eyebrow">پنل مدیریت سامانه · اطلاع‌رسانی</div><h1>مدیریت به‌روزرسانی‌ها</h1><p>به‌روزرسانی‌ها را بنویسید و منتشر کنید؛ موارد منتشرشده برای همه مجموعه‌ها دیده می‌شود</p></div></div></header>
- <nav class="crm-nav" aria-label="بخش‌های پنل"><a href="ManageTenants.aspx">مشتریان</a><a href="NewTenant.aspx">افزودن مشتری</a><a class="is-active" href="ReleaseNotesAdmin.aspx">به‌روزرسانی‌های سامانه</a><a href="#" data-logout onclick="return false">خروج</a></nav>
+ <nav class="crm-nav" aria-label="بخش‌های پنل"><a href="ManageTenants.aspx">مشتریان</a><a href="NewTenant.aspx">افزودن مشتری</a><a class="is-active" href="ReleaseNotesAdmin.aspx">به‌روزرسانی‌های سامانه</a><a href="SupportTickets.aspx">گزارش‌های خطا</a><a href="#" data-logout onclick="return false">خروج</a></nav>
  <div id="releaseNotesAdminApp" class="rn-page" dir="rtl">
             <section class="rn-panel rn-replica-note" id="rnaReplica" role="status" hidden>
                 <div>

@@ -4,6 +4,8 @@
 
 <html direction="rtl" dir="rtl" style="direction: rtl">
 <head>
+    <script src="<%= ResolveUrl("~/assets/js/studio-v3/error-capture-v3.js") %>?v=<%= Constants.Version %>"></script>
+    <link href="<%= ResolveUrl("~/assets/css/studio-v3/support-ticket-v3.css") %>?v=<%= Constants.Version %>" rel="stylesheet" type="text/css" />
     <base href="../">
     <title>مدیریت آتلیه</title>
 
@@ -3797,6 +3799,7 @@
                                     <span class="studio-header-divider" aria-hidden="true"></span>
                                     <button type="button" class="btn btn-icon studio-hbtn mahya-header-help" id="mahyaPageHelp" title="راهنمای این صفحه" aria-label="راهنمای این صفحه"><i class="fas fa-question-circle" aria-hidden="true"></i><span>راهنما</span></button>
                                     <a class="btn btn-icon studio-hbtn position-relative" id="mahyaAlertLink" href="<%= ResolveUrl("~/AlertCenter.aspx") %>" title="مرکز هشدارهای هوشمند" aria-label="مرکز هشدارهای هوشمند" hidden><i class="fas fa-exclamation-circle" aria-hidden="true"></i><span id="mahyaAlertBadge" class="badge badge-circle badge-danger position-absolute top-0 start-100 translate-middle fs-9" hidden></span></a>
+                                    <button type="button" class="btn btn-icon studio-hbtn" id="supportReportBtn" data-version="<%= Constants.Version %>" title="گزارش خطا به پشتیبانی" aria-label="گزارش خطا به پشتیبانی" hidden><i class="fas fa-bug" aria-hidden="true"></i></button>
                                     <a class="btn btn-icon studio-hbtn position-relative studio-hbtn-release" id="releaseNotesLink" href="<%= ResolveUrl("~/ReleaseNotes.aspx") %>" title="به‌روزرسانی‌های سامانه" aria-label="به‌روزرسانی‌های سامانه"><i class="fas fa-bullhorn" aria-hidden="true"></i><span id="releaseNotesDot" class="position-absolute top-0 start-100 translate-middle p-1 bg-danger rounded-circle" hidden></span></a>
                                     <button type="button" class="btn btn-icon studio-hbtn position-relative" id="btnMyFollowups" onclick="openMyFollowupsModal()" title="پیگیری‌های من" aria-label="پیگیری‌های من">
                                         <i class="fas fa-bell" aria-hidden="true"></i>
@@ -3809,6 +3812,7 @@
                                         <ul id="menuProfile" class="dropdown-menu dropdown-menu-end studio-header-menu" aria-labelledby="userMenuButton">
                                             <li class="studio-menu-only-sm"><a class="dropdown-item d-flex align-items-center" href="#" onclick="document.getElementById('mahyaPageHelp').click();return false;"><i class="fas fa-question-circle me-2"></i>راهنمای این صفحه</a></li>
                                             <li class="studio-menu-only-sm"><a class="dropdown-item d-flex align-items-center" href="<%= ResolveUrl("~/ReleaseNotes.aspx") %>"><i class="fas fa-bullhorn me-2"></i>به‌روزرسانی‌های سامانه</a></li>
+                                            <li class="studio-menu-only-sm"><a class="dropdown-item d-flex align-items-center" href="#" id="supportReportItem" hidden><i class="fas fa-bug me-2"></i>گزارش خطا به پشتیبانی</a></li>
                                             <li id="exportDataItem" hidden="hidden"><a hidden="hidden" href="#" class="dropdown-item d-flex align-items-center" onclick="exportExcel(this);return false;" id="exportData"><i class="fas fa-file-excel me-2"></i>خروجی اکسل (پشتیبان)</a></li>
                                             <li><hr class="dropdown-divider"></li>
                                             <li>
@@ -6337,7 +6341,22 @@
             try { login = JSON.parse(getLocalStorage('login') || 'null'); } catch (e) { login = null; }
 
             return new Promise((resolve, reject) => {
+                let nativeXhr = null;
+                // Remembered for «گزارش خطا» (studio-v3/error-capture-v3.js); must never affect the request itself.
+                function note(status, body, fallback) {
+                    try {
+                        if (status === 401) return;
+                        const header = nativeXhr && nativeXhr.readyState === 4 ? nativeXhr.getResponseHeader('X-Trace-Id') : null;
+                        window.dispatchEvent(new CustomEvent('studio:api-error', { detail: {
+                            method: method, route: route, status: status,
+                            traceId: header || (body && body.traceId) || null,
+                            message: (body && (body.message || body.title)) || fallback || ''
+                        } }));
+                    } catch (e) { /* reporting is best effort */ }
+                }
+
                 function fail(err) {
+                    note(err.status || 0, err.responseJSON, err.statusText);
                     if (err.status) {
                         if (err.status === 401) {
                             endSession();
@@ -6369,7 +6388,6 @@
                 }
 
                 const hasBody = !isFile && data !== null && data !== undefined;
-                let nativeXhr = null;
                 // Adds the token, refreshing it when due (studio-v3/auth-session-v3.js).
                 StudioAuth.ajax({
                     type: method,
@@ -6394,6 +6412,7 @@
                             });
                             return;
                         }
+                        if (data && data.success === false) note((nativeXhr && nativeXhr.status) || 200, data);
                         resolve(data);
                         if (successCallback) successCallback(data);
                     },
@@ -6409,6 +6428,7 @@
                         // Business failure returned with a 4xx status: hand it to the caller exactly like the
                         // legacy HTTP 200 envelope so existing `if (!res.success) ...` logic keeps working.
                         if (!isFile && isResultEnvelope(err.responseJSON)) {
+                            note(err.status, err.responseJSON);
                             resolve(err.responseJSON);
                             if (successCallback) successCallback(err.responseJSON);
                             return;
@@ -8324,6 +8344,7 @@
     <script src="assets/js/loyalty/loyalty-bridge.js?v=3"></script>
     <script src="<%= ResolveUrl("~/assets/js/components/studio-payment-defaults.js") %>?v=<%=Constants.Version%>&amp;fix=3"></script>
     <script src="<%= ResolveUrl("~/assets/js/studio-v3/studio-finance-v3.js") %>?v=<%=Constants.Version%>&amp;fin=1"></script>
+    <script src="<%= ResolveUrl("~/assets/js/studio-v3/support-ticket-v3.js") %>?v=<%=Constants.Version%>"></script>
     <script src="<%= ResolveUrl("~/assets/js/components/release-notes-badge.js") %>?v=<%=Constants.Version%>"></script>
     <link rel="stylesheet" href="<%= ResolveUrl("~/assets/css/studio-v3/account-ui-v3.css") %>?v=<%=Constants.Version%>" />
     <script src="<%= ResolveUrl("~/assets/js/studio-v3/auth-landing-v3.js") %>?v=<%=Constants.Version%>"></script>

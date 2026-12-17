@@ -1,0 +1,64 @@
+﻿<%@ Page Language="C#" ResponseEncoding="utf-8" %>
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<title>گزارش‌های خطا | پنل مدیریت سامانه</title>
+<link rel="stylesheet" href="TenantCRM/tenant-crm.css?v=2"/>
+<link rel="stylesheet" href="TenantCRM/support-tickets-admin.css?v=<%=Constants.Version%>"/>
+</head>
+<body class="crm-body">
+<main class="crm-shell">
+ <header class="crm-top"><div class="crm-topline"><div><div class="crm-eyebrow">پنل مدیریت سامانه · پشتیبانی</div><h1>گزارش‌های خطا</h1><p>گزارش‌هایی که پرسنل آتلیه‌ها از داخل سامانه فرستاده‌اند</p></div></div></header>
+ <nav class="crm-nav" aria-label="بخش‌های پنل"><a href="ManageTenants.aspx">مشتریان</a><a href="NewTenant.aspx">افزودن مشتری</a><a href="ReleaseNotesAdmin.aspx">به‌روزرسانی‌های سامانه</a><a class="is-active" href="SupportTickets.aspx">گزارش‌های خطا</a><a href="#" data-logout onclick="return false">خروج</a></nav>
+ <div id="supportAdminApp" class="st-page">
+  <div class="st-alert" id="stError" role="alert" hidden></div>
+
+  <section class="st-panel" aria-labelledby="stNotifyHeading">
+   <h2 id="stNotifyHeading">اطلاع‌رسانی گزارش جدید</h2>
+   <p class="st-muted" id="stNotifyState"></p>
+   <div class="st-grid">
+    <label><span>کانال فعال</span><select id="stChannel"><option value="0">خاموش</option><option value="1">تلگرام</option><option value="2">ایتا</option></select></label>
+    <label><span>شناسه‌ی مقصد تلگرام</span><input type="text" id="stTelegramChat" dir="ltr" maxlength="64" placeholder="-1001234567890 یا @channel"/></label>
+    <label><span>شناسه‌ی مقصد ایتا</span><input type="text" id="stEitaaChat" dir="ltr" maxlength="64" placeholder="شناسه‌ی کانال در ایتایار"/></label>
+   </div>
+   <div class="st-actions">
+    <button type="button" class="st-btn" data-test="1">پیام آزمایشی تلگرام</button>
+    <button type="button" class="st-btn" data-test="2">پیام آزمایشی ایتا</button>
+    <button type="button" class="st-btn primary" id="stSaveNotify">ذخیره</button>
+   </div>
+   <p class="st-message" id="stNotifyMessage" role="status"></p>
+  </section>
+
+  <section class="st-panel" aria-labelledby="stListHeading">
+   <h2 id="stListHeading">گزارش‌ها <span class="st-badge" id="stNewCount" hidden></span></h2>
+   <div class="st-grid">
+    <label><span>وضعیت</span><select id="stFilterStatus"><option value="">همه</option></select></label>
+    <label><span>شدت</span><select id="stFilterSeverity"><option value="">همه</option></select></label>
+   </div>
+   <div class="st-actions st-start">
+    <button type="button" class="st-btn" id="stTenantChip" hidden></button>
+    <button type="button" class="st-btn" id="stRefresh">تازه‌سازی</button>
+   </div>
+   <div class="st-table-wrap"><table><thead><tr><th>کد</th><th>آتلیه</th><th>گزارش‌دهنده</th><th>شرح</th><th>شدت</th><th>وضعیت</th><th>زمان</th></tr></thead><tbody id="stRows"></tbody></table></div>
+   <p class="st-muted" id="stListState" role="status"></p>
+   <div class="st-actions st-start"><button type="button" class="st-btn" id="stPrev">قبلی</button><span id="stPageInfo"></span><button type="button" class="st-btn" id="stNext">بعدی</button></div>
+  </section>
+
+  <dialog class="st-dialog" id="stDetail" aria-labelledby="stDetailTitle">
+   <h2 id="stDetailTitle"></h2>
+   <dl id="stFields"></dl>
+   <div class="st-images" id="stImages"></div>
+   <div class="st-grid">
+    <label><span>وضعیت</span><select id="stStatus"></select></label>
+    <label class="st-wide"><span>توضیح (برای «رد شد» و «تکراری» لازم است)</span><textarea id="stNote" rows="2" maxlength="1000"></textarea></label>
+   </div>
+   <p class="st-message" id="stDetailMessage" role="status"></p>
+   <div class="st-actions"><button type="button" class="st-btn" id="stClose">بستن پنجره</button><button type="button" class="st-btn primary" id="stSaveStatus">ثبت وضعیت</button></div>
+  </dialog>
+ </div>
+</main>
+<script>window.TENANTCRM_DEMO=false;window.TENANTCRM_API_BASE='<%=Constants.BaseApiUrl%>';</script>
+<script charset="utf-8" src="TenantCRM/tenant-crm-common.js?v=2"></script>
+<script charset="utf-8" src="TenantCRM/support-tickets-admin.js?v=<%=Constants.Version%>"></script>
+</body></html>

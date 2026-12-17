@@ -181,3 +181,11 @@ with the flag on and off. At 390px the page is 9px wider than the screen because
 - ManageTenants «ورود به‌جای کاربر», `Login.aspx` (`#impersonate=`, platform authenticator code), warning bar
   `assets/js/studio-v3/impersonation-v3.js`; `Constants.Version` 2026.12.17.9.
 - Needs the backend of the same change (`Tenant/StartImpersonation`, `Session/ExchangeImpersonation`, `Session/EndImpersonation`).
+
+## Customer error reports, phase 1 (2026-12-17, `../ERROR_REPORTING_PLAN.md`)
+- Header button «گزارش خطا» and form (`assets/js/studio-v3/support-ticket-v3.js`), recent-error buffer
+  (`error-capture-v3.js`, fed by a `studio:api-error` event from `ajaxAuthCall`), platform page `Panels/Admin/SupportTickets.aspx`.
+  `Constants.Version` 2026.12.17.10.
+- Deliberate deviation: the form posts through `StudioAuth.ajax`, not `ajaxAuthCall`, which JSON-encodes bodies and cannot send
+  `FormData`.
+- Deploy the backend first; the button stays hidden until `SupportTicket/Config` says the feature is on.
