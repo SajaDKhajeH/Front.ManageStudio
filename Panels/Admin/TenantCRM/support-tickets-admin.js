@@ -9,7 +9,7 @@
     var STATUS = { 1: 'جدید', 2: 'در حال بررسی', 3: 'نیاز به اطلاعات', 4: 'رفع شد (در انتظار انتشار)', 5: 'منتشر شد', 6: 'بسته', 7: 'رد شد', 8: 'تکراری' };
     var SEVERITY = { 1: 'کار متوقف شده', 2: 'راه دیگری دارد', 3: 'ظاهری' };
     var PAGE_SIZE = 20;
-    var state = { seq: 0, detailSeq: 0, pageIndex: 0, tenant: null, current: null, urls: [] };
+    var state = { seq: 0, detailSeq: 0, pageIndex: 0, tenant: null, current: null, requestId: null, urls: [] };
 
     function byId(id) { return document.getElementById(id); }
     function element(tag, className, text) {
@@ -81,7 +81,10 @@
         tenant.title = 'فقط گزارش‌های این آتلیه';
         tenant.addEventListener('click', function () { setTenant({ id: item.tenantId, name: item.tenantName }); });
 
-        [code, tenant, item.reporterName, item.description, SEVERITY[item.severity], STATUS[item.status], when(item.createdUtc)].forEach(function (value) {
+        var status = element('span', null, STATUS[item.status]);
+        if (item.awaitingSupport) status.append(' ', element('span', 'st-badge', 'منتظر پاسخ'));
+
+        [code, tenant, item.reporterName, item.description, SEVERITY[item.severity], status, when(item.createdUtc)].forEach(function (value) {
             var td = element('td');
             if (value instanceof Node) td.appendChild(value); else td.textContent = value || '-';
             tr.appendChild(td);
@@ -143,13 +146,37 @@
             .catch(function (error) { if (seq === state.detailSeq) message('stDetailMessage', error.message, 'bad'); });
     }
 
+    function renderThread(messages) {
+        var list = byId('stThread');
+        list.replaceChildren();
+        messages.forEach(function (m) {
+            var li = element('li', m.isInternal ? 'internal' : (m.sender === 2 ? 'support' : ''));
+            var who = (m.senderName || '-') + (m.isInternal ? ' — یادداشت داخلی' : '');
+            li.append(element('div', 'st-muted', who + ' · ' + when(m.createdUtc)), element('div', 'st-text', m.text));
+            list.appendChild(li);
+        });
+    }
+
+    function resetReply() {
+        state.requestId = null;
+        byId('stReply').value = '';
+        byId('stInternal').checked = false;
+    }
+
+    function newId() {
+        if (window.crypto && window.crypto.randomUUID) return window.crypto.randomUUID();
+        return 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, function () { return (Math.random() * 16 | 0).toString(16); });
+    }
+
     function openDetail(id) {
         var seq = ++state.detailSeq;
         byId('stError').hidden = true;
         C.api('GET', '/SupportTicket/ManageGet?id=' + encodeURIComponent(id)).then(function (res) {
             if (seq !== state.detailSeq) return;
             var t = res.data;
+            if (state.current !== t.id) resetReply();
             state.current = t.id;
+            renderThread(t.messages);
             byId('stDetailTitle').textContent = 'گزارش ER-' + t.id;
             byId('stFields').replaceChildren();
             clearImages();
@@ -185,6 +212,30 @@
             .catch(function (error) { message('stDetailMessage', error.message, 'bad'); })
             .finally(function () { button.disabled = false; });
     });
+    byId('stSendReply').addEventListener('click', function () {
+        var button = this;
+        var id = state.current;
+        var text = byId('stReply').value.trim();
+        if (!text) { message('stDetailMessage', 'متن پیام را بنویسید.', 'bad'); return; }
+        if (!state.requestId) state.requestId = newId();
+        button.disabled = true;
+        C.api('POST', '/SupportTicket/ManageReply', { id: id, text: text, isInternal: byId('stInternal').checked, clientRequestId: state.requestId })
+            .then(function (res) {
+                load();
+                if (id !== state.current) return;
+                resetReply();
+                return C.api('GET', '/SupportTicket/ManageGet?id=' + encodeURIComponent(id)).then(function (detail) {
+                    if (id !== state.current) return;
+                    renderThread(detail.data.messages);
+                    message('stDetailMessage', res.message, 'ok');
+                });
+            })
+            .catch(function (error) { message('stDetailMessage', error.message, 'bad'); })
+            .finally(function () { button.disabled = false; });
+    });
+    // A changed text or kind is a new message, not a retry of the last one.
+    byId('stReply').addEventListener('input', function () { state.requestId = null; });
+    byId('stInternal').addEventListener('change', function () { state.requestId = null; });
     byId('stClose').addEventListener('click', function () { byId('stDetail').close(); });
     byId('stDetail').addEventListener('close', function () { state.detailSeq++; clearImages(); });
 

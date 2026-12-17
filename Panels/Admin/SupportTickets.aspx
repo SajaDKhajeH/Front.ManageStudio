@@ -49,9 +49,17 @@
    <h2 id="stDetailTitle"></h2>
    <dl id="stFields"></dl>
    <div class="st-images" id="stImages"></div>
+   <ul class="st-thread" id="stThread" aria-label="گفت‌وگو"></ul>
+   <div class="st-grid">
+    <label class="st-wide"><span>پیام</span><textarea id="stReply" rows="3" maxlength="4000"></textarea></label>
+   </div>
+   <div class="st-actions">
+    <label class="st-check"><input type="checkbox" id="stInternal"/> یادداشت داخلی (آتلیه آن را نمی‌بیند)</label>
+    <button type="button" class="st-btn primary" id="stSendReply">ارسال پیام</button>
+   </div>
    <div class="st-grid">
     <label><span>وضعیت</span><select id="stStatus"></select></label>
-    <label class="st-wide"><span>توضیح (برای «رد شد» و «تکراری» لازم است)</span><textarea id="stNote" rows="2" maxlength="1000"></textarea></label>
+    <label class="st-wide"><span>توضیح وضعیت — به آتلیه نمایش داده می‌شود (برای «رد شد» و «تکراری» لازم است)</span><textarea id="stNote" rows="2" maxlength="1000"></textarea></label>
    </div>
    <p class="st-message" id="stDetailMessage" role="status"></p>
    <div class="st-actions"><button type="button" class="st-btn" id="stClose">بستن پنجره</button><button type="button" class="st-btn primary" id="stSaveStatus">ثبت وضعیت</button></div>

@@ -14,3 +14,5 @@
 .sp-btn { min-height: 40px; border: 1px solid #dce5f3; border-radius: 9px; padding: 0 16px; background: #fff; color: #1b2c4d; font: inherit; font-size: 12px; font-weight: 800; }
 .sp-btn.primary { border-color: #465bdd; background: #465bdd; color: #fff; }
 .sp-btn:disabled { opacity: .6; }
+.sp-mine { margin-inline-end: auto; align-self: center; font-size: 12px; font-weight: 800; color: #465bdd; }
+.sp-offer { display: block; margin-top: 8px; min-height: 34px; }

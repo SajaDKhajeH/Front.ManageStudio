@@ -3813,6 +3813,7 @@
                                             <li class="studio-menu-only-sm"><a class="dropdown-item d-flex align-items-center" href="#" onclick="document.getElementById('mahyaPageHelp').click();return false;"><i class="fas fa-question-circle me-2"></i>راهنمای این صفحه</a></li>
                                             <li class="studio-menu-only-sm"><a class="dropdown-item d-flex align-items-center" href="<%= ResolveUrl("~/ReleaseNotes.aspx") %>"><i class="fas fa-bullhorn me-2"></i>به‌روزرسانی‌های سامانه</a></li>
                                             <li class="studio-menu-only-sm"><a class="dropdown-item d-flex align-items-center" href="#" id="supportReportItem" hidden><i class="fas fa-bug me-2"></i>گزارش خطا به پشتیبانی</a></li>
+                                            <li><a class="dropdown-item d-flex align-items-center" href="<%= ResolveUrl("~/MyReports.aspx") %>" id="supportMineItem" hidden><i class="fas fa-comments me-2"></i>گزارش‌های من<span class="badge badge-circle badge-danger ms-2 sp-unread" hidden></span></a></li>
                                             <li id="exportDataItem" hidden="hidden"><a hidden="hidden" href="#" class="dropdown-item d-flex align-items-center" onclick="exportExcel(this);return false;" id="exportData"><i class="fas fa-file-excel me-2"></i>خروجی اکسل (پشتیبان)</a></li>
                                             <li><hr class="dropdown-divider"></li>
                                             <li>
@@ -6348,7 +6349,7 @@
                         if (status === 401) return;
                         const header = nativeXhr && nativeXhr.readyState === 4 ? nativeXhr.getResponseHeader('X-Trace-Id') : null;
                         window.dispatchEvent(new CustomEvent('studio:api-error', { detail: {
-                            method: method, route: route, status: status,
+                            method: method, route: route, status: status, aborted: fallback === 'abort',
                             traceId: header || (body && body.traceId) || null,
                             message: (body && (body.message || body.title)) || fallback || ''
                         } }));

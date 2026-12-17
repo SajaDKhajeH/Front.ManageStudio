@@ -4,13 +4,16 @@
 
     var button = d.getElementById('supportReportBtn');
     var menuItem = d.getElementById('supportReportItem');
+    var mineItem = d.getElementById('supportMineItem');
     if (!button || !w.StudioAuth) return;
     var login = w.StudioAuth.read();
     if (!login || login.impersonation) return; // a support session does not file reports
 
     var CONFIG_KEY = 'studio-support-config';
     var MAX_SIDE = 1920;
+    var OFFER_GAP = 60 * 1000;
     var config, dialog, form, images = [], requestId = null, busy = false;
+    var unread = 0, lastOffer = 0, leaving = false;
 
     function element(tag, className, text) {
         var node = d.createElement(tag);
@@ -27,6 +30,37 @@
     function show(on) {
         button.hidden = !on;
         if (menuItem) menuItem.hidden = !on;
+        if (mineItem) mineItem.hidden = !on;
+    }
+
+    function renderUnread() {
+        var text = unread ? unread.toLocaleString('fa-IR') : '';
+        var badge = button.querySelector('.sp-unread');
+        if (!badge) {
+            badge = element('span', 'badge badge-circle badge-danger position-absolute top-0 start-100 translate-middle fs-9 sp-unread');
+            button.classList.add('position-relative');
+            button.appendChild(badge);
+        }
+        [badge, mineItem && mineItem.querySelector('.sp-unread')].forEach(function (node) {
+            if (!node) return;
+            node.textContent = text;
+            node.hidden = !unread;
+        });
+        var link = d.getElementById('spMine');
+        if (link) link.textContent = unread ? 'گزارش‌های من (' + text + ' پاسخ تازه)' : 'گزارش‌های من';
+    }
+
+    function refreshUnread() {
+        if (!config || !config.enabled) return;
+        w.StudioAuth.ajax({
+            type: 'GET',
+            url: baseUrl + '/SupportTicket/UnreadCount',
+            success: function (res) {
+                if (!res || !res.success) return;
+                unread = Number(res.data) || 0;
+                renderUnread();
+            }
+        });
     }
 
     function loadConfig() {
@@ -48,6 +82,7 @@
     function apply(data) {
         config = data;
         show(!!(data && data.enabled));
+        refreshUnread();
     }
 
     function field(label, control) {
@@ -104,6 +139,12 @@
         send.type = 'submit';
         send.id = 'spSend';
         actions.append(cancel, send);
+        if (mineItem) {
+            var mine = element('a', 'sp-mine');
+            mine.id = 'spMine';
+            mine.href = mineItem.href;
+            actions.prepend(mine);
+        }
 
         form.append(title,
             field('چه کاری می‌کردید و چه شد؟', description),
@@ -118,8 +159,11 @@
             var files = Array.prototype.slice.call((e.clipboardData && e.clipboardData.files) || []);
             if (files.length) { e.preventDefault(); addImages(files); }
         });
+        // Escape closes this form only, not a Bootstrap modal it is opened on.
+        dialog.addEventListener('keydown', function (e) { e.stopPropagation(); });
         dialog.append(form);
         d.body.appendChild(dialog);
+        renderUnread();
     }
 
     function setError(message) {
@@ -175,6 +219,9 @@
     function open() {
         if (!config || !config.enabled) return;
         if (!dialog) build();
+        // Inside an open Bootstrap modal, so that its focus trap does not take the cursor out of the form.
+        var host = d.querySelector('.modal.show') || d.body;
+        if (dialog.parentNode !== host) host.appendChild(dialog);
         setError('');
         if (!requestId) requestId = newId();
         if (!dialog.open) dialog.showModal();
@@ -231,6 +278,38 @@
             }
         });
     }
+
+    /* «گزارش این خطا»: for failures nobody expects (network, 5xx, script), never for a validation message. */
+    function offer() {
+        if (leaving || !config || !config.enabled || !w.toastr || (dialog && dialog.open)) return;
+        if (Date.now() - lastOffer < OFFER_GAP) return;
+        lastOffer = Date.now();
+        var toast = w.toastr.info('می‌توانید آن را برای پشتیبانی بفرستید.', 'خطای غیرمنتظره', { timeOut: 15000, extendedTimeOut: 5000 });
+        if (!toast) return;
+        var report = element('button', 'sp-btn sp-offer', 'گزارش این خطا');
+        report.type = 'button';
+        report.addEventListener('click', open);
+        toast.append(report);
+    }
+
+    w.addEventListener('studio:api-error', function (e) {
+        var failure = e.detail || {};
+        if (!failure.aborted && (failure.status === 0 || failure.status >= 500)) offer();
+    });
+    // Errors of this site's own scripts only: extensions and third-party files are not ours to report.
+    w.addEventListener('error', function (e) {
+        if (e.message && String(e.filename || '').indexOf(w.location.origin + '/') === 0) offer();
+    });
+    w.addEventListener('unhandledrejection', function (e) {
+        if (e.reason instanceof Error) offer();
+    });
+    // Requests cut off by leaving the page are not failures.
+    w.addEventListener('beforeunload', function () {
+        leaving = true;
+        w.setTimeout(function () { leaving = false; }, 5000);
+    });
+
+    w.StudioSupport = { open: open, refreshUnread: refreshUnread };
 
     button.addEventListener('click', open);
     if (menuItem) menuItem.addEventListener('click', function (e) { e.preventDefault(); open(); });

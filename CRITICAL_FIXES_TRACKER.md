@@ -189,3 +189,9 @@ with the flag on and off. At 390px the page is 9px wider than the screen because
 - Deliberate deviation: the form posts through `StudioAuth.ajax`, not `ajaxAuthCall`, which JSON-encodes bodies and cannot send
   `FormData`.
 - Deploy the backend first; the button stays hidden until `SupportTicket/Config` says the feature is on.
+
+## Customer error reports, phase 2 (2026-12-17, `../ERROR_REPORTING_PLAN.md`)
+- `MyReports.aspx` (+ `my-reports-v3.js/.css`), profile-menu link and unread badge; conversation and internal notes on
+  `Panels/Admin/SupportTickets.aspx`; «گزارش این خطا» toast for network failures, 5xx and this site's script errors, at most once a
+  minute (`support-ticket-v3.js`, `window.StudioSupport`). `studio:api-error` now carries `aborted`. `Constants.Version` 2026.12.17.11.
+- Needs the backend of the same change: deploy it first.
