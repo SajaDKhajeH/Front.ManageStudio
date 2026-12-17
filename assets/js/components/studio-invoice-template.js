@@ -1,4 +1,4 @@
-/* Mahya – invoice print template («قالب فاکتور»): API helpers, canvas renderer, PDF/PNG output and the print button.
+﻿/* Mahya – invoice print template («قالب فاکتور»): API helpers, canvas renderer, PDF/PNG output and the print button.
  * Used by ManageInvoice.aspx, AddEditProject.aspx (print) and InvoiceTemplateEditor.aspx (live preview), so the
  * preview and the printed file are drawn by the same code.
  * Without a studio template the old invoice page is opened (PrintFactor). No demo data: API errors are shown. */

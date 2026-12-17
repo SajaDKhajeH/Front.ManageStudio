@@ -1,4 +1,4 @@
-/* Mahya – InvoiceTemplateEditor.aspx: upload → place fields → items table → save & test.
+﻿/* Mahya – InvoiceTemplateEditor.aspx: upload → place fields → items table → save & test.
  * Drawing is done by StudioInvoiceTemplate (same code as printing); the boxes on top are only for editing.
  * Nothing is stored until «ذخیره قالب». No demo data: without a chosen invoice the field names are drawn. */
 (function (w, d) {

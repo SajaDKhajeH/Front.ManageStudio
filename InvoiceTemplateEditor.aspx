@@ -1,4 +1,4 @@
-<%@ Page Title="قالب فاکتور" Language="C#" MasterPageFile="~/MasPage.Master" AutoEventWireup="true" ResponseEncoding="utf-8" %>
+﻿<%@ Page Title="قالب فاکتور" Language="C#" MasterPageFile="~/MasPage.Master" AutoEventWireup="true" ResponseEncoding="utf-8" %>
 <asp:Content ID="InvoiceEditorContent" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
     <link rel="stylesheet" type="text/css" href="<%= ResolveUrl("~/assets/css/components/studio-contract.css") %>?v=<%=Constants.Version%>" />
     <link rel="stylesheet" type="text/css" href="<%= ResolveUrl("~/assets/css/studio-v3/invoice-template-editor.css") %>?v=<%=Constants.Version%>" />
@@ -203,6 +203,6 @@
     </main>
 </asp:Content>
 <asp:Content ID="InvoiceEditorScripts" ContentPlaceHolderID="End" runat="server">
-    <script src="<%= ResolveUrl("~/assets/js/components/studio-invoice-template.js") %>?v=<%=Constants.Version%>"></script>
-    <script src="<%= ResolveUrl("~/assets/js/studio-v3/invoice-template-editor-v1.js") %>?v=<%=Constants.Version%>"></script>
+    <script src="<%= ResolveUrl("~/assets/js/components/studio-invoice-template.js") %>?v=<%=Constants.Version%>" charset="utf-8"></script>
+    <script src="<%= ResolveUrl("~/assets/js/studio-v3/invoice-template-editor-v1.js") %>?v=<%=Constants.Version%>" charset="utf-8"></script>
 </asp:Content>
