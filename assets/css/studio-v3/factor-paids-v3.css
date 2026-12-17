@@ -18,19 +18,20 @@
 .studio-paids-v3 #selector_familyList li:hover{background:#eef2ff}
 .studio-paids-v3 .pay-hint{display:block;margin-top:6px;font-size:10px;color:#8695ac;line-height:1.7}
 .studio-paids-v3 .pay-tablewrap{max-width:100%;overflow-x:auto;overflow-y:visible;scrollbar-width:thin}
-.studio-paids-v3 .pay-table{width:100%;min-width:1260px;table-layout:fixed!important;border-collapse:collapse}
+.studio-paids-v3 .pay-table{width:100%;min-width:1360px;table-layout:fixed!important;border-collapse:collapse}
 .studio-paids-v3 .pay-table th,.studio-paids-v3 .pay-table td{white-space:normal!important;text-align:right!important;vertical-align:middle!important}
 .studio-paids-v3 .pay-table td{overflow-wrap:anywhere}
-.studio-paids-v3 .pay-table th:nth-child(1){width:5%}
-.studio-paids-v3 .pay-table th:nth-child(2){width:15%}
-.studio-paids-v3 .pay-table th:nth-child(3){width:10%}
+.studio-paids-v3 .pay-table th:nth-child(1){width:4%}
+.studio-paids-v3 .pay-table th:nth-child(2){width:11%}
+.studio-paids-v3 .pay-table th:nth-child(3){width:12%}
 .studio-paids-v3 .pay-table th:nth-child(4){width:10%}
-.studio-paids-v3 .pay-table th:nth-child(5){width:11%}
-.studio-paids-v3 .pay-table th:nth-child(6){width:10%}
-.studio-paids-v3 .pay-table th:nth-child(7){width:12%}
-.studio-paids-v3 .pay-table th:nth-child(8){width:9%}
-.studio-paids-v3 .pay-table th:nth-child(9){width:11%}
-.studio-paids-v3 .pay-table th:nth-child(10){width:7%}
+.studio-paids-v3 .pay-table th:nth-child(5){width:8%}
+.studio-paids-v3 .pay-table th:nth-child(6){width:9%}
+.studio-paids-v3 .pay-table th:nth-child(7){width:9%}
+.studio-paids-v3 .pay-table th:nth-child(8){width:10%}
+.studio-paids-v3 .pay-table th:nth-child(9){width:8%}
+.studio-paids-v3 .pay-table th:nth-child(10){width:9%}
+.studio-paids-v3 .pay-table th:nth-child(11){width:10%}
 .studio-paids-v3 .pay-table .pay-index{color:#7e8ca0}
 .studio-paids-v3 .pay-table .pay-family-name{font-weight:750;color:#20334e}
 .studio-paids-v3 .pay-table .pay-money{white-space:nowrap!important;color:#215fb1;font-weight:800;direction:ltr;unicode-bidi:isolate}
@@ -89,3 +90,29 @@
 .studio-paids-v3 .pay-bd-row span{color:#8290aa}
 .studio-paids-v3 .pay-bd-ok strong{color:#14956f}.studio-paids-v3 .pay-bd-bad strong{color:#dc4760}.studio-paids-v3 .pay-bd-warn strong{color:#c98512}
 .studio-paids-v3 .pay-bd-none{color:#8290aa;margin:6px 0}
+
+/* Received vs. refund: colour, arrow icon and label together (never colour alone). */
+.studio-paids-v3 .pay-kind-wrap{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.studio-paids-v3 .pay-kind{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:4px 9px;font-size:11px;font-weight:750;line-height:1.7}
+.studio-paids-v3 .pay-kind svg{width:13px;height:13px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.studio-paids-v3 .pay-kind.is-received{color:#0f7a59;background:#e7f6f0}
+.studio-paids-v3 .pay-kind.is-refund{color:#c2334b;background:#fdecef}
+.studio-paids-v3 .pay-void{font-size:10px;font-weight:750;color:#a26a0a}
+.studio-paids-v3 .pay-table .pay-money.is-received{color:#14956f}
+.studio-paids-v3 .pay-table .pay-money.is-refund{color:#dc4760}
+.studio-paids-v3 .pay-table tbody tr.pay-row-refund td:first-child{box-shadow:inset -3px 0 0 #dc4760}
+.studio-paids-v3 .pay-card.pay-row-refund{border-color:#f5c2cb}
+.studio-paids-v3 .pay-card>.pay-kind-wrap{margin-bottom:8px}
+.studio-paids-v3 .pay-amount.is-received{color:#0f7a59;background:#e7f6f0}
+.studio-paids-v3 .pay-amount.is-refund{color:#c2334b;background:#fdecef}
+.studio-paids-v3 .pay-kind-field{flex:0 0 200px;min-width:0}
+.studio-paids-v3 .pay-totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.studio-paids-v3 .pay-total{border:1px solid #e2e8f3;border-radius:12px;padding:11px 14px;background:#fafbfe;min-width:0}
+.studio-paids-v3 .pay-total small{display:block;font-size:11px;color:#8290aa;margin-bottom:4px}
+.studio-paids-v3 .pay-total strong{font-size:14px;font-weight:800;color:#1b2c4d;overflow-wrap:anywhere}
+.studio-paids-v3 .pay-total.is-received strong{color:#14956f}
+.studio-paids-v3 .pay-total.is-refund strong{color:#dc4760}
+@media(max-width:767px){.studio-paids-v3 .pay-totals{grid-template-columns:1fr}.studio-paids-v3 .pay-kind-field{flex:1 1 100%}}
+/* Three action buttons on one line (the shared responsive table fixes this column at 116px). */
+@media screen and (min-width:768px){.studio-paids-v3 .pay-tablewrap .pay-table>thead>tr>th:last-child,.studio-paids-v3 .pay-tablewrap .pay-table>tbody>tr>td:last-child:not([colspan]){width:140px!important;min-width:140px!important}}
+.studio-paids-v3 .pay-table .pay-money.is-void,.studio-paids-v3 .pay-amount.is-void{color:#8290aa}

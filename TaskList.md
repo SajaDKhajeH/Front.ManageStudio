@@ -468,3 +468,11 @@ The page was a finished UI that ran on **no data** (`window.StudioReportsAPI` di
 ## [FEATURE] Project invoices in the contract (2026-12-16)
 
 - [x] **[FE-CTR-INV-01]** Editor change of commit `b45c7cd` (service-table mapping, invoice placement) has its backend (see `../backend/TaskList.md`); no page or script change was needed. `Constants.Version` bumped to `2026.12.16.1` because that commit changed JS/CSS without it. `aspnet_compiler` passes. **Not done:** browser check against a local Studio.Api (upload a contract with a service table, map columns, save, reopen, print PDF and Word).
+
+
+## [FEATURE] Refunds on the Payments Management page (2026-12-17)
+
+- [x] **[FE-PAY-REF-01]** `FactorPaids.aspx`: filter «نوع تراکنش» (همه / دریافت از مشتری / عودت وجه به مشتری, default «همه»; the old list showed receipts only), type column with badge and arrow, signed green/red amount, mark on voided and reversal rows, server totals (received / refunded / net) for all filtered rows, refund details and delete text, type and status in Excel, «نوع پرداخت» renamed to «روش پرداخت». Actions column widened so three buttons fit. `Constants.Version` = `2026.12.17.1`. Needs backend `Pay/GetPayments?type=` (see `../backend/TaskList.md`).
+  Tested: `aspnet_compiler` passes; the real page script in headless Edge with a **stubbed API** (default, type filter, chips, paging URL, clear all, page export, delete confirm, refund dialog, old-API response shows «—»); screenshots at desktop and narrow width.
+  **Not done:** browser check against a local Studio.Api with a real login; «all results» export; date and customer pickers in the browser.
+  Notes: the page has no project filter, column sorting or print action, so none was added. Refunds have no payment method, so choosing one hides them.
