@@ -176,3 +176,8 @@ On only while `Session/Options` says `accountUi`; with an older API or the backe
 the acting person's name. The filter shows only when `LoginAudit/Summary` says `securityEventsAvailable` (flag on, new API), so
 either deploy order works. `Constants.Version` 2026.12.15.3. Verified: `aspnet_compiler`, headless Edge at 1440px and 390px
 with the flag on and off. At 390px the page is 9px wider than the screen because of the shared off-canvas menu, not this page.
+
+## Support impersonation (2026-12-17, `../IMPERSONATION_PLAN.md`)
+- ManageTenants «ورود به‌جای کاربر», `Login.aspx` (`#impersonate=`, platform authenticator code), warning bar
+  `assets/js/studio-v3/impersonation-v3.js`; `Constants.Version` 2026.12.17.9.
+- Needs the backend of the same change (`Tenant/StartImpersonation`, `Session/ExchangeImpersonation`, `Session/EndImpersonation`).

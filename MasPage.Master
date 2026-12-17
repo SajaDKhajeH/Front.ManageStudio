@@ -5570,6 +5570,7 @@
     <script src="assets/plugins/global/plugins.bundle.js"></script>
     <script src="assets/js/studio-storage.js?v=<%=Constants.Version%>"></script>
     <script src="assets/js/studio-v3/auth-session-v3.js?v=<%=Constants.Version%>"></script>
+    <script src="assets/js/studio-v3/impersonation-v3.js?v=<%=Constants.Version%>"></script>
     <script src="assets/js/scripts.bundle.js"></script>
     <script src="assets/js/sweetalert2.js"></script>
     <script src="assets/js/persian-date.min.js"></script>
@@ -6516,7 +6517,9 @@
         // The API refused the session: sign in again over the page (account-ui-v3.js), or leave as before.
         function endSession() {
             if (isLoggingOut) return;
-            if (!(window.StudioAccountUi && StudioAccountUi.sessionEnded())) logout();
+            // A support session cannot be signed in again with a password.
+            const support = !!(StudioAuth.read() || {}).impersonation;
+            if (support || !(window.StudioAccountUi && StudioAccountUi.sessionEnded())) logout();
         }
         function logout() {
             if (isLoggingOut) return; // parallel 401s must not trigger multiple redirects

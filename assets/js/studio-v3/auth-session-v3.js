@@ -36,6 +36,7 @@
             role: session.role,
             fullName: session.fullName,
             refreshToken: session.refreshToken,
+            impersonation: session.impersonation, // support session only (impersonation-v3.js)
             issuedAt: now,
             accessExpiresAt: now + lifetimeMs(session.token)
         }), session.refreshExpiresInSeconds);
@@ -187,15 +188,19 @@
     function logout() {
         var login = read();
         try { localStorage.removeItem('login'); } catch (e) { /* storage unavailable */ }
-        if (!login || !login.refreshToken) return Promise.resolve();
+        if (!login || (!login.refreshToken && !login.impersonation)) return Promise.resolve();
 
-        var request = fetch(baseUrl + '/Session/Logout', {
+        // A support session has no refresh token: its access token ends it.
+        var headers = { 'Content-Type': 'application/json' };
+        if (login.impersonation) headers.Authorization = 'Bearer ' + login.token;
+
+        var request = fetch(baseUrl + (login.impersonation ? '/Session/EndImpersonation' : '/Session/Logout'), {
             method: 'POST',
             credentials: 'omit',
             keepalive: true,
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ refreshToken: login.refreshToken })
-        }).catch(function () { /* the session still ends by its idle limit */ });
+            headers: headers,
+            body: JSON.stringify(login.impersonation ? {} : { refreshToken: login.refreshToken })
+        }).catch(function () { /* the session still ends by its own limit */ });
 
         return Promise.race([request, new Promise(function (resolve) { setTimeout(resolve, 1500); })]);
     }

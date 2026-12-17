@@ -5,7 +5,9 @@ if(!overlay)return;
 const form=$('staffPasswordForm'),password=$('staffPassword'),confirmation=$('staffPasswordConfirm'),show=$('staffPasswordShow'),save=$('staffPasswordSave');
 // No look-alike characters (0/O, 1/l/I), so the password is easy to read out to the person.
 const ALPHABET='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-let tenant=null,selected=null,seq=0,saving=false,twoFactor=false;
+let tenant=null,selected=null,seq=0,saving=false,twoFactor=false,impersonation=false;
+const supportForm=$('supportForm'),reason=$('supportReason'),roleSelect=$('supportRole'),allowWrite=$('supportWrite');
+let supportUser=null;
 
 function status(message,type){const el=$('staffStatus');el.textContent=message||'';el.className='crm-alert'+(type?' crm-alert--'+type:'');el.hidden=!message}
 function element(tag,className,value){const el=document.createElement(tag);if(className)el.className=className;if(value!==undefined)el.textContent=value;return el}
@@ -25,6 +27,12 @@ function render(users){
     if(user.userName){button.addEventListener('click',()=>{if(!saving)select(user)})}
     else{button.disabled=true;button.title='بدون نام کاربری'}
     const actions=element('div','');actions.append(button);
+    if(impersonation&&user.userName&&user.active&&(user.userRoles||[]).length){
+      const enter=element('button','crm-button crm-button--primary crm-button--sm','ورود به‌جای کاربر');
+      enter.type='button';
+      enter.addEventListener('click',()=>{if(!saving)selectSupport(user)});
+      actions.append(' ',enter);
+    }
     if(twoFactor&&user.userName){
       // For a studio whose Admin lost the phone and has no backup code.
       const reset=element('button','crm-button crm-button--soft crm-button--sm','بازنشانی ورود دومرحله‌ای');
@@ -48,7 +56,40 @@ async function resetTwoFactor(user,button){
     if(current===seq)status(err.message,'error');
   }finally{button.disabled=false}
 }
+function clearSupport(){supportUser=null;supportForm.reset();supportForm.hidden=true}
+function selectSupport(user){
+  clearSelection();supportUser=user;supportForm.hidden=false;status('');
+  C.text('supportSelected','ورود به‌جای '+fullName(user)+' (نام کاربری: '+user.userName+')');
+  roleSelect.replaceChildren(...user.userRoles.map(role=>new Option(role.title,role.userRoleId)));
+  $('supportRoleField').hidden=user.userRoles.length<2;
+  reason.focus();
+}
+// The link works once and for a few minutes; each click asks for a new one.
+async function startSupport(copy){
+  if(!supportUser||saving)return;
+  if(reason.value.trim()===''){status('دلیل ورود را بنویسید.','error');reason.focus();return}
+  if(allowWrite.checked&&!confirm('تغییراتی که انجام دهید روی دادهٔ واقعی مشتری و به نام این کاربر ثبت می‌شود و ممکن است برای مشتریان او پیامک برود. ادامه می‌دهید؟'))return;
+  // Opened inside the click, or the popup blocker stops it.
+  const tab=copy?null:window.open('about:blank','_blank');
+  const current=seq,user=supportUser;
+  saving=true;$('supportOpen').disabled=$('supportCopy').disabled=true;status('در حال ساخت لینک…');
+  try{
+    const res=await C.api('POST','/Tenant/StartImpersonation',{tenantId:tenant.id,userId:user.id,userRoleId:Number(roleSelect.value),reason:reason.value.trim(),allowWrite:allowWrite.checked});
+    if(!res?.success)throw Error(res?.message||'ساخت لینک انجام نشد.');
+    const url=res.data.url;
+    if(!/^https:\/\//.test(url))throw Error('نشانی دریافتی معتبر نیست.');
+    if(copy){
+      try{await navigator.clipboard.writeText(url);status('لینک کپی شد. آن را تا چند دقیقهٔ دیگر در یک پنجرهٔ خصوصی باز کنید.','success')}
+      catch{prompt('لینک را کپی کنید:',url);status('')}
+    }else if(tab){tab.opener=null;tab.location.replace(url);status('پنل در تب جدید باز شد.','success')}
+    else status('مرورگر تب جدید را مسدود کرد. از «کپی لینک» استفاده کنید.','error');
+  }catch(err){
+    tab?.close();
+    if(current===seq)status(err.message,'error');
+  }finally{saving=false;$('supportOpen').disabled=$('supportCopy').disabled=false}
+}
 function select(user){
+  clearSupport();
   selected=user;form.reset();setVisible(false);form.hidden=false;status('');
   C.text('staffSelected','رمز جدید برای '+fullName(user)+' (نام کاربری: '+user.userName+')');
   password.focus();
@@ -64,13 +105,14 @@ function generate(){
 async function open(row){
   if(!row||saving)return;
   const current=++seq;
-  tenant=row;clearSelection();status('');
+  tenant=row;clearSelection();clearSupport();status('');
   C.text('staffTenantName',row.businessName||row.fullName||'—');
   emptyRow('در حال دریافت فهرست پرسنل…');
   overlay.hidden=false;document.body.style.overflow='hidden';
   try{
     // Silent: an API without two-factor shows no reset button.
-    twoFactor=await C.api('GET','/Session/Options').then(o=>!!o?.twoFactor,()=>false);
+    const options=await C.api('GET','/Session/Options').catch(()=>null);
+    twoFactor=!!options?.twoFactor;impersonation=!!options?.impersonation;
     const res=await C.api('GET','/Tenant/GetUsers?tenantId='+encodeURIComponent(row.id));
     if(current===seq)render(Array.isArray(res?.data)?res.data:[]);
   }catch(err){
@@ -78,7 +120,7 @@ async function open(row){
     emptyRow('دریافت فهرست پرسنل ناموفق بود.');status(err.message,'error');
   }
 }
-function close(){if(saving||overlay.hidden)return;seq++;clearSelection();overlay.hidden=true;document.body.style.overflow=''}
+function close(){if(saving||overlay.hidden)return;seq++;clearSelection();clearSupport();overlay.hidden=true;document.body.style.overflow=''}
 
 form.addEventListener('submit',async e=>{
   e.preventDefault();
@@ -97,6 +139,9 @@ form.addEventListener('submit',async e=>{
     if(current===seq)status(err.message,'error');
   }finally{saving=false;save.disabled=false}
 });
+supportForm.addEventListener('submit',e=>{e.preventDefault();startSupport(false)});
+$('supportCopy').addEventListener('click',()=>startSupport(true));
+$('supportCancel').addEventListener('click',()=>{if(saving)return;clearSupport();status('')});
 show.addEventListener('change',()=>setVisible(show.checked));
 $('staffPasswordGenerate').addEventListener('click',generate);
 $('staffPasswordCancel').addEventListener('click',()=>{if(saving)return;clearSelection();status('')});

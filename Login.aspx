@@ -114,6 +114,11 @@
                         </div>
                         <input class="form-control form-control-lg form-control-solid" type="text" id="captcha-code" inputmode="numeric" autocomplete="off" maxlength="6" dir="ltr" placeholder="کد داخل تصویر را وارد کنید" />
                     </div>
+                    <!-- Platform account with an authenticator app. -->
+                    <div class="auth-field" id="login-platform-code" hidden>
+                        <label for="platform-code" class="form-label fs-6 fw-bolder text-dark">کد برنامه تأیید هویت</label>
+                        <input class="form-control form-control-lg form-control-solid" type="text" id="platform-code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" dir="ltr" placeholder="کد ۶ رقمی" />
+                    </div>
                     <!-- Shown only while the API keeps server-side sessions (Session/Options). -->
                     <div class="form-check mb-3" id="login-remember" hidden>
                         <input class="form-check-input" type="checkbox" id="remember-me" />
@@ -303,6 +308,9 @@
             data.captchaId = captchaId;
             data.captchaCode = $('#captcha-code').val().trim();
         }
+        if (!$('#login-platform-code').prop('hidden')) {
+            data.platformCode = $('#platform-code').val().trim();
+        }
         await callLoginStaffAsync(data);
         setTimeout(function () {
             // Revert button state after some delay (fake response time)
@@ -445,6 +453,16 @@
                 contentType: "application/json; charset=utf-8",
                 dataType: "json",
                 success: function (res) {
+                    if (res.data && res.data.platformCodeRequired) {
+                        $('#login-platform-code').prop('hidden', false);
+                        $('#platform-code').val('').trigger('focus');
+                        if (!res.success) {
+                            signInProblem(res.message);
+                            updateCaptcha(res);
+                        }
+                        resolve(res);
+                        return;
+                    }
                     if (res.success && res.data.passwordChangeRequired) {
                         StudioPasswordStep.start({
                             form: document.getElementById('staff-login'),
@@ -486,6 +504,7 @@
                     // Login failures may arrive as 401/403 with the Result envelope body.
                     const json = err.responseJSON;
                     if (json && json.success === false && json.message) {
+                        if (json.data && json.data.platformCodeRequired) $('#platform-code').val('');
                         signInProblem(json.message);
                         updateCaptcha(json);
                         resolve(json);
@@ -549,6 +568,12 @@
         });
     }
     $('#captcha-refresh').on('click', loadCaptcha);
+    $('#platform-code').on('keydown', function (e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            if (!document.getElementById('btn_Login').disabled) LoginToPortal();
+        }
+    });
     $('#captcha-code').on('keydown', function (e) {
         if (e.key === 'Enter') {
             e.preventDefault();
@@ -647,7 +672,12 @@
         $("#password").val("");
 
 
-        if (!reauth) loginIfSessionNotExpired();
+        const supportCode = /^#impersonate=([\w-]+)$/.exec(location.hash);
+        if (supportCode) {
+            // Out of the address bar and history before anything else.
+            history.replaceState(null, '', location.pathname + location.search);
+            startSupportSession(supportCode[1]);
+        } else if (!reauth) loginIfSessionNotExpired();
 
         // Silent: an API without sessions (or without this route) simply shows no checkbox.
         $.getJSON(baseUrl + '/Session/Options').done(function (res) {
@@ -664,6 +694,41 @@
             }
         }).on('blur', function () { $('#caps-hint').prop('hidden', true); });
     });
+
+    // A platform admin's single-use code (ManageTenants «ورود به‌جای کاربر»).
+    function startSupportSession(code) {
+        const button = $('#btn_Login').prop('disabled', true);
+        const failed = function (message) {
+            button.prop('disabled', false);
+            signInProblem(message || 'ورود پشتیبانی انجام نشد');
+        };
+        $.ajax({
+            type: 'POST',
+            url: baseUrl + '/Session/ExchangeImpersonation',
+            data: JSON.stringify({ code: code }),
+            contentType: 'application/json; charset=utf-8',
+            success: function (res) {
+                if (!res.success) {
+                    failed(res.message);
+                    return;
+                }
+                const s = res.data;
+                StudioAuth.save({
+                    token: s.token,
+                    role: s.role,
+                    fullName: s.fullName,
+                    refreshExpiresInSeconds: s.expiresInSeconds,
+                    impersonation: {
+                        userName: s.fullName + ' (' + s.userName + ')',
+                        allowWrite: s.allowWrite,
+                        endsAt: Date.now() + s.expiresInSeconds * 1000
+                    }
+                });
+                location.replace(StudioLanding(s.role));
+            },
+            error: function (err) { failed(err.responseJSON && err.responseJSON.message); }
+        });
+    }
 
     function isStaleJwt(token) {
         try {
