@@ -5,7 +5,7 @@ if(!overlay)return;
 const form=$('staffPasswordForm'),password=$('staffPassword'),confirmation=$('staffPasswordConfirm'),show=$('staffPasswordShow'),save=$('staffPasswordSave');
 // No look-alike characters (0/O, 1/l/I), so the password is easy to read out to the person.
 const ALPHABET='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-let tenant=null,selected=null,seq=0,saving=false,twoFactor=false,impersonation=false;
+let mode='password',tenant=null,selected=null,seq=0,saving=false,twoFactor=false,impersonation=false;
 const supportForm=$('supportForm'),reason=$('supportReason'),roleSelect=$('supportRole'),allowWrite=$('supportWrite');
 let supportUser=null;
 
@@ -22,24 +22,27 @@ function render(users){
     const tr=document.createElement('tr');
     const name=element('div','');name.append(element('b','',fullName(user)));
     if(!user.active)name.append(' ',element('span','crm-pill crm-pill--grey','غیرفعال'));
-    const button=element('button','crm-button crm-button--soft crm-button--sm','تغییر رمز');
-    button.type='button';
-    if(user.userName){button.addEventListener('click',()=>{if(!saving)select(user)})}
-    else{button.disabled=true;button.title='بدون نام کاربری'}
-    const actions=element('div','');actions.append(button);
-    if(impersonation&&user.userName&&user.active&&(user.userRoles||[]).length){
-      const enter=element('button','crm-button crm-button--primary crm-button--sm','ورود به‌جای کاربر');
-      enter.type='button';
-      enter.addEventListener('click',()=>{if(!saving)selectSupport(user)});
-      actions.append(' ',enter);
-    }
+    const canEnter=impersonation&&user.userName&&user.active&&(user.userRoles||[]).length;
+    const passButton=element('button','crm-button crm-button--sm','تغییر رمز');
+    passButton.type='button';
+    if(user.userName){passButton.addEventListener('click',()=>{if(!saving)select(user)})}
+    else{passButton.disabled=true;passButton.title='بدون نام کاربری'}
+    const enter=element('button','crm-button crm-button--sm','ورود به‌جای کاربر');
+    enter.type='button';
+    enter.addEventListener('click',()=>{if(!saving)selectSupport(user)});
+    // The action the admin came for is the filled button and comes first.
+    const supportFirst=mode==='support'&&canEnter;
+    passButton.className+=supportFirst?' crm-button--outline':' crm-button--primary';
+    enter.className+=supportFirst?' crm-button--primary':' crm-button--outline';
+    const buttons=supportFirst?[enter,passButton]:canEnter?[passButton,enter]:[passButton];
     if(twoFactor&&user.userName){
       // For a studio whose Admin lost the phone and has no backup code.
-      const reset=element('button','crm-button crm-button--soft crm-button--sm','بازنشانی ورود دومرحله‌ای');
+      const reset=element('button','crm-button crm-button--outline crm-button--sm','بازنشانی ورود دومرحله‌ای');
       reset.type='button';
       reset.addEventListener('click',()=>resetTwoFactor(user,reset));
-      actions.append(' ',reset);
+      buttons.push(reset);
     }
+    const actions=element('div','crm-cell-actions');actions.append(...buttons);
     tr.append(cell('نام',name),cell('نام کاربری',ltr(user.userName)),cell('موبایل',ltr(user.mobile)),cell('سمت',element('span','',(user.roles||[]).join('، ')||'—')),cell('عملیات',actions));
     return tr;
   }));
@@ -102,11 +105,14 @@ function generate(){
   setVisible(true);
 }
 
-async function open(row){
+async function open(row,openMode){
   if(!row||saving)return;
+  mode=openMode==='support'?'support':'password';
   const current=++seq;
   tenant=row;clearSelection();clearSupport();status('');
   C.text('staffTenantName',row.businessName||row.fullName||'—');
+  C.text('staffEyebrow',mode==='support'?'ورود به پنل مشتری':'رمز پرسنل');
+  C.text('staffHint',mode==='support'?'کاربری را که می‌خواهید جای او وارد شوید انتخاب کنید. هر ورود با دلیل و نام شما ثبت می‌شود.':'برای تغییر رمز، یکی از پرسنل را انتخاب کنید.');
   emptyRow('در حال دریافت فهرست پرسنل…');
   overlay.hidden=false;document.body.style.overflow='hidden';
   try{

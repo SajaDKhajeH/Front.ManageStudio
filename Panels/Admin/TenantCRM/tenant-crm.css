@@ -7,3 +7,24 @@
 @media(max-width:355px){.crm-stat-grid{gap:7px}.crm-button{font-size:11px;padding:8px}.crm-top-actions{flex-direction:column;align-items:stretch}.crm-top-actions .crm-button{width:100%}}
 
 .crm-alert[hidden]{display:none}
+
+/* Row "more" menu, staff modal and form cards */
+.crm-more{width:34px;height:34px;min-height:34px;padding:0;font-size:18px;line-height:1;border:1px solid #dce5f3;border-radius:9px;background:#fff;color:#385174;display:inline-flex;align-items:center;justify-content:center}
+.crm-more:hover,.crm-more[aria-expanded="true"]{background:#eef3ff;border-color:#c9d6f5}
+.crm-menu{position:fixed;z-index:400;min-width:190px;background:#fff;border:1px solid #e1e8f4;border-radius:12px;box-shadow:0 14px 36px rgba(26,45,84,.16);padding:6px;display:flex;flex-direction:column;gap:2px}
+.crm-menu[hidden]{display:none}
+.crm-menu button{border:0;background:transparent;text-align:right;padding:9px 12px;border-radius:8px;font-size:12px;font-weight:700;color:#253756}
+.crm-menu button:hover,.crm-menu button:focus-visible{background:#eef3ff;color:#2446c0;outline:0}
+.crm-modal--wide{width:min(100%,820px)}
+.crm-form-card{background:#f7f9fe;border:1px solid #e1e8f4;border-radius:14px;padding:14px;margin-bottom:14px}
+.crm-form-card .crm-cell-strong{margin:0 0 10px}
+.crm-check{display:flex;gap:9px;align-items:flex-start;margin-top:12px;font-size:12px;cursor:pointer}
+.crm-check input{margin-top:5px}
+.crm-check small{display:block;color:#8b98aa;font-size:11px}
+.crm-check--warn{background:#fff9ed;border:1px solid #f3e1b8;border-radius:10px;padding:9px 12px}
+
+.crm-button--logout{background:#e5484d26;border-color:#ff8a8f66;color:#ffd9db!important}
+.crm-button--logout:hover:not(:disabled){background:#e5484d;border-color:#e5484d;color:#fff!important}
+
+.crm-table a.crm-link{color:#2854cd;font-weight:700;display:inline-block;unicode-bidi:isolate}
+.crm-table a.crm-link:hover{text-decoration:underline}
