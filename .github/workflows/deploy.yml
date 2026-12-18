@@ -53,6 +53,7 @@ jobs:
       # "system is updating" page (HTTP 503) while files are replaced; the page polls and reloads itself when the site is back.
       # Own state-name: with the shared default state this step would "sync" the server to a folder holding only app_offline.htm.
       - name: Take site offline (maintenance page)
+        continue-on-error: true   # the maintenance page is a nicety: a flaky FTP upload here must never block the real deploy
         uses: SamKirkland/FTP-Deploy-Action@4.3.3
         with:
           server:   ${{ vars.FTP_SERVER }}
@@ -116,7 +117,8 @@ jobs:
             bin/WebGrease.dll
 
       - name: Bring site back online
-        if: always()   # never leave the maintenance page up after a failed deploy
+        if: always()
+        continue-on-error: true   # never leave the maintenance page up after a failed deploy
         uses: SamKirkland/FTP-Deploy-Action@4.3.3
         with:
           server:   ${{ vars.FTP_SERVER }}
