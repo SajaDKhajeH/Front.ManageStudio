@@ -1201,6 +1201,11 @@ function addVideo(cid) {
         return;
     }
 
+    if (!ed) {
+        ProjectForm.fail([[elEditor, 'تدوینگر را انتخاب کنید']]);
+        return;
+    }
+
     const time = projectTimes.find(t => t.clientId === cid);
     if (!time) return;
 
