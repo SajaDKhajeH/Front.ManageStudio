@@ -19,6 +19,7 @@
                 credentials: 'omit'
             });
         } catch (_) {
+            window.dispatchEvent(new CustomEvent('studio:maintenance-suspect')); // studio-maintenance-v1.js decides whether the API is really down
             fail('ارتباط با سامانه برقرار نشد. اتصال اینترنت و آدرس سرویس را بررسی کنید.');
             return;
         }

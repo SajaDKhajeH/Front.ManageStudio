@@ -60,6 +60,7 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="./assets/css/studio-v3/studio-maintenance.css?v=<%=Constants.Version%>" />
 </head>
 <body id="kt_body" class="bg-body">
     <div class="auth-page">
@@ -240,6 +241,7 @@
     <script src="assets/js/studio-v3/auth-password-v3.js?v=<%=Constants.Version%>"></script>
     <script src="assets/js/studio-v3/auth-landing-v3.js?v=<%=Constants.Version%>"></script>
     <script src="assets/js/scripts.bundle.js"></script>
+    <script src="./assets/js/studio-v3/studio-maintenance-v1.js?v=<%=Constants.Version%>"></script>
     <script src="assets/js/custom/authentication/forgot-password.config.js?v=<%=Constants.Version%>"></script>
     <script src="assets/js/custom/authentication/forgot-password.js?v=<%=Constants.Version%>"></script>
 </body>

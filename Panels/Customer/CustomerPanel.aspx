@@ -7,6 +7,7 @@
     <meta name="theme-color" content="#f5f7fb" />
     <title>پنل مشتری | استودیو</title>
     <link rel="stylesheet" href="../../assets/css/customer/customer-dashboard.css?v=1" />
+    <link rel="stylesheet" href="../../assets/css/studio-v3/studio-maintenance.css?v=<%=Constants.Version%>" />
 </head>
 <body>
     <main id="customerDashboard" class="cp-dashboard">
@@ -30,6 +31,7 @@
     </main>
     <script>window.customerApiBaseUrl = '<%=Constants.BaseApiUrl%>';</script>
     <script src="../../assets/js/studio-storage.js?v=1"></script>
-    <script src="../../assets/js/customer/customer-dashboard.js?v=2"></script>
+    <script src="../../assets/js/customer/customer-dashboard.js?v=3"></script>
+    <script src="../../assets/js/studio-v3/studio-maintenance-v1.js?v=<%=Constants.Version%>"></script>
 </body>
 </html>

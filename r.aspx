@@ -4,6 +4,7 @@
 <html id="html" xmlns="http://www.w3.org/1999/xhtml">
 <head runat="server">
     <link href="/assets/css/progress.threedot.css" rel="stylesheet" />
+    <link rel="stylesheet" href="/assets/css/studio-v3/studio-maintenance.css?v=<%=Constants.Version%>" />
     <script src="/assets/plugins/global/plugins.bundle.js"></script>
     <title>مدیریت آتلیه</title>
 
@@ -248,6 +249,7 @@
 <script src="/assets/js/safe-redirect.js?v=1"></script>
 <script src="/assets/js/studio-storage.js?v=<%=Constants.Version%>"></script>
 <script src="/assets/js/public-api.js?v=1"></script>
+<script src="/assets/js/studio-v3/studio-maintenance-v1.js?v=<%=Constants.Version%>"></script>
 
 <script>
     function showProgress() {

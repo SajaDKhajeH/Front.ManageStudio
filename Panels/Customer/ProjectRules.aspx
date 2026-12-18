@@ -5,6 +5,7 @@
 <head runat="server">
     <link href="/assets/css/progress.threedot.css" rel="stylesheet" />
     <link href="styles/project-rules.css" rel="stylesheet" />
+    <link rel="stylesheet" href="/assets/css/studio-v3/studio-maintenance.css?v=<%=Constants.Version%>" />
     <script src="/assets/plugins/global/plugins.dark.bundle.js"></script>
     <title>قوانین پروژه</title>
 
@@ -121,6 +122,7 @@
 
 
 <script src="/assets/js/jquery-3.6.0.min.js"></script>
+<script src="/assets/js/studio-v3/studio-maintenance-v1.js?v=<%=Constants.Version%>"></script>
 
 <script>
 function showProgress() {
