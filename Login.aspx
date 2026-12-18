@@ -628,7 +628,7 @@
         }
         if (enrollReminder !== null && enrollReminder === $('#username').val() && role !== 'SystemAdmin') {
             // Read once by account-2fa-coach-v3.js; the hash opens the «امنیت حساب» tab.
-            try { sessionStorage.setItem('studio-2fa-enroll', '1'); } catch (e) { /* storage unavailable */ }
+            try { sessionStorage.setItem('studio-2fa-enroll', '1'); sessionStorage.setItem('studio-2fa-no-release-modal', '1'); } catch (e) { /* storage unavailable */ }
             location.href = 'PersonnelProfile.aspx#security';
             return;
         }

@@ -15,6 +15,10 @@
     var PER_GROUP = 3;
     var dot = document.getElementById('releaseNotesDot');
     var latest = null;
+    // Login.aspx sets this when it sends the user to the two-factor set-up on PersonnelProfile.aspx: no popup on that arrival.
+    var NO_MODAL = 'studio-2fa-no-release-modal';
+    var skipModal = read('sessionStorage', NO_MODAL) === '1';
+    if (skipModal) remove('sessionStorage', NO_MODAL);
 
     function noop() { }
     // Storage may be unavailable (private mode); everything here is cosmetic, so failures are ignored.
@@ -145,7 +149,7 @@
     }
 
     function modalWanted() {
-        return modalEnabled() && !!latest && read('localStorage', SEEN) !== latest && read('sessionStorage', SNOOZE) !== latest;
+        return !skipModal && modalEnabled() && !!latest && read('localStorage', SEEN) !== latest && read('sessionStorage', SNOOZE) !== latest;
     }
 
     function fetchLatest(wantModal) {
