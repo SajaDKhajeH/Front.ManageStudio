@@ -260,6 +260,8 @@
             form.reset();
             dialog.close();
             toastr.success('کد پیگیری: ' + res.data.code, 'گزارش شما ثبت شد', { timeOut: 10000 });
+            // Lets a page that lists reports (MyReports.aspx) show the new one without a manual reload.
+            w.dispatchEvent(new CustomEvent('studio:support-created', { detail: res.data }));
         }
 
         // The typed text stays in the form whatever happens.

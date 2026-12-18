@@ -229,6 +229,12 @@
         load();
     });
 
+    // A report filed from the support dialog while this page is open: refresh the list from the first page.
+    window.addEventListener('studio:support-created', function () {
+        state.pageIndex = 0;
+        load();
+    });
+
     byId('mrTabs').hidden = !isAdmin;
     document.addEventListener('DOMContentLoaded', function () { document.title = 'گزارش‌های من'; });
     load();
