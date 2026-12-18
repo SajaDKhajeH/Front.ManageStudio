@@ -1,0 +1,103 @@
+/*
+ * Studio theme (light / dark) — hand-written part.
+ *  - Metronic's own dark look comes from swapping style.bundle.rtl.css / plugins.bundle.rtl.css for the *.dark.* files
+ *    (see the bootstrap script at the top of MasPage.Master and assets/js/studio-v3/studio-theme-v1.js).
+ *  - The per-page colours are remapped by studio-dark.generated.css (built by tools/build-dark-theme.js).
+ *  - This file holds the tokens new pages should use (var(--st-*)) and the dark fixes the generator cannot infer.
+ */
+:root {
+  --st-canvas: #f5f7fb;
+  --st-surface: #ffffff;
+  --st-surface-2: #f0f4fa;
+  --st-border: #e2e8f3;
+  --st-ink: #1b2c4d;
+  --st-muted: #8290aa;
+  --st-primary: #465bdd;
+  --st-primary-soft: #eef1ff;
+  --st-success: #14956f;
+  --st-danger: #dc4760;
+  --st-warning: #c98512;
+  --st-shadow: 0 5px 20px rgba(27, 49, 88, .045);
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --st-canvas: #11141d;
+  --st-surface: #202532;
+  --st-surface-2: #1a1f2b;
+  --st-border: #2c3542;
+  --st-ink: #e3e8f2;
+  --st-muted: #9aa6bf;
+  --st-primary: #8c9cff;
+  --st-primary-soft: #1e2542;
+  --st-success: #4fd6a8;
+  --st-danger: #ff7b90;
+  --st-warning: #e8b04f;
+  --st-shadow: 0 5px 20px rgba(0, 0, 0, .35);
+}
+
+/* ---- canvas ---- */
+html[data-theme="dark"] body,
+html[data-theme="dark"] .wrapper,
+html[data-theme="dark"] #kt_content,
+html[data-theme="dark"] #kt_wrapper {
+  background-color: var(--st-canvas);
+  color: var(--st-ink);
+}
+html[data-theme="dark"] #kt_header {
+  background-color: var(--st-surface);
+  border-bottom: 1px solid var(--st-border);
+  box-shadow: none;
+}
+html[data-theme="dark"] .footer { background-color: var(--st-surface); }
+html[data-theme="dark"] hr { border-color: var(--st-border); opacity: 1; }
+html[data-theme="dark"] ::placeholder { color: #7683a0; opacity: 1; }
+html[data-theme="dark"] input:-webkit-autofill {
+  -webkit-text-fill-color: var(--st-ink);
+  box-shadow: 0 0 0 40px var(--st-surface) inset;
+}
+html[data-theme="dark"] ::-webkit-scrollbar-thumb { background: #3a4558; border-radius: 8px; }
+html[data-theme="dark"] ::-webkit-scrollbar-track { background: transparent; }
+
+/* ---- header theme toggle ---- */
+.studio-theme-toggle .studio-theme-sun { display: none; }
+html[data-theme="dark"] .studio-theme-toggle .studio-theme-sun { display: inline-block; }
+html[data-theme="dark"] .studio-theme-toggle .studio-theme-moon { display: none; }
+.studio-theme-toggle svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+html[data-theme="dark"] #kt_header .studio-hbtn { color: #aab5cc; }
+html[data-theme="dark"] #kt_header .studio-hbtn:hover,
+html[data-theme="dark"] #kt_header .studio-hbtn:focus-visible,
+html[data-theme="dark"] #kt_header .studio-hbtn.show { background: var(--st-primary-soft); border-color: #2d3a66; color: var(--st-primary); }
+
+/* ---- third-party widgets ---- */
+html[data-theme="dark"] .swal2-popup { background: var(--st-surface); color: var(--st-ink); }
+html[data-theme="dark"] .swal2-title,
+html[data-theme="dark"] .swal2-html-container { color: var(--st-ink); }
+html[data-theme="dark"] .swal2-input,
+html[data-theme="dark"] .swal2-textarea,
+html[data-theme="dark"] .swal2-select { background: var(--st-surface-2); color: var(--st-ink); border-color: var(--st-border); }
+html[data-theme="dark"] .datepicker-plot-area,
+html[data-theme="dark"] .datepicker-plot-area .datepicker-day-view .table-days td span,
+html[data-theme="dark"] .datepicker-plot-area .datepicker-navigator,
+html[data-theme="dark"] .datepicker-plot-area .datepicker-header { background: var(--st-surface); color: var(--st-ink); border-color: var(--st-border); }
+html[data-theme="dark"] .datepicker-plot-area .datepicker-day-view .table-days td span:hover,
+html[data-theme="dark"] .datepicker-plot-area .datepicker-navigator .pwt-btn:hover { background: var(--st-primary-soft); }
+html[data-theme="dark"] .datepicker-plot-area .datepicker-day-view .table-days td.selected span { background: #465bdd; color: #fff; }
+html[data-theme="dark"] .datepicker-plot-area .datepicker-day-view .table-days td.disabled span,
+html[data-theme="dark"] .datepicker-plot-area .datepicker-day-view .table-days td.other-month span { color: #5d6a85; }
+html[data-theme="dark"] .select2-container--bootstrap5 .select2-selection,
+html[data-theme="dark"] .select2-dropdown { background: var(--st-surface-2); border-color: var(--st-border); color: var(--st-ink); }
+html[data-theme="dark"] .select2-container--bootstrap5 .select2-selection__rendered,
+html[data-theme="dark"] .select2-results__option { color: var(--st-ink); }
+html[data-theme="dark"] .select2-results__option--highlighted { background: var(--st-primary-soft) !important; color: var(--st-primary) !important; }
+html[data-theme="dark"] .fc, html[data-theme="dark"] .fc-theme-standard td,
+html[data-theme="dark"] .fc-theme-standard th, html[data-theme="dark"] .fc-theme-standard .fc-scrollgrid { border-color: var(--st-border); }
+html[data-theme="dark"] .fc .fc-col-header-cell, html[data-theme="dark"] .fc .fc-daygrid-day { background: transparent; }
+html[data-theme="dark"] .fc .fc-daygrid-day-number, html[data-theme="dark"] .fc .fc-col-header-cell-cushion { color: var(--st-ink); }
+
+/* ---- images that are drawn dark-on-transparent ---- */
+html[data-theme="dark"] .studio-invert-dark { filter: invert(1) hue-rotate(180deg); }
+
+/* ---- printing is always light ---- */
+@media print {
+  html[data-theme="dark"] { color-scheme: light; }
+}

@@ -156,6 +156,12 @@ After any change that studio staff can see, add a draft release note as a migrat
 
 ## Theme & UI Conventions (derived from existing code — build new pages from this, don't re-inspect)
 
+**Light / dark theme (staff pages, added 2026-12-18).** Default is light; the header button (`#studioThemeToggle`) stores `localStorage['studio-theme']`.
+`MasPage.Master` sets `<html data-theme>` in a blocking script and writes the light or dark Metronic bundles (`style[.dark].bundle.rtl.css`, `plugins[.dark].bundle.rtl.css`); `assets/js/studio-v3/studio-theme-v1.js` swaps them at runtime.
+- New CSS should use the `--st-*` tokens from `assets/css/studio-v3/studio-theme.css` (surface, border, ink, muted, primary, …) instead of new hard-coded hex values.
+- Existing per-page hex colours are remapped for dark by `assets/css/studio-v3/studio-dark.generated.css`, **generated** by `node tools/build-dark-theme.js` from every app stylesheet and the `<style>` blocks of the staff pages. Never edit it by hand: after changing any of those sources, re-run the script and bump `Constants.Version`. Hand-written dark fixes go in `studio-theme.css`.
+- Colours set in inline `style="…"` attributes or built in JS are not covered; use a class or a token. `Login.aspx`, `r.aspx`, `PayResult.aspx` and `Panels/Customer/*` stay light on purpose; print is always light.
+
 **Reference implementation: `QueueSMS.aspx` + `assets/css/studio-v3/queue-sms-v3.css` + `assets/js/studio-v3/queue-sms-v3.js`; newest example: `LoginAuditLogs.aspx` + `assets/css/studio-v3/login-audit-v3.css` + `assets/js/studio-v3/login-audit-v3.js` (adds KPI cards, bar lists, a CSS chart).**
 Other filter+grid pages to copy from: `ManageCheque.aspx` (`f2-*` shared system), `FactorPaids.aspx`, `ManageTracking.aspx`. Report/KPI precedent: `assets/css/studio-v3/studio-reports-v1.css` (`.sr-kpi*`).
 
