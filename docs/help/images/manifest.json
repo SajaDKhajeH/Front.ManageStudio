@@ -1,0 +1,795 @@
+{
+ "addeditproject": {
+  "images": [
+   {
+    "file": "addeditproject-1.jpg",
+    "kind": "overview",
+    "steps": [
+     0,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   }
+  ]
+ },
+ "alertcenter": {
+  "images": [
+   {
+    "file": "alertcenter-1.jpg",
+    "kind": "overview",
+    "steps": [
+     0
+    ]
+   }
+  ]
+ },
+ "alertsettings": {
+  "images": [
+   {
+    "file": "alertsettings-1.jpg",
+    "kind": "overview",
+    "steps": [
+     0
+    ]
+   }
+  ]
+ },
+ "basicdata": {
+  "images": [
+   {
+    "file": "basicdata-1.jpg",
+    "kind": "overview",
+    "steps": [
+     0,
+     1,
+     2,
+     4
+    ]
+   }
+  ]
+ },
+ "commissioncalculation": {
+  "images": [
+   {
+    "file": "commissioncalculation-1.jpg",
+    "kind": "overview",
+    "steps": [
+     0
+    ]
+   }
+  ]
+ },
+ "commissionrules": {
+  "images": [
+   {
+    "file": "commissionrules-1.jpg",
+    "kind": "overview",
+    "steps": [
+     0
+    ]
+   }
+  ]
+ },
+ "commissionsettlements": {
+  "images": [
+   {
+    "file": "commissionsettlements-1.jpg",
+    "kind": "overview",
+    "steps": [
+     0
+    ]
+   }
+  ]
+ },
+ "contracttemplateeditor": {
+  "images": [
+   {
+    "file": "contracttemplateeditor-1.jpg",
+    "kind": "overview",
+    "steps": [
+     0,
+     1
+    ]
+   }
+  ]
+ },
+ "cost": {
+  "images": [
+   {
+    "file": "cost-1.jpg",
+    "kind": "overview",
+    "steps": [
+     0,
+     1,
+     2,
+     3
+    ]
+   }
+  ]
+ },
+ "customerbalances": {
+  "images": [
+   {
+    "file": "customerbalances-1.jpg",
+    "kind": "overview",
+    "steps": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ]
+   }
+  ]
+ },
+ "customerpanel": {
+  "images": [
+   {
+    "file": "customerpanel-1.jpg",
+    "kind": "overview",
+    "steps": [
+     0,
+     1
+    ]
+   }
+  ]
+ },
+ "customerprofile": {
+  "images": [
+   {
+    "file": "customerprofile-1.jpg",
+    "kind": "overview",
+    "steps": [
+     0
+    ]
+   }
+  ]
+ },
+ "dashboard": {
+  "images": [
+   {
+    "file": "dashboard-1.jpg",
+    "kind": "overview",
+    "steps": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   }
+  ]
+ },
+ "designerprocessalbum": {
+  "images": [
+   {
+    "file": "designerprocessalbum-1.jpg",
+    "kind": "overview",
+    "steps": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ]
+   }
+  ]
+ },
+ "designerprocessphoto": {
+  "images": [
+   {
+    "file": "designerprocessphoto-1.jpg",
+    "kind": "overview",
+    "steps": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ]
+   }
+  ]
+ },
+ "editorprocessvideo": {
+  "images": [
+   {
+    "file": "editorprocessvideo-1.jpg",
+    "kind": "overview",
+    "steps": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ]
+   }
+  ]
+ },
+ "factorpaids": {
+  "images": [
+   {
+    "file": "factorpaids-1.jpg",
+    "kind": "overview",
+    "steps": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ]
+   }
+  ]
+ },
+ "family": {
+  "images": [
+   {
+    "file": "family-1.jpg",
+    "kind": "overview",
+    "steps": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   }
+  ]
+ },
+ "follow": {
+  "images": [
+   {
+    "file": "follow-1.jpg",
+    "kind": "overview",
+    "steps": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ]
+   }
+  ]
+ },
+ "help": {
+  "images": [
+   {
+    "file": "help-1.jpg",
+    "kind": "overview",
+    "steps": [
+     0,
+     1
+    ]
+   }
+  ]
+ },
+ "helpadmin": {
+  "images": [
+   {
+    "file": "helpadmin-1.jpg",
+    "kind": "overview",
+    "steps": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ]
+   }
+  ]
+ },
+ "invoicetemplateeditor": {
+  "images": [
+   {
+    "file": "invoicetemplateeditor-1.jpg",
+    "kind": "overview",
+    "steps": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ]
+   }
+  ]
+ },
+ "loginauditlogs": {
+  "images": [
+   {
+    "file": "loginauditlogs-1.jpg",
+    "kind": "overview",
+    "steps": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ]
+   }
+  ]
+ },
+ "loyaltycampaigns": {
+  "images": [
+   {
+    "file": "loyaltycampaigns-1.jpg",
+    "kind": "overview",
+    "steps": [
+     0,
+     1
+    ]
+   }
+  ]
+ },
+ "loyaltydashboard": {
+  "images": [
+   {
+    "file": "loyaltydashboard-1.jpg",
+    "kind": "overview",
+    "steps": [
+     0,
+     1
+    ]
+   }
+  ]
+ },
+ "loyaltyguide": {
+  "images": [
+   {
+    "file": "loyaltyguide-1.jpg",
+    "kind": "overview",
+    "steps": [
+     0
+    ]
+   }
+  ]
+ },
+ "loyaltymembers": {
+  "images": [
+   {
+    "file": "loyaltymembers-1.jpg",
+    "kind": "overview",
+    "steps": [
+     0,
+     1
+    ]
+   }
+  ]
+ },
+ "loyaltyreferrals": {
+  "images": [
+   {
+    "file": "loyaltyreferrals-1.jpg",
+    "kind": "overview",
+    "steps": []
+   }
+  ]
+ },
+ "loyaltysettings": {
+  "images": [
+   {
+    "file": "loyaltysettings-1.jpg",
+    "kind": "overview",
+    "steps": [
+     0,
+     1,
+     2
+    ]
+   }
+  ]
+ },
+ "loyaltytransactions": {
+  "images": [
+   {
+    "file": "loyaltytransactions-1.jpg",
+    "kind": "overview",
+    "steps": [
+     0,
+     1,
+     2,
+     3
+    ]
+   }
+  ]
+ },
+ "managecheque": {
+  "images": [
+   {
+    "file": "managecheque-1.jpg",
+    "kind": "overview",
+    "steps": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   }
+  ]
+ },
+ "manageinvoice": {
+  "images": [
+   {
+    "file": "manageinvoice-1.jpg",
+    "kind": "overview",
+    "steps": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ]
+   }
+  ]
+ },
+ "managementreports": {
+  "images": [
+   {
+    "file": "managementreports-1.jpg",
+    "kind": "overview",
+    "steps": [
+     0,
+     1,
+     2,
+     3
+    ]
+   }
+  ]
+ },
+ "manageproject": {
+  "images": [
+   {
+    "file": "manageproject-1.jpg",
+    "kind": "overview",
+    "steps": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ]
+   }
+  ]
+ },
+ "managetenants": {
+  "images": [
+   {
+    "file": "managetenants-1.jpg",
+    "kind": "overview",
+    "steps": [
+     0,
+     1,
+     2,
+     3
+    ]
+   }
+  ]
+ },
+ "managetracking": {
+  "images": [
+   {
+    "file": "managetracking-1.jpg",
+    "kind": "overview",
+    "steps": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   }
+  ]
+ },
+ "myreports": {
+  "images": [
+   {
+    "file": "myreports-1.jpg",
+    "kind": "overview",
+    "steps": [
+     0
+    ]
+   }
+  ]
+ },
+ "newtenant": {
+  "images": [
+   {
+    "file": "newtenant-1.jpg",
+    "kind": "overview",
+    "steps": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ]
+   }
+  ]
+ },
+ "personnel": {
+  "images": [
+   {
+    "file": "personnel-1.jpg",
+    "kind": "overview",
+    "steps": [
+     0,
+     1,
+     2
+    ]
+   }
+  ]
+ },
+ "personnelperformance": {
+  "images": [
+   {
+    "file": "personnelperformance-1.jpg",
+    "kind": "overview",
+    "steps": [
+     0
+    ]
+   }
+  ]
+ },
+ "personnelprofile": {
+  "images": [
+   {
+    "file": "personnelprofile-1.jpg",
+    "kind": "overview",
+    "steps": [
+     0
+    ]
+   }
+  ]
+ },
+ "process_of_preparing_photos": {
+  "images": [
+   {
+    "file": "process_of_preparing_photos-1.jpg",
+    "kind": "overview",
+    "steps": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ]
+   }
+  ]
+ },
+ "products": {
+  "images": [
+   {
+    "file": "products-1.jpg",
+    "kind": "overview",
+    "steps": [
+     0,
+     1,
+     2
+    ]
+   }
+  ]
+ },
+ "projectrules": {
+  "images": [
+   {
+    "file": "projectrules-1.jpg",
+    "kind": "overview",
+    "steps": [
+     0,
+     2
+    ]
+   }
+  ]
+ },
+ "queuesms": {
+  "images": [
+   {
+    "file": "queuesms-1.jpg",
+    "kind": "overview",
+    "steps": [
+     0,
+     1,
+     2,
+     3
+    ]
+   }
+  ]
+ },
+ "releasenotes": {
+  "images": [
+   {
+    "file": "releasenotes-1.jpg",
+    "kind": "overview",
+    "steps": [
+     0,
+     1,
+     2
+    ]
+   }
+  ]
+ },
+ "releasenotesadmin": {
+  "images": [
+   {
+    "file": "releasenotesadmin-1.jpg",
+    "kind": "overview",
+    "steps": [
+     0,
+     1
+    ]
+   }
+  ]
+ },
+ "sendsms": {
+  "images": [
+   {
+    "file": "sendsms-1.jpg",
+    "kind": "overview",
+    "steps": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ]
+   }
+  ]
+ },
+ "sentsms": {
+  "images": [
+   {
+    "file": "sentsms-1.jpg",
+    "kind": "overview",
+    "steps": [
+     0,
+     1,
+     2,
+     3
+    ]
+   }
+  ]
+ },
+ "settings": {
+  "images": [
+   {
+    "file": "settings-1.jpg",
+    "kind": "overview",
+    "steps": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   }
+  ]
+ },
+ "supporttickets": {
+  "images": [
+   {
+    "file": "supporttickets-1.jpg",
+    "kind": "overview",
+    "steps": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ]
+   }
+  ]
+ },
+ "surveydashboard": {
+  "images": [
+   {
+    "file": "surveydashboard-1.jpg",
+    "kind": "overview",
+    "steps": [
+     0
+    ]
+   }
+  ]
+ },
+ "surveyguide": {
+  "images": [
+   {
+    "file": "surveyguide-1.jpg",
+    "kind": "overview",
+    "steps": [
+     0
+    ]
+   }
+  ]
+ },
+ "surveyreports": {
+  "images": [
+   {
+    "file": "surveyreports-1.jpg",
+    "kind": "overview",
+    "steps": [
+     0
+    ]
+   }
+  ]
+ },
+ "surveyresponses": {
+  "images": [
+   {
+    "file": "surveyresponses-1.jpg",
+    "kind": "overview",
+    "steps": [
+     0
+    ]
+   }
+  ]
+ },
+ "surveyrules": {
+  "images": [
+   {
+    "file": "surveyrules-1.jpg",
+    "kind": "overview",
+    "steps": [
+     0
+    ]
+   }
+  ]
+ },
+ "surveysettings": {
+  "images": [
+   {
+    "file": "surveysettings-1.jpg",
+    "kind": "overview",
+    "steps": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ]
+   }
+  ]
+ },
+ "surveytemplates": {
+  "images": [
+   {
+    "file": "surveytemplates-1.jpg",
+    "kind": "overview",
+    "steps": [
+     0
+    ]
+   }
+  ]
+ },
+ "tenantclub": {
+  "images": [
+   {
+    "file": "tenantclub-1.jpg",
+    "kind": "overview",
+    "steps": [
+     0
+    ]
+   }
+  ]
+ }
+}
