@@ -16,7 +16,7 @@ module.exports = {
     { t: 'bd-add', sel: '#bdv3AddButton', title: 'افزودن اطلاعات', html: p('مورد تازه به فهرست انتخاب‌شده اضافه کنید.') },
     { t: 'bd-type-filter', sel: '#filter_typeId', title: 'نوع اطلاعات پایه', html: p('ابتدا نوع فهرست را انتخاب کنید (نوع پروژه، تگ، …).') },
     { t: 'bd-search', sel: '#filterInput', title: 'جستجو در عنوان', html: p('عنوان را بنویسید.') },
-    { t: 'bd-empty', sel: '#bdv3-empty', title: 'وضعیت خالی', html: p('اگر موردی نبود این پیام می‌آید؛ «افزودن اطلاعات» را بزنید.') },
+    { t: 'bd-empty', sel: '#bdv3-empty', dyn: true, title: 'وضعیت خالی', html: p('اگر موردی نبود این پیام می‌آید؛ «افزودن اطلاعات» را بزنید.') },
     { t: 'bd-page-size', sel: '#s_pageSize', title: 'تعداد نمایش', html: p('تعداد ردیف هر صفحه.') }
   ],
   examples: [{ title: 'تعریف نوع پروژهٔ «عکاسی کودک»', html: p('خدمات تازه‌ای شروع کرده‌اید.'), values: [{ field: 'نوع اطلاعات', value: 'نوع پروژه' }, { field: 'عنوان', value: 'عکاسی کودک' }, { field: 'اولویت نمایش', value: '2' }, { field: 'وضعیت', value: 'فعال' }], result: 'در ثبت پروژه و نوبت‌دهی این نوع قابل انتخاب می‌شود.' }],

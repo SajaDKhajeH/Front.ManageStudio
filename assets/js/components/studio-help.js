@@ -189,7 +189,13 @@
         if (!name) return null;
         var list = document.querySelectorAll('[data-help-target]');
         for (var i = 0; i < list.length; i++) {
-            if (list[i].getAttribute('data-help-target') === name) { var r = list[i].getBoundingClientRect(); if (r.width > 0 && r.height > 0) return list[i]; }
+            if (list[i].getAttribute('data-help-target') === name) {
+                var el = list[i], r = el.getBoundingClientRect();
+                if (r.width > 0 && r.height > 0) return el;
+                /* select2 hides the real <select>; point at its visible container instead */
+                var sib = el.nextElementSibling;
+                if (sib && /select2-container/.test(sib.className || '')) { r = sib.getBoundingClientRect(); if (r.width > 0 && r.height > 0) return sib; }
+            }
         }
         return null;
     }

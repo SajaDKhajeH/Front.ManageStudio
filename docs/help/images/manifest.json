@@ -6,6 +6,7 @@
     "kind": "overview",
     "steps": [
      0,
+     1,
      2,
      3,
      4,
@@ -49,6 +50,14 @@
      2,
      4
     ]
+   },
+   {
+    "file": "basicdata-2.jpg",
+    "kind": "extra",
+    "id": "empty",
+    "caption": "وقتی موردی پیدا نشود، این پیام نمایش داده می‌شود",
+    "section": null,
+    "step": null
    }
   ]
  },

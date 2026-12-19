@@ -41,6 +41,7 @@ async function contentRect(page) { return (await rectOf(page, '#kt_content')) ||
 async function rectOf(page, sel) {
   return page.evaluate(s => {
     const els = [...document.querySelectorAll(s)].filter(e => { const r = e.getBoundingClientRect(), cs = getComputedStyle(e); return r.width > 4 && r.height > 4 && cs.visibility !== 'hidden' && cs.display !== 'none'; });
+    if (!els.length) { const hid = [...document.querySelectorAll(s)].map(e => e.nextElementSibling).filter(e => e && /select2-container/.test(e.className) && e.getBoundingClientRect().width > 4); if (hid.length) els.push(hid[0]); }
     if (!els.length) return null; const e = els[0]; const r = e.getBoundingClientRect(); return { x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height };
   }, sel);
 }
