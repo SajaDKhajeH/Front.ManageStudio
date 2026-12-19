@@ -58,5 +58,6 @@
             hits.appendChild(ul);
         }, function (err) { status.textContent = (err && err.message) || 'جستجو انجام نشد.'; });
     });
-    load();
+    /* studio-help.js is written after the End placeholder, so wait for the whole page before using window.StudioHelp. */
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', load); else load();
 })();
