@@ -1,0 +1,60 @@
+﻿{
+  "pageKey": "loyaltyguide",
+  "audience": 0,
+  "title": "راهنمای آموزشی باشگاه مشتریان",
+  "category": "ارتباط با مشتری",
+  "sortOrder": 70,
+  "isActive": true,
+  "content": {
+    "summary": "راهنمای مصور و کامل باشگاه مشتریان در همین صفحه نمایش داده می‌شود (فایل راهنمای قبلی).",
+    "prerequisites": [
+      {
+        "text": "باشگاه در تنظیمات روشن باشد.",
+        "linkPage": "settings",
+        "linkSection": "club"
+      }
+    ],
+    "sections": [
+      {
+        "key": "about",
+        "title": "این صفحه",
+        "html": "<p>راهنمای کامل داخل کادر همین صفحه است. برای آموزش گام‌به‌گام هر صفحه از دکمهٔ «راهنما» همان صفحه استفاده کنید: <a href=\"loyaltydashboard.aspx\">داشبورد</a>، <a href=\"loyaltycampaigns.aspx\">کمپین‌ها</a>، <a href=\"loyaltymembers.aspx\">اعضا</a>، <a href=\"loyaltytransactions.aspx\">تراکنش‌ها</a> و <a href=\"loyaltysettings.aspx\">تنظیمات</a>.</p>"
+      }
+    ],
+    "steps": [
+      {
+        "target": "loy-guide",
+        "title": "راهنمای باشگاه",
+        "html": "<p>راهنمای کامل باشگاه مشتریان در این کادر است.</p>",
+        "imageKey": "",
+        "callouts": []
+      }
+    ],
+    "examples": [
+      {
+        "title": "شروع کار با باشگاه",
+        "html": "<p>اولین‌بار باشگاه را راه‌اندازی می‌کنید.</p>",
+        "values": [
+          {
+            "field": "مسیر",
+            "value": "تنظیمات ← روشن‌کردن باشگاه ← کمپین جدید"
+          }
+        ],
+        "result": "باشگاه آماده می‌شود."
+      }
+    ],
+    "faq": [
+      {
+        "question": "کادر خالی است؟",
+        "html": "<p>صفحه را تازه کنید.</p>"
+      }
+    ],
+    "errors": [],
+    "nextSteps": [
+      {
+        "text": "داشبورد باشگاه",
+        "linkPage": "loyaltydashboard"
+      }
+    ]
+  }
+}

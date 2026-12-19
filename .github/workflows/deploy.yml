@@ -18,6 +18,12 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v3
 
+      # Help tutorials: every tour target in assets/help/*.json must exist as data-help-target in the page (see docs/help/README-FA.md).
+      - name: Check help tour targets
+        shell: pwsh
+        run: |
+          node tools/help/check-help-targets.js --no-write
+
       - name: Prepare publish folder
         run: mkdir "${{ github.workspace }}\publish"
 
@@ -80,6 +86,8 @@ jobs:
             .github/**
             app_offline_folder/**
             empty/**
+            tools/**
+            docs/**
             app_offline.htm
             .gitignore
             vwd.webinfo

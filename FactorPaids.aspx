@@ -16,7 +16,7 @@
         </div>
         <div class="f2-heading-actions">
           <div id="paidsV3ExportWrap" class="f2-export-wrap" hidden>
-            <button type="button" id="paidsV3ExportBtn" class="f2-btn f2-btn-outline" aria-expanded="false" aria-haspopup="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 16v4h14v-4"/></svg> خروجی اکسل</button>
+            <button type="button" id="paidsV3ExportBtn" class="f2-btn f2-btn-outline" aria-expanded="false" aria-haspopup="true" data-help-target="paids-export"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 16v4h14v-4"/></svg> خروجی اکسل</button>
             <div id="paidsV3ExportMenu" class="f2-export-menu" hidden>
               <button type="button" data-export="page">خروجی صفحه فعلی</button>
               <button type="button" data-export="all">تمام نتایج فیلترشده</button>
@@ -27,12 +27,12 @@
       <section class="f2-filter" aria-label="فیلتر پرداختی‌ها">
         <div class="f2-filter-top">
           <div class="f2-filter-text"><span class="f2-filter-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h16l-6.5 7.5V20l-3-1.7v-5.8z"/></svg></span><div><h2>فیلتر پرداختی‌ها</h2><p>شرایط موردنظر را انتخاب کرده و فیلتر را اعمال کنید</p></div></div>
-          <button type="button" class="f2-btn f2-btn-plain" id="paidsV3ExpandFilters" aria-expanded="false" aria-controls="paidsV3Advanced">فیلترهای بیشتر <span aria-hidden="true">⌄</span></button>
+          <button type="button" class="f2-btn f2-btn-plain" id="paidsV3ExpandFilters" aria-expanded="false" aria-controls="paidsV3Advanced" data-help-target="paids-more">فیلترهای بیشتر <span aria-hidden="true">⌄</span></button>
         </div>
         <div class="f2-searchrow">
-          <div class="f2-field pay-kind-field"><label for="filter_PaymentKind">نوع تراکنش</label><select id="filter_PaymentKind" class="form-select"><option value="All" selected>همه</option><option value="Received">دریافت از مشتری</option><option value="Refund">عودت وجه به مشتری</option></select></div>
-          <div class="f2-field f2-grow"><label for="filterInput">جستجو</label><div class="f2-input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg><input type="search" id="filterInput" class="form-control" placeholder="عبارت جستجو یا شماره پیگیری" autocomplete="off" enterkeyhint="search" /></div></div>
-          <button type="button" id="filterBtn" class="f2-btn f2-btn-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m5 12 4 4L19 6"/></svg> اعمال فیلتر</button>
+          <div class="f2-field pay-kind-field"><label for="filter_PaymentKind">نوع تراکنش</label><select id="filter_PaymentKind" class="form-select" data-help-target="paids-kind"><option value="All" selected>همه</option><option value="Received">دریافت از مشتری</option><option value="Refund">عودت وجه به مشتری</option></select></div>
+          <div class="f2-field f2-grow"><label for="filterInput">جستجو</label><div class="f2-input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg><input type="search" id="filterInput" class="form-control" placeholder="عبارت جستجو یا شماره پیگیری" autocomplete="off" enterkeyhint="search"  data-help-target="paids-search"/></div></div>
+          <button type="button" id="filterBtn" class="f2-btn f2-btn-primary" data-help-target="paids-apply"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m5 12 4 4L19 6"/></svg> اعمال فیلتر</button>
         </div>
         <div id="paidsV3Advanced" class="f2-advanced">
           <div class="f2-filters-grid">

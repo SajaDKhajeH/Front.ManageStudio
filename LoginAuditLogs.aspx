@@ -28,7 +28,7 @@
                     <div class="lal-field">
                         <label for="lalFromDate">از تاریخ</label>
                         <div class="lal-date-wrap">
-                            <input type="text" class="form-control datepicker" id="lalFromDate" placeholder="انتخاب تاریخ شروع" autocomplete="off" inputmode="numeric" />
+                            <input type="text" class="form-control datepicker" id="lalFromDate" placeholder="انتخاب تاریخ شروع" autocomplete="off" inputmode="numeric"  data-help-target="lal-from"/>
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6M17 2v6M3 10h18"/></svg>
                         </div>
                     </div>
@@ -57,7 +57,7 @@
                     </div>
                     <div class="lal-field">
                         <label for="lalResult">نتیجه</label>
-                        <select id="lalResult" class="form-select">
+                        <select id="lalResult" class="form-select" data-help-target="lal-result">
                             <option value="">همه نتایج</option>
                             <option value="true">فقط ورود موفق</option>
                             <option value="false">فقط تلاش ناموفق</option>
@@ -85,12 +85,12 @@
                         <label for="lalSearch">جستجو</label>
                         <div class="lal-search-wrap">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.5"/><path d="m16 16 5 5"/></svg>
-                            <input type="search" id="lalSearch" class="form-control" autocomplete="off" enterkeyhint="search" maxlength="100" placeholder="نام کاربری، موبایل یا آدرس IP ..." />
+                            <input type="search" id="lalSearch" class="form-control" autocomplete="off" enterkeyhint="search" maxlength="100" placeholder="نام کاربری، موبایل یا آدرس IP ..."  data-help-target="lal-search"/>
                         </div>
                     </div>
                     <div class="lal-field">
                         <label for="lalIp">آدرس IP دقیق</label>
-                        <input type="text" id="lalIp" class="form-control lal-ltr" autocomplete="off" maxlength="45" placeholder="مثلاً 203.0.113.7" />
+                        <input type="text" id="lalIp" class="form-control lal-ltr" autocomplete="off" maxlength="45" placeholder="مثلاً 203.0.113.7"  data-help-target="lal-ip"/>
                     </div>
                     <div class="lal-field lal-apply-field">
                         <label class="lal-invisible-label" aria-hidden="true">اعمال</label>
@@ -179,7 +179,7 @@
                     <button type="button" id="lalPrev" class="lal-btn lal-btn-light" disabled>صفحه قبل</button>
                     <div class="lal-page-details"><span>صفحه <b id="lalPageNo">۱</b> از <b id="lalPageCount">۱</b></span><span>تعداد کل رکوردها <b id="lalTotal">۰</b></span></div>
                     <label class="lal-page-size" for="lalPageSize">تعداد نمایش
-                        <select id="lalPageSize" class="form-select">
+                        <select id="lalPageSize" class="form-select" data-help-target="lal-page">
                             <option value="10">۱۰</option>
                             <option value="20" selected>۲۰</option>
                             <option value="50">۵۰</option>

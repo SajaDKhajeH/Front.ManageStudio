@@ -5,7 +5,7 @@
 
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="Server">
     <div id="kt_content_container" class="container-fluid">
-        <main id="myReportsApp" class="mr-page" dir="rtl">
+        <main id="myReportsApp" class="mr-page" dir="rtl" data-help-target="mr-app">
             <header class="mr-titlebar">
                 <span class="mr-tile" aria-hidden="true">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4L3 21l1.6-4.6A8.4 8.4 0 1 1 21 11.5z"/></svg>
@@ -43,7 +43,7 @@
                 <ol class="mr-thread" id="mrThread" aria-label="گفت‌وگو"></ol>
                 <p class="mr-muted" id="mrNoReply" hidden></p>
                 <div id="mrReply" hidden>
-                    <label class="mr-field"><span>پیام شما</span><textarea id="mrText" rows="3" maxlength="4000"></textarea></label>
+                    <label class="mr-field"><span>پیام شما</span><textarea id="mrText" rows="3" maxlength="4000" data-help-target="mr-text"></textarea></label>
                     <div class="mr-actions">
                         <span class="mr-message" id="mrMessage" role="status"></span>
                         <button type="button" class="mr-btn primary" id="mrSend">ارسال</button>

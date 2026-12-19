@@ -30,7 +30,7 @@
                     <div class="sct-mini-doc" aria-hidden="true"><i></i><b class="ok">آقای علی رضایی</b><i class="w80"></i><em>🖨</em></div></li>
             </ol>
             <div class="sct-intro-foot">
-                <button type="button" class="sct-btn sct-btn-primary" id="sctIntroStart">شروع کنیم</button>
+                <button type="button" class="sct-btn sct-btn-primary" id="sctIntroStart" data-help-target="ct-start">شروع کنیم</button>
                 <button type="button" class="sct-btn sct-btn-ghost" data-help-open="all">راهنمای کامل را ببینم</button>
             </div>
         </section>
@@ -53,7 +53,7 @@
             </div>
             <div class="sct-field">
                 <label for="sctTitle">نام قالب <span class="sct-req">*</span></label>
-                <input type="text" id="sctTitle" maxlength="120" placeholder="مثلاً: قرارداد عکاسی و فیلمبرداری عروسی" autocomplete="off" />
+                <input type="text" id="sctTitle" maxlength="120" placeholder="مثلاً: قرارداد عکاسی و فیلمبرداری عروسی" autocomplete="off"  data-help-target="ct-title"/>
                 <small class="sct-muted">همین نام در پنجره چاپ نمایش داده می‌شود.</small>
             </div>
             <div class="sct-field">
@@ -83,7 +83,7 @@
                 <div id="sctDropHelp" class="sct-muted sct-small">فقط فایل Word با پسوند <b dir="ltr">.docx</b> و حداکثر ۵ مگابایت.</div>
                 <div id="sctFileName" class="sct-file-name" aria-live="polite"></div>
             </div>
-            <input type="file" id="sctFile" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden />
+            <input type="file" id="sctFile" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden  data-help-target="ct-file"/>
             <div class="sct-tip"><span aria-hidden="true">💡</span><span>فایل PDF دارید؟ PDF قابل خواندن نیست. در Word فایل اصلی قرارداد را باز کنید و با «Save As» نوع <b>Word Document (.docx)</b> ذخیره کنید.</span></div>
             <div class="sct-panel-foot"><button type="button" class="sct-btn" data-go="1">→ مرحله قبل</button><button type="button" class="sct-btn sct-btn-primary" data-go="3" id="sctToStep3" disabled>مرحله بعد: جاهای خالی ←</button></div>
         </section>
@@ -104,7 +104,7 @@
                     <button type="button" role="tab" data-filter="todo" aria-selected="true">نیاز به بررسی <span id="sctCountTodo">۰</span></button>
                     <button type="button" role="tab" data-filter="all" aria-selected="false">همه <span id="sctCountAll">۰</span></button>
                 </div>
-                <button type="button" class="sct-btn sct-btn-sm" id="sctAcceptAll">✓ همه حدس‌های سامانه درست است</button>
+                <button type="button" class="sct-btn sct-btn-sm" id="sctAcceptAll" data-help-target="ct-accept">✓ همه حدس‌های سامانه درست است</button>
             </div>
             <div class="sct-legend">
                 <span><i class="sct-dot c-high"></i>تشخیص داده شد</span>
@@ -143,15 +143,15 @@
                     <span class="sct-final-num">۱</span>
                     <div><strong>ذخیره قالب</strong>
                         <div id="sctFinalSummary" class="sct-small sct-muted"></div>
-                        <button type="button" class="sct-btn sct-btn-primary" id="sctSave" disabled>ذخیره قالب</button></div>
+                        <button type="button" class="sct-btn sct-btn-primary" id="sctSave" disabled data-help-target="ct-save">ذخیره قالب</button></div>
                 </div>
                 <div class="sct-final-box">
                     <span class="sct-final-num">۲</span>
                     <div><strong>امتحان روی یک پروژه</strong>
                         <div class="sct-small sct-muted">کد پروژه را از کارت پروژه بردارید (مثلاً ۵۵۱۱).</div>
                         <div class="sct-inline">
-                            <input type="text" id="sctPreviewProject" class="sct-input" placeholder="کد پروژه" inputmode="numeric" />
-                            <button type="button" class="sct-btn" id="sctPreviewBtn" disabled>دانلود فایل Word قرارداد</button>
+                            <input type="text" id="sctPreviewProject" class="sct-input" placeholder="کد پروژه" inputmode="numeric"  data-help-target="ct-preview-project"/>
+                            <button type="button" class="sct-btn" id="sctPreviewBtn" disabled data-help-target="ct-download">دانلود فایل Word قرارداد</button>
                         </div>
                         <small id="sctPreviewHint" class="sct-muted">اول قالب را ذخیره کنید.</small></div>
                 </div>

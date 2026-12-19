@@ -4,5 +4,5 @@
 <link rel="stylesheet" href="<%= ResolveUrl("~/assets/css/components/mahya-loyalty-layout.css") %>?v=1.1" />
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
-<section class="lc-guide-shell" data-lc-entry><iframe class="lc-doc-frame" title="راهنمای آموزشی باشگاه مشتریان" src="Guide/LoyaltyGuide.html" loading="lazy"></iframe></section>
+<section class="lc-guide-shell" data-lc-entry><iframe class="lc-doc-frame" title="راهنمای آموزشی باشگاه مشتریان" src="Guide/LoyaltyGuide.html" loading="lazy" data-help-target="loy-guide"></iframe></section>
 </asp:Content>

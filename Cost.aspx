@@ -24,7 +24,7 @@
                     <button type="button" data-export="all">تمام نتایج فیلترشده</button>
                   </div>
                 </div>
-                <button type="button" id="btn_add" class="f2-btn f2-btn-primary" data-bs-toggle="modal" data-bs-target="#model_AddEditCost" onclick="ResetFeilds()">
+                <button type="button" id="btn_add" class="f2-btn f2-btn-primary" data-bs-toggle="modal" data-bs-target="#model_AddEditCost" onclick="ResetFeilds()" data-help-target="cost-add">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> افزودن هزینه
                 </button>
               </div>
@@ -35,17 +35,17 @@
                 <button id="costV3ExpandFilters" type="button" class="f2-btn f2-btn-plain" aria-controls="costV3Advanced" aria-expanded="false">فیلترهای بیشتر <span aria-hidden="true">⌄</span></button>
               </div>
               <div class="f2-searchrow">
-                <div class="f2-field f2-grow"><label for="filterInput">جستجو</label><div class="f2-input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg><input type="search" id="filterInput" class="form-control" placeholder="هزینه، نام شخص یا شماره پیگیری" autocomplete="off" enterkeyhint="search" /></div></div>
+                <div class="f2-field f2-grow"><label for="filterInput">جستجو</label><div class="f2-input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg><input type="search" id="filterInput" class="form-control" placeholder="هزینه، نام شخص یا شماره پیگیری" autocomplete="off" enterkeyhint="search"  data-help-target="cost-search"/></div></div>
                 <button type="button" id="filterBtn" class="f2-btn f2-btn-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg> اعمال فیلتر</button>
               </div>
               <div id="costV3Advanced" class="f2-advanced">
                 <div class="f2-filters-grid">
-                  <div class="f2-field"><label for="filter_From_Date">از تاریخ پرداخت</label><input type="text" id="filter_From_Date" class="form-control datepicker" placeholder="مثلاً ۱۴۰۵/۰۸/۰۱" autocomplete="off" /></div>
+                  <div class="f2-field"><label for="filter_From_Date">از تاریخ پرداخت</label><input type="text" id="filter_From_Date" class="form-control datepicker" placeholder="مثلاً ۱۴۰۵/۰۸/۰۱" autocomplete="off"  data-help-target="cost-from"/></div>
                   <div class="f2-field"><label for="filter_To_Date">تا تاریخ پرداخت</label><input type="text" id="filter_To_Date" class="form-control datepicker" placeholder="مثلاً ۱۴۰۵/۰۸/۳۰" autocomplete="off" /></div>
                   <div class="f2-field"><label for="filter_CauserId">ثبت‌کننده</label><select id="filter_CauserId" class="form-select"><option value="">همه ثبت‌کنندگان</option></select></div>
                   <div class="f2-field"><label for="filter_PaidFrom">پرداخت‌کننده</label><select id="filter_PaidFrom" class="form-select"><option value="">همه پرداخت‌کنندگان</option></select></div>
                   <div class="f2-field"><label for="filter_PaidTo">دریافت‌کننده</label><select id="filter_PaidTo" class="form-select"><option value="">همه دریافت‌کنندگان</option></select></div>
-                  <div class="f2-field"><label for="filter_CostType">نوع هزینه</label><select id="filter_CostType" class="form-select"><option value="">همه انواع هزینه</option></select></div>
+                  <div class="f2-field"><label for="filter_CostType">نوع هزینه</label><select id="filter_CostType" class="form-select" data-help-target="cost-type"><option value="">همه انواع هزینه</option></select></div>
                   <div class="f2-field"><label for="filter_PaidType">روش پرداخت</label><select id="filter_PaidType" class="form-select"><option value="">همه روش‌های پرداخت</option></select></div>
                 </div>
               </div>
@@ -84,10 +84,10 @@
             <div id="kt_modal_add_customer_scroll" class="cost-v3-modal-scroll">
               <div class="cost-v3-section-head"><span class="cost-v3-step">۱</span><div><h3>اطلاعات پرداخت</h3><p>فیلدهای ستاره‌دار الزامی هستند</p></div></div>
               <div class="cost-v3-form-grid">
-                <div class="cost-v3-field"><label for="co_PaidFrom">شخص پرداخت‌کننده <b aria-hidden="true">*</b></label><select id="co_PaidFrom" class="form-select" required><option value="">انتخاب پرداخت‌کننده</option></select><small id="costV3PaidFromError" class="cost-v3-invalid" hidden>پرداخت‌کننده را مشخص کنید</small></div>
-                <div class="cost-v3-field"><label for="co_PaidPrice">مبلغ <b aria-hidden="true">*</b> <span id="costV3CurrencyLabel" class="cost-v3-help">تومان</span></label><div class="cost-v3-price-wrap"><input type="text" inputmode="numeric" id="co_PaidPrice" class="form-control" placeholder="مثلاً ۱٬۵۰۰٬۰۰۰" autocomplete="off" required /><span id="costV3PriceUnit">تومان</span></div><small id="costV3PaidPriceError" class="cost-v3-invalid" hidden>مبلغ باید عدد معتبر بزرگ‌تر از صفر باشد</small></div>
-                <div class="cost-v3-field"><label for="co_PaidType">روش پرداخت <b aria-hidden="true">*</b></label><select id="co_PaidType" class="form-select" required><option value="">انتخاب روش پرداخت</option></select><small id="costV3PaidTypeError" class="cost-v3-invalid" hidden>روش پرداخت را انتخاب کنید</small></div>
-                <div class="cost-v3-field"><label for="co_PaidDate">تاریخ پرداخت <b aria-hidden="true">*</b></label><input type="text" id="co_PaidDate" class="form-control datepicker" placeholder="۱۴۰۵/۰۸/۲۲" autocomplete="off" required /><small id="costV3PaidDateError" class="cost-v3-invalid" hidden>تاریخ پرداخت را مشخص کنید</small></div>
+                <div class="cost-v3-field"><label for="co_PaidFrom">شخص پرداخت‌کننده <b aria-hidden="true">*</b></label><select id="co_PaidFrom" class="form-select" required data-help-target="cost-paidfrom"><option value="">انتخاب پرداخت‌کننده</option></select><small id="costV3PaidFromError" class="cost-v3-invalid" hidden>پرداخت‌کننده را مشخص کنید</small></div>
+                <div class="cost-v3-field"><label for="co_PaidPrice">مبلغ <b aria-hidden="true">*</b> <span id="costV3CurrencyLabel" class="cost-v3-help">تومان</span></label><div class="cost-v3-price-wrap"><input type="text" inputmode="numeric" id="co_PaidPrice" class="form-control" placeholder="مثلاً ۱٬۵۰۰٬۰۰۰" autocomplete="off" required  data-help-target="cost-price"/><span id="costV3PriceUnit">تومان</span></div><small id="costV3PaidPriceError" class="cost-v3-invalid" hidden>مبلغ باید عدد معتبر بزرگ‌تر از صفر باشد</small></div>
+                <div class="cost-v3-field"><label for="co_PaidType">روش پرداخت <b aria-hidden="true">*</b></label><select id="co_PaidType" class="form-select" required data-help-target="cost-method"><option value="">انتخاب روش پرداخت</option></select><small id="costV3PaidTypeError" class="cost-v3-invalid" hidden>روش پرداخت را انتخاب کنید</small></div>
+                <div class="cost-v3-field"><label for="co_PaidDate">تاریخ پرداخت <b aria-hidden="true">*</b></label><input type="text" id="co_PaidDate" class="form-control datepicker" placeholder="۱۴۰۵/۰۸/۲۲" autocomplete="off" required  data-help-target="cost-date"/><small id="costV3PaidDateError" class="cost-v3-invalid" hidden>تاریخ پرداخت را مشخص کنید</small></div>
               </div>
               <div class="cost-v3-section-head cost-v3-extra-head"><span class="cost-v3-step">۲</span><div><h3>جزئیات تکمیلی</h3><p>اطلاعات اختیاری برای گزارش‌گیری دقیق‌تر</p></div></div>
               <div class="cost-v3-form-grid">

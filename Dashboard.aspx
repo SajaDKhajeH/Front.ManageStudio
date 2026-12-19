@@ -21,13 +21,13 @@
             <div class="header-actions">
                 <%-- Loyalty Club: shortcut only, does not mutate booking logic --%>
                 <a class="btn btn-ghost" href="LoyaltyDashboard.aspx" data-lc-entry title="باشگاه مشتریان">✦ باشگاه مشتریان</a>
-                <button class="btn btn-ghost" onclick="openWorkHoursModal()">
+                <button class="btn btn-ghost" onclick="openWorkHoursModal()" data-help-target="dash-workhours">
                     <i class="fa-regular fa-clock"></i>
                     تنظیم ساعات کاری
 
                
                 </button>
-                <button class="btn btn-primary" onclick="openAddModalAtTime()">
+                <button class="btn btn-primary" onclick="openAddModalAtTime()" data-help-target="dash-new">
                     <i class="fa-solid fa-plus"></i>
                     نوبت جدید
                 </button>
@@ -119,7 +119,7 @@
             </div>
         </div>
 
-        <section id="st2Capacity" class="st2-capacity" aria-label="ظرفیت روز انتخاب‌شده">
+        <section id="st2Capacity" class="st2-capacity" aria-label="ظرفیت روز انتخاب‌شده" data-help-target="dash-capacity">
           <div class="st2-capacity-label"><i class="fa-solid fa-chart-simple"></i><div><b>ظرفیت نوبت‌دهی این روز</b><small id="st2CapacityContext">براساس سالن و شیفت انتخاب‌شده</small></div></div>
           <div class="st2-capacity-numbers" id="st2CapacityNumbers" aria-live="polite"><span>در حال دریافت اطلاعات...</span></div>
           <div class="st2-capacity-progress" aria-hidden="true"><span id="st2CapacityFill"></span></div>
@@ -138,12 +138,12 @@
             </div>
             <div class="week-nav-right">
                 <!-- برو به تاریخ با پاپ‌اور -->
-                <button class="btn btn-ghost btn-sm" id="btnSetProjectForAllTurn" onclick="onBtnSetProjectForAllTurnClicked(this);">
+                <button class="btn btn-ghost btn-sm" id="btnSetProjectForAllTurn" onclick="onBtnSetProjectForAllTurnClicked(this);" data-help-target="dash-bulk">
                     <i class="fa-regular fa-add"></i>
                     <span>ثبت پروژه برای همه نوبت‌ها</span>
                 </button>
                 <div class="goto-date-wrapper">
-                    <button class="btn btn-ghost btn-sm" id="gotoDateBtn" onclick="toggleGotoDatePopover(event)">
+                    <button class="btn btn-ghost btn-sm" id="gotoDateBtn" onclick="toggleGotoDatePopover(event)" data-help-target="dash-goto">
                         <i class="fa-regular fa-calendar-days"></i>
                         <span>برو به تاریخ</span>
                     </button>
@@ -192,7 +192,7 @@
                     <h3>روزهای هفته</h3>
                     <p></p>
                 </div>
-                <div id="daysList"></div>
+                <div id="daysList" data-help-target="dash-days"></div>
             </div>
 
             <!-- RIGHT: SCHEDULE PANEL -->
@@ -212,9 +212,9 @@
                 </div>
                 <div class="st2-slot-toolbar">
                     <div class="st2-slot-filter" role="group" aria-label="فیلتر نوبت‌ها">
-                        <button type="button" id="st2ShowAll" aria-pressed="true">همه نوبت‌ها</button>
-                        <button type="button" id="st2ShowFree" aria-pressed="false"><i class="fa-regular fa-clock" aria-hidden="true"></i> فقط نوبت‌های خالی</button>
-                        <button type="button" id="st2ShowCanceled" aria-pressed="false"><i class="fa-solid fa-ban" aria-hidden="true"></i> نوبت‌های کنسل‌شده</button>
+                        <button type="button" id="st2ShowAll" aria-pressed="true" data-help-target="dash-all">همه نوبت‌ها</button>
+                        <button type="button" id="st2ShowFree" aria-pressed="false" data-help-target="dash-free"><i class="fa-regular fa-clock" aria-hidden="true"></i> فقط نوبت‌های خالی</button>
+                        <button type="button" id="st2ShowCanceled" aria-pressed="false" data-help-target="dash-canceled"><i class="fa-solid fa-ban" aria-hidden="true"></i> نوبت‌های کنسل‌شده</button>
                     </div>
                     <span id="st2SlotFilterStatus" aria-live="polite"></span>
                 </div>

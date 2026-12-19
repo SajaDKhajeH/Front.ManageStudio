@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="<%= ResolveUrl("~/assets/css/studio-survey.css") %>?v=<%Response.Write(Constants.Version); %>" />
 </asp:Content>
 <asp:Content ID="SurveyBody" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
-<div id="kt_content_container" class="container-fluid"><section class="studio-admin sv-app" id="sv-app" data-page="guide" data-demo="0" dir="rtl" aria-label="راهنمای نظرسنجی"></section></div>
+<div id="kt_content_container" class="container-fluid"><section class="studio-admin sv-app" id="sv-app" data-page="guide" data-demo="0" dir="rtl" aria-label="راهنمای نظرسنجی" data-help-target="sv-app"></section></div>
 </asp:Content>
 <asp:Content ID="SurveyScript" ContentPlaceHolderID="End" runat="server">
 <script src="<%= ResolveUrl("~/assets/js/survey/survey-config.js") %>?v=<%=Constants.Version%>"></script>

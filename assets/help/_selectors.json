@@ -1,0 +1,476 @@
+﻿{
+ "addeditproject": [
+  "project-code",
+  "project-customer",
+  "project-finance",
+  "project-invoice",
+  "project-log",
+  "project-logs",
+  "project-payment",
+  "project-save",
+  "project-status",
+  "project-times",
+  "project-type",
+  "project-urgent"
+ ],
+ "alertcenter": [
+  "alert-app"
+ ],
+ "alertsettings": [
+  "alert-app"
+ ],
+ "basicdata": [
+  "bd-add",
+  "bd-empty",
+  "bd-page-size",
+  "bd-search",
+  "bd-taggroup",
+  "bd-type-filter"
+ ],
+ "commissioncalculation": [
+  "er-workspace"
+ ],
+ "commissionrules": [
+  "er-workspace"
+ ],
+ "commissionsettlements": [
+  "er-workspace"
+ ],
+ "contracttemplateeditor": [
+  "ct-accept",
+  "ct-download",
+  "ct-file",
+  "ct-preview-project",
+  "ct-save",
+  "ct-start",
+  "ct-title"
+ ],
+ "cost": [
+  "cost-add",
+  "cost-date",
+  "cost-from",
+  "cost-method",
+  "cost-paidfrom",
+  "cost-price",
+  "cost-search",
+  "cost-type"
+ ],
+ "customerbalances": [
+  "cb-father",
+  "cb-mindebt",
+  "cb-search",
+  "cb-select",
+  "cb-sms",
+  "cb-sms-button",
+  "cb-sort"
+ ],
+ "customerpanel": [
+  "...",
+  "cu-logout",
+  "cu-projects"
+ ],
+ "customerprofile": [
+  "cp-root"
+ ],
+ "dashboard": [
+  "dash-all",
+  "dash-bulk",
+  "dash-canceled",
+  "dash-capacity",
+  "dash-days",
+  "dash-free",
+  "dash-goto",
+  "dash-new",
+  "dash-workhours"
+ ],
+ "designerprocessalbum": [
+  "da-apply",
+  "da-days",
+  "da-designer",
+  "da-overdue",
+  "da-search"
+ ],
+ "designerprocessphoto": [
+  "dp-apply",
+  "dp-customer",
+  "dp-days",
+  "dp-designer",
+  "dp-force",
+  "dp-overdue",
+  "dp-search"
+ ],
+ "editorprocessvideo": [
+  "ev-apply",
+  "ev-days",
+  "ev-editor",
+  "ev-overdue",
+  "ev-search"
+ ],
+ "factorpaids": [
+  "paid-delete",
+  "paid-details",
+  "paids-apply",
+  "paids-export",
+  "paids-kind",
+  "paids-more",
+  "paids-search"
+ ],
+ "family": [
+  "fam-apply",
+  "fam-archive",
+  "fam-chips",
+  "fam-export",
+  "fam-more",
+  "fam-search"
+ ],
+ "follow": [
+  "fol-from",
+  "fol-last",
+  "fol-reason",
+  "fol-search",
+  "fol-type"
+ ],
+ "help": [
+  "hc-grid",
+  "hc-search"
+ ],
+ "helpadmin": [
+  "...",
+  "ha-export",
+  "ha-filter-audience",
+  "ha-filter-status",
+  "ha-import",
+  "ha-new"
+ ],
+ "invoicetemplateeditor": [
+  "it-maxrows",
+  "it-orientation",
+  "it-paper",
+  "it-pick",
+  "it-sample",
+  "it-save",
+  "it-start",
+  "it-table",
+  "it-test-pdf"
+ ],
+ "loginauditlogs": [
+  "lal-from",
+  "lal-ip",
+  "lal-page",
+  "lal-result",
+  "lal-search"
+ ],
+ "loyaltycampaigns": [
+  "loy-expiry",
+  "loy-filter",
+  "loy-nav",
+  "loy-new-adjust",
+  "loy-new-campaign",
+  "loy-referrals-report",
+  "loy-reload",
+  "loy-save-settings",
+  "loy-search",
+  "loy-sms-award"
+ ],
+ "loyaltydashboard": [
+  "loy-expiry",
+  "loy-filter",
+  "loy-nav",
+  "loy-new-adjust",
+  "loy-new-campaign",
+  "loy-referrals-report",
+  "loy-reload",
+  "loy-save-settings",
+  "loy-search",
+  "loy-sms-award"
+ ],
+ "loyaltyguide": [
+  "loy-guide"
+ ],
+ "loyaltymembers": [
+  "loy-expiry",
+  "loy-filter",
+  "loy-nav",
+  "loy-new-adjust",
+  "loy-new-campaign",
+  "loy-referrals-report",
+  "loy-reload",
+  "loy-save-settings",
+  "loy-search",
+  "loy-sms-award"
+ ],
+ "loyaltyreferrals": [],
+ "loyaltysettings": [
+  "loy-expiry",
+  "loy-filter",
+  "loy-nav",
+  "loy-new-adjust",
+  "loy-new-campaign",
+  "loy-referrals-report",
+  "loy-reload",
+  "loy-save-settings",
+  "loy-search",
+  "loy-sms-award"
+ ],
+ "loyaltytransactions": [
+  "loy-expiry",
+  "loy-filter",
+  "loy-nav",
+  "loy-new-adjust",
+  "loy-new-campaign",
+  "loy-referrals-report",
+  "loy-reload",
+  "loy-save-settings",
+  "loy-search",
+  "loy-sms-award"
+ ],
+ "managecheque": [
+  "chq-apply",
+  "chq-chips",
+  "chq-export",
+  "chq-search",
+  "chq-status",
+  "chq-table"
+ ],
+ "manageinvoice": [
+  "inv-apply",
+  "inv-chips",
+  "inv-customer",
+  "inv-dates",
+  "inv-export",
+  "inv-paging",
+  "inv-search"
+ ],
+ "managementreports": [
+  "mr2-export",
+  "mr2-month",
+  "mr2-print",
+  "mr2-year"
+ ],
+ "manageproject": [
+  "pm-apply",
+  "pm-dates",
+  "pm-kanban",
+  "pm-list",
+  "pm-more-filters",
+  "pm-search",
+  "pm-switches"
+ ],
+ "managetenants": [
+  "...",
+  "mt-apply",
+  "mt-export",
+  "mt-new",
+  "mt-search"
+ ],
+ "managetracking": [
+  "mt-customer",
+  "mt-failure",
+  "mt-next",
+  "mt-pending",
+  "mt-search",
+  "mt-type"
+ ],
+ "myreports": [
+  "mr-app",
+  "mr-text"
+ ],
+ "newtenant": [
+  "...",
+  "nt-business",
+  "nt-domain",
+  "nt-mobile",
+  "nt-name",
+  "nt-referrer"
+ ],
+ "personnel": [
+  "per-add",
+  "per-apply",
+  "per-first",
+  "per-maxdiscount",
+  "per-mobile",
+  "per-save",
+  "per-search",
+  "per-username"
+ ],
+ "personnelperformance": [
+  "er-workspace"
+ ],
+ "personnelprofile": [
+  "pp-profile"
+ ],
+ "process_of_preparing_photos": [
+  "pp-apply",
+  "pp-days",
+  "pp-designer",
+  "pp-force",
+  "pp-search"
+ ],
+ "products": [
+  "prd-add",
+  "prd-bulk",
+  "prd-buy",
+  "prd-group-filter",
+  "prd-inventory",
+  "prd-sale",
+  "prd-search",
+  "prd-title"
+ ],
+ "projectrules": [
+  "pr-accept",
+  "pr-download",
+  "pr-rules"
+ ],
+ "queuesms": [
+  "q-from",
+  "q-search",
+  "q-select-all",
+  "q-type"
+ ],
+ "releasenotes": [
+  "rn-area",
+  "rn-pref",
+  "rn-search"
+ ],
+ "releasenotesadmin": [
+  "...",
+  "rna-areas",
+  "rna-new",
+  "rna-statuses"
+ ],
+ "sendsms": [
+  "sms-bed",
+  "sms-father",
+  "sms-from",
+  "sms-mother",
+  "sms-select-all",
+  "sms-tag",
+  "sms-text"
+ ],
+ "sentsms": [
+  "ss-customer",
+  "ss-only-queued",
+  "ss-search",
+  "ss-select"
+ ],
+ "settings": [
+  "set-booking",
+  "set-contracts",
+  "set-finance",
+  "set-invoice-template",
+  "set-payment",
+  "set-projects",
+  "set-save",
+  "set-tax"
+ ],
+ "supporttickets": [
+  "...",
+  "st-channel",
+  "st-refresh",
+  "st-save",
+  "st-severity",
+  "st-status"
+ ],
+ "surveydashboard": [
+  "sv-",
+  "sv-app",
+  "sv-apply-report-filters",
+  "sv-enabled",
+  "sv-export-reports",
+  "sv-followup-owner",
+  "sv-low",
+  "sv-new-rule",
+  "sv-new-template",
+  "sv-reload",
+  "sv-save-settings",
+  "sv-sms-initial"
+ ],
+ "surveyguide": [
+  "sv-",
+  "sv-app",
+  "sv-apply-report-filters",
+  "sv-enabled",
+  "sv-export-reports",
+  "sv-followup-owner",
+  "sv-low",
+  "sv-new-rule",
+  "sv-new-template",
+  "sv-reload",
+  "sv-save-settings",
+  "sv-sms-initial"
+ ],
+ "surveyreports": [
+  "sv-",
+  "sv-app",
+  "sv-apply-report-filters",
+  "sv-enabled",
+  "sv-export-reports",
+  "sv-followup-owner",
+  "sv-low",
+  "sv-new-rule",
+  "sv-new-template",
+  "sv-reload",
+  "sv-save-settings",
+  "sv-sms-initial"
+ ],
+ "surveyresponses": [
+  "sv-",
+  "sv-app",
+  "sv-apply-report-filters",
+  "sv-enabled",
+  "sv-export-reports",
+  "sv-followup-owner",
+  "sv-low",
+  "sv-new-rule",
+  "sv-new-template",
+  "sv-reload",
+  "sv-save-settings",
+  "sv-sms-initial"
+ ],
+ "surveyrules": [
+  "sv-",
+  "sv-apply-report-filters",
+  "sv-enabled",
+  "sv-export-reports",
+  "sv-followup-owner",
+  "sv-low",
+  "sv-new-rule",
+  "sv-new-template",
+  "sv-reload",
+  "sv-save-settings",
+  "sv-sms-initial"
+ ],
+ "surveysettings": [
+  "sv-",
+  "sv-apply-report-filters",
+  "sv-enabled",
+  "sv-export-reports",
+  "sv-followup-owner",
+  "sv-low",
+  "sv-new-rule",
+  "sv-new-template",
+  "sv-reload",
+  "sv-save-settings",
+  "sv-sms-initial"
+ ],
+ "surveytemplates": [
+  "sv-",
+  "sv-apply-report-filters",
+  "sv-enabled",
+  "sv-export-reports",
+  "sv-followup-owner",
+  "sv-low",
+  "sv-new-rule",
+  "sv-new-template",
+  "sv-reload",
+  "sv-save-settings",
+  "sv-sms-initial"
+ ],
+ "tenantclub": [
+  "...",
+  "tc-add-ref",
+  "tc-add-reward",
+  "tc-export",
+  "tc-save-policy"
+ ]
+}

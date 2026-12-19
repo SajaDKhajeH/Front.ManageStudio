@@ -29,13 +29,13 @@
                         <label for="filterInput">جستجو</label>
                         <div class="qsms-search-wrap">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.5"/><path d="m16 16 5 5"/></svg>
-                            <input type="search" id="filterInput" class="form-control" autocomplete="off" enterkeyhint="search" placeholder="جستجوی عنوان پیامک ..." />
+                            <input type="search" id="filterInput" class="form-control" autocomplete="off" enterkeyhint="search" placeholder="جستجوی عنوان پیامک ..."  data-help-target="q-search"/>
                         </div>
                     </div>
                     <div class="qsms-field">
                         <label for="filter_From_Date">از تاریخ ارسال</label>
                         <div class="qsms-date-wrap">
-                            <input type="text" class="form-control datepicker" id="filter_From_Date" placeholder="انتخاب تاریخ شروع" autocomplete="off" />
+                            <input type="text" class="form-control datepicker" id="filter_From_Date" placeholder="انتخاب تاریخ شروع" autocomplete="off"  data-help-target="q-from"/>
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6M17 2v6M3 10h18"/></svg>
                         </div>
                     </div>
@@ -48,7 +48,7 @@
                     </div>
                     <div class="qsms-field">
                         <label for="filter_typeId">نوع پیامک</label>
-                        <select id="filter_typeId" class="form-select"><option value="0">همه انواع پیامک</option></select>
+                        <select id="filter_typeId" class="form-select" data-help-target="q-type"><option value="0">همه انواع پیامک</option></select>
                     </div>
                     <div class="qsms-field qsms-apply-field">
                         <label class="qsms-invisible-label" aria-hidden="true">اعمال</label>
@@ -81,7 +81,7 @@
                 <div class="qsms-table-wrap" id="qsmsTableWrap">
                     <table class="qsms-table" aria-label="فهرست پیامک‌های در صف">
                         <thead><tr>
-                            <th class="qsms-select-cell"><input type="checkbox" id="selectAll" onclick="selectAllSMS(this)" aria-label="انتخاب همه پیامک‌های این صفحه" /></th>
+                            <th class="qsms-select-cell"><input type="checkbox" id="selectAll" onclick="selectAllSMS(this)" aria-label="انتخاب همه پیامک‌های این صفحه"  data-help-target="q-select-all"/></th>
                             <th scope="col">عنوان پیامک</th>
                             <th scope="col">تاریخ ارسال</th>
                             <th scope="col">تاریخ ثبت</th>

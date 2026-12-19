@@ -35,11 +35,11 @@
                         <div class="rn-filter-fields">
                             <div class="rn-field">
                                 <label for="rnArea">بخش</label>
-                                <select id="rnArea"><option value="">همه بخش‌ها</option></select>
+                                <select id="rnArea" data-help-target="rn-area"><option value="">همه بخش‌ها</option></select>
                             </div>
                             <div class="rn-field">
                                 <label for="rnSearch">جستجو</label>
-                                <input type="search" id="rnSearch" maxlength="100" placeholder="مثلاً پیامک" autocomplete="off" />
+                                <input type="search" id="rnSearch" maxlength="100" placeholder="مثلاً پیامک" autocomplete="off"  data-help-target="rn-search"/>
                             </div>
                         </div>
                         <div class="rn-single" id="rnSingle" hidden>
@@ -47,7 +47,7 @@
                             <a href="ReleaseNotes.aspx">نمایش همه</a>
                         </div>
                     </section>
-                    <label class="rn-pref"><input type="checkbox" id="rnModalPref" /><span>نمایش پنجرهٔ خلاصهٔ به‌روزرسانی هنگام ورود</span></label>
+                    <label class="rn-pref"><input type="checkbox" id="rnModalPref"  data-help-target="rn-pref"/><span>نمایش پنجرهٔ خلاصهٔ به‌روزرسانی هنگام ورود</span></label>
                 </aside>
 
                 <section class="rn-main" aria-label="فهرست به‌روزرسانی‌ها">
