@@ -260,3 +260,6 @@ Use deep ink for large branded areas, blue/teal for the main action, and champag
 - Customer page API authorization is enforced by backend policies and project/family ownership checks. A hidden button is never an authorization boundary. Never expose staff-only endpoints or public storage paths to make a customer screen work.
 - Keep the customer token in the existing `login-customer` storage entry through `studio-storage.js`; send it only to authenticated API calls. A 401 clears the customer session and returns to login. Do not log tokens, OTPs, personal data, or API payloads.
 - Validate visual changes at 390px and 1440px at minimum, plus keyboard focus and a reduced-motion preference. Keep generated/edited pages consistent with the sign-in reference and this section; update these rules only when the product owner/designer changes the shared visual direction.
+
+## Booking website pages (branch `feature/booking-website`)
+`SiteRequests.aspx` (inbox, `site-requests-v3.js`) and `SiteSettings.aspx` (checklist, catalog, payment, SMS; `site-settings-v3.js`) call `/SiteRequests/*` and `/SiteAdmin/*`; menu group «وب‌سایت نوبت‌دهی» in `MasPage.Master` is shown only when `StudioTenantFeatures.isEnabled('booking-website')`. Plan and decisions: `../BOOKING_WEBSITE_PLAN.md`, `../AUTONOMOUS_RUN_LOG.md`.
