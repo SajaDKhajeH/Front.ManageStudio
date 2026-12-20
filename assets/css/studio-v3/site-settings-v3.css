@@ -1,0 +1,25 @@
+/* Booking-website settings (SiteSettings.aspx). Reuses the button/badge/note classes of site-requests-v3.css. */
+#siteSettingsApp { max-width: 960px; margin: 0 auto; padding-bottom: 5rem; }
+.ss-card { background: #fff; border: 1px solid #e3e7ef; border-radius: 12px; padding: 1rem; margin-bottom: 1rem; }
+.ss-card h2 { font-size: 1.1rem; margin: 0 0 .6rem; }
+.ss-card h3 { font-size: 1rem; margin: 1rem 0 .4rem; }
+.ss-check { display: flex; gap: .6rem; align-items: flex-start; padding: .4rem 0; border-bottom: 1px dashed #e3e7ef; }
+.ss-check:last-child { border-bottom: 0; }
+.ss-mark { flex: 0 0 auto; width: 1.6rem; height: 1.6rem; border-radius: 50%; display: grid; place-items: center; font-weight: 700; background: #fde3e3; color: #9b1c1c; }
+.ss-check.is-done .ss-mark { background: #dff5e6; color: #14663a; }
+.ss-check.is-warn .ss-mark { background: #ffe9c7; color: #7a4b00; }
+.ss-grid { display: grid; gap: .6rem; }
+.ss-grid label, .ss-field { display: grid; gap: .25rem; font-weight: 600; }
+.ss-grid input[type=text], .ss-grid input[type=number], .ss-grid select, .ss-grid textarea, .ss-field input, .ss-field select, .ss-field textarea {
+  min-height: 44px; border: 1px solid #c9d0de; border-radius: 8px; padding: .4rem .6rem; font: inherit; width: 100%; }
+.ss-inline { display: flex; align-items: center; gap: .5rem; font-weight: 600; min-height: 44px; }
+.ss-inline input[type=checkbox], .ss-inline input[type=radio] { width: 22px; height: 22px; }
+.ss-sub { border-top: 1px solid #e3e7ef; margin-top: .8rem; padding-top: .8rem; }
+.ss-thumbs { display: flex; flex-wrap: wrap; gap: .5rem; margin: .4rem 0; }
+.ss-thumb { position: relative; width: 96px; height: 96px; border: 1px solid #e3e7ef; border-radius: 8px; overflow: hidden; background: #f4f6fa; }
+.ss-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ss-thumb button { position: absolute; top: 2px; inset-inline-start: 2px; min-width: 32px; min-height: 32px; border-radius: 50%; border: 0; background: #c0392b; color: #fff; cursor: pointer; }
+.ss-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .8rem; }
+.ss-hint { color: #6b7385; font-size: .9rem; }
+.ss-preview { width: 100%; max-width: 390px; height: 640px; border: 1px solid #c9d0de; border-radius: 18px; display: block; margin: .6rem auto; }
+@media (min-width: 720px) { .ss-grid.is-two { grid-template-columns: 1fr 1fr; } }
