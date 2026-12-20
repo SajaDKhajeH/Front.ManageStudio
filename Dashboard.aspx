@@ -22,7 +22,7 @@
                 <%-- Loyalty Club: shortcut only, does not mutate booking logic --%>
                 <a class="btn btn-ghost" href="LoyaltyDashboard.aspx" data-lc-entry title="باشگاه مشتریان">✦ باشگاه مشتریان</a>
                 <button class="btn btn-ghost" onclick="openWorkHoursModal()" data-help-target="dash-workhours">
-                    <i class="fa-regular fa-clock"></i>
+                    <i class="far fa-clock"></i>
                     تنظیم ساعات کاری
 
                
@@ -55,7 +55,7 @@
                     </div>
                     <div class="st2-hall-counts-values">
                         <span class="st2-hall-count st2-hall-count-day">
-                            <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+                            <i class="far fa-calendar" aria-hidden="true"></i>
                             <span>نوبت این روز</span><b id="st2HallCountDay">—</b>
                         </span>
                         <span class="st2-hall-count st2-hall-count-week" id="st2HallCountWeekBox">
@@ -139,12 +139,12 @@
             <div class="week-nav-right">
                 <!-- برو به تاریخ با پاپ‌اور -->
                 <button class="btn btn-ghost btn-sm" id="btnSetProjectForAllTurn" onclick="onBtnSetProjectForAllTurnClicked(this);" data-help-target="dash-bulk">
-                    <i class="fa-regular fa-add"></i>
+                    <i class="fas fa-plus"></i>
                     <span>ثبت پروژه برای همه نوبت‌ها</span>
                 </button>
                 <div class="goto-date-wrapper">
                     <button class="btn btn-ghost btn-sm" id="gotoDateBtn" onclick="toggleGotoDatePopover(event)" data-help-target="dash-goto">
-                        <i class="fa-regular fa-calendar-days"></i>
+                        <i class="far fa-calendar-alt"></i>
                         <span>برو به تاریخ</span>
                     </button>
                     <div class="goto-date-popover" id="gotoDatePopover">
@@ -213,7 +213,7 @@
                 <div class="st2-slot-toolbar">
                     <div class="st2-slot-filter" role="group" aria-label="فیلتر نوبت‌ها">
                         <button type="button" id="st2ShowAll" aria-pressed="true" data-help-target="dash-all">همه نوبت‌ها</button>
-                        <button type="button" id="st2ShowFree" aria-pressed="false" data-help-target="dash-free"><i class="fa-regular fa-clock" aria-hidden="true"></i> فقط نوبت‌های خالی</button>
+                        <button type="button" id="st2ShowFree" aria-pressed="false" data-help-target="dash-free"><i class="far fa-clock" aria-hidden="true"></i> فقط نوبت‌های خالی</button>
                         <button type="button" id="st2ShowCanceled" aria-pressed="false" data-help-target="dash-canceled"><i class="fas fa-ban" aria-hidden="true"></i> نوبت‌های کنسل‌شده</button>
                     </div>
                     <span id="st2SlotFilterStatus" aria-live="polite"></span>
@@ -233,7 +233,7 @@
     <div class="modal-overlay" id="workHoursModal" role="dialog" aria-modal="true" aria-labelledby="whModalTitle">
         <div class="modal-box">
             <div class="modal-header">
-                <h3 id="whModalTitle"><i class="fa-regular fa-clock" style="color: var(--primary); margin-left: 8px"></i>تنظیم ساعات کاری</h3>
+                <h3 id="whModalTitle"><i class="far fa-clock" style="color: var(--primary); margin-left: 8px"></i>تنظیم ساعات کاری</h3>
                 <button class="modal-close" onclick="closeWorkHoursModal()" aria-label="بستن">
                     <i class="fas fa-times"></i>
                 </button>
@@ -243,11 +243,11 @@
                 <label class="form-label">بازه ساعات کاری</label>
                 <div class="time-inputs-row">
                     <div class="time-input-wrap">
-                        <i class="fa-regular fa-sun"></i>
+                        <i class="far fa-sun"></i>
                         <input type="time" id="workStart" value="08:00" aria-label="ساعت شروع">
                     </div>
                     <div class="time-input-wrap">
-                        <i class="fa-regular fa-moon"></i>
+                        <i class="far fa-moon"></i>
                         <input type="time" id="workEnd" value="22:30" aria-label="ساعت پایان">
                     </div>
                 </div>
@@ -648,7 +648,7 @@
                 if (startMin >= endMin) {
                     container.innerHTML = `
         <div class="empty-state">
-            <div class="empty-state-icon"><i class="fa-regular fa-clock"></i></div>
+            <div class="empty-state-icon"><i class="far fa-clock"></i></div>
             <h3>ساعت کاری تنظیم نشده</h3>
             <p>لطفاً ساعات کاری را تنظیم کنید.</p>
             <button class="btn btn-primary" onclick="openWorkHoursModal()">تنظیم ساعات</button>
@@ -759,7 +759,7 @@
                     <!-- ۲. اطلاعات زمان‌بندی و مالی -->
                     <div class="appt-card-meta" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: #4b5563; font-size: 12px; margin-bottom: 6px;">
                         <span class="appt-meta-item" style="display: inline-flex; align-items: center; gap: 4px;">
-                            <i class="fa-regular fa-clock" style="color: #6b7280;"></i> ${toPersianNum(timeStr)}
+                            <i class="far fa-clock" style="color: #6b7280;"></i> ${toPersianNum(timeStr)}
                         </span>
                         <span class="appt-meta-item" style="display: inline-flex; align-items: center; gap: 4px;">
                             <i class="fas fa-hourglass-half" style="color: #6b7280;"></i> ${toPersianNum(appt.duration)} دقیقه
@@ -770,7 +770,7 @@
                     <!-- ۳. یادداشت در خط مجزا (در صورت وجود) -->
                     ${appt.note ? `
                     <div class="appt-card-note" style="color: #6b7280; font-size: 11px; margin-bottom: 6px; display: flex; align-items: center; gap: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                        <i class="fa-regular fa-comment-dots" style="flex-shrink: 0;"></i>
+                        <i class="far fa-comment-dots" style="flex-shrink: 0;"></i>
                         <span style="overflow: hidden; text-overflow: ellipsis;">${appt.note}</span>
                     </div>` : ''}
 
@@ -842,7 +842,7 @@
                     const empty = document.createElement('div');
                     empty.className = 'empty-state';
                     empty.innerHTML = `
-        <div class="empty-state-icon"><i class="fa-regular fa-calendar-xmark"></i></div>
+        <div class="empty-state-icon"><i class="far fa-calendar-times"></i></div>
         <h3>نوبتی ثبت نشده</h3>
         <p>برای این روز در ${state.selectedHall?.title ?? 'این سالن'} نوبتی وجود ندارد.</p>
     `;
@@ -1252,7 +1252,7 @@
 
             container.innerHTML = `
         <div class="empty-state">
-            <div class="empty-state-icon"><i class="fa-regular fa-clock"></i></div>
+            <div class="empty-state-icon"><i class="far fa-clock"></i></div>
             <h3>روز تعطیل</h3>
         </div>`;
 
@@ -3007,7 +3007,7 @@
                 return '<section class="st2-dp-group" role="listitem">' +
                     '<div class="st2-dp-group-head"><div><strong>' + st2Escape(g.client) + '</strong><small>' + toPersianNum(g.rows.length) + ' نوبت · ' + toPersianNum(m) + ' فاقد پروژه</small></div>' +
                     (m ? '<span class="st2-dp-status st2-dp-status-no">' + toPersianNum(m) + ' نوبت برای ثبت</span>' : '<span class="st2-dp-status st2-dp-status-has">دارای پروژه</span>') + '</div>' +
-                    rows.map(r => '<div class="st2-dp-booking"><div class="st2-dp-booking-time"><i class="fa-regular fa-clock"></i> <bdi>' + st2Escape(r.time) + '</bdi></div>' +
+                    rows.map(r => '<div class="st2-dp-booking"><div class="st2-dp-booking-time"><i class="far fa-clock"></i> <bdi>' + st2Escape(r.time) + '</bdi></div>' +
                         '<div class="st2-dp-person"><strong>' + st2Escape(r.location + ' / ' + r.hall) + '</strong><small>' + st2Escape(r.type) + ' · ' + toPersianNum(r.duration) + ' دقیقه</small></div>' +
                         (r.projectId ? '<button type="button" class="st2-dp-row-btn" data-project="' + r.projectId + '"' + locked + '>مشاهده پروژه</button>' : '<span class="st2-dp-status st2-dp-status-no">فاقد پروژه</span>') + '</div>').join('') +
                     (m && g.rows.some(r => r.projectId) ? '<p class="st2-dp-note">نوبت‌های دارای پروژه بدون تغییر باقی می‌مانند؛ ثبت فقط برای نوبت‌های فاقد پروژه است.</p>' : '') +

@@ -94,7 +94,7 @@
     row.className = 'st-cheque-card';
     row.setAttribute('data-cheque-row', String(n));
     row.innerHTML =
-      '<header class="st-cheque-card-head"><span class="st-cheque-card-title"><i class="fa-regular fa-file-lines" aria-hidden="true"></i> <span data-cheque-label></span></span>' +
+      '<header class="st-cheque-card-head"><span class="st-cheque-card-title"><i class="far fa-file-alt" aria-hidden="true"></i> <span data-cheque-label></span></span>' +
       '<button type="button" class="st-cheque-remove" data-remove-cheque aria-label="حذف چک"><i class="fas fa-trash-alt" aria-hidden="true"></i> حذف</button></header>' +
       '<div class="st-cheque-fields">' +
       '<div class="st-cheque-field"><label for="stChequeNumber_' + n + '">شماره چک <span>*</span></label><input id="stChequeNumber_' + n + '" data-field="number" class="form-control" type="text" inputmode="numeric" maxlength="64" autocomplete="off" placeholder="شماره درج‌شده روی چک"></div>' +

@@ -37,7 +37,7 @@ function buildChildSection(sid) {
         <div class="nf-fields-row">
             <div class="nf-field">
                 <label class="new-family-label" for="nfChildFirst_${sid}">
-                    <i class="fa-regular fa-id-card"></i> نام
+                    <i class="far fa-id-card"></i> نام
                 </label>
                 <input type="text"
                        id="nfChildFirst_${sid}"
@@ -47,7 +47,7 @@ function buildChildSection(sid) {
             </div>
             <div class="nf-field">
                 <label class="new-family-label" for="nfChildLast_${sid}">
-                    <i class="fa-regular fa-id-card"></i> نام خانوادگی
+                    <i class="far fa-id-card"></i> نام خانوادگی
                 </label>
                 <input type="text"
                        id="nfChildLast_${sid}"
@@ -78,7 +78,7 @@ function buildChildSection(sid) {
             </div>
             <div class="nf-field">
                 <label class="new-family-label" for="nfChildBirth_${sid}">
-                    <i class="fa-regular fa-calendar"></i> تاریخ تولد
+                    <i class="far fa-calendar"></i> تاریخ تولد
                 </label>
                 <input type="text"
                        id="nfChildBirth_${sid}"
@@ -102,7 +102,7 @@ function buildMotherSection(sid) {
         <div class="nf-fields-row">
             <div class="nf-field">
                 <label class="new-family-label" for="nfMotherFirst_${sid}">
-                    <i class="fa-regular fa-id-card"></i> نام
+                    <i class="far fa-id-card"></i> نام
                 </label>
                 <input type="text"
                        id="nfMotherFirst_${sid}"
@@ -112,7 +112,7 @@ function buildMotherSection(sid) {
             </div>
             <div class="nf-field">
                 <label class="new-family-label" for="nfMotherLast_${sid}">
-                    <i class="fa-regular fa-id-card"></i> نام خانوادگی
+                    <i class="far fa-id-card"></i> نام خانوادگی
                 </label>
                 <input type="text"
                        id="nfMotherLast_${sid}"
@@ -148,7 +148,7 @@ function buildFatherSection(sid) {
         <div class="nf-fields-row">
             <div class="nf-field">
                 <label class="new-family-label" for="nfFatherFirst_${sid}">
-                    <i class="fa-regular fa-id-card"></i> نام
+                    <i class="far fa-id-card"></i> نام
                 </label>
                 <input type="text"
                        id="nfFatherFirst_${sid}"
@@ -158,7 +158,7 @@ function buildFatherSection(sid) {
             </div>
             <div class="nf-field">
                 <label class="new-family-label" for="nfFatherLast_${sid}">
-                    <i class="fa-regular fa-id-card"></i> نام خانوادگی
+                    <i class="far fa-id-card"></i> نام خانوادگی
                 </label>
                 <input type="text"
                        id="nfFatherLast_${sid}"
@@ -307,14 +307,14 @@ function buildSectionFields(key, sid, idx) {
         <div class="nf-fields-row">
             <div class="nf-field">
                 <label class="new-family-label" for="nfChildFirst_${sid}">
-                    <i class="fa-regular fa-id-card"></i> نام
+                    <i class="far fa-id-card"></i> نام
                 </label>
                 <input type="text" id="nfChildFirst_${sid}" class="new-family-input"
                        placeholder="نام کودک" autocomplete="off" />
             </div>
             <div class="nf-field  ${idx === 0 ? '' : ' d-none '}">
                 <label class="new-family-label" for="nfChildLast_${sid}">
-                    <i class="fa-regular fa-id-card"></i> نام خانوادگی
+                    <i class="far fa-id-card"></i> نام خانوادگی
                 </label>
                 <input type="text" id="nfChildLast_${sid}" class="new-family-input"
                        placeholder="نام خانوادگی" autocomplete="off" />
@@ -342,7 +342,7 @@ function buildSectionFields(key, sid, idx) {
             </div>
             <div class="nf-field">
                 <label class="new-family-label" for="nfChildBirth_${sid}">
-                    <i class="fa-regular fa-calendar"></i> تاریخ تولد
+                    <i class="far fa-calendar"></i> تاریخ تولد
                 </label>
                 <input type="text" id="nfChildBirth_${sid}" class="new-family-input"
                        placeholder="مثلاً ۱۴۰۰/۰۱/۰۱" autocomplete="off" />
@@ -355,14 +355,14 @@ function buildSectionFields(key, sid, idx) {
         <div class="nf-fields-row">
             <div class="nf-field">
                 <label class="new-family-label" for="nfMotherFirst_${sid}">
-                    <i class="fa-regular fa-id-card"></i> نام
+                    <i class="far fa-id-card"></i> نام
                 </label>
                 <input type="text" id="nfMotherFirst_${sid}" class="new-family-input"
                        placeholder="نام" autocomplete="off" />
             </div>
             <div class="nf-field">
                 <label class="new-family-label" for="nfMotherLast_${sid}">
-                    <i class="fa-regular fa-id-card"></i> نام خانوادگی
+                    <i class="far fa-id-card"></i> نام خانوادگی
                 </label>
                 <input type="text" id="nfMotherLast_${sid}" class="new-family-input"
                        placeholder="نام خانوادگی" autocomplete="off" />
@@ -383,14 +383,14 @@ function buildSectionFields(key, sid, idx) {
         <div class="nf-fields-row">
             <div class="nf-field">
                 <label class="new-family-label" for="nfFatherFirst_${sid}">
-                    <i class="fa-regular fa-id-card"></i> نام
+                    <i class="far fa-id-card"></i> نام
                 </label>
                 <input type="text" id="nfFatherFirst_${sid}" class="new-family-input"
                        placeholder="نام" autocomplete="off" />
             </div>
             <div class="nf-field">
                 <label class="new-family-label" for="nfFatherLast_${sid}">
-                    <i class="fa-regular fa-id-card"></i> نام خانوادگی
+                    <i class="far fa-id-card"></i> نام خانوادگی
                 </label>
                 <input type="text" id="nfFatherLast_${sid}" class="new-family-input"
                        placeholder="نام خانوادگی" autocomplete="off" />
