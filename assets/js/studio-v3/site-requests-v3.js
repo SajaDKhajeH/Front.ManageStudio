@@ -236,7 +236,7 @@
     }
     function setHash(id) {
         if (!window.history || !window.history.replaceState) return;
-        window.history.replaceState(null, '', '#' + state.view + (id ? '/' + id : ''));
+        window.history.replaceState(null, '', window.location.pathname + window.location.search + '#' + state.view + (id ? '/' + id : '')); // keep the path: MasPage.Master has <base href="../">
     }
 
     // ---- shell: header, menu, one card ----

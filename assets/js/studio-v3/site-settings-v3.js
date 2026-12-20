@@ -202,7 +202,7 @@
             ui.cards[s.key].hidden = s.key !== key;
             if (s.key === key) ui.navBtns[s.key].setAttribute('aria-current', 'page'); else ui.navBtns[s.key].removeAttribute('aria-current');
         });
-        if (window.history && window.history.replaceState) window.history.replaceState(null, '', '#' + key);
+        if (window.history && window.history.replaceState) window.history.replaceState(null, '', window.location.pathname + window.location.search + '#' + key); // keep the path: MasPage.Master has <base href="../">
         if (scroll) root.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     }
 
