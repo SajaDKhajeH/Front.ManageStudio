@@ -59,7 +59,7 @@
       const a=operation.source;
       const move=operation.kind==='move';
       by('st2ModeTitle').textContent=move?'در حال انتقال نوبت':'در حال ثبت نوبت مشابه';
-      by('st2ModeIcon').className=move?'fa-solid fa-right-left':'fa-solid fa-clone';
+      by('st2ModeIcon').className=move?'fas fa-exchange-alt':'fas fa-clone';
       by('st2CancelModeText').textContent=move?'انصراف از انتقال':'انصراف از ثبت مشابه';
       by('st2ModeSource').textContent='مبدأ: '+a.client+' | '+(a.locationTitle?a.locationTitle+' / ':'')+a.hallTitle+' | '+fmt(a.date)+'، ساعت '+fmt(a.time)+' | '+fmt(a.duration)+' دقیقه';
       const targetLocation=locationsData.find(l=>eq(l.id,state.selectedLocationId))?.title||'';

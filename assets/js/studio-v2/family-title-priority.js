@@ -55,7 +55,7 @@ window.saveNewFamily = function saveNewFamily(selectorId) {
     const originalBtnHTML = saveBtn?.innerHTML;
     if (saveBtn) {
         saveBtn.disabled = true;
-        saveBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> در حال ثبت...';
+        saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> در حال ثبت...';
     }
 
     const hasChild = child && (child.firstName || child.lastName || child.birthDate);

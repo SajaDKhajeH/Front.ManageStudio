@@ -418,7 +418,7 @@
                                          class="family-search-button"
                                          aria-label="جستجوی مشتری"
                                          title="جستجوی مشتری">
-                                         <i class="fa-solid fa-magnifying-glass"
+                                         <i class="fas fa-search"
                                              aria-hidden="true"></i>
                                          <span>جستجو</span>
                                      </button>

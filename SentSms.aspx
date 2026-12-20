@@ -76,7 +76,7 @@
                                         aria-label="نام یا شماره موبایل مشتری"  data-help-target="ss-customer"/>
                                     <button type="button" id="selector_familySearchButton" class="family-search-button"
                                         aria-label="جستجوی مشتری" title="جستجوی مشتری">
-                                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                                        <i class="fas fa-search" aria-hidden="true"></i>
                                         <span>جستجو</span>
                                     </button>
                                 </div>

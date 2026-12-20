@@ -3864,7 +3864,7 @@
             <div class="modal-content st-pay-content">
                 <div class="modal-header st-pay-header">
                     <div class="st-pay-heading">
-                        <div class="st-pay-heading-icon"><i class="fa-solid fa-wallet" aria-hidden="true"></i></div>
+                        <div class="st-pay-heading-icon"><i class="fas fa-wallet" aria-hidden="true"></i></div>
                         <div>
                             <h2 class="fw-bolder" id="header_modalSetPay">ثبت پرداختی</h2>
                             <p>اطلاعات پرداخت را وارد کنید؛ همه مبالغ به <span data-currency>ریال</span> هستند.</p>
@@ -3882,9 +3882,9 @@
                         </div>
                         <div class="st-pay-modes" role="group" aria-label="نحوه پرداخت">
                             <input type="radio" class="btn-check" name="paymentType" id="payInPerson" autocomplete="off" checked onclick="togglePaymentFields()">
-                            <label class="st-pay-mode" for="payInPerson"><i class="fa-solid fa-money-bill-wave" aria-hidden="true"></i>پرداخت حضوری</label>
+                            <label class="st-pay-mode" for="payInPerson"><i class="fas fa-money-bill-wave" aria-hidden="true"></i>پرداخت حضوری</label>
                             <input type="radio" class="btn-check" name="paymentType" id="payOnline" autocomplete="off" onclick="togglePaymentFields()">
-                            <label class="st-pay-mode" for="payOnline"><i class="fa-solid fa-link" aria-hidden="true"></i>لینک پرداخت آنلاین</label>
+                            <label class="st-pay-mode" for="payOnline"><i class="fas fa-link" aria-hidden="true"></i>لینک پرداخت آنلاین</label>
                         </div>
                     </section>
 
@@ -3925,17 +3925,17 @@
                         <section class="st-cheque-panel" id="stChequePanel" aria-label="مشخصات چک‌ها" hidden>
                             <div class="st-cheque-head">
                                 <div>
-                                    <h3><i class="fa-solid fa-money-check-dollar" aria-hidden="true"></i>مشخصات چک‌های دریافتی</h3>
+                                    <h3><i class="fas fa-money-check-alt" aria-hidden="true"></i>مشخصات چک‌های دریافتی</h3>
                                     <p>برای هر فقره چک، شماره، سررسید، بانک، صاحب و مبلغ را وارد کنید.</p>
                                 </div>
-                                <button type="button" class="st-cheque-add" id="stChequeAdd"><i class="fa-solid fa-plus" aria-hidden="true"></i>افزودن چک دیگر</button>
+                                <button type="button" class="st-cheque-add" id="stChequeAdd"><i class="fas fa-plus" aria-hidden="true"></i>افزودن چک دیگر</button>
                             </div>
                             <div class="st-cheque-list" id="stChequeList"></div>
                             <div class="st-cheque-summary" role="status" aria-live="polite">
                                 <div class="st-cheque-summary-label"><strong>جمع مبالغ چک‌ها</strong><small id="stChequeCount">۰ فقره چک</small></div>
                                 <strong id="stChequeTotal">۰ <span data-currency>ریال</span></strong>
                             </div>
-                            <div class="st-cheque-policy"><i class="fa-solid fa-circle-info" aria-hidden="true"></i>چک‌ها تا زمان وصول، بدهی مشتری را تسویه نمی‌کنند.</div>
+                            <div class="st-cheque-policy"><i class="fas fa-info-circle" aria-hidden="true"></i>چک‌ها تا زمان وصول، بدهی مشتری را تسویه نمی‌کنند.</div>
                             <p id="stChequeMessage" class="st-cheque-message" role="alert" hidden></p>
                         </section>
                     </div>
@@ -3944,7 +3944,7 @@
                     <div id="payOnlineFields" style="display: none;">
                         <div id="infoLabelsContainer" style="display: none;">
                             <div id="depositSmsInfo" class="alert alert-info st-pay-status" role="status">
-                                <span class="st-pay-status-icon"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></span>
+                                <span class="st-pay-status-icon"><i class="fas fa-info-circle" aria-hidden="true"></i></span>
                                 <div class="flex-grow-1">
                                     <div class="fw-bold text-info fs-6 mb-1"></div>
                                     <p class="fw-light text-muted mb-0">برای ارسال دوباره، ابتدا پیامک قبلی را لغو کنید.</p>
@@ -3952,7 +3952,7 @@
                                 <button type="button" class="btn btn-sm btn-outline-danger" onclick="cancelScheduleDepositSms(this);">لغو پیامک</button>
                             </div>
                             <div id="depositPaidInfo" class="alert alert-success st-pay-status" role="status">
-                                <span class="st-pay-status-icon"><i class="fa-solid fa-circle-check" aria-hidden="true"></i></span>
+                                <span class="st-pay-status-icon"><i class="fas fa-check-circle" aria-hidden="true"></i></span>
                                 <div class="flex-grow-1">
                                     <div class="fw-bold text-success fs-6 mb-1"></div>
                                     <p class="fw-light text-muted mb-0">پرداخت انجام شده؛ ارسال مجدد لینک غیرفعال است.</p>
@@ -3982,8 +3982,8 @@
                                 <div class="st-pay-field" id="pay_sendSMSToDiv">
                                     <label id="pay_sendSMSToLabel">ارسال پیامک به <span class="st-pay-required">*</span></label>
                                     <div class="st-pay-recipient-group" role="group" aria-label="گیرنده پیامک">
-                                        <input type="radio" class="btn-check" name="sendTo" id="pay_sendToWoman" autocomplete="off"><label for="pay_sendToWoman" class="st-pay-recipient"><i class="fa-solid fa-user" aria-hidden="true"></i> خانم</label>
-                                        <input type="radio" class="btn-check" name="sendTo" id="pay_sendToMan" autocomplete="off"><label for="pay_sendToMan" class="st-pay-recipient"><i class="fa-solid fa-user" aria-hidden="true"></i> آقا</label>
+                                        <input type="radio" class="btn-check" name="sendTo" id="pay_sendToWoman" autocomplete="off"><label for="pay_sendToWoman" class="st-pay-recipient"><i class="fas fa-user" aria-hidden="true"></i> خانم</label>
+                                        <input type="radio" class="btn-check" name="sendTo" id="pay_sendToMan" autocomplete="off"><label for="pay_sendToMan" class="st-pay-recipient"><i class="fas fa-user" aria-hidden="true"></i> آقا</label>
                                     </div>
                                 </div>
                             </section>
@@ -4019,7 +4019,7 @@
                                         <div class="st-pay-field">
                                             <label for="secondReminderMessage">متن پیامک لغو</label><textarea class="form-control" id="secondReminderMessage" rows="3" placeholder="متن پیامک لغو نوبت را وارد کنید..."></textarea>
                                         </div>
-                                        <div class="st-pay-warning"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>در صورت عدم پرداخت تا این زمان، نوبت طبق منطق سامانه به‌صورت خودکار لغو می‌شود.</div>
+                                        <div class="st-pay-warning"><i class="fas fa-exclamation-triangle" aria-hidden="true"></i>در صورت عدم پرداخت تا این زمان، نوبت طبق منطق سامانه به‌صورت خودکار لغو می‌شود.</div>
                                     </div>
                                 </div>
                             </section>
@@ -4029,11 +4029,11 @@
                     <section id="stFinBabat" class="st-pay-panel st-fin-babat" aria-label="بابت پرداخت" aria-live="polite" hidden></section>
                 </div>
                 <div class="modal-footer st-pay-footer">
-                    <div class="st-pay-footer-note"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><span>ثبت امن اطلاعات پرداخت</span></div>
+                    <div class="st-pay-footer-note"><i class="fas fa-shield-alt" aria-hidden="true"></i><span>ثبت امن اطلاعات پرداخت</span></div>
                     <div class="st-pay-footer-actions">
                         <button type="button" onclick="CloseModalPayFactor()" class="btn st-pay-cancel">انصراف</button>
-                        <button type="button" onclick="SetPay(this)" id="btn_SetPaid" class="btn btn-success st-pay-submit"><i class="fa-solid fa-check" aria-hidden="true"></i>ثبت پرداخت حضوری</button>
-                        <button type="button" onclick="SendSMSPay(this);" id="btn_SendSMSPay" class="btn btn-primary st-pay-submit" style="display: none;"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i>ارسال پیامک پرداخت</button>
+                        <button type="button" onclick="SetPay(this)" id="btn_SetPaid" class="btn btn-success st-pay-submit"><i class="fas fa-check" aria-hidden="true"></i>ثبت پرداخت حضوری</button>
+                        <button type="button" onclick="SendSMSPay(this);" id="btn_SendSMSPay" class="btn btn-primary st-pay-submit" style="display: none;"><i class="fas fa-paper-plane" aria-hidden="true"></i>ارسال پیامک پرداخت</button>
                     </div>
                 </div>
             </div>
@@ -4108,7 +4108,7 @@
                                     class="family-search-button"
                                     aria-label="جستجوی مشتری"
                                     title="جستجوی مشتری">
-                                    <i class="fa-solid fa-magnifying-glass"
+                                    <i class="fas fa-search"
                                         aria-hidden="true"></i>
                                     <span>جستجو</span>
                                 </button>
@@ -4222,13 +4222,13 @@
             <div class="modal-content sf-family-content">
                 <div class="modal-header sf-family-header">
                     <div class="sf-family-heading">
-                        <span class="sf-family-heading-icon"><i class="fa-solid fa-user-group" aria-hidden="true"></i></span>
+                        <span class="sf-family-heading-icon"><i class="fas fa-user-friends" aria-hidden="true"></i></span>
                         <div>
                             <h2 id="sfFamilyModalTitle" class="sf-family-title">ثبت مشتری</h2>
                             <p class="sf-family-subtitle">اطلاعات مشتری و اعضای خانواده را وارد کنید.</p>
                         </div>
                     </div>
-                    <button id="btn_closeFamily" class="sf-family-close" type="button" title="بستن" aria-label="بستن"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+                    <button id="btn_closeFamily" class="sf-family-close" type="button" title="بستن" aria-label="بستن"><i class="fas fa-times" aria-hidden="true"></i></button>
                 </div>
                 <div class="modal-body sf-family-body">
                     <section class="sf-family-section" aria-labelledby="sfMainInfoTitle">
@@ -4293,7 +4293,7 @@
                     <section class="sf-family-section" aria-labelledby="sfChildrenTitle">
                         <div class="sf-family-section-head sf-family-section-head--with-action">
                             <span class="sf-family-step">۳</span><h3 id="sfChildrenTitle">فرزندان</h3>
-                            <button id="addRowButtonChild" class="sf-family-add-child" type="button"><i class="fa-solid fa-plus" aria-hidden="true"></i>افزودن فرزند</button>
+                            <button id="addRowButtonChild" class="sf-family-add-child" type="button"><i class="fas fa-plus" aria-hidden="true"></i>افزودن فرزند</button>
                         </div>
                         <div class="sf-family-child-wrap">
                             <table id="tbChild" class="table sf-family-child-table">
@@ -4362,7 +4362,7 @@
                     </section>
                 </div>
                 <div class="modal-footer sf-family-footer" id="div_btnAddFamily">
-                    <button id="btn_submitdataFamily" type="button" class="btn btn-primary sf-family-save"><i class="fa-solid fa-check" aria-hidden="true"></i>ثبت اطلاعات</button>
+                    <button id="btn_submitdataFamily" type="button" class="btn btn-primary sf-family-save"><i class="fas fa-check" aria-hidden="true"></i>ثبت اطلاعات</button>
                     <button id="btncancelFamily" type="button" class="btn btn-light sf-family-cancel">انصراف</button>
                 </div>
             </div>
@@ -4404,13 +4404,13 @@
             <div class="modal-content invoice-v2-content">
                 <div class="modal-header invoice-v2-header">
                     <div class="invoice-v2-heading">
-                        <span class="invoice-v2-heading-icon" aria-hidden="true"><i class="fa-solid fa-file-invoice"></i></span>
+                        <span class="invoice-v2-heading-icon" aria-hidden="true"><i class="fas fa-file-invoice"></i></span>
                         <div>
                             <h2 class="fw-bold" id="modalInvoiceHeader">ثبت فاکتور</h2>
                             <p>انتخاب خدمات، اعمال تخفیف و بررسی مبلغ نهایی</p>
                         </div>
                     </div>
-                    <button type="button" class="invoice-v2-close" data-bs-dismiss="modal" aria-label="بستن"><i class="fa-solid fa-xmark"></i></button>
+                    <button type="button" class="invoice-v2-close" data-bs-dismiss="modal" aria-label="بستن"><i class="fas fa-times"></i></button>
                 </div>
 
                 <div id="modalInvoiceBody" class="modal-body invoice-v2-body">
@@ -4447,11 +4447,11 @@
                         </div>
                         <div class="invoice-v2-products-grid">
                             <aside class="invoice-v2-catalog">
-                                <div class="invoice-v2-subheading"><i class="fa-solid fa-layer-group" aria-hidden="true"></i><strong>گروه‌ها و محصولات</strong></div>
+                                <div class="invoice-v2-subheading"><i class="fas fa-layer-group" aria-hidden="true"></i><strong>گروه‌ها و محصولات</strong></div>
                                 <div id="divProductGroups" class="item-selection invoice-v2-picker"></div>
                             </aside>
                             <div class="invoice-v2-lines">
-                                <div class="invoice-v2-subheading"><i class="fa-solid fa-list-check" aria-hidden="true"></i><strong>محصولات انتخاب‌شده</strong></div>
+                                <div class="invoice-v2-subheading"><i class="fas fa-tasks" aria-hidden="true"></i><strong>محصولات انتخاب‌شده</strong></div>
                                 <div class="item-table invoice-v2-table-wrap">
                                     <table class="invoice-v2-table">
                                         <thead>
@@ -4502,7 +4502,7 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="invoice-v2-policy-note"><i class="fa-solid fa-shield-halved"></i><span>سقف تخفیف بر اساس مجوز کاربر کنترل می‌شود.</span></div>
+                                <div class="invoice-v2-policy-note"><i class="fas fa-shield-alt"></i><span>سقف تخفیف بر اساس مجوز کاربر کنترل می‌شود.</span></div>
                             </div>
                             <div class="invoice-v2-summary-area">
                                 <div class="summary row invoice-v2-summary">
@@ -4523,11 +4523,11 @@
                 </div>
 
                 <div id="modalInvoiceFooter" class="modal-footer invoice-v2-footer">
-                    <div class="invoice-v2-footer-hint"><i class="fa-solid fa-circle-info" aria-hidden="true"></i>قبل از ذخیره، اقلام و مبلغ نهایی را بررسی کن.</div>
+                    <div class="invoice-v2-footer-hint"><i class="fas fa-info-circle" aria-hidden="true"></i>قبل از ذخیره، اقلام و مبلغ نهایی را بررسی کن.</div>
                     <div class="invoice-v2-footer-buttons">
                         <button type="button" id="btnModalClose" class="btn btn-light invoice-v2-cancel" data-bs-dismiss="modal">انصراف</button>
                         <button type="button" onclick="SetFactor()" class="btn btn-primary invoice-v2-save" id="btn_SetFactor">
-                            <i class="fa-solid fa-check" aria-hidden="true"></i><span class="indicator-label">ذخیره فاکتور</span>
+                            <i class="fas fa-check" aria-hidden="true"></i><span class="indicator-label">ذخیره فاکتور</span>
                         </button>
                     </div>
                 </div>
@@ -4589,7 +4589,7 @@
                                         class="family-search-button"
                                         aria-label="جستجوی مشتری"
                                         title="جستجوی مشتری">
-                                        <i class="fa-solid fa-magnifying-glass"
+                                        <i class="fas fa-search"
                                             aria-hidden="true"></i>
                                         <span>جستجو</span>
                                     </button>
@@ -5942,7 +5942,7 @@
                 <td data-label="جنسیت"><label class="sf-gender-control"><input name="childSex" type="checkbox" ${girlChecked} aria-label="جنسیت فرزند"><span class="sf-gender-girl">دختر</span><span class="sf-gender-boy">پسر</span></label></td>
                 <td data-label="تاریخ تولد"><input ${safeId ? 'id="fDate_' + safeId + '"' : ''} name="childBirthDate" type="text" class="form-control ${safeId ? 'datepickerBirthDate' : 'newdatepicker'}" placeholder="تاریخ تولد"></td>
                 <td data-label="بیمارستان"><select name="childHospital" class="form-select">${hospitalOptions}</select></td>
-                <td data-label="عملیات"><button class="btn btn-danger btn-remove" type="button" title="حذف فرزند"><i class="fa-solid fa-trash" aria-hidden="true"></i><span> حذف</span></button></td>`;
+                <td data-label="عملیات"><button class="btn btn-danger btn-remove" type="button" title="حذف فرزند"><i class="fas fa-trash" aria-hidden="true"></i><span> حذف</span></button></td>`;
         }
         function getChildrenHtml(children, htmlCmb) {
             return (children || []).map(child => `<tr>${studioFamilyChildRowHtml(child, htmlCmb)}</tr>`).join('');
@@ -8229,7 +8229,7 @@
     row.setAttribute('data-cheque-row', String(n));
     row.innerHTML =
       '<header class="st-cheque-card-head"><span class="st-cheque-card-title"><i class="fa-regular fa-file-lines" aria-hidden="true"></i> <span data-cheque-label></span></span>' +
-      '<button type="button" class="st-cheque-remove" data-remove-cheque aria-label="حذف چک"><i class="fa-solid fa-trash-can" aria-hidden="true"></i> حذف</button></header>' +
+      '<button type="button" class="st-cheque-remove" data-remove-cheque aria-label="حذف چک"><i class="fas fa-trash-alt" aria-hidden="true"></i> حذف</button></header>' +
       '<div class="st-cheque-fields">' +
       '<div class="st-cheque-field"><label for="stChequeNumber_' + n + '">شماره چک <span>*</span></label><input id="stChequeNumber_' + n + '" data-field="number" class="form-control" type="text" inputmode="numeric" maxlength="64" autocomplete="off" placeholder="شماره درج‌شده روی چک"></div>' +
       '<div class="st-cheque-field"><label for="stChequeDueDate_' + n + '">تاریخ سررسید شمسی <span>*</span></label><input id="stChequeDueDate_' + n + '" data-field="dueDate" class="form-control" type="text" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="۱۴۰۵/۰۹/۲۰"></div>' +
@@ -8262,7 +8262,7 @@
       submitButton.innerHTML = initialSubmitHTML;
       error('');
     }
-    if (active) submitButton.innerHTML = '<i class="fa-solid fa-file-circle-check" aria-hidden="true"></i> ثبت چک‌ها (در انتظار وصول)';
+    if (active) submitButton.innerHTML = '<i class="fas fa-clipboard-check" aria-hidden="true"></i> ثبت چک‌ها (در انتظار وصول)';
     wasCheque = active;
     updateTotal();
   }

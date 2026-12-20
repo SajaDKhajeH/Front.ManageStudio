@@ -30,7 +30,7 @@ function buildChildSection(sid) {
     <div class="nf-section" data-section="child">
         <div class="nf-section-header">
             <span class="nf-section-icon nf-section-icon--child">
-                <i class="fa-solid fa-child"></i>
+                <i class="fas fa-child"></i>
             </span>
             <span class="nf-section-title">اطلاعات کودک</span>
         </div>
@@ -59,19 +59,19 @@ function buildChildSection(sid) {
         <div class="nf-fields-row">
             <div class="nf-field">
                 <label class="new-family-label">
-                    <i class="fa-solid fa-venus-mars"></i> جنسیت
+                    <i class="fas fa-venus-mars"></i> جنسیت
                 </label>
                 <div class="nf-gender-group">
                     <label class="nf-gender-option">
                         <input type="radio" name="nfChildGender_${sid}" value="2" checked />
                         <span class="nf-gender-btn nf-gender-btn--male">
-                            <i class="fa-solid fa-mars"></i> پسر
+                            <i class="fas fa-mars"></i> پسر
                         </span>
                     </label>
                     <label class="nf-gender-option">
                         <input type="radio" name="nfChildGender_${sid}" value="1" />
                         <span class="nf-gender-btn nf-gender-btn--female">
-                            <i class="fa-solid fa-venus"></i> دختر
+                            <i class="fas fa-venus"></i> دختر
                         </span>
                     </label>
                 </div>
@@ -95,7 +95,7 @@ function buildMotherSection(sid) {
     <div class="nf-section" data-section="mother">
         <div class="nf-section-header">
             <span class="nf-section-icon nf-section-icon--mother">
-                <i class="fa-solid fa-venus"></i>
+                <i class="fas fa-venus"></i>
             </span>
             <span class="nf-section-title">اطلاعات خانم</span>
         </div>
@@ -123,7 +123,7 @@ function buildMotherSection(sid) {
         </div>
         <div class="nf-field">
             <label class="new-family-label" for="nfMotherPhone_${sid}">
-                <i class="fa-solid fa-mobile-screen"></i> شماره همراه
+                <i class="fas fa-mobile-alt"></i> شماره همراه
             </label>
             <input type="tel"
                    id="nfMotherPhone_${sid}"
@@ -141,7 +141,7 @@ function buildFatherSection(sid) {
     <div class="nf-section" data-section="father">
         <div class="nf-section-header">
             <span class="nf-section-icon nf-section-icon--father">
-                <i class="fa-solid fa-mars"></i>
+                <i class="fas fa-mars"></i>
             </span>
             <span class="nf-section-title">اطلاعات آقا</span>
         </div>
@@ -169,7 +169,7 @@ function buildFatherSection(sid) {
         </div>
         <div class="nf-field">
             <label class="new-family-label" for="nfFatherPhone_${sid}">
-                <i class="fa-solid fa-mobile-screen"></i> شماره همراه
+                <i class="fas fa-mobile-alt"></i> شماره همراه
             </label>
             <input type="tel"
                    id="nfFatherPhone_${sid}"
@@ -218,12 +218,12 @@ function openNewFamilyPopup(selectorId, prefillText) {
                     onclick="toggleNfAccordion(this)">
                 <span class="nf-accordion-trigger-left">
                     <span class="nf-section-icon nf-section-icon--${item.mod}">
-                        <i class="fa-solid ${item.icon}"></i>
+                        <i class="fas ${item.icon}"></i>
                     </span>
                     <span class="nf-accordion-label">${item.label}</span>
                 </span>
                 <span class="nf-accordion-chevron">
-                    <i class="fa-solid fa-chevron-down"></i>
+                    <i class="fas fa-chevron-down"></i>
                 </span>
             </button>
             <div class="nf-accordion-body">
@@ -242,7 +242,7 @@ function openNewFamilyPopup(selectorId, prefillText) {
     form.innerHTML = `
         <div class="add-new-family-header">
             <span class="add-new-family-title">
-                <i class="fa-solid fa-user-plus" style="margin-left:6px;"></i>
+                <i class="fas fa-user-plus" style="margin-left:6px;"></i>
                 مشتری جدید
             </span>
             <button class="add-new-family-close"
@@ -256,7 +256,7 @@ function openNewFamilyPopup(selectorId, prefillText) {
             <button class="btn-add-new-family"
                     onclick="saveNewFamily('${sid}')"
                     type="button">
-                <i class="fa-solid fa-check"></i> ثبت مشتری
+                <i class="fas fa-check"></i> ثبت مشتری
             </button>
         </div>
     `;
@@ -323,19 +323,19 @@ function buildSectionFields(key, sid, idx) {
         <div class="nf-fields-row">
             <div class="nf-field">
                 <label class="new-family-label">
-                    <i class="fa-solid fa-venus-mars"></i> جنسیت
+                    <i class="fas fa-venus-mars"></i> جنسیت
                 </label>
                 <div class="nf-gender-group">
                     <label class="nf-gender-option">
                         <input type="radio" name="nfChildGender_${sid}" value="2" checked />
                         <span class="nf-gender-btn nf-gender-btn--male">
-                            <i class="fa-solid fa-mars"></i> پسر
+                            <i class="fas fa-mars"></i> پسر
                         </span>
                     </label>
                     <label class="nf-gender-option">
                         <input type="radio" name="nfChildGender_${sid}" value="1" />
                         <span class="nf-gender-btn nf-gender-btn--female">
-                            <i class="fa-solid fa-venus"></i> دختر
+                            <i class="fas fa-venus"></i> دختر
                         </span>
                     </label>
                 </div>
@@ -370,7 +370,7 @@ function buildSectionFields(key, sid, idx) {
         </div>
         <div class="nf-field">
             <label class="new-family-label" for="nfMotherPhone_${sid}">
-                <i class="fa-solid fa-mobile-screen"></i> شماره همراه
+                <i class="fas fa-mobile-alt"></i> شماره همراه
             </label>
             <input type="tel" id="nfMotherPhone_${sid}"
                    class="new-family-input new-family-input--small"
@@ -398,7 +398,7 @@ function buildSectionFields(key, sid, idx) {
         </div>
         <div class="nf-field">
             <label class="new-family-label" for="nfFatherPhone_${sid}">
-                <i class="fa-solid fa-mobile-screen"></i> شماره همراه
+                <i class="fas fa-mobile-alt"></i> شماره همراه
             </label>
             <input type="tel" id="nfFatherPhone_${sid}"
                    class="new-family-input new-family-input--small"
@@ -493,7 +493,7 @@ function saveNewFamily(selectorId) {
     const originalBtnHTML = saveBtn?.innerHTML;
     if (saveBtn) {
         saveBtn.disabled = true;
-        saveBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> در حال ثبت...';
+        saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> در حال ثبت...';
     }
 
     const hasChild = child && (child.firstName || child.lastName || child.birthDate);

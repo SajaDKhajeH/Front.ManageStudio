@@ -13,7 +13,7 @@
         <!-- PAGE HEADER -->
         <div class="page-header">
             <div class="page-title">
-                <div class="page-title-icon"><i class="fa-solid fa-camera"></i></div>
+                <div class="page-title-icon"><i class="fas fa-camera"></i></div>
                 <div>
                     <h1>مدیریت نوبت‌دهی</h1>
                 </div>
@@ -28,7 +28,7 @@
                
                 </button>
                 <button class="btn btn-primary" onclick="openAddModalAtTime()" data-help-target="dash-new">
-                    <i class="fa-solid fa-plus"></i>
+                    <i class="fas fa-plus"></i>
                     نوبت جدید
                 </button>
             </div>
@@ -44,7 +44,7 @@
         <div class="hall-tabs-section">
             <div class="hall-tabs-header">
                 <div class="hall-tabs-header-title">
-                    <i class="fa-solid fa-door-open" style="color: var(--primary)"></i>
+                    <i class="fas fa-door-open" style="color: var(--primary)"></i>
                     سالن‌های شعبه مرکزی
                 </div>
                 <div id="st2HallCounts" class="st2-hall-counts" role="status" aria-live="polite" aria-atomic="true" hidden>
@@ -59,7 +59,7 @@
                             <span>نوبت این روز</span><b id="st2HallCountDay">—</b>
                         </span>
                         <span class="st2-hall-count st2-hall-count-week" id="st2HallCountWeekBox">
-                            <i class="fa-solid fa-calendar-week" aria-hidden="true"></i>
+                            <i class="fas fa-calendar-week" aria-hidden="true"></i>
                             <span>کل نوبت‌های هفته</span><b id="st2HallCountWeek">—</b>
                         </span>
                     </div>
@@ -120,7 +120,7 @@
         </div>
 
         <section id="st2Capacity" class="st2-capacity" aria-label="ظرفیت روز انتخاب‌شده" data-help-target="dash-capacity">
-          <div class="st2-capacity-label"><i class="fa-solid fa-chart-simple"></i><div><b>ظرفیت نوبت‌دهی این روز</b><small id="st2CapacityContext">براساس سالن و شیفت انتخاب‌شده</small></div></div>
+          <div class="st2-capacity-label"><i class="fas fa-chart-bar"></i><div><b>ظرفیت نوبت‌دهی این روز</b><small id="st2CapacityContext">براساس سالن و شیفت انتخاب‌شده</small></div></div>
           <div class="st2-capacity-numbers" id="st2CapacityNumbers" aria-live="polite"><span>در حال دریافت اطلاعات...</span></div>
           <div class="st2-capacity-progress" aria-hidden="true"><span id="st2CapacityFill"></span></div>
         </section>
@@ -129,11 +129,11 @@
         <div class="week-nav">
             <div class="week-nav-center">
                 <button class="week-nav-btn" onclick="changeWeek(-1)" aria-label="هفته قبل">
-                    <i class="fa-solid fa-chevron-right"></i>
+                    <i class="fas fa-chevron-right"></i>
                 </button>
                 <div class="week-title" id="weekTitle"></div>
                 <button class="week-nav-btn" onclick="changeWeek(1)" aria-label="هفته بعد">
-                    <i class="fa-solid fa-chevron-left"></i>
+                    <i class="fas fa-chevron-left"></i>
                 </button>
             </div>
             <div class="week-nav-right">
@@ -156,7 +156,7 @@
                             oninput="autoSlashDate(this)"
                             onkeydown="if(event.key==='Enter') goToDate()">
                         <button class="btn btn-primary btn-sm" onclick="goToDate()">
-                            <i class="fa-solid fa-arrow-left"></i>
+                            <i class="fas fa-arrow-left"></i>
                             برو
                        
                         </button>
@@ -173,10 +173,10 @@
         <!-- V4: one persistent operation banner, independent of any appointment card or day rendering. -->
         <section id="st2BookingMode" class="st2-booking-mode" hidden aria-label="انتخاب مقصد نوبت">
             <div class="st2-mode-heading">
-                <span class="st2-mode-icon" aria-hidden="true"><i id="st2ModeIcon" class="fa-solid fa-right-left"></i></span>
+                <span class="st2-mode-icon" aria-hidden="true"><i id="st2ModeIcon" class="fas fa-exchange-alt"></i></span>
                 <strong id="st2ModeTitle" role="status" aria-live="polite"></strong>
             </div>
-            <button type="button" id="st2CancelMode" class="st2-mode-cancel"><i class="fa-solid fa-xmark" aria-hidden="true"></i><span id="st2CancelModeText">انصراف از عملیات</span></button>
+            <button type="button" id="st2CancelMode" class="st2-mode-cancel"><i class="fas fa-times" aria-hidden="true"></i><span id="st2CancelModeText">انصراف از عملیات</span></button>
             <div class="st2-mode-copy">
                 <span id="st2ModeSource"></span>
                 <small id="st2ModeTarget"></small>
@@ -214,7 +214,7 @@
                     <div class="st2-slot-filter" role="group" aria-label="فیلتر نوبت‌ها">
                         <button type="button" id="st2ShowAll" aria-pressed="true" data-help-target="dash-all">همه نوبت‌ها</button>
                         <button type="button" id="st2ShowFree" aria-pressed="false" data-help-target="dash-free"><i class="fa-regular fa-clock" aria-hidden="true"></i> فقط نوبت‌های خالی</button>
-                        <button type="button" id="st2ShowCanceled" aria-pressed="false" data-help-target="dash-canceled"><i class="fa-solid fa-ban" aria-hidden="true"></i> نوبت‌های کنسل‌شده</button>
+                        <button type="button" id="st2ShowCanceled" aria-pressed="false" data-help-target="dash-canceled"><i class="fas fa-ban" aria-hidden="true"></i> نوبت‌های کنسل‌شده</button>
                     </div>
                     <span id="st2SlotFilterStatus" aria-live="polite"></span>
                 </div>
@@ -235,7 +235,7 @@
             <div class="modal-header">
                 <h3 id="whModalTitle"><i class="fa-regular fa-clock" style="color: var(--primary); margin-left: 8px"></i>تنظیم ساعات کاری</h3>
                 <button class="modal-close" onclick="closeWorkHoursModal()" aria-label="بستن">
-                    <i class="fa-solid fa-xmark"></i>
+                    <i class="fas fa-times"></i>
                 </button>
             </div>
 
@@ -270,7 +270,7 @@
             <div class="modal-footer">
                 <button class="btn btn-ghost" onclick="closeWorkHoursModal()">انصراف</button>
                 <button class="btn btn-primary" onclick="applyWorkHours()">
-                    <i class="fa-solid fa-check"></i>
+                    <i class="fas fa-check"></i>
                     اعمال
 
                
@@ -283,9 +283,9 @@
     <div class="modal-overlay" id="holidaysModal" role="dialog" aria-modal="true" aria-labelledby="holidaysModalTitle">
         <div class="modal-box">
             <div class="modal-header">
-                <h3 id="holidaysModalTitle"><i class="fa-solid fa-umbrella-beach" style="color: var(--primary); margin-left: 8px"></i>مدیریت تعطیلات</h3>
+                <h3 id="holidaysModalTitle"><i class="fas fa-umbrella-beach" style="color: var(--primary); margin-left: 8px"></i>مدیریت تعطیلات</h3>
                 <button class="modal-close" onclick="closeHolidaysModal()" aria-label="بستن">
-                    <i class="fa-solid fa-xmark"></i>
+                    <i class="fas fa-times"></i>
                 </button>
             </div>
 
@@ -295,7 +295,7 @@
                     <input type="text" id="holidayDate" class="goto-date-input" placeholder="۱۴۰۵/۰۴/۱۵" maxlength="10" oninput="autoSlashDate(this)">
                     <input type="text" id="holidayDesc" class="goto-date-input" placeholder="توضیحات (اختیاری)">
                     <button class="btn btn-primary btn-sm" onclick="addHoliday()">
-                        <i class="fa-solid fa-plus"></i>افزودن
+                        <i class="fas fa-plus"></i>افزودن
                    
                     </button>
                 </div>
@@ -316,14 +316,14 @@
     <div class="modal-overlay" id="st2DayProjectsModal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="st2DayProjectsTitle" onclick="if(event.target===this)st2CloseDayProjects()">
         <div class="modal-box st2-day-projects-box" dir="rtl">
             <div class="st2-dp-modal-header">
-                <div><h3 id="st2DayProjectsTitle"><i class="fa-solid fa-folder-open"></i> پروژه‌های نوبت‌های روز</h3>
+                <div><h3 id="st2DayProjectsTitle"><i class="fas fa-folder-open"></i> پروژه‌های نوبت‌های روز</h3>
                 <p id="st2DayProjectsSubtitle"></p></div>
-                <button type="button" class="st2-dp-close" onclick="st2CloseDayProjects()" aria-label="بستن"><i class="fa-solid fa-xmark"></i></button>
+                <button type="button" class="st2-dp-close" onclick="st2CloseDayProjects()" aria-label="بستن"><i class="fas fa-times"></i></button>
             </div>
             <div class="st2-day-projects-stats" id="st2DayProjectsStats" aria-live="polite"></div>
             <div class="st2-dp-toolbar">
                 <label><input type="checkbox" id="st2DayProjectsOnlyMissing" onchange="st2RenderDayProjects()" /> فقط نوبت‌های فاقد پروژه</label>
-                <button type="button" onclick="st2ReloadDayProjects()"><i class="fa-solid fa-rotate"></i> به‌روزرسانی</button>
+                <button type="button" onclick="st2ReloadDayProjects()"><i class="fas fa-sync-alt"></i> به‌روزرسانی</button>
             </div>
             <p class="st2-dp-scope">مشتریان سالن انتخابی و نوبت‌های دیگر همان مشتریان در سایر سالن‌های این شعبه، در روز انتخاب‌شده.</p>
             <div class="st2-day-projects-list" id="st2DayProjectsList" role="list" aria-live="polite"></div>
@@ -340,7 +340,7 @@
     <div class="modal-overlay" id="st2SingleProjectModal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="st2SingleProjectTitle" onclick="if(event.target===this)st2SingleClose()">
         <div class="modal-box st2-day-projects-box st2-single-box" dir="rtl">
             <div class="st2-dp-modal-header">
-                <div><h3 id="st2SingleProjectTitle"><i class="fa-solid fa-folder-plus"></i> ثبت پروژه نوبت</h3><p id="st2SingleProjectSubtitle"></p></div>
+                <div><h3 id="st2SingleProjectTitle"><i class="fas fa-folder-plus"></i> ثبت پروژه نوبت</h3><p id="st2SingleProjectSubtitle"></p></div>
                 <button type="button" class="st2-dp-close" id="st2SingleCloseBtn" onclick="st2SingleClose()" aria-label="بستن">×</button>
             </div>
             <div class="st2-single-body" aria-live="polite">
@@ -633,13 +633,13 @@
 
                 document.getElementById('scheduleStats').innerHTML = `
     <div class="stat-chip total">
-        <i class="fa-solid fa-calendar"></i>${minutesToLabel(totalWorkMinutes)}
+        <i class="fas fa-calendar"></i>${minutesToLabel(totalWorkMinutes)}
     </div>
     <div class="stat-chip free">
-        <i class="fa-solid fa-circle-check"></i>${minutesToLabel(freeMinutes)} آزاد
+        <i class="fas fa-check-circle"></i>${minutesToLabel(freeMinutes)} آزاد
     </div>
     <div class="stat-chip booked">
-        <i class="fa-solid fa-circle-xmark"></i>${minutesToLabel(bookedMinutesInRange)} پر
+        <i class="fas fa-times-circle"></i>${minutesToLabel(bookedMinutesInRange)} پر
     </div>
 `;
 
@@ -734,7 +734,7 @@
                         const deposit = Number(appt.PaidPrice) || 0;
                         const depositHtml = deposit > 0
                             ? `<span class="appt-deposit-badge" style="display: inline-flex; align-items: center; gap: 4px; background: #dcfce7; color: #15803d; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 600;">
-                         <i class="fa-solid fa-receipt" style="font-size: 10px;"></i>
+                         <i class="fas fa-receipt" style="font-size: 10px;"></i>
                          ${toPersianNum(deposit.toLocaleString('en-US', { maximumFractionDigits: 0 }).replace(/,/g, '٬'))} ${getCurrency()}
                        </span>`
                             : '';
@@ -762,7 +762,7 @@
                             <i class="fa-regular fa-clock" style="color: #6b7280;"></i> ${toPersianNum(timeStr)}
                         </span>
                         <span class="appt-meta-item" style="display: inline-flex; align-items: center; gap: 4px;">
-                            <i class="fa-solid fa-hourglass-half" style="color: #6b7280;"></i> ${toPersianNum(appt.duration)} دقیقه
+                            <i class="fas fa-hourglass-half" style="color: #6b7280;"></i> ${toPersianNum(appt.duration)} دقیقه
                         </span>
                         ${depositHtml}
                     </div>
@@ -788,7 +788,7 @@
                         <div class="appt-other-halls" style="display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px;">
                             ${otherHalls.map(x => `
                                 <span class="other-hall-chip" style="display: inline-flex; align-items: center; gap: 4px; background: #eef2ff; color: #4338ca; font-size: 10.5px; font-weight: 500; padding: 3px 7px; border-radius: 20px; white-space: nowrap;">
-                                    <i class="fa-solid fa-building" style="font-size: 9px;"></i>
+                                    <i class="fas fa-building" style="font-size: 9px;"></i>
                                     ${x.hallTitle} · ${x.time} · ${toPersianNum(x.duration)} دقیقه
                                 </span>
                             `).join('')}
@@ -800,14 +800,14 @@
                     <div class="appt-card-footer" style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px;">
                         ${isAbnormal
                                 ? `<div class="out-of-range-badge" style="background: #fee2e2; color: #b91c1c; font-size: 10px; padding: 2px 6px; border-radius: 4px;">
-                                 <i class="fa-solid fa-triangle-exclamation"></i> خارج از ساعت کاری
+                                 <i class="fas fa-exclamation-triangle"></i> خارج از ساعت کاری
                                </div>`
                                 : `<span></span>`}
                         <button class="appt-menu-btn"
                                 style="color: #9ca3af; background: none; border: none; cursor: pointer; padding: 2px;"
                                 onclick="toggleApptMenu(event, ${appt.id})" 
                                 aria-label="منوی عملیات">
-                            <i class="fa-solid fa-ellipsis-vertical"></i>
+                            <i class="fas fa-ellipsis-v"></i>
                         </button>
                     </div>
                 </div>
@@ -920,25 +920,25 @@
                 menu.style.display = 'none'; // V4: عنصر خارج از st2-root است؛ پیش‌فرض واقعاً مخفی باشد
                 menu.innerHTML = `
         <button type="button" class="appt-menu-item" id="menuEdit">
-            <i class="fa-solid fa-pen-to-square"></i><span>ویرایش</span>
+            <i class="fas fa-edit"></i><span>ویرایش</span>
         </button>
         <button type="button" class="appt-menu-item st2-menu-move" id="menuMove">
-            <i class="fa-solid fa-right-left" aria-hidden="true"></i><span>انتقال نوبت</span>
+            <i class="fas fa-exchange-alt" aria-hidden="true"></i><span>انتقال نوبت</span>
         </button>
         <button type="button" class="appt-menu-item st2-menu-copy" id="menuSimilar">
-            <i class="fa-solid fa-clone" aria-hidden="true"></i><span>ثبت نوبت مشابه</span>
+            <i class="fas fa-clone" aria-hidden="true"></i><span>ثبت نوبت مشابه</span>
         </button>
         <button type="button" class="appt-menu-item" id="menuProject">
-            <i class="fa-solid fa-folder-plus"></i><span>ثبت پروژه</span>
+            <i class="fas fa-folder-plus"></i><span>ثبت پروژه</span>
         </button>
         <button type="button" class="appt-menu-item" id="menuDeposit">
-            <i class="fa-solid fa-money-bill-wave"></i><span>پرداخت بیعانه</span>
+            <i class="fas fa-money-bill-wave"></i><span>پرداخت بیعانه</span>
         </button>
         <button type="button" class="appt-menu-item danger" id="menuCancel">
-            <i class="fa-solid fa-cancel"></i><span>کنسل کردن</span>
+            <i class="fas fa-ban"></i><span>کنسل کردن</span>
         </button>
         <button type="button" class="appt-menu-item danger" id="menuDelete">
-            <i class="fa-solid fa-trash-can"></i><span>حذف</span>
+            <i class="fas fa-trash-alt"></i><span>حذف</span>
         </button>
     `;
                 document.body.appendChild(menu);
@@ -1008,7 +1008,7 @@
 
                 if (hasProject) {
                     // نوبت پروژه دارد: تغییر "ثبت پروژه" به "مشاهده پروژه"
-                    menuProjectBtn.innerHTML = `<i class="fa-solid fa-folder-open"></i><span>مشاهده پروژه</span>`;
+                    menuProjectBtn.innerHTML = `<i class="fas fa-folder-open"></i><span>مشاهده پروژه</span>`;
                     menuProjectBtn.onclick = (e) => {
                         e.stopPropagation();
                         closeAllMenus();
@@ -1016,7 +1016,7 @@
                     };
                 } else {
                     // نوبت پروژه ندارد: نمایش "ثبت پروژه"
-                    menuProjectBtn.innerHTML = `<i class="fa-solid fa-folder-plus"></i><span>ثبت پروژه</span>`;
+                    menuProjectBtn.innerHTML = `<i class="fas fa-folder-plus"></i><span>ثبت پروژه</span>`;
                     menuProjectBtn.onclick = (e) => {
                         e.stopPropagation();
                         closeAllMenus();
@@ -1240,13 +1240,13 @@
             container.innerHTML = '';
             document.getElementById('scheduleStats').innerHTML = `
     <div class="stat-chip total">
-        <i class="fa-solid fa-calendar"></i>${minutesToLabel(0)}
+        <i class="fas fa-calendar"></i>${minutesToLabel(0)}
     </div>
     <div class="stat-chip free">
-        <i class="fa-solid fa-circle-check"></i>${minutesToLabel(0)} آزاد
+        <i class="fas fa-check-circle"></i>${minutesToLabel(0)} آزاد
     </div>
     <div class="stat-chip booked">
-        <i class="fa-solid fa-circle-xmark"></i>${minutesToLabel(0)} پر
+        <i class="fas fa-times-circle"></i>${minutesToLabel(0)} پر
     </div>
 `;
 
@@ -1691,7 +1691,7 @@
         aria-selected="${loc.id === state.selectedLocationId}"
         onclick="selectLocation(${loc.id})"
       >
-        <i class="fa-solid fa-building"></i>
+        <i class="fas fa-building"></i>
         ${loc.title}
         <span class="loc-badge">${toPersianNum(loc.count)}</span>
       </button>
@@ -1704,7 +1704,7 @@
             const loc = locationsData.find(l => l.id === state.selectedLocationId);
 
             document.querySelector('.hall-tabs-header-title').innerHTML = `
-        <i class="fa-solid fa-door-open" style="color: var(--primary)"></i>
+        <i class="fas fa-door-open" style="color: var(--primary)"></i>
         سالن‌های ${loc ? loc.title : ''}
     `;
 
@@ -1728,7 +1728,7 @@
                     onclick="printHallSchedule(${hall.id})"
                     style="background:none;border:1px solid #ccc;border-radius:6px;padding:4px 8px;cursor:pointer;font-size:13px;"
                 >
-                    <i class="fa-solid fa-print"></i>
+                    <i class="fas fa-print"></i>
                 </button>
             </div>
         `)
@@ -2824,7 +2824,7 @@
                 <div class="holiday-row" style="display:flex;justify-content:space-between;align-items:center;padding:8px 4px;border-bottom:1px solid var(--border)">
                     <span><strong>${h.date}</strong>${h.description ? ' — ' + h.description : ''}</span>
                     <button class="btn btn-ghost btn-sm" onclick="deleteHoliday(${h.id})" aria-label="حذف">
-                        <i class="fa-solid fa-trash-can" style="color:var(--danger)"></i>
+                        <i class="fas fa-trash-alt" style="color:var(--danger)"></i>
                     </button>
                 </div>
             `).join('');
