@@ -55,7 +55,7 @@
 /* buttons */
 #siteSettingsApp .ss-btn { border: 1px solid var(--ss-border); border-radius: 9px; background: var(--ss-surface); color: var(--ss-ink); padding: 8px 14px; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 40px; font: inherit; font-weight: 700; cursor: pointer; }
 #siteSettingsApp .ss-btn:hover { background: var(--ss-soft); }
-#siteSettingsApp .ss-btn.is-primary { background: var(--ss-blue); border-color: var(--ss-blue); color: #fff; }
+#siteSettingsApp .ss-btn.is-primary { background: var(--ss-blue); border-color: var(--ss-blue); color: var(--st-on-primary, #fff); }
 #siteSettingsApp .ss-btn.is-primary:hover { filter: brightness(.93); }
 #siteSettingsApp .ss-btn.is-ghost { color: var(--ss-blue); border-color: color-mix(in srgb, var(--ss-blue) 40%, var(--ss-border)); }
 #siteSettingsApp .ss-btn.is-light { background: var(--ss-soft); border-color: transparent; color: var(--ss-blue); }

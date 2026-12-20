@@ -1225,26 +1225,11 @@ html[data-theme="dark"] #sentSmsApp .ss-sum-note{color:#ecb558}
 html[data-theme="dark"] #sentSmsApp .ss-sum-error{color:#e48394}
 
 /* assets\css\studio-v3\site-requests-v3.css */
-html[data-theme="dark"] .sr-tab{border:1px solid #363b46;background:#202532}
-html[data-theme="dark"] .sr-card{background:#202532;border:1px solid #30353f}
-html[data-theme="dark"] .sr-card:focus-visible,html[data-theme="dark"] .sr-tab:focus-visible,html[data-theme="dark"] .sr-btn:focus-visible{outline:3px solid #293c6c}
-html[data-theme="dark"] .sr-muted{color:#b7bbc5}
-html[data-theme="dark"] .sr-badge{background:#161920;color:#caccd0}
-html[data-theme="dark"] .sr-badge.is-receipt{background:#1c1508;color:#f0b14c}
-html[data-theme="dark"] .sr-badge.is-gateway{background:#0d1710;color:#60dc9a}
-html[data-theme="dark"] .sr-badge.is-none{background:#101626;color:#607fdc}
-html[data-theme="dark"] .sr-badge.is-bad{background:#240d0d;color:#de5e5e}
-html[data-theme="dark"] .sr-badge.is-warn{background:#181107;color:#f0b14c}
-html[data-theme="dark"] .sr-state{color:#b7bbc5}
-html[data-theme="dark"] .sr-btn.is-ghost{background:#202532;color:#6c8be6}
-html[data-theme="dark"] .sr-btn.is-danger{background:#202532;color:#dc7a70}
-html[data-theme="dark"] .sr-detail{background:#202532}
-html[data-theme="dark"] .sr-dl dt{color:#b7bbc5}
-html[data-theme="dark"] .sr-receipt{border:1px solid #30353f}
-html[data-theme="dark"] .sr-form{border:1px solid #30353f}
-html[data-theme="dark"] .sr-form select,html[data-theme="dark"] .sr-form input,html[data-theme="dark"] .sr-form textarea{border:1px solid #3b414b}
-html[data-theme="dark"] .sr-actions{background:#202532}
-html[data-theme="dark"] .sr-note{background:#251e0b;border:1px solid #6f6030}
+html[data-theme="dark"] #siteRequestsApp,html[data-theme="dark"] #siteRequestDetail{--sr-ink:var(--st-ink, #d2d7df);--sr-muted:var(--st-muted, #afb8c5);--sr-border:var(--st-border, #2c3542);--sr-surface:var(--st-surface, #202532);--sr-soft:var(--st-primary-soft, #0d182d);--sr-canvas:var(--st-canvas, #191e29);--sr-on:var(--st-on-primary, #202532)}
+html[data-theme="dark"] :is(#siteRequestsApp, #siteRequestDetail) :is(button, input, select, textarea, a):focus-visible{outline:3px solid #2a416f}
+html[data-theme="dark"] :is(#siteRequestsApp, #siteRequestDetail) .sr-card{box-shadow:0 4px 16px rgba(0,0,0,0.18)}
+html[data-theme="dark"] #siteRequestsApp .sr-item:hover{box-shadow:0 4px 14px rgba(0,0,0,0.204)}
+html[data-theme="dark"] #siteRequestDetail .sr-panel{box-shadow:0 24px 60px rgba(0,0,0,0.653)}
 
 /* assets\css\studio-v3\site-settings-v3.css */
 html[data-theme="dark"] #siteSettingsApp{--ss-ink:var(--st-ink, #d2d7df);--ss-muted:var(--st-muted, #afb8c5);--ss-border:var(--st-border, #2c3542);--ss-surface:var(--st-surface, #202532);--ss-soft:var(--st-primary-soft, #0d182d)}

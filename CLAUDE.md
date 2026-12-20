@@ -158,7 +158,7 @@ After any change that studio staff can see, add a draft release note as a migrat
 
 **Light / dark theme (staff pages, added 2026-12-18).** Default is light; the header button (`#studioThemeToggle`) stores `localStorage['studio-theme']`.
 `MasPage.Master` sets `<html data-theme>` in a blocking script and writes the light or dark Metronic bundles (`style[.dark].bundle.rtl.css`, `plugins[.dark].bundle.rtl.css`); `assets/js/studio-v3/studio-theme-v1.js` swaps them at runtime.
-- New CSS should use the `--st-*` tokens from `assets/css/studio-v3/studio-theme.css` (surface, border, ink, muted, primary, …) instead of new hard-coded hex values.
+- New CSS should use the `--st-*` tokens from `assets/css/studio-v3/studio-theme.css` (surface, border, ink, muted, primary, …) instead of new hard-coded hex values. Text on a primary/danger fill uses `--st-on-primary` (white in light, dark ink in dark — the dark primary is light), never `#fff`.
 - Existing per-page hex colours are remapped for dark by `assets/css/studio-v3/studio-dark.generated.css`, **generated** by `node tools/build-dark-theme.js` from every app stylesheet and the `<style>` blocks of the staff pages. Never edit it by hand: after changing any of those sources, re-run the script and bump `Constants.Version`. Hand-written dark fixes go in `studio-theme.css`.
 - Colours set in inline `style="…"` attributes or built in JS are not covered; use a class or a token. `Login.aspx`, `r.aspx`, `PayResult.aspx` and `Panels/Customer/*` stay light on purpose; print is always light.
 
@@ -263,3 +263,4 @@ Use deep ink for large branded areas, blue/teal for the main action, and champag
 
 ## Booking website pages (branch `feature/booking-website`)
 `SiteRequests.aspx` (inbox, `site-requests-v3.js`) and `SiteSettings.aspx` (checklist, catalog, payment, SMS; `site-settings-v3.js`) call `/SiteRequests/*` and `/SiteAdmin/*`; menu group «وب‌سایت نوبت‌دهی» in `MasPage.Master` is shown only when `StudioTenantFeatures.isEnabled('booking-website')`. Plan and decisions: `../BOOKING_WEBSITE_PLAN.md`, `../AUTONOMOUS_RUN_LOG.md`.
+  Both pages share one look (header card, side menu, tone chips, «در این بخش چه کنیم؟» steps) and one guidance rule: anything that must be entered on another page gets a box with «رفتن به …» plus «راهنمای آن صفحه» (`<Page>.aspx?help=<section>`, opens that page's tutorial at the section). Tutorials: `tools/help/author/sitesettings.js`, `siterequests.js`; section keys are referenced from the JS, keep them in step.

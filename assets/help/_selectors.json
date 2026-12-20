@@ -363,6 +363,27 @@
   "set-save",
   "set-tax"
  ],
+ "siterequests": [
+  "sr-approve",
+  "sr-guide",
+  "sr-list",
+  "sr-reject",
+  "sr-resolve",
+  "sr-status",
+  "sr-views"
+ ],
+ "sitesettings": [
+  "ss-",
+  "ss-banks",
+  "ss-nav",
+  "ss-patterns",
+  "ss-payment",
+  "ss-places",
+  "ss-services",
+  "ss-setup",
+  "ss-sms",
+  "ss-status"
+ ],
  "supporttickets": [
   "...",
   "st-channel",
