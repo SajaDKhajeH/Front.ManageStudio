@@ -1,18 +1,52 @@
 /* Booking-website settings (SiteSettings.aspx), administrator only — the API (/SiteAdmin/*) enforces it again.
-   Sections: setup checklist and on/off · payment · bank accounts · services (project types, samples, logo) · branches and halls · form paths.
-   API only through ajaxAuthCall (MasPage.Master); every API string goes in through textContent/value, never innerHTML. */
+   Layout and look follow «میز کار من» (PersonnelProfile.aspx): header card, side menu, one card per section.
+   Sections: setup checklist and on/off · payment · bank accounts · services (project types, samples, logo) · branches and halls · form paths · SMS.
+   Guidance: every section says what to do here, what must come from another page (with a button that opens it), and has a «راهنما» button
+   (StudioHelp, page key "sitesettings"; section keys = the keys below). Fields have a «؟» that explains them in place.
+   API only through ajaxAuthCall (MasPage.Master); every API string goes in through textContent/value, never innerHTML.
+   help-targets: ss-status ss-nav ss-setup ss-payment ss-banks ss-services ss-places ss-patterns ss-sms */
 (function () {
     'use strict';
     const root = document.getElementById('siteSettingsApp');
     if (!root) return;
+    const BASE = root.dataset.base || '/';
 
     const MODES = [
-        { v: 0, label: 'بدون پرداخت (نوبت بلافاصله ثبت می‌شود)' },
-        { v: 2, label: 'فقط آپلود رسید کارت به کارت' },
-        { v: 1, label: 'فقط درگاه پرداخت آنلاین' },
-        { v: 3, label: 'مشتری بین رسید و درگاه انتخاب کند' }
+        { v: 0, label: 'بدون پرداخت', hint: 'نوبت بلافاصله ثبت می‌شود و مشتری پولی نمی‌دهد.' },
+        { v: 2, label: 'فقط رسید کارت‌به‌کارت', hint: 'مشتری رسید واریز را آپلود می‌کند و شما تأیید می‌کنید.' },
+        { v: 1, label: 'فقط درگاه پرداخت آنلاین', hint: 'مشتری از درگاه می‌پردازد و نوبت خودکار قطعی می‌شود.' },
+        { v: 3, label: 'مشتری بین رسید و درگاه انتخاب کند', hint: 'هر دو روش بالا کنار هم نمایش داده می‌شوند.' }
     ];
     const MODE_NUMBER = { NoPayment: 0, Gateway: 1, Receipt: 2, Both: 3 };
+
+    // Pages of the panel this one depends on. Plain links: the user comes back with the browser's back button.
+    const PAGES = {
+        basic: { href: 'BasicData.aspx', label: 'اطلاعات پایه' },
+        settings: { href: 'Settings.aspx', label: 'تنظیمات مجموعه' },
+        requests: { href: 'SiteRequests.aspx', label: 'درخواست‌های وب‌سایت' }
+    };
+
+    const ICONS = {
+        setup: 'M5 12l5 5L20 7',
+        payment: 'M3 5h18v14H3zM3 9h18M15 14h3',
+        banks: 'M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18',
+        services: 'M3 7h7l2 3h9v10H3zM3 7V4h7l2 3h7v3',
+        places: 'M12 21s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12zM12 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4',
+        patterns: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+        sms: 'M4 5h16v11H9l-5 4zM8 9h8M8 12h5',
+        globe: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',
+        help: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01',
+        arrow: 'M14 5l-7 7 7 7',
+        info: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 11v6M12 7.5h.01'
+    };
+    function icon(name) {
+        const ns = 'http://www.w3.org/2000/svg';
+        const s = document.createElementNS(ns, 'svg');
+        s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('fill', 'none'); s.setAttribute('stroke', 'currentColor');
+        s.setAttribute('stroke-width', '1.8'); s.setAttribute('stroke-linecap', 'round'); s.setAttribute('stroke-linejoin', 'round'); s.setAttribute('aria-hidden', 'true');
+        const p = document.createElementNS(ns, 'path'); p.setAttribute('d', ICONS[name] || ICONS.info); s.appendChild(p);
+        return s;
+    }
 
     const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
     const toFa = (v) => (typeof convertEnglishToPersianNumbers === 'function' ? convertEnglishToPersianNumbers(v == null ? '' : v) : String(v == null ? '' : v));
@@ -44,22 +78,68 @@
         return true;
     }
 
-    const state = { settings: null, payment: null, catalog: null, banks: [], sms: null };
+    const state = { settings: null, payment: null, catalog: null, banks: [], sms: null, current: 'setup', seq: 0 };
 
-    function field(label, input) { const w = el('label', 'ss-field', label); w.appendChild(input); return w; }
+    // ---- small building blocks ----
+    function button(text, cls, onClick) {
+        const b = el('button', 'ss-btn' + (cls ? ' ' + cls : ''), text);
+        b.type = 'button';
+        b.addEventListener('click', async () => { b.disabled = true; try { await onClick(b); } finally { b.disabled = false; } });
+        return b;
+    }
+    // A link to another page of the panel, styled as a button.
+    function pageLink(key, text, cls) {
+        const p = PAGES[key];
+        const a = el('a', 'ss-btn ' + (cls || 'is-ghost'));
+        a.href = BASE + p.href;
+        a.appendChild(document.createTextNode(text || p.label));
+        a.appendChild(icon('arrow'));
+        return a;
+    }
+    // Label + control + optional «؟» that opens a plain-language explanation under the field.
+    function field(label, control, help) {
+        const w = el('div', 'ss-field');
+        const lab = el('label', 'ss-label'); lab.appendChild(el('span', '', label));
+        w.appendChild(lab);
+        if (help) {
+            const q = el('button', 'ss-q', '؟'); q.type = 'button'; q.setAttribute('aria-label', 'توضیح: ' + label); q.setAttribute('aria-expanded', 'false');
+            const note = el('div', 'ss-fieldhelp', help); note.hidden = true;
+            q.addEventListener('click', () => { note.hidden = !note.hidden; q.setAttribute('aria-expanded', String(!note.hidden)); });
+            lab.appendChild(q);
+            w.appendChild(control); w.appendChild(note);
+        } else w.appendChild(control);
+        return w;
+    }
     function input(type, value, extra) {
         const i = el('input');
         i.type = type; i.value = value == null ? '' : value;
         Object.assign(i, extra || {});
         return i;
     }
-    function button(text, cls, onClick) {
-        const b = el('button', 'sr-btn' + (cls ? ' ' + cls : ''), text);
-        b.type = 'button';
-        b.addEventListener('click', async () => { b.disabled = true; try { await onClick(b); } finally { b.disabled = false; } });
-        return b;
-    }
+    function check(checkbox, text) { const l = el('label', 'ss-inline'); l.append(checkbox, el('span', '', text)); return l; }
     const unit = () => (state.settings && state.settings.isToman ? 'تومان' : 'ریال');
+
+    // «What to do here» box: short numbered steps in the order the user must follow.
+    function guide(title, steps) {
+        const g = el('div', 'ss-guide');
+        const head = el('div', 'ss-guide-head'); head.append(icon('info'), el('strong', '', title));
+        g.appendChild(head);
+        const ol = el('ol'); steps.forEach((s) => ol.appendChild(el('li', '', s))); g.appendChild(ol);
+        return g;
+    }
+    // «This comes from another page»: what is missing, where to enter it, one button to get there.
+    function need(tone, title, text, links) {
+        const n = el('div', 'ss-need is-' + tone);
+        const body = el('div', 'ss-need-body');
+        body.appendChild(el('strong', '', title));
+        if (text) body.appendChild(el('p', '', text));
+        n.appendChild(body);
+        const act = el('div', 'ss-need-actions'); (links || []).forEach((l) => act.appendChild(l)); n.appendChild(act);
+        return n;
+    }
+    const note = (text) => el('p', 'ss-note', text);
+    const sub = (cls) => el('div', 'ss-sub' + (cls ? ' ' + cls : ''));
+
     // The public picture answers only while the site is on; the panel reads its own copy with the session token.
     const urls = [];
     function showImage(img, guid) {
@@ -69,27 +149,146 @@
         }, () => {}, true, true);
     }
 
+    // ---- shell: header, menu, one card per section ----
+    const SECTIONS = [
+        { key: 'setup', title: 'راه‌اندازی', sub: 'چک‌لیست و روشن‌کردن وب‌سایت', render: renderChecklist },
+        { key: 'payment', title: 'پرداخت و زمان‌بندی', sub: 'روش پرداخت، بیعانه و مهلت‌ها', render: renderPayment },
+        { key: 'banks', title: 'حساب‌های بانکی', sub: 'مقصد پول رسیدهای کارت‌به‌کارت', render: renderBanks },
+        { key: 'services', title: 'خدمات و نمونه‌کار', sub: 'نوع‌های عکاسی، لوگو و نمونه‌کار', render: renderServices },
+        { key: 'places', title: 'شعبه‌ها و سالن‌ها', sub: 'شهر، نشانی و سالن‌های قابل رزرو', render: renderPlaces },
+        { key: 'patterns', title: 'الگوهای فرم', sub: 'مسیرهای ثابت فرم نوبت‌گیری', render: renderPatterns },
+        { key: 'sms', title: 'پیامک وب‌سایت', sub: 'متن و گیرندگان پیامک‌ها', render: renderSms }
+    ];
+    const ui = { head: null, nav: null, cards: {}, bodies: {}, navBtns: {} };
+
+    function buildShell() {
+        root.textContent = '';
+        root.classList.add('ss-page');
+        // header
+        const head = el('section', 'ss-card ss-header'); head.setAttribute('data-help-target', 'ss-status');
+        ui.head = head; root.appendChild(head);
+        // layout
+        const layout = el('div', 'ss-layout'); root.appendChild(layout);
+        const nav = el('nav', 'ss-card ss-nav'); nav.setAttribute('aria-label', 'بخش‌های تنظیمات وب‌سایت'); nav.setAttribute('data-help-target', 'ss-nav');
+        ui.nav = nav; layout.appendChild(nav);
+        const main = el('div', 'ss-main'); layout.appendChild(main);
+        SECTIONS.forEach((s) => {
+            const b = el('button', 'ss-navbtn'); b.type = 'button'; b.dataset.section = s.key;
+            b.append(icon(s.key), el('span', 'ss-navtext', s.title), el('span', 'ss-dot'));
+            b.addEventListener('click', () => select(s.key, true));
+            nav.appendChild(b); ui.navBtns[s.key] = b;
+            const card = el('section', 'ss-card ss-section'); card.id = 'ss-' + s.key; card.setAttribute('data-help-target', 'ss-' + s.key);
+            const top = el('div', 'ss-sechead');
+            const tile = el('span', 'ss-tile'); tile.appendChild(icon(s.key));
+            const t = el('div', 'ss-sectitle'); t.append(el('h2', '', s.title), el('p', 'ss-muted', s.sub));
+            const help = el('button', 'ss-btn is-light ss-helpbtn'); help.type = 'button';
+            help.append(icon('help'), document.createTextNode('راهنمای این بخش'));
+            help.addEventListener('click', () => openHelp(s.key, help));
+            top.append(tile, t, help); card.appendChild(top);
+            const body = el('div', 'ss-secbody'); card.appendChild(body);
+            ui.cards[s.key] = card; ui.bodies[s.key] = body; main.appendChild(card);
+        });
+        const first = window.location.hash.replace('#', '');
+        select(SECTIONS.some((s) => s.key === first) ? first : 'setup', false);
+        ui.bodies.setup.textContent = 'در حال بارگذاری…';
+    }
+    function openHelp(section, opener) {
+        if (window.StudioHelp && typeof window.StudioHelp.open === 'function') window.StudioHelp.open(section, opener);
+        else notify('warning', 'راهنما هنوز بارگذاری نشده است؛ چند لحظه بعد دوباره تلاش کنید.');
+    }
+    function select(key, scroll) {
+        state.current = key;
+        SECTIONS.forEach((s) => {
+            ui.cards[s.key].hidden = s.key !== key;
+            if (s.key === key) ui.navBtns[s.key].setAttribute('aria-current', 'page'); else ui.navBtns[s.key].removeAttribute('aria-current');
+        });
+        if (window.history && window.history.replaceState) window.history.replaceState(null, '', '#' + key);
+        if (scroll) root.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }
+
+    // checklist key -> the section where it is fixed (the others are fixed on another page)
+    const ITEM_SECTION = { topics: 'services', payment: 'payment', deposit: 'payment', 'finalized-sms': 'sms' };
+    const ITEM_PAGE = { shifts: 'basic', 'finalized-sms': 'basic', contact: 'settings' };
+    const SECTION_ITEMS = { payment: ['payment', 'deposit'], services: ['topics'], places: ['shifts'], sms: ['finalized-sms'], setup: ['address', 'contact'] };
+
+    function sectionTone(key) {
+        const list = state.settings.checklist;
+        if (key === 'banks') {
+            const p = state.payment, mode = typeof p.paymentMode === 'number' ? p.paymentMode : (MODE_NUMBER[p.paymentMode] || 0);
+            if (p.usableBankAccounts > 0) return 'ok';
+            return mode === 2 || mode === 3 ? 'bad' : '';
+        }
+        const items = list.filter((c) => (SECTION_ITEMS[key] || []).indexOf(c.key) > -1);
+        if (!items.length) return '';
+        const missing = items.filter((c) => !c.done);
+        if (!missing.length) return 'ok';
+        return missing.some((c) => c.essential) ? 'bad' : 'warn';
+    }
+
+    // ---- header ----
+    function renderHeader() {
+        const s = state.settings, head = ui.head;
+        head.textContent = '';
+        const essential = s.checklist.filter((c) => c.essential), doneEssential = essential.filter((c) => c.done).length;
+        const row = el('div', 'ss-row');
+        const av = el('div', 'ss-avatar'); av.appendChild(icon('globe'));
+        const t = el('div', 'ss-grow');
+        t.appendChild(el('p', 'ss-muted', 'مدیریت آتلیه / وب‌سایت نوبت‌دهی'));
+        t.appendChild(el('h1', '', 'تنظیمات وب‌سایت'));
+        const chips = el('div', 'ss-chips');
+        chips.appendChild(el('span', 'ss-chip ' + (s.enabled ? 'is-ok' : 'is-warn'), s.enabled ? 'وب‌سایت فعال است' : 'وب‌سایت هنوز فعال نیست'));
+        chips.appendChild(el('span', 'ss-chip', 'موارد ضروری: ' + toFa(doneEssential) + ' از ' + toFa(essential.length)));
+        t.appendChild(chips);
+        const act = el('div', 'ss-row ss-headact');
+        act.appendChild(pageLink('requests', 'درخواست‌های رسیده', 'is-light'));
+        const help = el('button', 'ss-btn is-primary'); help.type = 'button'; help.append(icon('help'), document.createTextNode('راهنمای این صفحه'));
+        help.addEventListener('click', () => openHelp(null, help)); act.appendChild(help);
+        row.append(av, t, act); head.appendChild(row);
+        const bar = el('div', 'ss-bar'); const fill = el('span'); fill.style.width = (essential.length ? Math.round(doneEssential * 100 / essential.length) : 100) + '%'; bar.appendChild(fill);
+        head.appendChild(bar);
+    }
+    function renderNav() {
+        SECTIONS.forEach((s) => {
+            const tone = sectionTone(s.key), d = ui.navBtns[s.key].querySelector('.ss-dot');
+            d.className = 'ss-dot' + (tone ? ' is-' + tone : '');
+            d.title = tone === 'ok' ? 'کامل است' : tone === 'bad' ? 'نیاز به تکمیل دارد' : tone === 'warn' ? 'توصیه می‌شود کامل شود' : '';
+        });
+    }
+
     // ---- 1. checklist ----
     function renderChecklist(host) {
         const s = state.settings;
         host.textContent = '';
-        host.appendChild(el('h2', '', 'راه‌اندازی وب‌سایت'));
-        host.appendChild(el('p', 'ss-hint', s.enabled ? 'وب‌سایت فعال است و مشتریان می‌توانند نوبت بگیرند.' : 'وب‌سایت هنوز فعال نیست. موارد ضروری را کامل کنید.'));
+        host.appendChild(guide('مراحل راه‌اندازی وب‌سایت', [
+            'اول از «اطلاعات پایه» نوع‌های عکاسی، شعبه‌ها، سالن‌ها، شیفت کاری و حساب بانکی را تعریف کنید.',
+            'بعد در همین صفحه، از منوی کناری، پرداخت، خدمات و شعبه‌ها را برای سایت تنظیم کنید.',
+            'وقتی همهٔ موارد ضروری زیر سبز شد، دکمهٔ «فعال‌کردن وب‌سایت» را بزنید.'
+        ]));
+        host.appendChild(el('p', 'ss-lead', s.enabled ? 'وب‌سایت فعال است و مشتریان می‌توانند نوبت بگیرند.' : 'وب‌سایت هنوز فعال نیست. موارد ضروری را کامل کنید.'));
+        const list = el('div', 'ss-checks');
         s.checklist.forEach((c) => {
-            const row = el('div', 'ss-check ' + (c.done ? 'is-done' : c.essential ? '' : 'is-warn'));
+            const row = el('div', 'ss-check ' + (c.done ? 'is-done' : c.essential ? 'is-bad' : 'is-warn'));
             row.appendChild(el('span', 'ss-mark', c.done ? '✓' : c.essential ? '!' : '؟'));
-            const text = el('div');
+            const text = el('div', 'ss-grow');
             text.appendChild(el('strong', '', c.title + (c.essential ? '' : ' (توصیه‌شده)')));
-            if (!c.done && c.hint) text.appendChild(el('div', 'ss-hint', c.hint));
+            if (!c.done && c.hint) text.appendChild(el('div', 'ss-muted', c.hint));
             row.appendChild(text);
-            host.appendChild(row);
+            if (!c.done) {
+                const target = ITEM_SECTION[c.key];
+                if (ITEM_PAGE[c.key]) row.appendChild(pageLink(ITEM_PAGE[c.key], 'رفتن به ' + PAGES[ITEM_PAGE[c.key]].label));
+                else if (target) { const go = el('button', 'ss-btn is-ghost', 'رفتن به این بخش'); go.type = 'button'; go.addEventListener('click', () => select(target, true)); row.appendChild(go); }
+                else if (c.key === 'address') row.appendChild(el('span', 'ss-chip is-warn', 'با پشتیبانی هماهنگ کنید'));
+            }
+            list.appendChild(row);
         });
+        host.appendChild(list);
         const actions = el('div', 'ss-actions');
-        actions.appendChild(button(s.enabled ? 'غیرفعال‌کردن وب‌سایت' : 'فعال‌کردن وب‌سایت', s.enabled ? 'is-danger' : '', async () => {
+        actions.appendChild(button(s.enabled ? 'غیرفعال‌کردن وب‌سایت' : 'فعال‌کردن وب‌سایت', s.enabled ? 'is-danger' : 'is-primary', async () => {
             if (s.enabled && !window.confirm('وب‌سایت غیرفعال شود؟ مشتریان دیگر نمی‌توانند نوبت بگیرند.')) return;
             if (!s.enabled && !s.canActivate) { notify('warning', 'ابتدا موارد ضروری چک‌لیست را کامل کنید.'); return; }
             if (await save(call('PUT', '/SiteAdmin/SetEnabled', { enabled: !s.enabled }), s.enabled ? 'وب‌سایت غیرفعال شد.' : 'وب‌سایت فعال شد.')) await reload();
         }));
+        if (!s.enabled && !s.canActivate) actions.appendChild(el('span', 'ss-muted', 'تا کامل‌شدن موارد ضروری، فعال‌سازی ممکن نیست.'));
         host.appendChild(actions);
     }
 
@@ -97,46 +296,77 @@
     function renderPayment(host) {
         const s = state.settings, p = state.payment;
         host.textContent = '';
-        host.appendChild(el('h2', '', 'پرداخت و زمان‌بندی'));
+        host.appendChild(guide('در این بخش چه کنیم؟', [
+            'یکی از چهار روش پرداخت را انتخاب کنید. روشی که پیش‌نیازش کامل نیست غیرفعال است و دلیلش زیرش نوشته شده.',
+            'مبلغ بیعانه و دو مهلت زمانی را وارد کنید و «ذخیره» را بزنید.',
+            'برای روش «رسید» باید حساب بانکی در بخش «حساب‌های بانکی» آماده باشد.'
+        ]));
         const current = typeof p.paymentMode === 'number' ? p.paymentMode : (MODE_NUMBER[p.paymentMode] || 0);
         const radios = [];
+        const modes = el('div', 'ss-modes'); modes.setAttribute('role', 'radiogroup'); modes.setAttribute('aria-label', 'روش پرداخت');
         MODES.forEach((m) => {
             const usesGateway = m.v === 1 || m.v === 3, usesReceipt = m.v === 2 || m.v === 3;
-            const blocked = (usesGateway && !p.gatewayReady ? p.gatewayUnavailableReason : '') || (usesReceipt && !(p.usableBankAccounts > 0) ? p.receiptUnavailableReason : '');
-            const lab = el('label', 'ss-inline');
+            const gwBlock = usesGateway && !p.gatewayReady ? p.gatewayUnavailableReason : '';
+            const rcBlock = usesReceipt && !(p.usableBankAccounts > 0) ? p.receiptUnavailableReason : '';
+            const blocked = gwBlock || rcBlock;
             const r = input('radio', m.v, { name: 'ssMode', checked: m.v === current, disabled: !!blocked });
-            lab.append(r, el('span', '', m.label));
-            host.appendChild(lab);
-            if (blocked) host.appendChild(el('div', 'ss-hint', blocked));
+            const lab = el('label', 'ss-mode' + (blocked ? ' is-blocked' : ''));
+            const txt = el('span', 'ss-modetext'); txt.append(el('strong', '', m.label), el('span', 'ss-muted', m.hint));
+            lab.append(r, txt);
+            modes.appendChild(lab);
+            if (blocked) {
+                const links = [];
+                if (rcBlock) { const g = el('button', 'ss-btn is-ghost', 'تعریف حساب بانکی'); g.type = 'button'; g.addEventListener('click', () => select('banks', true)); links.push(g); }
+                if (gwBlock) links.push(pageLink('settings'));
+                modes.appendChild(need('warn', 'این روش فعلاً در دسترس نیست', blocked, links));
+            }
             radios.push(r);
         });
-        const grid = el('div', 'ss-grid is-two');
+        host.appendChild(modes);
+        const grid = el('div', 'ss-grid is-three');
         const deposit = input('text', toFa(s.depositAmount), { inputMode: 'numeric' });
         const hold = input('text', toFa(s.holdMinutes), { inputMode: 'numeric' });
         const lead = input('text', toFa(s.minLeadMinutes), { inputMode: 'numeric' });
-        grid.append(field('مبلغ بیعانه (' + unit() + ')', deposit), field('مهلت نگه‌داشتن زمان انتخابی (دقیقه)', hold),
-            field('حداقل فاصله تا نوبت (دقیقه)', lead));
+        grid.append(
+            field('مبلغ بیعانه (' + unit() + ')', deposit, 'مبلغی که مشتری برای قطعی‌شدن نوبت می‌پردازد. برای همهٔ رزروهای وب‌سایت یکسان است. با روش «بدون پرداخت» لازم نیست.'),
+            field('مهلت نگه‌داشتن زمان انتخابی (دقیقه)', hold, 'مشتری بعد از انتخاب ساعت، این‌قدر فرصت دارد پرداخت را کامل کند؛ بعد از آن ساعت دوباره آزاد می‌شود. بین ۵ تا ۱۲۰ دقیقه.'),
+            field('حداقل فاصله تا نوبت (دقیقه)', lead, 'نزدیک‌ترین زمانی که مشتری می‌تواند بگیرد. مثلاً ۶۰ یعنی نوبت کمتر از یک ساعت بعد قابل رزرو نیست؛ ۰ یعنی بدون محدودیت.')
+        );
         host.appendChild(grid);
-        host.appendChild(el('p', 'ss-hint', 'مبلغ بیعانه برای همه رزروهای وب‌سایت یکسان است. پیامک‌های نوبت از بخش پیامک آتلیه تنظیم می‌شوند.'));
-        host.appendChild(button('ذخیره', '', async () => {
+        host.appendChild(note('پیامک‌های نوبت از بخش «پیامک وب‌سایت» تنظیم می‌شوند.'));
+        const actions = el('div', 'ss-actions');
+        actions.appendChild(button('ذخیره', 'is-primary', async () => {
             const chosen = radios.find((r) => r.checked);
             const mode = chosen ? Number(chosen.value) : current;
             if (mode !== current && !(await save(call('PUT', '/SiteAdmin/SavePaymentMode', { paymentMode: mode })))) return;
             if (await save(call('PUT', '/SiteAdmin/SaveSettings', { depositAmount: num(deposit.value), holdMinutes: num(hold.value), minLeadMinutes: num(lead.value) }), 'تنظیمات ذخیره شد.')) await reload();
         }));
+        host.appendChild(actions);
     }
 
     // ---- 3. bank accounts ----
     function renderBanks(host) {
         host.textContent = '';
-        host.appendChild(el('h2', '', 'حساب‌های بانکی برای دریافت رسید'));
-        host.appendChild(el('p', 'ss-hint', 'شماره کارت و شبا فقط توسط مدیر تغییر می‌کند و هر تغییر با نام، زمان و مقدار قبلی ثبت می‌شود. تغییر نادرست یعنی پول مشتری به حساب دیگری می‌رود؛ قبل از ذخیره دوباره بررسی کنید.'));
-        if (!state.banks.length) host.appendChild(el('p', 'ss-hint', 'هنوز صندوق یا بانکی تعریف نشده؛ ابتدا از «اطلاعات پایه» اضافه کنید.'));
+        host.appendChild(guide('در این بخش چه کنیم؟', [
+            'حساب‌ها (صندوق/بانک) را اول در «اطلاعات پایه» تعریف کنید؛ اینجا فقط مشخصات واریز را کامل می‌کنید.',
+            'روی «ویرایش» بزنید، نام صاحب حساب، شمارهٔ کارت و شبا را وارد کنید و «نمایش روی سایت» را روشن کنید.',
+            'هر حسابی که نمایش داده شود، مشتری به همان واریز می‌کند.'
+        ]));
+        host.appendChild(need('danger', 'مراقب شمارهٔ کارت و شبا باشید', 'هر تغییر با نام شما، زمان و مقدار قبلی ثبت می‌شود. اگر شماره اشتباه باشد پول مشتری به حساب دیگری می‌رود؛ قبل از ذخیره دوباره بررسی کنید.', []));
+        if (!state.banks.length) {
+            host.appendChild(need('warn', 'هنوز صندوق یا بانکی تعریف نشده', 'ابتدا از «اطلاعات پایه» یک حساب بانکی یا صندوق اضافه کنید، بعد به همین صفحه برگردید.', [pageLink('basic')]));
+        } else {
+            host.appendChild(el('p', 'ss-muted', 'برای افزودن حساب تازه یا غیرفعال‌کردن حساب قدیمی، به «اطلاعات پایه» بروید.'));
+        }
         state.banks.forEach((b) => {
-            const row = el('div', 'ss-sub');
-            row.appendChild(el('strong', '', b.title + (b.itemActive ? '' : ' (غیرفعال)')));
-            row.appendChild(el('div', 'ss-hint', b.hasDetails ? [b.ownerName, b.cardMasked, b.shebaMasked].filter(Boolean).join(' · ') + (b.shownOnSite ? ' · نمایش روی سایت' : ' · مخفی') : 'اطلاعاتی ثبت نشده'));
-            row.appendChild(button('ویرایش', 'is-ghost', async () => editBank(b, row)));
+            const row = sub('ss-bankrow');
+            const info = el('div', 'ss-grow');
+            info.appendChild(el('strong', '', b.title + (b.itemActive ? '' : ' (غیرفعال)')));
+            const parts = b.hasDetails ? [b.ownerName, b.cardMasked, b.shebaMasked].filter(Boolean).join(' · ') : '';
+            info.appendChild(el('div', 'ss-muted ss-ltr-iso', b.hasDetails ? parts : 'اطلاعات واریز ثبت نشده'));
+            const tag = el('span', 'ss-chip ' + (!b.hasDetails ? 'is-warn' : b.shownOnSite ? 'is-ok' : ''), !b.hasDetails ? 'ناقص' : b.shownOnSite ? 'نمایش روی سایت' : 'مخفی');
+            const ed = button('ویرایش', 'is-ghost', async () => editBank(b, row));
+            row.append(info, tag, ed);
             host.appendChild(row);
         });
     }
@@ -144,18 +374,22 @@
         const res = await call('GET', '/SiteAdmin/BankAccount?itemId=' + b.itemId);
         if (!res.success || !res.data) { notify('error', res.message || 'دریافت اطلاعات حساب انجام نشد.'); return; }
         const a = res.data;
-        row.textContent = '';
+        row.textContent = ''; row.classList.add('is-editing');
         row.appendChild(el('strong', '', a.title));
         const owner = input('text', a.ownerName, { maxLength: 59 });
         const card = input('text', toFa(a.cardNumber || ''), { inputMode: 'numeric', maxLength: 40, dir: 'ltr' });
         const sheba = input('text', a.sheba || '', { maxLength: 40, dir: 'ltr' });
         const shown = input('checkbox', '', { checked: !!a.shownOnSite });
-        const grid = el('div', 'ss-grid');
-        const lab = el('label', 'ss-inline'); lab.append(shown, el('span', '', 'نمایش روی سایت'));
-        grid.append(field('نام صاحب حساب', owner), field('شماره کارت', card), field('شماره شبا (با IR یا بدون آن)', sheba), lab);
+        const grid = el('div', 'ss-grid is-two');
+        grid.append(
+            field('نام صاحب حساب', owner, 'همان نامی که مشتری هنگام واریز می‌بیند؛ باید با نام روی کارت یکی باشد.'),
+            field('شمارهٔ کارت', card, 'شمارهٔ ۱۶ رقمی کارت. مشتری برای کارت‌به‌کارت از همین شماره استفاده می‌کند.'),
+            field('شمارهٔ شبا (با IR یا بدون آن)', sheba, 'اختیاری؛ برای واریز پایا/ساتنا. ۲۴ رقم بعد از IR.'),
+            check(shown, 'نمایش روی سایت')
+        );
         row.appendChild(grid);
         const actions = el('div', 'ss-actions');
-        actions.appendChild(button('ذخیره حساب', '', async () => {
+        actions.appendChild(button('ذخیره حساب', 'is-primary', async () => {
             const msg = 'حساب «' + a.title + '» با این مشخصات ذخیره شود؟\nکارت: ' + toEn(card.value) + '\nشبا: ' + sheba.value + '\nپول مشتریان به همین حساب می‌رود.';
             if (!window.confirm(msg)) return;
             if (await save(call('PUT', '/SiteAdmin/SaveBankAccount', { itemId: a.itemId, ownerName: owner.value.trim(), cardNumber: toEn(card.value).trim(), sheba: sheba.value.trim(), shownOnSite: shown.checked }), 'حساب ذخیره شد.')) await reload();
@@ -179,7 +413,7 @@
             const t = el('div', 'ss-thumb');
             const img = el('img'); img.alt = 'نمونه‌کار'; showImage(img, g);
             const del = el('button', '', '×'); del.type = 'button'; del.setAttribute('aria-label', 'حذف نمونه‌کار');
-            del.addEventListener('click', async () => { if (window.confirm('این نمونه‌کار حذف شود؟') && await save(call('DELETE', '/SiteAdmin/DeleteMedia?publicId=' + g))) await reload(); });
+            del.addEventListener('click', async () => { if (window.confirm('این نمونه‌کار حذف شود؟') && await save(call('DELETE', '/SiteAdmin/DeleteMedia?publicId=' + encodeURIComponent(g)))) await reload(); });
             t.append(img, del); box.appendChild(t);
         });
         return box;
@@ -201,26 +435,37 @@
     }
     function renderServices(host) {
         host.textContent = '';
-        host.appendChild(el('h2', '', 'خدمات و نمونه‌کار'));
-        host.appendChild(el('p', 'ss-hint', 'هر نوع عکاسی که روشن شود روی سایت نمایش داده می‌شود. نوع‌های جدید را در «اطلاعات پایه» تعریف کنید.'));
-        const logo = el('div', 'ss-sub');
+        host.appendChild(guide('در این بخش چه کنیم؟', [
+            'نوع‌های عکاسی (مثل پرتره، عروسی) را در «اطلاعات پایه» به‌عنوان نوع پروژه تعریف کنید؛ اینجا فهرست‌شان می‌آید.',
+            'برای هر نوع «نمایش روی سایت» را روشن، الگوی فرم را انتخاب و توضیح کوتاه برای مشتری را بنویسید، بعد «ذخیره».',
+            'تا ۱۲ نمونه‌کار برای هر نوع اضافه کنید و لوگوی سایت را بگذارید.'
+        ]));
+        const topics = state.catalog.topics.filter((t) => t.itemActive);
+        if (!topics.length) host.appendChild(need('warn', 'هنوز نوع عکاسی فعالی تعریف نشده', 'نوع‌های عکاسی از «اطلاعات پایه» می‌آیند. یک نوع پروژهٔ فعال بسازید و برگردید.', [pageLink('basic')]));
+        else host.appendChild(note('هر نوعی که «نمایش روی سایت» داشته باشد روی سایت دیده می‌شود. نوع تازه را در «اطلاعات پایه» بسازید.'));
+        const logo = sub();
         logo.appendChild(el('strong', '', 'لوگوی سایت'));
+        logo.appendChild(el('p', 'ss-muted', 'بالای صفحهٔ سایت مشتری نشان داده می‌شود. تصویر JPG، PNG یا WebP.'));
         if (state.catalog.logo) { const t = el('div', 'ss-thumbs'); const th = el('div', 'ss-thumb'); const img = el('img'); img.alt = 'لوگو'; showImage(img, state.catalog.logo); th.appendChild(img); t.appendChild(th); logo.appendChild(t); }
         logo.appendChild(picker(state.catalog.logo ? 'تعویض لوگو' : 'انتخاب لوگو', 1, null));
         host.appendChild(logo);
-        state.catalog.topics.filter((t) => t.itemActive).forEach((t) => {
-            const box = el('div', 'ss-sub');
-            box.appendChild(el('strong', '', t.title));
+        topics.forEach((t) => {
+            const box = sub();
+            const top = el('div', 'ss-row'); top.append(el('strong', 'ss-grow', t.title), el('span', 'ss-chip ' + (t.shown && t.patternId != null ? 'is-ok' : 'is-warn'), t.shown ? (t.patternId != null ? 'روی سایت' : 'الگو انتخاب نشده') : 'مخفی'));
+            box.appendChild(top);
             const shown = input('checkbox', '', { checked: t.shown });
-            const lab = el('label', 'ss-inline'); lab.append(shown, el('span', '', 'نمایش روی سایت'));
             const pattern = el('select'); patternOptions(pattern, t.patternId, 'الگوی فرم را انتخاب کنید');
             const desc = el('textarea'); desc.maxLength = 500; desc.rows = 2; desc.value = t.description || '';
             const grid = el('div', 'ss-grid');
-            grid.append(lab, field('الگوی فرم', pattern), field('توضیح کوتاه برای مشتری', desc));
+            grid.append(check(shown, 'نمایش روی سایت'),
+                field('الگوی فرم', pattern, 'تعیین می‌کند مشتری چه مراحلی را ببیند (مثلاً انتخاب سالن، ساعت). فهرست الگوها در بخش «الگوهای فرم» است.'),
+                field('توضیح کوتاه برای مشتری', desc, 'یکی دو جمله دربارهٔ این خدمت که زیر نامش در سایت نشان داده می‌شود. حداکثر ۵۰۰ نویسه.'));
             box.appendChild(grid);
-            box.appendChild(button('ذخیره', '', async () => {
+            const actions = el('div', 'ss-actions');
+            actions.appendChild(button('ذخیره', 'is-primary', async () => {
                 if (await save(call('PUT', '/SiteAdmin/SaveTopic', { itemId: t.itemId, shown: shown.checked, description: desc.value.trim(), patternId: pattern.value ? Number(pattern.value) : null, sortOrder: t.sortOrder }), 'ذخیره شد.')) await reload();
             }));
+            box.appendChild(actions);
             if (t.patternId != null || t.shown) {
                 box.appendChild(el('h3', '', 'نمونه‌کارها (حداکثر ۱۲ تصویر)'));
                 box.appendChild(thumbs(t.itemId, t.samples));
@@ -233,39 +478,55 @@
     // ---- 5. branches and halls ----
     function renderPlaces(host) {
         host.textContent = '';
-        host.appendChild(el('h2', '', 'شعبه‌ها و سالن‌ها'));
-        host.appendChild(el('p', 'ss-hint', 'شعبه بدون شهر و آدرس روی سایت نمایش داده نمی‌شود. هر سالن را برای هر نوع عکاسی که می‌پذیرد روشن کنید؛ شیفت‌های کاری سالن در «ساعات کاری» ثبت می‌شود.'));
-        state.catalog.locations.filter((l) => l.itemActive).forEach((l) => {
-            const box = el('div', 'ss-sub');
-            box.appendChild(el('strong', '', 'شعبه ' + l.title));
+        host.appendChild(guide('در این بخش چه کنیم؟', [
+            'شعبه‌ها و سالن‌ها را در «اطلاعات پایه» تعریف کنید؛ اینجا فقط شهر و نشانی شعبه را کامل می‌کنید.',
+            'برای هر سالن، نوع‌های عکاسی را که می‌پذیرد روشن و در صورت نیاز طول هر نوبت را وارد کنید.',
+            'شیفت و ساعت کاری سالن را در «اطلاعات پایه ← تنظیم تقویم و شیفت‌های کاری سالن» ثبت کنید؛ بدون شیفت مشتری نوبتی نمی‌بیند.'
+        ]));
+        host.appendChild(el('div', 'ss-need-actions ss-topactions')).appendChild(pageLink('basic', 'ثبت شیفت و سالن در اطلاعات پایه'));
+        const locs = state.catalog.locations.filter((l) => l.itemActive);
+        if (!locs.length) host.appendChild(need('warn', 'هنوز شعبه‌ای تعریف نشده', 'شعبه بدون شهر و آدرس روی سایت نمایش داده نمی‌شود. ابتدا شعبه و سالن را در «اطلاعات پایه» بسازید.', [pageLink('basic')]));
+        locs.forEach((l) => {
+            const box = sub();
+            const top = el('div', 'ss-row'); top.append(el('strong', 'ss-grow', 'شعبه ' + l.title), el('span', 'ss-chip ' + (l.city && l.address ? 'is-ok' : 'is-warn'), l.city && l.address ? 'کامل' : 'شهر یا نشانی ناقص'));
+            box.appendChild(top);
             const city = input('text', l.city, { maxLength: 59 });
             const addr = el('textarea'); addr.maxLength = 500; addr.rows = 2; addr.value = l.address || '';
-            const grid = el('div', 'ss-grid is-two'); grid.append(field('شهر', city), field('نشانی', addr));
+            const grid = el('div', 'ss-grid is-two');
+            grid.append(field('شهر', city, 'شعبه‌ای که شهر یا نشانی ندارد روی سایت نمایش داده نمی‌شود.'), field('نشانی', addr, 'نشانی کامل که مشتری برای رسیدن به آتلیه می‌بیند.'));
             box.appendChild(grid);
-            box.appendChild(button('ذخیره شعبه', '', async () => {
+            const actions = el('div', 'ss-actions');
+            actions.appendChild(button('ذخیره شعبه', 'is-primary', async () => {
                 if (await save(call('PUT', '/SiteAdmin/SaveLocation', { itemId: l.itemId, city: city.value.trim(), address: addr.value.trim() }), 'شعبه ذخیره شد.')) await reload();
             }));
-            state.catalog.halls.filter((h) => h.itemActive && h.locationId === l.itemId).forEach((h) => box.appendChild(hallBox(h)));
+            box.appendChild(actions);
+            const halls = state.catalog.halls.filter((h) => h.itemActive && h.locationId === l.itemId);
+            if (!halls.length) box.appendChild(need('warn', 'این شعبه سالن فعال ندارد', 'یک سالن زیر این شعبه در «اطلاعات پایه» تعریف کنید تا قابل رزرو شود.', [pageLink('basic')]));
+            halls.forEach((h) => box.appendChild(hallBox(h)));
             host.appendChild(box);
         });
     }
     function hallBox(h) {
-        const box = el('div', 'ss-sub');
+        const box = sub('is-inner');
         box.appendChild(el('h3', '', 'سالن ' + h.title));
         const shownTopics = state.catalog.topics.filter((t) => t.itemActive && t.shown);
-        if (!shownTopics.length) box.appendChild(el('p', 'ss-hint', 'ابتدا یک نوع عکاسی را روی سایت نمایش دهید.'));
+        if (!shownTopics.length) box.appendChild(need('warn', 'نوع عکاسیِ نمایش‌داده‌شده‌ای نیست', 'ابتدا در بخش «خدمات و نمونه‌کار» یک نوع عکاسی را روی سایت نمایش دهید.', []));
         shownTopics.forEach((t) => {
             const row = h.topics.find((x) => x.topicItemId === t.itemId);
             const on = input('checkbox', '', { checked: !!(row && row.active) });
-            const lab = el('label', 'ss-inline'); lab.append(on, el('span', '', t.title));
             const override = el('select'); patternOptions(override, row && row.patternOverrideId, 'الگوی خود نوع عکاسی');
             const slot = input('text', row && row.slotMinutes ? toFa(row.slotMinutes) : '', { inputMode: 'numeric', placeholder: 'مثلاً ۶۰ (خالی = طول شیفت)' });
-            const grid = el('div', 'ss-grid is-two'); grid.append(field('الگوی اختصاصی این سالن', override), field('طول هر نوبت (دقیقه)', slot));
-            const wrap = el('div'); wrap.append(lab, grid, button('ذخیره', 'is-ghost', async () => {
+            const grid = el('div', 'ss-grid is-two');
+            grid.append(
+                field('الگوی اختصاصی این سالن', override, 'اگر این سالن برای این نوع عکاسی فرم متفاوتی دارد انتخاب کنید؛ وگرنه همان الگوی خود نوع عکاسی استفاده می‌شود.'),
+                field('طول هر نوبت (دقیقه)', slot, 'سالن به بازه‌هایی با همین طول تقسیم می‌شود. اگر خالی بماند، کل شیفت یک نوبت است.'));
+            const wrap = el('div', 'ss-hallrow'); wrap.append(check(on, t.title + ' در این سالن پذیرفته می‌شود'), grid);
+            const actions = el('div', 'ss-actions');
+            actions.appendChild(button('ذخیره', 'is-ghost', async () => {
                 const minutes = slot.value.trim() ? num(slot.value) : null;
                 if (await save(call('PUT', '/SiteAdmin/SaveHallTopic', { hallId: h.itemId, topicItemId: t.itemId, active: on.checked, patternOverrideId: override.value ? Number(override.value) : null, slotMinutes: minutes }), 'ذخیره شد.')) await reload();
             }));
-            box.appendChild(wrap);
+            wrap.appendChild(actions); box.appendChild(wrap);
         });
         return box;
     }
@@ -273,14 +534,17 @@
     // ---- 6. patterns ----
     function renderPatterns(host) {
         host.textContent = '';
-        host.appendChild(el('h2', '', 'الگوهای فرم'));
-        host.appendChild(el('p', 'ss-hint', 'چهار مسیر ثابت فرم وجود دارد؛ فقط نام نمایشی و فعال‌بودن آنها قابل تغییر است. غیرفعال‌کردن یک الگو، نوع‌ها و سالن‌هایی را که از آن استفاده می‌کنند از سایت برمی‌دارد.'));
+        host.appendChild(guide('در این بخش چه کنیم؟', [
+            'معمولاً لازم نیست چیزی تغییر کند؛ چهار مسیر ثابت فرم از قبل آماده است.',
+            'اگر خواستید، نام نمایشی هر مسیر را عوض کنید.',
+            'فقط الگویی را غیرفعال کنید که مطمئنید استفاده نمی‌شود.'
+        ]));
+        host.appendChild(need('warn', 'مراقب غیرفعال‌کردن الگو باشید', 'غیرفعال‌کردن یک الگو، نوع‌ها و سالن‌هایی را که از آن استفاده می‌کنند از سایت برمی‌دارد.', []));
         state.catalog.patterns.forEach((p) => {
-            const row = el('div', 'ss-sub');
+            const row = sub('ss-patternrow');
             const title = input('text', p.title, { maxLength: 59 });
             const on = input('checkbox', '', { checked: p.active });
-            const lab = el('label', 'ss-inline'); lab.append(on, el('span', '', 'فعال'));
-            row.append(field('مسیر «' + p.key + '»', title), lab, button('ذخیره', 'is-ghost', async () => {
+            row.append(field('نام نمایشی مسیر «' + p.key + '»', title), check(on, 'فعال'), button('ذخیره', 'is-ghost', async () => {
                 if (await save(call('PUT', '/SiteAdmin/SavePattern', { id: p.id, title: title.value.trim(), active: on.checked }), 'ذخیره شد.')) await reload();
             }));
             host.appendChild(row);
@@ -290,51 +554,69 @@
     // ---- 7. SMS ----
     function renderSms(host) {
         host.textContent = '';
-        host.appendChild(el('h2', '', 'پیامک وب‌سایت'));
-        host.appendChild(el('p', 'ss-hint', 'این پیامک‌ها هنگام ثبت رزرو صف می‌شوند و بعد ارسال می‌شوند؛ خرابی پیامک نوبت را خراب نمی‌کند. پیامک «قطعی شدن نوبت» پس از تأیید پرداخت از تنظیمات پیام‌های هر نوع پروژه در «اطلاعات پایه» می‌آید.'));
+        host.appendChild(guide('در این بخش چه کنیم؟', [
+            'برای هر رویداد، روشن/خاموش بودن و متن پیامک را تعیین کنید. کلیدهای داخل {{ }} خودکار با اطلاعات نوبت پر می‌شوند.',
+            'شمارهٔ منشی یا مسئول را برای دریافت خبر «درخواست جدید» بنویسید.',
+            'پیامک «قطعی شدن نوبت» از «اطلاعات پایه ← تنظیمات پیام‌های هر نوع پروژه» روشن می‌شود، نه از این صفحه.'
+        ]));
+        host.appendChild(note('این پیامک‌ها هنگام ثبت رزرو صف می‌شوند و بعد ارسال می‌شوند؛ خرابی پیامک نوبت را خراب نمی‌کند.'));
+        const missing = state.settings.checklist.find((c) => c.key === 'finalized-sms' && !c.done);
+        if (missing) host.appendChild(need('warn', 'پیامک «قطعی شدن نوبت» برای بعضی نوع‌ها خاموش است', missing.hint, [pageLink('basic')]));
         const sms = state.sms;
         const rows = [];
         sms.messages.forEach((m) => {
-            const box = el('div', 'ss-sub');
+            const box = sub();
             const on = input('checkbox', '', { checked: m.enabled });
-            const lab = el('label', 'ss-inline'); lab.append(on, el('span', '', m.title + ' — به ' + m.audience));
+            box.appendChild(check(on, m.title + ' — به ' + m.audience));
             const text = el('textarea'); text.rows = 3; text.maxLength = 500; text.value = m.text;
-            box.append(lab, field('متن پیامک', text));
-            box.appendChild(el('div', 'ss-hint', 'کلیدها: ' + m.placeholders.map((p) => '{{' + p + '}}').join(' ، ')));
-            const reset = button('بازگشت به متن پیش‌فرض', 'is-ghost', async () => { text.value = m.defaultText; });
-            box.appendChild(reset);
+            box.appendChild(field('متن پیامک', text, 'کلیدهای نمایش‌داده‌شده زیر را همان‌طور که هستند (با {{ }}) در متن بگذارید تا هنگام ارسال جایگزین شوند.'));
+            const keys = el('div', 'ss-keys'); keys.appendChild(el('span', 'ss-muted', 'کلیدها: '));
+            m.placeholders.forEach((p) => {
+                const k = el('button', 'ss-key', '{{' + p + '}}'); k.type = 'button'; k.title = 'افزودن به متن';
+                k.addEventListener('click', () => { const pos = text.selectionStart == null ? text.value.length : text.selectionStart; text.value = text.value.slice(0, pos) + '{{' + p + '}}' + text.value.slice(pos); text.focus(); });
+                keys.appendChild(k);
+            });
+            box.appendChild(keys);
+            const actions = el('div', 'ss-actions'); actions.appendChild(button('بازگشت به متن پیش‌فرض', 'is-ghost', async () => { text.value = m.defaultText; })); box.appendChild(actions);
             host.appendChild(box);
             rows.push({ kind: m.kind, on, text });
         });
         const nums = el('textarea'); nums.rows = 2; nums.value = toFa(sms.staffNumbers);
         nums.placeholder = 'مثلاً ۰۹۱۲۱۲۳۴۵۶۷ (هر شماره در یک خط)';
-        const box = el('div', 'ss-sub');
-        box.appendChild(field('شماره‌های دریافت «درخواست جدید» (مثلاً منشی؛ حداکثر ۵ شماره)', nums));
+        const box = sub();
+        box.appendChild(field('شماره‌های دریافت «درخواست جدید» (حداکثر ۵ شماره)', nums, 'وقتی مشتری درخواستی ثبت می‌کند، به این شماره‌ها پیامک می‌رسد. معمولاً موبایل منشی؛ هر شماره در یک خط.'));
         host.appendChild(box);
-        host.appendChild(button('ذخیره پیامک‌ها', '', async () => {
+        const actions = el('div', 'ss-actions');
+        actions.appendChild(button('ذخیره پیامک‌ها', 'is-primary', async () => {
             const body = { messages: rows.map((r) => ({ kind: r.kind, text: r.text.value.trim(), enabled: r.on.checked })), staffNumbers: toEn(nums.value) };
             if (await save(call('PUT', '/SiteAdmin/SaveSmsSettings', body), 'پیامک‌ها ذخیره شد.')) await reload();
         }));
+        host.appendChild(actions);
     }
 
-    // ---- shell ----
-    const hosts = {};
-    ['checklist', 'payment', 'banks', 'services', 'places', 'patterns', 'sms'].forEach((k) => {
-        const c = el('section', 'ss-card'); c.id = 'ss-' + k; hosts[k] = c; root.appendChild(c);
-    });
-    hosts.checklist.textContent = 'در حال بارگذاری…';
-
+    // ---- load and paint ----
     function paint() {
         urls.splice(0).forEach((u) => URL.revokeObjectURL(u));
-        renderChecklist(hosts.checklist); renderPayment(hosts.payment); renderBanks(hosts.banks); renderServices(hosts.services);
-        renderPlaces(hosts.places); renderPatterns(hosts.patterns); renderSms(hosts.sms);
+        renderHeader(); renderNav();
+        SECTIONS.forEach((s) => s.render(ui.bodies[s.key]));
     }
     async function reload() {
+        const my = ++state.seq;
         const [s, p, c, b, m] = await Promise.all([call('GET', '/SiteAdmin/Settings'), call('GET', '/SiteAdmin/PaymentSettings'), call('GET', '/SiteAdmin/Catalog'), call('GET', '/SiteAdmin/BankAccounts'), call('GET', '/SiteAdmin/SmsSettings')]);
+        if (my !== state.seq) return;
         const failed = [s, p, c, b, m].find((x) => !x.success);
-        if (failed) { hosts.checklist.textContent = failed.message || 'دریافت تنظیمات انجام نشد.'; return; }
+        if (failed) {
+            const host = ui.bodies[state.current] || ui.bodies.setup;
+            host.textContent = '';
+            const box = el('div', 'ss-need is-danger'); box.setAttribute('role', 'alert');
+            const body = el('div', 'ss-need-body'); body.append(el('strong', '', 'دریافت تنظیمات انجام نشد'), el('p', '', failed.message || 'دوباره تلاش کنید.'));
+            const retry = el('button', 'ss-btn is-ghost', 'تلاش دوباره'); retry.type = 'button'; retry.addEventListener('click', () => { host.textContent = 'در حال بارگذاری…'; reload(); });
+            box.append(body, retry); host.appendChild(box);
+            return;
+        }
         state.settings = s.data; state.payment = p.data; state.catalog = c.data; state.banks = Array.isArray(b.data) ? b.data : []; state.sms = m.data;
         paint();
     }
+    buildShell();
     reload();
 })();
