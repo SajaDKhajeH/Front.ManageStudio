@@ -6740,6 +6740,7 @@
                 { id: 'customers', title: 'مشتریان و پیگیری‌ها', icon: 'fa-users' },
                 { id: 'loyalty', title: 'باشگاه مشتریان', icon: 'fa-gift' },
                 { id: 'alerts', title: 'مرکز هشدارهای هوشمند', icon: 'fa-exclamation-circle' },
+                { id: 'website', title: 'وب‌سایت نوبت‌دهی', icon: 'fa-globe' },
                 { id: 'survey', title: 'نظرسنجی و رضایت مشتری', icon: 'fa-star' },
                 { id: 'projects', title: 'پروژه‌ها و آماده‌سازی', icon: 'fa-tasks' },
                 { id: 'finance', title: 'مالی و حسابداری', icon: 'fa-wallet' },
@@ -6786,6 +6787,7 @@
                 const page = pageKey(menu.name);
                 const title = textKey(menu.title);
                 if (page === 'alertcenter' || page === 'alertsettings') return 'alerts';
+                if (page === 'siterequests' || page === 'sitesettings') return 'website';
                 // No fabricated shortcuts or grants: only registered API menus enter this group.
                 if (['personnel','personnelperformance','commissionrules','commissioncalculation','commissionsettlements'].includes(page)) return 'personnel';
                 if (page === 'personnelprofile' || page === 'help') return 'overview';
@@ -6826,6 +6828,30 @@
                     '<a class="menu-link studio-nav-route' + (isActive ? ' studio-nav-active active' : '') + '" href="' + safeHref(menu.name) + '"' + (isActive ? ' aria-current="page"' : '') + '>' +
                     iconMarkup + '<span class="menu-title" id="title_MasterPage">' + safeText(menu.title) + '</span></a></div>';
             }
+            // «درخواست‌های وب‌سایت»: how many wait for a person, next to the menu entry. Asked at most once a minute; the API checks access.
+            let siteRequestsCount = 0, siteRequestsAsked = 0;
+            function siteRequestsBadge(root) {
+                const link = Array.prototype.find.call(root.querySelectorAll('a.menu-link'), function (a) { return pageKey(a.getAttribute('href')) === 'siterequests'; });
+                if (!link) return;
+                function paint() {
+                    const old = link.querySelector('.studio-nav-count');
+                    if (old) old.remove();
+                    if (siteRequestsCount > 0) {
+                        const badge = document.createElement('span');
+                        badge.className = 'badge badge-circle badge-danger ms-auto studio-nav-count';
+                        badge.textContent = convertEnglishToPersianNumbers(siteRequestsCount);
+                        link.appendChild(badge);
+                    }
+                }
+                paint();
+                if (Date.now() - siteRequestsAsked < 60000) return;
+                siteRequestsAsked = Date.now();
+                ajaxGet('/SiteRequests/Count', function (res) {
+                    const n = res && typeof res === 'object' ? res.data : res;
+                    siteRequestsCount = typeof n === 'number' && n > 0 ? n : 0;
+                    paint();
+                }, function () {});
+            }
             function renderNav(apiMenus) {
                 const root = document.getElementById(navRootId);
                 if (!root) return;
@@ -6860,6 +6886,13 @@
                 const surveyAllowed = !!(window.StudioTenantFeatures && window.StudioTenantFeatures.isEnabled('survey'));
                 for (let n = items.length - 1; n >= 0; n--) {
                     if (!surveyAllowed && pageKey(items[n] && items[n].name).indexOf('survey') === 0) items.splice(n, 1);
+                }
+                const websiteAllowed = !!(window.StudioTenantFeatures && window.StudioTenantFeatures.isEnabled('booking-website'));
+                for (let n = items.length - 1; n >= 0; n--) {
+                    const k = pageKey(items[n] && items[n].name);
+                    if (!websiteAllowed && (k === 'siterequests' || k === 'sitesettings')) items.splice(n, 1);
+                    // Settings are for the administrator only; the API checks again.
+                    else if (k === 'sitesettings' && getLoginRole() !== 'Admin') items.splice(n, 1);
                 }
                 // Canonical survey labels and paths: retain permission API membership for non-admin roles.
                 const surveyPages = new Map(newAdminPages.filter(m => pageKey(m.name).startsWith('survey')).map(m => [pageKey(m.name), m]));
@@ -6902,6 +6935,7 @@
                 });
                 root.innerHTML = chunks.join('');
                 root.classList.add('studio-nav-ready');
+                siteRequestsBadge(root);
                 if (!root.dataset.studioNavBound) {
                     root.addEventListener('click', function (event) {
                         const toggle = event.target.closest('.studio-nav-group-toggle');
