@@ -44,7 +44,7 @@
         return true;
     }
 
-    const state = { settings: null, payment: null, catalog: null, banks: [] };
+    const state = { settings: null, payment: null, catalog: null, banks: [], sms: null };
 
     function field(label, input) { const w = el('label', 'ss-field', label); w.appendChild(input); return w; }
     function input(type, value, extra) {
@@ -287,11 +287,34 @@
         });
     }
 
-    // ---- 7. SMS (phase 5) ----
+    // ---- 7. SMS ----
     function renderSms(host) {
         host.textContent = '';
-        host.appendChild(el('h2', '', 'پیامک'));
-        host.appendChild(el('p', 'ss-hint', 'متن پیامک‌های رزرو وب‌سایت و شماره‌های گیرنده در به‌روزرسانی بعدی همین‌جا اضافه می‌شود.'));
+        host.appendChild(el('h2', '', 'پیامک وب‌سایت'));
+        host.appendChild(el('p', 'ss-hint', 'این پیامک‌ها هنگام ثبت رزرو صف می‌شوند و بعد ارسال می‌شوند؛ خرابی پیامک نوبت را خراب نمی‌کند. پیامک «قطعی شدن نوبت» پس از تأیید پرداخت از تنظیمات پیام‌های هر نوع پروژه در «اطلاعات پایه» می‌آید.'));
+        const sms = state.sms;
+        const rows = [];
+        sms.messages.forEach((m) => {
+            const box = el('div', 'ss-sub');
+            const on = input('checkbox', '', { checked: m.enabled });
+            const lab = el('label', 'ss-inline'); lab.append(on, el('span', '', m.title + ' — به ' + m.audience));
+            const text = el('textarea'); text.rows = 3; text.maxLength = 500; text.value = m.text;
+            box.append(lab, field('متن پیامک', text));
+            box.appendChild(el('div', 'ss-hint', 'کلیدها: ' + m.placeholders.map((p) => '{{' + p + '}}').join(' ، ')));
+            const reset = button('بازگشت به متن پیش‌فرض', 'is-ghost', async () => { text.value = m.defaultText; });
+            box.appendChild(reset);
+            host.appendChild(box);
+            rows.push({ kind: m.kind, on, text });
+        });
+        const nums = el('textarea'); nums.rows = 2; nums.value = toFa(sms.staffNumbers);
+        nums.placeholder = 'مثلاً ۰۹۱۲۱۲۳۴۵۶۷ (هر شماره در یک خط)';
+        const box = el('div', 'ss-sub');
+        box.appendChild(field('شماره‌های دریافت «درخواست جدید» (مثلاً منشی؛ حداکثر ۵ شماره)', nums));
+        host.appendChild(box);
+        host.appendChild(button('ذخیره پیامک‌ها', '', async () => {
+            const body = { messages: rows.map((r) => ({ kind: r.kind, text: r.text.value.trim(), enabled: r.on.checked })), staffNumbers: toEn(nums.value) };
+            if (await save(call('PUT', '/SiteAdmin/SaveSmsSettings', body), 'پیامک‌ها ذخیره شد.')) await reload();
+        }));
     }
 
     // ---- shell ----
@@ -307,10 +330,10 @@
         renderPlaces(hosts.places); renderPatterns(hosts.patterns); renderSms(hosts.sms);
     }
     async function reload() {
-        const [s, p, c, b] = await Promise.all([call('GET', '/SiteAdmin/Settings'), call('GET', '/SiteAdmin/PaymentSettings'), call('GET', '/SiteAdmin/Catalog'), call('GET', '/SiteAdmin/BankAccounts')]);
-        const failed = [s, p, c, b].find((x) => !x.success);
+        const [s, p, c, b, m] = await Promise.all([call('GET', '/SiteAdmin/Settings'), call('GET', '/SiteAdmin/PaymentSettings'), call('GET', '/SiteAdmin/Catalog'), call('GET', '/SiteAdmin/BankAccounts'), call('GET', '/SiteAdmin/SmsSettings')]);
+        const failed = [s, p, c, b, m].find((x) => !x.success);
         if (failed) { hosts.checklist.textContent = failed.message || 'دریافت تنظیمات انجام نشد.'; return; }
-        state.settings = s.data; state.payment = p.data; state.catalog = c.data; state.banks = Array.isArray(b.data) ? b.data : [];
+        state.settings = s.data; state.payment = p.data; state.catalog = c.data; state.banks = Array.isArray(b.data) ? b.data : []; state.sms = m.data;
         paint();
     }
     reload();

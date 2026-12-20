@@ -222,11 +222,11 @@
     function rejectForm(d) {
         const form = el('div', 'sr-form');
         form.appendChild(el('strong', '', 'رد رسید'));
-        form.appendChild(el('div', 'sr-muted', 'نوبت لغو می‌شود و زمان آن دوباره آزاد می‌شود. پیامکی برای مشتری نمی‌رود؛ خودتان تماس بگیرید.'));
+        form.appendChild(el('div', 'sr-muted', 'نوبت لغو می‌شود و زمان آن دوباره آزاد می‌شود. اگر پیامک «رد رسید» در تنظیمات وب‌سایت روشن باشد، دلیل زیر در همان پیامک برای مشتری می‌رود.'));
         const why = el('textarea');
         why.maxLength = 300;
         why.rows = 3;
-        why.placeholder = 'دلیل (اختیاری، فقط برای ثبت داخلی)';
+        why.placeholder = 'دلیل (اختیاری؛ در پیامک مشتری هم می‌آید)';
         const go = el('button', 'sr-btn is-danger', 'رد رسید و لغو نوبت');
         go.type = 'button';
         go.addEventListener('click', () => {
