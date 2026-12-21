@@ -42,7 +42,8 @@
         globe: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',
         help: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01',
         arrow: 'M14 5l-7 7 7 7',
-        info: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 11v6M12 7.5h.01'
+        info: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 11v6M12 7.5h.01',
+        image: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01'
     };
     function icon(name) {
         const ns = 'http://www.w3.org/2000/svg';
@@ -139,7 +140,7 @@
     // Cosmetic only (the API decides): SiteSettings.aspx is shown in the menu for Admin only, so only Admin gets a button to it.
     const isAdmin = loginRole() === 'Admin';
 
-    const state = { view: 'unreviewed', items: [], page: 0, hasNext: false, unreviewed: null, seq: 0, detailSeq: 0, isToman: false, detail: null, receiptUrl: null, opener: null, loadedAt: null };
+    const state = { view: 'unreviewed', items: [], page: 0, hasNext: false, unreviewed: null, seq: 0, detailSeq: 0, isToman: false, detail: null, receiptUrl: null, sampleUrl: null, opener: null, loadedAt: null };
 
     // A public request code (e.g. K7Q2M): Latin, kept exactly as sent, isolated LTR inside Persian text.
     function codeTag(code) { const b = el('bdi', 'sr-code', code == null ? '' : String(code)); b.dir = 'ltr'; return b; }
@@ -331,6 +332,7 @@
         const top = el('span', 'sr-row');
         top.append(el('span', 'sr-itemtitle sr-num', toFa(item.date) + ' · ساعت ' + toFa(item.start)), chip(s.label, s.tone), chip(METHOD[item.paymentMethod] || METHOD.none, 'neutral', true));
         if (item.newCustomer) top.appendChild(chip('مشتری جدید', 'info', true));
+        if (item.hasSample) top.appendChild(chip('مدل انتخابی', 'info', true));
         const who = el('span', 'sr-row');
         who.append(el('span', 'sr-free', item.familyTitle || 'بدون نام'), el('span', 'sr-muted sr-num', toFa(item.mobile)));
         const meta = el('span', 'sr-itemmeta');
@@ -391,6 +393,7 @@
         const open = document.getElementById('siteRequestDetail');
         if (open) open.remove();
         if (state.receiptUrl) { URL.revokeObjectURL(state.receiptUrl); state.receiptUrl = null; }
+        if (state.sampleUrl) { URL.revokeObjectURL(state.sampleUrl); state.sampleUrl = null; }
         document.body.classList.remove('disable-scroll');
         const wasOpen = state.detail != null;
         state.detail = null; state.detailSeq++;
@@ -483,6 +486,27 @@
             if (seq !== state.detailSeq) return;
             wait.remove();
             host.appendChild(need('danger', 'دریافت رسید انجام نشد', errorText(err, 'دوباره تلاش کنید.'), []));
+        }, true, true);
+    }
+
+    function showSample(host, id) {
+        const wait = stateBox('loading', 'در حال دریافت عکس…');
+        host.appendChild(wait);
+        const seq = state.detailSeq;
+        ajaxAuthCall('GET', '/SiteRequests/Sample?id=' + encodeURIComponent(id), null, function (blob) {
+            wait.remove();
+            if (seq !== state.detailSeq || !state.detail || state.detail.item.id !== id) return;
+            if (!/^image\/(png|jpeg|webp)$/.test(blob.type)) { host.appendChild(need('danger', 'عکس قابل نمایش نیست', 'فایل این مدل تصویر معتبری نیست.', [])); return; }
+            state.sampleUrl = URL.createObjectURL(blob);
+            const a = el('a', 'sr-sample-link'); a.href = state.sampleUrl; a.target = '_blank'; a.rel = 'noopener noreferrer';
+            a.setAttribute('aria-label', 'باز کردن عکس مدل در اندازهٔ کامل');
+            const img = el('img', 'sr-sample'); img.alt = 'عکس مدلی که مشتری انتخاب کرده'; img.src = state.sampleUrl;
+            a.appendChild(img);
+            host.append(a, el('p', 'sr-muted', 'برای دیدن در اندازهٔ کامل روی عکس بزنید.'));
+        }, function (err) {
+            if (seq !== state.detailSeq) return;
+            wait.remove();
+            host.appendChild(need('danger', 'دریافت عکس مدل انجام نشد', errorText(err, 'دوباره تلاش کنید.'), []));
         }, true, true);
     }
 
@@ -621,6 +645,7 @@
         setHash(i.id);
         const chips = [chip(s.label, s.tone), chip(METHOD[i.paymentMethod] || METHOD.none, 'neutral', true)];
         if (i.newCustomer) chips.push(chip('مشتری جدید', 'info', true));
+        if (i.hasSample) chips.push(chip('مدل انتخابی', 'info', true));
         const title = el('span', '', 'درخواست کد '); title.appendChild(codeTag(i.code));
         const back = panelHead(panel, title, chips, s.help);
         const body = el('div', 'sr-panelbody'); panel.appendChild(body);
@@ -645,6 +670,14 @@
         ].concat(personRows('کودک', d.child), personRows('ثبت‌کننده', d.parent))));
         two.append(when, who);
         body.appendChild(two);
+
+        if (i.hasSample) {
+            const sc = card('مدل انتخابی مشتری', 'image');
+            sc.appendChild(el('p', 'sr-muted', 'مشتری این عکس را از نمونه‌کارهای «' + (i.topic || 'این نوع عکاسی') + '» در سایت با «همین مدل را می‌خواهم» انتخاب کرده است. برای آماده کردن صحنه و لباس به آن نگاه کنید.'));
+            const holder = el('div'); sc.appendChild(holder);
+            body.appendChild(sc);
+            showSample(holder, i.id);
+        }
 
         if (d.parentNameDiffers) {
             body.appendChild(need('warn', 'نام واردشده با پروندهٔ مشتری فرق دارد',

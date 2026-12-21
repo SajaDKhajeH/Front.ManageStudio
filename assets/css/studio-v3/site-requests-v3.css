@@ -125,6 +125,8 @@
 #siteRequestDetail .sr-dl dt { color: var(--sr-muted); font-weight: 500; font-size: 12px; padding-top: 1px; }
 #siteRequestDetail .sr-dl dd { margin: 0; font-weight: 650; overflow-wrap: anywhere; }
 #siteRequestDetail .sr-two { display: grid; gap: 14px; }
+#siteRequestDetail .sr-sample-link { display: block; width: fit-content; max-width: 100%; margin: 10px auto 0; border-radius: 10px; }
+#siteRequestDetail .sr-sample { display: block; max-width: 100%; max-height: 50vh; border: 1px solid var(--sr-border); border-radius: 10px; background: var(--sr-soft); }
 #siteRequestDetail .sr-receipt { display: block; max-width: 100%; max-height: 70vh; margin: 10px auto 0; border: 1px solid var(--sr-border); border-radius: 10px; background: var(--sr-soft); }
 #siteRequestDetail .sr-checks { list-style: none; padding: 0; display: grid; gap: 6px; margin-top: 6px; }
 #siteRequestDetail .sr-checks li { display: flex; gap: 8px; align-items: flex-start; }
