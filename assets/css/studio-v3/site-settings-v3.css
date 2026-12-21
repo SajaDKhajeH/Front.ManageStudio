@@ -118,6 +118,45 @@
 #siteSettingsApp .ss-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 #siteSettingsApp .ss-thumb button { position: absolute; top: 3px; inset-inline-start: 3px; min-width: 30px; min-height: 30px; border-radius: 50%; border: 0; background: var(--ss-bad); color: #fff; cursor: pointer; }
 
+/* form paths: strip of what a path asks, summary under a type's select, phone preview */
+#siteSettingsApp .ss-btn.is-small { min-height: 34px; padding: 5px 12px; font-size: 12px; }
+#siteSettingsApp .ss-pattern > .ss-muted { margin: 6px 0 0; }
+#siteSettingsApp .ss-patternrow.is-edit { border-top: 1px dashed var(--ss-border); padding-top: 12px; margin-top: 12px; }
+#siteSettingsApp .ss-flow { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0; margin: 10px 0; counter-reset: ssflow; }
+#siteSettingsApp .ss-flow li { display: inline-flex; align-items: center; gap: 6px; border-radius: 8px; padding: 4px 10px; font-size: 12px; border: 1px solid var(--ss-border); }
+#siteSettingsApp .ss-flow li + li::before { content: '‹'; color: var(--ss-muted); margin-inline-end: 4px; }
+#siteSettingsApp .ss-flow li.is-common { color: var(--ss-muted); border-style: dashed; }
+#siteSettingsApp .ss-flow li.is-own { background: var(--ss-soft); color: var(--ss-blue); border-color: transparent; font-weight: 700; }
+#siteSettingsApp .ss-patsum { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
+#siteSettingsApp .ss-patsum-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+
+#siteSettingsApp .ss-preview { width: min(760px, calc(100vw - 24px)); max-height: calc(100vh - 24px); border: 1px solid var(--ss-border); border-radius: 16px; padding: 18px; background: var(--ss-surface); color: var(--ss-ink); box-shadow: 0 24px 60px #0f1f3a40; }
+#siteSettingsApp .ss-preview::backdrop { background: #0f1f3a73; }
+#siteSettingsApp .ss-preview-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+#siteSettingsApp .ss-preview-head h3 { margin: 0; font-size: 16px; font-weight: 800; }
+#siteSettingsApp .ss-preview-close { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--ss-border); background: var(--ss-surface); color: var(--ss-ink); font-size: 22px; line-height: 1; cursor: pointer; }
+#siteSettingsApp .ss-preview-close:hover { background: var(--ss-soft); }
+#siteSettingsApp .ss-preview-body { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 18px; margin-top: 12px; align-items: start; }
+#siteSettingsApp .ss-preview-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; counter-reset: ssstep; }
+#siteSettingsApp .ss-preview-steps button { width: 100%; text-align: right; border: 0; background: transparent; border-radius: 9px; padding: 8px 10px; font: inherit; font-size: 12px; color: var(--ss-ink); cursor: pointer; display: block; }
+#siteSettingsApp .ss-preview-steps button::before { counter-increment: ssstep; content: counter(ssstep, persian) '. '; color: var(--ss-muted); }
+#siteSettingsApp .ss-preview-steps button small { display: block; color: var(--ss-muted); font-size: 10px; font-weight: 400; }
+#siteSettingsApp .ss-preview-steps button:hover { background: var(--ss-soft); }
+#siteSettingsApp .ss-preview-steps button[aria-current=step] { background: var(--ss-soft); color: var(--ss-blue); font-weight: 800; }
+#siteSettingsApp .ss-phone { border: 8px solid var(--ss-ink); border-radius: 28px; padding: 18px 16px; min-height: 420px; max-width: 340px; width: 100%; justify-self: center; display: flex; flex-direction: column; background: var(--ss-surface); }
+#siteSettingsApp .ss-phone-top { font-size: 11px; color: var(--ss-muted); }
+#siteSettingsApp .ss-phone-bar { height: 5px; border-radius: 5px; background: var(--ss-soft); overflow: hidden; margin: 6px 0 14px; }
+#siteSettingsApp .ss-phone-bar span { display: block; height: 100%; background: var(--ss-blue); transition: width .2s; }
+#siteSettingsApp .ss-phone h4 { margin: 0; font-size: 17px; font-weight: 800; }
+#siteSettingsApp .ss-phone-help { color: var(--ss-muted); font-size: 12px; margin: 4px 0 0; }
+#siteSettingsApp .ss-phone-form { display: grid; gap: 10px; margin: 16px 0; }
+#siteSettingsApp .ss-phone-choice { min-height: 48px; border: 1px solid var(--ss-border); border-radius: 12px; background: var(--ss-surface); color: var(--ss-ink); font: inherit; font-weight: 700; text-align: right; padding: 0 14px; cursor: pointer; }
+#siteSettingsApp .ss-phone-choice:hover { border-color: var(--ss-blue); background: var(--ss-soft); }
+#siteSettingsApp .ss-phone-field { display: grid; gap: 4px; font-size: 12px; font-weight: 700; }
+#siteSettingsApp .ss-phone-birth { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+#siteSettingsApp .ss-phone-nav { display: flex; gap: 8px; margin-top: auto; }
+#siteSettingsApp .ss-phone-nav .ss-btn { flex: 1; }
+
 @media (min-width: 720px) {
   #siteSettingsApp .ss-grid.is-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #siteSettingsApp .ss-grid.is-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -134,5 +173,10 @@
   #siteSettingsApp .ss-headact { width: 100%; }
   #siteSettingsApp .ss-headact .ss-btn { flex: 1; }
   #siteSettingsApp .ss-patternrow { grid-template-columns: 1fr; }
+  #siteSettingsApp .ss-preview { padding: 14px; }
+  #siteSettingsApp .ss-preview-body { grid-template-columns: 1fr; }
+  #siteSettingsApp .ss-preview-steps { display: flex; overflow-x: auto; scrollbar-width: thin; }
+  #siteSettingsApp .ss-preview-steps button { white-space: nowrap; }
+  #siteSettingsApp .ss-phone { min-height: 360px; }
 }
-@media (prefers-reduced-motion: reduce) { #siteSettingsApp .ss-bar span { transition: none; } }
+@media (prefers-reduced-motion: reduce) { #siteSettingsApp :is(.ss-bar span, .ss-phone-bar span) { transition: none; } }

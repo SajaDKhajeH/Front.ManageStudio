@@ -455,10 +455,11 @@
             box.appendChild(top);
             const shown = input('checkbox', '', { checked: t.shown });
             const pattern = el('select'); patternOptions(pattern, t.patternId, 'الگوی فرم را انتخاب کنید');
+            const patternBox = el('div'); patternBox.append(pattern, patternSummary(pattern));
             const desc = el('textarea'); desc.maxLength = 500; desc.rows = 2; desc.value = t.description || '';
             const grid = el('div', 'ss-grid');
             grid.append(check(shown, 'نمایش روی سایت'),
-                field('الگوی فرم', pattern, 'تعیین می‌کند مشتری چه مراحلی را ببیند (مثلاً انتخاب سالن، ساعت). فهرست الگوها در بخش «الگوهای فرم» است.'),
+                field('الگوی فرم', patternBox, 'تعیین می‌کند چه اطلاعاتی از مشتری گرفته شود (مثلاً اطلاعات کودک یا فقط یک نفر). در همه شعبه‌ها و سالن‌ها همین الگو استفاده می‌شود. «پیش‌نمایش فرم» آن را همان‌طور که مشتری می‌بیند نشان می‌دهد.'),
                 field('توضیح کوتاه برای مشتری', desc, 'یکی دو جمله دربارهٔ این خدمت که زیر نامش در سایت نشان داده می‌شود. حداکثر ۵۰۰ نویسه.'));
             box.appendChild(grid);
             const actions = el('div', 'ss-actions');
@@ -480,7 +481,7 @@
         host.textContent = '';
         host.appendChild(guide('در این بخش چه کنیم؟', [
             'شعبه‌ها و سالن‌ها را در «اطلاعات پایه» تعریف کنید؛ اینجا فقط شهر و نشانی شعبه را کامل می‌کنید.',
-            'برای هر سالن، نوع‌های عکاسی را که می‌پذیرد روشن و در صورت نیاز طول هر نوبت را وارد کنید.',
+            'برای هر سالن، نوع‌های عکاسی را که می‌پذیرد روشن و در صورت نیاز طول هر نوبت را وارد کنید. فرم مشتری از الگوی نوع عکاسی می‌آید و به شعبه و سالن بستگی ندارد.',
             'شیفت و ساعت کاری سالن را در «اطلاعات پایه ← تنظیم تقویم و شیفت‌های کاری سالن» ثبت کنید؛ بدون شیفت مشتری نوبتی نمی‌بیند.'
         ]));
         host.appendChild(el('div', 'ss-need-actions ss-topactions')).appendChild(pageLink('basic', 'ثبت شیفت و سالن در اطلاعات پایه'));
@@ -514,17 +515,14 @@
         shownTopics.forEach((t) => {
             const row = h.topics.find((x) => x.topicItemId === t.itemId);
             const on = input('checkbox', '', { checked: !!(row && row.active) });
-            const override = el('select'); patternOptions(override, row && row.patternOverrideId, 'الگوی خود نوع عکاسی');
             const slot = input('text', row && row.slotMinutes ? toFa(row.slotMinutes) : '', { inputMode: 'numeric', placeholder: 'مثلاً ۶۰ (خالی = طول شیفت)' });
             const grid = el('div', 'ss-grid is-two');
-            grid.append(
-                field('الگوی اختصاصی این سالن', override, 'اگر این سالن برای این نوع عکاسی فرم متفاوتی دارد انتخاب کنید؛ وگرنه همان الگوی خود نوع عکاسی استفاده می‌شود.'),
-                field('طول هر نوبت (دقیقه)', slot, 'سالن به بازه‌هایی با همین طول تقسیم می‌شود. اگر خالی بماند، کل شیفت یک نوبت است.'));
+            grid.append(field('طول هر نوبت (دقیقه)', slot, 'سالن به بازه‌هایی با همین طول تقسیم می‌شود. اگر خالی بماند، کل شیفت یک نوبت است.'));
             const wrap = el('div', 'ss-hallrow'); wrap.append(check(on, t.title + ' در این سالن پذیرفته می‌شود'), grid);
             const actions = el('div', 'ss-actions');
             actions.appendChild(button('ذخیره', 'is-ghost', async () => {
                 const minutes = slot.value.trim() ? num(slot.value) : null;
-                if (await save(call('PUT', '/SiteAdmin/SaveHallTopic', { hallId: h.itemId, topicItemId: t.itemId, active: on.checked, patternOverrideId: override.value ? Number(override.value) : null, slotMinutes: minutes }), 'ذخیره شد.')) await reload();
+                if (await save(call('PUT', '/SiteAdmin/SaveHallTopic', { hallId: h.itemId, topicItemId: t.itemId, active: on.checked, slotMinutes: minutes }), 'ذخیره شد.')) await reload();
             }));
             wrap.appendChild(actions); box.appendChild(wrap);
         });
@@ -532,22 +530,180 @@
     }
 
     // ---- 6. patterns ----
+    // What each fixed path asks the customer. Mirrors the website (website/src/steps/meta.ts and FormSteps.tsx): keep the texts in step.
+    // The path belongs to the photography type only; branch and hall never change it.
+    const ONE_PERSON = [
+        { title: 'جنسیت', help: 'جنسیت شخصی که عکاسی برای او انجام می‌شود را انتخاب کنید.', choices: ['آقا', 'خانم'] },
+        { title: 'نام و نام خانوادگی', help: 'نام و نام خانوادگی را وارد کنید.', name: true },
+        { title: 'تاریخ تولد', help: 'تاریخ تولد را به شمسی انتخاب کنید.', birth: true }
+    ];
+    const ONE_PERSON_ASKS = ['آقا یا خانم', 'نام و نام خانوادگی', 'تاریخ تولد'];
+    const FLOWS = {
+        child: {
+            about: 'هم اطلاعات کودک و هم اطلاعات یکی از والدین گرفته می‌شود.',
+            asks: ['نام کودک', 'تاریخ تولد کودک', 'دختر یا پسر', 'پدر یا مادر', 'نام والد', 'تاریخ تولد والد'],
+            child: true,
+            steps: [
+                { title: 'نام کودک', help: 'نام و نام خانوادگی کودک را وارد کنید.', name: true },
+                { title: 'تاریخ تولد کودک', help: 'تاریخ تولد را به شمسی انتخاب کنید.', birth: true },
+                { title: 'جنسیت کودک', choices: ['پسر', 'دختر'] },
+                { title: 'پدر یا مادر', help: 'مشخصات یکی از والدین برای ثبت نوبت کافی است.', choices: ['پدر', 'مادر'] },
+                { title: 'نام و نام خانوادگی والد', help: 'نام و نام خانوادگی پدر یا مادر را وارد کنید.', name: true },
+                { title: 'تاریخ تولد والد', help: 'تاریخ تولد را به شمسی انتخاب کنید.', birth: true }
+            ]
+        },
+        family: { about: 'فقط اطلاعات یک نفر از خانواده (آقا یا خانم) گرفته می‌شود.', asks: ONE_PERSON_ASKS, steps: ONE_PERSON },
+        maternity: { about: 'مثل خانوادگی: فقط اطلاعات یک نفر (آقا یا خانم) گرفته می‌شود.', asks: ONE_PERSON_ASKS, steps: ONE_PERSON },
+        portrait: { about: 'اطلاعات همان شخصی که عکاسی برای او انجام می‌شود گرفته می‌شود.', asks: ONE_PERSON_ASKS, steps: ONE_PERSON }
+    };
+    const MOBILE_STEP = { title: 'شماره همراه', help: 'کد تأیید به همین شماره ارسال می‌شود.', mobile: true, common: true };
+    const patternById = (id) => state.catalog.patterns.find((p) => String(p.id) === String(id));
+
+    // The path's own questions as a numbered strip, between the steps every path shares.
+    function flowStrip(key) {
+        const flow = FLOWS[key];
+        const ol = el('ol', 'ss-flow');
+        ol.setAttribute('aria-label', 'مراحل فرم');
+        ol.appendChild(el('li', 'is-common', 'نوع عکاسی تا ساعت'));
+        flow.asks.forEach((a) => ol.appendChild(el('li', 'is-own', a)));
+        ol.appendChild(el('li', 'is-common', 'موبایل و پرداخت'));
+        return ol;
+    }
+    function noChildBadge(flow) {
+        return el('span', 'ss-chip ' + (flow.child ? 'is-warn' : 'is-ok'), flow.child ? 'اطلاعات کودک گرفته می‌شود' : 'اطلاعات کودک گرفته نمی‌شود');
+    }
+
+    // Under a type's pattern select: what the chosen path asks, and a preview. Follows the select before it is saved.
+    function patternSummary(select) {
+        const box = el('div', 'ss-patsum');
+        const draw = () => {
+            box.textContent = '';
+            const p = patternById(select.value);
+            const flow = p && FLOWS[p.key];
+            if (!flow) { box.appendChild(el('span', 'ss-muted', 'بدون الگو، این نوع روی سایت نمایش داده نمی‌شود.')); return; }
+            const line = el('div', 'ss-patsum-line');
+            line.append(noChildBadge(flow), el('span', 'ss-muted', 'از مشتری: ' + flow.asks.join('، ')));
+            box.append(line, button('پیش‌نمایش فرم', 'is-light is-small', async () => openPreview(p)));
+        };
+        select.addEventListener('change', draw);
+        draw();
+        return box;
+    }
+
+    // A phone-sized walk through the path, built like the website's steps. Nothing is saved or sent.
+    let dialog = null;
+    function openPreview(p) {
+        const flow = FLOWS[p.key];
+        const steps = flow.steps.concat([MOBILE_STEP]);
+        if (dialog) dialog.remove();
+        dialog = el('dialog', 'ss-preview');
+        dialog.setAttribute('aria-labelledby', 'ssPreviewTitle');
+        const head = el('div', 'ss-preview-head');
+        const h = el('h3', '', 'پیش‌نمایش فرم «' + p.title + '»'); h.id = 'ssPreviewTitle';
+        const close = el('button', 'ss-preview-close', '×'); close.type = 'button'; close.setAttribute('aria-label', 'بستن پیش‌نمایش');
+        close.addEventListener('click', () => dialog.close());
+        head.append(h, close);
+        const intro = el('p', 'ss-muted', 'مشتری پیش از این مراحل نوع عکاسی، شعبه، سالن، تاریخ و ساعت را انتخاب کرده است. این فقط نمایش است و چیزی ثبت نمی‌شود.');
+
+        const body = el('div', 'ss-preview-body');
+        const list = el('ol', 'ss-preview-steps');
+        const phone = el('div', 'ss-phone');
+        body.append(list, phone);
+        dialog.append(head, intro, body);
+        root.appendChild(dialog);
+        dialog.addEventListener('close', () => { dialog.remove(); dialog = null; });
+        dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+
+        let at = 0;
+        const items = steps.map((st, i) => {
+            const b = el('button', '', st.title); b.type = 'button';
+            if (st.common) b.appendChild(el('small', '', 'مشترک همه الگوها'));
+            b.addEventListener('click', () => show(i));
+            const li = el('li', st.common ? 'is-common' : ''); li.appendChild(b); list.appendChild(li);
+            return b;
+        });
+
+        function show(i) {
+            at = i;
+            const st = steps[i];
+            items.forEach((b, k) => { if (k === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+            phone.textContent = '';
+            const top = el('div', 'ss-phone-top', 'مرحله ' + toFa(i + 1) + ' از ' + toFa(steps.length));
+            const bar = el('div', 'ss-phone-bar'); const fill = el('span'); fill.style.width = Math.round(((i + 1) / steps.length) * 100) + '%'; bar.appendChild(fill);
+            phone.append(top, bar, el('h4', '', st.title));
+            if (st.help) phone.appendChild(el('p', 'ss-phone-help', st.help));
+            const form = el('div', 'ss-phone-form');
+            const next = () => { if (at < steps.length - 1) show(at + 1); };
+            if (st.choices) {
+                st.choices.forEach((c) => { const b = el('button', 'ss-phone-choice', c); b.type = 'button'; b.addEventListener('click', next); form.appendChild(b); });
+            } else if (st.name) {
+                form.append(fakeField('نام'), fakeField('نام خانوادگی'));
+            } else if (st.birth) {
+                const row = el('div', 'ss-phone-birth');
+                row.append(fakeField('روز', '۱'), fakeField('ماه', 'فروردین'), fakeField('سال', '۱۴۰۰'));
+                form.appendChild(row);
+            } else if (st.mobile) {
+                const f = fakeField('شماره همراه', '۰۹۱۲۰۰۰۰۰۰۰'); f.querySelector('input').dir = 'ltr'; form.appendChild(f);
+            }
+            phone.appendChild(form);
+            const nav = el('div', 'ss-phone-nav');
+            const back = el('button', 'ss-btn', 'مرحله قبل'); back.type = 'button'; back.disabled = i === 0; back.addEventListener('click', () => show(at - 1));
+            nav.appendChild(back);
+            if (!st.choices) {
+                const go = el('button', 'ss-btn is-primary', i === steps.length - 1 ? 'دریافت کد' : 'ادامه'); go.type = 'button';
+                go.disabled = i === steps.length - 1; go.addEventListener('click', next);
+                nav.appendChild(go);
+            }
+            phone.appendChild(nav);
+            if (st.mobile) phone.appendChild(el('p', 'ss-phone-help', 'بعد از این: کد تأیید و پرداخت، مثل همه الگوها.'));
+        }
+        function fakeField(label, placeholder) {
+            const l = el('label', 'ss-phone-field');
+            const i = el('input'); i.type = 'text'; i.placeholder = placeholder || ''; i.setAttribute('aria-label', label);
+            l.append(el('span', '', label), i);
+            return l;
+        }
+        show(0);
+        dialog.showModal();
+        items[0].focus();
+    }
+
     function renderPatterns(host) {
         host.textContent = '';
         host.appendChild(guide('در این بخش چه کنیم؟', [
-            'معمولاً لازم نیست چیزی تغییر کند؛ چهار مسیر ثابت فرم از قبل آماده است.',
-            'اگر خواستید، نام نمایشی هر مسیر را عوض کنید.',
-            'فقط الگویی را غیرفعال کنید که مطمئنید استفاده نمی‌شود.'
+            'هر نوع عکاسی یکی از این چهار الگو را دارد (در بخش «خدمات و نمونه‌کار»). الگو فقط تعیین می‌کند چه اطلاعاتی از مشتری گرفته شود؛ شعبه و سالن آن را عوض نمی‌کنند.',
+            'برای دیدن فرم همان‌طور که مشتری می‌بیند، «پیش‌نمایش فرم» را بزنید.',
+            'در صورت نیاز نام نمایشی الگو را عوض کنید. فقط الگویی را غیرفعال کنید که مطمئنید استفاده نمی‌شود.'
         ]));
-        host.appendChild(need('warn', 'مراقب غیرفعال‌کردن الگو باشید', 'غیرفعال‌کردن یک الگو، نوع‌ها و سالن‌هایی را که از آن استفاده می‌کنند از سایت برمی‌دارد.', []));
         state.catalog.patterns.forEach((p) => {
-            const row = sub('ss-patternrow');
+            const flow = FLOWS[p.key];
+            const box = sub('ss-pattern');
+            const top = el('div', 'ss-row');
+            top.append(el('strong', 'ss-grow', p.title), noChildBadge(flow || {}), el('span', 'ss-chip ' + (p.active ? 'is-ok' : 'is-warn'), p.active ? 'فعال' : 'غیرفعال'));
+            if (flow) top.appendChild(button('پیش‌نمایش فرم', 'is-light is-small', async () => openPreview(p)));
+            box.appendChild(top);
+            if (flow) {
+                box.appendChild(el('p', 'ss-muted', flow.about + (flow.child ? '' : ' در پرونده، آقا به‌عنوان پدر و خانم به‌عنوان مادر خانواده ثبت می‌شود.')));
+                box.appendChild(flowStrip(p.key));
+            }
+
+            const users = state.catalog.topics.filter((t) => t.itemActive && String(t.patternId) === String(p.id));
+            const used = el('div', 'ss-keys');
+            used.appendChild(el('span', 'ss-muted', users.length ? 'نوع‌های عکاسی با این الگو:' : 'هنوز هیچ نوع عکاسی از این الگو استفاده نمی‌کند.'));
+            users.forEach((t) => used.appendChild(el('span', 'ss-chip', t.title + (t.shown ? '' : ' (مخفی)'))));
+            box.appendChild(used);
+            if (!p.active && users.length) box.appendChild(need('warn', 'این الگو غیرفعال است', 'نوع‌های عکاسی بالا تا وقتی الگو فعال نشود یا الگوی دیگری نگیرند روی سایت نمایش داده نمی‌شوند.', []));
+
+            const row = el('div', 'ss-patternrow is-edit');
             const title = input('text', p.title, { maxLength: 59 });
             const on = input('checkbox', '', { checked: p.active });
-            row.append(field('نام نمایشی مسیر «' + p.key + '»', title), check(on, 'فعال'), button('ذخیره', 'is-ghost', async () => {
-                if (await save(call('PUT', '/SiteAdmin/SavePattern', { id: p.id, title: title.value.trim(), active: on.checked }), 'ذخیره شد.')) await reload();
-            }));
-            host.appendChild(row);
+            row.append(field('نام نمایشی', title, 'نامی که شما و مشتری برای این الگو می‌بینید. مسیر فرم با تغییر نام عوض نمی‌شود.'), check(on, 'فعال'),
+                button('ذخیره', 'is-ghost', async () => {
+                    if (on.checked === false && users.length && !window.confirm('با غیرفعال‌کردن این الگو، ' + toFa(users.length) + ' نوع عکاسی از سایت برداشته می‌شود. ادامه می‌دهید؟')) return;
+                    if (await save(call('PUT', '/SiteAdmin/SavePattern', { id: p.id, title: title.value.trim(), active: on.checked }), 'ذخیره شد.')) await reload();
+                }));
+            box.appendChild(row);
+            host.appendChild(box);
         });
     }
 
