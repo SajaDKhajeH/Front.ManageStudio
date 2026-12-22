@@ -1,6 +1,6 @@
 ﻿<%@ Page Title="گزارش ورود کاربران" Language="C#" MasterPageFile="~/MasPage.Master" AutoEventWireup="true" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="Head" runat="Server">
-    <link rel="stylesheet" href="assets/css/studio-v3/login-audit-v3.css?v=1" />
+    <link rel="stylesheet" href="assets/css/studio-v3/login-audit-v3.css?v=<%=Constants.Version%>" />
 </asp:Content>
 
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="Server">
@@ -28,7 +28,7 @@
                     <div class="lal-field">
                         <label for="lalFromDate">از تاریخ</label>
                         <div class="lal-date-wrap">
-                            <input type="text" class="form-control datepicker" id="lalFromDate" placeholder="انتخاب تاریخ شروع" autocomplete="off" inputmode="numeric" />
+                            <input type="text" class="form-control datepicker" id="lalFromDate" placeholder="انتخاب تاریخ شروع" autocomplete="off" inputmode="numeric"  data-help-target="lal-from"/>
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6M17 2v6M3 10h18"/></svg>
                         </div>
                     </div>
@@ -38,6 +38,14 @@
                             <input type="text" class="form-control datepicker" id="lalToDate" placeholder="انتخاب تاریخ پایان" autocomplete="off" inputmode="numeric" />
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6M17 2v6M3 10h18"/></svg>
                         </div>
+                    </div>
+                    <div class="lal-field" id="lalCategoryField" hidden>
+                        <label for="lalCategory">نوع رویداد</label>
+                        <select id="lalCategory" class="form-select">
+                            <option value="">ورود به سامانه</option>
+                            <option value="All">ورودها و رویدادهای امنیتی</option>
+                            <option value="Security">همه رویدادهای امنیتی</option>
+                        </select>
                     </div>
                     <div class="lal-field">
                         <label for="lalMethod">روش ورود</label>
@@ -49,7 +57,7 @@
                     </div>
                     <div class="lal-field">
                         <label for="lalResult">نتیجه</label>
-                        <select id="lalResult" class="form-select">
+                        <select id="lalResult" class="form-select" data-help-target="lal-result">
                             <option value="">همه نتایج</option>
                             <option value="true">فقط ورود موفق</option>
                             <option value="false">فقط تلاش ناموفق</option>
@@ -61,11 +69,15 @@
                             <option value="">همه وضعیت‌ها</option>
                             <option value="Succeeded">ورود موفق</option>
                             <option value="RoleSelectionRequired">انتخاب سمت</option>
+                            <option value="SecondFactorRequired">در انتظار کد تأیید</option>
+                            <option value="WrongSecondFactor">کد تأیید اشتباه</option>
+                            <option value="PasswordChangeRequired">در انتظار تغییر رمز</option>
                             <option value="UnknownUser">کاربر ناشناس</option>
                             <option value="WrongPassword">رمز عبور اشتباه</option>
                             <option value="AccountInactive">حساب غیرفعال</option>
                             <option value="NoActiveRole">بدون سمت فعال</option>
                             <option value="InvalidRole">سمت نامعتبر</option>
+                            <option value="Throttled">توقف به‌دلیل تلاش زیاد</option>
                             <option value="InvalidOtp">کد یکبار مصرف نامعتبر</option>
                         </select>
                     </div>
@@ -73,12 +85,12 @@
                         <label for="lalSearch">جستجو</label>
                         <div class="lal-search-wrap">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.5"/><path d="m16 16 5 5"/></svg>
-                            <input type="search" id="lalSearch" class="form-control" autocomplete="off" enterkeyhint="search" maxlength="100" placeholder="نام کاربری، موبایل یا آدرس IP ..." />
+                            <input type="search" id="lalSearch" class="form-control" autocomplete="off" enterkeyhint="search" maxlength="100" placeholder="نام کاربری، موبایل یا آدرس IP ..."  data-help-target="lal-search"/>
                         </div>
                     </div>
                     <div class="lal-field">
                         <label for="lalIp">آدرس IP دقیق</label>
-                        <input type="text" id="lalIp" class="form-control lal-ltr" autocomplete="off" maxlength="45" placeholder="مثلاً 203.0.113.7" />
+                        <input type="text" id="lalIp" class="form-control lal-ltr" autocomplete="off" maxlength="45" placeholder="مثلاً 203.0.113.7"  data-help-target="lal-ip"/>
                     </div>
                     <div class="lal-field lal-apply-field">
                         <label class="lal-invisible-label" aria-hidden="true">اعمال</label>
@@ -92,7 +104,7 @@
                 <div class="lal-section-heading">
                     <div class="lal-section-title">
                         <span class="lal-section-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>
-                        <div><h2 id="lalSummaryTitle">خلاصه وضعیت ورود</h2><p>بر اساس «بازه زمانی» و «روش ورود» انتخاب‌شده؛ سایر فیلترها فقط روی فهرست پایین اعمال می‌شوند</p></div>
+                        <div><h2 id="lalSummaryTitle">خلاصه وضعیت ورود</h2><p>بر اساس «بازه زمانی» و «روش ورود» انتخاب‌شده؛ سایر فیلترها فقط روی فهرست پایین اعمال می‌شوند. رویدادهای امنیتی در این خلاصه شمرده نمی‌شوند</p></div>
                     </div>
                     <span class="lal-count-badge" id="lalPeriod" hidden></span>
                 </div>
@@ -138,7 +150,7 @@
                 <div class="lal-section-heading lal-list-heading">
                     <div class="lal-section-title">
                         <span class="lal-section-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 9h6M9 13h6M9 17h3"/></svg></span>
-                        <div><h2 id="lalListTitle">فهرست تلاش‌های ورود</h2><p>جدیدترین رویدادها در ابتدا؛ زمان‌ها به وقت ایران و تقویم شمسی</p></div>
+                        <div><h2 id="lalListTitle">فهرست ورودها و رویدادها</h2><p>جدیدترین رویدادها در ابتدا؛ زمان‌ها به وقت ایران و تقویم شمسی</p></div>
                     </div>
                     <span class="lal-count-badge"><b id="lalHeaderCount">۰</b> رویداد</span>
                 </div>
@@ -146,7 +158,7 @@
                 <div class="lal-loading" id="lalLoading" aria-live="polite" hidden><span class="lal-spinner"></span> در حال دریافت گزارش ورود...</div>
                 <div class="lal-empty" id="lalEmpty" hidden>
                     <span class="lal-empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3 5 6v5c0 4.4 3 8.1 7 10 4-1.9 7-5.6 7-10V6z"/></svg></span>
-                    <strong>موردی یافت نشد</strong><p>در بازه و با فیلترهای فعلی تلاش ورودی ثبت نشده است.</p>
+                    <strong>موردی یافت نشد</strong><p>در بازه و با فیلترهای فعلی موردی ثبت نشده است.</p>
                 </div>
                 <div class="lal-table-wrap" id="lalTableWrap" hidden>
                     <table class="lal-table" aria-label="فهرست تلاش‌های ورود">
@@ -154,7 +166,7 @@
                             <th scope="col">زمان</th>
                             <th scope="col">کاربر</th>
                             <th scope="col">روش</th>
-                            <th scope="col">نتیجه</th>
+                            <th scope="col">نتیجه / رویداد</th>
                             <th scope="col">سمت</th>
                             <th scope="col">آدرس IP</th>
                             <th scope="col">مرورگر / دستگاه</th>
@@ -167,7 +179,7 @@
                     <button type="button" id="lalPrev" class="lal-btn lal-btn-light" disabled>صفحه قبل</button>
                     <div class="lal-page-details"><span>صفحه <b id="lalPageNo">۱</b> از <b id="lalPageCount">۱</b></span><span>تعداد کل رکوردها <b id="lalTotal">۰</b></span></div>
                     <label class="lal-page-size" for="lalPageSize">تعداد نمایش
-                        <select id="lalPageSize" class="form-select">
+                        <select id="lalPageSize" class="form-select" data-help-target="lal-page">
                             <option value="10">۱۰</option>
                             <option value="20" selected>۲۰</option>
                             <option value="50">۵۰</option>
@@ -183,5 +195,5 @@
 
 <asp:Content ID="Content3" ContentPlaceHolderID="End" runat="Server">
     <script src="assets/js/cdn.jsdelivr.net/npm/jalaali-js/dist/jalaali.min.js"></script>
-    <script src="assets/js/studio-v3/login-audit-v3.js?v=1"></script>
+    <script src="assets/js/studio-v3/login-audit-v3.js?v=<%=Constants.Version%>"></script>
 </asp:Content>

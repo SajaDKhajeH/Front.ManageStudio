@@ -47,6 +47,7 @@ function normalize(item) {
  const result={
    id:first(item,['TrackId','trackId','CaseId','caseId','Id','id']),
    familyId:first(item,['FamilyId','familyId']),familyTitle:value(first(item,['FamilyTitle','familyTitle','CustomerTitle','customerTitle','FamilyName','familyName'])),
+   canViewProfile:first(item,['CanViewCustomerProfile','canViewCustomerProfile'])===true,
    typeId:first(item,['TypeId','typeId','CaseTypeId','caseTypeId']),typeTitle:value(first(item,['TypeTitle','typeTitle','CaseTypeTitle','caseTypeTitle'])),
    closed:isClosed,success:successRaw===null?null:bool(successRaw),failureId:failureId,
    failureReason:failureReason || (failureId!=null?state.lookup.failure[String(failureId)]:'') || '',
@@ -115,9 +116,10 @@ function actions(row, mobile){const delDisabled=!routes.deleteCase || !row.canDe
  const b='<button type="button" class="'+(mobile?'mt-mobile-view':'mt-icon-btn')+'" data-mt-open="'+esc(row.id)+'" title="مشاهده پرونده و سوابق" aria-label="مشاهده پرونده '+esc(row.id)+'">'+svg('detail')+(mobile?' مشاهده پرونده':'')+'</button>';
  const x='<button type="button" class="'+(mobile?'mt-danger':'mt-icon-btn mt-delete-btn')+'" data-mt-delete="'+esc(row.id)+'" title="'+(delDisabled?'مجوز یا API حذف پرونده تأیید نشده':'حذف پرونده')+'" aria-label="حذف پرونده '+esc(row.id)+'" '+(delDisabled?'disabled':'')+'>'+svg('delete')+(mobile?' حذف':'')+'</button>';
  return b+x;}
-function tableRow(r){return '<tr><td>'+esc(r.familyTitle)+'</td><td>'+esc(r.typeTitle)+'</td><td><span class="mt-badge '+(r.closed?'mt-closed':'mt-open')+'">'+(r.closed?'بسته شده':'باز')+'</span></td><td><div class="mt-result-wrap">'+outcome(r)+'</div></td><td><span class="mt-dateval">'+esc(fmtTime(r.lastDate,r.lastTime))+'</span></td><td>'+esc(r.lastBy)+'</td><td><span class="mt-dateval">'+esc(fmtTime(r.nextDate,r.nextTime))+'</span></td><td>'+esc(r.creator)+'</td><td><span class="mt-dateval">'+esc(value(r.createdAt))+'</span></td><td><div class="mt-actions">'+actions(r,false)+'</div></td></tr>';}
+function familyName(r){const link=w.MahyaCustomerProfileLink;return link&&r.canViewProfile?link.html(r.familyId,r.familyTitle,true):esc(r.familyTitle);}
+function tableRow(r){return '<tr><td>'+familyName(r)+'</td><td>'+esc(r.typeTitle)+'</td><td><span class="mt-badge '+(r.closed?'mt-closed':'mt-open')+'">'+(r.closed?'بسته شده':'باز')+'</span></td><td><div class="mt-result-wrap">'+outcome(r)+'</div></td><td><span class="mt-dateval">'+esc(fmtTime(r.lastDate,r.lastTime))+'</span></td><td>'+esc(r.lastBy)+'</td><td><span class="mt-dateval">'+esc(fmtTime(r.nextDate,r.nextTime))+'</span></td><td>'+esc(r.creator)+'</td><td><span class="mt-dateval">'+esc(value(r.createdAt))+'</span></td><td><div class="mt-actions">'+actions(r,false)+'</div></td></tr>';}
 function mobileRow(r){const field=(l,v)=>'<div class="mt-card-field"><small>'+l+'</small><span>'+v+'</span></div>';
- return '<article class="mt-case-card"><div class="mt-card-head"><div><strong>'+esc(r.familyTitle)+'</strong><small>'+esc(r.typeTitle)+' · پرونده '+esc(r.id)+'</small></div><span class="mt-badge '+(r.closed?'mt-closed':'mt-open')+'">'+(r.closed?'بسته':'باز')+'</span></div><div class="mt-card-grid">'+
+ return '<article class="mt-case-card"><div class="mt-card-head"><div><strong>'+familyName(r)+'</strong><small>'+esc(r.typeTitle)+' · پرونده '+esc(r.id)+'</small></div><span class="mt-badge '+(r.closed?'mt-closed':'mt-open')+'">'+(r.closed?'بسته':'باز')+'</span></div><div class="mt-card-grid">'+
  field('نتیجه پیگیری',outcome(r))+field('آخرین پیگیری',esc(fmtTime(r.lastDate,r.lastTime)))+field('آخرین پیگیری‌کننده',esc(r.lastBy))+field('پیگیری بعدی',esc(fmtTime(r.nextDate,r.nextTime)))+field('ثبت‌کننده',esc(r.creator))+field('تاریخ و ساعت ثبت',esc(value(r.createdAt)))+'</div><div class="mt-card-actions">'+actions(r,true)+'</div></article>';}
 function render(){by('mtTableBody').innerHTML=state.rows.map(tableRow).join('');by('mtMobileCards').innerHTML=state.rows.map(mobileRow).join('');
  by('mtCount').textContent=fa(state.total);by('mtTotal').textContent=fa(state.total);by('mtPage').textContent=fa(state.page);

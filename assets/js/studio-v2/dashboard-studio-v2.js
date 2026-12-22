@@ -151,7 +151,7 @@
       var msg=holiday ? ('تعطیلی ثبت‌شده: '+(holiday.description||'بدون توضیح')) : 'تعطیل بر اساس شیفت‌بندی آتلیه';
       var btn=document.createElement('button');
       btn.type='button';btn.className='st2-holiday-reason';btn.title=msg;btn.setAttribute('aria-label','علت تعطیلی: '+msg);
-      btn.innerHTML='<i class="fa-solid fa-circle-info" aria-hidden="true"></i>';
+      btn.innerHTML='<i class="fas fa-info-circle" aria-hidden="true"></i>';
       btn.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();notice(msg);});
       var info=item.querySelector('.day-info'); if(info)info.appendChild(btn);
     });

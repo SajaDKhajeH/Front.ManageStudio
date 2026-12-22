@@ -30,6 +30,11 @@ let prefillDuration = null;
 let prefillFamilyId = '';
 let prefillLocationId = 0;
 let prefillHallId = 0;
+// Studio setting "lock schedule-linked time fields": true | false | null (not resolved — treated as locked, never as off).
+let scheduleLockSetting = null;
+// The appointment prefill (?scheduleId=) is verified from the API; only the first time created from it is appointment-derived.
+let prefillScheduleLinked = false;
+const SCHEDULE_LOCK_NOTE = 'این تایم به نوبت متصل است و اطلاعات زمانی آن طبق تنظیمات مجموعه قابل ویرایش نیست.';
 
 // ===== مدیریت کلیدهای میانبر =====
 document.addEventListener('DOMContentLoaded', async function () {
@@ -60,6 +65,7 @@ document.addEventListener('DOMContentLoaded', async function () {
     initializeShortcuts();
     initializeSelect2();
     await loadInitialDataAsync();
+    window.MahyaExecutionTeam?.bind({times:()=>projectTimes,types:()=>$('#projectTypeSelect').val()||[]});
 
     setupFamilySelector('project_family', projectId ? null : prefillFamilyId, function () { /* onFamilyChanged */ });
 
@@ -193,6 +199,8 @@ function addNewProjectTime() {
         locationId: prefillLocationId || '',
         hallId: prefillHallId || '',
         duration: prefillDuration,
+        scheduleLinked: prefillScheduleLinked, // only the time built from the verified appointment prefill
+        scheduleLinkId: prefillScheduleLinked ? Number(scheduleId) : null,
         description: '',
         team: [],          // [{beneficiary:{id,title}, role:{id,title}, fee, desc}]
         equipments: [],     // [{equipment:{id,title}, cost, desc}]
@@ -204,6 +212,8 @@ function addNewProjectTime() {
     prefillDate = '';
     prefillTime = '';
     prefillDuration = null;
+    prefillScheduleLinked = false;
+    window.MahyaExecutionTeam?.initNew(time);
     projectTimes.push(time);
     renderProjectTime(time);
     updateTimeSummary();
@@ -299,6 +309,7 @@ function renderProjectTime(timeData, expanded = true) {
                                oninput="updateTimeData('${cid}', 'duration', this.value); updateTimeSummary()" />
                     </div>
                 </div>
+                <div class="time-lock-note" id="timeLockNote_${cid}" role="note" hidden><i class="fas fa-lock"></i><span></span></div>
             </div>
             
             <!-- بخش‌های تکمیلی -->
@@ -309,7 +320,7 @@ function renderProjectTime(timeData, expanded = true) {
                     <div class="team-inline-form" id="teamForm_${cid}">
                         <div class="team-columns-wrapper">
                             ${TeamRoleInfo.map(col => col.key).filter(role => Object.prototype.hasOwnProperty.call(cacheUsersByRole, role)).map(role => `
-                                <div class="team-role-column">
+                                <div class="team-role-column" data-et-key="legacy:${TeamRoleInfo.find(col=>col.key===role)?.roleId}">
                                     <div class="team-role-header">
                                         <i class="fas fa-${getRoleIcon(role)}"></i>
                                         ${getRoleTitle(role)}
@@ -476,7 +487,10 @@ function renderProjectTime(timeData, expanded = true) {
     container.appendChild(timeCard);
 
     fillLocationSelect(cid);
-    initDatepicker(`#time_date_${cid}`);
+    if (!isScheduleLockedTime(timeData)) {
+        initDatepicker(`#time_date_${cid}`);
+        document.getElementById(`time_date_${cid}`).dataset.dpReady = '1';
+    }
     initDatepicker(`#photoDeliveryDate_${cid}`);
     initDatepicker(`#albumDeliveryDate_${cid}`);
     $(`#time_date_${cid}`).val(timeData.date);
@@ -486,12 +500,94 @@ function renderProjectTime(timeData, expanded = true) {
     initPhotoTagInput(timeData);
     initTeamForm(cid);
     setSwitchsState(timeData);
+    window.MahyaExecutionTeam?.refresh(timeData);
     applyTimeSectionVisibility(cid);
     renderVideos(cid);
     renderEquipments(cid);
     updateTimeHeader(cid);
+    applyScheduleLock(cid);
     // Keep all controls initialized and their values intact before collapsing.
     setMainTimeCardExpanded(cid, expanded);
+}
+
+// ===== Lock of appointment-linked time fields (the server enforces the same rule) =====
+function isScheduleLockedTime(t) {
+    return !!(t && t.scheduleLinked) && scheduleLockSetting !== false;
+}
+
+function applyScheduleLock(cid) {
+    const t = getTime(cid);
+    if (!t) return;
+    const locked = isScheduleLockedTime(t);
+    const dateEl = document.getElementById(`time_date_${cid}`);
+    ['date', 'time', 'duration'].forEach(name => {
+        const el = document.getElementById(`time_${name}_${cid}`);
+        if (el) el.readOnly = locked;
+    });
+    ['location', 'hall'].forEach(name => {
+        const el = document.getElementById(`time_${name}_${cid}`);
+        if (el) el.disabled = locked; // a disabled select still reports its value
+    });
+    if (dateEl) {
+        dateEl.classList.toggle('datepicker', !locked);
+        dateEl.classList.toggle('selectedDateWithoutInitialValue', !locked);
+        if (!locked && !dateEl.dataset.dpReady) {
+            initDatepicker(`#time_date_${cid}`);
+            dateEl.dataset.dpReady = '1';
+        }
+    }
+    const note = document.getElementById(`timeLockNote_${cid}`);
+    if (note) {
+        note.hidden = !locked;
+        note.querySelector('span').textContent = SCHEDULE_LOCK_NOTE;
+    }
+    const remove = document.querySelector(`#timeCard_${cid} .time-card-actions .btn-danger`);
+    if (remove) {
+        remove.disabled = locked;
+        remove.title = locked ? 'تایم متصل به نوبت طبق تنظیمات مجموعه قابل حذف نیست' : 'حذف تایم';
+    }
+    updateScheduleLockBanner();
+}
+
+function applyAllScheduleLocks() {
+    projectTimes.forEach(t => applyScheduleLock(t.clientId));
+    updateScheduleLockBanner();
+}
+
+// Setting unresolved: linked times stay locked and the user can retry; it is never treated as "off".
+function updateScheduleLockBanner() {
+    const container = document.getElementById('projectTimesContainer');
+    if (!container) return;
+    let banner = document.getElementById('scheduleLockBanner');
+    const needed = scheduleLockSetting === null && projectTimes.some(t => t.scheduleLinked);
+    if (!needed) {
+        if (banner) banner.hidden = true;
+        return;
+    }
+    if (!banner) {
+        banner = document.createElement('div');
+        banner.id = 'scheduleLockBanner';
+        banner.className = 'time-lock-banner';
+        banner.setAttribute('role', 'status');
+        const text = document.createElement('span');
+        text.textContent = 'تنظیمات قفل تایم‌های متصل به نوبت دریافت نشد؛ تا برقراری ارتباط، اطلاعات زمانی این تایم‌ها قفل می‌ماند.';
+        const retry = document.createElement('button');
+        retry.type = 'button';
+        retry.className = 'btn btn-sm btn-light';
+        retry.textContent = 'تلاش مجدد';
+        retry.addEventListener('click', () => refreshScheduleLockSetting());
+        banner.append(text, retry);
+        container.parentNode.insertBefore(banner, container);
+    }
+    banner.hidden = false;
+}
+
+async function refreshScheduleLockSetting() {
+    const defaults = await getFormDefaultsAsync();
+    scheduleLockSetting = defaults && typeof defaults.lockScheduleLinkedTimeFields === 'boolean'
+        ? defaults.lockScheduleLinkedTimeFields : null;
+    applyAllScheduleLocks();
+    return scheduleLockSetting;
 }
 
 // Settings.aspx display preference: hidden sections stay in the DOM (they are filled and read as usual), so their data
@@ -660,6 +756,7 @@ function toggleSectionEnabled(cid, fieldName, timeId, sectionName, isEnabled) {
 
     updateTimeData(cid, fieldName, isEnabled)
     if (sectionName === 'photo') updatePhotoCodesToolbar(cid);
+    if (sectionName === 'team') { const t=getTime(cid); if(t) window.MahyaExecutionTeam?.refresh(t); }
 }
 
 function getRoleIcon(role) {
@@ -918,7 +1015,7 @@ function openEquipmentModal(cid) {
                             </select>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">هزینه (تومان)</label>
+                            <label class="form-label">هزینه (${typeof getCurrency === 'function' ? getCurrency() : ''})</label>
                             <input type="number" id="equipmentCost_${cid}" class="form-control" placeholder="۰" />
                         </div>
                         <div class="mb-3">
@@ -1104,6 +1201,11 @@ function addVideo(cid) {
         return;
     }
 
+    if (!ed) {
+        ProjectForm.fail([[elEditor, 'تدوینگر را انتخاب کنید']]);
+        return;
+    }
+
     const time = projectTimes.find(t => t.clientId === cid);
     if (!time) return;
 
@@ -1239,6 +1341,8 @@ function calculateTotals() {
 
 // ===== ذخیره پروژه =====
 function saveProject() {
+    const executionError=window.MahyaExecutionTeam?.validate(projectTimes);
+    if(executionError){showNotification('warning',executionError);return;}
     const errors = [];
     const familyInput = document.getElementById('project_familyDisplay');
     const familyId = $(familyInput).attr('data-id');
@@ -1299,6 +1403,8 @@ function saveProject() {
             }
         } else {
             showNotification('error', (res && res.message) || 'خطا در ذخیره پروژه');
+            // Rejected by the lock rule: re-read the setting; the unsaved edits stay in the form.
+            if (res && /تنظیمات مجموعه|تنظیمات قفل/.test(res.message || '')) refreshScheduleLockSetting();
         }
     }, function (err) {
         showNotification('error', 'خطا در ذخیره پروژه');
@@ -1359,6 +1465,9 @@ function buildPayload(typeIds, familyId, code) {
         isForce: $('#urgentCheckbox').is(':checked'),
         projectTimes: projectTimes.map(t => ({
             id: t.id,
+            // Informational for the draft restore; the API ignores both and uses its persisted link.
+            isScheduleLinked: !!t.scheduleLinked,
+            scheduleId: t.scheduleLinkId || null,
             date: t.date,
             time: t.time,
             location: t.locationId ? { id: Number(t.locationId), title: '' } : null,
@@ -1366,6 +1475,7 @@ function buildPayload(typeIds, familyId, code) {
             duration: t.duration ? Number(t.duration) : null,
             staffsActive: t.staffsActive,
             team: t.team,
+            ...(window.MahyaExecutionTeam?.payload(t)||{}),
             equipmentsActive: t.equipmentsActive,
             equipments: t.equipmentsActive ? t.equipments.map(m => ({
                 equipment: m.equipment, cost: Number(m.cost) || 0, desc: m.desc || ''
@@ -2141,6 +2251,9 @@ async function loadInitialDataAsync() {
     // Presentation preference only. Unknown/deleted IDs never remove an available role.
     try {
         const formDefaults = await getFormDefaultsAsync();
+        window.MahyaExecutionTeam?.configure(formDefaults);
+        scheduleLockSetting = formDefaults && typeof formDefaults.lockScheduleLinkedTimeFields === 'boolean'
+            ? formDefaults.lockScheduleLinkedTimeFields : null;
         const visible = (formDefaults && formDefaults.visibleTimeSections) || {};
         hiddenTimeSections = Object.keys(visible).filter(name => visible[name] === false);
         const order = formDefaults && formDefaults.teamRoleOrder;
@@ -2270,12 +2383,14 @@ async function loadScheduleInfoForPrefillProjectTimeAsync(scheduleId) {
     await ajaxGet(route, function (items) {
         if (items && items.length === 1) {
             const schedule = items[0];
+            window.MahyaExecutionTeam?.setPrefill(schedule);
             prefillDate = schedule.date;
             prefillTime = schedule.shortTime;
             prefillDuration = Number(schedule.duration) || null;
             prefillFamilyId = schedule.familyId;
             prefillLocationId = schedule.location?.id;
             prefillHallId = schedule.hall?.id;
+            prefillScheduleLinked = !!(schedule.location?.id && schedule.hall?.id && schedule.id == scheduleId);
         }
     });
 }
@@ -2305,8 +2420,21 @@ async function loadFinancialsAsync() {
 
         return;
     }
-    await Promise.all([loadInvoicesAsync(), loadPaymentsAsync()]);
+    await Promise.all([loadInvoicesAsync(), loadPaymentsAsync(), loadProjectFinanceSummaryAsync()]);
 }
+
+// Finance V3: per-project summary (payable / paid / remaining or prepayment, customer free credit).
+function loadProjectFinanceSummaryAsync() {
+    if (!projectId || !window.StudioFinanceV3) return Promise.resolve();
+    const familyId = $('#project_familyDisplay').attr('data-id');
+    const familyTitle = $('#project_familyDisplay').attr('data-family-title') || '';
+    return window.StudioFinanceV3.loadProjectSummary(projectId, familyId, familyTitle);
+}
+
+// Finance V3: credit applied / refunded / payment voided elsewhere on the page → refresh this project's numbers.
+window.addEventListener('studio:finance:changed', function () {
+    if (projectId) loadFinancialsAsync();
+});
 
 async function loadInvoicesAsync() {
     await ajaxGet(`/Invoice/InvoicesOfProject?projectId=${projectId}`, function (items) {
@@ -2329,6 +2457,15 @@ async function loadPaymentsAsync() {
     });
 }
 
+// Finance V3: this invoice's own status. Shown only when the API sends balance/paidAmount.
+function invoiceFinanceChip(inv) {
+    if (inv == null || inv.balance === undefined || inv.balance === null) return '';
+    const balance = Number(inv.balance) || 0, paid = Number(inv.paidAmount) || 0;
+    if (balance <= 0) return '<span class="st-fin-chip st-fin-chip-ok">تسویه</span>';
+    const label = (paid > 0 ? 'مانده ' : 'پرداخت نشده · ') + toValidCurrency(balance);
+    return `<span class="st-fin-chip ${paid > 0 ? 'st-fin-chip-part' : 'st-fin-chip-debt'}">${escapeHtml(label)}</span>`;
+}
+
 function renderInvoices(invoices) {
     const total = invoices.reduce((s, i) => s + (Number(i.price) || 0), 0);
     const discount = invoices.reduce((s, i) => s + (Number(i.discount) || 0), 0);
@@ -2349,11 +2486,15 @@ function renderInvoices(invoices) {
             <div>
                 <span class="fw-bold">#${escapeHtml(inv.code || inv.id)}</span>
                 <small class="text-muted ms-2">${escapeHtml(convertEnglishToPersianNumbers(inv.date || ''))}</small>
+                ${invoiceFinanceChip(inv)}
             </div>
             <div class="d-flex align-items-center gap-2">
                 <span class="fw-bold">${toValidCurrency(inv.price)}</span>
                 ${Number(inv.discount) > 0 ? `<span class="badge bg-danger">تخفیف ${toValidCurrency(inv.discount)}</span>` : ''}
 
+            <button type="button" class="btn btn-icon btn-sm btn-light-primary w-25px h-25px" data-invtpl-print data-invoice-id="${escapeHtml(inv.id)}" data-invoice-guid="${escapeHtml(inv.guid || '')}" title="چاپ فاکتور" aria-label="چاپ فاکتور">
+                <i class="bi bi-printer fs-7"></i>
+            </button>
             <button type="button" class="btn btn-icon btn-sm btn-light-info w-25px h-25px" onclick="showInvoiceDetailAsync(${inv.id})" title="جزئیات">
                 <i class="bi bi-eye fs-7"></i>
             </button>
@@ -2366,9 +2507,18 @@ function renderInvoices(invoices) {
                 </button>
             </div>
         </li>`).join('');
+    // Asked only when there is something to print (the API is for Admin/Secretary, like the invoice list).
+    window.StudioInvoiceTemplate.refresh().catch(function () { /* shown on click */ });
     // refresh customer balance from invoice totals is NOT authoritative — server balance is.
 }
 
+
+// Print: the studio's invoice template when one exists, otherwise the default invoice page (PrintFactor).
+document.addEventListener('click', function (e) {
+    const button = e.target.closest && e.target.closest('#invoiceList [data-invtpl-print]');
+    if (!button) return;
+    window.StudioInvoiceTemplate.print({ id: button.dataset.invoiceId, guid: button.dataset.invoiceGuid });
+});
 
 async function showInvoiceDetailAsync(id) {
     // Existing endpoint, callback style and modal ID are deliberately preserved.
@@ -2442,7 +2592,8 @@ async function showInvoiceDetailAsync(id) {
 }
 
 function renderPayments(payments) {
-    const sum = payments.reduce((s, p) => s + (Number(p.price) || 0), 0);
+    // A payment shared with other projects counts only the part that belongs to this project (thisProjectAmount).
+    const sum = payments.reduce((s, p) => s + (p.isVoided ? 0 : paymentOwnAmount(p)), 0); // Finance V3: voided payments don't count
     setCurrencyText('sumPayments', sum);
     // remaining debt = invoice payable - payments (informational)
     const payable = readCurrencyNumber('sumPayable');
@@ -2453,17 +2604,41 @@ function renderPayments(payments) {
     if (!payments.length) { list.innerHTML = ''; toggleEmpty('paymentEmpty', true, 'پرداختی ثبت نشده'); return; }
     toggleEmpty('paymentEmpty', false);
     list.innerHTML = payments.map(p => `
-        <li class="d-flex justify-content-between align-items-center py-2 border-bottom">
+        <li class="d-flex justify-content-between align-items-center py-2 border-bottom${p.isVoided ? ' is-void' : ''}${p.isSplit ? ' is-split' : ''}">
             <div>
                 <span class="fw-bold">${toValidCurrency(p.price)}</span>
+                ${p.isSplit ? '<span class="st-fin-chip st-fin-chip-split">تقسیم‌شده بین چند پروژه</span>' : ''}
+                ${p.isVoided ? `<span class="st-fin-chip st-fin-chip-muted">باطل‌شده${p.voidReason ? ' · ' + escapeHtml(p.voidReason) : ''}</span>` : ''}
+                ${paymentSplitText(p)}${paymentAllocationText(p)}
                 <small class="text-muted ms-2">${escapeHtml(p.payType || '')}</small>
                 ${p.trackingCode ? `<small class="text-muted">کد: ${escapeHtml(p.trackingCode)}</small>` : ''}
                 <small class="text-muted d-block">${escapeHtml(convertEnglishToPersianNumbers(p.dateTime || ''))} · ${escapeHtml(p.creator || '')}</small>
             </div>
-            <button class="btn btn-icon btn-sm btn-light-danger" onclick="deletePayment(${p.id})" title="حذف">
-                <i class="fas fa-trash fs-7"></i>
-            </button>
         </li>`).join('');
+}
+
+function paymentOwnAmount(p) {
+    const v = Number(p && p.thisProjectAmount);
+    return Number.isFinite(v) && p.thisProjectAmount !== undefined && p.thisProjectAmount !== null ? v : (Number(p && p.price) || 0);
+}
+
+// A payment that also paid other projects / free credit: this project's share first, then who got the rest.
+function paymentSplitText(p) {
+    if (!p || !p.isSplit || !Array.isArray(p.parts)) return '';
+    const mine = p.parts.find(x => x.isCurrentProject);
+    const others = p.parts.filter(x => !x.isCurrentProject)
+        .map(x => (x.isFreeCredit ? 'اعتبار آزاد مشتری' : 'پروژه #' + (x.projectCode || '')) + ' (' + toValidCurrency(x.amount) + ')');
+    const lines = [`سهم این پروژه: ${toValidCurrency(mine ? mine.amount : 0)}`];
+    if (others.length) lines.push('سایر: ' + others.join('، '));
+    return `<small class="st-fin-split">${lines.map(escapeHtml).join('<br>')}</small>`;
+}
+
+// Finance V3: what each payment was for, from the API's allocations [{ invoiceCode, projectCode, amount }].
+function paymentAllocationText(p) {
+    if (!p || !Array.isArray(p.allocations)) return '';
+    if (!p.allocations.length) return '<small class="st-fin-alloc">بابت: اعتبار آزاد مشتری</small>';
+    const parts = p.allocations.map(a => (a.invoiceCode ? 'فاکتور #' + a.invoiceCode : 'پروژه #' + (a.projectCode || '')) + ' (' + toValidCurrency(a.amount) + ')');
+    return `<small class="st-fin-alloc">بابت: ${escapeHtml(parts.join('، '))}</small>`;
 }
 
 // ── Invoice modal: reuse the master-page product-picker modal (#kt_modal_add_factor).
@@ -2708,6 +2883,8 @@ function fillProjectFields(d) {
         const time = {
             clientId,
             id: pt.id,
+            scheduleLinked: pt.isScheduleLinked === true && !!pt.scheduleId, // persisted per-time link from the API
+            scheduleLinkId: pt.scheduleId || null,
             date: pt.date || '',
             time: pt.time || '',
             locationId: pt.location?.id ? String(pt.location.id) : '',
@@ -2760,6 +2937,7 @@ function fillProjectFields(d) {
             }))
         };
 
+        window.MahyaExecutionTeam?.hydrate(time,pt);
         projectTimes.push(time);
         // Existing project times start collapsed; newly added times stay open.
         renderProjectTime(time, !pt.id);
@@ -2803,10 +2981,79 @@ function fillRulesBlock(d) {
     set('rules_sms_agreed_by', d.rulesAgreedBy);
 }
 
-async function loadSmsAsync() {
-    // SMS history is not a separate endpoint in the current API surface; left empty intentionally.
+let smsSeq = 0;
+const SMS_STATUS = { sent: 'ارسال شده', pending: 'در انتظار', failed: 'ناموفق', canceled: 'لغو شده' };
+
+function smsEl(tag, cls, text) {
+    const el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (text !== undefined) el.textContent = text;
+    return el;
+}
+
+function smsMeta(icon, text) {
+    const span = smsEl('span', 'sms-meta-item');
+    span.appendChild(smsEl('i', icon));
+    span.appendChild(document.createTextNode(' ' + text));
+    return span;
+}
+
+function renderSms(items) {
     const container = document.getElementById('smsContainer');
-    if (container) container.innerHTML = '<div class="empty-hint" id="smsEmpty">پیامکی ارسال نشده</div>';
+    if (!container) return;
+    container.textContent = '';
+    if (!items.length) {
+        const empty = smsEl('div', 'empty-hint', 'پیامکی ارسال نشده');
+        empty.id = 'smsEmpty';
+        container.appendChild(empty);
+        return;
+    }
+    items.forEach(function (sms) {
+        const status = SMS_STATUS[sms.status] ? sms.status : 'pending';
+        const card = smsEl('div', 'sms-card');
+
+        const header = smsEl('div', 'sms-header');
+        const badge = smsEl('span', 'sms-type-badge');
+        badge.appendChild(smsEl('i', 'fas fa-tag'));
+        badge.appendChild(document.createTextNode(' ' + (sms.isManual ? 'پیامک دستی' : (sms.template || 'پیامک سیستمی'))));
+        header.appendChild(badge);
+        header.appendChild(smsEl('span', 'sms-status status-' + status, SMS_STATUS[status]));
+        card.appendChild(header);
+
+        const phone = smsEl('div', 'sms-phone');
+        phone.appendChild(smsEl('i', 'fas fa-mobile-alt'));
+        phone.appendChild(document.createTextNode(' ' + convertEnglishToPersianNumbers(sms.mobile || '')));
+        card.appendChild(phone);
+
+        card.appendChild(smsEl('div', 'sms-text', sms.text || ''));
+
+        const meta = smsEl('div', 'sms-meta');
+        meta.appendChild(smsMeta('far fa-user', sms.creator || ''));
+        meta.appendChild(smsMeta('far fa-clock', 'ثبت: ' + convertEnglishToPersianNumbers(sms.registeredAt || '')));
+        if (sms.sentAt) meta.appendChild(smsMeta('far fa-paper-plane', 'ارسال: ' + convertEnglishToPersianNumbers(sms.sentAt)));
+        card.appendChild(meta);
+
+        container.appendChild(card);
+    });
+}
+
+async function loadSmsAsync() {
+    if (!projectId) return;
+    // The SMS history (numbers, amounts, links) is served to Admin and Secretary only.
+    if (!isAdmin(currentUserRole) && currentUserRole !== 'Secretary') {
+        const card = document.getElementById('smsContainer')?.closest('.col-md-6');
+        if (card) card.style.display = 'none';
+        return;
+    }
+    const seq = ++smsSeq;
+    await ajaxGet(`/Project/GetSms?projectId=${encodeURIComponent(projectId)}`, function (items) {
+        if (seq !== smsSeq) return;
+        renderSms(Array.isArray(items) ? items : []);
+    }, function () {
+        if (seq !== smsSeq) return;
+        const container = document.getElementById('smsContainer');
+        if (container) { container.textContent = ''; container.appendChild(smsEl('div', 'empty-hint', 'دریافت پیامک‌ها ناموفق بود')); }
+    });
 }
 
 function setCurrencyText(id, val) {
@@ -2886,9 +3133,12 @@ let stepColors = [];
 let currentStepId = 0; // Legacy fallback only
 const currentStepByType = Object.create(null);
 
-function changeProjectStatus(statusId, number, isClicked) {
+let executionTransitionBusy = false;
+async function changeProjectStatus(statusId, number, isClicked) {
     if (isClicked) {
-        showProgress();
+        if (executionTransitionBusy) return;
+        if(window.ProjectDraft?.hasUnsavedChanges?.() && !confirm('تغییرات ذخیره نشده دارید. ابتدا پروژه را ذخیره کنید یا با حفظ پیش‌نویس به تغییر وضعیت ادامه دهید. ادامه؟'))return;
+        executionTransitionBusy=true;
         let changeProjectStatusCommand =
         {
             id: projectId,
@@ -2896,7 +3146,15 @@ function changeProjectStatus(statusId, number, isClicked) {
         };
 
         let route = '/Project/ChangeStatus';
+        try {
+            if(!window.MahyaExecutionCommon)throw Error('سرویس تأیید مسئولیت در دسترس نیست.');
+            const command=await window.MahyaExecutionCommon.prepareTransition(changeProjectStatusCommand);
+            if(!command){executionTransitionBusy=false;return;}
+            changeProjectStatusCommand=command;
+        }catch(e){window.MahyaExecutionCommon?.showError(e);executionTransitionBusy=false;return;}
+        showProgress();
         ajaxAuthCall('PATCH', route, changeProjectStatusCommand, function (res) {
+            executionTransitionBusy=false;
             hideProgress();
             if (!res.success) {
                 ShowError(res.message);
@@ -2908,7 +3166,7 @@ function changeProjectStatus(statusId, number, isClicked) {
                 window.ProjectDraft?.allowLeave();
                 window.location.reload();
             }, 59);
-        });
+        },function(){executionTransitionBusy=false;hideProgress();}).catch(function(){executionTransitionBusy=false;hideProgress();});
     } else {
         showChangeProjectStatus(number);
     }

@@ -2,7 +2,8 @@
 
 <asp:Content ID="Content1" ContentPlaceHolderID="Head" runat="server">
     <link rel="stylesheet" href="/assets/css/studio-v2/personnel-v2.css?v=2" />
-    <link rel="stylesheet" href="/assets/css/studio-v3/studio-admin.css?v=3" />
+    <link rel="stylesheet" href="/assets/css/studio-v3/studio-admin.css?v=<%=Constants.Version%>" />
+    <link rel="stylesheet" href="/assets/css/studio-v3/two-factor-v3.css?v=<%=Constants.Version%>" />
     <link rel="stylesheet" href="<%= ResolveUrl("~/assets/css/studio-v3/studio-responsive-tables.css") %>?v=1.0" />
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
@@ -12,13 +13,13 @@
 <header class="f2-heading">
   <div class="f2-heading-title"><span class="f2-heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M17 4.2a4 4 0 0 1 0 7.6M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></svg></span>
   <div><h1>مدیریت پرسنل</h1><p>مدیریت اعضای تیم، نقش‌ها و دسترسی‌های کاری</p></div></div>
-  <div class="f2-heading-actions"><button type="button" class="f2-btn f2-btn-primary open-modal-btn" onclick="ResetFeilds()" data-bs-toggle="modal" data-bs-target="#kt_modal_add_personnel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> افزودن پرسنل</button></div>
+  <div class="f2-heading-actions"><button type="button" class="f2-btn f2-btn-primary open-modal-btn" onclick="ResetFeilds()" data-bs-toggle="modal" data-bs-target="#kt_modal_add_personnel" data-help-target="per-add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> افزودن پرسنل</button></div>
 </header>
 <section class="f2-filter" aria-label="فیلتر پرسنل">
   <div class="f2-filter-top"><div class="f2-filter-text"><span class="f2-filter-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5h16l-6.5 7.5V20l-3-1.7v-5.8z"/></svg></span><div><h2>فیلتر پرسنل</h2><p>نام، موبایل یا نام کاربری را وارد کنید و فیلتر را اعمال کنید</p></div></div></div>
   <div class="f2-searchrow">
-  <div class="f2-field f2-grow"><label for="filterInput">جستجو</label><div class="f2-input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg><input type="search" id="filterInput" class="form-control" placeholder="نام، شماره همراه یا نام کاربری" autocomplete="off" /></div></div>
-  <button type="button" id="filterBtn" class="f2-btn f2-btn-primary">اعمال فیلتر <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m5 12 4 4L19 6"/></svg></button>
+  <div class="f2-field f2-grow"><label for="filterInput">جستجو</label><div class="f2-input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg><input type="search" id="filterInput" class="form-control" placeholder="نام، شماره همراه یا نام کاربری" autocomplete="off"  data-help-target="per-search"/></div></div>
+  <button type="button" id="filterBtn" class="f2-btn f2-btn-primary" data-help-target="per-apply">اعمال فیلتر <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m5 12 4 4L19 6"/></svg></button>
   </div>
 </section>
 <section class="f2-results" aria-label="فهرست پرسنل">
@@ -49,19 +50,19 @@
             <section class="pv2-form-card">
               <div class="pv2-section-title"><span class="pv2-step">۱</span><div><h3>اطلاعات هویتی</h3><p>نام و نام خانوادگی الزامی هستند.</p></div></div>
               <div class="pv2-fields">
-                <div class="pv2-field"><label for="p_firstname">نام <em>*</em></label><input id="p_firstname" maxlength="20" class="form-control" name="firstname" placeholder="نام پرسنل" autocomplete="given-name" /></div>
+                <div class="pv2-field"><label for="p_firstname">نام <em>*</em></label><input id="p_firstname" maxlength="20" class="form-control" name="firstname" placeholder="نام پرسنل" autocomplete="given-name"  data-help-target="per-first"/></div>
                 <div class="pv2-field"><label for="p_lastname">نام خانوادگی <em>*</em></label><input id="p_lastname" maxlength="30" class="form-control" name="lastname" placeholder="نام خانوادگی" autocomplete="family-name" /></div>
                 <div class="pv2-field"><span class="pv2-label">جنسیت</span><div class="pv2-segment" role="group" aria-label="انتخاب جنسیت"><button type="button" class="pv2-sex" data-sex="2">آقا</button><button type="button" class="pv2-sex" data-sex="1">خانم</button></div><input type="checkbox" id="p_sex" value="1" checked class="pv2-native-hidden" /></div>
                 <div class="pv2-field"><span class="pv2-label">وضعیت حساب</span><label class="pv2-status"><input id="p_active" name="billing" type="checkbox" value="1" checked /><span class="pv2-status-indicator"></span><span id="pv2ActiveLabel">فعال — امکان ورود به سامانه</span></label></div>
-                <div class="pv2-field"><label for="p_mobile">شماره همراه</label><input id="p_mobile" maxlength="11" class="form-control" placeholder="09xxxxxxxxx" inputmode="tel" dir="ltr" /></div>
+                <div class="pv2-field"><label for="p_mobile">شماره همراه</label><input id="p_mobile" maxlength="11" class="form-control" placeholder="09xxxxxxxxx" inputmode="tel" dir="ltr"  data-help-target="per-mobile"/></div>
                 <div class="pv2-field"><label for="p_phone">تلفن ثابت</label><input id="p_phone" maxlength="15" class="form-control" placeholder="شماره تلفن" inputmode="tel" dir="ltr" /></div>
               </div>
             </section>
             <section class="pv2-form-card">
               <div class="pv2-section-title"><span class="pv2-step">۲</span><div><h3>اطلاعات ورود</h3><p>نام کاربری و رمز عبور این حساب</p></div></div>
               <div class="pv2-fields">
-                <div class="pv2-field"><label for="p_username">نام کاربری</label><input id="p_username" maxlength="10" class="form-control" title="فقط حروف انگلیسی و اعداد" placeholder="مثلاً mahdiye" autocomplete="off" dir="ltr" /></div>
-                <div class="pv2-field"><label for="p_pass">رمز عبور</label><div class="pv2-password"><input type="password" id="p_pass" maxlength="10" class="form-control" placeholder="رمز عبور" autocomplete="new-password" dir="ltr" /><button type="button" id="togglePassword" aria-label="نمایش یا مخفی کردن رمز"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+                <div class="pv2-field"><label for="p_username">نام کاربری</label><input id="p_username" maxlength="10" class="form-control" title="فقط حروف انگلیسی و اعداد" placeholder="مثلاً mahdiye" autocomplete="off" dir="ltr"  data-help-target="per-username"/></div>
+                <div class="pv2-field"><label for="p_pass">رمز عبور</label><div class="pv2-password"><input type="password" id="p_pass" maxlength="64" class="form-control" placeholder="حداقل ۸ نویسه" autocomplete="new-password" dir="ltr" /><button type="button" id="togglePassword" aria-label="نمایش یا مخفی کردن رمز"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
               </div>
             </section>
             <section class="pv2-form-card">
@@ -71,10 +72,10 @@
                 <div class="pv2-field pv2-full"><label for="p_desc">توضیحات</label><textarea id="p_desc" class="form-control" rows="2" placeholder="توضیحات اختیاری"></textarea></div>
                 <div class="pv2-field pv2-full"><label for="p_address">آدرس</label><textarea id="p_address" class="form-control" rows="2" placeholder="آدرس اختیاری"></textarea></div>
               </div>
-              <div id="div_showCall_A_discount" hidden><input type="hidden" id="p_maxdiscount" /></div>
+              <div id="div_showCall_A_discount" hidden><input type="hidden" id="p_maxdiscount"  data-help-target="per-maxdiscount"/></div>
             </section>
           </div>
-          <div class="modal-footer"><button id="btn_submitdata" type="button" class="pv2-btn pv2-btn-primary"><span class="indicator-label">ثبت اطلاعات</span></button><button type="button" id="btncancel" class="pv2-btn pv2-btn-subtle">انصراف</button></div>
+          <div class="modal-footer"><button id="btn_submitdata" type="button" class="pv2-btn pv2-btn-primary" data-help-target="per-save"><span class="indicator-label">ثبت اطلاعات</span></button><button type="button" id="btncancel" class="pv2-btn pv2-btn-subtle">انصراف</button></div>
         </div>
       </div>
     </div>
@@ -609,6 +610,10 @@
                        <button class='btnDataTable btnDataTable-edit sa-icon-action' data-bs-toggle='modal' data-bs-target='#kt_modal_add_personnel' onclick='EditPerseonnel("${row.id}")' title='ویرایش'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 11-11 4 4-11 11-5 1 1-5zM13 7l4 4"/></svg></button>
                        <button class='btnDataTable btnDataTable-delete sa-icon-action' onclick='DeletePersonnel("${row.id}")' title='حذف'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-9 0 1 14h10l1-14M10 11v6m4-6v6"/></svg></button>
                        `;
+                    if (personnelV2ViewerRole() === 'Admin') {
+                        actions += `<button type='button' class='btnDataTable btnDataTable-edit sa-icon-action' data-tf-reset='${personnelV2Escape(row.id)}' title='غیرفعال‌سازی ورود دومرحله‌ای' aria-label='غیرفعال‌سازی ورود دومرحله‌ای'><i class='fas fa-mobile-alt' aria-hidden='true'></i></button>`;
+                    }
+                    actions += `<button type='button' class='btnDataTable btnDataTable-edit sa-icon-action er-eligibility-btn' data-er-legacy='eligibility' data-user-id='${personnelV2Escape(row.id)}' title='مسئولیت‌های اجرایی' aria-label='مسئولیت‌های اجرایی'><i class='fas fa-user-check' aria-hidden='true'></i></button>`;
                     actions += '</div>';
 
                     let status = '';
@@ -617,9 +622,11 @@
                     } else {
                         status = `<div class='badge badge-light-danger'>غیرفعال</div>`;
                     }
+                    const profileName = MahyaPersonnelProfileLink.html(row.fullName, row.personnelId, row.canViewPersonnelProfile,
+                        '<%= ResolveUrl("~/") %>');
                     tbody.append(`
                        <tr>
-                           <td>${personnelV2Escape(row.fullName)}</td>
+                           <td>${profileName}</td>
                            <td>${personnelV2RolesMarkup(row.roles)}</td>
                            <td>${personnelV2Escape(row.mobile)}</td>
                            <td>${personnelV2Escape(row.userName)}</td>
@@ -629,7 +636,7 @@
                    `);
                     $('#personnelV3MobileCards').append(`
                       <article class="sa-staff-card">
-                        <div class="sa-staff-card-head"><strong>${personnelV2Escape(row.fullName)}</strong>${status}</div>
+                        <div class="sa-staff-card-head"><strong>${profileName}</strong>${status}</div>
                         <div class="sa-staff-details">
                           <div class="sa-staff-roles"><small>نقش‌ها</small>${personnelV2RolesMarkup(row.roles)}</div>
                           <div><small>موبایل</small><span dir="ltr">${personnelV2Escape(row.mobile) || '—'}</span></div>
@@ -1060,4 +1067,7 @@
             return data;
         }
     </script>
+<script src="<%= ResolveUrl("~/assets/js/studio-v3/execution-workspace-v2.js") %>?v=<%=Constants.Version%>"></script>
+<script src="<%= ResolveUrl("~/assets/js/studio-v3/personnel-profile-link.js") %>?v=<%= Constants.Version %>"></script>
+<script src="<%= ResolveUrl("~/assets/js/studio-v3/personnel-two-factor-v3.js") %>?v=<%= Constants.Version %>"></script>
 </asp:Content>

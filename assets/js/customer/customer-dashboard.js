@@ -19,6 +19,10 @@
         var headers = { Accept: 'application/json', Authorization: 'Bearer ' + state.token };
         if (options.body !== undefined) headers['Content-Type'] = 'application/json; charset=utf-8';
         return window.fetch(api + path, { method: options.method || 'GET', headers: headers, body: options.body === undefined ? undefined : JSON.stringify(options.body), credentials: 'omit' })
+            .catch(function (err) {
+                window.dispatchEvent(new CustomEvent('studio:maintenance-suspect')); // network-level failure: let studio-maintenance-v1.js check the API
+                throw err;
+            })
             .then(function (response) {
                 return response.text().then(function (text) {
                     var body = null;

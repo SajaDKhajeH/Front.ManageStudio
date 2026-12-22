@@ -56,7 +56,7 @@
     if (text && global.toastr && typeof global.toastr.warning === 'function') global.toastr.warning(text);
     else if (text) console.warn('[Studio Cheque]', text);
   }
-  function formatTotal(amount) { return numberFormatter.format(amount || 0) + ' تومان'; }
+  function formatTotal(amount) { return numberFormatter.format(amount || 0) + ' ' + (typeof getCurrency === 'function' ? getCurrency() : ''); }
   function rows() { return Array.prototype.slice.call(list.querySelectorAll('.st-cheque-card')); }
   function sumRows() {
     return rows().reduce(function (sum, row) {
@@ -94,14 +94,14 @@
     row.className = 'st-cheque-card';
     row.setAttribute('data-cheque-row', String(n));
     row.innerHTML =
-      '<header class="st-cheque-card-head"><span class="st-cheque-card-title"><i class="fa-regular fa-file-lines" aria-hidden="true"></i> <span data-cheque-label></span></span>' +
-      '<button type="button" class="st-cheque-remove" data-remove-cheque aria-label="حذف چک"><i class="fa-solid fa-trash-can" aria-hidden="true"></i> حذف</button></header>' +
+      '<header class="st-cheque-card-head"><span class="st-cheque-card-title"><i class="far fa-file-alt" aria-hidden="true"></i> <span data-cheque-label></span></span>' +
+      '<button type="button" class="st-cheque-remove" data-remove-cheque aria-label="حذف چک"><i class="fas fa-trash-alt" aria-hidden="true"></i> حذف</button></header>' +
       '<div class="st-cheque-fields">' +
       '<div class="st-cheque-field"><label for="stChequeNumber_' + n + '">شماره چک <span>*</span></label><input id="stChequeNumber_' + n + '" data-field="number" class="form-control" type="text" inputmode="numeric" maxlength="64" autocomplete="off" placeholder="شماره درج‌شده روی چک"></div>' +
       '<div class="st-cheque-field"><label for="stChequeDueDate_' + n + '">تاریخ سررسید شمسی <span>*</span></label><input id="stChequeDueDate_' + n + '" data-field="dueDate" class="form-control" type="text" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="۱۴۰۵/۰۹/۲۰"></div>' +
       '<div class="st-cheque-field"><label for="stChequeBank_' + n + '">بانک صادرکننده <span>*</span></label><input id="stChequeBank_' + n + '" data-field="bankName" class="form-control" type="text" maxlength="120" autocomplete="off" placeholder="مثلاً بانک ملت"></div>' +
       '<div class="st-cheque-field"><label for="stChequeOwner_' + n + '">صاحب چک <span>*</span></label><input id="stChequeOwner_' + n + '" data-field="ownerName" class="form-control" type="text" maxlength="200" autocomplete="off" placeholder="نام صاحب حساب"></div>' +
-      '<div class="st-cheque-field"><label for="stChequeAmount_' + n + '">مبلغ چک (تومان) <span>*</span></label><div class="st-cheque-money"><input id="stChequeAmount_' + n + '" data-field="amount" class="form-control" type="text" inputmode="numeric" maxlength="18" autocomplete="off" placeholder="مبلغ هر فقره"><small>تومان</small></div></div>' +
+      '<div class="st-cheque-field"><label for="stChequeAmount_' + n + '">مبلغ چک (' + (typeof getCurrency === 'function' ? getCurrency() : '') + ') <span>*</span></label><div class="st-cheque-money"><input id="stChequeAmount_' + n + '" data-field="amount" class="form-control" type="text" inputmode="numeric" maxlength="18" autocomplete="off" placeholder="مبلغ هر فقره"><small>' + (typeof getCurrency === 'function' ? getCurrency() : '') + '</small></div></div>' +
       '<div class="st-cheque-field st-cheque-description"><label for="stChequeDescription_' + n + '">توضیحات <em>اختیاری</em></label><input id="stChequeDescription_' + n + '" data-field="description" class="form-control" type="text" maxlength="1000" autocomplete="off" placeholder="توضیح این چک"></div>' +
       '</div>';
     list.appendChild(row);
@@ -128,7 +128,7 @@
       submitButton.innerHTML = initialSubmitHTML;
       error('');
     }
-    if (active) submitButton.innerHTML = '<i class="fa-solid fa-file-circle-check" aria-hidden="true"></i> ثبت چک‌ها (در انتظار وصول)';
+    if (active) submitButton.innerHTML = '<i class="fas fa-clipboard-check" aria-hidden="true"></i> ثبت چک‌ها (در انتظار وصول)';
     wasCheque = active;
     updateTotal();
   }
@@ -202,7 +202,9 @@
       trackingCode: document.getElementById('pay_RefNumber').value.trim(),
       shortUrlPaymentType: typeof global.getShortUrlPaymentType === 'function' ? global.getShortUrlPaymentType() : null,
       idempotencyKey: currentRequestKey,
-      checks: detail.cheques
+      checks: detail.cheques,
+      // Finance V3: same «بابت» rule as /Pay/Create (null = server default).
+      allocation: global.StudioFinanceV3 ? global.StudioFinanceV3.getAllocation() : null
     };
     busy = true; button.disabled = true; button.dataset.previousHtml = button.innerHTML;
     button.textContent = 'در حال ثبت چک‌ها…'; updateTotal(); error('');

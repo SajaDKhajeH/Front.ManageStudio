@@ -23,7 +23,7 @@ using a tenant origin that exists in the `base.Tenant` table (the API resolves t
 
 | Path | What it is |
 |---|---|
-| `MasPage.Master` (5.9k lines) | Shared shell for staff pages: CSS, nav (`/Permission/GetMenus`), **API helpers**, global modals (schedule, cancel, payment/cheque, family, invoice, change password), role-based view toggles. |
+| `MasPage.Master` (5.9k lines) | Shared shell for staff pages: CSS, nav (`/Permission/GetMenus`), **API helpers**, global modals (schedule, cancel, payment/cheque, family, invoice), role-based view toggles. |
 | `*.aspx` (root) | Staff pages. Markup + large inline `<script>` blocks. Most have no code-behind (deleted 2026-11-20); a page that still has one must keep `CodeFile` pointing at an existing `.aspx.cs`, or the `aspnet_compiler` check fails. |
 | `Login.aspx` | Staff login (has its own copies of the storage/ajax helpers). |
 | `r.aspx`, `PayResult.aspx`, `Panels/Customer/*` | **Public / customer surface**: short links, printable invoice (`r.aspx?invoice={guid}` ← `/Invoice/GetForPrint`, also opened by the staff `PrintFactor(guid)`), payment result, rules acceptance, customer OTP login and panel. Highest risk. |
@@ -77,7 +77,10 @@ using a tenant origin that exists in the `base.Tenant` table (the API resolves t
   - The API resolves the tenant from the browser `Origin`.
   - Server-side calls (`SpecialStudio`) build `Origin` from `Request.Url.Host` and cache results 30 min in `HttpRuntime.Cache`.
   - Per-tenant files live under `Files/{host-without-www}/`.
-- **Cache busting**: `?v=<%=Constants.Version%>` (bump `Constants.Version` when JS/CSS changes).
+- **Cache busting**: `?v=<%=Constants.Version%>`. **After every change to any JS or CSS file, always bump `Constants.Version`**
+  (`App_Code/Constants.cs`, format `yyyy.MM.dd.n`) in the same task, without being asked, so browsers don't load the old cached files.
+  Pages that hard-code `?v=N` on their own links (e.g. `FactorPaids.aspx`) should use `<%=Constants.Version%>` instead; if you
+  touch such a link, switch it over.
 - **Dates and numbers**:
   - Jalali dates are strings (`yyyy/MM/dd`). Times are `HH:mm`; the API rejects anything else and requires duration > 0 ending by midnight.
   - Normalize Persian/Arabic digits before sending: `convertPersianToEnglishNumbers` in main.js. Do not add another converter.
@@ -126,14 +129,12 @@ using a tenant origin that exists in the `base.Tenant` table (the API resolves t
 - CI (`deploy.yml`) runs on push to `main` / `stage`, compiles with `aspnet_compiler` and FTPs the output. **`assets/**` is deployed**
   (since 2026-12-04, commit `f4bcdd0`) — never tell the user to upload JS/CSS by hand. Not deployed: `web.config`, `Files/**` (except
   `Files/web.config`), `Stimulsoft/**`, `*.md`, solution files and the listed `bin/*` DLLs. Deleted files stay on the server (rest of FE-HIGH-04).
-  `deploy.yml` differs per branch: `main` uses `FTP_USERNAME`/`FTP_PASSWORD` (production), `stage` the `*_Stage` secrets.
-  `Files/web.config`), `Stimulsoft/**`, `*.md`, solution files and the listed `bin/*` DLLs. Deleted files stay on the server (rest of
-  FE-HIGH-04). **`deploy.yml` and `web.config` differ per branch**: `main` deploys to production with `FTP_USERNAME`/`FTP_PASSWORD`, `stage`
-  uses the `*_Stage` secrets. Keep each branch's own version when merging, and read the file on the branch you are talking about.
+  `deploy.yml` is the same on `main` and `stage`: the branch picks the GitHub Environment (`main` = `production`), whose own
+  `FTP_USERNAME`/`FTP_PASSWORD` secrets and `FTP_SERVER` variable decide the target.
 - Before saying anything about what gets deployed, read the `exclude:` list in `.github/workflows/deploy.yml`; this summary and the
   trackers can lag behind it. Update them in the same change when the workflow changes.
 
-## Release notes («تازه‌ها») — after every task
+## Release notes («به‌روزرسانی‌ها») — after every task
 After any change that studio staff can see, add a draft release note as a migration in `../backend`, without being asked: follow
 "Release notes" in `../backend/CLAUDE.md`. Platform admins review and publish on `Panels/Admin/ReleaseNotesAdmin.aspx`; staff read
 `ReleaseNotes.aspx`.
@@ -155,6 +156,12 @@ After any change that studio staff can see, add a draft release note as a migrat
 
 ## Theme & UI Conventions (derived from existing code — build new pages from this, don't re-inspect)
 
+**Light / dark theme (staff pages, added 2026-12-18).** Default is light; the header button (`#studioThemeToggle`) stores `localStorage['studio-theme']`.
+`MasPage.Master` sets `<html data-theme>` in a blocking script and writes the light or dark Metronic bundles (`style[.dark].bundle.rtl.css`, `plugins[.dark].bundle.rtl.css`); `assets/js/studio-v3/studio-theme-v1.js` swaps them at runtime.
+- New CSS should use the `--st-*` tokens from `assets/css/studio-v3/studio-theme.css` (surface, border, ink, muted, primary, …) instead of new hard-coded hex values. Text on a primary/danger fill uses `--st-on-primary` (white in light, dark ink in dark — the dark primary is light), never `#fff`.
+- Existing per-page hex colours are remapped for dark by `assets/css/studio-v3/studio-dark.generated.css`, **generated** by `node tools/build-dark-theme.js` from every app stylesheet and the `<style>` blocks of the staff pages. Never edit it by hand: after changing any of those sources, re-run the script and bump `Constants.Version`. Hand-written dark fixes go in `studio-theme.css`.
+- Colours set in inline `style="…"` attributes or built in JS are not covered; use a class or a token. `Login.aspx`, `r.aspx`, `PayResult.aspx` and `Panels/Customer/*` stay light on purpose; print is always light.
+
 **Reference implementation: `QueueSMS.aspx` + `assets/css/studio-v3/queue-sms-v3.css` + `assets/js/studio-v3/queue-sms-v3.js`; newest example: `LoginAuditLogs.aspx` + `assets/css/studio-v3/login-audit-v3.css` + `assets/js/studio-v3/login-audit-v3.js` (adds KPI cards, bar lists, a CSS chart).**
 Other filter+grid pages to copy from: `ManageCheque.aspx` (`f2-*` shared system), `FactorPaids.aspx`, `ManageTracking.aspx`. Report/KPI precedent: `assets/css/studio-v3/studio-reports-v1.css` (`.sr-kpi*`).
 
@@ -174,7 +181,7 @@ Other filter+grid pages to copy from: `ManageCheque.aspx` (`f2-*` shared system)
 - **Pagination**: `.xx-pagination` = prev button · «صفحه n از N / تعداد کل رکوردها» · page-size `select` · next button. Server paging; legacy lists use `pageIndex` 0-based `pageSize` and `{items,totalCount,hasNextPage,hasPreviousPage}` (QueueSMS); Loyalty uses 1-based pages; the **LoginAudit** endpoints return `Result<{items,pageIndex,pageSize,totalCount,totalPages,hasPreviousPage,hasNextPage}>` (read `res.success`, then `res.data`).
 - **States** (all inside the page panel, toggled with `hidden`): loading = `.xx-loading` spinner row + text; empty = `.xx-empty` (icon tile, bold title, muted hint); error = `.xx-alert` (red, message + «تلاش دوباره» retry button). Hide the table while loading/error/empty; re-enable buttons in every callback; `toastr.error/warning` only for validation feedback (`toastr.options.escapeHtml` stays on).
 - **JS module pattern** (`assets/js/studio-v3/<page>-v3.js`): one IIFE, early `return` if the root element is missing, `byId` helper, DOM built with `createElement` + `textContent` (never `innerHTML` with API data), delegated listeners, request serial per list (`const seq = ++state.seq; … if (seq !== state.seq) return;`), `ajaxGet(url, onSuccess, onError)` with query strings built via `URLSearchParams`. A Result envelope with `success:false` arrives in `onSuccess` (also on 4xx) — always test it; `onError` is for transport errors / 401 / 403. Set the title in `DOMContentLoaded`. Cache-bust with `?v=N` on the page's own CSS/JS links.
-- **Navigation**: `MasPage.Master` inline script "Studio navigation V4". Items come from `/Permission/GetMenus` (`base.Page` seeded in `../backend/Studio.Infrastructure.Persistence/Seed/PageSeed.cs`). Shortcuts for pages not yet seeded: `newAdminPages` (**Admin only**) and `coreStaffPages` (**Admin + Secretary**) — add `{name:'X.aspx', title, icon:'<span class="menu-icon"><i class="fas fa-…"></i></span>'}`. Group is chosen by `groupOf()` from the page name/title (a title containing «گزارش» lands in «گزارش‌ها و تحلیل»; names starting `loyalty` → loyalty group). Role checks in the nav and `isLoginedUserStaffTeam()` are cosmetic; the API enforces (`[Authorize(Roles = CoreStaffs)]` = Admin + Secretary).
+- **Navigation**: `MasPage.Master` inline script "Studio navigation V4". «میز کار من» (`PersonnelProfile.aspx`) is pushed for every staff role in `renderNav`, and roles the API gives no menus (photographer, videographer, …) still get the nav with it. Items come from `/Permission/GetMenus` (`base.Page` seeded in `../backend/Studio.Infrastructure.Persistence/Seed/PageSeed.cs`). Shortcuts for pages not yet seeded: `newAdminPages` (**Admin only**) and `coreStaffPages` (**Admin + Secretary**) — add `{name:'X.aspx', title, icon:'<span class="menu-icon"><i class="fas fa-…"></i></span>'}`. Group is chosen by `groupOf()` from the page name/title (a title containing «گزارش» lands in «گزارش‌ها و تحلیل»; names starting `loyalty` → loyalty group). Role checks in the nav and `isLoginedUserStaffTeam()` are cosmetic; the API enforces (`[Authorize(Roles = CoreStaffs)]` = Admin + Secretary).
 - **API-adapter pages (ManagementReports)**: the page engine (`assets/js/studio-v3/studio-reports-v1.js`) is data-agnostic and talks only to `window.StudioReportsAPI` (`assets/js/studio-v3/studio-reports-api-v1.js`): `loadReport(req)` → `{kpis:[{key,value}], trend:{labels,values,label}, breakdown:[{label,value}], rows:[one page], total}`, optional `getLookups`, `exportReport` (returns a Blob; build it with `window.StudioReportsEngine.buildXlsx`) and `availability(reportId)` (`ok | notConnected | forbidden`). To connect another report: add its backend endpoint (`../backend/Studio.Api/Controllers/ReportController.cs`), then its route and filter-key → query-name map in the adapter (`ROUTES` / `FILTER_PARAMS`); the report definitions (columns, filter option texts) live in the engine, and the backend compares the fixed option texts as literals (a backend unit test checks them against the engine file). Money units come from `getCurrency()`, never a literal.
 
 ## Context & Navigation
@@ -253,3 +260,7 @@ Use deep ink for large branded areas, blue/teal for the main action, and champag
 - Customer page API authorization is enforced by backend policies and project/family ownership checks. A hidden button is never an authorization boundary. Never expose staff-only endpoints or public storage paths to make a customer screen work.
 - Keep the customer token in the existing `login-customer` storage entry through `studio-storage.js`; send it only to authenticated API calls. A 401 clears the customer session and returns to login. Do not log tokens, OTPs, personal data, or API payloads.
 - Validate visual changes at 390px and 1440px at minimum, plus keyboard focus and a reduced-motion preference. Keep generated/edited pages consistent with the sign-in reference and this section; update these rules only when the product owner/designer changes the shared visual direction.
+
+## Booking website pages (branch `feature/booking-website`)
+`SiteRequests.aspx` (inbox, `site-requests-v3.js`) and `SiteSettings.aspx` (checklist, catalog, payment, SMS; `site-settings-v3.js`) call `/SiteRequests/*` and `/SiteAdmin/*`; menu group «وب‌سایت نوبت‌دهی» in `MasPage.Master` is shown only when `StudioTenantFeatures.isEnabled('booking-website')`. Plan and decisions: `../BOOKING_WEBSITE_PLAN.md`, `../AUTONOMOUS_RUN_LOG.md`.
+  Both pages share one look (header card, side menu, tone chips, «در این بخش چه کنیم؟» steps) and one guidance rule: anything that must be entered on another page gets a box with «رفتن به …» plus «راهنمای آن صفحه» (`<Page>.aspx?help=<section>`, opens that page's tutorial at the section). Tutorials: `tools/help/author/sitesettings.js`, `siterequests.js`; section keys are referenced from the JS, keep them in step.

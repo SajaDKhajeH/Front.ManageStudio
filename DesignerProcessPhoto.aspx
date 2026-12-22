@@ -138,13 +138,13 @@
                 <div class="dp3-filter-layout">
                     <div class="dp3-field dp3-search-field">
                         <label for="filterInput">جستجو</label>
-                        <input id="filterInput" class="form-control" type="search" autocomplete="off" placeholder="کد پروژه یا عنوان مشتری را وارد کنید" onkeydown="if(event.key==='Enter'){event.preventDefault();reloadPageAsync();}" />
+                        <input id="filterInput" class="form-control" type="search" autocomplete="off" placeholder="کد پروژه یا عنوان مشتری را وارد کنید" onkeydown="if(event.key==='Enter'){event.preventDefault();reloadPageAsync();}"  data-help-target="dp-search"/>
                     </div>
                     <div class="dp3-field dp3-family-field">
                         <label for="photoProcess_familyDisplay">مشتری</label>
                         <div class="family-selector-container process-customer-picker" id="div_photoProcess_family">
                             <div class="family-search-row">
-                                <input type="text" class="family-display form-control" id="photoProcess_familyDisplay" placeholder="نام یا شماره موبایل مشتری..." autocomplete="off" dir="rtl" />
+                                <input type="text" class="family-display form-control" id="photoProcess_familyDisplay" placeholder="نام یا شماره موبایل مشتری..." autocomplete="off" dir="rtl"  data-help-target="dp-customer"/>
                                 <button type="button" class="select-button" id="photoProcess_familyButton" aria-label="جستجوی مشتری"><i class="fas fa-search" aria-hidden="true"></i><span>جستجو</span></button>
                                 <button type="button" class="btn remove-family-btn" id="photoProcess_familyRemoveButton" aria-label="پاک کردن مشتری انتخاب‌شده" hidden><i class="fas fa-times" aria-hidden="true"></i></button>
                             </div>
@@ -156,25 +156,25 @@
                     </div>
                     <div class="dp3-field dp3-search-actions">
                         <label aria-hidden="true">&nbsp;</label>
-                        <button type="button" id="filterBtn" onclick="reloadPageAsync();" class="dp3-apply">✓ اعمال فیلتر</button>
+                        <button type="button" id="filterBtn" onclick="reloadPageAsync();" class="dp3-apply" data-help-target="dp-apply">✓ اعمال فیلتر</button>
                     </div>
                     <div class="dp3-field dp3-filter-optional">
                         <label for="filter_Causer">ثبت‌کننده</label><select id="filter_Causer" class="form-select"><option value="">همه ثبت‌کنندگان</option></select>
                     </div>
                     <div class="dp3-field dp3-filter-optional dp3-designer-wrapper">
-                        <label for="filter_Designer">طراح / روتوش‌کار</label><select id="filter_Designer" class="form-select"><option value="">همه طراح‌ها</option></select>
+                        <label for="filter_Designer">طراح / روتوش‌کار</label><select id="filter_Designer" class="form-select" data-help-target="dp-designer"><option value="">همه طراح‌ها</option></select>
                     </div>
                     <div class="dp3-field dp3-filter-optional">
                         <label for="filter_DayPastFromLastStep">روزهای سپری‌شده در مرحله فعلی</label>
-                        <input type="number" min="0" step="1" id="filter_DayPastFromLastStep" class="form-control" placeholder="مثلاً ۵ روز" />
+                        <input type="number" min="0" step="1" id="filter_DayPastFromLastStep" class="form-control" placeholder="مثلاً ۵ روز"  data-help-target="dp-days"/>
                     </div>
                     <div class="dp3-field dp3-filter-optional">
                         <label>وضعیت پروژه</label>
-                        <div class="dp3-checkrow"><span>فقط پروژه‌های فوری</span><input id="filter_ProjectForce" type="checkbox" aria-label="فقط پروژه‌های فوری" /></div>
+                        <div class="dp3-checkrow"><span>فقط پروژه‌های فوری</span><input id="filter_ProjectForce" type="checkbox" aria-label="فقط پروژه‌های فوری"  data-help-target="dp-force"/></div>
                     </div>
                     <div class="dp3-field dp3-filter-optional">
                         <label>زمان تحویل</label>
-                        <div class="dp3-checkrow"><span>تاریخ تحویل عکس گذشته</span><input id="dp3-only-overdue" type="checkbox" aria-label="فقط پروژه‌هایی که تاریخ تحویل عکس آنها گذشته" /></div>
+                        <div class="dp3-checkrow"><span>تاریخ تحویل عکس گذشته</span><input id="dp3-only-overdue" type="checkbox" aria-label="فقط پروژه‌هایی که تاریخ تحویل عکس آنها گذشته"  data-help-target="dp-overdue"/></div>
                     </div>
                 </div>
                 <p class="dp3-hint">مرتب‌سازی و تعداد نمایش هر مرحله مستقل است. جابه‌جایی کارت‌ها تابع دسترسی‌های فعلی کاربر خواهد بود.</p>
@@ -901,19 +901,13 @@
             let formData = new FormData();
             formData.append("file", photo);
 
-            let loginJson = getLocalStorage('login');
-            let login = JSON.parse(loginJson);
-
             let baseUrl = '<%=Constants.BaseApiUrl%>';
             let route = `/Upload/CreateDesignerPhotoForProject?projectFileId=${projectFileId}`;
 
             return new Promise((resolve, reject) => {
-                $.ajax({
+                StudioAuth.ajax({
                     type: 'post',
                     url: baseUrl + route,
-                    beforeSend: function (request) {
-                        request.setRequestHeader("Authorization", "Bearer " + login.token);
-                    },
                     data: formData,
                     contentType: false,
                     processData: false,
@@ -1496,6 +1490,6 @@
     <script src="assets/js/studio-v3/process-family-filter-v4.js?v=4"></script>
     <script src="assets/js/studio-v3/process-board-paging.js?v=1"></script>
     <script src="assets/js/studio-v3/designer-process-photo-v3.js?v=4.2"></script>
-    <script src="assets/js/studio-v3/mahya-kanban-mobile.js?v=1.0" charset="utf-8"></script>
+    <script src="assets/js/studio-v3/mahya-kanban-mobile.js?v=<%=Constants.Version%>" charset="utf-8"></script>
 </asp:Content>
 

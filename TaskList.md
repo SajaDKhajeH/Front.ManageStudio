@@ -1,4 +1,4 @@
-# TaskList — Studio Frontend (Web Forms) Architectural & Code-Quality Audit
+﻿# TaskList — Studio Frontend (Web Forms) Architectural & Code-Quality Audit
 
 Audit date: 2026-11-15 · Scope: `../frontend` (ASP.NET Web Forms Web Site, .NET Framework 4.8) · Standard: `CLAUDE.md` (architectural constitution) + `CRITICAL_FIXES_TRACKER.md`.
 Prior work: when this list was written, `ARCHITECTURE_AND_CODE_AUDIT.md` was not in this folder, so every item below was re-verified against the code; the report is now present and uses the same IDs. IDs already referenced in `CLAUDE.md` keep their `FE-*` number; findings not referenced there are marked **NEW**.
@@ -385,6 +385,7 @@ Backend counterpart: `../backend/TaskList.md` **SVY-01…SVY-05** (phase 1) and 
 - [x] **[FE-SVY-03]** Settings: follow-up assignee is now a real staff `<select>` (`/User/GetAllUsers`) and saves `followupAssigneeUserId`; client check now also requires `{SurveyLink}` in the reminder text. Version history loads on demand (`GET /SurveyTemplate/GetVersions`). Demo-only controls (invitation tables, «تست گردش‌کار», invitation counts) are hidden in live mode.
 - [x] **[FE-SVY-04]** Pages `Survey{Dashboard,Guide,Reports,Responses,Rules,Settings,Templates}.aspx` load `survey-api.js`; cache bust `survey-*.js?v=3`. `node --check` passes on both scripts.
 - [x] Pages not yet backed by an API (`SurveyDashboard`, `SurveyResponses`, `SurveyReports`) keep the «اتصال API انجام نشده» placeholder — live mode blocks their actions instead of showing demo data.
+- [x] **[FE-SVY-V6-VAL]** Rule modal («تعریف قانون نظرسنجی»): inline per-field validation (name trimmed/≤100, status, project types, published template of that status, delay integer 0–720, receiver, mode) with `aria-invalid`, error text under each field, focus on the first invalid field, errors clear on edit; overlap conflict shown under the status field. Same pattern added to the template modal (name, status, per-question text/options/overall) and the settings page (expiry, reminder/follow-up hours, assignee, track type, both SMS texts with `{SurveyLink}`, ≤500). Not browser-verified.
 - [ ] **[FE-SVY-05]** Browser verification against a local `Studio.Api` with migrations `AddSurveyConfiguration` + `AddSurveyPages` applied, as Admin and Secretary (Secretary must get 403 on Settings save): create template → edit draft → publish → history → create rule → save settings. **Not done — no browser/DB run in this session.**
 - [ ] **[FE-SVY-06]** Grant the new survey pages to roles (permissions screen) so the menu entries appear; `aspnet_compiler` check not run (only `.aspx` script tags changed).
 
@@ -453,3 +454,57 @@ The page was a finished UI that ran on **no data** (`window.StudioReportsAPI` di
 ## [PERF] Photo / video / album preparation boards (2026-12-09)
 
 - [x] **[FE-PERF-01]** See `CRITICAL_FIXES_TRACKER.md` (backend **PERF-BRD-01**). Checked in headless Edge with a stubbed API: load, sort, page size, card move, double reload, old API. **Not done:** check in a real session, including drag and checklist, and the phone move dialog.
+
+## [FEATURE] Finance V3 — per-entity financial status (2026-12-09)
+
+- [x] **[FE-FIN-V3-01]** `assets/js/studio-v3/studio-finance-v3.js` + `assets/css/studio-v3/studio-finance-v3.css` (as described in `finan-dev-doc/TASKLIST-ENTRY.md`): payment modal «بابت» and excess rule, invoice credits, kanban project balance, project «مالی» status, customer finance modal. Backend counterpart **FIN-V3-01** now provides every route and field the module calls (checked against the module; no frontend change was needed). **Not done:** `aspnet_compiler` check and a browser check against a local Studio.Api (payment with excess, cheque batch, payment link, invoice with credits, void, refund).
+
+## [FEATURE] Execution team V2 (2026-12-13)
+
+- [x] **[FE-TR-V2-01]** Backend phase 1 for the pages of commit `0221707` exists (backend **TR-V2-01**); no page or script change was needed.
+  `aspnet_compiler` passes. **Not done:** browser check against the real API (project form, booking modal, status change on desktop and
+  phone, BasicData / Personnel / Settings, performance report). Commission pages open empty until backend **TR-V2-02**.
+
+## [FEATURE] Project invoices in the contract (2026-12-16)
+
+- [x] **[FE-CTR-INV-01]** Editor change of commit `b45c7cd` (service-table mapping, invoice placement) has its backend (see `../backend/TaskList.md`); no page or script change was needed. `Constants.Version` bumped to `2026.12.16.1` because that commit changed JS/CSS without it. `aspnet_compiler` passes. **Not done:** browser check against a local Studio.Api (upload a contract with a service table, map columns, save, reopen, print PDF and Word).
+
+
+## [FEATURE] Refunds on the Payments Management page (2026-12-17)
+
+- [x] **[FE-PAY-REF-01]** `FactorPaids.aspx`: filter «نوع تراکنش» (همه / دریافت از مشتری / عودت وجه به مشتری, default «همه»; the old list showed receipts only), type column with badge and arrow, signed green/red amount, mark on voided and reversal rows, server totals (received / refunded / net) for all filtered rows, refund details and delete text, type and status in Excel, «نوع پرداخت» renamed to «روش پرداخت». Actions column widened so three buttons fit. `Constants.Version` = `2026.12.17.1`. Needs backend `Pay/GetPayments?type=` (see `../backend/TaskList.md`).
+  Tested: `aspnet_compiler` passes; the real page script in headless Edge with a **stubbed API** (default, type filter, chips, paging URL, clear all, page export, delete confirm, refund dialog, old-API response shows «—»); screenshots at desktop and narrow width.
+  **Not done:** browser check against a local Studio.Api with a real login; «all results» export; date and customer pickers in the browser.
+  Notes: the page has no project filter, column sorting or print action, so none was added. Refunds have no payment method, so choosing one hides them.
+
+## [FEATURE] Contract output is a Word file only (2026-12-17)
+
+- [x] **[FE-CTR-DOCX-01]** The contract modal (`studio-contract-print.js`) has one action, «دانلود فایل Word قرارداد» (`#sctPrintDocx`); the PDF button (`#sctPrintPdf`) and the preview tab are gone, also in the template editor's preview. Empty or failed files show a Persian error. Labels on `AddEditProject.aspx`, `Settings.aspx` and `ContractTemplateEditor.aspx` updated, with a help section on editing the file and saving PDF from Word. `Constants.Version` = `2026.12.17.2`. Backend: `../backend/TaskList.md` (CTR-DOCX-01); deploy the backend first.
+  - Tested: `aspnet_compiler` passes; headless Edge with a stubbed API (success, server failure, HTTP 500, empty file: one button, no new tab, server file name, Persian errors). **Not done:** real login against a deployed API. The template editor preview was also run with a stubbed API (sends `docx`, saves the server file name, no tab).
+
+## [FEATURE] Invoice print template from an image (2026-12-17)
+
+- [x] **[FE-INV-TPL-01]** New `InvoiceTemplateEditor.aspx` (+ `assets/js/studio-v3/invoice-template-editor-v1.js`, `assets/css/studio-v3/invoice-template-editor.css`), linked from `Settings.aspx` «قالب فاکتور»; intro, four steps and Persian help panel. Shared renderer and print button `assets/js/components/studio-invoice-template.js`, used by `ManageInvoice.aspx` and by a new print button on each invoice in `AddEditProject.aspx`: with a template it offers PDF / PNG / print, without one it opens `r.aspx` as before. `Constants.Version` = `2026.12.17.3`. Backend: `../backend/TaskList.md` (INV-TPL-01); deploy the backend first.
+  - «حذف قالب» in the editor removes the template and restores the standard print (asks first). `Constants.Version` = `2026.12.17.4`. Checked in headless Edge with the stubbed API.
+  - Persian help: the drawer in the editor, and one step each for ManageInvoice and AddEditProject in `mahya-page-guides.js`.
+  - Output is drawn on a canvas at 300 dpi (PDF = one image per page). Extra items continue on new pages; the money fields print on the last page only. The customer's SMS link still shows the standard invoice page.
+  - Tested: `aspnet_compiler` passes; headless Edge with a **stubbed API** (upload, drag fields, move, draw table, save, two-page print, PDF structure, no-template fallback, load failure).
+  - **Not done:** browser check against a local Studio.Api with a real login; the print buttons inside the real ManageInvoice and AddEditProject pages; the Settings entry; a real studio design and logo; phone/touch; paper print.
+- [x] **[FE-INV-TPL-02]** Persian text on the editor was mojibake: the new files had no UTF-8 BOM, so the CI compile (Windows-1252 default) misread `InvoiceTemplateEditor.aspx`. BOM added to the .aspx/.js/.css files, `charset="utf-8"` on the editor's script tags, `Constants.Version` = `2026.12.17.5`. Checked in IIS Express with `fileEncoding=windows-1252`: all 672 Persian words in the page body match the source. **Not done:** check on stage.
+
+
+## [FEATURE] In-app help system — tutorials, guided tours, admin editor (planned 2026-12-19, Phase 1 inventory done)
+
+Plan and open questions: `docs/help/HELP-INVENTORY.md`. Nothing below is started; Phase 2 waits for the owner's answers (section 7 of the inventory).
+
+- [x] **[FE-HELP-01]** Phase 1 inventory of all 63 `.aspx` pages (`docs/help/HELP-INVENTORY.md`, `docs/help/api-authorization-map.txt`). Not done: per-button behavior descriptions (Phase 1b, done page by page with each tutorial).
+- [x] **[FE-HELP-02]** `assets/js/components/studio-help.js` + `assets/css/components/studio-help.css`: drawer, tour (spotlight/tooltip/progress), "show me", search, `?help=` deep links, F1 / `?`, focus trap, Esc, localStorage completion + first-visit hint. Reuse the existing `#mahyaPageHelp` button; reads tutorials from the API (sessionStorage cache), shows an error, never invented content. UTF-8 BOM, bump `Constants.Version`. — DONE 2026-12-19: engine + CSS, wired in MasPage.Master/mahya-workspace.js; verified in Chrome with a mocked API.
+- [x] **[FE-HELP-03]** Tour targets: `data-help-target` attributes on the 50 `MasPage.Master` pages (and in the JS modules of the shell pages Alert/Survey/Loyalty/Commission/CustomerBalances/CustomerProfile). `data-help` is already used by the two template editors (decision Q2). **Done 2026-12-19:** `data-help-target` added to the pages and JS modules; `tools/help/check-help-targets.js` (static, runs in deploy.yml) and `tools/help/render-check.js` (Playwright + IIS Express + mocked API) verify every tour target: 215 checked, 0 broken, 198 rendered, the rest are marked `dyn` (appear only after data loads). Script-built buttons that get their attribute from a computed name are declared with a `/* help-targets: … */` comment in the script.
+- [x] **[FE-HELP-04]** `Help.aspx` Help Center (TOC by workflow, search, getting-started path). — DONE 2026-12-19: Help.aspx + help-center-v3.js (menu entry «مرکز راهنما»).
+- [x] **[FE-HELP-05]** Admin page «مدیریت آموزش‌ها» (page list + status, editor, tour steps, image upload + callouts, live preview, draft/publish, version history/restore, export/import). Placement depends on Q3 (platform `Panels/Admin/` vs studio Admin menu). — DONE 2026-12-19: Panels/Admin/HelpAdmin.aspx + TenantCRM/help-admin.js/.css, nav link on all admin pages. Not yet exercised against a live API.
+- [x] **[FE-HELP-06]** Tutorials in Persian for every in-scope page (seed JSON in `assets/help/`), screenshots (Playwright, needs Node), `docs/help/README-FA.md`. **Done 2026-12-19:** 59 pages authored in `tools/help/author/*.js` (built by `build-authored.js` into `assets/help/*.json` + `_seed-import.json`). Tutorials were written from the code and need an owner review. Screenshots: page captures with the mocked API are in `docs/help/screenshots` (reference only, NOT uploaded as tutorial images) - upload real annotated images through the admin editor.
+- [x] **[FE-HELP-07]** Selector check script (static for markup pages, Playwright for JS-rendered pages) + optional `deploy.yml` step (needs approval). — DONE 2026-12-19 (static scan only; Playwright pass for JS-rendered pages still to do): tools/help/check-help-targets.js + deploy.yml step.
+- [x] **[FE-HELP-08]** Migrate the 38 guides in `mahya-page-guides.js` (and link the 5 `Guide/*.html`) into seed content; retire the old modal once every page has a tutorial. — PARTLY: 38 guides converted to assets/help/*.json (tools/help/migrate-old-guides.js); old modal bypassed when StudioHelp loaded; mahya-page-guides.js kept until tutorials are expanded.
+- [x] **[FE-HELP-09]** Deploy-ready zip + list of changed files. **Done 2026-12-19:** see the final summary / `help-system-deploy.zip`.
+
+- [ ] **[FE-DEAD-REFUND]** Review/remove legacy refund UI (owner: unused, not to be documented in tutorials): `#stFinCustomerModal` refund section, FactorPaids «عودت وجه» display, calls to `Finance/RefundCredit`. Do not delete without a separate review.

@@ -1,0 +1,76 @@
+/*
+ * «امنیت حساب» on PersonnelProfile.aspx, drawn like «پرونده من» next to it (values from personnel-profile-v1.css).
+ * Everything is scoped by id: the tf-* and acu-* classes are shared with Login.aspx and Personnel.aspx.
+ * .is-split is set while the account tabs are on; without it only the two-factor card shows, under the profile.
+ */
+#profileTabs{max-width:1550px;margin:0 auto;padding:0 8px}
+#profileTabs button[aria-selected="true"]{color:#2864df;border-bottom-color:#2864df}
+
+#securityPanel{direction:rtl;text-align:right;color:#192943;font-size:13px;line-height:1.85;max-width:1550px;margin:auto;min-width:0}
+#securityPanel *{box-sizing:border-box}
+#securityPanel.is-split{padding:20px 8px 40px}
+#securityPanel:not(.is-split){padding:0 8px}
+#securityPanel h1{font-size:25px;font-weight:800;margin:0;color:#192943}
+#securityPanel h2{font-size:17px;font-weight:800;margin:0;color:#192943}
+#securityPanel p{margin:0}
+#securityPanel .acs-muted{color:#6c7d94;font-size:12px}
+#securityPanel svg{width:19px;height:19px;flex:none}
+
+/* Cards */
+#securityPanel .acs-card,#securityPanel .tf-card{background:#fff;border:1px solid #e1e8f2;border-radius:15px;padding:18px;margin:0;min-width:0;box-shadow:0 4px 16px #223a6410}
+#securityPanel .acs-header{display:flex;align-items:center;gap:12px;border-top:4px solid #2864df;margin:14px 0}
+#securityPanel .acs-avatar{width:62px;height:62px;border-radius:18px;background:#eaf1ff;color:#2864df;display:grid;place-items:center;flex:none}
+#securityPanel .acs-avatar svg{width:30px;height:30px}
+#securityPanel .acs-card-head{margin-bottom:15px;padding-bottom:12px;border-bottom:1px solid #e8edf5}
+
+/* Side menu and content */
+#securityPanel.is-split .acs-layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:17px;align-items:start}
+#securityPanel.is-split .tf-card:not(.is-current){display:none}
+#securityPanel .acs-nav{display:grid;gap:3px;padding:10px}
+#securityPanel .acs-nav button{display:flex;align-items:center;gap:9px;background:transparent;border:0;border-radius:9px;padding:10px 12px;text-align:right;color:#51657f;font:inherit;font-weight:650}
+#securityPanel .acs-nav button[aria-current="page"]{background:#eaf1ff;color:#2459c6}
+
+/* Forms and buttons */
+#securityPanel .tf-body{max-width:460px;gap:12px}
+#securityPanel .tf-field label{font-size:12px;font-weight:700;margin-bottom:4px}
+#securityPanel .tf-field input{width:100%;height:auto;min-height:40px;padding:9px 10px;border:1px solid #d9e3f0;border-radius:8px;background:#fff;color:#223a5a;font:inherit}
+#securityPanel .tf-field input[dir=ltr]{font-size:16px}
+#securityPanel .tf-text{color:#6c7d94;font-size:12px}
+#securityPanel .tf-strong{color:#192943}
+#securityPanel .tf-btn{min-height:40px;border:1px solid #dce5f3;border-radius:9px;background:#fff;color:#33537e;font-weight:700;padding:8px 13px}
+#securityPanel .tf-btn:hover{background:#f4f7fc}
+#securityPanel .tf-primary{background:#2864df;border-color:#2864df;color:#fff}
+#securityPanel .tf-primary:hover{background:#2157c4}
+#securityPanel .tf-danger{color:#b9384e}
+#securityPanel .tf-danger:hover{background:#fff0f2;border-color:#ffd7df}
+#securityPanel form>.tf-primary{align-self:flex-start}
+#securityPanel :is(button,input):focus-visible{outline:3px solid #87b0ff;outline-offset:2px}
+#securityPanel .tf-key{background:#eff5ff;color:#355887;border:1px solid #dbe7fd;border-radius:10px}
+#securityPanel .tf-codes{background:#f6f8fc;border-radius:9px}
+#securityPanel .ap-rules{background:#f6f8fc;border-radius:9px;padding:10px 12px;color:#6c7d94}
+#securityPanel .ap-rule.is-met{color:#168264}
+#securityPanel .ap-rule.is-met::before{background:#168264}
+
+/* Device and sign-in rows */
+#securityPanel .acu-row{padding:12px 0;border-bottom:1px solid #e8edf5;gap:12px}
+#securityPanel .acu-row:first-child{padding-top:0}
+#securityPanel .acu-row:last-child{border-bottom:0}
+#securityPanel .acu-info{font-size:13px}
+#securityPanel .acu-meta{font-size:12px;color:#6c7d94}
+#securityPanel .acu-badge{border-radius:7px;padding:3px 9px;font-size:11px;font-weight:400}
+#securityPanel .acu-badge.is-ok{background:#e8f7ef;color:#168264}
+#securityPanel .acu-badge.is-bad{background:#fff0f2;color:#b9384e}
+
+/* Last, and important: the display rules above must not bring back anything the scripts hide. */
+#securityPanel[hidden],#securityPanel [hidden]{display:none!important}
+
+@media(max-width:1000px){#securityPanel.is-split .acs-layout{grid-template-columns:180px minmax(0,1fr)}}
+@media(max-width:760px){
+#securityPanel.is-split{padding:10px 5px 25px}
+#securityPanel h1{font-size:21px}
+#securityPanel.is-split .acs-layout{display:block}
+#securityPanel .acs-nav{display:flex;overflow:auto;white-space:nowrap;margin-bottom:12px;gap:4px}
+#securityPanel .acs-nav button{flex:none;padding:9px}
+#securityPanel .acs-card,#securityPanel .tf-card{padding:13px}
+#securityPanel .acs-avatar{width:48px;height:48px}
+}

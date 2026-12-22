@@ -1,0 +1,67 @@
+/* In-app "system is updating" overlay (assets/js/studio-v3/studio-maintenance-v1.js).
+   Drawn like «امنیت حساب» on PersonnelProfile.aspx (account-center-v3.css + two-factor-enroll-v3.css): white card, #2864df,
+   the same rise / wave / pop / draw animations. app_offline_folder/app_offline.htm is the self-contained copy of this look.
+   Light only: transform/opacity animations, no blur, no backdrop-filter. Animations run only while the overlay is open.
+   Dark colours are set here by hand (the file is excluded from tools/build-dark-theme.js). */
+.stm-root{--stm-bg:rgba(245,247,251,.97);--stm-surface:#fff;--stm-border:#e1e8f2;--stm-line:#e8edf5;--stm-ink:#192943;--stm-muted:#6c7d94;
+  --stm-pri:#2864df;--stm-pri-hover:#2157c4;--stm-soft:#eaf1ff;--stm-ok:#168264;--stm-ok-soft:#e8f7ef;--stm-warn:#8a5a07;--stm-warn-soft:#fdf3e1;--stm-shadow:0 4px 16px #223a6410;
+  position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:16px;
+  font-family:inherit;font-size:13px;line-height:1.85;color:var(--stm-ink);direction:rtl;text-align:right;background:var(--stm-bg);
+  opacity:0;visibility:hidden;transition:opacity .3s ease-out,visibility .3s ease-out}
+html[data-theme="dark"] .stm-root{--stm-bg:rgba(17,20,29,.97);--stm-surface:#202532;--stm-border:#2c3542;--stm-line:#2a323f;--stm-ink:#d2d7df;--stm-muted:#afb8c5;
+  --stm-pri:#7399e7;--stm-pri-hover:#8aabec;--stm-soft:#0d182d;--stm-ok:#4fd6a8;--stm-ok-soft:#12241c;--stm-warn:#e8b04f;--stm-warn-soft:#2a2112;--stm-shadow:0 4px 16px rgba(0,0,0,.18)}
+.stm-root.is-open{opacity:1;visibility:visible}
+.stm-root *{box-sizing:border-box}
+.stm-card{position:relative;width:100%;max-width:420px;padding:28px 22px 18px;text-align:center;background:var(--stm-surface);border:1px solid var(--stm-border);
+  border-top:4px solid var(--stm-pri);border-radius:15px;box-shadow:var(--stm-shadow);outline:0}
+
+/* Icon with the two waves of the two-factor invitation */
+.stm-art{position:relative;display:grid;place-items:center;width:104px;height:104px;margin:0 auto 14px;color:var(--stm-pri)}
+.stm-icon{position:relative;display:grid;place-items:center;width:62px;height:62px;border-radius:18px;background:var(--stm-soft)}
+.stm-icon svg{width:30px;height:30px}
+.stm-wave{position:absolute;inset:0;border-radius:50%;border:2px solid var(--stm-pri);opacity:0}
+.stm-title{margin:0;font-size:17px;font-weight:800;color:var(--stm-ink)}
+.stm-sub{margin:6px auto 0;max-width:36ch;font-size:12px;color:var(--stm-muted)}
+
+/* Indeterminate bar: one transform animation */
+.stm-bar{position:relative;height:4px;margin:20px 0 0;border-radius:99px;background:var(--stm-soft);overflow:hidden}
+.stm-bar i{position:absolute;top:0;bottom:0;right:0;width:35%;border-radius:99px;background:var(--stm-pri)}
+
+.stm-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:16px;padding-top:12px;border-top:1px solid var(--stm-line);font-size:12px;color:var(--stm-muted)}
+.stm-pill{display:inline-flex;align-items:center;gap:7px}
+.stm-pill b{font-weight:700;color:var(--stm-ink);font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+.stm-actions{display:flex;gap:8px}
+.stm-btn{min-height:40px;padding:8px 13px;border:1px solid var(--stm-pri);border-radius:9px;background:var(--stm-pri);color:#fff;font:inherit;font-size:12px;font-weight:700;cursor:pointer;transition:background-color .15s}
+.stm-btn:hover{background:var(--stm-pri-hover)}
+.stm-btn.is-ghost{border-color:var(--stm-border);background:var(--stm-surface);color:var(--stm-muted)}
+.stm-btn.is-ghost:hover{background:var(--stm-soft)}
+html[data-theme="dark"] .stm-btn:not(.is-ghost){color:#11141d}
+.stm-btn:focus-visible{outline:3px solid #87b0ff;outline-offset:2px}
+
+/* Done state: green badge pops, check draws (the two-factor success state) */
+.stm-ok{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;border-radius:15px;background:var(--stm-surface);
+  font-size:15px;font-weight:800;color:var(--stm-ink);opacity:0;visibility:hidden;transition:opacity .3s ease-out,visibility .3s ease-out}
+.stm-ok-badge{display:grid;place-items:center;width:76px;height:76px;border-radius:50%;background:var(--stm-ok-soft);color:var(--stm-ok)}
+.stm-ok svg{width:38px;height:38px}
+.stm-ok path{stroke-dasharray:1;stroke-dashoffset:1}
+.is-done .stm-ok{opacity:1;visibility:visible}
+
+/* Animations (only while open) */
+.is-open .stm-card>:not(.stm-ok){animation:stm-rise .45s ease-out both}
+.is-open .stm-card>:nth-child(2){animation-delay:.08s}
+.is-open .stm-card>:nth-child(3){animation-delay:.16s}
+.is-open .stm-card>:nth-child(4){animation-delay:.24s}
+.is-open .stm-card>:nth-child(5){animation-delay:.32s}
+.is-open .stm-wave{animation:stm-wave 2.8s .6s ease-out infinite}
+.is-open .stm-wave+.stm-wave{animation-delay:2s}
+.is-open .stm-bar i{animation:stm-slide 1.6s ease-in-out infinite}
+.is-done .stm-ok-badge{animation:stm-pop .5s cubic-bezier(.2,1.6,.4,1) both}
+.is-done .stm-ok path{animation:stm-draw .6s .35s ease-out both}
+@keyframes stm-rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes stm-wave{0%{opacity:.45;transform:scale(.7)}100%{opacity:0;transform:scale(1.4)}}
+@keyframes stm-slide{from{transform:translateX(100%)}to{transform:translateX(-290%)}}
+@keyframes stm-pop{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:scale(1)}}
+@keyframes stm-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+
+@media(max-width:420px){.stm-card{padding:22px 14px 14px}.stm-foot{justify-content:center}}
+@media(prefers-reduced-motion:reduce){.stm-root,.stm-root *{animation:none!important;transition:none!important}.stm-bar i{right:32%}.stm-ok path{stroke-dashoffset:0}}

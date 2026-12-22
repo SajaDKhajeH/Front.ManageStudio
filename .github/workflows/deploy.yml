@@ -18,6 +18,12 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v3
 
+      # Help tutorials: every tour target in assets/help/*.json must exist as data-help-target in the page (see docs/help/README-FA.md).
+      - name: Check help tour targets
+        shell: pwsh
+        run: |
+          node tools/help/check-help-targets.js --no-write
+
       - name: Prepare publish folder
         run: mkdir "${{ github.workspace }}\publish"
 
@@ -49,6 +55,31 @@ jobs:
           Write-Host "📦 Publish folder path: ${{ github.workspace }}\publish"
           Get-ChildItem "${{ github.workspace }}\publish" -Recurse | Select-Object -ExpandProperty FullName
 
+      # Help seed (all tutorials as one JSON, imported through HelpAdmin): it is only needed on stage, where the platform admin
+      # imports it. Production (main) and demo get their tutorials by exporting from stage and importing, never from this file.
+      - name: Remove help seed file (stage only keeps it)
+        if: github.ref_name != 'stage'
+        shell: pwsh
+        run: |
+          $seed = "${{ github.workspace }}\publish\assets\help\_seed-import.json"
+          if (Test-Path $seed) { Remove-Item $seed -Force; Write-Host "removed $seed" }
+
+      # Maintenance screen: app_offline.htm (self-contained, see app_offline_folder/) makes IIS answer every request with the
+      # "system is updating" page (HTTP 503) while files are replaced; the page polls and reloads itself when the site is back.
+      # Own state-name: with the shared default state this step would "sync" the server to a folder holding only app_offline.htm.
+      - name: Take site offline (maintenance page)
+        continue-on-error: true   # the maintenance page is a nicety: a flaky FTP upload here must never block the real deploy
+        uses: SamKirkland/FTP-Deploy-Action@4.3.3
+        with:
+          server:   ${{ vars.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftp
+          timeout: 600000
+          local-dir: ./app_offline_folder/
+          server-dir: /
+          state-name: .ftp-deploy-offline-state.json
+
       - name: Deploy via FTP (with excludes)
         uses: SamKirkland/FTP-Deploy-Action@4.3.3
         with:
@@ -62,6 +93,11 @@ jobs:
           server-dir: /
           exclude: |
             .github/**
+            app_offline_folder/**
+            empty/**
+            tools/**
+            docs/**
+            app_offline.htm
             .gitignore
             vwd.webinfo
             website.publishproj
@@ -96,6 +132,23 @@ jobs:
             bin/System.Web.Http.*
             bin/System.Web.Http.WebHost.dll
             bin/WebGrease.dll
+
+      - name: Bring site back online
+        if: always()
+        continue-on-error: true   # never leave the maintenance page up after a failed deploy
+        uses: SamKirkland/FTP-Deploy-Action@4.3.3
+        with:
+          server:   ${{ vars.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftp
+          timeout: 600000
+          local-dir: ./empty/
+          server-dir: /
+          # Same state as "Take site offline": app_offline.htm is in that state and not in ./empty, so it is removed.
+          state-name: .ftp-deploy-offline-state.json
+          exclude: |
+            e.txt
 
       # FE-CRIT-01: Files/** is excluded above (tenant uploads live there on the server), but Files/web.config — which
       # stops anything under Files/ from executing — must always be present. Upload exactly that one file.

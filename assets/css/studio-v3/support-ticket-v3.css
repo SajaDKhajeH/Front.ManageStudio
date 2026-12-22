@@ -1,0 +1,18 @@
+﻿.sp-dialog { width: min(560px, calc(100vw - 24px)); max-height: calc(100vh - 24px); padding: 0; border: 0; border-radius: 16px; background: #fff; color: #1b2c4d; box-shadow: 0 20px 60px rgba(27, 49, 88, .25); }
+.sp-dialog::backdrop { background: rgba(15, 23, 42, .45); }
+.sp-form { display: flex; flex-direction: column; gap: 12px; padding: 20px; font-family: inherit; }
+.sp-form h2 { margin: 0; font-size: 16px; font-weight: 800; }
+.sp-field { display: flex; flex-direction: column; gap: 6px; margin: 0; font-size: 11px; font-weight: 750; }
+.sp-field textarea, .sp-field select, .sp-field input { width: 100%; border: 1px solid #dce5f3; border-radius: 9px; padding: 9px 11px; font: inherit; font-size: 12px; font-weight: 400; color: #1b2c4d; background: #fff; }
+.sp-field textarea:focus, .sp-field select:focus, .sp-field input:focus { outline: 0; border-color: #6878e9; box-shadow: 0 0 0 3px #455bdd14; }
+.sp-files { list-style: none; margin: 0; padding: 0; font-size: 11px; }
+.sp-files li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 0; }
+.sp-files span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sp-note { margin: 0; font-size: 10px; line-height: 1.9; color: #8290aa; }
+.sp-error { border-radius: 9px; padding: 8px 12px; font-size: 12px; background: #fdecef; color: #b3261e; }
+.sp-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.sp-btn { min-height: 40px; border: 1px solid #dce5f3; border-radius: 9px; padding: 0 16px; background: #fff; color: #1b2c4d; font: inherit; font-size: 12px; font-weight: 800; }
+.sp-btn.primary { border-color: #465bdd; background: #465bdd; color: #fff; }
+.sp-btn:disabled { opacity: .6; }
+.sp-mine { margin-inline-end: auto; align-self: center; font-size: 12px; font-weight: 800; color: #465bdd; }
+.sp-offer { display: block; margin-top: 8px; min-height: 34px; }

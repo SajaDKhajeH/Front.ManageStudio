@@ -124,3 +124,74 @@ switched off in Settings (display only, data is kept). Needs the backend change 
 the cards it shows (`assets/js/studio-v3/process-board-paging.js`, needs the backend change of the same date, works without it as
 before). Also fixed: a page-local `escapeHtml` threw on numeric ids, leaving the creator / retoucher / editor filters empty; double
 "apply filter" could duplicate cards; search text is now URL-encoded.
+
+## Customer profile, phase 1 (2026-12-13)
+`CustomerProfile.aspx` wired up; the customer name links to it in the family, project, invoice and tracking lists when the API sends
+`canViewCustomerProfile` (needs the backend of the same date; without it the lists look as before). "Edit customer" on the profile
+reuses the master family form (`studio-v3/customer-profile-actions.js`, event `studio:family:saved`). Phase 2: booking, refund,
+follow-up and SMS buttons, links on the other pages.
+
+## Staff password rules (2026-12-14, SEC-A08)
+The change-password dialog (`MasPage.Master`) asks for the current password and sends `currentPassword` (an older API ignores it). `Personnel.aspx` allows up to 64 characters (was 10); tenant staff passwords need at least 8. After deploying, turn on `Authentication:Passwords:RequireCurrentPassword` on the API. Verified: `aspnet_compiler` only, not exercised in a browser.
+
+## Login captcha (2026-12-14, AUTH 0-3)
+`Login.aspx` shows a captcha when the API answers `captchaRequired` and sends `captchaId` / `captchaCode` (an older API never asks). `LoginAuditLogs` knows the `Throttled` outcome. After deploying, set `Authentication:LoginThrottle:Enforce=true` on the API. Verified: `aspnet_compiler` and a script syntax check, not exercised in a browser.
+
+## Staff sessions (2026-12-14, AUTH 1)
+`assets/js/studio-v3/auth-session-v3.js` (`StudioAuth`): stores the session, refreshes before expiry and once on a 401, one refresh
+across tabs (`navigator.locks`; without it the API's 30 s grace), only while someone is using the browser, sign-out on the server.
+`ajaxAuthCall` and the two designer upload pages go through it; `studio-storage.js` keeps a `login` entry that has a refresh token.
+`Login.aspx`: "remember me" (shown only when `Session/Options` says sessions are on) and role choice with the login ticket. With an
+older API, or the flag off, the token is used as before. FE-HIGH-01 still matters: an XSS can read the refresh token.
+Verified: `aspnet_compiler`, and the two JS files run in Node against a local API. **Not tested in a browser.**
+
+## Two-factor sign-in (2026-12-14, AUTH 2)
+Inert until the backend flag `Authentication:TwoFactor:Enabled` is on. `Login.aspx` code step and forced setup
+(`auth-two-factor-v3.js`), «امنیت حساب» card on `PersonnelProfile.aspx` (`account-security-v3.js`), Admin reset on
+`Personnel.aspx`, platform reset in tenant management. `PersonnelProfile.aspx` got a UTF-8 BOM (its Persian markup was
+read with the system code page). Checked in headless Edge against a local API; not checked with a real authenticator app.
+Seen while testing, not from this change: `custom/authentication/sign-in/general.js` throws on `Login.aspx` (no such form).
+
+## Password recovery and forced change (2026-12-15, AUTH 3)
+`Login.aspx`: a three-step recovery (code countdown, live rules) when `Session/Options` says `passwordRecovery`, and a new-password
+step when `Login` answers `passwordChangeRequired` (`assets/js/studio-v3/auth-password-v3.js`). With an older API or the backend
+flag off, recovery and sign-in behave as before. `LoginAuditLogs.aspx` names the new outcome. `Constants.Version` 2026.12.15.1.
+Verified: `aspnet_compiler`, headless Edge at 1440px and 390px against a local API.
+
+## Account UI (2026-12-15, AUTH 4)
+On only while `Session/Options` says `accountUi`; with an older API or the backend flag off, pages behave as before.
+- `Login.aspx`: inline errors, Caps Lock hint, role cards inside the card, no fixed 2 s delay.
+- Account menu: role switch (`account-ui-v3.js`; role landing pages now in `auth-landing-v3.js`).
+- Session: warning five minutes before the end; an ended session opens `Login.aspx?reauth=1` over the page instead of
+  leaving it. A refusal well before the expected end (signed out elsewhere, deactivated) still leaves the page; a role or
+  account change in another tab blocks the page until reload. **The server's `web.config` must allow same-origin framing** (the committed one does); otherwise only the
+  "new tab" link in that dialog works.
+- `PersonnelProfile.aspx`: «امنیت حساب» tab with password, 2FA, devices and recent sign-ins (`account-center-v3.js`).
+- Not behind the flag: `lang="fa"`, removal of the Metronic metadata and of the failing `general.js` on `Login.aspx`.
+- `Constants.Version` 2026.12.15.2. Verified: `aspnet_compiler`, headless Edge at 390px and 1440px, flag on and off.
+  Not checked: Caps Lock by hand, two-factor and captcha inside the sign-in-again frame.
+
+## Security events in the login report (2026-12-15, AUTH 5)
+`LoginAuditLogs.aspx` gets a «نوع رویداد» filter (sign-ins by default, all, security events, one event), Persian event names and
+the acting person's name. The filter shows only when `LoginAudit/Summary` says `securityEventsAvailable` (flag on, new API), so
+either deploy order works. `Constants.Version` 2026.12.15.3. Verified: `aspnet_compiler`, headless Edge at 1440px and 390px
+with the flag on and off. At 390px the page is 9px wider than the screen because of the shared off-canvas menu, not this page.
+
+## Support impersonation (2026-12-17, `../IMPERSONATION_PLAN.md`)
+- ManageTenants «ورود به‌جای کاربر», `Login.aspx` (`#impersonate=`, platform authenticator code), warning bar
+  `assets/js/studio-v3/impersonation-v3.js`; `Constants.Version` 2026.12.17.9.
+- Needs the backend of the same change (`Tenant/StartImpersonation`, `Session/ExchangeImpersonation`, `Session/EndImpersonation`).
+
+## Customer error reports, phase 1 (2026-12-17, `../ERROR_REPORTING_PLAN.md`)
+- Header button «گزارش خطا» and form (`assets/js/studio-v3/support-ticket-v3.js`), recent-error buffer
+  (`error-capture-v3.js`, fed by a `studio:api-error` event from `ajaxAuthCall`), platform page `Panels/Admin/SupportTickets.aspx`.
+  `Constants.Version` 2026.12.17.10.
+- Deliberate deviation: the form posts through `StudioAuth.ajax`, not `ajaxAuthCall`, which JSON-encodes bodies and cannot send
+  `FormData`.
+- Deploy the backend first; the button stays hidden until `SupportTicket/Config` says the feature is on.
+
+## Customer error reports, phase 2 (2026-12-17, `../ERROR_REPORTING_PLAN.md`)
+- `MyReports.aspx` (+ `my-reports-v3.js/.css`), profile-menu link and unread badge; conversation and internal notes on
+  `Panels/Admin/SupportTickets.aspx`; «گزارش این خطا» toast for network failures, 5xx and this site's script errors, at most once a
+  minute (`support-ticket-v3.js`, `window.StudioSupport`). `studio:api-error` now carries `aborted`. `Constants.Version` 2026.12.17.11.
+- Needs the backend of the same change: deploy it first.

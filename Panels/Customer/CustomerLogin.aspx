@@ -7,6 +7,7 @@
     <meta name="theme-color" content="#f5f7fb" />
     <title>ورود مشتری | استودیو</title>
     <link rel="stylesheet" href="../../assets/css/customer/customer-auth.css?v=1" />
+    <link rel="stylesheet" href="../../assets/css/studio-v3/studio-maintenance.css?v=<%=Constants.Version%>" />
 </head>
 <body>
     <main class="auth-shell" id="customerAuth">
@@ -67,6 +68,7 @@
     <script src="../../assets/plugins/global/plugins.bundle.js"></script>
     <script src="../../assets/js/studio-storage.js?v=1"></script>
     <script src="../../assets/js/public-api.js?v=1"></script>
-    <script src="../../assets/js/customer/customer-auth.js?v=2"></script>
+    <script src="../../assets/js/customer/customer-auth.js?v=3"></script>
+    <script src="../../assets/js/studio-v3/studio-maintenance-v1.js?v=<%=Constants.Version%>"></script>
 </body>
 </html>

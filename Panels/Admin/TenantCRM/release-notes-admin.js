@@ -1,4 +1,4 @@
-/* مدیریت تازه‌ها: platform-admin editor. The API enforces who may use it; all API text is set with textContent/value. */
+/* مدیریت به‌روزرسانی‌ها: platform-admin editor. The API enforces who may use it; all API text is set with textContent/value. */
 (function () {
     'use strict';
     var root = document.getElementById('releaseNotesAdminApp');

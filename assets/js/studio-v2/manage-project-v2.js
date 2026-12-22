@@ -76,7 +76,7 @@
       const date=esc(p.creationDate || p.date || '—');
       const invoiceDate=esc(String(p.creationDate || '').replace(/[^0-9/]/g,''));
       const card=document.createElement('div');
-      card.className='project-card'+(isDebt?' debtor':'');
+      card.className='project-card'+((projectFinance(p)?Number(p.projectBalance)>0:isDebt)?' debtor':'');
       card.dataset.id=String(id);
       card.setAttribute('status-id',String(p.statusId || ''));
       card.draggable=true;
@@ -92,6 +92,7 @@
       // Unassigned stages are not shown at all.
       const stage=(label,person,step)=> missing(person) ? '' : '<span class="pmv2-stage">'+esc(label)+': '+esc(person)+(step&&!missing(step)?' · '+esc(step):'')+'</span>';
       const moneyLabel=isDebt?`بدهی ${debt.toLocaleString('fa-IR',{maximumFractionDigits:0})} ${typeof getCurrency==='function'?esc(getCurrency()):''}`:'بدون بدهی ثبت‌شده';
+      const fin=projectFinance(p);
       card.innerHTML=`
         <div class="pmv2-card-top"><span class="pmv2-project-code">#${code}</span><span class="badge pmv2-type-badge ${p.urgent || p.isForce?'bg-light-warning text-warning':'bg-light-primary text-primary'}">${esc(types || 'پروژه')}</span></div>
         <div class="pmv2-card-name">${title}</div>
@@ -101,20 +102,45 @@
         ${appt?`<div class="pmv2-detail"><i class="bi bi-calendar-event"></i> آخرین عکاسی: ${esc(appt)}</div>`:''}
         <div class="pmv2-stages">${stage('روتوش',p.designer,p.designerStep)}${stage('تدوین',p.editor,p.editorStep)}${stage('آلبوم',album,albumStage)}</div>
         ${selectedCount!=null?`<div class="pmv2-detail"><i class="bi bi-images"></i> ${esc(selectedCount)} عکس انتخابی</div>`:''}
-        <div class="pmv2-finance ${isDebt?'debt':'paid'}"><span>${isDebt?'● بدهکار':'● وضعیت مالی'}</span><span>${moneyLabel}</span></div>
+        ${fin?fin.html:`<div class="pmv2-finance ${isDebt?'debt':'paid'}"><span>${isDebt?'● بدهکار':'● وضعیت مالی'}</span><span>${moneyLabel}</span></div>`}
         <div class="pmv2-card-actions">
           <button type="button" onclick="btnEditProjectClicked(${id})"><i class="bi bi-pencil"></i>ویرایش</button>
-          <button type="button" onclick="modalBeianeClicked(${familyId},${id},${debt},${esc(JSON.stringify(String(p.family || '')))})" class="money"><i class="bi bi-wallet2"></i>${isDebt?'پرداخت بدهی':'بیعانه'}</button>
+          <button type="button" onclick="modalBeianeClicked(${familyId},${id},${fin?fin.payPrice:debt},${esc(JSON.stringify(String(p.family || '')))})" class="money"><i class="bi bi-wallet2"></i>${fin?fin.payLabel:(isDebt?'پرداخت بدهی':'بیعانه')}</button>
           <button type="button" data-bs-toggle="modal" data-bs-target="#kt_modal_add_factor" onclick="onModalInvoiceClickedAsync(${id},${familyId},${esc(JSON.stringify(String(p.creationDate || '')))})"><i class="bi bi-receipt"></i>فاکتور</button>
+          ${window.StudioContractPrint?StudioContractPrint.cardButton(p):''}
           <button type="button" onclick="btnDeleteProjectClicked(${id})" class="danger"><i class="bi bi-trash3"></i>حذف</button>
         </div>
         <div class="pmv2-card-minor">ثبت: ${val(p,['creator'])} · ${date} ${val(p,['creationTime'])}</div>`;
+      const profile=window.MahyaCustomerProfileLink;
+      if(profile && p.canViewCustomerProfile===true && p.family){
+        const link=profile.anchor(familyId,p.family,true);
+        link.draggable=false; // the card itself is draggable
+        link.addEventListener('click',e=>e.stopPropagation());
+        card.querySelector('.pmv2-card-name').replaceChildren(link);
+      }
       return card;
     };
   }
+  // Finance V3: the card shows THIS project's balance (projectBalance: >0 remaining, <0 prepayment, 0 settled)
+  // plus a muted line with the customer's total debt (customerDebt). Without these fields the old customer-wide label stays.
+  function projectFinance(p){
+    if(!p || p.projectBalance===undefined || p.projectBalance===null || !Number.isFinite(Number(p.projectBalance))) return null;
+    const bal=Number(p.projectBalance), custDebt=Number(p.customerDebt)||0;
+    const c=typeof getCurrency==='function'?esc(getCurrency()):'';
+    const f=n=>Math.abs(n).toLocaleString('fa-IR',{maximumFractionDigits:0});
+    const cls=bal>0?'debt':(bal<0?'prepay':'paid');
+    const label=bal>0?'● مانده این پروژه':(bal<0?'● پیش‌پرداخت':'● این پروژه');
+    const value=bal>0?`${f(bal)} ${c}`:(bal<0?`${f(bal)} ${c}`:'تسویه');
+    const customer=custDebt>0?`${f(custDebt)} بدهکار`:'بدون بدهی';
+    return {
+      html:`<div class="pmv2-finance ${cls}"><span>${label}</span><span>${value}</span></div><div class="pmv2-finance-customer"><span>کل مشتری</span><span>${customer}</span></div>`,
+      payPrice:bal>0?bal:0,
+      payLabel:bal>0?'دریافت وجه':'بیعانه'
+    };
+  }
   function actions(p){
-    const id=validNumber(p.id),familyId=validNumber(p.familyId),debt=validNumber(p.debtAmount);
-    return `<div class="pmv2-card-actions"><button onclick="btnEditProjectClicked(${id})">ویرایش</button><button class="money" onclick="modalBeianeClicked(${familyId},${id},${debt},${esc(JSON.stringify(String(p.family || '')))})">${p.debt?'بدهی':'بیعانه'}</button><button data-bs-toggle="modal" data-bs-target="#kt_modal_add_factor" onclick="onModalInvoiceClickedAsync(${id},${familyId},${esc(JSON.stringify(String(p.creationDate||'')))})">فاکتور</button><button class="danger" onclick="btnDeleteProjectClicked(${id})">حذف</button></div>`;
+    const id=validNumber(p.id),familyId=validNumber(p.familyId),debt=validNumber(p.debtAmount),fin=projectFinance(p);
+    return `<div class="pmv2-card-actions"><button onclick="btnEditProjectClicked(${id})">ویرایش</button><button class="money" onclick="modalBeianeClicked(${familyId},${id},${fin?fin.payPrice:debt},${esc(JSON.stringify(String(p.family || '')))})">${fin?fin.payLabel:(p.debt?'بدهی':'بیعانه')}</button><button data-bs-toggle="modal" data-bs-target="#kt_modal_add_factor" onclick="onModalInvoiceClickedAsync(${id},${familyId},${esc(JSON.stringify(String(p.creationDate||'')))})">فاکتور</button>${window.StudioContractPrint?StudioContractPrint.cardButton(p,{icon:false}):''}<button class="danger" onclick="btnDeleteProjectClicked(${id})">حذف</button></div>`;
   }
   // Custom list table; listFilteredProjects is the current server page, listTotal the server count.
   if(typeof window.renderListView==='function'){
@@ -133,7 +159,7 @@
         ${rows.length?rows.map(p=>{
           const debt=validNumber(p.debtAmount);const types=typeText(p)||'—';const lastPhoto=appointmentText(p);
           return `<tr><td data-label="پروژه"><strong style="color:#4659d8">#${val(p,['code','id'])}</strong><br><small>${val(p,['creationDate','date'])}</small></td>
-          <td data-label="مشتری"><strong>${val(p,['family'])}</strong><br><small>آقا: ${val(p,['fatherMobile','fatherPhone'])} · خانم: ${val(p,['motherMobile','motherPhone'])}</small></td>
+          <td data-label="مشتری"><strong>${window.MahyaCustomerProfileLink && p.family ? window.MahyaCustomerProfileLink.html(p.familyId,p.family,p.canViewCustomerProfile===true) : val(p,['family'])}</strong><br><small>آقا: ${val(p,['fatherMobile','fatherPhone'])} · خانم: ${val(p,['motherMobile','motherPhone'])}</small></td>
           <td data-label="خدمات">${esc(types)}<br><small>${lastPhoto?('آخرین عکاسی: '+esc(lastPhoto)):(esc(lookupFrom(p,['locationTitle','location','placeTitle'])||'—')+' / '+esc(lookupFrom(p,['hallTitle','hall','salonTitle'])||'—')+' · '+val(p,['date']))}</small></td>
           <td data-label="وضعیت">${val(p,['statusTitle'])}<br><small>روتوش: ${val(p,['designer'])} · تدوین: ${val(p,['editor'])} · آلبوم: ${val(p,['albumDesigner'])}</small></td>
           <td data-label="مالی"><strong style="color:${debt>0?'#c03939':'#168056'}">${debt>0?debt.toLocaleString('fa-IR',{maximumFractionDigits:0})+' بدهی':'بدون بدهی ثبت‌شده'}</strong></td><td>${actions(p)}</td></tr>`;

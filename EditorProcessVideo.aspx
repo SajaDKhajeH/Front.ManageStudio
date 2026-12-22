@@ -138,7 +138,7 @@
                 <div class="ev3-filter-layout">
                     <div class="ev3-field ev3-search-field">
                         <label for="filterInput">جستجو</label>
-                        <input id="filterInput" class="form-control" type="search" autocomplete="off" placeholder="کد پروژه یا عنوان مشتری را وارد کنید" onkeydown="if(event.key==='Enter'){event.preventDefault();reloadPageAsync();}" />
+                        <input id="filterInput" class="form-control" type="search" autocomplete="off" placeholder="کد پروژه یا عنوان مشتری را وارد کنید" onkeydown="if(event.key==='Enter'){event.preventDefault();reloadPageAsync();}"  data-help-target="ev-search"/>
                     </div>
                     <div class="ev3-field ev3-family-field">
                         <label for="videoProcess_familyDisplay">مشتری</label>
@@ -156,17 +156,17 @@
                     </div>
                     <div class="ev3-field ev3-search-actions">
                         <label aria-hidden="true">&nbsp;</label>
-                        <button type="button" id="filterBtn" onclick="reloadPageAsync();" class="ev3-apply">✓ اعمال فیلتر</button>
+                        <button type="button" id="filterBtn" onclick="reloadPageAsync();" class="ev3-apply" data-help-target="ev-apply">✓ اعمال فیلتر</button>
                     </div>
                     <div class="ev3-field ev3-filter-optional">
                         <label for="filter_Causer">ثبت‌کننده</label><select id="filter_Causer" class="form-select"><option value="">همه ثبت‌کنندگان</option></select>
                     </div>
                     <div class="ev3-field ev3-filter-optional ev3-editor-wrapper">
-                        <label for="filter_Editor">تدوینگر</label><select id="filter_Editor" class="form-select"><option value="">همه تدوینگرها</option></select>
+                        <label for="filter_Editor">تدوینگر</label><select id="filter_Editor" class="form-select" data-help-target="ev-editor"><option value="">همه تدوینگرها</option></select>
                     </div>
                     <div class="ev3-field ev3-filter-optional">
                         <label for="filter_DayPastFromLastStep">روزهای سپری‌شده در مرحله فعلی</label>
-                        <input type="number" min="0" step="1" id="filter_DayPastFromLastStep" class="form-control" placeholder="مثلاً ۵ روز" />
+                        <input type="number" min="0" step="1" id="filter_DayPastFromLastStep" class="form-control" placeholder="مثلاً ۵ روز"  data-help-target="ev-days"/>
                     </div>
                     <div class="ev3-field ev3-filter-optional">
                         <label>وضعیت پروژه</label>
@@ -174,7 +174,7 @@
                     </div>
                     <div class="ev3-field ev3-filter-optional">
                         <label>زمان تحویل</label>
-                        <div class="ev3-checkrow"><span>تاریخ تحویل فیلم گذشته</span><input id="ev3-only-overdue" type="checkbox" aria-label="فقط پروژه‌هایی که تاریخ تحویل فیلم آنها گذشته" /></div>
+                        <div class="ev3-checkrow"><span>تاریخ تحویل فیلم گذشته</span><input id="ev3-only-overdue" type="checkbox" aria-label="فقط پروژه‌هایی که تاریخ تحویل فیلم آنها گذشته"  data-help-target="ev-overdue"/></div>
                     </div>
                 </div>
                 <p class="ev3-hint">مرتب‌سازی و تعداد نمایش هر مرحله مستقل است. سرستون هر مرحله ثابت است؛ جابه‌جایی پروژه‌ها تابع دسترسی‌های فعلی کاربر است.</p>
@@ -1352,5 +1352,5 @@
     <script src="assets/js/studio-v3/process-family-filter-v4.js?v=4"></script>
     <script src="assets/js/studio-v3/process-board-paging.js?v=1"></script>
     <script src="assets/js/studio-v3/editor-process-video-v3.js?v=4.2"></script>
-    <script src="assets/js/studio-v3/mahya-kanban-mobile.js?v=1.0" charset="utf-8"></script>
+    <script src="assets/js/studio-v3/mahya-kanban-mobile.js?v=<%=Constants.Version%>" charset="utf-8"></script>
 </asp:Content>

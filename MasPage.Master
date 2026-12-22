@@ -4,6 +4,8 @@
 
 <html direction="rtl" dir="rtl" style="direction: rtl">
 <head>
+    <script src="<%= ResolveUrl("~/assets/js/studio-v3/error-capture-v3.js") %>?v=<%= Constants.Version %>"></script>
+    <link href="<%= ResolveUrl("~/assets/css/studio-v3/support-ticket-v3.css") %>?v=<%= Constants.Version %>" rel="stylesheet" type="text/css" />
     <base href="../">
     <title>مدیریت آتلیه</title>
 
@@ -16,8 +18,19 @@
     <link rel="shortcut icon" href="assets/media/logos/favicon.ico" />
     <link href="assets/css/persian-datepicker.min.css" rel="stylesheet" media="print" onload="this.media='all'" />
     <link href="assets/css/sweetalert2.min.css" rel="stylesheet" media="print" onload="this.media='all'" />
-    <link href="assets/plugins/global/plugins.bundle.rtl.css" rel="stylesheet" type="text/css" />
-    <link href="assets/css/style.bundle.rtl.css" rel="stylesheet" type="text/css" />
+    <%-- Theme bootstrap (blocking, before the bundles): reads the saved light/dark choice, sets <html data-theme> and writes the matching Metronic bundles, so there is no flash. Runtime toggle: assets/js/studio-v3/studio-theme-v1.js --%>
+    <script>
+        (function () {
+            var t = 'light';
+            try { if (localStorage.getItem('studio-theme') === 'dark') t = 'dark'; } catch (e) { }
+            var d = document.documentElement;
+            d.setAttribute('data-theme', t);
+            d.style.colorScheme = t;
+            var s = t === 'dark' ? '.dark' : '';
+            document.write('<link id="studio-bundle-plugins" href="assets/plugins/global/plugins' + s + '.bundle.rtl.css" rel="stylesheet" type="text/css" />');
+            document.write('<link id="studio-bundle-style" href="assets/css/style' + s + '.bundle.rtl.css" rel="stylesheet" type="text/css" />');
+        })();
+    </script>
     <link href="assets/css/all.min.css" rel="stylesheet" type="text/css" media="print" onload="this.media='all'" />
     <link href="assets/css/components/family-selector.css?v=<%Response.Write(Constants.Version); %>" rel="stylesheet" />
     <link href="assets/css/components/tracking.css?v=<%Response.Write(Constants.Version); %>" rel="stylesheet" />
@@ -31,6 +44,8 @@
     <link href="assets/css/components/studio-survey-navigation.css?v=5.0" rel="stylesheet" />
     <link href="assets/css/loyalty-bridge.css?v=2" rel="stylesheet" />
     <link href="assets/css/loyalty-shared-v2.css?v=2" rel="stylesheet" />
+    <%-- Studio Finance V3: per-entity financial status (payment/invoice modals, customer finance modal) --%>
+    <link href="assets/css/studio-v3/studio-finance-v3.css?v=<%Response.Write(Constants.Version); %>-fin1" rel="stylesheet" />
     <style>
         #appointmentModal #turn_BookingDetails {text-align:right;align-items:start;margin-top:10px}
         #appointmentModal #turn_BookingDetails label {display:block;font-weight:700;margin-bottom:6px}
@@ -1038,6 +1053,10 @@
         }
     </style>
     <link href="<%= ResolveUrl("~/assets/css/components/mahya-workspace.css") %>?v=1.0" rel="stylesheet" />
+    <%-- Customer profile name links (lists add them only when the API says the user may open the profile) --%>
+    <script>window.MahyaCustomerProfileBase = '<%= ResolveUrl("~/") %>';</script>
+    <script src="<%= ResolveUrl("~/assets/js/studio-v3/customer-profile-link.js") %>?v=<%= Constants.Version %>"></script>
+    <style>.mahya-customer-profile-link{color:inherit;text-decoration:underline dotted;text-underline-offset:4px}.mahya-customer-profile-link:hover{color:#4659d8}</style>
     <asp:ContentPlaceHolder ID="Head" runat="server"></asp:ContentPlaceHolder>
 
     <%-- فاکتور V2: استایل اختصاصی و ریسپانسیو، بدون وابستگی به فایل جدید --%>
@@ -1460,7 +1479,7 @@
             }
 
             #kt_modal_add_factor #itemTableBody td:nth-child(3)::before {
-                content: 'فی (تومان)';
+                content: 'فی (' var(--currency-unit, '') ')';
             }
 
             #kt_modal_add_factor #itemTableBody td:nth-child(4)::before {
@@ -3690,6 +3709,15 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="<%= ResolveUrl("~/assets/css/studio-v3/execution-workspace-v2.css") %>?v=<%Response.Write(Constants.Version); %>" />
+    <link rel="stylesheet" href="<%= ResolveUrl("~/assets/css/studio-v3/release-notes-modal.css") %>?v=<%=Constants.Version%>" />
+    <%-- Theme layer (light/dark): tokens + hand-written dark fixes, then the generated per-page remap (tools/build-dark-theme.js). Keep last. --%>
+    <link rel="stylesheet" href="<%= ResolveUrl("~/assets/css/studio-v3/studio-theme.css") %>?v=<%=Constants.Version%>" />
+    <link rel="stylesheet" href="<%= ResolveUrl("~/assets/css/components/studio-help.css") %>?v=<%=Constants.Version%>" />
+    <link rel="stylesheet" href="<%= ResolveUrl("~/assets/css/studio-v3/studio-maintenance.css") %>?v=<%=Constants.Version%>" />
+    <link rel="stylesheet" href="<%= ResolveUrl("~/assets/css/studio-v3/studio-dark.generated.css") %>?v=<%=Constants.Version%>" />
+    <script src="<%= ResolveUrl("~/assets/js/studio-v3/studio-theme-v1.js") %>?v=<%=Constants.Version%>"></script>
+    <script src="<%= ResolveUrl("~/assets/js/studio-v3/studio-maintenance-v1.js") %>?v=<%=Constants.Version%>"></script>
 </head>
 <body id="kt_body" class="header-fixed header-tablet-and-mobile-fixed aside-enabled aside-fixed">
     <!--begin::Main-->
@@ -3756,36 +3784,60 @@
 
                             </div>
                             <div class="d-flex align-items-center flex-shrink-0 studio-header-actions">
-                                <div id="divAdminActions" class="d-flex align-items-center flex-shrink-0 studio-header-actions-bar">
-                                    <button hidden="hidden" class="btn btn-success me-2" onclick="exportExcel(this)" id="exportData">خروجی اکسل</button>
-
-
-
-                                    <button id="btnTracking" hidden="hidden" class="btn btn-warning me-2" id="btnFollowup">
-                                        <i class="fas fa-tasks me-1"></i>پیگیری
+                                <%-- Header actions V5: one "create" dropdown (primary), then a compact tool strip. Original element IDs/handlers are kept. --%>
+                                <div id="divAdminActions" class="dropdown flex-shrink-0 studio-header-actions-bar">
+                                    <button hidden="hidden" type="button" class="btn btn-primary studio-create-toggle" id="btnHeaderCreate" data-bs-toggle="dropdown" data-bs-offset="0,8" aria-expanded="false" aria-haspopup="true" aria-label="ایجاد مورد جدید" title="ایجاد مورد جدید">
+                                        <i class="fas fa-plus studio-create-icon" aria-hidden="true"></i><span class="studio-create-plus" aria-hidden="true">+</span><span class="studio-create-label">ایجاد جدید</span><i class="fas fa-chevron-down studio-create-caret" aria-hidden="true"></i>
                                     </button>
-                                    <button hidden="hidden" class="btn btn-primary me-2" onclick="GoToAddEditProject()" id="gotoFactor">ثبت پروژه</button>
-                                    <button hidden="hidden" class="btn btn-primary open-modal-btn" onclick="ResetFeildsFamily()" data-bs-toggle="modal" data-bs-target="#modal_addedit_family" id="Btn_AddRequest">
-                                        ثبت مشتری
-                                    </button>
-                                    <button class="btn btn-primary open-modal-btn" id="btnEditRequestModal" data-bs-toggle="modal" data-bs-target="#appointmentModal" style="display: none">
-                                        ویرایش درخواست
-                                    </button>
+                                    <ul class="dropdown-menu studio-header-menu studio-create-menu" aria-labelledby="btnHeaderCreate">
+                                        <li class="studio-menu-caption">ایجاد سریع</li>
+                                        <li>
+                                            <button hidden="hidden" type="button" class="dropdown-item studio-menu-item" onclick="ResetFeildsFamily()" data-bs-toggle="modal" data-bs-target="#modal_addedit_family" id="Btn_AddRequest">
+                                                <span class="studio-menu-icon tone-blue"><i class="fas fa-user-plus" aria-hidden="true"></i></span>
+                                                <span class="studio-menu-text"><strong>ثبت مشتری</strong><small>افزودن مشتری جدید</small></span>
+                                            </button>
+                                        </li>
+                                        <li>
+                                            <button hidden="hidden" type="button" class="dropdown-item studio-menu-item" onclick="GoToAddEditProject()" id="gotoFactor">
+                                                <span class="studio-menu-icon tone-green"><i class="fas fa-folder-plus" aria-hidden="true"></i></span>
+                                                <span class="studio-menu-text"><strong>ثبت پروژه</strong><small>ایجاد پروژه برای مشتری</small></span>
+                                            </button>
+                                        </li>
+                                        <li>
+                                            <button hidden="hidden" type="button" class="dropdown-item studio-menu-item" id="btnTracking">
+                                                <span class="studio-menu-icon tone-amber"><i class="fas fa-tasks" aria-hidden="true"></i></span>
+                                                <span class="studio-menu-text"><strong>ثبت پیگیری</strong><small>پیگیری جدید برای مشتری</small></span>
+                                            </button>
+                                        </li>
+                                    </ul>
+                                    <%-- Programmatic trigger only (Dashboard clicks it); never shown. --%>
+                                    <button type="button" class="btn btn-primary open-modal-btn" id="btnEditRequestModal" data-bs-toggle="modal" data-bs-target="#appointmentModal" style="display: none" tabindex="-1" aria-hidden="true">ویرایش درخواست</button>
                                 </div>
-                                <div class="d-flex align-items-center ms-1 ms-lg-3 studio-header-tools">
-                                    <button type="button" class="btn btn-sm btn-light-primary me-2 mahya-header-help" id="mahyaPageHelp" title="راهنمای این صفحه" aria-label="راهنمای این صفحه"><i class="fas fa-question-circle" aria-hidden="true"></i><span>راهنما</span></button>
-                                    <a class="btn btn-icon btn-light-primary position-relative me-2" id="mahyaAlertLink" href="<%= ResolveUrl("~/AlertCenter.aspx") %>" title="مرکز هشدارهای هوشمند" aria-label="مرکز هشدارهای هوشمند" hidden><i class="fas fa-exclamation-circle" aria-hidden="true"></i><span id="mahyaAlertBadge" class="badge badge-circle badge-danger position-absolute top-0 start-100 translate-middle fs-9" hidden></span></a>
-                                    <a class="btn btn-icon btn-light-primary position-relative me-2" id="releaseNotesLink" href="<%= ResolveUrl("~/ReleaseNotes.aspx") %>" title="تازه‌های سامانه" aria-label="تازه‌های سامانه"><i class="fas fa-bullhorn" aria-hidden="true"></i><span id="releaseNotesDot" class="position-absolute top-0 start-100 translate-middle p-1 bg-danger rounded-circle" hidden></span></a>
-                                    <button class="btn btn-icon btn-secondary position-relative me-2" id="btnMyFollowups" onclick="openMyFollowupsModal()" title="پیگیری‌های من">
-                                        <i class="fas fa-bell"></i>
+                                <div class="d-flex align-items-center studio-header-tools">
+                                    <span class="studio-header-divider" aria-hidden="true"></span>
+                                    <button type="button" class="btn btn-icon studio-hbtn studio-theme-toggle" id="studioThemeToggle" aria-pressed="false" aria-label="تغییر به حالت تاریک" title="تغییر به حالت تاریک">
+                                        <svg class="studio-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+                                        <svg class="studio-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+                                    </button>
+                                    <button type="button" class="btn btn-icon studio-hbtn mahya-header-help" id="mahyaPageHelp" title="راهنمای این صفحه" aria-label="راهنمای این صفحه"><i class="fas fa-question-circle" aria-hidden="true"></i><span>راهنما</span></button>
+                                    <a class="btn btn-icon studio-hbtn position-relative" id="mahyaAlertLink" href="<%= ResolveUrl("~/AlertCenter.aspx") %>" title="مرکز هشدارهای هوشمند" aria-label="مرکز هشدارهای هوشمند" hidden><i class="fas fa-exclamation-circle" aria-hidden="true"></i><span id="mahyaAlertBadge" class="badge badge-circle badge-danger position-absolute top-0 start-100 translate-middle fs-9" hidden></span></a>
+                                    <button type="button" class="btn btn-icon studio-hbtn" id="supportReportBtn" data-version="<%= Constants.Version %>" title="گزارش خطا به پشتیبانی" aria-label="گزارش خطا به پشتیبانی" hidden><i class="fas fa-bug" aria-hidden="true"></i></button>
+                                    <a class="btn btn-icon studio-hbtn position-relative studio-hbtn-release" id="releaseNotesLink" href="<%= ResolveUrl("~/ReleaseNotes.aspx") %>" title="به‌روزرسانی‌های سامانه" aria-label="به‌روزرسانی‌های سامانه"><i class="fas fa-bullhorn" aria-hidden="true"></i><span id="releaseNotesDot" class="position-absolute top-0 start-100 translate-middle p-1 bg-danger rounded-circle" hidden></span></a>
+                                    <button type="button" class="btn btn-icon studio-hbtn position-relative" id="btnMyFollowups" onclick="openMyFollowupsModal()" title="پیگیری‌های من" aria-label="پیگیری‌های من">
+                                        <i class="fas fa-bell" aria-hidden="true"></i>
                                         <span id="myFuBadge" class="badge badge-circle badge-danger position-absolute top-0 start-100 translate-middle fs-9" style="display: none;">0</span>
                                     </button>
                                     <div class="dropdown">
-                                        <button class="btn btn-secondary dropdown-toggle" type="button" id="userMenuButton" data-bs-toggle="dropdown" aria-expanded="false">
-                                            <i class="fas fa-user-cog"></i>
+                                        <button class="btn studio-hbtn studio-user-toggle" type="button" id="userMenuButton" data-bs-toggle="dropdown" data-bs-offset="0,8" aria-expanded="false" aria-label="منوی کاربر" title="منوی کاربر">
+                                            <i class="fas fa-user-circle" aria-hidden="true"></i><i class="fas fa-chevron-down studio-user-caret" aria-hidden="true"></i>
                                         </button>
-                                        <ul id="menuProfile" class="dropdown-menu dropdown-menu-end" aria-labelledby="userMenuButton">
-
+                                        <ul id="menuProfile" class="dropdown-menu dropdown-menu-end studio-header-menu" aria-labelledby="userMenuButton">
+                                            <li class="studio-menu-only-sm"><a class="dropdown-item d-flex align-items-center" href="#" onclick="document.getElementById('mahyaPageHelp').click();return false;"><i class="fas fa-question-circle me-2"></i>راهنمای این صفحه</a></li>
+                                            <li class="studio-menu-only-sm"><a class="dropdown-item d-flex align-items-center" href="<%= ResolveUrl("~/ReleaseNotes.aspx") %>"><i class="fas fa-bullhorn me-2"></i>به‌روزرسانی‌های سامانه</a></li>
+                                            <li class="studio-menu-only-sm"><a class="dropdown-item d-flex align-items-center" href="#" id="supportReportItem" hidden><i class="fas fa-bug me-2"></i>گزارش خطا به پشتیبانی</a></li>
+                                            <li><a class="dropdown-item d-flex align-items-center" href="<%= ResolveUrl("~/MyReports.aspx") %>" id="supportMineItem" hidden><i class="fas fa-comments me-2"></i>گزارش‌های من<span class="badge badge-circle badge-danger ms-2 sp-unread" hidden></span></a></li>
+                                            <li id="exportDataItem" hidden="hidden"><a hidden="hidden" href="#" class="dropdown-item d-flex align-items-center" onclick="exportExcel(this);return false;" id="exportData"><i class="fas fa-file-excel me-2"></i>خروجی اکسل (پشتیبان)</a></li>
+                                            <li><hr class="dropdown-divider"></li>
                                             <li>
                                                 <a class="dropdown-item d-flex align-items-center text-danger" href="#" onclick="logout()">
                                                     <i class="fas fa-power-off me-2"></i>خروج
@@ -3812,15 +3864,17 @@
             <div class="modal-content st-pay-content">
                 <div class="modal-header st-pay-header">
                     <div class="st-pay-heading">
-                        <div class="st-pay-heading-icon"><i class="fa-solid fa-wallet" aria-hidden="true"></i></div>
+                        <div class="st-pay-heading-icon"><i class="fas fa-wallet" aria-hidden="true"></i></div>
                         <div>
                             <h2 class="fw-bolder" id="header_modalSetPay">ثبت پرداختی</h2>
-                            <p>اطلاعات پرداخت را وارد کنید؛ همه مبالغ به تومان هستند.</p>
+                            <p>اطلاعات پرداخت را وارد کنید؛ همه مبالغ به <span data-currency>ریال</span> هستند.</p>
                         </div>
                     </div>
                     <button type="button" onclick="CloseModalPayFactor()" class="st-pay-close" aria-label="بستن پنجره" title="بستن">&#215;</button>
                 </div>
                 <div class="modal-body st-pay-body">
+                    <!-- Finance V3: balance strip (this invoice / this project / whole customer / free credit) -->
+                    <div id="stFinStrip" class="st-fin-strip" aria-live="polite" hidden></div>
                     <section class="st-pay-panel st-pay-method-panel" aria-label="انتخاب نوع پرداخت">
                         <div class="st-pay-section-title">
                             <span class="st-pay-step">۱</span>
@@ -3828,9 +3882,9 @@
                         </div>
                         <div class="st-pay-modes" role="group" aria-label="نحوه پرداخت">
                             <input type="radio" class="btn-check" name="paymentType" id="payInPerson" autocomplete="off" checked onclick="togglePaymentFields()">
-                            <label class="st-pay-mode" for="payInPerson"><i class="fa-solid fa-money-bill-wave" aria-hidden="true"></i>پرداخت حضوری</label>
+                            <label class="st-pay-mode" for="payInPerson"><i class="fas fa-money-bill-wave" aria-hidden="true"></i>پرداخت حضوری</label>
                             <input type="radio" class="btn-check" name="paymentType" id="payOnline" autocomplete="off" onclick="togglePaymentFields()">
-                            <label class="st-pay-mode" for="payOnline"><i class="fa-solid fa-link" aria-hidden="true"></i>لینک پرداخت آنلاین</label>
+                            <label class="st-pay-mode" for="payOnline"><i class="fas fa-link" aria-hidden="true"></i>لینک پرداخت آنلاین</label>
                         </div>
                     </section>
 
@@ -3841,9 +3895,9 @@
                         </div>
                         <div class="st-pay-form-grid">
                             <div class="st-pay-field st-pay-full">
-                                <label class="lbl-beiane-price" for="pay_PaidPrice">مبلغ پرداختی (تومان) <span class="st-pay-required">*</span></label>
+                                <label class="lbl-beiane-price" for="pay_PaidPrice">مبلغ پرداختی (<span data-currency>ریال</span>) <span class="st-pay-required">*</span></label>
                                 <div class="st-pay-money-wrap">
-                                    <input type="text" inputmode="numeric" class="form-control" maxlength="15" id="pay_PaidPrice" onchange="TextFormatPrice(this)" onkeyup="TextFormatPrice(this)" placeholder="مثلاً ۵٬۰۰۰٬۰۰۰"><span>تومان</span>
+                                    <input type="text" inputmode="numeric" class="form-control" maxlength="15" id="pay_PaidPrice" onchange="TextFormatPrice(this)" onkeyup="TextFormatPrice(this)" placeholder="مثلاً ۵٬۰۰۰٬۰۰۰"><span data-currency>ریال</span>
                                 </div>
                             </div>
                             <div class="st-pay-field">
@@ -3871,17 +3925,17 @@
                         <section class="st-cheque-panel" id="stChequePanel" aria-label="مشخصات چک‌ها" hidden>
                             <div class="st-cheque-head">
                                 <div>
-                                    <h3><i class="fa-solid fa-money-check-dollar" aria-hidden="true"></i>مشخصات چک‌های دریافتی</h3>
+                                    <h3><i class="fas fa-money-check-alt" aria-hidden="true"></i>مشخصات چک‌های دریافتی</h3>
                                     <p>برای هر فقره چک، شماره، سررسید، بانک، صاحب و مبلغ را وارد کنید.</p>
                                 </div>
-                                <button type="button" class="st-cheque-add" id="stChequeAdd"><i class="fa-solid fa-plus" aria-hidden="true"></i>افزودن چک دیگر</button>
+                                <button type="button" class="st-cheque-add" id="stChequeAdd"><i class="fas fa-plus" aria-hidden="true"></i>افزودن چک دیگر</button>
                             </div>
                             <div class="st-cheque-list" id="stChequeList"></div>
                             <div class="st-cheque-summary" role="status" aria-live="polite">
                                 <div class="st-cheque-summary-label"><strong>جمع مبالغ چک‌ها</strong><small id="stChequeCount">۰ فقره چک</small></div>
-                                <strong id="stChequeTotal">۰ تومان</strong>
+                                <strong id="stChequeTotal">۰ <span data-currency>ریال</span></strong>
                             </div>
-                            <div class="st-cheque-policy"><i class="fa-solid fa-circle-info" aria-hidden="true"></i>چک‌ها تا زمان وصول، بدهی مشتری را تسویه نمی‌کنند.</div>
+                            <div class="st-cheque-policy"><i class="fas fa-info-circle" aria-hidden="true"></i>چک‌ها تا زمان وصول، بدهی مشتری را تسویه نمی‌کنند.</div>
                             <p id="stChequeMessage" class="st-cheque-message" role="alert" hidden></p>
                         </section>
                     </div>
@@ -3890,7 +3944,7 @@
                     <div id="payOnlineFields" style="display: none;">
                         <div id="infoLabelsContainer" style="display: none;">
                             <div id="depositSmsInfo" class="alert alert-info st-pay-status" role="status">
-                                <span class="st-pay-status-icon"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></span>
+                                <span class="st-pay-status-icon"><i class="fas fa-info-circle" aria-hidden="true"></i></span>
                                 <div class="flex-grow-1">
                                     <div class="fw-bold text-info fs-6 mb-1"></div>
                                     <p class="fw-light text-muted mb-0">برای ارسال دوباره، ابتدا پیامک قبلی را لغو کنید.</p>
@@ -3898,7 +3952,7 @@
                                 <button type="button" class="btn btn-sm btn-outline-danger" onclick="cancelScheduleDepositSms(this);">لغو پیامک</button>
                             </div>
                             <div id="depositPaidInfo" class="alert alert-success st-pay-status" role="status">
-                                <span class="st-pay-status-icon"><i class="fa-solid fa-circle-check" aria-hidden="true"></i></span>
+                                <span class="st-pay-status-icon"><i class="fas fa-check-circle" aria-hidden="true"></i></span>
                                 <div class="flex-grow-1">
                                     <div class="fw-bold text-success fs-6 mb-1"></div>
                                     <p class="fw-light text-muted mb-0">پرداخت انجام شده؛ ارسال مجدد لینک غیرفعال است.</p>
@@ -3911,8 +3965,8 @@
                                     <span class="st-pay-step">۲</span><div><strong>تنظیم لینک پرداخت</strong><small>لینک پرداخت همراه پیامک برای مشتری ارسال می‌شود</small></div>
                                 </div>
                                 <div class="st-pay-field">
-                                    <label class="lbl-beiane-price" for="pay_PaidPriceOnline">مبلغ پرداختی (تومان) <span class="st-pay-required">*</span></label><div class="st-pay-money-wrap">
-                                        <input type="text" inputmode="numeric" class="form-control" maxlength="15" id="pay_PaidPriceOnline" onchange="TextFormatPrice(this)" onkeyup="TextFormatPrice(this)" placeholder="مثلاً ۵٬۰۰۰٬۰۰۰"><span>تومان</span>
+                                    <label class="lbl-beiane-price" for="pay_PaidPriceOnline">مبلغ پرداختی (<span data-currency>ریال</span>) <span class="st-pay-required">*</span></label><div class="st-pay-money-wrap">
+                                        <input type="text" inputmode="numeric" class="form-control" maxlength="15" id="pay_PaidPriceOnline" onchange="TextFormatPrice(this)" onkeyup="TextFormatPrice(this)" placeholder="مثلاً ۵٬۰۰۰٬۰۰۰"><span data-currency>ریال</span>
                                     </div>
                                 </div>
                                 <div class="st-pay-field st-pay-sms-field">
@@ -3928,8 +3982,8 @@
                                 <div class="st-pay-field" id="pay_sendSMSToDiv">
                                     <label id="pay_sendSMSToLabel">ارسال پیامک به <span class="st-pay-required">*</span></label>
                                     <div class="st-pay-recipient-group" role="group" aria-label="گیرنده پیامک">
-                                        <input type="radio" class="btn-check" name="sendTo" id="pay_sendToWoman" autocomplete="off"><label for="pay_sendToWoman" class="st-pay-recipient"><i class="fa-solid fa-user" aria-hidden="true"></i> خانم</label>
-                                        <input type="radio" class="btn-check" name="sendTo" id="pay_sendToMan" autocomplete="off"><label for="pay_sendToMan" class="st-pay-recipient"><i class="fa-solid fa-user" aria-hidden="true"></i> آقا</label>
+                                        <input type="radio" class="btn-check" name="sendTo" id="pay_sendToWoman" autocomplete="off"><label for="pay_sendToWoman" class="st-pay-recipient"><i class="fas fa-user" aria-hidden="true"></i> خانم</label>
+                                        <input type="radio" class="btn-check" name="sendTo" id="pay_sendToMan" autocomplete="off"><label for="pay_sendToMan" class="st-pay-recipient"><i class="fas fa-user" aria-hidden="true"></i> آقا</label>
                                     </div>
                                 </div>
                             </section>
@@ -3965,20 +4019,54 @@
                                         <div class="st-pay-field">
                                             <label for="secondReminderMessage">متن پیامک لغو</label><textarea class="form-control" id="secondReminderMessage" rows="3" placeholder="متن پیامک لغو نوبت را وارد کنید..."></textarea>
                                         </div>
-                                        <div class="st-pay-warning"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>در صورت عدم پرداخت تا این زمان، نوبت طبق منطق سامانه به‌صورت خودکار لغو می‌شود.</div>
+                                        <div class="st-pay-warning"><i class="fas fa-exclamation-triangle" aria-hidden="true"></i>در صورت عدم پرداخت تا این زمان، نوبت طبق منطق سامانه به‌صورت خودکار لغو می‌شود.</div>
                                     </div>
                                 </div>
                             </section>
                         </div>
                     </div>
+                    <!-- Finance V3: what the payment is for (deposit / project invoices / invoice) and excess handling -->
+                    <section id="stFinBabat" class="st-pay-panel st-fin-babat" aria-label="بابت پرداخت" aria-live="polite" hidden></section>
                 </div>
                 <div class="modal-footer st-pay-footer">
-                    <div class="st-pay-footer-note"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><span>ثبت امن اطلاعات پرداخت</span></div>
+                    <div class="st-pay-footer-note"><i class="fas fa-shield-alt" aria-hidden="true"></i><span>ثبت امن اطلاعات پرداخت</span></div>
                     <div class="st-pay-footer-actions">
                         <button type="button" onclick="CloseModalPayFactor()" class="btn st-pay-cancel">انصراف</button>
-                        <button type="button" onclick="SetPay(this)" id="btn_SetPaid" class="btn btn-success st-pay-submit"><i class="fa-solid fa-check" aria-hidden="true"></i>ثبت پرداخت حضوری</button>
-                        <button type="button" onclick="SendSMSPay(this);" id="btn_SendSMSPay" class="btn btn-primary st-pay-submit" style="display: none;"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i>ارسال پیامک پرداخت</button>
+                        <button type="button" onclick="SetPay(this)" id="btn_SetPaid" class="btn btn-success st-pay-submit"><i class="fas fa-check" aria-hidden="true"></i>ثبت پرداخت حضوری</button>
+                        <button type="button" onclick="SendSMSPay(this);" id="btn_SendSMSPay" class="btn btn-primary st-pay-submit" style="display: none;"><i class="fas fa-paper-plane" aria-hidden="true"></i>ارسال پیامک پرداخت</button>
                     </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Finance V3: customer financial status + refund of free credit. Content is filled by studio-finance-v3.js with textContent. -->
+    <div class="modal fade" id="stFinCustomerModal" tabindex="-1" aria-labelledby="stFinCustomerTitle" aria-hidden="true" dir="rtl">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title" id="stFinCustomerTitle">وضعیت مالی مشتری</h2>
+                    <div class="st-fin-actions">
+                        <button type="button" class="st-fin-btn st-fin-btn-primary" id="stFinCustomerPay">دریافت وجه</button>
+                        <button type="button" class="st-fin-btn" id="stFinRefundOpen" disabled>برگشت اعتبار به مشتری</button>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button>
+                    </div>
+                </div>
+                <div class="modal-body">
+                    <section class="st-fin-refund" id="stFinRefundForm" aria-label="برگشت اعتبار به مشتری" hidden>
+                        <div class="st-fin-list-title">برگشت اعتبار آزاد به مشتری <small class="st-fin-sub">هیچ، بخشی یا همه‌ی اعتبار آزاد را می‌توانید برگردانید.</small></div>
+                        <div class="st-fin-refund-grid">
+                            <div><label for="stFinRefundAmount">مبلغ برگشتی *</label><input type="text" inputmode="numeric" maxlength="15" class="form-control" id="stFinRefundAmount" onkeyup="TextFormatPrice(this)" onchange="TextFormatPrice(this)" /><small class="st-fin-sub" id="stFinRefundMax"></small></div>
+                            <div><label for="stFinRefundDate">تاریخ *</label><input type="text" class="form-control datepicker selectedShamsiDate" id="stFinRefundDate" /></div>
+                            <div><label for="stFinRefundTime">ساعت *</label><input type="time" class="form-control" id="stFinRefundTime" /></div>
+                            <div><label for="stFinRefundCash">پرداخت از صندوق / بانک *</label><select class="form-select" id="stFinRefundCash"></select></div>
+                        </div>
+                        <div style="margin-top:10px"><label for="stFinRefundReason">دلیل برگشت *</label><input type="text" maxlength="500" class="form-control" id="stFinRefundReason" placeholder="مثلاً اضافه‌پرداخت پروژه" /></div>
+                        <div class="st-fin-refund-foot">
+                            <small class="st-fin-sub">برگشت وجه در دفتر حساب و لاگ مالی ثبت می‌شود.</small>
+                            <div class="st-fin-actions"><button type="button" class="st-fin-btn" id="stFinRefundCancel">انصراف</button><button type="button" class="st-fin-btn st-fin-btn-primary" id="stFinRefundSave">ثبت برگشت وجه</button></div>
+                        </div>
+                    </section>
+                    <div id="stFinCustomerBody" aria-live="polite"></div>
                 </div>
             </div>
         </div>
@@ -3986,27 +4074,6 @@
     <!-- Modal Structure -->
 
     <!--end::Main-->
-    <%--ویرایش رمز عبور--%>
-    <div class="modal fade" id="changePasswordModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">ویرایش رمز عبور</h5>
-                    <button type="button" class="btn-close" id="btnClose_changePassModal" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <label class="form-label">رمز عبور جدید</label>
-                    <input type="password" class="form-control mb-3" id="newPassword" placeholder="رمز جدید را وارد کنید">
-                    <label class="form-label">تکرار رمز عبور</label>
-                    <input type="password" class="form-control" id="confirmPassword" placeholder="رمز جدید را دوباره وارد کنید">
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">لغو</button>
-                    <button type="button" class="btn btn-primary" onclick="changePassword(this)">ذخیره تغییرات</button>
-                </div>
-            </div>
-        </div>
-    </div>
     <%-- مدال ثبت درخواست عکاسی --%>
     <!-- مدال -->
     <div class="modal fade" id="appointmentModal">
@@ -4041,7 +4108,7 @@
                                     class="family-search-button"
                                     aria-label="جستجوی مشتری"
                                     title="جستجوی مشتری">
-                                    <i class="fa-solid fa-magnifying-glass"
+                                    <i class="fas fa-search"
                                         aria-hidden="true"></i>
                                     <span>جستجو</span>
                                 </button>
@@ -4077,7 +4144,7 @@
                     </div>
                     <div class="row mb-3">
                         <div class="col-md-6">
-                            <label for="appointmentTime">موضوع</label>
+                            <label for="appointmentTime">خدمات</label>
                             <select id="turn_Type">
                             </select>
                         </div>
@@ -4129,6 +4196,7 @@
                             <select id="turn_BookingMethod" class="form-select" disabled><option value="">انتخاب کنید...</option></select>
                             <small id="turn_BookingMethodHint" class="text-muted d-block mt-1"></small>
                         </div>
+                        <div class="col-12" id="erReservationRow" hidden style="display:none"><label for="erReservation" class="form-label">مسئول واقعی رزرواسیون</label><select class="form-select" id="erReservation" disabled><option value="">تعیین نشده</option></select><small class="text-muted d-block mt-1" id="erReservationHint"></small></div>
                         <div class="col-12 col-md-6" id="turn_MinimumPhotoRow" hidden style="display:none">
                             <label for="turn_MinimumPhotoCount" class="form-label">حداقل تعداد عکس</label>
                             <select id="turn_MinimumPhotoCount" class="form-select" disabled><option value="">تعیین نشده</option></select>
@@ -4154,13 +4222,13 @@
             <div class="modal-content sf-family-content">
                 <div class="modal-header sf-family-header">
                     <div class="sf-family-heading">
-                        <span class="sf-family-heading-icon"><i class="fa-solid fa-user-group" aria-hidden="true"></i></span>
+                        <span class="sf-family-heading-icon"><i class="fas fa-user-friends" aria-hidden="true"></i></span>
                         <div>
                             <h2 id="sfFamilyModalTitle" class="sf-family-title">ثبت مشتری</h2>
                             <p class="sf-family-subtitle">اطلاعات مشتری و اعضای خانواده را وارد کنید.</p>
                         </div>
                     </div>
-                    <button id="btn_closeFamily" class="sf-family-close" type="button" title="بستن" aria-label="بستن"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+                    <button id="btn_closeFamily" class="sf-family-close" type="button" title="بستن" aria-label="بستن"><i class="fas fa-times" aria-hidden="true"></i></button>
                 </div>
                 <div class="modal-body sf-family-body">
                     <section class="sf-family-section" aria-labelledby="sfMainInfoTitle">
@@ -4225,7 +4293,7 @@
                     <section class="sf-family-section" aria-labelledby="sfChildrenTitle">
                         <div class="sf-family-section-head sf-family-section-head--with-action">
                             <span class="sf-family-step">۳</span><h3 id="sfChildrenTitle">فرزندان</h3>
-                            <button id="addRowButtonChild" class="sf-family-add-child" type="button"><i class="fa-solid fa-plus" aria-hidden="true"></i>افزودن فرزند</button>
+                            <button id="addRowButtonChild" class="sf-family-add-child" type="button"><i class="fas fa-plus" aria-hidden="true"></i>افزودن فرزند</button>
                         </div>
                         <div class="sf-family-child-wrap">
                             <table id="tbChild" class="table sf-family-child-table">
@@ -4294,7 +4362,7 @@
                     </section>
                 </div>
                 <div class="modal-footer sf-family-footer" id="div_btnAddFamily">
-                    <button id="btn_submitdataFamily" type="button" class="btn btn-primary sf-family-save"><i class="fa-solid fa-check" aria-hidden="true"></i>ثبت اطلاعات</button>
+                    <button id="btn_submitdataFamily" type="button" class="btn btn-primary sf-family-save"><i class="fas fa-check" aria-hidden="true"></i>ثبت اطلاعات</button>
                     <button id="btncancelFamily" type="button" class="btn btn-light sf-family-cancel">انصراف</button>
                 </div>
             </div>
@@ -4336,16 +4404,18 @@
             <div class="modal-content invoice-v2-content">
                 <div class="modal-header invoice-v2-header">
                     <div class="invoice-v2-heading">
-                        <span class="invoice-v2-heading-icon" aria-hidden="true"><i class="fa-solid fa-file-invoice"></i></span>
+                        <span class="invoice-v2-heading-icon" aria-hidden="true"><i class="fas fa-file-invoice"></i></span>
                         <div>
                             <h2 class="fw-bold" id="modalInvoiceHeader">ثبت فاکتور</h2>
                             <p>انتخاب خدمات، اعمال تخفیف و بررسی مبلغ نهایی</p>
                         </div>
                     </div>
-                    <button type="button" class="invoice-v2-close" data-bs-dismiss="modal" aria-label="بستن"><i class="fa-solid fa-xmark"></i></button>
+                    <button type="button" class="invoice-v2-close" data-bs-dismiss="modal" aria-label="بستن"><i class="fas fa-times"></i></button>
                 </div>
 
                 <div id="modalInvoiceBody" class="modal-body invoice-v2-body">
+                    <!-- Finance V3: status of this invoice (edit mode only) -->
+                    <section id="stFinInvoiceStatus" class="invoice-v2-panel" aria-label="وضعیت مالی فاکتور" hidden></section>
                     <section class="invoice-v2-panel invoice-v2-general" aria-label="اطلاعات فاکتور">
                         <div class="invoice-v2-section-heading">
                             <span class="invoice-v2-step">۰۱</span><div><strong>اطلاعات فاکتور</strong><small>تاریخ و توضیحات فاکتور</small></div>
@@ -4377,11 +4447,11 @@
                         </div>
                         <div class="invoice-v2-products-grid">
                             <aside class="invoice-v2-catalog">
-                                <div class="invoice-v2-subheading"><i class="fa-solid fa-layer-group" aria-hidden="true"></i><strong>گروه‌ها و محصولات</strong></div>
+                                <div class="invoice-v2-subheading"><i class="fas fa-layer-group" aria-hidden="true"></i><strong>گروه‌ها و محصولات</strong></div>
                                 <div id="divProductGroups" class="item-selection invoice-v2-picker"></div>
                             </aside>
                             <div class="invoice-v2-lines">
-                                <div class="invoice-v2-subheading"><i class="fa-solid fa-list-check" aria-hidden="true"></i><strong>محصولات انتخاب‌شده</strong></div>
+                                <div class="invoice-v2-subheading"><i class="fas fa-tasks" aria-hidden="true"></i><strong>محصولات انتخاب‌شده</strong></div>
                                 <div class="item-table invoice-v2-table-wrap">
                                     <table class="invoice-v2-table">
                                         <thead>
@@ -4428,11 +4498,11 @@
                                     <div id="discountAmountContainer" class="invoice-v2-field d-none">
                                         <label for="factor_discountAmount">مبلغ تخفیف</label>
                                         <div class="invoice-v2-input-suffix">
-                                            <input type="number" id="factor_discountAmount" class="form-control" min="0" placeholder="۰" onchange="updateTable()" /><span>تومان</span>
+                                            <input type="number" id="factor_discountAmount" class="form-control" min="0" placeholder="۰" onchange="updateTable()" /><span data-currency>ریال</span>
                                         </div>
                                     </div>
                                 </div>
-                                <div class="invoice-v2-policy-note"><i class="fa-solid fa-shield-halved"></i><span>سقف تخفیف بر اساس مجوز کاربر کنترل می‌شود.</span></div>
+                                <div class="invoice-v2-policy-note"><i class="fas fa-shield-alt"></i><span>سقف تخفیف بر اساس مجوز کاربر کنترل می‌شود.</span></div>
                             </div>
                             <div class="invoice-v2-summary-area">
                                 <div class="summary row invoice-v2-summary">
@@ -4448,14 +4518,16 @@
                             </div>
                         </div>
                     </section>
+                    <!-- Finance V3: deposits / free credit / project prepayment usable on a new invoice -->
+                    <section id="stFinInvoiceCredit" class="invoice-v2-panel" aria-label="اعتبار قابل استفاده" hidden></section>
                 </div>
 
                 <div id="modalInvoiceFooter" class="modal-footer invoice-v2-footer">
-                    <div class="invoice-v2-footer-hint"><i class="fa-solid fa-circle-info" aria-hidden="true"></i>قبل از ذخیره، اقلام و مبلغ نهایی را بررسی کن.</div>
+                    <div class="invoice-v2-footer-hint"><i class="fas fa-info-circle" aria-hidden="true"></i>قبل از ذخیره، اقلام و مبلغ نهایی را بررسی کن.</div>
                     <div class="invoice-v2-footer-buttons">
                         <button type="button" id="btnModalClose" class="btn btn-light invoice-v2-cancel" data-bs-dismiss="modal">انصراف</button>
                         <button type="button" onclick="SetFactor()" class="btn btn-primary invoice-v2-save" id="btn_SetFactor">
-                            <i class="fa-solid fa-check" aria-hidden="true"></i><span class="indicator-label">ذخیره فاکتور</span>
+                            <i class="fas fa-check" aria-hidden="true"></i><span class="indicator-label">ذخیره فاکتور</span>
                         </button>
                     </div>
                 </div>
@@ -4517,7 +4589,7 @@
                                         class="family-search-button"
                                         aria-label="جستجوی مشتری"
                                         title="جستجوی مشتری">
-                                        <i class="fa-solid fa-magnifying-glass"
+                                        <i class="fas fa-search"
                                             aria-hidden="true"></i>
                                         <span>جستجو</span>
                                     </button>
@@ -4969,58 +5041,10 @@
     <script src="assets/js/studio-v2/family-birthdates-v2.js?v=<%Response.Write(Constants.Version); %>"></script>
     <script src="assets/js/components/tracking-modals.js?v=<%Response.Write(Constants.Version); %>"></script>
     <script>var hostUrl = "assets/";</script>
-    <%--ویرایش رمز عبور--%>
     <script>
         function toggleAccountMenu() {
             var menu = document.getElementById("accountMenu");
             menu.style.display = menu.style.display === "block" ? "none" : "block";
-        }
-        function changePassword(button) {
-            var newPassword = document.getElementById("newPassword").value;
-            var confirmPassword = document.getElementById("confirmPassword").value;
-
-            if (newPassword === "" || confirmPassword === "") {
-                ShowError("لطفاً رمز عبور را وارد کنید.");
-                return;
-            }
-
-            if (newPassword !== confirmPassword) {
-                ShowError("رمز عبور با تاییدیه آن مطابقت ندارد!");
-                return;
-            }
-
-            let btn = $(button);
-            let defaultText = btn.html();
-            function setDisable() {
-                btn.attr('disabled', 'disabed');
-                btn.html('لطفاً منتظر بمانید ...');
-            }
-            function setEnable() {
-                setTimeout(function () {
-                    btn.removeAttr('disabled');
-                    btn.html(defaultText);
-                }, 256);
-            }
-            setDisable();
-
-            let changePasswordCommand =
-            {
-                password: newPassword
-            };
-
-            let route = '/Authentication/ChangePassword';
-            ajaxAuthCall('PATCH', route, changePasswordCommand, function (res) {
-                if (res.success) {
-                    toastr.success('کلمه عبور با موفقیت تغییر کرد', "موفق");
-                    $("#btnClose_changePassModal").click();
-                } else {
-                    ShowError(res.message);
-                }
-                setEnable();
-            }, function (err) {
-                setEnable();
-                ajaxCallErrorLog(err);
-            });
         }
     </script>
     <%-- script Pay Factor Modal --%>
@@ -5094,6 +5118,8 @@
             });
         };
         function SetPay(button) {
+            // Finance V3: the excess over this project's debt needs a target when other projects owe (also guards cheques).
+            if (window.StudioFinanceV3 && !window.StudioFinanceV3.validatePayment()) return;
             // Cheques are receivables until cleared; never fall back to legacy /Pay/Create.
             var selectedPayType = document.getElementById('pay_PaidType');
             var selectedOption = selectedPayType && selectedPayType.options[selectedPayType.selectedIndex];
@@ -5193,7 +5219,9 @@
                 date: date,
                 time: time,
                 scheduleId: scheduleId,
-                shortUrlPaymentType: getShortUrlPaymentType()
+                shortUrlPaymentType: getShortUrlPaymentType(),
+                // Finance V3: { mode, excessTarget: null|"credit"|"project", excessProjectId }. null = server default.
+                allocation: window.StudioFinanceV3 ? window.StudioFinanceV3.getAllocation() : null
             };
             ajaxPost('/Pay/Create', createPaymentCommand, function (res) {
                 setTimeout(setEnable, 256);
@@ -5203,6 +5231,7 @@
                     }
                     toastr.success('سند پرداخت ذخیره شد', "موفق");
                     CloseModalPayFactor();
+                    try { window.dispatchEvent(new CustomEvent('studio:payment:saved', { detail: { familyId: Number(familyId) || 0, projectId: Number(projectId) || 0 } })); } catch (_) { }
                     if (location.href.includes("ManageInvoice")) {
                         loadTableDataFacotrs();
                     }
@@ -5271,6 +5300,7 @@
         let turnOpenSequence = 0;
         function turnHasValue(source, key) { return source != null && Object.prototype.hasOwnProperty.call(source, key) && source[key] !== undefined; }
         function turnResetExtraFields() {
+            window.MahyaExecutionCommon?.bookingReset();
             turnExtraReady = false;
             const method = document.getElementById('turn_BookingMethod');
             method.replaceChildren(new Option('انتخاب کنید...', '')); method.disabled = true;
@@ -5283,6 +5313,7 @@
             for (const id of ['turn_BookingMethodHint','turn_MinimumPhotoHint']) document.getElementById(id).textContent = 'در حال دریافت تنظیمات…';
         }
         function turnApplyExtraFields(defaults, id, source) {
+            window.MahyaExecutionCommon?.bookingFill(defaults,id,source);
             const isNew = !id || id == 0;
             const method = document.getElementById('turn_BookingMethod');
             const methodHint = document.getElementById('turn_BookingMethodHint');
@@ -5315,6 +5346,7 @@
             turnExtraReady = true;
         }
         function turnAppendExtraFields(command) {
+            window.MahyaExecutionCommon?.bookingAppend(command);
             if (!turnExtraReady) throw new Error('تنظیمات نوبت هنوز بارگذاری نشده است.');
             const method = document.getElementById('turn_BookingMethod');
             const count = document.getElementById('turn_MinimumPhotoCount');
@@ -5563,7 +5595,9 @@
     <!--begin::Global Javascript Bundle(used by all pages)-->
 
     <script src="assets/plugins/global/plugins.bundle.js"></script>
-    <script src="assets/js/studio-storage.js?v=1"></script>
+    <script src="assets/js/studio-storage.js?v=<%=Constants.Version%>"></script>
+    <script src="assets/js/studio-v3/auth-session-v3.js?v=<%=Constants.Version%>"></script>
+    <script src="assets/js/studio-v3/impersonation-v3.js?v=<%=Constants.Version%>"></script>
     <script src="assets/js/scripts.bundle.js"></script>
     <script src="assets/js/sweetalert2.js"></script>
     <script src="assets/js/persian-date.min.js"></script>
@@ -5629,6 +5663,27 @@
                 reminderFields.style.display = "none";
             }
         }
+        // Deposit-link reminder suggestions (Settings.aspx) are filled once per modal open, so later edits survive.
+        let _depositReminderFilled = false;
+        const reminderInputIds = { suggestedRemindDate: 'pay_firstReminderDate', suggestedRemindTime: 'pay_firstReminderTime', suggestedExpireDate: 'pay_secondReminderDate', suggestedExpireTime: 'pay_secondReminderTime' };
+        function resetDepositReminder() {
+            _depositReminderFilled = false;
+            document.getElementById('reminderCheckbox').checked = false;
+            Object.values(reminderInputIds).forEach(function (id) { document.getElementById(id).value = ''; });
+            toggleReminderFields();
+        }
+        function applyDepositReminder(data) {
+            if (_depositReminderFilled || $('#m_SetPaidPrice').attr('isScheduleDeposit') !== 'true') return;
+            _depositReminderFilled = true;
+            Object.entries(reminderInputIds).forEach(function ([key, id]) {
+                const input = document.getElementById(id);
+                if (!input.value && data[key]) input.value = data[key];
+            });
+            if (data.reminderOnByDefault) {
+                document.getElementById('reminderCheckbox').checked = true;
+                toggleReminderFields();
+            }
+        }
         function togglePaymentFields() {
 
             $("#KeyforPaySMSText").text("{{لینک}}");
@@ -5648,6 +5703,8 @@
 
                 let query = `?id=${scheduleId}`;
                 ajaxGet('/Schedule/GetScheduleDepositState' + query, function (res) {
+                    // The modal may have been reopened for another appointment meanwhile.
+                    if ($('#m_SetPaidPrice').attr('scheduleId') !== String(scheduleId)) return;
                     if (res.success) {
                         let data = res.data;
                         //گرفتن تاریخ و ساعت نوبت
@@ -5673,6 +5730,7 @@
 
                             $('#firstReminderMessage').val(data.reminderNotifText);
                             $('#secondReminderMessage').val(data.cancelNotifText);
+                            applyDepositReminder(data);
                         }
                     }
                     else {
@@ -5698,7 +5756,7 @@
             document.querySelector("#depositSmsInfo").classList.add("d-none");
             document.querySelector("#depositPaidInfo").style.display = "block";
             document.querySelector("#depositPaidInfo .flex-grow-1 > .fw-bold").innerText =
-                `بیعانه به مبلغ ${amount} تومان در تاریخ ${date} و ساعت ${time} پرداخت شده است.`;
+                `بیعانه به مبلغ ${amount} ${getCurrency()} در تاریخ ${date} و ساعت ${time} پرداخت شده است.`;
         }
 
         let selectedFamilyIdForEdit = 0;
@@ -5884,7 +5942,7 @@
                 <td data-label="جنسیت"><label class="sf-gender-control"><input name="childSex" type="checkbox" ${girlChecked} aria-label="جنسیت فرزند"><span class="sf-gender-girl">دختر</span><span class="sf-gender-boy">پسر</span></label></td>
                 <td data-label="تاریخ تولد"><input ${safeId ? 'id="fDate_' + safeId + '"' : ''} name="childBirthDate" type="text" class="form-control ${safeId ? 'datepickerBirthDate' : 'newdatepicker'}" placeholder="تاریخ تولد"></td>
                 <td data-label="بیمارستان"><select name="childHospital" class="form-select">${hospitalOptions}</select></td>
-                <td data-label="عملیات"><button class="btn btn-danger btn-remove" type="button" title="حذف فرزند"><i class="fa-solid fa-trash" aria-hidden="true"></i><span> حذف</span></button></td>`;
+                <td data-label="عملیات"><button class="btn btn-danger btn-remove" type="button" title="حذف فرزند"><i class="fas fa-trash" aria-hidden="true"></i><span> حذف</span></button></td>`;
         }
         function getChildrenHtml(children, htmlCmb) {
             return (children || []).map(child => `<tr>${studioFamilyChildRowHtml(child, htmlCmb)}</tr>`).join('');
@@ -6030,8 +6088,10 @@
                 btnAddEdit_ChangeDisable("btn_submitdataFamily", false);
                 if (res.success) {
                     toastr.success('اطلاعات مشتری ذخیره شد', "موفق");
+                    // before closeModalFamily(): pages (customer profile) listen for this and stop listening on modal close
+                    document.dispatchEvent(new CustomEvent('studio:family:saved'));
                     closeModalFamily();
-                    loadTableDataFamily();
+                    if (typeof loadTableDataFamily === 'function') loadTableDataFamily();
                 }
                 else {
                     ShowError(res.message);
@@ -6166,9 +6226,9 @@
                 document.getElementById("kt_aside").style.display = "none";
             }
             else {
-                document.getElementById("exportData").style.display = "block";
-                document.getElementById("gotoFactor").style.display = "block";
-                document.getElementById("Btn_AddRequest").style.display = "block";
+                document.getElementById("exportData").style.display = ""; // keep the menu item's own flex layout
+                document.getElementById("gotoFactor").style.display = ""; // keep the menu item's own flex layout
+                document.getElementById("Btn_AddRequest").style.display = ""; // keep the menu item's own flex layout
                 document.getElementById("kt_aside").style.display = "block";
             }
         };
@@ -6304,10 +6364,25 @@
             try { login = JSON.parse(getLocalStorage('login') || 'null'); } catch (e) { login = null; }
 
             return new Promise((resolve, reject) => {
+                let nativeXhr = null;
+                // Remembered for «گزارش خطا» (studio-v3/error-capture-v3.js); must never affect the request itself.
+                function note(status, body, fallback) {
+                    try {
+                        if (status === 401) return;
+                        const header = nativeXhr && nativeXhr.readyState === 4 ? nativeXhr.getResponseHeader('X-Trace-Id') : null;
+                        window.dispatchEvent(new CustomEvent('studio:api-error', { detail: {
+                            method: method, route: route, status: status, aborted: fallback === 'abort',
+                            traceId: header || (body && body.traceId) || null,
+                            message: (body && (body.message || body.title)) || fallback || ''
+                        } }));
+                    } catch (e) { /* reporting is best effort */ }
+                }
+
                 function fail(err) {
+                    note(err.status || 0, err.responseJSON, err.statusText);
                     if (err.status) {
                         if (err.status === 401) {
-                            logout();
+                            endSession();
                         } else if (err.status === 403) {
                             // FE-MED-01: 403 = "this role may not do this", not "session over" (inactive users and
                             // invalid sessions get 401 from UserValidationMiddleware). Keep the session and the
@@ -6336,8 +6411,8 @@
                 }
 
                 const hasBody = !isFile && data !== null && data !== undefined;
-                let nativeXhr = null;
-                $.ajax({
+                // Adds the token, refreshing it when due (studio-v3/auth-session-v3.js).
+                StudioAuth.ajax({
                     type: method,
                     url: baseUrl + route,
                     async: isAsync,
@@ -6346,9 +6421,6 @@
                     processData: false,
                     xhr: function () { nativeXhr = new XMLHttpRequest(); return nativeXhr; },
                     xhrFields: isFile ? { responseType: 'blob' } : {}, // برای فایل خروجی
-                    beforeSend: function (request) {
-                        request.setRequestHeader("Authorization", "Bearer " + login.token);
-                    },
                     success: function (data) {
                         // A JSON body on a file request is an envelope, not the file (failures arrive as HTTP 200
                         // while the backend keeps MapFailuresToHttpStatusCodes=false).
@@ -6363,6 +6435,7 @@
                             });
                             return;
                         }
+                        if (data && data.success === false) note((nativeXhr && nativeXhr.status) || 200, data);
                         resolve(data);
                         if (successCallback) successCallback(data);
                     },
@@ -6378,6 +6451,7 @@
                         // Business failure returned with a 4xx status: hand it to the caller exactly like the
                         // legacy HTTP 200 envelope so existing `if (!res.success) ...` logic keeps working.
                         if (!isFile && isResultEnvelope(err.responseJSON)) {
+                            note(err.status, err.responseJSON);
                             resolve(err.responseJSON);
                             if (successCallback) successCallback(err.responseJSON);
                             return;
@@ -6483,11 +6557,17 @@
 
 
         let isLoggingOut = false;
+        // The API refused the session: sign in again over the page (account-ui-v3.js), or leave as before.
+        function endSession() {
+            if (isLoggingOut) return;
+            // A support session cannot be signed in again with a password.
+            const support = !!(StudioAuth.read() || {}).impersonation;
+            if (support || !(window.StudioAccountUi && StudioAccountUi.sessionEnded())) logout();
+        }
         function logout() {
             if (isLoggingOut) return; // parallel 401s must not trigger multiple redirects
             isLoggingOut = true;
-            localStorage.removeItem('login');
-            location.href = 'Logout.aspx';
+            StudioAuth.logout().then(function () { location.href = 'Logout.aspx'; });
         }
         //async function getSettingAsync() {
         //    await AppConfig.init();
@@ -6514,6 +6594,12 @@
                 return AppConfig.currency;
             }
             return '';
+        }
+        // Fills every [data-currency] label (and the --currency-unit CSS variable) with the tenant's unit.
+        function applyCurrencyLabels() {
+            const unit = getCurrency();
+            document.documentElement.style.setProperty('--currency-unit', JSON.stringify(unit));
+            document.querySelectorAll('[data-currency]').forEach(el => { el.textContent = unit; });
         }
         function getStudioName() {
             let name = getLocalStorage('studioName');
@@ -6549,10 +6635,11 @@
         $(document).ready(async () => {
             let loginJson = getLocalStorage('login');
             let login = JSON.parse(loginJson);
-            if (login == null || !login.token || isJwtExpired(login.token)) {
+            if (login == null || !login.token || (!login.refreshToken && isJwtExpired(login.token))) {
                 logout();
             } else {
                 await AppConfig.init();
+                applyCurrencyLabels();
                 setViewByRole(login.role);
 
                 setupFamilySelector(
@@ -6598,10 +6685,7 @@
         function setViewByRole(role) {
             if (isStaffTeam(role)) {
                 //$('#divAdminActions').removeAttr('hidden');
-                const parent = document.getElementById('divAdminActions');
-                Array.from(parent.children).forEach(child => {
-                    $(child).removeAttr('hidden');
-                });
+                $('#divAdminActions [hidden]').removeAttr('hidden');
             }
 
             showMenusAsync();
@@ -6611,18 +6695,14 @@
                 $('#menuProfile').prepend(
                     `
                         <li>
-                            <a class="dropdown-item d-flex align-items-center" href="#" data-bs-toggle="modal" data-bs-target="#changePasswordModal">
-                                <i class="fas fa-key me-2"></i>ویرایش رمز
+                            <a class="dropdown-item d-flex align-items-center" href="<%= ResolveUrl("~/PersonnelProfile.aspx") %>#security">
+                                <i class="fas fa-shield-alt me-2"></i>امنیت حساب
                             </a>
                         </li>
                     `);
             }
 
-            if (isAdmin(role)) {
-                $('#exportData').removeAttr('hidden');
-            } else {
-                $('#exportData').attr('hidden', 'hidden');
-            }
+            $('#exportData, #exportDataItem').prop('hidden', !isAdmin(role));
         }
         function isDesignTeam(role) {
             return (role == 'Designer' || role == "DesignSupervisor");
@@ -6640,7 +6720,7 @@
             let loginJson = getLocalStorage('login');
             let login = JSON.parse(loginJson);
             if (login == null || login.token == '') {
-                logout();
+                endSession();
             } else {
                 role = login.role;
             }
@@ -6660,11 +6740,13 @@
                 { id: 'customers', title: 'مشتریان و پیگیری‌ها', icon: 'fa-users' },
                 { id: 'loyalty', title: 'باشگاه مشتریان', icon: 'fa-gift' },
                 { id: 'alerts', title: 'مرکز هشدارهای هوشمند', icon: 'fa-exclamation-circle' },
+                { id: 'website', title: 'وب‌سایت نوبت‌دهی', icon: 'fa-globe' },
                 { id: 'survey', title: 'نظرسنجی و رضایت مشتری', icon: 'fa-star' },
                 { id: 'projects', title: 'پروژه‌ها و آماده‌سازی', icon: 'fa-tasks' },
                 { id: 'finance', title: 'مالی و حسابداری', icon: 'fa-wallet' },
                 { id: 'communications', title: 'پیامک و ارتباطات', icon: 'fa-comment-dots' },
                 { id: 'reports', title: 'گزارش‌ها و تحلیل', icon: 'fa-chart-line' },
+                { id: 'personnel', title: 'پرسنل و پورسانت', icon: 'fa-users' },
                 { id: 'administration', title: 'مدیریت سامانه', icon: 'fa-cog' },
                 { id: 'other', title: 'سایر بخش‌ها', icon: 'fa-ellipsis-h' }
             ];
@@ -6690,6 +6772,7 @@
             // Admin-only shortcuts until seeded. Secretary menus require real /Permission/GetMenus entries; API independently authorizes.
             const coreStaffPages = [
                 { name: '<%= ResolveUrl("~/AlertCenter.aspx") %>', title: 'مرکز هشدارها', icon: '<span class="menu-icon"><i class="fas fa-exclamation-circle"></i></span>' },
+                { name: '<%= ResolveUrl("~/AlertSettings.aspx") %>', title: 'تنظیمات و قوانین هشدار', icon: '<span class="menu-icon"><i class="fas fa-sliders-h"></i></span>' },
                 { name: 'ManagementReports.aspx', title: 'گزارش‌های مدیریتی', icon: '<span class="menu-icon"><i class="fas fa-chart-bar"></i></span>' },
                 { name: 'LoginAuditLogs.aspx', title: 'گزارش ورود کاربران', icon: '<span class="menu-icon"><i class="fas fa-user-shield"></i></span>' }
             ];
@@ -6703,7 +6786,12 @@
             function groupOf(menu) {
                 const page = pageKey(menu.name);
                 const title = textKey(menu.title);
-                if (page === 'alertcenter') return 'alerts';
+                if (page === 'alertcenter' || page === 'alertsettings') return 'alerts';
+                if (page === 'siterequests' || page === 'sitesettings') return 'website';
+                // No fabricated shortcuts or grants: only registered API menus enter this group.
+                if (['personnel','personnelperformance','commissionrules','commissioncalculation','commissionsettlements'].includes(page)) return 'personnel';
+                if (page === 'personnelprofile' || page === 'help') return 'overview';
+                if (page === 'customerbalances') return 'finance';
                 if (page.indexOf('survey') === 0) return 'survey';
                 if (page.indexOf('loyalty') === 0) return 'loyalty';
                 if (hasAny(page, ['managementreports', 'reports', 'report', 'analytics', 'insight', 'statistics']) || hasAny(title, ['گزارش', 'تحلیل', 'آمار'])) return 'reports';
@@ -6740,6 +6828,30 @@
                     '<a class="menu-link studio-nav-route' + (isActive ? ' studio-nav-active active' : '') + '" href="' + safeHref(menu.name) + '"' + (isActive ? ' aria-current="page"' : '') + '>' +
                     iconMarkup + '<span class="menu-title" id="title_MasterPage">' + safeText(menu.title) + '</span></a></div>';
             }
+            // «درخواست‌های وب‌سایت»: how many wait for a person, next to the menu entry. Asked at most once a minute; the API checks access.
+            let siteRequestsCount = 0, siteRequestsAsked = 0;
+            function siteRequestsBadge(root) {
+                const link = Array.prototype.find.call(root.querySelectorAll('a.menu-link'), function (a) { return pageKey(a.getAttribute('href')) === 'siterequests'; });
+                if (!link) return;
+                function paint() {
+                    const old = link.querySelector('.studio-nav-count');
+                    if (old) old.remove();
+                    if (siteRequestsCount > 0) {
+                        const badge = document.createElement('span');
+                        badge.className = 'badge badge-circle badge-danger ms-auto studio-nav-count';
+                        badge.textContent = convertEnglishToPersianNumbers(siteRequestsCount);
+                        link.appendChild(badge);
+                    }
+                }
+                paint();
+                if (Date.now() - siteRequestsAsked < 60000) return;
+                siteRequestsAsked = Date.now();
+                ajaxGet('/SiteRequests/Count', function (res) {
+                    const n = res && typeof res === 'object' ? res.data : res;
+                    siteRequestsCount = typeof n === 'number' && n > 0 ? n : 0;
+                    paint();
+                }, function () {});
+            }
             function renderNav(apiMenus) {
                 const root = document.getElementById(navRootId);
                 if (!root) return;
@@ -6758,11 +6870,29 @@
                         if (!existingCore.has(pageKey(m.name))) { items.push(m); existingCore.add(pageKey(m.name)); }
                     });
                 }
+                // «میز کار من»: every staff member has their own profile, so it is not a grantable page.
+                if (getLoginRole() && getLoginRole() !== 'SystemAdmin') {
+                    items.push({ name: '<%= ResolveUrl("~/PersonnelProfile.aspx") %>', title: 'میز کار من', icon: '<span class="menu-icon"><i class="fas fa-id-badge"></i></span>' });
+                    items.push({ name: '<%= ResolveUrl("~/Help.aspx") %>', title: 'مرکز راهنما', icon: '<span class="menu-icon"><i class="fas fa-question-circle"></i></span>' });
+                }
                 // Feature flag on all roles; permissions API still determines other users' menus.
                 const featureAllowed = !!(window.StudioLoyaltyFeature && window.StudioLoyaltyFeature.isEnabled());
                 for (let n = items.length - 1; n >= 0; n--) {
                     const key = pageKey(items[n] && items[n].name);
+                    if (key === 'alertsettings' && getLoginRole() !== 'Admin') { items.splice(n, 1); continue; }
                     if (key === 'loyaltyreferrals' || (!featureAllowed && key.indexOf('loyalty') === 0)) items.splice(n, 1);
+                }
+                // Modules the platform did not give this studio stay out of the menu, whatever the permissions say.
+                const surveyAllowed = !!(window.StudioTenantFeatures && window.StudioTenantFeatures.isEnabled('survey'));
+                for (let n = items.length - 1; n >= 0; n--) {
+                    if (!surveyAllowed && pageKey(items[n] && items[n].name).indexOf('survey') === 0) items.splice(n, 1);
+                }
+                const websiteAllowed = !!(window.StudioTenantFeatures && window.StudioTenantFeatures.isEnabled('booking-website'));
+                for (let n = items.length - 1; n >= 0; n--) {
+                    const k = pageKey(items[n] && items[n].name);
+                    if (!websiteAllowed && (k === 'siterequests' || k === 'sitesettings')) items.splice(n, 1);
+                    // Settings are for the administrator only; the API checks again.
+                    else if (k === 'sitesettings' && getLoginRole() !== 'Admin') items.splice(n, 1);
                 }
                 // Canonical survey labels and paths: retain permission API membership for non-admin roles.
                 const surveyPages = new Map(newAdminPages.filter(m => pageKey(m.name).startsWith('survey')).map(m => [pageKey(m.name), m]));
@@ -6805,6 +6935,7 @@
                 });
                 root.innerHTML = chunks.join('');
                 root.classList.add('studio-nav-ready');
+                siteRequestsBadge(root);
                 if (!root.dataset.studioNavBound) {
                     root.addEventListener('click', function (event) {
                         const toggle = event.target.closest('.studio-nav-group-toggle');
@@ -6831,17 +6962,23 @@
             }
             window.showMenusAsync = function showMenusAsync() {
                 // Original backend endpoint unchanged. No extra request or server change.
+                function withoutMenus() {
+                    window.MahyaGrantedMenuKeys = new Set();
+                    window.MahyaMenuAccessReady = true;
+                    document.dispatchEvent(new Event('mahya-menu-access-ready'));
+                    // Roles without menu access (photographer, videographer, …) still get «میز کار من».
+                    renderNav([]);
+                }
+                // The API serves menus to these roles only; asking for the others just raised a «عدم دسترسی» warning.
+                const role = getLoginRole();
+                if (!(isStaffTeam(role) || isDesignTeam(role) || isEditTeam(role))) { withoutMenus(); return; }
                 ajaxGet('/Permission/GetMenus', function (menus) {
                     const granted = Array.isArray(menus) ? menus : (menus && Array.isArray(menus.data) ? menus.data : []);
                     window.MahyaGrantedMenuKeys = new Set(granted.map(m => pageKey(m && m.name)));
                     window.MahyaMenuAccessReady = true;
                     document.dispatchEvent(new Event('mahya-menu-access-ready'));
                     renderNav(menus);
-                }, function () {
-                    window.MahyaGrantedMenuKeys = new Set();
-                    window.MahyaMenuAccessReady = true;
-                    document.dispatchEvent(new Event('mahya-menu-access-ready'));
-                });
+                }, withoutMenus);
             };
         })();
     </script>
@@ -7071,6 +7208,7 @@
             $('#m_SetPaidPrice').attr('projectId', projectId);
             $('#m_SetPaidPrice').attr('scheduleId', scheduleId);
             $('#m_SetPaidPrice').attr('isScheduleDeposit', isScheduleDeposit);
+            resetDepositReminder();
 
             var tt = new Date();
             $("#pay_Date").val(toJalaliDate(tt));
@@ -7088,6 +7226,8 @@
 
             const paymentContext = window.StudioPaymentDefaults ? window.StudioPaymentDefaults.begin(isScheduleDeposit === true || isPayWithoutDebt(price, invoiceId)) : null;
             $('#m_SetPaidPrice').modal('show');
+            // A tab left on "online" by the previous open would otherwise keep that appointment's state.
+            if (document.getElementById('payOnline').checked) togglePaymentFields();
             applyPayModalDefaults(price, invoiceId, paymentContext);
 
             let notificationKey = '';
@@ -7153,6 +7293,7 @@
         }
 
         function SendSMSPay(button) {
+            if (window.StudioFinanceV3 && !window.StudioFinanceV3.validatePayment()) return;
 
             var pay_PaidPrice = $("#pay_PaidPriceOnline").val();
             pay_PaidPrice = convertPersianToEnglishNumbers(pay_PaidPrice);
@@ -7247,7 +7388,8 @@
                 expireDate,
                 expireTime,
                 expireNotifText,
-                shortUrlPaymentType: getShortUrlPaymentType()
+                shortUrlPaymentType: getShortUrlPaymentType(),
+                allocation: window.StudioFinanceV3 ? window.StudioFinanceV3.getAllocation() : null
             };
 
             let btn = $(button);
@@ -7676,6 +7818,8 @@
                 discountPrice: factor_discountPrice,
                 desc: desc,
                 setTaxPercent: taxPercent > 0 && $('#chkTax').is(':checked'),
+                // Finance V3: [{ paymentId, amount }] picked in «اعتبار قابل استفاده» (new invoices only).
+                applyCredits: window.StudioFinanceV3 ? window.StudioFinanceV3.getInvoiceCredits() : [],
                 invoiceDetails: Productitems.map(item => ({
                     productId: item.productId,
                     price: item.price,
@@ -7833,11 +7977,15 @@
         }
 
     </script >
-            <script src="<%= ResolveUrl("~/assets/js/alerts/alert-config.js") %>?v=1.0"></script>
-    <script src="<%= ResolveUrl("~/assets/js/alerts/alert-api.js") %>?v=1.2"></script>
+            <% if (Constants.AlertCenterMode.Length > 0) { %>
+    <script>window.MahyaAlertConfig = { mode: '<%= Constants.AlertCenterMode %>' };</script>
+    <% } %>
+    <script src="<%= ResolveUrl("~/assets/js/alerts/alert-config.js") %>?v=<%= Constants.Version %>"></script>
+    <script src="<%= ResolveUrl("~/assets/js/alerts/alert-api.js") %>?v=<%= Constants.Version %>"></script>
+    <script src="<%= ResolveUrl("~/assets/js/studio-v3/execution-common-v2.js") %>?v=<%=Constants.Version%>"></script>
     <asp:ContentPlaceHolder ID="End" runat="server"></asp:ContentPlaceHolder>
-    <script src="<%= ResolveUrl("~/assets/js/components/mahya-page-guides.js") %>?v=1.0"></script>
-    <script src="<%= ResolveUrl("~/assets/js/components/mahya-workspace.js") %>?v=1.2" data-root="<%= ResolveUrl("~/") %>"></script>
+    <script src="<%= ResolveUrl("~/assets/js/components/studio-help.js") %>?v=<%= Constants.Version %>" data-api="<%= Constants.BaseApiUrl %>"></script>
+    <script src="<%= ResolveUrl("~/assets/js/components/mahya-workspace.js") %>?v=<%= Constants.Version %>" data-root="<%= ResolveUrl("~/") %>"></script>
     <%-- فاکتور V2: دستیار رابط کاربری؛ مسیرهای API و محاسبات قبلی بدون تغییر --%>
     <script>
 /* Scoped invoice UX adapter. No API endpoints, original IDs, or original
@@ -8042,7 +8190,7 @@
     if (text && global.toastr && typeof global.toastr.warning === 'function') global.toastr.warning(text);
     else if (text) console.warn('[Studio Cheque]', text);
   }
-  function formatTotal(amount) { return numberFormatter.format(amount || 0) + ' تومان'; }
+  function formatTotal(amount) { return numberFormatter.format(amount || 0) + ' ' + (typeof getCurrency === 'function' ? getCurrency() : ''); }
   function rows() { return Array.prototype.slice.call(list.querySelectorAll('.st-cheque-card')); }
   function sumRows() {
     return rows().reduce(function (sum, row) {
@@ -8080,14 +8228,14 @@
     row.className = 'st-cheque-card';
     row.setAttribute('data-cheque-row', String(n));
     row.innerHTML =
-      '<header class="st-cheque-card-head"><span class="st-cheque-card-title"><i class="fa-regular fa-file-lines" aria-hidden="true"></i> <span data-cheque-label></span></span>' +
-      '<button type="button" class="st-cheque-remove" data-remove-cheque aria-label="حذف چک"><i class="fa-solid fa-trash-can" aria-hidden="true"></i> حذف</button></header>' +
+      '<header class="st-cheque-card-head"><span class="st-cheque-card-title"><i class="far fa-file-alt" aria-hidden="true"></i> <span data-cheque-label></span></span>' +
+      '<button type="button" class="st-cheque-remove" data-remove-cheque aria-label="حذف چک"><i class="fas fa-trash-alt" aria-hidden="true"></i> حذف</button></header>' +
       '<div class="st-cheque-fields">' +
       '<div class="st-cheque-field"><label for="stChequeNumber_' + n + '">شماره چک <span>*</span></label><input id="stChequeNumber_' + n + '" data-field="number" class="form-control" type="text" inputmode="numeric" maxlength="64" autocomplete="off" placeholder="شماره درج‌شده روی چک"></div>' +
       '<div class="st-cheque-field"><label for="stChequeDueDate_' + n + '">تاریخ سررسید شمسی <span>*</span></label><input id="stChequeDueDate_' + n + '" data-field="dueDate" class="form-control" type="text" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="۱۴۰۵/۰۹/۲۰"></div>' +
       '<div class="st-cheque-field"><label for="stChequeBank_' + n + '">بانک صادرکننده <span>*</span></label><input id="stChequeBank_' + n + '" data-field="bankName" class="form-control" type="text" maxlength="120" autocomplete="off" placeholder="مثلاً بانک ملت"></div>' +
       '<div class="st-cheque-field"><label for="stChequeOwner_' + n + '">صاحب چک <span>*</span></label><input id="stChequeOwner_' + n + '" data-field="ownerName" class="form-control" type="text" maxlength="200" autocomplete="off" placeholder="نام صاحب حساب"></div>' +
-      '<div class="st-cheque-field"><label for="stChequeAmount_' + n + '">مبلغ چک (تومان) <span>*</span></label><div class="st-cheque-money"><input id="stChequeAmount_' + n + '" data-field="amount" class="form-control" type="text" inputmode="numeric" maxlength="18" autocomplete="off" placeholder="مبلغ هر فقره"><small>تومان</small></div></div>' +
+      '<div class="st-cheque-field"><label for="stChequeAmount_' + n + '">مبلغ چک (' + (typeof getCurrency === 'function' ? getCurrency() : '') + ') <span>*</span></label><div class="st-cheque-money"><input id="stChequeAmount_' + n + '" data-field="amount" class="form-control" type="text" inputmode="numeric" maxlength="18" autocomplete="off" placeholder="مبلغ هر فقره"><small>' + (typeof getCurrency === 'function' ? getCurrency() : '') + '</small></div></div>' +
       '<div class="st-cheque-field st-cheque-description"><label for="stChequeDescription_' + n + '">توضیحات <em>اختیاری</em></label><input id="stChequeDescription_' + n + '" data-field="description" class="form-control" type="text" maxlength="1000" autocomplete="off" placeholder="توضیح این چک"></div>' +
       '</div>';
     list.appendChild(row);
@@ -8114,7 +8262,7 @@
       submitButton.innerHTML = initialSubmitHTML;
       error('');
     }
-    if (active) submitButton.innerHTML = '<i class="fa-solid fa-file-circle-check" aria-hidden="true"></i> ثبت چک‌ها (در انتظار وصول)';
+    if (active) submitButton.innerHTML = '<i class="fas fa-clipboard-check" aria-hidden="true"></i> ثبت چک‌ها (در انتظار وصول)';
     wasCheque = active;
     updateTotal();
   }
@@ -8247,11 +8395,17 @@
 
     </script>
 
+    <script src="assets/js/studio-v3/tenant-features-v1.js?v=<%=Constants.Version%>"></script>
     <script src="assets/js/loyalty/loyalty-config.js?v=3"></script>
     <script src="assets/js/loyalty/loyalty-feature.js?v=3"></script>
     <script src="assets/js/loyalty/loyalty-family.js?v=3"></script>
     <script src="assets/js/loyalty/loyalty-bridge.js?v=3"></script>
     <script src="<%= ResolveUrl("~/assets/js/components/studio-payment-defaults.js") %>?v=<%=Constants.Version%>&amp;fix=3"></script>
+    <script src="<%= ResolveUrl("~/assets/js/studio-v3/studio-finance-v3.js") %>?v=<%=Constants.Version%>&amp;fin=1"></script>
+    <script src="<%= ResolveUrl("~/assets/js/studio-v3/support-ticket-v3.js") %>?v=<%=Constants.Version%>"></script>
     <script src="<%= ResolveUrl("~/assets/js/components/release-notes-badge.js") %>?v=<%=Constants.Version%>"></script>
+    <link rel="stylesheet" href="<%= ResolveUrl("~/assets/css/studio-v3/account-ui-v3.css") %>?v=<%=Constants.Version%>" />
+    <script src="<%= ResolveUrl("~/assets/js/studio-v3/auth-landing-v3.js") %>?v=<%=Constants.Version%>"></script>
+    <script src="<%= ResolveUrl("~/assets/js/studio-v3/account-ui-v3.js") %>?v=<%=Constants.Version%>" data-root="<%= ResolveUrl("~/") %>"></script>
 </body>
 </html>

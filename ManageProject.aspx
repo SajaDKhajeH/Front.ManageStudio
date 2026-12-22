@@ -379,22 +379,22 @@
                             <span class="pmv3-filter-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16l-6.5 7.5V20l-3-1.7v-5.8z"/></svg></span>
                             <div><h2>فیلتر پروژه‌ها</h2><p>مشخصات موردنظر را انتخاب و سپس فیلتر را اعمال کنید</p></div>
                         </div>
-                        <button type="button" id="pmv3FilterToggle" class="pmv3-expand" aria-controls="pmv3Advanced" aria-expanded="false">فیلترهای بیشتر <span aria-hidden="true">⌄</span></button>
+                        <button type="button" id="pmv3FilterToggle" class="pmv3-expand" aria-controls="pmv3Advanced" aria-expanded="false" data-help-target="pm-more-filters">فیلترهای بیشتر <span aria-hidden="true">⌄</span></button>
                     </div>
                     <div class="pmv3-searchrow">
                         <div class="pmv3-field pmv3-search-field">
                             <label for="filterInput">جستجو</label>
                             <div class="pmv3-search-input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg>
-                                <input type="text" id="filterInput" class="form-control form-control-sm" placeholder="کد پروژه، عنوان یا نام مشتری (Enter)" autocomplete="off" />
+                                <input type="text" id="filterInput" class="form-control form-control-sm" placeholder="کد پروژه، عنوان یا نام مشتری (Enter)" autocomplete="off"  data-help-target="pm-search"/>
                             </div>
                         </div>
-                        <button id="filterBtn" type="button" onclick="reloadPageAsync();" class="btn btn-warning btn-sm fw-bold pmv3-apply">
+                        <button id="filterBtn" type="button" onclick="reloadPageAsync();" class="btn btn-warning btn-sm fw-bold pmv3-apply" data-help-target="pm-apply">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg> اعمال فیلتر
                         </button>
                     </div>
                     <div id="pmv3Advanced" class="pmv3-advanced">
                         <div class="pmv3-grid">
-                            <div class="pmv3-field"><label for="filter_From_Date">از تاریخ</label><input id="filter_From_Date" class="form-control form-control-sm datepicker" placeholder="از تاریخ" /></div>
+                            <div class="pmv3-field"><label for="filter_From_Date">از تاریخ</label><input id="filter_From_Date" class="form-control form-control-sm datepicker" placeholder="از تاریخ"  data-help-target="pm-dates"/></div>
                             <div class="pmv3-field"><label for="filter_To_Date">تا تاریخ</label><input id="filter_To_Date" class="form-control form-control-sm datepicker" placeholder="تا تاریخ" /></div>
                             <div class="pmv3-field pmv3-customer-field">
                                 <label for="mProject_familyDisplay">مشتری</label>
@@ -418,7 +418,7 @@
                                          class="family-search-button"
                                          aria-label="جستجوی مشتری"
                                          title="جستجوی مشتری">
-                                         <i class="fa-solid fa-magnifying-glass"
+                                         <i class="fas fa-search"
                                              aria-hidden="true"></i>
                                          <span>جستجو</span>
                                      </button>
@@ -456,7 +456,7 @@
                             </div>
                         </div>
                         <div class="pmv3-switches" aria-label="وضعیت‌های پروژه">
-                            <label class="pmv3-switch" for="filter_Bedehkar"><span>بدهکار</span><input id="filter_Bedehkar" class="form-check-input" type="checkbox" role="switch" /></label>
+                            <label class="pmv3-switch" for="filter_Bedehkar"><span>بدهکار</span><input id="filter_Bedehkar" class="form-check-input" type="checkbox" role="switch"  data-help-target="pm-switches"/></label>
                             <label class="pmv3-switch" for="filter_ProjectForce"><span>فوری</span><input id="filter_ProjectForce" class="form-check-input" type="checkbox" role="switch" /></label>
                             <label class="pmv3-switch" for="filter_RulesNotAgreed"><span>عدم تأیید قوانین</span><input id="filter_RulesNotAgreed" class="form-check-input" type="checkbox" role="switch" /></label>
                             <label class="pmv3-switch" for="filter_RulesSmsNotSent"><span>عدم ارسال پیامک</span><input id="filter_RulesSmsNotSent" class="form-check-input" type="checkbox" role="switch" /></label>
@@ -466,8 +466,8 @@
                     <div class="pmv3-bottom">
                         <div class="pmv3-active"><span class="pmv3-active-label">فیلترهای اعمال‌شده</span><div id="pmv2ActiveChips" class="pmv2-chipbar" aria-live="polite"><span>فیلتری اعمال نشده است.</span></div></div>
                         <div class="view-switch-btn-group me-2">
-                            <button type="button" id="btnKanban" class="btn-mode" onclick="setViewMode('kanban')"><i class="bi bi-kanban me-1"></i> برد کانبان</button>
-                            <button type="button" id="btnList" class="btn-mode" onclick="setViewMode('list')"><i class="bi bi-list-ul me-1"></i> نمای لیستی</button>
+                            <button type="button" id="btnKanban" class="btn-mode" onclick="setViewMode('kanban')" data-help-target="pm-kanban"><i class="bi bi-kanban me-1"></i> برد کانبان</button>
+                            <button type="button" id="btnList" class="btn-mode" onclick="setViewMode('list')" data-help-target="pm-list"><i class="bi bi-list-ul me-1"></i> نمای لیستی</button>
                         </div>
                     </div>
                 </section>
@@ -1030,7 +1030,7 @@
 
         }
 
-        //function onCardDrop(cardElement, sourceColumnElement, targetColumnElement) {
+        //async function onCardDrop(cardElement, sourceColumnElement, targetColumnElement) {
         //    // انتقال کارت به ستون جدید
         //    const targetList = targetColumnElement.querySelector(".project-list");
         //    targetList.appendChild(cardElement);
@@ -1039,7 +1039,7 @@
         //    updateEmptyDropzoneState(sourceColumnElement);
         //    updateEmptyDropzoneState(targetColumnElement);
         //}
-        function onCardDrop(cardElement, sourceColumnElement, targetColumnElement) {
+        async function onCardDrop(cardElement, sourceColumnElement, targetColumnElement) {
             const targetStatus = targetColumnElement.dataset.status;
             const targetStatusFailed = targetColumnElement.dataset.failed;
             let projectId = $(cardElement).attr('data-id');
@@ -1075,6 +1075,12 @@
                 };
 
                 let route = '/Project/ChangeStatus';
+                try {
+                    if (!window.MahyaExecutionCommon) throw new Error('سرویس تأیید مسئولیت در دسترس نیست.');
+                    const prepared = await window.MahyaExecutionCommon.prepareTransition(changeProjectStatusCommand);
+                    if (!prepared) { failedAction(); return; }
+                    changeProjectStatusCommand = prepared;
+                } catch(e) { window.MahyaExecutionCommon?.showError(e); failedAction(); return; }
                 ajaxAuthCall('PATCH', route, changeProjectStatusCommand, function (res) {
                     if (!res.success) {
                         ShowError(res.message);
@@ -1734,8 +1740,11 @@
         }
     </script>
 
-    <script src="assets/js/studio-v2/manage-project-v2.js?v=4"></script>
+    <link rel="stylesheet" href="assets/css/components/studio-contract.css?v=<%= Constants.Version %>" />
+    <script src="assets/js/components/studio-contract-print.js?v=<%= Constants.Version %>"></script>
+    <script src="assets/js/studio-v2/manage-project-v2.js?v=<%= Constants.Version %>"></script>
     <script src="assets/js/studio-v3/manage-project-filter-unified.js?v=3"></script>
-    <script src="assets/js/studio-v3/mahya-kanban-mobile.js?v=1.0" charset="utf-8"></script>
+    <script src="assets/js/studio-v3/mahya-kanban-mobile.js?v=<%=Constants.Version%>" charset="utf-8"></script>
+    <script src="assets/js/studio-v3/manage-project-payment-refresh-v3.js?v=<%=Constants.Version%>"></script>
 </asp:Content>
 

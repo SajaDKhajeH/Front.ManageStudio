@@ -138,7 +138,7 @@
                 <div class="ev3-filter-layout">
                     <div class="ev3-field ev3-search-field">
                         <label for="filterInput">جستجو</label>
-                        <input id="filterInput" class="form-control" type="search" autocomplete="off" placeholder="کد پروژه یا عنوان مشتری را وارد کنید" onkeydown="if(event.key==='Enter'){event.preventDefault();reloadPageAsync();}" />
+                        <input id="filterInput" class="form-control" type="search" autocomplete="off" placeholder="کد پروژه یا عنوان مشتری را وارد کنید" onkeydown="if(event.key==='Enter'){event.preventDefault();reloadPageAsync();}"  data-help-target="da-search"/>
                     </div>
                     <div class="ev3-field ev3-family-field">
                         <label for="photoProcess_familyDisplay">مشتری</label>
@@ -156,17 +156,17 @@
                     </div>
                     <div class="ev3-field ev3-search-actions">
                         <label aria-hidden="true">&nbsp;</label>
-                        <button type="button" id="filterBtn" onclick="reloadPageAsync();" class="ev3-apply">✓ اعمال فیلتر</button>
+                        <button type="button" id="filterBtn" onclick="reloadPageAsync();" class="ev3-apply" data-help-target="da-apply">✓ اعمال فیلتر</button>
                     </div>
                     <div class="ev3-field ev3-filter-optional">
                         <label for="filter_Causer">ثبت‌کننده</label><select id="filter_Causer" class="form-select"><option value="">همه ثبت‌کنندگان</option></select>
                     </div>
                     <div class="ev3-field ev3-filter-optional ev3-album-designer-wrapper">
-                        <label for="filter_Designer">طراح آلبوم</label><select id="filter_Designer" class="form-select"><option value="">همه طراحان آلبوم</option></select>
+                        <label for="filter_Designer">طراح آلبوم</label><select id="filter_Designer" class="form-select" data-help-target="da-designer"><option value="">همه طراحان آلبوم</option></select>
                     </div>
                     <div class="ev3-field ev3-filter-optional">
                         <label for="filter_DayPastFromLastStep">روزهای سپری‌شده در مرحله فعلی</label>
-                        <input type="number" min="0" step="1" id="filter_DayPastFromLastStep" class="form-control" placeholder="مثلاً ۵ روز" />
+                        <input type="number" min="0" step="1" id="filter_DayPastFromLastStep" class="form-control" placeholder="مثلاً ۵ روز"  data-help-target="da-days"/>
                     </div>
                     <div class="ev3-field ev3-filter-optional">
                         <label>وضعیت پروژه</label>
@@ -174,7 +174,7 @@
                     </div>
                     <div class="ev3-field ev3-filter-optional">
                         <label>زمان تحویل</label>
-                        <div class="ev3-checkrow"><span>تاریخ تحویل آلبوم گذشته</span><input id="ev3-only-overdue" type="checkbox" aria-label="فقط پروژه‌هایی که تاریخ تحویل آلبوم آنها گذشته" /></div>
+                        <div class="ev3-checkrow"><span>تاریخ تحویل آلبوم گذشته</span><input id="ev3-only-overdue" type="checkbox" aria-label="فقط پروژه‌هایی که تاریخ تحویل آلبوم آنها گذشته"  data-help-target="da-overdue"/></div>
                     </div>
                 </div>
                 <p class="ev3-hint">مرتب‌سازی و تعداد نمایش هر مرحله مستقل است. سرستون هر مرحله ثابت است؛ جابه‌جایی پروژه‌ها تابع دسترسی‌های فعلی کاربر است.</p>
@@ -881,19 +881,13 @@
             let formData = new FormData();
             formData.append("file", photo);
 
-            let loginJson = getLocalStorage('login');
-            let login = JSON.parse(loginJson);
-
             let baseUrl = '<%=Constants.BaseApiUrl%>';
             let route = `/Upload/CreateDesignerPhotoForProject?projectFileId=${projectFileId}`;
 
             return new Promise((resolve, reject) => {
-                $.ajax({
+                StudioAuth.ajax({
                     type: 'post',
                     url: baseUrl + route,
-                    beforeSend: function (request) {
-                        request.setRequestHeader("Authorization", "Bearer " + login.token);
-                    },
                     data: formData,
                     contentType: false,
                     processData: false,
@@ -1476,6 +1470,6 @@
     <script src="assets/js/studio-v3/process-family-filter-v4.js?v=4"></script>
     <script src="assets/js/studio-v3/process-board-paging.js?v=1"></script>
     <script src="assets/js/studio-v3/designer-process-album-v3.js?v=4.2"></script>
-    <script src="assets/js/studio-v3/mahya-kanban-mobile.js?v=1.0" charset="utf-8"></script>
+    <script src="assets/js/studio-v3/mahya-kanban-mobile.js?v=<%=Constants.Version%>" charset="utf-8"></script>
 </asp:Content>
 

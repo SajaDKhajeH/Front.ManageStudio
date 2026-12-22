@@ -1,2 +1,8 @@
-﻿<%@ Page Language="C#" ResponseEncoding="utf-8" %>
-<!DOCTYPE html><html lang="fa" dir="rtl"><head runat="server"><meta charset="utf-8"/><meta name="referrer" content="no-referrer"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>نظرسنجی مشتریان</title><link rel="stylesheet" href="assets/css/studio-survey.css?v=5.2.1"/></head><body style="margin:0"><main id="sv-app" class="sv-app sv-public" data-page="public" data-demo="1"></main><script src="assets/js/survey/survey-config.js?v=5.2.1"></script><script>window.StudioSurveyConfig.demo=true;window.StudioSurveyConfig.publicApiBase=<%= System.Web.HttpUtility.JavaScriptStringEncode(Constants.BaseApiUrl, true) %>;</script><script src="assets/js/survey/survey-api.js?v=5.2.1"></script><script src="assets/js/survey/survey-engine.js?v=5.2.1"></script><script src="assets/js/survey/survey-app.js?v=5.2.1"></script></body></html>
+<%@ Page Language="C#" ResponseEncoding="utf-8" %>
+<% Response.Cache.SetCacheability(System.Web.HttpCacheability.NoCache); Response.Cache.SetNoStore(); Response.Headers["Referrer-Policy"] = "no-referrer"; Response.Headers["X-Robots-Tag"] = "noindex, nofollow"; %>
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="referrer" content="no-referrer"/><meta name="robots" content="noindex,nofollow"/><title>نظرسنجی مشتریان | محیا</title><link rel="stylesheet" href="<%= ResolveUrl("~/assets/css/survey-public.css") %>?v=<%Response.Write(Constants.Version); %>"/></head>
+<body><main id="surveyPublic" class="sp-shell" aria-live="polite"><p>در حال بررسی لینک نظرسنجی…</p></main><noscript>برای ثبت نظر، جاوااسکریپت مرورگر را فعال کنید.</noscript>
+<script>window.StudioSurveyConfig={demo:false,publicApiBase:<%= System.Web.HttpUtility.JavaScriptStringEncode(Constants.BaseApiUrl, true) %>};</script>
+<script src="<%= ResolveUrl("~/assets/js/survey/survey-api.js") %>?v=<%=Constants.Version%>"></script>
+<script src="<%= ResolveUrl("~/assets/js/survey/survey-public.js") %>?v=<%=Constants.Version%>"></script></body></html>

@@ -31,6 +31,7 @@
     var sortLists = {};
     // True only if existing StudioSettings API explicitly supports the new boolean.
     var loyaltyFlagSupported = false;
+    var surveyFlagSupported = false;
     var paymentProfiles = [
         { key: 'depositPaymentDefaults', type: 'ssDepositPayType', account: 'ssDepositCashBank', clear: 'ssDepositClearDefaults', online: 'ssDepositOnline', inPerson: 'ssDepositInPerson' },
         { key: 'debtPaymentDefaults', type: 'ssDebtPayType', account: 'ssDebtCashBank', clear: 'ssDebtClearDefaults', online: 'ssDebtOnline', inPerson: 'ssDebtInPerson' }
@@ -41,6 +42,8 @@
     var paymentDefaultsSupported = false;
     var paymentFieldsEditable = false;
     var paymentTabsSupported = false;
+    var depositReminderSupported = false;
+    var depositReminderIds = ['ssDepositReminderEnabled', 'ssDepositRemindHours', 'ssDepositCancelHours'];
     var bookingMethods = [], bookingMethodsReady = false;
     var bookingEditable = false, roleEditable = false, roleLookupReady = false, roleLookupError = false;
     var teamRoles = [], teamRoleDraft = null;
@@ -52,6 +55,7 @@
         { key: 'equipment', id: 'ssShowProjectEquipment', title: 'تجهیزات استفاده شده' }
     ];
     var minimumPhotoEditable = false, projectVisibilityEditable = false;
+    var projectTimeLockEditable = false;
     // Same role names as TEAM_FRONT_INFO in project-registration.js. IDs and titles are from the existing API.
     var teamRoleKeys = ['Photographer','Videographer','Editor','Designer','Secretary','Helishot','Crane'];
     function demoLoyalty() { return !!(window.StudioLoyaltyConfig && window.StudioLoyaltyConfig.demo === true); }
@@ -157,6 +161,25 @@
         var flags = settings.projectRegistration && settings.projectRegistration.visibleTimeSections;
         return !!flags && projectSections.every(function (s) { return hasOwn(flags, s.key) && typeof flags[s.key] === 'boolean'; });
     }
+    // Optional setting: only an explicit boolean from the server enables editing.
+    function supportsProjectTimeLock(settings) {
+        return !!(settings && settings.projectRegistration && typeof settings.projectRegistration.lockScheduleLinkedTimeFields === 'boolean');
+    }
+    function updateProjectTimeLockLabel() {
+        var input = byId('ssLockScheduleLinkedTimeFields');
+        byId('ssLockScheduleLinkedTimeFieldsLabel').textContent = input.checked ? 'فعال' : 'غیرفعال';
+        input.closest('.ss-switch-row').classList.toggle('ss-off', !input.checked);
+    }
+    function fillProjectTimeLock(settings) {
+        projectTimeLockEditable = loaded && supportsProjectTimeLock(settings);
+        byId('ssLockScheduleLinkedTimeFields').checked = supportsProjectTimeLock(settings) && settings.projectRegistration.lockScheduleLinkedTimeFields;
+        byId('ssProjectTimeLockStatus').textContent = projectTimeLockEditable
+            ? 'پیش‌فرض: خاموش. پس از ذخیره، در ثبت و ویرایش تایم‌های متصل به نوبت اعمال می‌شود.'
+            : !loaded ? 'پیش‌فرض: خاموش؛ در انتظار دریافت تنظیمات.'
+            : 'API تنظیمات هنوز از این گزینه پشتیبانی نمی‌کند؛ امکان تغییر و ذخیره آن وجود ندارد.';
+        updateProjectTimeLockLabel();
+    }
+
     function updateVisibilityLabels() {
         var min = byId('ssShowMinimumPhotoCount');
         byId('ssShowMinimumPhotoCountLabel').textContent = min.checked ? 'نمایش' : 'مخفی';
@@ -190,6 +213,7 @@
     function supportsBooking(settings) { return hasOwn(settings.appointment, 'defaultBookingMethodId') && validDefaultId(settings.appointment.defaultBookingMethodId); }
     function supportsRoles(settings) { return !!settings.projectRegistration && validRoleOrder(settings.projectRegistration.teamRoleOrder); }
     function setBookingLookups(data) {
+        window.MahyaExecutionSettings?.setCatalog(data);
         bookingMethodsReady = validLookupList(data && data.bookingMethods);
         bookingMethods = bookingMethodsReady ? data.bookingMethods : [];
     }
@@ -315,6 +339,13 @@
                 result.financial[profile.key].defaultPaymentTab = byId(profile.online).checked ? 'online' : 'inPerson';
             }
         });
+        if (depositReminderSupported) {
+            result.financial.depositReminderDefaults = {
+                reminderEnabled: byId('ssDepositReminderEnabled').checked,
+                reminderHoursBefore: Number(normalizeDigits(byId('ssDepositRemindHours').value)),
+                cancelHoursBefore: Number(normalizeDigits(byId('ssDepositCancelHours').value))
+            };
+        }
         if (bookingEditable) result.appointment.defaultBookingMethodId = optionValue('ssBookingMethod', bookingMethods, savedState.appointment.defaultBookingMethodId);
         if (roleEditable && teamRoleDraft !== null) result.projectRegistration = Object.assign({}, savedState.projectRegistration, { teamRoleOrder: teamRoleDraft.slice() });
         if (minimumPhotoEditable) result.appointment.showMinimumPhotoCount = byId('ssShowMinimumPhotoCount').checked;
@@ -323,6 +354,13 @@
             projectSections.forEach(function (section) { visibility[section.key] = byId(section.id).checked; });
             result.projectRegistration = Object.assign({}, savedState.projectRegistration, result.projectRegistration || {}, { visibleTimeSections: visibility });
         }
+        if (projectTimeLockEditable) {
+            result.projectRegistration = Object.assign({}, savedState.projectRegistration, result.projectRegistration || {}, {
+                lockScheduleLinkedTimeFields: byId('ssLockScheduleLinkedTimeFields').checked
+            });
+        }
+        window.MahyaExecutionSettings?.merge(savedState,result);
+        if (surveyFlagSupported) result.surveyEnabled = !!byId('ssSurveyEnabled').checked;
         if (loyaltyFlagSupported && !demoLoyalty()) result.loyaltyClubEnabled = !!byId('ssLoyaltyEnabled').checked;
         return Object.assign({}, savedState, result, {
             financial: Object.assign({}, savedState.financial, result.financial),
@@ -340,6 +378,11 @@
             return 'درصد مالیات باید عددی بین ۰ تا ۱۰۰، با حداکثر دو رقم اعشار باشد.';
         }
         if (f.defaultPaymentTab !== 'online' && f.defaultPaymentTab !== 'inPerson') return 'تب پیش‌فرض پرداخت معتبر نیست.';
+        var r = f.depositReminderDefaults;
+        if (depositReminderSupported && !(Number.isInteger(r.reminderHoursBefore) && Number.isInteger(r.cancelHoursBefore)
+            && r.cancelHoursBefore >= 1 && r.reminderHoursBefore <= 720 && r.reminderHoursBefore > r.cancelHoursBefore)) {
+            return 'ساعت یادآوری و لغو باید عدد صحیح بین ۱ تا ۷۲۰ باشد و یادآوری پیش از لغو انجام شود.';
+        }
         if (!Array.from(byId('ssDefaultDuration').options).some(function(o) { return Number(o.value) === settings.appointment.defaultDurationMinutes; })) {
             return 'مدت زمان پیش‌فرض باید یکی از گزینه‌های مجاز باشد.';
         }
@@ -373,13 +416,30 @@
                 : 'API فعلی فیلد loyaltyClubEnabled ندارد؛ فعال‌سازی واقعی تا توسعه بک‌اند در دسترس نیست.';
         }
         byId('ssLoyaltyEnabledLabel').textContent = byId('ssLoyaltyEnabled').checked ? 'فعال' : 'غیرفعال';
+        surveyFlagSupported = loaded && typeof settings.surveyEnabled === 'boolean';
+        byId('ssSurveyEnabled').checked = surveyFlagSupported && settings.surveyEnabled;
+        byId('ssSurveyEnabled').disabled = !surveyFlagSupported || busy;
+        byId('ssSurveySupportMessage').textContent = surveyFlagSupported ? 'با ذخیره تنظیمات، همین وضعیت در تنظیمات نظرسنجی نیز اعمال می‌شود.' : 'API تنظیمات هنوز فیلد surveyEnabled را تأیید نکرده است؛ این گزینه قابل تغییر نیست.';
+        updateSurveyLabel();
         updatePaymentProfilesUI(f);
+        var reminder = f.depositReminderDefaults;
+        depositReminderSupported = loaded && !!reminder && typeof reminder.reminderEnabled === 'boolean';
+        byId('ssDepositReminderEnabled').checked = depositReminderSupported && reminder.reminderEnabled;
+        byId('ssDepositRemindHours').value = depositReminderSupported ? String(reminder.reminderHoursBefore) : '';
+        byId('ssDepositCancelHours').value = depositReminderSupported ? String(reminder.cancelHoursBefore) : '';
         teamRoleDraft = null;
         updateNewSettingsUI(settings);
         fillVisibility(settings);
+        fillProjectTimeLock(settings);
+        window.MahyaExecutionSettings?.fill(settings,loaded,updateSaveStatus);
         renderOrder();
         updateToggleLabels();
         updateSaveStatus();
+    }
+    function updateSurveyLabel() {
+        var input = byId('ssSurveyEnabled');
+        byId('ssSurveyEnabledLabel').textContent = surveyFlagSupported ? (input.checked ? 'فعال' : 'غیرفعال') : 'در دسترس نیست';
+        input.closest('.ss-switch-row').classList.toggle('ss-off', !input.checked);
     }
     function updateToggleLabels() {
         var tax = byId('ssTaxEnabled').checked;
@@ -389,6 +449,9 @@
         var deposit = byId('ssRequireDeposit').checked;
         byId('ssRequireDepositLabel').textContent = deposit ? 'فعال' : 'غیرفعال';
         byId('ssRequireDeposit').closest('.ss-switch-row').classList.toggle('ss-off', !deposit);
+        var remind = byId('ssDepositReminderEnabled').checked;
+        byId('ssDepositReminderEnabledLabel').textContent = remind ? 'فعال' : 'غیرفعال';
+        byId('ssDepositReminderEnabled').closest('.ss-switch-row').classList.toggle('ss-off', !remind);
     }
     function renderOrder() {
         var list = byId('ssSectionOrder'), preview = byId('ssAccordionPreview');
@@ -424,6 +487,9 @@
         setText('ssSaveBottom', pending && busy ? 'در حال ذخیره...' : 'ذخیره تنظیمات');
     }
     function updateSaveStatus() {
+        window.MahyaExecutionSettings?.lock(busy);
+        var legacyRoleCard=byId("erLegacyRoleOrder");
+        if(legacyRoleCard) legacyRoleCard.hidden=window.MahyaExecutionSettings?.isEnabled()===true;
         var dirty = JSON.stringify(currentState()) !== JSON.stringify(savedState);
         byId('ssDirtyBadge').hidden = !dirty;
         byId('ssSaveBottom').disabled = !connected || !loaded || busy || !dirty;
@@ -432,8 +498,11 @@
             [profile.type, profile.account, profile.clear].forEach(function (id) { byId(id).disabled = busy || !paymentFieldsEditable; });
             [profile.online, profile.inPerson].forEach(function (id) { byId(id).disabled = busy || !loaded || !paymentTabsSupported; });
         });
+        byId('ssSurveyEnabled').disabled = busy || !loaded || !surveyFlagSupported;
+        depositReminderIds.forEach(function (id) { byId(id).disabled = busy || !loaded || !depositReminderSupported; });
         byId('ssBookingMethod').disabled = busy || !bookingEditable;
         byId('ssShowMinimumPhotoCount').disabled = busy || !minimumPhotoEditable;
+        byId('ssLockScheduleLinkedTimeFields').disabled = busy || !loaded || !projectTimeLockEditable;
         byId('ssProjectVisibilityReset').disabled = busy || !projectVisibilityEditable;
         projectSections.forEach(function (section) { byId(section.id).disabled = busy || !projectVisibilityEditable; });
         byId('ssTeamRoleReset').disabled = busy || !roleEditable;
@@ -469,6 +538,15 @@
         if (!Number.isFinite(data.financial.invoiceTaxRatePercent) || !Number.isFinite(data.appointment.defaultDurationMinutes)) return false;
         return true;
     }
+    /** Sections of modules the platform did not give this studio are not offered at all. */
+    function showFeatureSections(features) {
+        [{ key: 'loyalty', id: 'ssLoyaltyClub' }, { key: 'survey', id: 'ssSurvey' }].forEach(function (module) {
+            var missing = !Array.isArray(features) || features.indexOf(module.key) === -1;
+            byId(module.id).hidden = missing;
+            var link = root.querySelector('[data-ss-nav="' + module.key + '"]');
+            if (link) link.hidden = missing;
+        });
+    }
     async function load() {
         if (!connected) {
             savedState = clone(defaults); loaded = false; fillForm(savedState);
@@ -483,6 +561,7 @@
             if (!validIncoming(data)) throw new Error('ساختار تنظیمات دریافتی با قرارداد صفحه مطابقت ندارد.');
             savedState = clone(data); serverVersion = result.data.version == null ? null : result.data.version;
             setBookingLookups(result.data);
+            showFeatureSections(result.data.features);
             loaded = true; fillForm(savedState);
             message('تنظیمات مجموعه بارگذاری شد. تغییرات پس از ذخیره موفق در سرور اعمال می‌شوند.', 'success');
             loadPaymentLookups();
@@ -503,6 +582,17 @@
             var result = await request('PUT', config.saveEndpoint, { settings: settings, version: serverVersion });
             var data = result.data && result.data.settings;
             if (!validIncoming(data)) throw new Error('پاسخ ذخیره‌سازی کامل نیست؛ برای جلوگیری از اختلاف، صفحه را مجدداً بارگذاری کنید.');
+            if(window.MahyaExecutionSettings && !window.MahyaExecutionSettings.matches(settings,data)){
+                savedState=clone(data);serverVersion=result.data.version==null?null:result.data.version;
+                window.MahyaExecutionSettings.setCatalog(result.data);fillForm(savedState);
+                throw new Error('سرور تنظیمات نقش‌های اجرایی را تأیید نکرد؛ اطلاعات برگشتی نمایش داده شد.');
+            }
+            if (projectTimeLockEditable && (!supportsProjectTimeLock(data) || settings.projectRegistration.lockScheduleLinkedTimeFields !== data.projectRegistration.lockScheduleLinkedTimeFields)) {
+                savedState = clone(data); serverVersion = result.data.version == null ? null : result.data.version;
+                if (hasOwn(result.data, 'bookingMethods')) setBookingLookups(result.data);
+                fillForm(savedState);
+                throw new Error('سرور تنظیم قفل تایم‌های متصل به نوبت را تأیید نکرد؛ اطلاعات برگشتی نمایش داده شد.');
+            }
             if ((supportsBooking(savedState) && (!supportsBooking(data) || !sameId(settings.appointment.defaultBookingMethodId, data.appointment.defaultBookingMethodId))) ||
                 (supportsRoles(savedState) && (!supportsRoles(data) || !sameOrder(settings.projectRegistration.teamRoleOrder, data.projectRegistration.teamRoleOrder)))) {
                 savedState = clone(data); serverVersion = result.data.version == null ? null : result.data.version;
@@ -518,6 +608,11 @@
                 throw new Error('سرور تنظیمات نمایش فیلد نوبت یا بخش‌های پروژه را تأیید نکرد؛ اطلاعات برگشتی نمایش داده شد.');
             }
             if (hasOwn(result.data, 'bookingMethods')) setBookingLookups(result.data);
+            if (surveyFlagSupported && data.surveyEnabled !== settings.surveyEnabled) {
+                savedState = clone(data); serverVersion = result.data.version == null ? null : result.data.version;
+                fillForm(savedState);
+                throw new Error('سرور وضعیت نظرسنجی را تأیید نکرد؛ اطلاعات برگشتی نمایش داده شد.');
+            }
             if (loyaltyFlagSupported && data.loyaltyClubEnabled !== settings.loyaltyClubEnabled) {
                 throw new Error('سرور تغییر فعال‌سازی باشگاه را تأیید نکرد؛ وضعیت را دوباره دریافت کنید.');
             }
@@ -529,7 +624,13 @@
                 fillForm(savedState);
                 throw new Error('سرور پیش‌فرض‌های پرداخت را تأیید نکرد؛ اطلاعات برگشتی سرور نمایش داده شد.');
             }
+            if (depositReminderSupported && JSON.stringify(data.financial.depositReminderDefaults) !== JSON.stringify(settings.financial.depositReminderDefaults)) {
+                savedState = clone(data); serverVersion = result.data.version == null ? null : result.data.version;
+                fillForm(savedState);
+                throw new Error('سرور تنظیمات یادآوری لینک بیعانه را تأیید نکرد؛ اطلاعات برگشتی نمایش داده شد.');
+            }
             savedState = clone(data); serverVersion = result.data.version == null ? null : result.data.version;
+            window.MahyaExecutionSettings?.setCatalog(result.data);
             fillForm(savedState);
             if (loyaltyFlagSupported && loyaltyFeature()) loyaltyFeature().refresh();
             message('تنظیمات با موفقیت روی سرور ذخیره شد.', 'success');
@@ -538,8 +639,10 @@
         finally { busy = false; updateSaveStatus(); }
     }
     function onFieldChanged() {
+        updateSurveyLabel();
         updateToggleLabels();
         updateVisibilityLabels();
+        updateProjectTimeLockLabel();
         byId('ssLoyaltyEnabledLabel').textContent = byId('ssLoyaltyEnabled').checked ? 'فعال' : 'غیرفعال';
         updateSaveStatus();
     }
@@ -548,7 +651,10 @@
         loyaltyFeature().setDemoEnabled(byId('ssLoyaltyEnabled').checked);
         toast('حالت آزمایشی باشگاه تغییر کرد؛ داده واقعی تغییر نکرده است.');
     });
-    ['ssDepositAmount', 'ssTaxEnabled', 'ssTaxRate', 'ssDefaultDuration', 'ssRequireDeposit', 'ssLoyaltyEnabled'].forEach(function (id) {
+    ['ssDepositAmount', 'ssTaxEnabled', 'ssTaxRate', 'ssDefaultDuration', 'ssRequireDeposit', 'ssLoyaltyEnabled', 'ssSurveyEnabled'].forEach(function (id) {
+        var el = byId(id); el.addEventListener('input', onFieldChanged); el.addEventListener('change', onFieldChanged);
+    });
+    depositReminderIds.forEach(function (id) {
         var el = byId(id); el.addEventListener('input', onFieldChanged); el.addEventListener('change', onFieldChanged);
     });
     paymentProfiles.forEach(function (profile) {
@@ -560,6 +666,7 @@
     });
     byId('ssBookingMethod').addEventListener('change', onFieldChanged);
     byId('ssShowMinimumPhotoCount').addEventListener('change', onFieldChanged);
+    byId('ssLockScheduleLinkedTimeFields').addEventListener('change', onFieldChanged);
     projectSections.forEach(function (section) { byId(section.id).addEventListener('change', onFieldChanged); });
     byId('ssProjectVisibilityReset').addEventListener('click', function () {
         if (busy || !projectVisibilityEditable) return;
