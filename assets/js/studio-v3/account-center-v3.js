@@ -1,6 +1,7 @@
 /*
  * «امنیت حساب» on PersonnelProfile.aspx (AUTH 4): password, devices and recent sign-ins of the signed-in user, in a tab
  * next to the profile. Two-factor stays in account-security-v3.js. On only while Session/Options says `accountUi`.
+ * Off in the demo (Session/Options `demo`): the API refuses all of it there, and two-factor is off too.
  * Needs two-factor-ui-v3.js, auth-password-v3.js, auth-session-v3.js and the master page's ajaxAuthCall.
  */
 (function (w, d, $) {
@@ -266,7 +267,7 @@
     });
 
     $.getJSON(baseUrl + '/Session/Options').done(function (options) {
-        if (!options || !options.accountUi) {
+        if (!options || !options.accountUi || options.demo) {
             panel.dataset.account = 'off';
             return;
         }
