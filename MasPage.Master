@@ -8407,5 +8407,7 @@
     <link rel="stylesheet" href="<%= ResolveUrl("~/assets/css/studio-v3/account-ui-v3.css") %>?v=<%=Constants.Version%>" />
     <script src="<%= ResolveUrl("~/assets/js/studio-v3/auth-landing-v3.js") %>?v=<%=Constants.Version%>"></script>
     <script src="<%= ResolveUrl("~/assets/js/studio-v3/account-ui-v3.js") %>?v=<%=Constants.Version%>" data-root="<%= ResolveUrl("~/") %>"></script>
+    <link rel="stylesheet" href="<%= ResolveUrl("~/assets/css/studio-v3/demo-mode-v1.css") %>?v=<%=Constants.Version%>" />
+    <script src="<%= ResolveUrl("~/assets/js/studio-v3/demo-mode-v1.js") %>?v=<%=Constants.Version%>" data-auto></script>
 </body>
 </html>

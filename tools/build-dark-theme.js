@@ -26,7 +26,7 @@ const CSS_FILES = [
   'assets/css/loyalty-club-v1.css', 'assets/css/loyalty-shared-v2.css', 'assets/css/studio-settings.css',
   'assets/css/studio-survey.css', 'assets/css/project-registration.css', 'assets/css/progress.threedot.css'
 ];
-const CSS_EXCLUDE = new Set(['studio-dark.generated.css', 'studio-theme.css', 'auth-password-v3.css', 'studio-maintenance.css']); // studio-maintenance.css sets its own dark colours
+const CSS_EXCLUDE = new Set(['studio-dark.generated.css', 'studio-theme.css', 'auth-password-v3.css', 'studio-maintenance.css', 'demo-mode-v1.css']); // studio-maintenance.css and demo-mode-v1.css set their own dark colours
 // Pages that stay light (public / printable / own shell).
 const PAGE_EXCLUDE = new Set(['Login.aspx', 'r.aspx', 'PayResult.aspx']);
 

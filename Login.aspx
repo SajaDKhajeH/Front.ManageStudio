@@ -21,6 +21,7 @@
     <link href="assets/css/studio-v3/two-factor-v3.css?v=<%=Constants.Version%>" rel="stylesheet" type="text/css" />
     <link href="assets/css/studio-v3/auth-password-v3.css?v=<%=Constants.Version%>" rel="stylesheet" type="text/css" />
     <link href="assets/css/studio-v3/account-ui-v3.css?v=<%=Constants.Version%>" rel="stylesheet" type="text/css" />
+    <link href="assets/css/studio-v3/demo-mode-v1.css?v=<%=Constants.Version%>" rel="stylesheet" type="text/css" />
     <style>
         @font-face {
             font-family: 'ISW_Login';
@@ -235,6 +236,7 @@
     <script>var hostUrl = "assets/";</script>
     <script src="assets/plugins/global/plugins.bundle.js"></script>
     <script src="assets/js/studio-storage.js?v=<%=Constants.Version%>"></script>
+    <script src="assets/js/studio-v3/demo-mode-v1.js?v=<%=Constants.Version%>"></script>
     <script src="assets/js/studio-v3/auth-session-v3.js?v=<%=Constants.Version%>"></script>
     <script src="assets/js/studio-v3/two-factor-ui-v3.js?v=<%=Constants.Version%>"></script>
     <script src="assets/js/studio-v3/auth-two-factor-v3.js?v=<%=Constants.Version%>"></script>
@@ -687,6 +689,11 @@
             StudioPasswordRecovery.setChoosesPassword(!!(res && res.passwordRecovery));
             accountUi = !!(res && res.accountUi);
             document.body.classList.toggle('ux', accountUi || reauth);
+            // The demo refuses password recovery (DemoOptions): no link to it, and the page says it is the demo.
+            if (res && res.demo) {
+                $('.auth-forgot-row').hide(); // its display:flex would beat [hidden]
+                if (window.StudioDemoMode) StudioDemoMode.apply(res);
+            }
         });
 
         $('#password').on('keydown keyup', function (e) {
