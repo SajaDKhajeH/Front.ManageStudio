@@ -18,13 +18,15 @@ window.saveNewFamily = function saveNewFamily(selectorId) {
     const mother = settings.showMother ? {
         firstName: document.getElementById('nfMotherFirst_' + sid)?.value.trim() || '',
         lastName: document.getElementById('nfMotherLast_' + sid)?.value.trim() || '',
-        mobile: document.getElementById('nfMotherPhone_' + sid)?.value.trim() || ''
+        mobile: document.getElementById('nfMotherPhone_' + sid)?.value.trim() || '',
+        birthDate: convertPersianToEnglishNumbers(document.getElementById('nfMotherBirth_' + sid)?.value.trim() || '')
     } : null;
 
     const father = settings.showFather ? {
         firstName: document.getElementById('nfFatherFirst_' + sid)?.value.trim() || '',
         lastName: document.getElementById('nfFatherLast_' + sid)?.value.trim() || '',
-        mobile: document.getElementById('nfFatherPhone_' + sid)?.value.trim() || ''
+        mobile: document.getElementById('nfFatherPhone_' + sid)?.value.trim() || '',
+        birthDate: convertPersianToEnglishNumbers(document.getElementById('nfFatherBirth_' + sid)?.value.trim() || '')
     } : null;
 
     // ─── validation: حداقل یک فیلد پر باشد ─────────
@@ -80,6 +82,7 @@ window.saveNewFamily = function saveNewFamily(selectorId) {
             firstName: mother.firstName,
             lastName: mother.lastName,
             mobile: mother.mobile,
+            birthDate: mother.birthDate,
             gender: 1
         } : null,
 
@@ -87,6 +90,7 @@ window.saveNewFamily = function saveNewFamily(selectorId) {
             firstName: father.firstName,
             lastName: father.lastName,
             mobile: father.mobile,
+            birthDate: father.birthDate,
             gender: 2
         } : null
     };
