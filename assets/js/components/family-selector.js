@@ -251,6 +251,16 @@ function openNewFamilyPopup(selectorId, prefillText) {
         </div>
         <div class="add-new-family-body">
             <div class="nf-accordion">${renderAccordion(sid)}</div>
+            <div class="nf-general">
+                <div class="nf-field">
+                    <label class="new-family-label" for="nfDiscoveryMethod_${sid}">
+                        <i class="fas fa-handshake"></i> نحوه آشنایی
+                    </label>
+                    <select id="nfDiscoveryMethod_${sid}" class="new-family-input">
+                        <option value="">انتخاب نحوه آشنایی</option>
+                    </select>
+                </div>
+            </div>
         </div>
         <div class="add-new-family-footer">
             <button class="btn-add-new-family"
@@ -262,6 +272,7 @@ function openNewFamilyPopup(selectorId, prefillText) {
     `;
 
     container.insertAdjacentElement('afterend', form);
+    fillNewFamilyDiscoveryMethods(document.getElementById('nfDiscoveryMethod_' + sid));
 
     // مقدار اولیه نام یا موبایل بر اساس اولین بخش فعال در تنظیمات آتلیه
     if (prefillText?.trim()) {
@@ -288,7 +299,7 @@ function openNewFamilyPopup(selectorId, prefillText) {
         if (target) target.value = isPhone ? normalizeFamilySearchDigits(clean) : clean;
     }
 
-    form.querySelectorAll('.new-family-input').forEach(input => {
+    form.querySelectorAll('input.new-family-input').forEach(input => {
         input.addEventListener('keydown', e => {
             if (e.key === 'Enter') { e.preventDefault(); saveNewFamily(sid); }
         });
@@ -298,6 +309,19 @@ function openNewFamilyPopup(selectorId, prefillText) {
         radio.addEventListener('change', () => syncGenderButtons(form));
     });
     syncGenderButtons(form);
+}
+
+// ─── نحوه آشنایی: مربوط به کل مشتری، بیرون از بخش‌های کودک/خانم/آقا ───
+function fillNewFamilyDiscoveryMethods(select) {
+    if (!select) return;
+    ajaxGet('/BasicData/DiscoveryMethods', function (items) {
+        if (!Array.isArray(items)) return;
+        items.forEach(item => select.add(new Option(item.title, item.id)));
+    });
+}
+
+function getNewFamilyDiscoveryMethodId(sid) {
+    return document.getElementById('nfDiscoveryMethod_' + sid)?.value || null;
 }
 
 // ─── ساخت فیلدهای داخل هر بخش ─────────────────────────────
@@ -505,6 +529,7 @@ function saveNewFamily(selectorId) {
         requireSettlementForMediaApproval: true,
         active: true,
         isFromFastRegister: true,
+        discoveryMethodId: getNewFamilyDiscoveryMethodId(sid),
 
         children: hasChild ? [{
             firstName: child.firstName,
