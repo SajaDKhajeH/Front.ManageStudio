@@ -67,6 +67,7 @@ window.saveNewFamily = function saveNewFamily(selectorId) {
         requireSettlementForMediaApproval: true,
         active: true,
         isFromFastRegister: true,
+        discoveryMethodId: getNewFamilyDiscoveryMethodId(sid),
 
         children: hasChild ? [{
             firstName: child.firstName,

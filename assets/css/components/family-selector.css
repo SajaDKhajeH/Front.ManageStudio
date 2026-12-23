@@ -696,6 +696,13 @@
     gap: 5px;
 }
 
+/* ─── اطلاعات کلی مشتری، بیرون از آکاردیون ───────────── */
+.nf-general {
+    margin-top: 12px;
+    padding: 14px 16px 0;
+    border-top: 1px solid var(--st-border, #e2e8f3);
+}
+
 /* ─── دکمه‌های جنسیت ─────────────────────────────────── */
 .nf-gender-group {
     display: flex;
