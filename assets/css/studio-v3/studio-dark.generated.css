@@ -1224,6 +1224,19 @@ html[data-theme="dark"] #sentSmsApp .ss-sum-list li{border-bottom:1px dashed #2b
 html[data-theme="dark"] #sentSmsApp .ss-sum-note{color:#ecb558}
 html[data-theme="dark"] #sentSmsApp .ss-sum-error{color:#e48394}
 
+/* assets\css\studio-v3\site-requests-v3.css */
+html[data-theme="dark"] #siteRequestsApp,html[data-theme="dark"] #siteRequestDetail{--sr-ink:var(--st-ink, #d2d7df);--sr-muted:var(--st-muted, #afb8c5);--sr-border:var(--st-border, #2c3542);--sr-surface:var(--st-surface, #202532);--sr-soft:var(--st-primary-soft, #0d182d);--sr-canvas:var(--st-canvas, #191e29);--sr-on:var(--st-on-primary, #202532)}
+html[data-theme="dark"] :is(#siteRequestsApp, #siteRequestDetail) :is(button, input, select, textarea, a):focus-visible{outline:3px solid #2a416f}
+html[data-theme="dark"] :is(#siteRequestsApp, #siteRequestDetail) .sr-card{box-shadow:0 4px 16px rgba(0,0,0,0.18)}
+html[data-theme="dark"] #siteRequestsApp .sr-item:hover{box-shadow:0 4px 14px rgba(0,0,0,0.204)}
+html[data-theme="dark"] #siteRequestDetail .sr-panel{box-shadow:0 24px 60px rgba(0,0,0,0.653)}
+
+/* assets\css\studio-v3\site-settings-v3.css */
+html[data-theme="dark"] #siteSettingsApp{--ss-ink:var(--st-ink, #d2d7df);--ss-muted:var(--st-muted, #afb8c5);--ss-border:var(--st-border, #2c3542);--ss-surface:var(--st-surface, #202532);--ss-soft:var(--st-primary-soft, #0d182d)}
+html[data-theme="dark"] #siteSettingsApp :is(button, input, select, textarea, a):focus-visible{outline:3px solid #2a416f}
+html[data-theme="dark"] #siteSettingsApp .ss-card{box-shadow:0 4px 16px rgba(0,0,0,0.18)}
+html[data-theme="dark"] #siteSettingsApp .ss-preview{box-shadow:0 24px 60px rgba(0,0,0,0.653)}
+
 /* assets\css\studio-v3\studio-admin.css */
 html[data-theme="dark"] .studio-admin{--f2-blue-soft:#0e1431;--f2-ink:#d5dae0;--f2-muted:#aab2c0;--f2-line:#2d3541;--f2-bg:#191f2c;--f2-shadow:0 6px 30px rgba(0,0,0,0.18)}
 html[data-theme="dark"] .studio-admin .f2-btn-outline{background:#202532}
@@ -1819,6 +1832,19 @@ html[data-theme="dark"] #modal_addedit_family .sf-invalid{box-shadow:0 0 0 3px r
   html[data-theme="dark"] #modal_addedit_family #tbChild tbody tr{background:#202532;border:1px solid #2d3643}
   html[data-theme="dark"] #modal_addedit_family #tbChild td:before{color:#b8c0cd}
 }
+
+/* assets\css\components\studio-help.css */
+html[data-theme="dark"] .sh-root{--sh-surface:var(--st-surface, #202532);--sh-surface2:var(--st-surface-2, #161c26);--sh-border:var(--st-border, #2b3342);--sh-ink:var(--st-ink, #cfd4dd);--sh-muted:var(--st-muted, #9fa9bd);--sh-soft:var(--st-primary-soft, #0e1431)}
+html[data-theme="dark"] .sh-fab{box-shadow:0 8px 24px rgba(0,0,0,0.65)}
+html[data-theme="dark"] .sh-hint{box-shadow:0 12px 32px rgba(0,0,0,0.572)}
+html[data-theme="dark"] .sh-drawer{box-shadow:0 0 40px rgba(0,0,0,0.7)}
+html[data-theme="dark"] .sh-callout{border:2px solid #232734;box-shadow:0 2px 8px rgba(0,0,0,0.7)}
+html[data-theme="dark"] .sh-tour-shade{box-shadow:0 0 0 9999px rgba(0,0,0,0.7)}
+html[data-theme="dark"] .sh-tip{box-shadow:0 16px 48px rgba(0,0,0,0.7)}
+html[data-theme="dark"] .sh-center{color:var(--st-ink, #cfd4dd)}
+html[data-theme="dark"] .sh-center .sh-sub{color:var(--st-muted, #9fa9bd)}
+html[data-theme="dark"] .sh-card{background:var(--st-surface, #202532);border:1px solid var(--st-border, #2b3342);box-shadow:var(--st-shadow, 0 5px 20px rgba(0,0,0,0.18))}
+html[data-theme="dark"] .sh-card a{color:var(--st-primary, #8390e5)}
 
 /* assets\css\components\studio-invoice-v2.css */
 html[data-theme="dark"] #kt_modal_add_factor.invoice-v2{--iv-primary-soft:#0e1231;--iv-ink:#d2d7de;--iv-muted:#b1b9c6;--iv-border:#2e3641;--iv-bg:#191f2c}

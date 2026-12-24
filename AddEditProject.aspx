@@ -92,7 +92,7 @@
 <div class="d-flex-column-auto flex-fill">
         <div id="kt_content_container">
             <div class="card">
-                <div class="card mb-5 shadow-sm d-none" id="project-status-time-line">
+                <div class="card mb-5 shadow-sm d-none" id="project-status-time-line" data-help-target="project-status">
                     <div class="card-body p-4 p-lg-6">
                         <div class="pr-status-heading">
                             <div class="pr-status-heading-title"><i class="fas fa-route" aria-hidden="true"></i><span>روند پیشرفت پروژه</span></div>
@@ -254,7 +254,7 @@
                                                         aria-controls="project_familyList"
                                                         aria-autocomplete="list"
                                                         aria-expanded="false"
-                                                        aria-label="نام یا شماره موبایل مشتری" />
+                                                        aria-label="نام یا شماره موبایل مشتری"  data-help-target="project-customer"/>
 
                                                     <button type="button"
                                                         id="project_familySearchButton"
@@ -302,7 +302,7 @@
                                                 data-control="select2"
                                                 data-placeholder="انتخاب کنید..."
                                                 data-allow-clear="true"
-                                                tabindex="2">
+                                                tabindex="2" data-help-target="project-type">
                                             </select>
                                             <div class="form-text">می‌توانید چند نوع انتخاب کنید</div>
                                         </div>
@@ -315,7 +315,7 @@
                                                     <div class="input-group">
                                                         <input type="text" class="form-control" id="project_code"
                                                             placeholder="فقط عدد" pattern="[0-9]*"
-                                                            inputmode="numeric" tabindex="3" />
+                                                            inputmode="numeric" tabindex="3"  data-help-target="project-code"/>
                                                         <button class="btn btn-icon btn-light-primary"
                                                             type="button"
                                                             onclick="getLastProjectCode()"
@@ -327,7 +327,7 @@
                                                 <div class="col-4 d-flex flex-column justify-content-end">
                                                     <div class="form-check form-switch form-check-custom form-check-solid pb-2">
                                                         <input class="form-check-input" type="checkbox"
-                                                            id="urgentCheckbox" tabindex="4" />
+                                                            id="urgentCheckbox" tabindex="4"  data-help-target="project-urgent"/>
                                                         <label class="form-check-label fw-semibold fs-7" for="urgentCheckbox">
                                                             تحویل فوری
                                                         </label>
@@ -363,7 +363,7 @@
                                 <span class="badge badge-light-success badge-lg">مرحله 2</span>
                                 <h4 class="ms-3 mb-0">تایم‌های پروژه</h4>
                                 <button type="button" class="btn btn-sm btn-success ms-auto"
-                                    onclick="addNewProjectTime();" accesskey="t">
+                                    onclick="addNewProjectTime();" accesskey="t" data-help-target="project-times">
                                     <i class="fas fa-plus"></i>افزودن تایم جدید
                    
                                 </button>
@@ -388,7 +388,7 @@
                         </div>
 
                         <!-- بخش ۳: فاکتورها و پرداختی‌ها -->
-                        <div class="section-wrapper" id="pr-step-3">
+                        <div class="section-wrapper" id="pr-step-3" data-help-target="project-finance">
                             <div class="section-title">
                                 <span class="badge badge-light-info badge-lg">مرحله 3</span>
                                 <h4 class="ms-3 mb-0">مالی</h4>
@@ -405,7 +405,7 @@
                                         <div class="card-header">
                                             <h5 class="card-title mb-0">فاکتورهای پروژه</h5>
                                             <button type="button" class="btn btn-sm btn-light-primary"
-                                                onclick="onModalInvoiceClicked();">
+                                                onclick="onModalInvoiceClicked();" data-help-target="project-invoice">
                                                 <i class="fas fa-plus" aria-hidden="true"></i> فاکتور جدید
                                             </button>
                                         </div>
@@ -441,7 +441,7 @@
                                         <div class="card-header">
                                             <h5 class="card-title mb-0">پرداختی‌ها</h5>
                                             <button type="button" class="btn btn-sm btn-light-primary"
-                                                onclick="onBtnPaymentClicked();">
+                                                onclick="onBtnPaymentClicked();" data-help-target="project-payment">
                                                 <i class="fas fa-plus" aria-hidden="true"></i> ثبت پرداخت
                                             </button>
                                         </div>
@@ -466,7 +466,7 @@
                             </div>
                         </div>
 
-                        <div class="section-wrapper mt-4" id="pr-step-4">
+                        <div class="section-wrapper mt-4" id="pr-step-4" data-help-target="project-logs">
                             <div class="section-title">
                                 <span class="badge badge-light-warning badge-lg">مرحله 4</span>
                                 <h4 class="ms-3 mb-0">اطلاعات بیشتر</h4>
@@ -482,7 +482,7 @@
                                                 لاگ‌های پروژه
                                             </h5>
                                             <button type="button" class="btn btn-sm btn-light-warning"
-                                                onclick="onBtnAddLogClicked();">
+                                                onclick="onBtnAddLogClicked();" data-help-target="project-log">
                                                 <i class="fas fa-plus"></i>
                                                 ثبت لاگ
                                             </button>
@@ -517,7 +517,7 @@
 
                     <div class="pr-save-bar" role="group" aria-label="ذخیره پروژه">
                         <div class="pr-save-copy"><strong>ذخیره پروژه</strong><small>تغییرات فرم فقط پس از ذخیره ثبت می‌شوند. (<span dir="ltr">Alt + S</span>)</small></div>
-                        <button type="button" class="btn btn-success" onclick="saveProject();" accesskey="s"><i class="fas fa-save" aria-hidden="true"></i> ذخیره پروژه</button>
+                        <button type="button" class="btn btn-success" onclick="saveProject();" accesskey="s" data-help-target="project-save"><i class="fas fa-save" aria-hidden="true"></i> ذخیره پروژه</button>
                     </div>
                 </div>
 

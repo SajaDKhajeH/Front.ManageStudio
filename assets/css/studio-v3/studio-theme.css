@@ -14,6 +14,7 @@
   --st-muted: #8290aa;
   --st-primary: #465bdd;
   --st-primary-soft: #eef1ff;
+  --st-on-primary: #ffffff;   /* text/icons on a --st-primary or --st-danger fill */
   --st-success: #14956f;
   --st-danger: #dc4760;
   --st-warning: #c98512;
@@ -29,6 +30,7 @@ html[data-theme="dark"] {
   --st-muted: #9aa6bf;
   --st-primary: #8c9cff;
   --st-primary-soft: #1e2542;
+  --st-on-primary: #11141d;   /* the dark primary is light: dark text reads better on it */
   --st-success: #4fd6a8;
   --st-danger: #ff7b90;
   --st-warning: #e8b04f;

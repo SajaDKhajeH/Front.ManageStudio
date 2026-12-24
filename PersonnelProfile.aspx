@@ -10,7 +10,7 @@
 <asp:Content ID="StaffProfileBody" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
 <div id="kt_content_container" class="container-fluid">
 <nav id="profileTabs" class="acu-tabs" role="tablist" aria-label="میز کار من" dir="rtl" hidden><button type="button" role="tab" id="tab-profile" aria-controls="mahyaStaffProfile" aria-selected="true">پرونده من</button><button type="button" role="tab" id="tab-security" aria-controls="securityPanel" aria-selected="false">امنیت حساب</button></nav>
-<main id="mahyaStaffProfile" data-base="<%= ResolveUrl("~/") %>" dir="rtl" aria-label="پرونده پرسنل"><p>در حال دریافت اطلاعات…</p></main>
+<main id="mahyaStaffProfile" data-base="<%= ResolveUrl("~/") %>" dir="rtl" aria-label="پرونده پرسنل" data-help-target="pp-profile"><p>در حال دریافت اطلاعات…</p></main>
 <div id="securityPanel" dir="rtl">
 <div data-acs-head hidden><p class="acs-muted">مدیریت آتلیه / میز کار من</p><h1>امنیت حساب</h1><section class="acs-card acs-header"><div class="acs-avatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6zM9 12l2 2 4-4"/></svg></div><div><h2>حساب کاربری شما</h2><p class="acs-muted">رمز عبور، ورود دومرحله‌ای، دستگاه‌ها و سابقهٔ ورود</p></div></section></div>
 <div class="acs-layout">

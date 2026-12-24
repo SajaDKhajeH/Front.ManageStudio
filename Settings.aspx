@@ -70,7 +70,7 @@
             </nav>
 
             <div class="ss-content">
-                <section class="ss-section" id="ssFinancial" aria-labelledby="ssFinancialTitle">
+                <section class="ss-section" id="ssFinancial" aria-labelledby="ssFinancialTitle" data-help-target="set-finance">
                     <div class="ss-section-heading">
                         <div class="ss-section-icon ss-financial">﷼</div>
                         <div><h2 id="ssFinancialTitle">تنظیمات مالی و پرداخت</h2><p>مقدار بیعانه و مالیات فاکتور</p></div>
@@ -78,11 +78,11 @@
                     <div class="ss-card">
                         <div class="ss-field"><div class="ss-field-copy"><label for="ssDepositAmount">مبلغ بیعانه در حالت بدون بدهی</label><p>اگر هنگام باز شدن پنجره پرداخت، مشتری بدهی نداشت، این مبلغ به‌عنوان پیشنهاد بیعانه قرار بگیرد؛ قابلیت ویرایش مبلغ نهایی مطابق منطق فعلی سامانه حفظ شود.</p></div><div class="ss-control-col"><div class="ss-input-unit"><input id="ssDepositAmount" type="text" inputmode="numeric" autocomplete="off" placeholder="مثلاً 500000" aria-describedby="ssDepositHelp" /><span>واحد پول سامانه</span></div><small id="ssDepositHelp">مقدار خالی یا صفر یعنی پیشنهادی وارد نشود.</small></div></div>
                         <div class="ss-divider"></div>
-                        <div class="ss-field"><div class="ss-field-copy"><label for="ssTaxEnabled">محاسبه مالیات روی فاکتور</label><p>در صورت فعال بودن، درصد تعیین‌شده روی اقلام مشمول مالیات فاکتور طبق قوانین موجود سیستم محاسبه شود.</p></div><div class="ss-control-col"><label class="ss-switch-row" for="ssTaxEnabled"><span id="ssTaxEnabledLabel">فعال</span><span class="ss-switch"><input id="ssTaxEnabled" type="checkbox" checked /><span class="ss-slider"></span></span></label><div class="ss-inline-control"><label for="ssTaxRate">درصد مالیات</label><div class="ss-input-unit ss-compact"><input id="ssTaxRate" type="text" inputmode="numeric" value="10" autocomplete="off" aria-describedby="ssTaxHelp" /><span>درصد</span></div></div><small id="ssTaxHelp">مقدار پیش‌فرض پیشنهادی: ۱۰٪؛ عدد صحیح بین ۰ تا ۱۰۰.</small></div></div>
+                        <div class="ss-field"><div class="ss-field-copy"><label for="ssTaxEnabled">محاسبه مالیات روی فاکتور</label><p>در صورت فعال بودن، درصد تعیین‌شده روی اقلام مشمول مالیات فاکتور طبق قوانین موجود سیستم محاسبه شود.</p></div><div class="ss-control-col"><label class="ss-switch-row" for="ssTaxEnabled"><span id="ssTaxEnabledLabel">فعال</span><span class="ss-switch"><input id="ssTaxEnabled" type="checkbox" checked  data-help-target="set-tax"/><span class="ss-slider"></span></span></label><div class="ss-inline-control"><label for="ssTaxRate">درصد مالیات</label><div class="ss-input-unit ss-compact"><input id="ssTaxRate" type="text" inputmode="numeric" value="10" autocomplete="off" aria-describedby="ssTaxHelp" /><span>درصد</span></div></div><small id="ssTaxHelp">مقدار پیش‌فرض پیشنهادی: ۱۰٪؛ عدد صحیح بین ۰ تا ۱۰۰.</small></div></div>
                     </div>
                 </section>
 
-                <section class="ss-section" id="ssPaymentDefaults" aria-labelledby="ssPaymentDefaultsTitle">
+                <section class="ss-section" id="ssPaymentDefaults" aria-labelledby="ssPaymentDefaultsTitle" data-help-target="set-payment">
                     <div class="ss-section-heading"><div class="ss-section-icon ss-financial">▤</div><div><h2 id="ssPaymentDefaultsTitle">پیش‌فرض‌های مدال پرداخت</h2><p>تنظیم مستقل تب فعال، روش پرداخت و حساب مقصد برای بیعانه و بدهی</p></div></div>
                     <div class="ss-alert ss-alert-info" id="ssPaymentDefaultsStatus" role="status" aria-live="polite"><span class="ss-alert-symbol">i</span><span id="ssPaymentDefaultsStatusText">در حال دریافت تنظیمات و اطلاعات پایه...</span></div>
                     <div class="ss-payment-profiles">
@@ -111,7 +111,7 @@
                     <p class="ss-profile-note">تب پیش‌فرض فقط تعیین می‌کند کدام بخش ابتدا باز شود؛ هر دو تب همچنان قابل انتخاب هستند. طریقه پرداخت و صندوق / بانک فقط برای پرداخت حضوری اعمال می‌شوند. ثبت پرداخت نیاز به تأیید کاربر دارد.</p>
                 </section>
 
-                <section class="ss-section" id="ssAppointments" aria-labelledby="ssAppointmentsTitle">
+                <section class="ss-section" id="ssAppointments" aria-labelledby="ssAppointmentsTitle" data-help-target="set-booking">
                     <div class="ss-section-heading"><div class="ss-section-icon ss-appointments">◷</div><div><h2 id="ssAppointmentsTitle">تنظیمات ثبت نوبت</h2><p>مقادیر اولیه فرم ثبت نوبت و رفتار پرداخت بیعانه</p></div></div>
                     <div class="ss-card">
                         <div class="ss-field"><div class="ss-field-copy"><label for="ssDefaultDuration">مدت زمان پیش‌فرض نوبت</label><p>هنگام باز شدن پنجره ثبت نوبت جدید، این مدت در فیلد «مدت زمان» انتخاب شود. مقدار ساعت پایان متناسب با آن محاسبه شود.</p></div><div class="ss-control-col"><div class="ss-select-wrap"><select id="ssDefaultDuration"><option value="0" selected>بدون پیش‌فرض (انتخاب دستی)</option><option value="15">۱۵ دقیقه</option><option value="30">۳۰ دقیقه</option><option value="45">۴۵ دقیقه</option><option value="60">۶۰ دقیقه</option><option value="75">۷۵ دقیقه</option><option value="90">۹۰ دقیقه</option><option value="105">۱۰۵ دقیقه</option><option value="120">۱۲۰ دقیقه</option><option value="135">۱۳۵ دقیقه</option><option value="150">۱۵۰ دقیقه</option><option value="165">۱۶۵ دقیقه</option><option value="180">۱۸۰ دقیقه</option></select></div><small>همان گزینه‌های فیلد «مدت زمان» در پنجره ثبت نوبت.</small></div></div>
@@ -127,7 +127,7 @@
                     </div>
                 </section>
 
-                <section class="ss-section" id="ssProjects" aria-labelledby="ssProjectsTitle">
+                <section class="ss-section" id="ssProjects" aria-labelledby="ssProjectsTitle" data-help-target="set-projects">
                     <div class="ss-section-heading"><div class="ss-section-icon ss-customers">▦</div><div><h2 id="ssProjectsTitle">تنظیمات ثبت و ویرایش پروژه</h2><p>انتخاب بخش‌های قابل نمایش، کنترل ویرایش تایم‌ها و ترتیب نقش‌های تیم اجرایی</p></div></div>
                     <div class="ss-card ss-visibility-card">
                         <div class="ss-customer-head"><div><h3>بخش‌های قابل نمایش در تایم‌های پروژه</h3><p>به‌صورت مستقل مشخص کنید کدام بخش‌ها در ثبت و ویرایش هر تایم دیده شوند.</p></div><span class="ss-mini-label" id="ssVisibleSectionCount">۵ از ۵ بخش</span></div>
@@ -181,7 +181,7 @@
 
 
                 <!-- Contract templates (قالب قرارداد): independent list, not part of the settings save bar. -->
-                <section class="ss-section sct-root" id="ssContracts" aria-labelledby="ssContractsTitle">
+                <section class="ss-section sct-root" id="ssContracts" aria-labelledby="ssContractsTitle" data-help-target="set-contracts">
                     <div class="ss-section-heading"><div class="ss-section-icon ss-customers">✎</div><div><h2 id="ssContractsTitle">قالب‌های قرارداد</h2><p>فایل Word قرارداد آتلیه را معرفی کنید تا روی هر پروژه با دکمه «قرارداد» پر شود و فایل Word آن را دانلود کنید.</p></div></div>
                     <div class="ss-card">
                         <div class="sct-list-head">
@@ -193,7 +193,7 @@
                 </section>
 
                 <!-- Invoice print template (one per studio): its own page, not part of the settings save bar. -->
-                <section class="ss-section" id="ssInvoiceTemplate" aria-labelledby="ssInvoiceTemplateTitle">
+                <section class="ss-section" id="ssInvoiceTemplate" aria-labelledby="ssInvoiceTemplateTitle" data-help-target="set-invoice-template">
                     <div class="ss-section-heading"><div class="ss-section-icon ss-financial">▥</div><div><h2 id="ssInvoiceTemplateTitle">قالب فاکتور</h2><p>طرح فاکتور آتلیه (تصویر JPG یا PNG) را معرفی کنید تا فاکتورها با همان طرح چاپ شوند.</p></div></div>
                     <div class="ss-card">
                         <div class="ss-field"><div class="ss-field-copy"><strong>طراحی قالب</strong><p>آپلود طرح، جای اطلاعات و جدول اقلام. تغییرات همان‌جا ذخیره می‌شوند و به دکمه «ذخیره تنظیمات» نیاز ندارند.</p></div><div class="ss-control-col"><a class="ss-btn ss-btn-primary" href="InvoiceTemplateEditor.aspx">باز کردن قالب فاکتور</a></div></div>
@@ -234,7 +234,7 @@
 
                 <div class="ss-bottom-bar" id="ssBottomBar">
                     <div role="status" aria-live="polite"><strong id="ssBarTitle">تغییرات چه زمانی اعمال می‌شوند؟</strong><p id="ssBarText">پس از ذخیره موفق در سرور، برای باز شدن بعدی پنجره‌های مربوطه اعمال می‌شوند.</p></div>
-                    <div class="ss-bar-actions"><button id="ssResetBottom" type="button" class="ss-btn ss-btn-subtle" hidden>انصراف</button><button id="ssSaveBottom" type="button" class="ss-btn ss-btn-primary" disabled>ذخیره تنظیمات</button></div>
+                    <div class="ss-bar-actions"><button id="ssResetBottom" type="button" class="ss-btn ss-btn-subtle" hidden>انصراف</button><button id="ssSaveBottom" type="button" class="ss-btn ss-btn-primary" disabled data-help-target="set-save">ذخیره تنظیمات</button></div>
                 </div>
             </div>
         </div>

@@ -32,7 +32,7 @@
       input.parentNode.insertBefore(wrap, input);
       wrap.appendChild(input);
       var icon = document.createElement('i');
-      icon.className = 'fa-regular fa-calendar-days st2-date-input-icon';
+      icon.className = 'far fa-calendar-alt st2-date-input-icon';
       icon.setAttribute('aria-hidden', 'true');
       wrap.appendChild(icon);
     }

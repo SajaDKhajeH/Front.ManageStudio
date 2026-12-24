@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="<%= ResolveUrl("~/assets/css/components/mahya-alerts-v2.css") %>?v=<%= Constants.Version %>" />
 </asp:Content>
 <asp:Content ID="AlertBody" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
-<div id="kt_content_container" class="container-fluid"><section id="mahyaAlertApp" class="studio-admin" dir="rtl" data-root="<%= ResolveUrl("~/") %>" aria-label="مرکز هشدارهای هوشمند"></section></div>
+<div id="kt_content_container" class="container-fluid"><section id="mahyaAlertApp" class="studio-admin" dir="rtl" data-root="<%= ResolveUrl("~/") %>" aria-label="مرکز هشدارهای هوشمند" data-help-target="alert-app"></section></div>
 </asp:Content>
 <asp:Content ID="AlertScripts" ContentPlaceHolderID="End" runat="server">
 <script src="<%= ResolveUrl("~/assets/js/alerts/alert-engine.js") %>?v=<%= Constants.Version %>"></script>

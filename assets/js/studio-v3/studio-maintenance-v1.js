@@ -35,20 +35,10 @@
     }
 
     /* ---------- build ---------- */
-    function aperture() {
-        var blade = '<g transform="rotate(%R%)"><g transform="translate(0 -40)"><path class="stm-blade" d="M0 0 L38 -6 A44 44 0 0 1 0 54 Z" fill="url(#stmBl)" stroke="rgba(255,255,255,.28)" stroke-width=".8" stroke-linejoin="round"/></g></g>';
-        var blades = '';
-        for (var i = 0; i < 6; i++) blades += blade.replace('%R%', i * 60);
-        return '<svg viewBox="0 0 148 148" focusable="false"><defs>' +
-            '<linearGradient id="stmG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fa0ff"/><stop offset="1" stop-color="#4fd1c5"/></linearGradient>' +
-            '<linearGradient id="stmBl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b6cf0"/><stop offset="1" stop-color="#2a3796"/></linearGradient></defs>' +
-            '<circle cx="74" cy="74" r="72" fill="none" stroke="rgba(255,255,255,.1)"/>' +
-            '<g class="stm-orbit"><circle cx="74" cy="74" r="72" fill="none" stroke="url(#stmG)" stroke-width="2" stroke-linecap="round" stroke-dasharray="70 380"/><circle class="stm-dot" cx="74" cy="2" r="3.4"/></g>' +
-            '<g class="stm-orbit2"><circle cx="74" cy="74" r="62" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1.2" stroke-dasharray="2 9" stroke-linecap="round"/></g>' +
-            '<circle cx="74" cy="74" r="52" fill="#0d1730" stroke="rgba(255,255,255,.14)"/>' +
-            '<g class="stm-irisg"><g transform="translate(74 74)">' + blades + '</g></g>' +
-            '<circle class="stm-core" cx="74" cy="74" r="14" fill="url(#stmG)" opacity=".9"/></svg>';
-    }
+    // Same art as the two-factor invitation on PersonnelProfile.aspx#security: an icon tile with two expanding waves.
+    var ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">' +
+        '<path d="M20 11a8 8 0 0 0-14.9-3.9M4 4v3.5h3.5M4 13a8 8 0 0 0 14.9 3.9M20 20v-3.5h-3.5"/></svg>';
+    var CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
     function build() {
         if (state.root) return;
@@ -60,17 +50,16 @@
         root.setAttribute('aria-describedby', 'stmSub');
         // Constant markup only — never put API/user text in here.
         root.innerHTML =
-            '<div class="stm-bg" aria-hidden="true"><div class="stm-blob stm-b1"></div><div class="stm-blob stm-b2"></div></div>' +
             '<div class="stm-card" tabindex="-1">' +
-            '<div class="stm-mark" aria-hidden="true"><div class="stm-halo"></div>' + aperture() + '</div>' +
+            '<div class="stm-art" aria-hidden="true"><span class="stm-wave"></span><span class="stm-wave"></span><span class="stm-icon">' + ICON + '</span></div>' +
             '<h2 class="stm-title" id="stmTitle"></h2>' +
             '<p class="stm-sub" id="stmSub"></p>' +
             '<div class="stm-bar" aria-hidden="true"><i></i></div>' +
             '<div class="stm-foot" role="status" aria-live="polite">' +
-            '<span class="stm-pill"><span class="stm-live"></span>مدت انتظار <b id="stmElapsed">۰۰:۰۰</b></span>' +
+            '<span class="stm-pill">مدت انتظار <b id="stmElapsed">۰۰:۰۰</b></span>' +
             '<span class="stm-actions"><button type="button" class="stm-btn" data-action="retry">بررسی دوباره</button>' +
             '<button type="button" class="stm-btn is-ghost" data-action="dismiss">بستن</button></span></div>' +
-            '<div class="stm-ok" aria-hidden="true"><svg viewBox="0 0 74 74"><circle cx="37" cy="37" r="28" transform="rotate(-90 37 37)"/><path d="M26 38l8 8 15-17"/></svg><span>آماده شد!</span></div>' +
+            '<div class="stm-ok" aria-hidden="true"><span class="stm-ok-badge">' + CHECK + '</span><span>آماده شد!</span></div>' +
             '</div>';
         document.body.appendChild(root);
         state.root = root;

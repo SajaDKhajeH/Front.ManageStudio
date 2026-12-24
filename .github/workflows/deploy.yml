@@ -18,6 +18,12 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v3
 
+      # Help tutorials: every tour target in assets/help/*.json must exist as data-help-target in the page (see docs/help/README-FA.md).
+      - name: Check help tour targets
+        shell: pwsh
+        run: |
+          node tools/help/check-help-targets.js --no-write
+
       - name: Prepare publish folder
         run: mkdir "${{ github.workspace }}\publish"
 
@@ -48,6 +54,15 @@ jobs:
         run: |
           Write-Host "📦 Publish folder path: ${{ github.workspace }}\publish"
           Get-ChildItem "${{ github.workspace }}\publish" -Recurse | Select-Object -ExpandProperty FullName
+
+      # Help seed (all tutorials as one JSON, imported through HelpAdmin): it is only needed on stage, where the platform admin
+      # imports it. Production (main) and demo get their tutorials by exporting from stage and importing, never from this file.
+      - name: Remove help seed file (stage only keeps it)
+        if: github.ref_name != 'stage'
+        shell: pwsh
+        run: |
+          $seed = "${{ github.workspace }}\publish\assets\help\_seed-import.json"
+          if (Test-Path $seed) { Remove-Item $seed -Force; Write-Host "removed $seed" }
 
       # Maintenance screen: app_offline.htm (self-contained, see app_offline_folder/) makes IIS answer every request with the
       # "system is updating" page (HTTP 503) while files are replaced; the page polls and reloads itself when the site is back.
@@ -80,6 +95,8 @@ jobs:
             .github/**
             app_offline_folder/**
             empty/**
+            tools/**
+            docs/**
             app_offline.htm
             .gitignore
             vwd.webinfo

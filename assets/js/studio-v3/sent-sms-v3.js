@@ -40,8 +40,9 @@
     function messageText(v) { return clean(v) || 'متنی برای این پیامک ثبت نشده است.'; }
     function statusMeta(row) {
         const status = Number(row.status);
-        const title = clean(row.statusText) || (status === -1 ? 'ناموفق' : status === 1 ? 'ارسال نشده' : status === 2 ? 'در انتظار ارسال' : status === 3 ? 'ارسال شده' : 'نامشخص');
-        const kind = status === -1 ? 'is-failed' : status === 3 ? 'is-success' : status === 2 ? 'is-pending' : status === 1 ? 'is-unsent' : '';
+        // 0 = canceled (e.g. the appointment changed): neither deletable nor retryable.
+        const title = clean(row.statusText) || (status === -1 ? 'ناموفق' : status === 0 ? 'لغو شده' : status === 1 ? 'ارسال نشده' : status === 2 ? 'در انتظار ارسال' : status === 3 ? 'ارسال شده' : 'نامشخص');
+        const kind = status === -1 ? 'is-failed' : status === 3 ? 'is-success' : status === 2 ? 'is-pending' : (status === 1 || status === 0) ? 'is-unsent' : '';
         return { title, kind, retry: status === -1 };
     }
     function el(tag, cls, content) {

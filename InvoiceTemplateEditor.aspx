@@ -26,7 +26,7 @@
                 <li><span class="sct-intro-num">۴</span><strong>ذخیره و امتحان</strong><small>با یک فاکتور واقعی ببینید</small></li>
             </ol>
             <div class="sct-intro-foot">
-                <button type="button" class="sct-btn sct-btn-primary" id="itpIntroStart">شروع کنیم</button>
+                <button type="button" class="sct-btn sct-btn-primary" id="itpIntroStart" data-help-target="it-start">شروع کنیم</button>
                 <button type="button" class="sct-btn sct-btn-ghost" data-help-open="all">راهنمای کامل را ببینم</button>
             </div>
         </section>
@@ -49,19 +49,19 @@
                     <div class="sct-tip"><span aria-hidden="true">💡</span><span>از فتوشاپ خروجی PNG/JPG با کیفیت بالا و بدون اطلاعات (فاکتور خالی) بگیرید</span></div>
                     <div class="sct-field">
                         <label class="sct-label" for="itpPaper">اندازه کاغذ</label>
-                        <select id="itpPaper" class="sct-input">
+                        <select id="itpPaper" class="sct-input" data-help-target="it-paper">
                             <option value="A4">A4</option>
                             <option value="A5">A5</option>
                         </select>
                     </div>
                     <div class="sct-field">
                         <label class="sct-label" for="itpOrientation">جهت کاغذ</label>
-                        <select id="itpOrientation" class="sct-input">
+                        <select id="itpOrientation" class="sct-input" data-help-target="it-orientation">
                             <option value="portrait">عمودی</option>
                             <option value="landscape">افقی</option>
                         </select>
                     </div>
-                    <button type="button" class="sct-btn sct-btn-primary itp-wide" id="itpPick">انتخاب تصویر (JPG / PNG)</button>
+                    <button type="button" class="sct-btn sct-btn-primary itp-wide" id="itpPick" data-help-target="it-pick">انتخاب تصویر (JPG / PNG)</button>
                     <input type="file" id="itpFile" accept="image/png,image/jpeg,.png,.jpg,.jpeg" hidden />
                     <div id="itpImageInfo" class="sct-small sct-muted" aria-live="polite"></div>
                     <div id="itpImageWarn" class="sct-alert is-warn" role="status" hidden></div>
@@ -97,9 +97,9 @@
                 <section class="sct-card" data-panel="3" hidden>
                     <h2>جدول اقلام</h2>
                     <p class="sct-muted sct-small">محدوده <b>ردیف‌ها</b> (زیر عنوان ستون‌های طرح خودتان) را روی تصویر بکشید. بعد با دستگیره گوشه، اندازه را دقیق کنید.</p>
-                    <button type="button" class="sct-btn sct-btn-primary itp-wide" id="itpDrawTable">رسم محدوده جدول</button>
+                    <button type="button" class="sct-btn sct-btn-primary itp-wide" id="itpDrawTable" data-help-target="it-table">رسم محدوده جدول</button>
                     <div id="itpTableProps" hidden>
-                        <label class="itp-block">حداکثر ردیف در هر صفحه<input type="number" class="sct-input" id="itpMaxRows" min="1" max="60" step="1" /></label>
+                        <label class="itp-block">حداکثر ردیف در هر صفحه<input type="number" class="sct-input" id="itpMaxRows" min="1" max="60" step="1"  data-help-target="it-maxrows"/></label>
                         <div class="sct-label">ستون‌ها و عرض هر کدام (راست‌ترین ستون اول است)</div>
                         <div id="itpColumns"></div>
                         <div class="itp-grid2">
@@ -117,9 +117,9 @@
                 <section class="sct-card" data-panel="4" hidden>
                     <h2>ذخیره و امتحان</h2>
                     <p id="itpSummary" class="sct-muted sct-small"></p>
-                    <button type="button" class="sct-btn sct-btn-primary itp-wide" id="itpSave">ذخیره قالب</button>
+                    <button type="button" class="sct-btn sct-btn-primary itp-wide" id="itpSave" data-help-target="it-save">ذخیره قالب</button>
                     <div class="sct-label itp-block">امتحان با فاکتور انتخاب‌شده</div>
-                    <button type="button" class="sct-btn itp-wide" id="itpTestPdf">دانلود PDF آزمایشی</button>
+                    <button type="button" class="sct-btn itp-wide" id="itpTestPdf" data-help-target="it-test-pdf">دانلود PDF آزمایشی</button>
                     <button type="button" class="sct-btn itp-wide" id="itpTestPng">دانلود PNG آزمایشی</button>
                     <div class="sct-tip"><span aria-hidden="true">💡</span><span>بعد از ذخیره، دکمه چاپ فاکتور در «مدیریت فاکتورها» و در صفحه پروژه با همین قالب کار می‌کند.</span></div>
                 </section>
@@ -130,7 +130,7 @@
                     <label class="sct-label" for="itpSample">پیش‌نمایش زنده با اطلاعات یک فاکتور واقعی</label>
                     <div class="itp-sample-row">
                         <input type="search" id="itpSampleSearch" class="sct-input" placeholder="جستجوی مشتری یا شماره فاکتور" />
-                        <select id="itpSample" class="sct-input"></select>
+                        <select id="itpSample" class="sct-input" data-help-target="it-sample"></select>
                     </div>
                     <div id="itpSampleStatus" class="sct-small sct-muted" role="status" aria-live="polite"></div>
                 </div>

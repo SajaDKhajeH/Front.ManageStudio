@@ -94,8 +94,8 @@
     row.className = 'st-cheque-card';
     row.setAttribute('data-cheque-row', String(n));
     row.innerHTML =
-      '<header class="st-cheque-card-head"><span class="st-cheque-card-title"><i class="fa-regular fa-file-lines" aria-hidden="true"></i> <span data-cheque-label></span></span>' +
-      '<button type="button" class="st-cheque-remove" data-remove-cheque aria-label="حذف چک"><i class="fa-solid fa-trash-can" aria-hidden="true"></i> حذف</button></header>' +
+      '<header class="st-cheque-card-head"><span class="st-cheque-card-title"><i class="far fa-file-alt" aria-hidden="true"></i> <span data-cheque-label></span></span>' +
+      '<button type="button" class="st-cheque-remove" data-remove-cheque aria-label="حذف چک"><i class="fas fa-trash-alt" aria-hidden="true"></i> حذف</button></header>' +
       '<div class="st-cheque-fields">' +
       '<div class="st-cheque-field"><label for="stChequeNumber_' + n + '">شماره چک <span>*</span></label><input id="stChequeNumber_' + n + '" data-field="number" class="form-control" type="text" inputmode="numeric" maxlength="64" autocomplete="off" placeholder="شماره درج‌شده روی چک"></div>' +
       '<div class="st-cheque-field"><label for="stChequeDueDate_' + n + '">تاریخ سررسید شمسی <span>*</span></label><input id="stChequeDueDate_' + n + '" data-field="dueDate" class="form-control" type="text" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="۱۴۰۵/۰۹/۲۰"></div>' +
@@ -128,7 +128,7 @@
       submitButton.innerHTML = initialSubmitHTML;
       error('');
     }
-    if (active) submitButton.innerHTML = '<i class="fa-solid fa-file-circle-check" aria-hidden="true"></i> ثبت چک‌ها (در انتظار وصول)';
+    if (active) submitButton.innerHTML = '<i class="fas fa-clipboard-check" aria-hidden="true"></i> ثبت چک‌ها (در انتظار وصول)';
     wasCheque = active;
     updateTotal();
   }

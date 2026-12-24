@@ -126,7 +126,7 @@
                     <div class="container mt-5">
                         <div class="row mb-3">
                             <div class="col-md-2">
-                                <input type="text" id="filterInput" class="form-control" placeholder="جستجو...">
+                                <input type="text" id="filterInput" class="form-control" placeholder="جستجو..." data-help-target="pp-search">
                             </div>
                             <div class="col-md-2">
                                 <select id="filter_Family" data-dropdown-parent="#kt_post" data-control="select2" class="form-select form-select-solid select2-hidden-accessible" data-placeholder="انتخاب مشتری">
@@ -137,21 +137,21 @@
                                 </select>
                             </div>
                             <div class="col-md-2">
-                                <button id="filterBtn" class="btn btn-bg-warning w-100">اعمال فیلتر</button>
+                                <button id="filterBtn" class="btn btn-bg-warning w-100" data-help-target="pp-apply">اعمال فیلتر</button>
                             </div>
                         </div>
                         <div class="row mb-3">
                             <div class="col-md-2">
-                                <select id="filter_Designer">
+                                <select id="filter_Designer" data-help-target="pp-designer">
                                 </select>
                             </div>
                             <div class="col-md-2">
-                                <input type="text" id="filter_DayPastFromLastStep" class="form-control" placeholder="روز گذشته از آخرین مرحله">
+                                <input type="text" id="filter_DayPastFromLastStep" class="form-control" placeholder="روز گذشته از آخرین مرحله" data-help-target="pp-days">
                             </div>
                             <div class="col-md-2">
                                 <div class="d-flex flex-stack" style="margin: 3px">
                                     <label class="form-check form-switch form-check-custom form-check-solid">
-                                        <input id="filter_ProjectForce" class="form-check-input" type="checkbox" />
+                                        <input id="filter_ProjectForce" class="form-check-input" type="checkbox"  data-help-target="pp-force"/>
                                         <span class="form-check-label fw-bold text-dark">انجام فوری</span>
                                     </label>
                                 </div>

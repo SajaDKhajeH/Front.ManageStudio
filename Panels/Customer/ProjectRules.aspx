@@ -82,7 +82,7 @@
         <div class="rules">
           <div class="rules-header">متن قوانین</div>
           <div class="rules-body" id="rules">
-            <h3 id="rulesText">شرایط عمومی</h3>
+            <h3 id="rulesText" data-help-target="pr-rules">شرایط عمومی</h3>
           </div>
         </div>
 
@@ -101,9 +101,9 @@
           با تایید، اطلاعات پذیرش شما (زمان، نسخه قوانین، و شناسه مشتری) ذخیره می‌شود.
         </div>
         <div class="actions">
-          <%-- <button class="btn" type="button" id="downloadBtn">دانلود PDF قوانین</button> --%>
+          <%-- <button class="btn" type="button" id="downloadBtn" data-help-target="pr-download">دانلود PDF قوانین</button> --%>
           <%-- <button class="btn btn-danger" type="button" id="rejectBtn">عدم پذیرش</button> --%>
-          <button class="btn btn-primary" type="button" id="acceptBtn" disabled>تایید و ادامه</button>
+          <button class="btn btn-primary" type="button" id="acceptBtn" disabled data-help-target="pr-accept">تایید و ادامه</button>
         </div>
       </div>
     </section>

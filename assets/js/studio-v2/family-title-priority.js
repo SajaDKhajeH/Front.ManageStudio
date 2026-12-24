@@ -18,13 +18,15 @@ window.saveNewFamily = function saveNewFamily(selectorId) {
     const mother = settings.showMother ? {
         firstName: document.getElementById('nfMotherFirst_' + sid)?.value.trim() || '',
         lastName: document.getElementById('nfMotherLast_' + sid)?.value.trim() || '',
-        mobile: document.getElementById('nfMotherPhone_' + sid)?.value.trim() || ''
+        mobile: document.getElementById('nfMotherPhone_' + sid)?.value.trim() || '',
+        birthDate: convertPersianToEnglishNumbers(document.getElementById('nfMotherBirth_' + sid)?.value.trim() || '')
     } : null;
 
     const father = settings.showFather ? {
         firstName: document.getElementById('nfFatherFirst_' + sid)?.value.trim() || '',
         lastName: document.getElementById('nfFatherLast_' + sid)?.value.trim() || '',
-        mobile: document.getElementById('nfFatherPhone_' + sid)?.value.trim() || ''
+        mobile: document.getElementById('nfFatherPhone_' + sid)?.value.trim() || '',
+        birthDate: convertPersianToEnglishNumbers(document.getElementById('nfFatherBirth_' + sid)?.value.trim() || '')
     } : null;
 
     // ─── validation: حداقل یک فیلد پر باشد ─────────
@@ -55,7 +57,7 @@ window.saveNewFamily = function saveNewFamily(selectorId) {
     const originalBtnHTML = saveBtn?.innerHTML;
     if (saveBtn) {
         saveBtn.disabled = true;
-        saveBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> در حال ثبت...';
+        saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> در حال ثبت...';
     }
 
     const hasChild = child && (child.firstName || child.lastName || child.birthDate);
@@ -67,6 +69,7 @@ window.saveNewFamily = function saveNewFamily(selectorId) {
         requireSettlementForMediaApproval: true,
         active: true,
         isFromFastRegister: true,
+        discoveryMethodId: getNewFamilyDiscoveryMethodId(sid),
 
         children: hasChild ? [{
             firstName: child.firstName,
@@ -79,6 +82,7 @@ window.saveNewFamily = function saveNewFamily(selectorId) {
             firstName: mother.firstName,
             lastName: mother.lastName,
             mobile: mother.mobile,
+            birthDate: mother.birthDate,
             gender: 1
         } : null,
 
@@ -86,6 +90,7 @@ window.saveNewFamily = function saveNewFamily(selectorId) {
             firstName: father.firstName,
             lastName: father.lastName,
             mobile: father.mobile,
+            birthDate: father.birthDate,
             gender: 2
         } : null
     };

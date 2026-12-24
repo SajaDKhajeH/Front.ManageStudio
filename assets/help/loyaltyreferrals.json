@@ -1,0 +1,52 @@
+﻿{
+  "pageKey": "loyaltyreferrals",
+  "audience": 0,
+  "title": "گزارش معرفی‌ها",
+  "category": "ارتباط با مشتری",
+  "sortOrder": 60,
+  "isActive": true,
+  "content": {
+    "summary": "این صفحه جابه‌جا شده است: گزارش معرفی‌ها اکنون پایین صفحهٔ «تراکنش‌ها و گزارش‌های باشگاه» است.",
+    "prerequisites": [
+      {
+        "text": "باشگاه روشن باشد.",
+        "linkPage": "settings",
+        "linkSection": "club"
+      }
+    ],
+    "sections": [
+      {
+        "key": "moved",
+        "title": "کجا بروم؟",
+        "html": "<p>دکمهٔ «مشاهده گزارش معرفی‌ها» شما را به <a href=\"loyaltytransactions.aspx\">تراکنش‌ها</a> می‌برد؛ گزارش معرفی در همان صفحه است.</p>"
+      }
+    ],
+    "steps": [],
+    "examples": [
+      {
+        "title": "دیدن معرفی‌ها",
+        "html": "<p>می‌خواهید بدانید چه کسی چند نفر را معرفی کرده.</p>",
+        "values": [
+          {
+            "field": "مسیر",
+            "value": "باشگاه ← تراکنش‌ها ← گزارش معرفی مشتریان"
+          }
+        ],
+        "result": "فهرست معرف و مشتری معرفی‌شده."
+      }
+    ],
+    "faq": [
+      {
+        "question": "چرا این صفحه خالی است؟",
+        "html": "<p>فقط به صفحهٔ جدید هدایت می‌کند.</p>"
+      }
+    ],
+    "errors": [],
+    "nextSteps": [
+      {
+        "text": "تراکنش‌ها و گزارش معرفی",
+        "linkPage": "loyaltytransactions"
+      }
+    ]
+  }
+}

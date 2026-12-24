@@ -31,6 +31,7 @@ add('track','track_complaint','نارضایتی رسیدگی‌نشده','مدت
 add('schedule','schedule_due','نوبت نزدیک','مدت مانده به شروع نوبت',{positive:true,defaultHours:24});
 add('schedule','schedule_no_project','نوبت انجام‌شده بدون پروژه','مدت گذشته از پایان واقعی جلسه',{defaultHours:24});
 add('schedule','schedule_no_deposit','بیعانه الزامی پرداخت‌نشده','مدت گذشته از مهلت پرداخت بیعانه',{defaultHours:0});
+add('schedule','site_request_unreviewed','درخواست وب‌سایت بررسی‌نشده','مدت گذشته از ثبت درخواست',{defaultHours:2});
 add('personnel','personnel_required_assignment_missing','مسئولیت الزامی بدون مسئول','مدت گذشته از موعد تعیین مسئول',{project:true,defaultHours:0});
 add('personnel','personnel_completed_unconfirmed','فعالیت انجام‌شده بدون تأیید مسئول','مدت گذشته از ثبت انجام فعالیت',{project:true,defaultHours:0});
 const conditions=Object.fromEntries(Object.entries(catalog).map(([k,v])=>[k,v.title]));

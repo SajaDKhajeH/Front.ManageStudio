@@ -8,13 +8,13 @@
     <main id="mahyaProducts" class="mp3" dir="rtl">
       <header class="mp3-heading">
         <div class="mp3-heading-main"><span class="mp3-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10M7.5 5l9 4"/></svg></span><div><h1>مدیریت کالاها</h1><p>تعریف و مدیریت کالاها، قیمت خرید و فروش و موجودی آتلیه</p></div></div>
-        <button type="button" id="openModalBtn" class="mp3-btn mp3-primary"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> افزودن کالا</button>
+        <button type="button" id="openModalBtn" class="mp3-btn mp3-primary" data-help-target="prd-add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> افزودن کالا</button>
       </header>
       <section class="mp3-panel" aria-labelledby="mp3FilterTitle">
         <div class="mp3-section-head"><div class="mp3-heading-main"><span class="mp3-icon mp3-small-icon"><svg viewBox="0 0 24 24"><path d="M4 5h16l-6 7v7l-4-2v-5z"/></svg></span><div><h2 id="mp3FilterTitle">جستجو و فیلتر</h2><p>کالاهای موردنظر را بر اساس عنوان و گروه پیدا کنید.</p></div></div><button type="button" class="mp3-btn mp3-soft" id="mp3Toggle" aria-controls="mp3FilterBody" aria-expanded="true">بستن فیلترها <span aria-hidden="true">⌃</span></button></div>
         <div id="mp3FilterBody" class="mp3-filter-grid">
-          <div class="mp3-field"><label for="filterInput">جستجو</label><div class="mp3-search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="filterInput" type="search" placeholder="عنوان کالا یا عبارت جستجو" autocomplete="off" enterkeyhint="search" /></div></div>
-          <div class="mp3-field"><label for="filter_productgroup">گروه کالا</label><select id="filter_productgroup"><option value="0">همه گروه‌های کالا</option></select></div>
+          <div class="mp3-field"><label for="filterInput">جستجو</label><div class="mp3-search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="filterInput" type="search" placeholder="عنوان کالا یا عبارت جستجو" autocomplete="off" enterkeyhint="search"  data-help-target="prd-search"/></div></div>
+          <div class="mp3-field"><label for="filter_productgroup">گروه کالا</label><select id="filter_productgroup" data-help-target="prd-group-filter"><option value="0">همه گروه‌های کالا</option></select></div>
           <button type="button" id="filterBtn" class="mp3-btn mp3-primary"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg> اعمال فیلتر</button>
         </div>
         <div class="mp3-filter-summary"><span id="mp3FilterSummary">فیلتری اعمال نشده است.</span><button type="button" id="mp3Clear" class="mp3-text-btn" hidden>پاک کردن فیلترها</button></div>
@@ -42,7 +42,7 @@
                         <!-- گروه کالا -->
                         <div class="form-section">
                             <label for="groupProducts" class="form-label">انتخاب گروه کالا:</label>
-                            <select class="form-select" id="groupProducts">
+                            <select class="form-select" id="groupProducts" data-help-target="prd-bulk">
                                 <option value="group1">دسته ۱</option>
                                 <option value="group2">دسته ۲</option>
                                 <option value="group3">دسته ۳</option>
@@ -125,16 +125,16 @@
       <fieldset id="mp3ProductFields" class="mp3-form-fields">
       <section class="mp3-form-section"><div class="mp3-form-heading"><span>۱</span><div><h3>اطلاعات اصلی</h3><p>گروه، عنوان و ترتیب نمایش کالا</p></div></div><div class="mp3-form-grid">
         <div class="mp3-field"><label for="p_productgroup">گروه کالا <b>*</b></label><select id="p_productgroup"></select></div>
-        <div class="mp3-field"><label for="p_Title">عنوان کالا <b>*</b></label><input id="p_Title" maxlength="59" placeholder="مثلاً چاپ عکس ۳۰×۴۰" /></div>
+        <div class="mp3-field"><label for="p_Title">عنوان کالا <b>*</b></label><input id="p_Title" maxlength="59" placeholder="مثلاً چاپ عکس ۳۰×۴۰"  data-help-target="prd-title"/></div>
         <div class="mp3-field"><label for="p_pariority">ترتیب نمایش در گروه</label><input id="p_pariority" type="number" step="1" placeholder="ترتیب نمایش" /></div>
         <label class="mp3-switch-tile" for="p_active"><span><strong>کالای فعال</strong><small>قابل استفاده در سامانه</small></span><input id="p_active" type="checkbox" role="switch" /></label>
       </div></section>
       <section class="mp3-form-section"><div class="mp3-form-heading"><span>۲</span><div><h3>قیمت‌گذاری</h3><p>مبلغ خرید و فروش کالا</p></div></div><div class="mp3-form-grid">
-        <div class="mp3-field"><label for="p_buyPrice">قیمت خرید</label><div class="mp3-price"><input id="p_buyPrice" type="text" inputmode="numeric" maxlength="59" onkeyup="TextFormatPrice(this)" placeholder="۰"/><span class="mp3-unit"></span></div></div>
-        <div class="mp3-field"><label for="p_salePrice">قیمت فروش</label><div class="mp3-price"><input id="p_salePrice" type="text" inputmode="numeric" maxlength="59" onkeyup="TextFormatPrice(this)" placeholder="۰"/><span class="mp3-unit"></span></div></div>
+        <div class="mp3-field"><label for="p_buyPrice">قیمت خرید</label><div class="mp3-price"><input id="p_buyPrice" type="text" inputmode="numeric" maxlength="59" onkeyup="TextFormatPrice(this)" placeholder="۰" data-help-target="prd-buy"/><span class="mp3-unit"></span></div></div>
+        <div class="mp3-field"><label for="p_salePrice">قیمت فروش</label><div class="mp3-price"><input id="p_salePrice" type="text" inputmode="numeric" maxlength="59" onkeyup="TextFormatPrice(this)" placeholder="۰" data-help-target="prd-sale"/><span class="mp3-unit"></span></div></div>
       </div></section>
       <section class="mp3-form-section"><div class="mp3-form-heading"><span>۳</span><div><h3>موجودی و توضیحات</h3><p>تنظیم کنترل موجودی و یادداشت کالا</p></div></div><div class="mp3-form-grid">
-        <label class="mp3-switch-tile" for="p_checkInventory"><span><strong>کنترل موجودی کالا</strong><small>موجودی کالا بررسی شود</small></span><input id="p_checkInventory" type="checkbox" role="switch" /></label>
+        <label class="mp3-switch-tile" for="p_checkInventory"><span><strong>کنترل موجودی کالا</strong><small>موجودی کالا بررسی شود</small></span><input id="p_checkInventory" type="checkbox" role="switch"  data-help-target="prd-inventory"/></label>
         <div class="mp3-field"><label for="p_Inventory">موجودی کالا</label><input id="p_Inventory" type="number" step="1" placeholder="۰" /></div>
         <div class="mp3-field mp3-full"><label for="p_desc">توضیحات</label><textarea id="p_desc" rows="3" placeholder="توضیحات تکمیلی کالا"></textarea></div>
       </div></section></fieldset>

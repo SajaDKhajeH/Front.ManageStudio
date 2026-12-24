@@ -299,7 +299,7 @@
                         <p class="bdv3-subtitle">مدیریت تنظیمات، وضعیت‌ها، سالن‌ها و داده‌های مرجع آتلیه</p>
                     </div>
                 </div>
-                <button type="button" id="bdv3AddButton" class="btn bdv3-btn-primary open-modal-btn" onclick="ResetFeilds()" data-bs-toggle="modal" data-bs-target="#kt_modal_add_customer">
+                <button type="button" id="bdv3AddButton" class="btn bdv3-btn-primary open-modal-btn" onclick="ResetFeilds()" data-bs-toggle="modal" data-bs-target="#kt_modal_add_customer" data-help-target="bd-add">
                     <span class="bdv3-add-mark" aria-hidden="true">＋</span> افزودن اطلاعات
                 </button>
             </div>
@@ -314,15 +314,15 @@
                 <div class="bdv3-filter-grid">
                     <div class="bdv3-field bdv3-type-field">
                         <label for="filter_typeId">نوع اطلاعات پایه</label>
-                        <select onchange="refreshData()" id="filter_typeId" class="form-select"></select>
+                        <select onchange="refreshData()" id="filter_typeId" class="form-select" data-help-target="bd-type-filter"></select>
                     </div>
                     <div class="bdv3-field bdv3-search-field">
                         <label for="filterInput">جستجو در عنوان</label>
-                        <input type="search" oninput="bdv3QueueSearch()" id="filterInput" class="form-control" placeholder="عنوان اطلاعات موردنظر را وارد کنید…" autocomplete="off" />
+                        <input type="search" oninput="bdv3QueueSearch()" id="filterInput" class="form-control" placeholder="عنوان اطلاعات موردنظر را وارد کنید…" autocomplete="off"  data-help-target="bd-search"/>
                     </div>
                     <div class="bdv3-field bdv3-tag-filter">
                         <label for="filter_tagGroupId">گروه تگ</label>
-                        <select onchange="loadTableDataBasicData()" id="filter_tagGroupId" class="form-select d-none"></select>
+                        <select onchange="loadTableDataBasicData()" id="filter_tagGroupId" class="form-select d-none" data-help-target="bd-taggroup"></select>
                     </div>
                 </div>
                 <div class="bdv3-type-hint" id="bdv3-type-hint" role="note"><span aria-hidden="true">ⓘ</span><span id="bdv3-type-hint-text">برای مشاهده اطلاعات و عملیات وابسته، نوع اطلاعات پایه را مشخص کنید.</span></div>
@@ -339,12 +339,12 @@
                     </table>
                 </div>
                 <div id="bdv3-mobile-list" class="bdv3-mobile-list" aria-label="فهرست کارت‌های اطلاعات پایه"></div>
-                <div id="bdv3-empty" class="bdv3-empty" hidden="hidden"><span class="bdv3-empty-icon" aria-hidden="true">▤</span><strong>موردی برای نمایش وجود ندارد</strong><p>برای این نوع اطلاعات پایه هنوز موردی ثبت نشده است یا نتیجه‌ای با جستجوی شما مطابقت ندارد.</p></div>
+                <div id="bdv3-empty" class="bdv3-empty" hidden="hidden" data-help-target="bd-empty"><span class="bdv3-empty-icon" aria-hidden="true">▤</span><strong>موردی برای نمایش وجود ندارد</strong><p>برای این نوع اطلاعات پایه هنوز موردی ثبت نشده است یا نتیجه‌ای با جستجوی شما مطابقت ندارد.</p></div>
                 <div class="bdv3-pagination">
                     <button type="button" id="prevPageBtn" class="btn bdv3-page-button">صفحه قبل</button>
                     <span class="bdv3-page-label">صفحه <strong id="pageIndex">1</strong></span>
                     <span class="bdv3-total-label">تعداد کل: <strong id="countAllTable">0</strong></span>
-                    <div class="bdv3-pagesize"><label for="s_pageSize">نمایش</label><select data-control="select" class="form-select" id="s_pageSize" onchange="refreshData()"><%Response.Write(PublicMethod.Pagination()); %></select></div>
+                    <div class="bdv3-pagesize"><label for="s_pageSize">نمایش</label><select data-control="select" class="form-select" id="s_pageSize" onchange="refreshData()" data-help-target="bd-page-size"><%Response.Write(PublicMethod.Pagination()); %></select></div>
                     <button type="button" id="nextPageBtn" class="btn bdv3-page-button">صفحه بعد</button>
                 </div>
             </section>

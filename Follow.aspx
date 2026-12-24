@@ -111,10 +111,10 @@
                 <div class="container mt-5">
                     <div class="row mb-3">
                         <div class="col-md-2">
-                            <input type="text" id="filterInput" class="form-control" placeholder="جستجو...">
+                            <input type="text" id="filterInput" class="form-control" placeholder="جستجو..." data-help-target="fol-search">
                         </div>
                         <div class="col-md-3">
-                            <input class="form-control datepicker" placeholder="آخرین پیگیری از تاریخ" id="filter_From_Date">
+                            <input class="form-control datepicker" placeholder="آخرین پیگیری از تاریخ" id="filter_From_Date" data-help-target="fol-from">
                         </div>
                         <div class="col-md-3">
                             <input class="form-control datepicker" placeholder="آخرین پیگیری تا تاریخ" id="filter_To_Date">
@@ -125,7 +125,7 @@
                     </div>
                     <div class="row mb-3">
                         <div class="col-md-3">
-                            <select id="filter_Type">
+                            <select id="filter_Type" data-help-target="fol-type">
                                 <%--<%Response.Write(PublicMethod.GetCaseType(true)); %>--%>
                             </select>
                         </div>
@@ -148,12 +148,12 @@
                             </div>
                         </div>
                         <div class="col-md-3">
-                            <select id="filter_LastTrackBy">
+                            <select id="filter_LastTrackBy" data-help-target="fol-last">
                                 <%--<%Response.Write(PublicMethod.GetAllPersonnels(true, "آخرین پیگیری توسط")); %>--%>
                             </select>
                         </div>
                         <div class="col-md-3">
-                            <select id="filter_ReasonFailure">
+                            <select id="filter_ReasonFailure" data-help-target="fol-reason">
                                 <%--<%Response.Write(PublicMethod.GetReasonFailure()); %>--%>
                             </select>
                         </div>

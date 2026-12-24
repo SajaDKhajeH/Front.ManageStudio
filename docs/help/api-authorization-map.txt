@@ -1,0 +1,460 @@
+﻿## Alert  [Authorize(Roles = CoreStaffs)]
+  GET Alert/Summary 
+  GET Alert/Workspace 
+  GET Alert/Lookups 
+  POST Alert/SaveRule 
+  PUT Alert/SaveSettings 
+  POST Alert/Action 
+## Authentication  
+  PATCH Authentication/ChangePassword [Authorize]
+  POST Authentication/Login [AllowAnonymous]
+  POST Authentication/SelectRole [AllowAnonymous]
+  POST Authentication/VerifyTwoFactor [AllowAnonymous]
+  POST Authentication/SetupTwoFactorByTicket [AllowAnonymous]
+  POST Authentication/ConfirmTwoFactorByTicket [AllowAnonymous]
+  POST Authentication/GenerateCaptcha [AllowAnonymous]
+  POST Authentication/ValidateCaptcha [AllowAnonymous]
+  POST Authentication/SendCustomerOTP [AllowAnonymous]
+  POST Authentication/SendResetPasswordOTP [AllowAnonymous]
+  POST Authentication/ResetPasswordByOTP [AllowAnonymous]
+  POST Authentication/VerifyOTP [AllowAnonymous]
+## Base  
+## BasicData  
+  POST BasicData/Create 
+  POST BasicData/CreateSubItems 
+  PUT BasicData/Update 
+  PATCH BasicData/UpdateDesc 
+  DELETE BasicData/Delete 
+  GET BasicData/GetItems 
+  GET BasicData/Get 
+  GET BasicData/Hospitals 
+  GET BasicData/AlbumTypes 
+  GET BasicData/AlbumSizes 
+  GET BasicData/Locations 
+  GET BasicData/Halls 
+  GET BasicData/ProjectMaterials 
+  GET BasicData/ProjectEquipments 
+  GET BasicData/DiscoveryMethods 
+  GET BasicData/ExpenseTypes 
+  GET BasicData/PayTypes 
+  GET BasicData/ProductGroups 
+  GET BasicData/FundAndBanks 
+  GET BasicData/GetSubItems 
+  GET BasicData/ProjectTypes 
+  GET BasicData/ClipTypes 
+  GET BasicData/FailedProjectReasons 
+  GET BasicData/GetCancelScheduleReasons 
+  GET BasicData/GetCategories 
+  GET BasicData/TrackTypes 
+  GET BasicData/TrackFailureReasons 
+  GET BasicData/GetDesignerSteps 
+  GET BasicData/GetEditorSteps 
+  GET BasicData/GetAlbumSteps 
+## Contract  [Authorize(Roles = CoreStaffs)]
+  GET Contract/Availability 
+  GET Contract/TemplatesForProject 
+  GET Contract/ManualFields 
+  POST Contract/Render 
+  GET Contract/File 
+## ContractTemplate  [Authorize(Policy = policy:Admin)]
+  GET ContractTemplate/Fields 
+  GET ContractTemplate/List 
+  GET ContractTemplate/Get 
+  POST ContractTemplate/Analyze 
+  POST ContractTemplate/Save 
+  POST ContractTemplate/SetActive 
+  GET ContractTemplate/Download 
+## Cost  [Authorize(Roles = CoreStaffs)]
+  POST Cost/Create 
+  PUT Cost/Update 
+  DELETE Cost/Delete 
+  GET Cost/GetCost 
+  GET Cost/GetCosts 
+## CustomerBalance  [Authorize(Roles = CoreStaffs)]
+  POST CustomerBalance/Search 
+  GET CustomerBalance/Customers 
+  GET CustomerBalance/Get 
+  POST CustomerBalance/Select 
+  POST CustomerBalance/Refund 
+  POST CustomerBalance/PreviewDebtSms 
+  POST CustomerBalance/SendDebtSms 
+## CustomerProfile  [Authorize(Roles = CoreStaffs)]
+  GET CustomerProfile/Get 
+  GET CustomerProfile/Section 
+## Dashboard  
+  GET Dashboard/Locations 
+  GET Dashboard/Halls 
+  GET Dashboard/DayCounts 
+  GET Dashboard/DaySchedules 
+  GET Dashboard/GetScheduleFamilyInfo 
+## DataPermission  [Authorize(Roles = CoreStaffs)]
+  POST DataPermission/AssignDesignerSteps 
+  POST DataPermission/AssignAlbumSteps 
+  POST DataPermission/AssignEditorSteps 
+  POST DataPermission/AssignProjectTypes 
+  POST DataPermission/AssignProjectStatus 
+## ExecutionRole  [Authorize(Policy = policy:Admin)]
+  GET ExecutionRole/GetAll 
+  POST ExecutionRole/Save 
+  GET ExecutionRole/PersonnelEligibility 
+  PUT ExecutionRole/PersonnelEligibility 
+  GET ExecutionRole/StatusMappings 
+  PUT ExecutionRole/StatusMappings 
+## ExecutionPerformance  
+  GET ExecutionPerformance/Grid 
+  GET ExecutionPerformance/Detail 
+  POST ExecutionPerformance/Correct 
+  POST ExecutionPerformance/Export 
+## CommissionRule  [Authorize(Policy = policy:Admin)]
+  GET CommissionRule/GetAll 
+  POST CommissionRule/SaveDraft 
+  POST CommissionRule/Publish 
+## Commission  [Authorize(Policy = policy:Admin)]
+  GET Commission/CalculationContext 
+  GET Commission/Payables 
+  GET Commission/Settlements 
+  POST Commission/Preview 
+  POST Commission/Approve 
+  POST Commission/Settle 
+## Family  
+  DELETE Family/Delete [Authorize(Roles = CoreStaffs)]
+  POST Family/CreateFamilyWithDetails [Authorize(Roles = CoreStaffs)]
+  PUT Family/UpdateFamilyWithDetails [Authorize(Roles = CoreStaffs)]
+  GET Family/GetAllFamilies [Authorize(Roles = AllStaffs)]
+  GET Family/GetFamily [Authorize(Roles = CoreStaffs)]
+  GET Family/GetFamilies [Authorize(Roles = CoreStaffs)]
+  GET Family/GetEvents [Authorize(Roles = CoreStaffs)]
+  GET Family/GetFamilyNotification [Authorize(Roles = CoreStaffs)]
+  POST Family/FamilyInfo_For_TrackingModal [Authorize(Roles = AllStaffs)]
+  POST Family/FamilyFinancialInfo_For_TrackingModal [Authorize(Roles = AllStaffs)]
+## Finance  [Authorize(Roles = CoreStaffs)]
+  GET Finance/PaymentContext 
+  GET Finance/InvoiceStatus 
+  GET Finance/AvailableCredit 
+  GET Finance/ProjectSummary 
+  GET Finance/CustomerStatement 
+  POST Finance/ApplyCredit 
+  POST Finance/RefundCredit 
+## HealthCheck  
+  GET HealthCheck/Check [AllowAnonymous]
+## Holiday  [Authorize(Roles = CoreStaffs)]
+  POST Holiday/Create 
+  DELETE Holiday/Delete 
+  GET Holiday/GetAll 
+## InvoiceChange  [Authorize(Roles = CoreStaffs)]
+  GET InvoiceChange/GetAll 
+## Invoice  [Authorize(Roles = CoreStaffs)]
+  POST Invoice/Create 
+  PUT Invoice/Update 
+  DELETE Invoice/Delete [Authorize(Policy = policy:Admin)]
+  GET Invoice/Get 
+  GET Invoice/GetInvoices 
+  GET Invoice/GetForPrint [AllowAnonymous]
+  GET Invoice/InvoicesOfProject 
+## InvoiceTemplate  [Authorize(Roles = CoreStaffs)]
+  GET InvoiceTemplate/Get 
+  GET InvoiceTemplate/Image 
+  GET InvoiceTemplate/PrintData 
+  GET InvoiceTemplate/Fields [Authorize(Policy = policy:Admin)]
+  POST InvoiceTemplate/Save [Authorize(Policy = policy:Admin)]
+  DELETE InvoiceTemplate/Delete [Authorize(Policy = policy:Admin)]
+## LoginAudit  [Authorize(Roles = CoreStaffs)]
+  GET LoginAudit/Logs 
+  GET LoginAudit/Summary 
+## Loyalty  [Authorize(Roles = CoreStaffs)]
+  GET Loyalty/Dashboard 
+  GET Loyalty/Members 
+  GET Loyalty/Member 
+  GET Loyalty/Transactions 
+  GET Loyalty/Referrals 
+  GET Loyalty/EligibleReferrers 
+  GET Loyalty/Campaigns 
+  POST Loyalty/CreateCampaign [Authorize(Policy = policy:Admin)]
+  PUT Loyalty/SetCampaignActive [Authorize(Policy = policy:Admin)]
+  POST Loyalty/AdjustBalance [Authorize(Policy = policy:Admin)]
+  GET Loyalty/Settings 
+  PUT Loyalty/Settings [Authorize(Policy = policy:Admin)]
+## Notification  [Authorize(Roles = CoreStaffs)]
+  POST Notification/Create 
+  POST Notification/CreateGeneral 
+  POST Notification/RetrySend 
+  DELETE Notification/Delete 
+  GET Notification/GetNotifications 
+## NotificationSchedule  [Authorize(Roles = CoreStaffs)]
+  GET NotificationSchedule/GetNotificationSchedules 
+  GET NotificationSchedule/GetPreview 
+  POST NotificationSchedule/SendNow 
+  DELETE NotificationSchedule/Delete 
+## NotificationTemplate  [Authorize(Roles = CoreStaffs)]
+  GET NotificationTemplate/Get 
+  GET NotificationTemplate/GetTemplates 
+  PUT NotificationTemplate/Update 
+  PATCH NotificationTemplate/UpdateText 
+  GET NotificationTemplate/GetAllForNotificationSchedule 
+  GET NotificationTemplate/GetProjectTypeTemplates 
+  PUT NotificationTemplate/SaveProjectTypeTemplates 
+## Pay  [Authorize(Roles = CoreStaffs)]
+  POST Pay/Create 
+  DELETE Pay/Delete 
+  POST Pay/Void 
+  GET Pay/GetPayments 
+  GET Pay/GetPaymentBreakdown 
+  GET Pay/PaymentsOfProject 
+  POST Pay/CreateChequeBatch 
+  GET Pay/GetCheques 
+  POST Pay/UpdateCheque 
+  POST Pay/ChangeChequeStatus 
+  POST Pay/DeleteCheque 
+  GET Pay/GetChequeHistory 
+## PaymentGateway  
+  POST PaymentGateway/Create [AllowAnonymous] // paid from the public short link (r.aspx)
+  POST PaymentGateway/CreateCustomerPayment [Authorize(Policy = policy:Customer)]
+  POST PaymentGateway/Result [AllowAnonymous] // gateway return page (PayResult.aspx)
+## Permission  [Authorize(Roles = AllStaffs)]
+  POST Permission/CreatePermission [Authorize(Roles = CoreStaffs)]
+  GET Permission/GetPermissions [Authorize(Roles = CoreStaffs)]
+  GET Permission/GetMenus [Authorize(Roles = AllStaffs)]
+## PersonnelProfile  [Authorize]
+  GET PersonnelProfile/Get 
+  GET PersonnelProfile/Section 
+## Product  [Authorize(Roles = CoreStaffs)]
+  POST Product/Create 
+  PUT Product/Update 
+  DELETE Product/Delete 
+  GET Product/GetProduct 
+  GET Product/GetProducts 
+  GET Product/GetAllProducts 
+  GET Product/GetLastPriority 
+## Project  
+  POST Project/Create 
+  POST Project/CreateProjectsForDaySchedules 
+  POST Project/CreateGroupedProjectsForDaySchedules 
+  GET Project/GetAppointmentProjectOptions 
+  POST Project/AttachScheduleToProject 
+  PUT Project/Update 
+  PATCH Project/ChangeStatus 
+  POST Project/PrepareStatusTransition 
+  PATCH Project/Failed 
+  DELETE Project/Delete 
+  GET Project/GetCheckList 
+  GET Project/GetAllProjectsWithDetail 
+  GET Project/GetAllProjects 
+  GET Project/Get 
+  PUT Project/SetCheckListDone 
+  GET Project/GetLogs [Authorize(Roles = Admin)]
+  GET Project/GetSms [Authorize(Roles = CoreStaffs)]
+  POST Project/SendSms 
+  POST Project/SendRulesSms 
+  GET Project/GetPhotos [Authorize(Roles = $"{CoreStaffs},{DesignTeam}")]
+  GET Project/GetAlbums [Authorize(Roles = $"{CoreStaffs},{DesignTeam}")]
+  GET Project/GetVideos [Authorize(Roles = $"{CoreStaffs},{EditTeam}")]
+  GET Project/GetLastProjectCode 
+  GET Project/GetCustomerProjects [Authorize(Policy = policy:Customer)]
+  POST Project/CreateLog [Authorize(Roles = CoreStaffs)]
+  POST Project/SaveCustomerReactions [Authorize(Policy = policy:Customer)]
+## ProjectRules  
+  POST ProjectRules/Create [AllowAnonymous] // customer accepts rules from the public link (ProjectRules.aspx)
+## ProjectStatus  [Authorize(Roles = CoreStaffs)]
+  POST ProjectStatus/Create 
+  PUT ProjectStatus/Update 
+  GET ProjectStatus/GetProjectStatuses 
+  GET ProjectStatus/Get 
+  GET ProjectStatus/GetAllProjectStatuses 
+  DELETE ProjectStatus/Delete 
+## ProjectWorker  [Authorize]
+  PUT ProjectWorker/DesignerSetCheckListDone [Authorize(Roles = $"{CoreStaffs},{DesignTeam}")]
+  PUT ProjectWorker/AlbumDesignerSetCheckListDone [Authorize(Roles = $"{CoreStaffs},{DesignTeam}")]
+  PUT ProjectWorker/EditorSetCheckListDone [Authorize(Roles = $"{CoreStaffs},{EditTeam}")]
+  PATCH ProjectWorker/ChangeDesignerStep [Authorize(Roles = $"{CoreStaffs},{DesignTeam}")]
+  PATCH ProjectWorker/ChangeAlbumStep [Authorize(Roles = $"{CoreStaffs},{DesignTeam}")]
+  PATCH ProjectWorker/ChangeEditorStep [Authorize(Roles = $"{CoreStaffs},{EditTeam}")]
+  GET ProjectWorker/GetAllProjectsWithDetailForDesigner [Authorize(Roles = $"{CoreStaffs},{DesignTeam}")]
+  GET ProjectWorker/GetAllProjectsWithDetailForAlbumDesigner [Authorize(Roles = $"{CoreStaffs},{DesignTeam}")]
+  GET ProjectWorker/GetAllProjectsWithDetailForEditor [Authorize(Roles = $"{CoreStaffs},{EditTeam}")]
+  GET ProjectWorker/GetDesignerStepsWithDetail [Authorize(Roles = $"{CoreStaffs},{DesignTeam}")]
+  GET ProjectWorker/GetAlbumDesignerStepsWithDetail [Authorize(Roles = $"{CoreStaffs},{DesignTeam}")]
+  GET ProjectWorker/GetEditorStepsWithDetail [Authorize(Roles = $"{CoreStaffs},{EditTeam}")]
+  POST ProjectWorker/CreateWorkerDesc [Authorize(Roles = AllStaffs)]
+  GET ProjectWorker/GetAllWorkerDesc [Authorize(Roles = AllStaffs)]
+## ReleaseNote  
+  GET ReleaseNote/Published 
+  GET ReleaseNote/Manage 
+  GET ReleaseNote/Mode 
+  GET ReleaseNote/Export 
+  POST ReleaseNote/Sync 
+  POST ReleaseNote/Create 
+  PUT ReleaseNote/Item 
+  POST ReleaseNote/SetStatus 
+## Report  [Authorize(Roles = CoreStaffs)]
+  GET Report/Invoices 
+  GET Report/Payments 
+  GET Report/Expenses [Authorize(Policy = policy:Admin)]
+  GET Report/Appointments 
+  GET Report/Production 
+  GET Report/Cheques [Authorize(Policy = policy:Admin)]
+  GET Report/Tracking 
+  GET Report/Lookups 
+## Role  
+  POST Role/Assign [Authorize(Roles = CoreStaffs)]
+  GET Role/GetAllRoles 
+## Schedule  [Authorize(Roles = CoreStaffs)]
+  POST Schedule/Create 
+  PUT Schedule/Update 
+  PATCH Schedule/Cancel 
+  DELETE Schedule/Delete 
+  GET Schedule/GetAllSchedules 
+  GET Schedule/SchedulesOfProject 
+  GET Schedule/GetScheduleDepositState 
+  PATCH Schedule/CancelScheduleDepositNotif 
+## Session  
+  GET Session/Options [AllowAnonymous]
+  GET Session/Roles [Authorize]
+  GET Session/RecentSignIns [Authorize]
+  POST Session/Refresh [AllowAnonymous]
+  POST Session/Logout [AllowAnonymous]
+  POST Session/ExchangeImpersonation [AllowAnonymous]
+  POST Session/EndImpersonation [Authorize]
+  POST Session/SwitchRole [Authorize]
+  GET Session/List [Authorize]
+  POST Session/Revoke [Authorize]
+  POST Session/RevokeAll [Authorize]
+## Setting  
+  GET Setting/IsToman [Authorize(Policy = policy:StaffOrCustomer)]
+  GET Setting/DefaultDepositAmount [Authorize]
+  GET Setting/CustomerFastRegisterPriority [Authorize]
+  GET Setting/Features [Authorize]
+  GET Setting/LoyaltyClubEnabled [Authorize]
+  GET Setting/TaxPercent [Authorize]
+  GET Setting/StudioSettings [Authorize(Policy = policy:Admin)]
+  PUT Setting/StudioSettings [Authorize(Policy = policy:Admin)]
+  GET Setting/FormDefaults [Authorize]
+  GET Setting/StudioName [AllowAnonymous]
+  GET Setting/Enamad [AllowAnonymous]
+  GET Setting/WorkingHours [Authorize]
+  PUT Setting/WorkingHours [Authorize]
+## ShiftSchedule  [Authorize(Roles = CoreStaffs)]
+  GET ShiftSchedule/GetMonthSchedule 
+  POST ShiftSchedule/SaveMonthSchedule 
+## ShortUrl  
+  POST ShortUrl/Click [AllowAnonymous] // public short link (r.aspx, ProjectRules.aspx)
+## SupportTicket  
+  GET SupportTicket/Config 
+  POST SupportTicket/Create 
+  GET SupportTicket/Mine 
+  GET SupportTicket/Get 
+  GET SupportTicket/Attachment 
+  GET SupportTicket/UnreadCount 
+  POST SupportTicket/Reply 
+  POST SupportTicket/MarkRead 
+  GET SupportTicket/StaffReports 
+  GET SupportTicket/StaffGet 
+  POST SupportTicket/ManageReply 
+  GET SupportTicket/Manage 
+  GET SupportTicket/ManageGet 
+  GET SupportTicket/ManageAttachment 
+  POST SupportTicket/SetStatus 
+  GET SupportTicket/NotificationSetting 
+  PUT SupportTicket/SaveNotificationSetting 
+  POST SupportTicket/TestNotification 
+## SurveyInvitation  [Authorize(Roles = CoreStaffs)]
+  POST SurveyInvitation/Approve 
+  GET SurveyInvitation/GetLink 
+## SurveyPublic  [AllowAnonymous]
+  POST SurveyPublic/Get 
+  POST SurveyPublic/Submit 
+## SurveyRule  [Authorize(Roles = CoreStaffs)]
+  GET SurveyRule/GetAll 
+  POST SurveyRule/Save 
+## SurveySetting  [Authorize(Roles = CoreStaffs)]
+  GET SurveySetting/Get 
+  PUT SurveySetting/Save [Authorize(Roles = Admin)]
+## SurveyTemplate  [Authorize(Roles = CoreStaffs)]
+  GET SurveyTemplate/GetAll 
+  GET SurveyTemplate/GetVersions 
+  POST SurveyTemplate/SaveDraft 
+  POST SurveyTemplate/Publish 
+  PUT SurveyTemplate/SetActive 
+## SurveyWorkspace  [Authorize(Roles = CoreStaffs)]
+  GET SurveyWorkspace/Get 
+## Tag  [Authorize]
+  POST Tag/Create 
+  PUT Tag/Update 
+  DELETE Tag/Delete 
+  GET Tag/GetAll 
+  GET Tag/GetAllForFamily 
+  GET Tag/GetAllForProject 
+  POST Tag/AssignToFamily 
+  POST Tag/AssignToProject 
+  DELETE Tag/UnassignFromFamily 
+  DELETE Tag/UnassignFromProject 
+  GET Tag/GetByFamily 
+  GET Tag/GetByProject 
+## TagGroup  [Authorize]
+  POST TagGroup/Create 
+  PUT TagGroup/Update 
+  DELETE TagGroup/Delete 
+  GET TagGroup/GetAll 
+  GET TagGroup/Get 
+## Tenant  
+  POST Tenant/Create [Authorize(Policy = policy:PlatformAdmin)]
+  GET Tenant/GetTenants [Authorize(Policy = policy:PlatformAdmin)]
+  GET Tenant/GetById [Authorize(Policy = policy:PlatformAdmin)]
+  PUT Tenant/Update [Authorize(Policy = policy:PlatformAdmin)]
+  GET Tenant/GetUsers [Authorize(Policy = policy:PlatformAdmin)]
+  POST Tenant/SetUserPassword [Authorize(Policy = policy:PlatformAdmin)]
+  POST Tenant/StartImpersonation [Authorize(Policy = policy:PlatformAdmin)]
+  GET Tenant/GetLegacyPasswords [Authorize(Policy = policy:PlatformAdmin)]
+  POST Tenant/ResetUserTwoFactor [Authorize(Policy = policy:PlatformAdmin)]
+  GET Tenant/GetFeatures [Authorize(Policy = policy:PlatformAdmin)]
+  POST Tenant/SetFeature [Authorize(Policy = policy:PlatformAdmin)]
+  GET Tenant/GetTenantInfoForReport [AllowAnonymous]
+  GET Tenant/GetProjectTabs [Authorize]
+  GET Tenant/ExportData [Authorize(Roles = Admin)]
+## Track  [Authorize(Roles = AllStaffs)]
+  POST Track/OpenTrackList_ByFamilyId 
+  POST Track/TrackDetail_ByTrackId 
+  POST Track/CreateTrack 
+  POST Track/TrackDetailInfo_ForEdit 
+  POST Track/CreateTrackDetail 
+  POST Track/EditTrackDetail 
+  POST Track/TrackDetailDelete 
+  POST Track/FinishedTrack 
+  POST Track/MyFollowupsForCurrentUser 
+  POST Track/ForGrid 
+  POST Track/TrackDelete 
+  GET Track/ManageGrid 
+  POST Track/ManageDelete [Authorize(Roles = CoreStaffs)]
+## TwoFactor  
+  GET TwoFactor/Status [Authorize]
+  POST TwoFactor/Setup [Authorize]
+  POST TwoFactor/Confirm [Authorize]
+  POST TwoFactor/Disable [Authorize]
+  POST TwoFactor/RegenerateRecoveryCodes [Authorize]
+  POST TwoFactor/Reset [Authorize]
+## Upload  
+  POST Upload/CreateForProject [Authorize(Roles = CoreStaffs)]
+  POST Upload/CreateDesignerPhotoForProject [Authorize(Roles = $"{CoreStaffs},{DesignTeam}")]
+## User  [Authorize]
+  GET User/GetUser [Authorize(Roles = CoreStaffs)]
+  GET User/GetUsers [Authorize(Roles = CoreStaffs)]
+  GET User/GetAllUsers [Authorize(Roles = AllStaffs)]
+  GET User/GetAllUsersWithRole [Authorize(Roles = CoreStaffs)]
+  GET User/GetAllUsersForFamilyFilter [Authorize(Roles = CoreStaffs)]
+  GET User/GetInvoiceCreators [Authorize(Roles = AllStaffs)]
+  GET User/GetAllPhotographers [Authorize(Roles = CoreStaffs)]
+  GET User/GetAllVideographers [Authorize(Roles = CoreStaffs)]
+  GET User/GetAllHelishots [Authorize(Roles = CoreStaffs)]
+  GET User/GetAllCranes [Authorize(Roles = CoreStaffs)]
+  GET User/GetAllDesigners [Authorize(Roles = $"{CoreStaffs},{DesignTeam}")]
+  GET User/GetAllDesignSupervisors [Authorize(Roles = $"{CoreStaffs},{DesignTeam}")]
+  GET User/GetAllEditors [Authorize(Roles = $"{CoreStaffs},{EditTeam}")]
+  GET User/GetAllEditorSupervisors [Authorize(Roles = $"{CoreStaffs},{EditTeam}")]
+  GET User/GetAllSecretaries [Authorize(Roles = CoreStaffs)]
+  PUT User/Update [Authorize(Roles = CoreStaffs)]
+  POST User/Create [Authorize(Roles = CoreStaffs)]
+  DELETE User/Delete [Authorize(Roles = CoreStaffs)]
+  GET User/GetDesignerSteps [Authorize(Roles = $"{CoreStaffs},{DesignTeam}")]
+  GET User/GetAlbumSteps [Authorize(Roles = $"{CoreStaffs},{DesignTeam}")]
+  GET User/GetEditorSteps [Authorize(Roles = $"{CoreStaffs},{EditTeam}")]
+  GET User/GetProjectTypes 
+  GET User/GetProjectStatuses 

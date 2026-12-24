@@ -40,7 +40,7 @@
                             <label for="filterInput">جستجو</label>
                             <div class="ss-input-with-icon">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.8" cy="10.8" r="6.5"/><path d="m16 16 5 5"/></svg>
-                                <input type="search" id="filterInput" class="ss-input form-control" autocomplete="off" enterkeyhint="search" placeholder="شماره موبایل، متن پیامک یا سایر اطلاعات قابل جستجو" />
+                                <input type="search" id="filterInput" class="ss-input form-control" autocomplete="off" enterkeyhint="search" placeholder="شماره موبایل، متن پیامک یا سایر اطلاعات قابل جستجو"  data-help-target="ss-search"/>
                             </div>
                         </div>
                         <button type="button" id="filterBtn" class="ss-btn ss-btn-primary ss-search-button">
@@ -73,10 +73,10 @@
                                         placeholder="نام یا شماره موبایل مشتری را بنویسید و Enter را بزنید"
                                         autocomplete="off" enterkeyhint="search"
                                         aria-controls="selector_familyList" aria-autocomplete="list"
-                                        aria-label="نام یا شماره موبایل مشتری" />
+                                        aria-label="نام یا شماره موبایل مشتری"  data-help-target="ss-customer"/>
                                     <button type="button" id="selector_familySearchButton" class="family-search-button"
                                         aria-label="جستجوی مشتری" title="جستجوی مشتری">
-                                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                                        <i class="fas fa-search" aria-hidden="true"></i>
                                         <span>جستجو</span>
                                     </button>
                                 </div>
@@ -94,7 +94,7 @@
                     <div class="ss-filter-footer">
                         <label class="ss-check-row" for="filter_OnlyQueued">
                             <span><strong>پیامک‌های ناموفق</strong><small>فیلتر پیامک‌های ناموفق مطابق API فعلی</small></span>
-                            <input id="filter_OnlyQueued" class="ss-switch" type="checkbox" />
+                            <input id="filter_OnlyQueued" class="ss-switch" type="checkbox"  data-help-target="ss-only-queued"/>
                         </label>
                         <button type="button" id="ssClearFilters" class="ss-clear-button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5"/></svg> پاک‌کردن فیلترها</button>
                     </div>
@@ -115,7 +115,7 @@
                 </div>
                 <div class="ss-selection-bar" id="ssSelectionBar">
                     <div class="ss-selection-info">
-                        <label class="ss-select-all"><input type="checkbox" id="ssSelectAll" disabled /> انتخاب همه موارد مجاز این صفحه</label>
+                        <label class="ss-select-all"><input type="checkbox" id="ssSelectAll" disabled  data-help-target="ss-select"/> انتخاب همه موارد مجاز این صفحه</label>
                         <span class="ss-selection-count" aria-live="polite"><b id="ssSelectedCount">۰</b> پیامک انتخاب شده</span>
                         <small>فقط پیامک‌های خطادار و ارسال‌نشده قابل حذف هستند.</small>
                     </div>
