@@ -283,14 +283,14 @@
                  data.forEach(row => {
                      tbody.append(`
                      <tr>
-                         <td>${row.familyTitle}</td>
-                         <td>${row.typeTitle}</td>
-                         <td>${row.statusTitle}</td>
-                         <td>${row.causer}</td>
-                         <td>${row.creationDateTime}</td>
-                         <td>${row.lastTrackDateTime}</td>
-                         <td>${row.lastTrackBy}</td>
-                         <td>${row.lastTrackDesc}</td>
+                         <td>${escapeHtml(row.familyTitle)}</td>
+                         <td>${escapeHtml(row.typeTitle)}</td>
+                         <td>${escapeHtml(row.statusTitle)}</td>
+                         <td>${escapeHtml(row.causer)}</td>
+                         <td>${escapeHtml(row.creationDateTime)}</td>
+                         <td>${escapeHtml(row.lastTrackDateTime)}</td>
+                         <td>${escapeHtml(row.lastTrackBy)}</td>
+                         <td style="white-space: pre-line">${escapeHtml(row.lastTrackDesc)}</td>
                          <td>
                              <button class="btn btn-sm btn-primary" onclick="ContinueTrack(${row.trackId}, ${row.lastTrackById || 0}, ${row.isCaseClosed ? 1 : 0})">ادامه پیگیری</button>
                              <button class="btn btn-sm btn-danger" onclick="TrackDelete(${row.trackId})">حذف</button>

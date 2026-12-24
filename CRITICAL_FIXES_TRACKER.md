@@ -195,3 +195,8 @@ with the flag on and off. At 390px the page is 9px wider than the screen because
   `Panels/Admin/SupportTickets.aspx`; «گزارش این خطا» toast for network failures, 5xx and this site's script errors, at most once a
   minute (`support-ticket-v3.js`, `window.StudioSupport`). `studio:api-error` now carries `aborted`. `Constants.Version` 2026.12.17.11.
 - Needs the backend of the same change: deploy it first.
+
+## Requests of the studio's own website (2026-12-24, backend `POST api/site/leads`)
+- `Follow.aspx` put customer title, type, names and the last follow-up text into the grid as HTML. They now go through `escapeHtml`
+  (leftover of FE-HIGH-01), because the text can come from an anonymous website visitor; line breaks of the text show. Checked in
+  headless Chromium with a script payload. No other page needed a change: «پیگیری‌های من» and `ManageTracking.aspx` already escape.
