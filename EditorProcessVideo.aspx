@@ -530,7 +530,7 @@
                 </div>
             </div>
         </div>
-        <div class="kanban-content p-2 overflow-auto" style="background-color: #f0f0f0; min-height: 150px;"></div>
+        <div class="kanban-content p-2 overflow-auto" style="background-color: var(--st-surface-2); min-height: 150px;"></div>
     `;
 
             const container = col.querySelector('.kanban-content');

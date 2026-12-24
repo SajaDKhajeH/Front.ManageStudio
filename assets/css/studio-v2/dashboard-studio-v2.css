@@ -240,7 +240,7 @@ body.studio-v2-active #m_SetPaidPrice .btn-check:checked+.btn{background:var(--s
 .st2-root .selected-day-title .date-icon {background:var(--st-primary-fill)!important;box-shadow:none!important}
 .st2-root .day-item.selected::before{background:var(--st-primary-fill)!important}
 .st2-root .days-panel-header{background:var(--st-primary-fill)!important}
-.st2-root .day-item.selected .day-info h4{color:var(--st2-hall-color)}
+.st2-root .day-item.selected .day-info h4{color:var(--st-primary)}
 .st2-root .appt-count-badge:not(.empty){background:var(--st-primary-fill)!important}
 .st2-root .slot-cell.free-slot{box-shadow:inset -3px 0 0 color-mix(in srgb,var(--st2-hall-color) 45%,transparent)}
 .st2-root .slot-cell.free-slot:hover{background:color-mix(in srgb,var(--st-primary-fill) 9%,white)!important}

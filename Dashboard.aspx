@@ -735,7 +735,7 @@
                         // محاسبه و تولید بج بیعانه
                         const deposit = Number(appt.PaidPrice) || 0;
                         const depositHtml = deposit > 0
-                            ? `<span class="appt-deposit-badge" style="display: inline-flex; align-items: center; gap: 4px; background: #dcfce7; color: #15803d; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 600;">
+                            ? `<span class="appt-deposit-badge" style="display: inline-flex; align-items: center; gap: 4px; background: var(--st-success-soft); color: var(--st-success); padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 600;">
                          <i class="fas fa-receipt" style="font-size: 10px;"></i>
                          ${toPersianNum(deposit.toLocaleString('en-US', { maximumFractionDigits: 0 }).replace(/,/g, '٬'))} ${getCurrency()}
                        </span>`
@@ -752,33 +752,33 @@
 
                     <!-- ۱. هدر کارت: نام مشتری و تگ نوع پروژه -->
                     <div class="appt-card-top" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                        <span class="appt-name" style="color: #111827; font-weight: 700; font-size: 14px;">${appt.client}</span>
-                        <span class="appt-type-tag" style="background: #e5e7eb; color: #374151; font-size: 11px; padding: 2px 8px; border-radius: 4px; font-weight: 500;">
+                        <span class="appt-name" style="color: var(--st-ink); font-weight: 700; font-size: 14px;">${appt.client}</span>
+                        <span class="appt-type-tag" style="background: var(--st-surface-2); color: var(--st-ink-2); font-size: 11px; padding: 2px 8px; border-radius: 4px; font-weight: 500;">
                             ${appt.typeLabel || ''}
                         </span>
                     </div>
 
                     <!-- ۲. اطلاعات زمان‌بندی و مالی -->
-                    <div class="appt-card-meta" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: #4b5563; font-size: 12px; margin-bottom: 6px;">
+                    <div class="appt-card-meta" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: var(--st-ink-2); font-size: 12px; margin-bottom: 6px;">
                         <span class="appt-meta-item" style="display: inline-flex; align-items: center; gap: 4px;">
-                            <i class="far fa-clock" style="color: #6b7280;"></i> ${toPersianNum(timeStr)}
+                            <i class="far fa-clock" style="color: var(--st-muted);"></i> ${toPersianNum(timeStr)}
                         </span>
                         <span class="appt-meta-item" style="display: inline-flex; align-items: center; gap: 4px;">
-                            <i class="fas fa-hourglass-half" style="color: #6b7280;"></i> ${toPersianNum(appt.duration)} دقیقه
+                            <i class="fas fa-hourglass-half" style="color: var(--st-muted);"></i> ${toPersianNum(appt.duration)} دقیقه
                         </span>
                         ${depositHtml}
                     </div>
 
                     <!-- ۳. یادداشت در خط مجزا (در صورت وجود) -->
                     ${appt.note ? `
-                    <div class="appt-card-note" style="color: #6b7280; font-size: 11px; margin-bottom: 6px; display: flex; align-items: center; gap: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                    <div class="appt-card-note" style="color: var(--st-muted); font-size: 11px; margin-bottom: 6px; display: flex; align-items: center; gap: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                         <i class="far fa-comment-dots" style="flex-shrink: 0;"></i>
                         <span style="overflow: hidden; text-overflow: ellipsis;">${appt.note}</span>
                     </div>` : ''}
 
                     <!-- ۴. پروگرس بار مدت زمان -->
-                    <div class="appt-duration-bar" style="background: #e5e7eb; height: 3px; border-radius: 2px; overflow: hidden; margin-top: 4px;">
-                        <div class="appt-duration-fill" style="width:${fillPct}%; background: #9ca3af; height: 100%;"></div>
+                    <div class="appt-duration-bar" style="background: var(--st-border); height: 3px; border-radius: 2px; overflow: hidden; margin-top: 4px;">
+                        <div class="appt-duration-fill" style="width:${fillPct}%; background: var(--st-border-strong); height: 100%;"></div>
                     </div>
 
 
@@ -789,7 +789,7 @@
                                 return `
                         <div class="appt-other-halls" style="display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px;">
                             ${otherHalls.map(x => `
-                                <span class="other-hall-chip" style="display: inline-flex; align-items: center; gap: 4px; background: #eef2ff; color: #4338ca; font-size: 10.5px; font-weight: 500; padding: 3px 7px; border-radius: 20px; white-space: nowrap;">
+                                <span class="other-hall-chip" style="display: inline-flex; align-items: center; gap: 4px; background: var(--st-primary-soft); color: var(--st-primary); font-size: 10.5px; font-weight: 500; padding: 3px 7px; border-radius: 20px; white-space: nowrap;">
                                     <i class="fas fa-building" style="font-size: 9px;"></i>
                                     ${x.hallTitle} · ${x.time} · ${toPersianNum(x.duration)} دقیقه
                                 </span>
@@ -801,12 +801,12 @@
                     <!-- ۵. فوتر کارت -->
                     <div class="appt-card-footer" style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px;">
                         ${isAbnormal
-                                ? `<div class="out-of-range-badge" style="background: #fee2e2; color: #b91c1c; font-size: 10px; padding: 2px 6px; border-radius: 4px;">
+                                ? `<div class="out-of-range-badge" style="background: var(--st-danger-soft); color: var(--st-danger); font-size: 10px; padding: 2px 6px; border-radius: 4px;">
                                  <i class="fas fa-exclamation-triangle"></i> خارج از ساعت کاری
                                </div>`
                                 : `<span></span>`}
                         <button class="appt-menu-btn"
-                                style="color: #9ca3af; background: none; border: none; cursor: pointer; padding: 2px;"
+                                style="color: var(--st-muted); background: none; border: none; cursor: pointer; padding: 2px;"
                                 onclick="toggleApptMenu(event, ${appt.id})" 
                                 aria-label="منوی عملیات">
                             <i class="fas fa-ellipsis-v"></i>
@@ -1728,7 +1728,7 @@
                     class="hall-print-btn"
                     title="پرینت نوبت‌های ${hall.title}"
                     onclick="printHallSchedule(${hall.id})"
-                    style="background:none;border:1px solid #ccc;border-radius:6px;padding:4px 8px;cursor:pointer;font-size:13px;"
+                    style="background:none;border:1px solid var(--st-border);border-radius:6px;padding:4px 8px;cursor:pointer;font-size:13px;"
                 >
                     <i class="fas fa-print"></i>
                 </button>

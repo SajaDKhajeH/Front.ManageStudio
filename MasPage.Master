@@ -7466,14 +7466,14 @@
                         width: '100%',
                         height: '100%',
                         zIndex: 9999,
-                        backgroundColor: '#fff'
+                        backgroundColor: 'var(--st-surface)'
                     });
 
                     const searchBox = $('.select2-container--open .select2-search--dropdown');
                     searchBox.css({
                         padding: '15px',
-                        backgroundColor: '#f7f9fc',
-                        borderBottom: '1px solid #ddd'
+                        backgroundColor: 'var(--st-surface-soft)',
+                        borderBottom: '1px solid var(--st-border)'
                     });
 
                     const inputBox = $('.select2-container--open .select2-search--dropdown input');

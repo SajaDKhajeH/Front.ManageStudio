@@ -100,7 +100,7 @@
 .studio-paids-v3 .pay-void{font-size:10px;font-weight:750;color:var(--st-warning)}
 .studio-paids-v3 .pay-table .pay-money.is-received{color:var(--st-success)}
 .studio-paids-v3 .pay-table .pay-money.is-refund{color:var(--st-danger)}
-.studio-paids-v3 .pay-table tbody tr.pay-row-refund td:first-child{box-shadow:inset -3px 0 0 #dc4760}
+.studio-paids-v3 .pay-table tbody tr.pay-row-refund td:first-child{box-shadow:inset -3px 0 0 var(--st-danger)}
 .studio-paids-v3 .pay-card.pay-row-refund{border-color:var(--st-danger-line)}
 .studio-paids-v3 .pay-card>.pay-kind-wrap{margin-bottom:8px}
 .studio-paids-v3 .pay-amount.is-received{color:var(--st-success);background:var(--st-success-soft)}

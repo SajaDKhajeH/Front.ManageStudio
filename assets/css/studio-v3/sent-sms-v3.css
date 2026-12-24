@@ -167,7 +167,7 @@
  #sentSmsApp .ss-table > tbody > tr > td { background:var(--st-surface); }
  #sentSmsApp .ss-table > tbody > tr:nth-child(even) > td { background:var(--st-surface-soft); }
  #sentSmsApp .ss-table > tbody > tr:hover > td { background:var(--st-primary-soft); }
- #sentSmsApp .ss-table > thead > tr > th:nth-child(6), #sentSmsApp .ss-table > tbody > tr > td:nth-child(6):not([colspan]) { position:sticky!important; left:0; right:auto; z-index:2; width:130px!important; min-width:130px!important; box-shadow:inset -1px 0 #dce5f2, 5px 0 9px #223a5b12; }
+ #sentSmsApp .ss-table > thead > tr > th:nth-child(6), #sentSmsApp .ss-table > tbody > tr > td:nth-child(6):not([colspan]) { position:sticky!important; left:0; right:auto; z-index:2; width:130px!important; min-width:130px!important; box-shadow:inset -1px 0 var(--st-border),5px 0 9px rgba(34,58,91,.07); }
  #sentSmsApp .ss-table > thead > tr > th:nth-child(6) { z-index:4; }
  #sentSmsApp .ss-table > tbody > tr > td:nth-child(6):not([colspan]) { white-space:normal!important; }
  #sentSmsApp .ss-table > tbody > tr > td[colspan] { position:static!important; width:auto!important; min-width:0!important; box-shadow:none!important; }

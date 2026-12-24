@@ -113,7 +113,7 @@
  #manageChequeApp .stc-table > tbody > tr > td { background:var(--st-surface); }
  #manageChequeApp .stc-table > tbody > tr:nth-child(even) > td { background:var(--st-surface-soft); }
  #manageChequeApp .stc-table > tbody > tr:hover > td { background:var(--st-primary-soft); }
- #manageChequeApp .stc-table > thead > tr > th:last-child, #manageChequeApp .stc-table > tbody > tr > td:last-child:not([colspan]) { position:sticky!important; left:0; right:auto; z-index:2; width:166px!important; min-width:166px!important; box-shadow:inset -1px 0 #dce5f2, 5px 0 9px #223a5b12; }
+ #manageChequeApp .stc-table > thead > tr > th:last-child, #manageChequeApp .stc-table > tbody > tr > td:last-child:not([colspan]) { position:sticky!important; left:0; right:auto; z-index:2; width:166px!important; min-width:166px!important; box-shadow:inset -1px 0 var(--st-border),5px 0 9px rgba(34,58,91,.07); }
  #manageChequeApp .stc-table > thead > tr > th:last-child { z-index:4; }
  #manageChequeApp .stc-table > tbody > tr > td:last-child:not([colspan]) { white-space:normal!important; }
  #manageChequeApp .stc-table > tbody > tr > td[colspan] { position:static!important; width:auto!important; min-width:0!important; box-shadow:none!important; }
