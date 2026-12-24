@@ -117,67 +117,67 @@ html[data-theme] #kt_post :is(.st-nav, .pp-nav, .acs-nav, .ss-nav, .sr-nav, .cp-
 html[data-theme] #kt_post :is(.ss-nav-link.is-active, .sr-nav-item.active)::before { display: none; }
 
 /* ============ 5. buttons ============ */
-html[data-theme] #kt_post :is(.st-btn, .f2-btn, .er-btn, .av-btn, .cp-btn, .pp-btn, .cb-btn, .mp3-btn, .sct-btn, .lc-btn, .sv-btn, .lal-btn, .qsms-btn, .smsv3-button, .ss-btn, .sr-btn, .mr-btn, .sh-btn, .rn-btn, .tf-btn, .acu-btn,
+html[data-theme] :is(#kt_post, .modal) :is(.st-btn, .f2-btn, .er-btn, .av-btn, .cp-btn, .pp-btn, .cb-btn, .mp3-btn, .sct-btn, .lc-btn, .sv-btn, .lal-btn, .qsms-btn, .smsv3-button, .ss-btn, .sr-btn, .mr-btn, .sh-btn, .rn-btn, .tf-btn, .acu-btn, .pv2-btn,
   .bdv3-btn-primary, .bdv3-page-button, .smsv3-pagination-button, .mbp-primary, .ev3-apply, .dp3-apply, .pmv3-apply, .pmv3-expand, .pay-search-btn, .inv-search-btn, .stc-small-btn, .family-search-button, .select-button, .mt-small-search, .ss-filter-toggle, .mahya-filter-toggle,
   .btn:where(:not(.btn-icon, .btn-close, .btnDataTable, .btn-link, .btn-sm, .remove-family-btn))) {
   min-height: var(--st-control); height: auto; padding: 8px 15px; border: 1px solid var(--st-border); border-radius: var(--st-radius-sm); box-shadow: none; background: var(--st-surface); color: var(--st-ink);
   display: inline-flex; align-items: center; justify-content: center; gap: 7px; font-family: inherit; font-size: 13px; font-weight: 700; line-height: 1.6; letter-spacing: 0; text-decoration: none; transform: none; cursor: pointer;
   transition: background-color .15s, border-color .15s, color .15s;
 }
-html[data-theme] #kt_post :is(.st-btn, .f2-btn, .er-btn, .av-btn, .cp-btn, .pp-btn, .cb-btn, .mp3-btn, .sct-btn, .lc-btn, .sv-btn, .lal-btn, .qsms-btn, .smsv3-button, .ss-btn, .sr-btn, .mr-btn, .sh-btn, .rn-btn, .tf-btn, .bdv3-page-button, .smsv3-pagination-button, .btn-secondary, .btn-light):hover:not(:disabled) { background: var(--st-surface-2); color: var(--st-ink); border-color: var(--st-border); transform: none; }
-html[data-theme] #kt_post :is(.st-btn, .f2-btn, .er-btn, .av-btn, .cp-btn, .pp-btn, .cb-btn, .mp3-btn, .sct-btn, .lc-btn, .sv-btn, .lal-btn, .qsms-btn, .smsv3-button, .ss-btn, .sr-btn, .mr-btn, .sh-btn, .btn)[hidden] { display: none; }
-html[data-theme] #kt_post :is(.st-btn, .f2-btn, .er-btn, .av-btn, .cp-btn, .pp-btn, .cb-btn, .mp3-btn, .sct-btn, .lc-btn, .sv-btn, .lal-btn, .qsms-btn, .smsv3-button, .ss-btn, .sr-btn, .mr-btn, .sh-btn, .btn):not(.btn-icon) svg { width: 17px; height: 17px; flex: none; }
+html[data-theme] :is(#kt_post, .modal) :is(.st-btn, .f2-btn, .er-btn, .av-btn, .cp-btn, .pp-btn, .cb-btn, .mp3-btn, .sct-btn, .lc-btn, .sv-btn, .lal-btn, .qsms-btn, .smsv3-button, .ss-btn, .sr-btn, .mr-btn, .sh-btn, .rn-btn, .tf-btn, .bdv3-page-button, .smsv3-pagination-button, .btn-secondary, .btn-light):hover:not(:disabled) { background: var(--st-surface-2); color: var(--st-ink); border-color: var(--st-border); transform: none; }
+html[data-theme] :is(#kt_post, .modal) :is(.st-btn, .f2-btn, .er-btn, .av-btn, .cp-btn, .pp-btn, .cb-btn, .mp3-btn, .sct-btn, .lc-btn, .sv-btn, .lal-btn, .qsms-btn, .smsv3-button, .ss-btn, .sr-btn, .mr-btn, .sh-btn, .btn)[hidden] { display: none; }
+html[data-theme] :is(#kt_post, .modal) :is(.st-btn, .f2-btn, .er-btn, .av-btn, .cp-btn, .pp-btn, .cb-btn, .mp3-btn, .sct-btn, .lc-btn, .sv-btn, .lal-btn, .qsms-btn, .smsv3-button, .ss-btn, .sr-btn, .mr-btn, .sh-btn, .btn):not(.btn-icon) svg { width: 17px; height: 17px; flex: none; }
 /* primary: one per area */
-html[data-theme] #kt_post :is(.st-btn.is-primary, .f2-btn-primary, .er-btn.primary, .av-btn.primary, .cp-btn.primary, .cp-btn.cp-primary, .pp-btn.pp-primary, .cb-btn.cb-primary, .mp3-btn.mp3-primary, .sct-btn.sct-btn-primary, .lc-btn.lc-btn-primary, .sv-btn.sv-btn-primary,
-  .lal-btn.lal-btn-primary, .qsms-btn.qsms-btn-primary, .smsv3-button.smsv3-button-primary, .smsv3-button.smsv3-button-send, .ss-btn.ss-btn-primary, .ss-btn.is-primary, .sr-btn.sr-btn-main, .sr-btn.is-primary, .mr-btn.primary, .mr-btn.is-active, .sh-btn.primary, .tf-btn.primary, .tf-btn.is-primary,
+html[data-theme] :is(#kt_post, .modal) :is(.st-btn.is-primary, .f2-btn-primary, .er-btn.primary, .av-btn.primary, .cp-btn.primary, .cp-btn.cp-primary, .pp-btn.pp-primary, .cb-btn.cb-primary, .mp3-btn.mp3-primary, .sct-btn.sct-btn-primary, .lc-btn.lc-btn-primary, .sv-btn.sv-btn-primary,
+  .lal-btn.lal-btn-primary, .pv2-btn.pv2-btn-primary, .acu-btn.is-primary, .qsms-btn.qsms-btn-primary, .smsv3-button.smsv3-button-primary, .smsv3-button.smsv3-button-send, .ss-btn.ss-btn-primary, .ss-btn.is-primary, .sr-btn.sr-btn-main, .sr-btn.is-primary, .mr-btn.primary, .mr-btn.is-active, .sh-btn.primary, .tf-btn.primary, .tf-btn.is-primary,
   .bdv3-btn-primary, .mbp-primary, .ev3-apply, .dp3-apply, .pmv3-apply, .family-search-button, .select-button, .pay-search-btn, .inv-search-btn, .stc-small-btn, .mt-small-search, .btn.btn-primary, .btn.btn-bg-warning, .btn.btn-warning, .btn.btn-success, .btn.btn-info) {
   background: var(--st-primary-fill); border-color: var(--st-primary-fill); color: #fff;
 }
-html[data-theme] #kt_post :is(.st-btn.is-primary, .f2-btn-primary, .er-btn.primary, .av-btn.primary, .cp-btn.primary, .cp-btn.cp-primary, .pp-btn.pp-primary, .cb-btn.cb-primary, .mp3-btn.mp3-primary, .sct-btn.sct-btn-primary, .lc-btn.lc-btn-primary, .sv-btn.sv-btn-primary,
-  .lal-btn.lal-btn-primary, .qsms-btn.qsms-btn-primary, .smsv3-button.smsv3-button-primary, .smsv3-button.smsv3-button-send, .ss-btn.ss-btn-primary, .ss-btn.is-primary, .sr-btn.sr-btn-main, .sr-btn.is-primary, .mr-btn.primary, .mr-btn.is-active, .sh-btn.primary, .tf-btn.primary, .tf-btn.is-primary,
+html[data-theme] :is(#kt_post, .modal) :is(.st-btn.is-primary, .f2-btn-primary, .er-btn.primary, .av-btn.primary, .cp-btn.primary, .cp-btn.cp-primary, .pp-btn.pp-primary, .cb-btn.cb-primary, .mp3-btn.mp3-primary, .sct-btn.sct-btn-primary, .lc-btn.lc-btn-primary, .sv-btn.sv-btn-primary,
+  .lal-btn.lal-btn-primary, .pv2-btn.pv2-btn-primary, .acu-btn.is-primary, .qsms-btn.qsms-btn-primary, .smsv3-button.smsv3-button-primary, .smsv3-button.smsv3-button-send, .ss-btn.ss-btn-primary, .ss-btn.is-primary, .sr-btn.sr-btn-main, .sr-btn.is-primary, .mr-btn.primary, .mr-btn.is-active, .sh-btn.primary, .tf-btn.primary, .tf-btn.is-primary,
   .bdv3-btn-primary, .mbp-primary, .ev3-apply, .dp3-apply, .pmv3-apply, .family-search-button, .select-button, .pay-search-btn, .inv-search-btn, .stc-small-btn, .mt-small-search, .btn.btn-primary, .btn.btn-bg-warning, .btn.btn-warning, .btn.btn-success, .btn.btn-info):hover:not(:disabled) {
   background: var(--st-primary-fill-hover); border-color: var(--st-primary-fill-hover); color: #fff; filter: none;
 }
-html[data-theme] #kt_post :is(.btn-primary, .btn-warning, .btn-success, .btn-info, .btn-danger, .btn-bg-warning) i { color: inherit; }
-html[data-theme] #kt_post :is(.sp-tabs, .av-tabs, .mr-tabs, .st-tabs, .f2-tabs) > button:is([aria-pressed=true], [aria-selected=true]) { background: var(--st-primary-fill); border-color: var(--st-primary-fill); color: #fff; }
+html[data-theme] :is(#kt_post, .modal) :is(.btn-primary, .btn-warning, .btn-success, .btn-info, .btn-danger, .btn-bg-warning) i { color: inherit; }
+html[data-theme] :is(#kt_post, .modal) :is(.sp-tabs, .av-tabs, .mr-tabs, .st-tabs, .f2-tabs) > button:is([aria-pressed=true], [aria-selected=true]) { background: var(--st-primary-fill); border-color: var(--st-primary-fill); color: #fff; }
 /* soft: secondary action, filter toggles */
-html[data-theme] #kt_post :is(.st-btn.is-soft, .f2-btn.f2-btn-plain, .mp3-btn.mp3-soft, .sct-btn.sct-btn-ghost, .lc-btn.lc-btn-soft, .ss-btn.is-light, .sr-btn.is-light, .ss-btn.ss-btn-subtle, .ss-filter-toggle, .pmv3-expand, .btn.btn-light-primary, .btn.btn-light-info, .smsv3-toggle-filters, .mahya-filter-toggle) {
+html[data-theme] :is(#kt_post, .modal) :is(.st-btn.is-soft, .f2-btn.f2-btn-plain, .mp3-btn.mp3-soft, .sct-btn.sct-btn-ghost, .lc-btn.lc-btn-soft, .ss-btn.is-light, .sr-btn.is-light, .ss-btn.ss-btn-subtle, .ss-filter-toggle, .pmv3-expand, .btn.btn-light-primary, .btn.btn-light-info, .smsv3-toggle-filters, .mahya-filter-toggle) {
   background: var(--st-primary-soft); border-color: transparent; color: var(--st-primary);
 }
-html[data-theme] #kt_post :is(.st-btn.is-soft, .f2-btn.f2-btn-plain, .mp3-btn.mp3-soft, .sct-btn.sct-btn-ghost, .lc-btn.lc-btn-soft, .ss-btn.is-light, .sr-btn.is-light, .ss-btn.ss-btn-subtle, .ss-filter-toggle, .pmv3-expand, .btn.btn-light-primary, .btn.btn-light-info, .smsv3-toggle-filters, .mahya-filter-toggle):hover:not(:disabled) {
+html[data-theme] :is(#kt_post, .modal) :is(.st-btn.is-soft, .f2-btn.f2-btn-plain, .mp3-btn.mp3-soft, .sct-btn.sct-btn-ghost, .lc-btn.lc-btn-soft, .ss-btn.is-light, .sr-btn.is-light, .ss-btn.ss-btn-subtle, .ss-filter-toggle, .pmv3-expand, .btn.btn-light-primary, .btn.btn-light-info, .smsv3-toggle-filters, .mahya-filter-toggle):hover:not(:disabled) {
   background: var(--st-primary-line); border-color: transparent; color: var(--st-primary);
 }
-html[data-theme] #kt_post :is(.st-btn.is-ghost, .ss-btn.is-ghost, .sr-btn.is-ghost) { color: var(--st-primary); border-color: var(--st-primary-line); }
-html[data-theme] #kt_post :is(.st-btn.is-danger, .er-btn.danger, .av-btn.danger, .cp-btn.danger, .pp-btn.pp-danger, .sct-btn.sct-btn-danger, .lc-btn.lc-btn-danger, .sv-btn.sv-btn-danger, .qsms-btn.qsms-btn-danger, .ss-btn.ss-btn-danger, .ss-btn.is-danger, .sr-btn.is-danger:not(.is-solid), .btn.btn-danger, .btn.btn-light-danger) {
+html[data-theme] :is(#kt_post, .modal) :is(.st-btn.is-ghost, .ss-btn.is-ghost, .sr-btn.is-ghost) { color: var(--st-primary); border-color: var(--st-primary-line); }
+html[data-theme] :is(#kt_post, .modal) :is(.st-btn.is-danger, .er-btn.danger, .av-btn.danger, .cp-btn.danger, .pp-btn.pp-danger, .sct-btn.sct-btn-danger, .lc-btn.lc-btn-danger, .sv-btn.sv-btn-danger, .qsms-btn.qsms-btn-danger, .ss-btn.ss-btn-danger, .ss-btn.is-danger, .sr-btn.is-danger:not(.is-solid), .btn.btn-danger, .btn.btn-light-danger) {
   background: var(--st-danger-soft); border-color: var(--st-danger-line); color: var(--st-danger);
 }
-html[data-theme] #kt_post :is(.st-btn.is-danger, .er-btn.danger, .av-btn.danger, .cp-btn.danger, .sct-btn.sct-btn-danger, .lc-btn.lc-btn-danger, .sv-btn.sv-btn-danger, .qsms-btn.qsms-btn-danger, .ss-btn.ss-btn-danger, .ss-btn.is-danger, .btn.btn-danger, .btn.btn-light-danger):hover:not(:disabled) { background: var(--st-danger-line); border-color: var(--st-danger-line); color: var(--st-danger); }
-html[data-theme] #kt_post .ss-btn.ss-btn-warn { background: var(--st-warning-soft); border-color: var(--st-warning-line); color: var(--st-warning); }
-html[data-theme] #kt_post :is(.st-btn, .btn, button):disabled { opacity: .5; cursor: not-allowed; }
+html[data-theme] :is(#kt_post, .modal) :is(.st-btn.is-danger, .er-btn.danger, .av-btn.danger, .cp-btn.danger, .sct-btn.sct-btn-danger, .lc-btn.lc-btn-danger, .sv-btn.sv-btn-danger, .qsms-btn.qsms-btn-danger, .ss-btn.ss-btn-danger, .ss-btn.is-danger, .btn.btn-danger, .btn.btn-light-danger):hover:not(:disabled) { background: var(--st-danger-line); border-color: var(--st-danger-line); color: var(--st-danger); }
+html[data-theme] :is(#kt_post, .modal) .ss-btn.ss-btn-warn { background: var(--st-warning-soft); border-color: var(--st-warning-line); color: var(--st-warning); }
+html[data-theme] :is(#kt_post, .modal) :is(.st-btn, .btn, button):disabled { opacity: .5; cursor: not-allowed; }
 /* compact: inside table rows and cards */
-html[data-theme] #kt_post :is(.st-btn.is-small, .er-btn.er-sm, .sct-btn.sct-btn-sm, .lc-btn.lc-btn-sm, .ss-btn.is-small, .sr-btn.is-small, td .er-btn, td .sv-btn, .btn.btn-sm:not(.btn-icon, .mahya-filter-toggle)) {
+html[data-theme] :is(#kt_post, .modal) :is(.st-btn.is-small, .er-btn.er-sm, .sct-btn.sct-btn-sm, .lc-btn.lc-btn-sm, .ss-btn.is-small, .sr-btn.is-small, td .er-btn, td .sv-btn, .btn.btn-sm:not(.btn-icon, .mahya-filter-toggle)) {
   min-height: 36px; padding: 5px 12px; border-radius: var(--st-radius-sm); font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 6px; box-shadow: none; white-space: nowrap;
 }
-html[data-theme] #kt_post .btn.d-none, html[data-theme] #kt_post .btn[style*="display: none"], html[data-theme] #kt_post .btn[style*="display:none"] { display: none !important; }
-html[data-theme] #kt_post :is(button, a, [role=button], input[type=checkbox], input[type=radio]):focus-visible { outline: 3px solid var(--st-ring); outline-offset: 2px; }
+html[data-theme] :is(#kt_post, .modal) .btn.d-none, html[data-theme] :is(#kt_post, .modal) .btn[style*="display: none"], html[data-theme] :is(#kt_post, .modal) .btn[style*="display:none"] { display: none !important; }
+html[data-theme] :is(#kt_post, .modal) :is(button, a, [role=button], input[type=checkbox], input[type=radio]):focus-visible { outline: 3px solid var(--st-ring); outline-offset: 2px; }
 /* text actions */
-html[data-theme] #kt_post :is(.st-link, .cb-link, .qsms-text-action, .lal-text-action, .sr-link-button, .f2-clear, .smsv3-ghost-button, .ss-clear-button) { min-height: 36px; padding: 4px 10px; border: 0; border-radius: var(--st-radius-sm); background: transparent; color: var(--st-primary); font-size: 12px; font-weight: 700; }
-html[data-theme] #kt_post :is(.st-link, .cb-link, .qsms-text-action, .lal-text-action, .sr-link-button, .f2-clear, .smsv3-ghost-button, .ss-clear-button):hover { background: var(--st-primary-soft); }
+html[data-theme] :is(#kt_post, .modal) :is(.st-link, .cb-link, .qsms-text-action, .lal-text-action, .sr-link-button, .f2-clear, .smsv3-ghost-button, .ss-clear-button) { min-height: 36px; padding: 4px 10px; border: 0; border-radius: var(--st-radius-sm); background: transparent; color: var(--st-primary); font-size: 12px; font-weight: 700; }
+html[data-theme] :is(#kt_post, .modal) :is(.st-link, .cb-link, .qsms-text-action, .lal-text-action, .sr-link-button, .f2-clear, .smsv3-ghost-button, .ss-clear-button):hover { background: var(--st-primary-soft); }
 
 /* ============ 6. fields ============ */
-html[data-theme] #kt_post :is(input:where(:not([type=checkbox], [type=radio], [type=color], [type=range], [type=file], [type=hidden])), select, textarea, .form-control, .form-select):where(:not(.select2-search__field, .fc *)) {
+html[data-theme] :is(#kt_post, .modal) :is(input:where(:not([type=checkbox], [type=radio], [type=color], [type=range], [type=file], [type=hidden])), select, textarea, .form-control, .form-select):where(:not(.select2-search__field, .fc *)) {
   min-height: var(--st-control); border: 1px solid var(--st-border); border-radius: var(--st-radius-sm); box-shadow: none; background-color: var(--st-surface); color: var(--st-ink); font-family: inherit; font-size: 13px; font-weight: 400; text-align: start;
 }
-html[data-theme] #kt_post select:not([multiple]) {
+html[data-theme] :is(#kt_post, .modal) select:not([multiple]) {
   -webkit-appearance: none; appearance: none; padding-block: 7px; padding-inline: 12px 34px; background-repeat: no-repeat; background-position: left 12px center; background-size: 14px;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2366758f' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
-html[data-theme] #kt_post :is(input, select, textarea, .form-control, .form-select):not([type=checkbox], [type=radio]):focus { border-color: var(--st-primary); box-shadow: 0 0 0 3px var(--st-ring); outline: 0; }
-html[data-theme] #kt_post :is(input, textarea)::placeholder { color: var(--st-muted); opacity: .8; }
-html[data-theme] #kt_post :is(input, select, textarea):disabled { background-color: var(--st-surface-2); color: var(--st-muted); }
-html[data-theme] #kt_post input:is([type=checkbox], [type=radio]):not(.form-switch .form-check-input, [role=switch]) { accent-color: var(--st-primary-fill); }
-html[data-theme] #kt_post .form-check-input:checked { background-color: var(--st-primary-fill); border-color: var(--st-primary-fill); }
-html[data-theme] #kt_post :is(.st-field > label, .f2-field > label:where(:not(.f2-switch-card)), .er-field > label, .qsms-field > label, .lal-field > label, .bdv3-field > label, .smsv3-field > label, .ss-field > label, .sr-field > label, .mp3-field > label, .cb-field > label, .dp3-field > label, .ev3-field > label, .pmv3-field > label, .sct-field > label, .form-label, .st-label) {
+html[data-theme] :is(#kt_post, .modal) :is(input, select, textarea, .form-control, .form-select):not([type=checkbox], [type=radio]):focus { border-color: var(--st-primary); box-shadow: 0 0 0 3px var(--st-ring); outline: 0; }
+html[data-theme] :is(#kt_post, .modal) :is(input, textarea)::placeholder { color: var(--st-muted); opacity: .8; }
+html[data-theme] :is(#kt_post, .modal) :is(input, select, textarea):disabled { background-color: var(--st-surface-2); color: var(--st-muted); }
+html[data-theme] :is(#kt_post, .modal) input:is([type=checkbox], [type=radio]):not(.form-switch .form-check-input, [role=switch]) { accent-color: var(--st-primary-fill); }
+html[data-theme] :is(#kt_post, .modal) .form-check-input:checked { background-color: var(--st-primary-fill); border-color: var(--st-primary-fill); }
+html[data-theme] :is(#kt_post, .modal) :is(.st-field > label, .f2-field > label:where(:not(.f2-switch-card)), .er-field > label, .qsms-field > label, .lal-field > label, .bdv3-field > label, .smsv3-field > label, .ss-field > label, .sr-field > label, .mp3-field > label, .cb-field > label, .dp3-field > label, .ev3-field > label, .pmv3-field > label, .sct-field > label, .form-label, .st-label) {
   display: block; margin: 0 0 6px; color: var(--st-ink-2); font-size: 12px; font-weight: 700; line-height: 1.7; text-align: start;
 }
 /* on/off switch: one shape everywhere */
@@ -186,8 +186,9 @@ html[data-theme] :is(#kt_post, .modal) :is(.form-switch .form-check-input, .f2-s
   background-image: radial-gradient(circle at center, #fff 0 8px, transparent 8.6px); background-size: 24px 24px; background-repeat: no-repeat; background-position: right center; transition: background-color .18s, background-position .18s;
 }
 html[data-theme] :is(#kt_post, .modal) :is(.form-switch .form-check-input, .f2-switch-card input[type=checkbox], input[type=checkbox][role=switch]):checked { background-color: var(--st-primary-fill); background-position: left center; background-image: radial-gradient(circle at center, #fff 0 8px, transparent 8.6px); }
-html[data-theme] #kt_post .f2-switch-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; background: transparent; }
-html[data-theme] #kt_post .f2-switch-card > span { display: flex; flex-direction: column; flex: 1 1 auto; }
+html[data-theme] :is(#kt_post, .modal) .f2-switch-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; background: transparent; }
+html[data-theme] :is(#kt_post, .modal) .f2-switch-card > span { display: flex; flex-direction: column; flex: 1 1 auto; }
+html[data-theme] :is(#kt_post, .modal) :is(.form-switch .form-check-input, .f2-switch-card input[type=checkbox], input[type=checkbox][role=switch])::before, html[data-theme] :is(#kt_post, .modal) :is(.form-switch .form-check-input, .f2-switch-card input[type=checkbox], input[type=checkbox][role=switch])::after { content: none; }
 /* customer picker: one line — text box, search button, clear button. No box inside a box. */
 html[data-theme] #kt_post .family-selector-container { width: 100%; max-width: none; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: transparent; transform: none; display: flex; flex-flow: row wrap; align-items: center; justify-content: flex-start; gap: 0 6px; }
 html[data-theme] #kt_post :is(.family-selector-container .family-search-row, .pay-family-row, .inv-family-search-row, .mt-family-combo, .stc-family-combo) { display: flex; flex: 1 1 0; width: auto; min-width: 0; min-height: 0; align-items: center; gap: 6px; padding: 0; border: 0; background: transparent; box-shadow: none; }
@@ -253,8 +254,25 @@ html[data-theme] .btn.btn-light-primary { background-color: var(--st-primary-sof
 html[data-theme] .btn.btn-light-primary:is(:hover, :focus, :active):not(:disabled) { background-color: var(--st-primary-line) !important; color: var(--st-primary) !important; }
 html[data-theme] .text-primary { color: var(--st-primary) !important; }
 html[data-theme] .modal-content { border: 1px solid var(--st-border); border-radius: 16px; background-color: var(--st-surface); color: var(--st-ink); }
+/* one dialog: white heading with an ink title, body, then the actions on a hairline */
+html[data-theme] :is(#kt_post, .modal) .modal-header { background: var(--st-surface) !important; background-image: none !important; color: var(--st-ink); border: 0; border-bottom: 1px solid var(--st-border-soft); border-radius: 16px 16px 0 0; box-shadow: none; }
+html[data-theme] :is(#kt_post, .modal) .modal-header :is(h1, h2, h3, h4, h5, .modal-title, strong) { color: var(--st-ink) !important; font-size: 16px; font-weight: 800; }
+html[data-theme] :is(#kt_post, .modal) .modal-header :is(p, small, .tracking-modal-subtitle) { color: var(--st-muted) !important; font-size: 12px; }
+html[data-theme] :is(#kt_post, .modal) .modal-header :is(.mp3-modal-icon, .tracking-modal-heading-icon, .st-header-icon) { background: var(--st-primary-soft); border-color: transparent; color: var(--st-primary); }
+html[data-theme] :is(#kt_post, .modal) .modal-header :is(button, .btn):not(.btn-close) { background: transparent; border: 1px solid var(--st-border); color: var(--st-ink-2); box-shadow: none; }
+html[data-theme] :is(#kt_post, .modal) .modal-header :is(button, .btn):not(.btn-close) :is(i, svg) { color: inherit !important; }
+html[data-theme] :is(#kt_post, .modal) .modal-header :is(.mp3-modal-icon, .tracking-modal-heading-icon) i { color: inherit !important; opacity: 1; }
+html[data-theme] :is(#kt_post, .modal) .modal-header .btn-close { filter: none; }
+html[data-theme="dark"] :is(#kt_post, .modal) .modal-header .btn-close { filter: invert(1) grayscale(1); }
+html[data-theme] #appointmentModal .modal-footer #btn_AddEditRequeest { background: var(--st-primary-fill) !important; color: var(--st-on-primary) !important; }
+html[data-theme] #appointmentModal .modal-footer #btn_AddEditRequeest_A_GetDeposit { background: var(--st-surface) !important; color: var(--st-primary) !important; border: 1px solid var(--st-primary-line) !important; }
+html[data-theme] :is(#kt_post, .modal) .modal-footer { background: var(--st-surface); border-top: 1px solid var(--st-border-soft); gap: 8px; }
 html[data-theme] .swal2-popup .swal2-confirm:not([style*=background]) { background-color: var(--st-primary-fill); }
 html[data-theme] .swal2-popup :is(.swal2-confirm, .swal2-cancel, .swal2-deny) { min-height: var(--st-control); border-radius: var(--st-radius-sm); font-size: 13px; font-weight: 700; }
+
+html[data-theme] #kt_post .ss-wrap > .ss-page-header { margin-bottom: 0; }
+
+html[data-theme] #kt_post .bg-light-warning:where(.badge) { background: var(--st-warning-soft) !important; color: var(--st-warning) !important; }
 
 /* ============ 12. small screens ============ */
 @media (max-width: 991.98px) { html[data-theme] body.header-fixed #kt_wrapper { padding-top: 60px; } }

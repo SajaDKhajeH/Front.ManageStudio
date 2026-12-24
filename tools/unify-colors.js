@@ -16,7 +16,7 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const CHECK = process.argv.includes('--check'), VERBOSE = process.argv.includes('--verbose');
 
-const CSS_DIRS = ['assets/css/studio-v3', 'assets/css/components', 'assets/css/studio-v2'];
+const CSS_DIRS = ['assets/css/studio-v3', 'assets/css/components', 'assets/css/studio-v2', 'Panels/Admin/TenantCRM'];
 const CSS_FILES = ['assets/css/dashboard-new.css', 'assets/css/fullcalendar-custom.css', 'assets/css/loyalty-bridge.css', 'assets/css/loyalty-club-v1.css',
   'assets/css/loyalty-shared-v2.css', 'assets/css/studio-settings.css', 'assets/css/studio-survey.css', 'assets/css/project-registration.css'];
 // The token file itself, the generated file, and the two overlays that are drawn on their own dark/striped surface.

@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8"/><meta http-equiv="Content-Type" content="text/html; charset=utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <title>مدیریت به‌روزرسانی‌ها | پنل مدیریت سامانه</title>
-<link rel="stylesheet" href="TenantCRM/tenant-crm.css?v=2"/>
+<link rel="stylesheet" href="../../assets/css/studio-v3/studio-theme.css?v=<%=Constants.Version%>"/><link rel="stylesheet" href="TenantCRM/tenant-crm.css?v=<%=Constants.Version%>"/>
 <link rel="stylesheet" href="../../assets/css/studio-v3/release-notes-v3.css?v=<%=Constants.Version%>"/>
 <link rel="stylesheet" href="../../assets/css/components/studio-help.css?v=<%=Constants.Version%>"/>
 </head>

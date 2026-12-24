@@ -23,7 +23,7 @@
         <div class="f2-field"><label for="mtNextFrom">پیگیری بعدی از تاریخ</label><input class="form-control datepicker" id="mtNextFrom" type="text" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="مثلاً ۱۴۰۵/۰۸/۰۱"  data-help-target="mt-next"/></div>
         <div class="f2-field"><label for="mtNextTo">پیگیری بعدی تا تاریخ</label><input class="form-control datepicker" id="mtNextTo" type="text" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="مثلاً ۱۴۰۵/۰۸/۳۰" /></div>
         <div class="f2-field"><label for="mtFailureReason">علت عدم موفقیت</label><select class="form-select" id="mtFailureReason" data-help-target="mt-failure"><option value="">همه علت‌ها</option></select></div>
-        <div class="f2-field mt-checkbox-cell"><label class="mt-checkbox-label" for="mtPendingOnly"><span><strong>فقط پیگیری‌های انجام‌نشده</strong><small>پرونده‌های باز که هنوز بسته نشده‌اند</small></span><input type="checkbox" id="mtPendingOnly"  data-help-target="mt-pending"/></label></div>
+        <div class="f2-field"><label class="f2-switch-card" for="mtPendingOnly"><span><strong>فقط پیگیری‌های انجام‌نشده</strong><small>پرونده‌های باز که هنوز بسته نشده‌اند</small></span><input type="checkbox" role="switch" id="mtPendingOnly"  data-help-target="mt-pending"/></label></div>
       </div></div>
     </form>
     <div class="f2-applied"><div id="mtFilterChips" class="f2-filter-chips"><span class="f2-filter-none">فیلتری اعمال نشده</span></div><button id="mtClearAll" type="button" class="f2-clear" hidden>حذف همه فیلترها</button></div>

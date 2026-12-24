@@ -8,7 +8,7 @@
     <title>پنل مشتری | استودیو</title>
     <link rel="stylesheet" href="../../assets/css/customer/customer-dashboard.css?v=1" />
     <link rel="stylesheet" href="../../assets/css/studio-v3/studio-maintenance.css?v=<%=Constants.Version%>" />
-<link rel="stylesheet" href="../../assets/css/components/studio-help.css?v=<%=Constants.Version%>"/>
+<link rel="stylesheet" href="../../assets/css/studio-v3/studio-theme.css?v=<%=Constants.Version%>"/><link rel="stylesheet" href="../../assets/css/components/studio-help.css?v=<%=Constants.Version%>"/>
 </head>
 <body>
     <main id="customerDashboard" class="cp-dashboard">

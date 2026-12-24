@@ -1,10 +1,10 @@
 ﻿<%@ Page Title="" Language="C#" AutoEventWireup="true" %>
 
 <!DOCTYPE html>
-<html id="html" xmlns="http://www.w3.org/1999/xhtml">
+<html id="html" lang="fa" dir="rtl" xmlns="http://www.w3.org/1999/xhtml">
 <head runat="server">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <link href="/assets/css/progress.threedot.css" rel="stylesheet" />
-    <link href="styles/project-rules.css" rel="stylesheet" />
     <link rel="stylesheet" href="/assets/css/studio-v3/studio-maintenance.css?v=<%=Constants.Version%>" />
     <script src="/assets/plugins/global/plugins.dark.bundle.js"></script>
     <title>قوانین پروژه</title>
@@ -21,93 +21,38 @@
  <link rel="shortcut icon" href="<%Response.Write(SpecialStudio.Logo); %>" />
  <link href="/assets/plugins/global/plugins.bundle.rtl.css" rel="stylesheet" type="text/css" />
  <link href="/assets/css/style.bundle.rtl.css" rel="stylesheet" type="text/css" />
- <style>
-     @font-face {
-         font-family: 'ISW';
-         src: url('../../assets/Fonts/IRANSANSWEB.TTF');
-     }
-
-     body {
-         font-family: 'ISW', Tahoma, sans-serif;
-         direction: rtl;
-         background-color: #f8f9fa;
-     }
-
-     .payment-container {
-         max-width: 450px;
-         margin: 50px auto;
-         padding: 30px;
-         background: white;
-         border-radius: 10px;
-         box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-         text-align: center;
-     }
-
-     .payment-logo {
-         max-width: 100px;
-         margin-bottom: 20px;
-     }
-
-     .payment-btn {
-         width: 100%;
-         font-size: 18px;
-     }
- </style>
+ <link href="/assets/css/customer/customer-public.css?v=<%=Constants.Version%>" rel="stylesheet" />
 </head>
 <body>
     <div id="divMain" style="display: none">
       
         
-    <main id="main_container" class="container">
-    <section class="card" role="region" aria-labelledby="title">
-      <header class="header">
-        <div class="icon" aria-hidden="true">
-            <img style="max-width: 32px" src="<%Response.Write(SpecialStudio.Logo); %>"/>
-        </div>
+    <main id="main_container" class="rules-card">
+      <header class="rules-head">
+        <img src="<%Response.Write(SpecialStudio.Logo); %>" alt="" />
         <div>
-          <p>لطفاً قوانین زیر را مطالعه کنید و در صورت پذیرش، گزینه تایید را علامت بزنید.</p>
+          <h1>قوانین پروژه</h1>
+          <p>لطفاً قوانین زیر را بخوانید و اگر موافقید، گزینه پذیرش را علامت بزنید.</p>
         </div>
       </header>
-
-      <div class="content">
-        <!-- اطلاعات خلاصه پروژه/نوع -->
-        <div class="rule-meta" aria-label="مشخصات قوانین">
-          <span class="meta-chip" id="projectType"></span>
-          <%-- <span class="meta-chip">دسته‌بندی: قوانین رزرو</span> --%>
-          <%-- <span class="meta-chip">نسخه: 1.2.0</span> --%>
-          <%-- <span class="meta-chip">آخرین به‌روزرسانی: 1404/08/16</span> --%>
+      <div class="rules-content">
+        <span class="rules-chip" id="projectType"></span>
+        <div class="rules-body" id="rules" tabindex="0" aria-label="متن قوانین">
+          <h3 id="rulesText" data-help-target="pr-rules">شرایط عمومی</h3>
         </div>
-
-        <!-- قوانین -->
-        <div class="rules">
-          <div class="rules-header">متن قوانین</div>
-          <div class="rules-body" id="rules">
-            <h3 id="rulesText" data-help-target="pr-rules">شرایط عمومی</h3>
-          </div>
-        </div>
-
-        <!-- تایید مشتری -->
-        <label class="agree">
+        <label class="rules-agree">
           <input type="checkbox" id="agree" />
-          <div>
+          <span>
             <strong>قوانین را مطالعه کردم و می‌پذیرم.</strong>
             <small>با تایید، نسخه فعلی قوانین برای شما ثبت می‌شود.</small>
-          </div>
+          </span>
         </label>
       </div>
-
-      <div class="footer">
-        <div class="left">
-          با تایید، اطلاعات پذیرش شما (زمان، نسخه قوانین، و شناسه مشتری) ذخیره می‌شود.
-        </div>
-        <div class="actions">
-          <%-- <button class="btn" type="button" id="downloadBtn" data-help-target="pr-download">دانلود PDF قوانین</button> --%>
-          <%-- <button class="btn btn-danger" type="button" id="rejectBtn">عدم پذیرش</button> --%>
-          <button class="btn btn-primary" type="button" id="acceptBtn" disabled data-help-target="pr-accept">تایید و ادامه</button>
-        </div>
-      </div>
-    </section>
-  </main>
+      <footer class="rules-foot">
+        <span>با تایید، زمان پذیرش و نسخه قوانین برای پرونده شما ذخیره می‌شود.</span>
+        <button class="cp-button" type="button" id="acceptBtn" disabled data-help-target="pr-accept">تایید و ادامه</button>
+      </footer>
+    </main>
 
     </div>
     <div class="overlay" id="loader">
@@ -138,7 +83,7 @@ function hideProgress() {
     document.body.classList.remove("disable-scroll");
 
     const divMain = document.getElementById("divMain");
-    divMain.style.display = "flex";
+    divMain.style.display = "block";
     }
 </script>
 

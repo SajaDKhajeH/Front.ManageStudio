@@ -1,48 +1,48 @@
 ﻿/* مدیریت آموزش‌ها (platform admin). Scoped under .ha-*. */
-.ha-page { max-width: 1200px; margin: 0 auto; padding: 16px 0 40px; font-size: 13px; color: #1b2c4d; }
-.ha-notice { position: sticky; top: 8px; z-index: 5; margin: 0 0 12px; padding: 10px 14px; border-radius: 10px; background: #eef1ff; border: 1px solid #c9d2ff; }
-.ha-notice.err { background: #fdecef; border-color: #f4b6c0; color: #a1243a; }
-.ha-notice.ok { background: #e7f7f1; border-color: #a9e0cc; color: #0d6a4f; }
+.ha-page { max-width: 1200px; margin: 0 auto; padding: 16px 0 40px; font-size: 13px; color: var(--st-ink); }
+.ha-notice { position: sticky; top: 8px; z-index: 5; margin: 0 0 12px; padding: 10px 14px; border-radius: 10px; background: var(--st-primary-soft); border: 1px solid var(--st-primary-line); }
+.ha-notice.err { background: var(--st-danger-soft); border-color: var(--st-danger-line); color: var(--st-danger); }
+.ha-notice.ok { background: var(--st-success-soft); border-color: var(--st-success-line); color: var(--st-success); }
 .ha-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0 0 14px; }
 .ha-toolbar label { display: flex; gap: 6px; align-items: center; font-weight: 700; }
 .ha-spacer { flex: 1; }
-.ha-btn { min-height: 38px; padding: 0 14px; border-radius: 9px; border: 1px solid #dce5f3; background: #fff; color: #1b2c4d; font: 800 12px/1 inherit; cursor: pointer; }
-.ha-btn.primary { background: #465bdd; border-color: #465bdd; color: #fff; }
-.ha-btn.danger { color: #dc4760; border-color: #f0b9c3; }
+.ha-btn { min-height: 38px; padding: 0 14px; border-radius: 9px; border: 1px solid var(--st-border); background: var(--st-surface); color: var(--st-ink); font: 800 12px/1 inherit; cursor: pointer; }
+.ha-btn.primary { background: var(--st-primary-fill); border-color: var(--st-primary); color: #fff; }
+.ha-btn.danger { color: var(--st-danger); border-color: var(--st-danger-line); }
 .ha-btn.sm { min-height: 30px; padding: 0 10px; font-size: 11px; }
 .ha-btn[disabled] { opacity: .5; cursor: not-allowed; }
 .ha-btn:focus-visible, .ha-page input:focus-visible, .ha-page select:focus-visible, .ha-page textarea:focus-visible, .ha-rte:focus-visible { outline: 3px solid #465bdd55; outline-offset: 1px; }
-.ha-page input[type=text], .ha-page input[type=number], .ha-page select, .ha-page textarea { width: 100%; min-height: 38px; border: 1px solid #dce5f3; border-radius: 9px; padding: 6px 10px; font: inherit; background: #fff; color: inherit; }
+.ha-page input[type=text], .ha-page input[type=number], .ha-page select, .ha-page textarea { width: 100%; min-height: 38px; border: 1px solid var(--st-border); border-radius: 9px; padding: 6px 10px; font: inherit; background: var(--st-surface); color: inherit; }
 .ha-page textarea { min-height: 70px; }
-.ha-state { padding: 20px; text-align: center; color: #8290aa; }
-.ha-state.err { color: #dc4760; }
-.ha-tablewrap { overflow-x: auto; border: 1px solid #e5ebf4; border-radius: 11px; background: #fff; }
+.ha-state { padding: 20px; text-align: center; color: var(--st-muted); }
+.ha-state.err { color: var(--st-danger); }
+.ha-tablewrap { overflow-x: auto; border: 1px solid var(--st-border); border-radius: 11px; background: var(--st-surface); }
 .ha-table { width: 100%; min-width: 860px; border-collapse: collapse; }
-.ha-table th { background: #f0f4fa; font-size: 11px; font-weight: 750; text-align: right; padding: 10px 12px; }
-.ha-table td { padding: 10px 12px; border-top: 1px solid #eef1f7; vertical-align: top; }
-.ha-chip { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; margin: 0 0 4px 4px; background: #eef1ff; }
-.ha-chip.ok { background: #e7f7f1; color: #0d6a4f; } .ha-chip.warn { background: #fff4de; color: #8a5a00; } .ha-chip.bad { background: #fdecef; color: #a1243a; }
-.ha-card { background: #fff; border: 1px solid #e2e8f3; border-radius: 16px; padding: 18px; margin: 0 0 14px; box-shadow: 0 5px 20px rgba(27, 49, 88, .045); }
+.ha-table th { background: var(--st-surface-2); font-size: 11px; font-weight: 750; text-align: right; padding: 10px 12px; }
+.ha-table td { padding: 10px 12px; border-top: 1px solid var(--st-border-soft); vertical-align: top; }
+.ha-chip { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; margin: 0 0 4px 4px; background: var(--st-primary-soft); }
+.ha-chip.ok { background: var(--st-success-soft); color: var(--st-success); } .ha-chip.warn { background: var(--st-warning-soft); color: var(--st-warning); } .ha-chip.bad { background: var(--st-danger-soft); color: var(--st-danger); }
+.ha-card { background: var(--st-surface); border: 1px solid var(--st-border); border-radius: 16px; padding: 18px; margin: 0 0 14px; box-shadow: 0 5px 20px rgba(27, 49, 88, .045); }
 .ha-card > h2 { margin: 0 0 10px; font-size: 14px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
 .ha-card > h2 .ha-spacer { flex: 1; }
 .ha-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
 .ha-field { display: flex; flex-direction: column; gap: 4px; font-weight: 700; font-size: 12px; }
-.ha-item { border: 1px solid #e2e8f3; border-radius: 12px; padding: 12px; margin: 0 0 10px; background: #fafbfe; }
+.ha-item { border: 1px solid var(--st-border); border-radius: 12px; padding: 12px; margin: 0 0 10px; background: var(--st-surface-soft); }
 .ha-item-head { display: flex; gap: 6px; align-items: center; margin: 0 0 8px; }
 .ha-item-head b { flex: 1; }
 .ha-rte-bar { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0; }
-.ha-rte-bar button { min-width: 32px; height: 30px; border: 1px solid #dce5f3; background: #fff; border-radius: 7px; cursor: pointer; font: 800 12px/1 inherit; }
-.ha-rte { min-height: 110px; border: 1px solid #dce5f3; border-radius: 9px; padding: 10px 12px; background: #fff; line-height: 2; direction: rtl; overflow-wrap: anywhere; }
-.ha-rte img { max-width: 240px; border-radius: 8px; border: 1px solid #dce5f3; }
-.ha-rte a { color: #465bdd; }
+.ha-rte-bar button { min-width: 32px; height: 30px; border: 1px solid var(--st-border); background: var(--st-surface); border-radius: 7px; cursor: pointer; font: 800 12px/1 inherit; }
+.ha-rte { min-height: 110px; border: 1px solid var(--st-border); border-radius: 9px; padding: 10px 12px; background: var(--st-surface); line-height: 2; direction: rtl; overflow-wrap: anywhere; }
+.ha-rte img { max-width: 240px; border-radius: 8px; border: 1px solid var(--st-border); }
+.ha-rte a { color: var(--st-primary); }
 .ha-shot { position: relative; display: inline-block; max-width: 100%; cursor: crosshair; margin: 6px 0; }
-.ha-shot img { display: block; max-width: 100%; border-radius: 10px; border: 1px solid #dce5f3; }
-.ha-pin { position: absolute; transform: translate(-50%, -50%); width: 24px; height: 24px; border-radius: 50%; background: #dc4760; color: #fff; font: 800 12px/24px inherit; text-align: center; border: 2px solid #fff; }
-.ha-history li { display: flex; gap: 8px; align-items: center; padding: 6px 0; border-top: 1px solid #eef1f7; }
+.ha-shot img { display: block; max-width: 100%; border-radius: 10px; border: 1px solid var(--st-border); }
+.ha-pin { position: absolute; transform: translate(-50%, -50%); width: 24px; height: 24px; border-radius: 50%; background: var(--st-danger-fill); color: #fff; font: 800 12px/24px inherit; text-align: center; border: 2px solid #fff; }
+.ha-history li { display: flex; gap: 8px; align-items: center; padding: 6px 0; border-top: 1px solid var(--st-border-soft); }
 .ha-history { list-style: none; padding: 0; margin: 0; }
 .ha-modal { position: fixed; inset: 0; z-index: 2000; background: rgba(15, 23, 42, .55); display: flex; align-items: flex-start; justify-content: center; padding: 20px; overflow: auto; }
 .ha-modal[hidden] { display: none; }
-.ha-modal-box { background: #fff; border-radius: 16px; width: min(760px, 100%); padding: 18px; }
+.ha-modal-box { background: var(--st-surface); border-radius: 16px; width: min(760px, 100%); padding: 18px; }
 .ha-modal-box .sh-root, .ha-modal-box.sh-root { font-size: 13px; line-height: 2; }
-.ha-savebar { position: sticky; bottom: 0; z-index: 4; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: #fff; border: 1px solid #e2e8f3; border-radius: 14px; padding: 10px 14px; box-shadow: 0 -4px 20px rgba(27, 49, 88, .08); }
+.ha-savebar { position: sticky; bottom: 0; z-index: 4; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--st-surface); border: 1px solid var(--st-border); border-radius: 14px; padding: 10px 14px; box-shadow: 0 -4px 20px rgba(27, 49, 88, .08); }
 .ha-inline { display: inline-flex; gap: 6px; align-items: center; font-size: 12px; }

@@ -96,7 +96,7 @@ html[data-theme="dark"] #manageChequeApp .stc-customer-card{box-shadow:0 3px 12p
 html[data-theme="dark"] .stc-dialog{box-shadow:0 22px 80px rgba(0,0,0,0.602)}
 html[data-theme="dark"] #manageChequeApp .f2-tablewrap::-webkit-scrollbar-thumb{background:#0b0d0f}
 @media screen and (min-width:768px){
-  html[data-theme="dark"] #manageChequeApp .stc-table > thead > tr > th:last-child,html[data-theme="dark"] #manageChequeApp .stc-table > tbody > tr > td:last-child:not([colspan]){box-shadow:inset -1px 0 var(--st-border), 5px 0 9px rgba(0,0,0,0.184)}
+  html[data-theme="dark"] #manageChequeApp .stc-table > thead > tr > th:last-child,html[data-theme="dark"] #manageChequeApp .stc-table > tbody > tr > td:last-child:not([colspan]){box-shadow:inset -1px 0 var(--st-border),5px 0 9px rgba(0,0,0,0.182)}
 }
 
 /* assets/css/studio-v3/manage-invoice-v3.css */
@@ -141,7 +141,7 @@ html[data-theme="dark"] .qsms-page .qsms-panel{box-shadow:0 5px 20px rgba(0,0,0,
 html[data-theme="dark"] .qsms-page .qsms-dialog{box-shadow:0 24px 60px rgba(0,0,0,0.52)}
 html[data-theme="dark"] #queueSmsApp .qsms-table-wrap::-webkit-scrollbar-thumb{background:#0b0d0f}
 @media screen and (min-width:601px){
-  html[data-theme="dark"] #queueSmsApp .qsms-table > thead > tr > th:last-child,html[data-theme="dark"] #queueSmsApp .qsms-table > tbody > tr > td:last-child:not([colspan]){box-shadow:inset -1px 0 var(--st-border), 5px 0 9px rgba(0,0,0,0.184)}
+  html[data-theme="dark"] #queueSmsApp .qsms-table > thead > tr > th:last-child,html[data-theme="dark"] #queueSmsApp .qsms-table > tbody > tr > td:last-child:not([colspan]){box-shadow:inset -1px 0 var(--st-border),5px 0 9px rgba(0,0,0,0.182)}
 }
 
 /* assets/css/studio-v3/release-notes-modal.css */
@@ -169,7 +169,7 @@ html[data-theme="dark"] #sentSmsApp .ss-panel{box-shadow:0 6px 24px rgba(0,0,0,0
 html[data-theme="dark"] #sentSmsApp .ss-switch::after{box-shadow:0 1px 3px rgba(0,0,0,0.387)}
 html[data-theme="dark"] #sentSmsApp .ss-table-scroller::-webkit-scrollbar-thumb{background:#0b0d0f}
 @media screen and (min-width:768px){
-  html[data-theme="dark"] #sentSmsApp .ss-table > thead > tr > th:nth-child(6),html[data-theme="dark"] #sentSmsApp .ss-table > tbody > tr > td:nth-child(6):not([colspan]){box-shadow:inset -1px 0 var(--st-border), 5px 0 9px rgba(0,0,0,0.184)}
+  html[data-theme="dark"] #sentSmsApp .ss-table > thead > tr > th:nth-child(6),html[data-theme="dark"] #sentSmsApp .ss-table > tbody > tr > td:nth-child(6):not([colspan]){box-shadow:inset -1px 0 var(--st-border),5px 0 9px rgba(0,0,0,0.182)}
 }
 html[data-theme="dark"] #sentSmsApp .ss-modal-box{box-shadow:0 20px 50px rgba(0,0,0,0.65)}
 
@@ -207,40 +207,40 @@ html[data-theme="dark"] #srApp .sr-segment button.active{box-shadow:0 2px 7px rg
 html[data-theme="dark"] #sendSmsApp .smsv3-table-scroll::-webkit-scrollbar-thumb{background:#0b0d0f}
 html[data-theme="dark"] .studio-paids-v3 .pay-tablewrap::-webkit-scrollbar-thumb{background:#0b0d0f}
 @media screen and (min-width:768px){
-  html[data-theme="dark"] .studio-paids-v3 .pay-table > thead > tr > th:last-child,html[data-theme="dark"] .studio-paids-v3 .pay-table > tbody > tr > td:last-child:not([colspan]){box-shadow:inset -1px 0 var(--st-border), 5px 0 9px rgba(0,0,0,0.184)}
+  html[data-theme="dark"] .studio-paids-v3 .pay-table > thead > tr > th:last-child,html[data-theme="dark"] .studio-paids-v3 .pay-table > tbody > tr > td:last-child:not([colspan]){box-shadow:inset -1px 0 var(--st-border),5px 0 9px rgba(0,0,0,0.182)}
 }
 html[data-theme="dark"] #studioFamilyV2 .f2-tablewrap::-webkit-scrollbar-thumb{background:#0b0d0f}
 @media screen and (min-width:768px){
-  html[data-theme="dark"] #studioFamilyV2 .f2-family-table > thead > tr > th:last-child,html[data-theme="dark"] #studioFamilyV2 .f2-family-table > tbody > tr > td:last-child:not([colspan]){box-shadow:inset -1px 0 var(--st-border), 5px 0 9px rgba(0,0,0,0.184)}
+  html[data-theme="dark"] #studioFamilyV2 .f2-family-table > thead > tr > th:last-child,html[data-theme="dark"] #studioFamilyV2 .f2-family-table > tbody > tr > td:last-child:not([colspan]){box-shadow:inset -1px 0 var(--st-border),5px 0 9px rgba(0,0,0,0.182)}
 }
 html[data-theme="dark"] .mh-follow-list .mh-follow-scroll::-webkit-scrollbar-thumb{background:#0b0d0f}
 @media screen and (min-width:768px){
-  html[data-theme="dark"] .mh-follow-list .mh-follow-table > thead > tr > th:last-child,html[data-theme="dark"] .mh-follow-list .mh-follow-table > tbody > tr > td:last-child:not([colspan]){box-shadow:inset -1px 0 var(--st-border), 5px 0 9px rgba(0,0,0,0.184)}
+  html[data-theme="dark"] .mh-follow-list .mh-follow-table > thead > tr > th:last-child,html[data-theme="dark"] .mh-follow-list .mh-follow-table > tbody > tr > td:last-child:not([colspan]){box-shadow:inset -1px 0 var(--st-border),5px 0 9px rgba(0,0,0,0.182)}
 }
 html[data-theme="dark"] .studio-invoice-v3 .inv-tablewrap::-webkit-scrollbar-thumb{background:#0b0d0f}
 @media screen and (min-width:768px){
-  html[data-theme="dark"] .studio-invoice-v3 .inv-table > thead > tr > th:last-child,html[data-theme="dark"] .studio-invoice-v3 .inv-table > tbody > tr > td:last-child:not([colspan]){box-shadow:inset -1px 0 var(--st-border), 5px 0 9px rgba(0,0,0,0.184)}
+  html[data-theme="dark"] .studio-invoice-v3 .inv-table > thead > tr > th:last-child,html[data-theme="dark"] .studio-invoice-v3 .inv-table > tbody > tr > td:last-child:not([colspan]){box-shadow:inset -1px 0 var(--st-border),5px 0 9px rgba(0,0,0,0.182)}
 }
 html[data-theme="dark"] #manageTrackingApp .f2-tablewrap::-webkit-scrollbar-thumb{background:#0b0d0f}
 @media screen and (min-width:768px){
-  html[data-theme="dark"] #manageTrackingApp .mt-table > thead > tr > th:last-child,html[data-theme="dark"] #manageTrackingApp .mt-table > tbody > tr > td:last-child:not([colspan]){box-shadow:inset -1px 0 var(--st-border), 5px 0 9px rgba(0,0,0,0.184)}
+  html[data-theme="dark"] #manageTrackingApp .mt-table > thead > tr > th:last-child,html[data-theme="dark"] #manageTrackingApp .mt-table > tbody > tr > td:last-child:not([colspan]){box-shadow:inset -1px 0 var(--st-border),5px 0 9px rgba(0,0,0,0.182)}
 }
 html[data-theme="dark"] #studioPersonnelV3 .f2-tablewrap::-webkit-scrollbar-thumb{background:#0b0d0f}
 @media screen and (min-width:768px){
-  html[data-theme="dark"] #studioPersonnelV3 .sa-staff-table > thead > tr > th:last-child,html[data-theme="dark"] #studioPersonnelV3 .sa-staff-table > tbody > tr > td:last-child:not([colspan]){box-shadow:inset -1px 0 var(--st-border), 5px 0 9px rgba(0,0,0,0.184)}
+  html[data-theme="dark"] #studioPersonnelV3 .sa-staff-table > thead > tr > th:last-child,html[data-theme="dark"] #studioPersonnelV3 .sa-staff-table > tbody > tr > td:last-child:not([colspan]){box-shadow:inset -1px 0 var(--st-border),5px 0 9px rgba(0,0,0,0.182)}
 }
 html[data-theme="dark"] #bdv3-root .bdv3-table-scroll::-webkit-scrollbar-thumb{background:#0b0d0f}
 @media screen and (min-width:681px){
-  html[data-theme="dark"] #bdv3-root .bdv3-table > thead > tr > th:last-child,html[data-theme="dark"] #bdv3-root .bdv3-table > tbody > tr > td:last-child:not([colspan]){box-shadow:inset -1px 0 var(--st-border), 5px 0 9px rgba(0,0,0,0.184)}
+  html[data-theme="dark"] #bdv3-root .bdv3-table > thead > tr > th:last-child,html[data-theme="dark"] #bdv3-root .bdv3-table > tbody > tr > td:last-child:not([colspan]){box-shadow:inset -1px 0 var(--st-border),5px 0 9px rgba(0,0,0,0.182)}
 }
 html[data-theme="dark"] #costV3Root .f2-tablewrap::-webkit-scrollbar-thumb{background:#0b0d0f}
 @media screen and (min-width:768px){
-  html[data-theme="dark"] #costV3Root .cost-v3-table > thead > tr > th:last-child,html[data-theme="dark"] #costV3Root .cost-v3-table > tbody > tr > td:last-child:not([colspan]){box-shadow:inset -1px 0 var(--st-border), 5px 0 9px rgba(0,0,0,0.184)}
+  html[data-theme="dark"] #costV3Root .cost-v3-table > thead > tr > th:last-child,html[data-theme="dark"] #costV3Root .cost-v3-table > tbody > tr > td:last-child:not([colspan]){box-shadow:inset -1px 0 var(--st-border),5px 0 9px rgba(0,0,0,0.182)}
 }
 
 /* assets/css/studio-v3/studio-ui.css */
-html[data-theme="dark"][data-theme] :is(.form-switch .form-check-input, .f2-switch-card input[type=checkbox], input[type=checkbox][role=switch]){background-image:radial-gradient(circle at center, #202532 0 8px, transparent 8.6px)}
-html[data-theme="dark"][data-theme] :is(.form-switch .form-check-input, .f2-switch-card input[type=checkbox], input[type=checkbox][role=switch]):checked{background-image:radial-gradient(circle at center, #202532 0 8px, transparent 8.6px)}
+html[data-theme="dark"][data-theme] :is(#kt_post, .modal) :is(.form-switch .form-check-input, .f2-switch-card input[type=checkbox], input[type=checkbox][role=switch]){background-image:radial-gradient(circle at center, #202532 0 8px, transparent 8.6px)}
+html[data-theme="dark"][data-theme] :is(#kt_post, .modal) :is(.form-switch .form-check-input, .f2-switch-card input[type=checkbox], input[type=checkbox][role=switch]):checked{background-image:radial-gradient(circle at center, #202532 0 8px, transparent 8.6px)}
 html[data-theme="dark"][data-theme] #kt_post :is(.family-selector-container .family-search-button, .family-selector-container .select-button, .pay-search-btn, .inv-search-btn, .stc-small-btn, .mt-small-search)::before{background-color:#202532}
 
 /* assets/css/studio-v3/support-ticket-v3.css */
