@@ -3,7 +3,7 @@
 ========================= */
 
 #calendar {
-    background: #ffffff;
+    background: var(--st-surface);
     border-radius: 24px;
     padding: 20px;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
@@ -22,13 +22,13 @@
 .fc .fc-toolbar-title {
     font-size: 22px;
     font-weight: 800;
-    color: #181c32;
+    color: var(--st-ink);
 }
 
 .fc .fc-button {
     border: none !important;
-    background: #eef3ff !important;
-    color: #3f4254 !important;
+    background: var(--st-primary-soft) !important;
+    color: var(--st-ink) !important;
     border-radius: 12px !important;
     height: 40px !important;
     padding: 0 16px !important;
@@ -38,12 +38,12 @@
 }
 
     .fc .fc-button:hover {
-        background: #dce7ff !important;
-        color: #1b4dd8 !important;
+        background: var(--st-primary-soft) !important;
+        color: var(--st-primary) !important;
     }
 
 .fc .fc-button-active {
-    background: #3699ff !important;
+    background: var(--st-primary-fill) !important;
     color: #fff !important;
 }
 
@@ -52,15 +52,15 @@
 ========================= */
 
 .fc .fc-col-header-cell {
-    background: #f9fafb;
+    background: var(--st-surface-soft);
     padding: 12px 0;
     font-size: 14px;
     font-weight: 700;
-    border-color: #edf2f7 !important;
+    border-color: var(--st-border-soft) !important;
 }
 
 .fc .fc-col-header-cell-cushion {
-    color: #3f4254;
+    color: var(--st-ink);
     text-decoration: none;
 }
 
@@ -72,12 +72,12 @@
 .fc .fc-scrollgrid-section > td,
 .fc .fc-daygrid-day,
 .fc .fc-timegrid-slot {
-    border-color: #edf2f7 !important;
+    border-color: var(--st-border-soft) !important;
 }
 
 .fc .fc-daygrid-day-number,
 .fc .fc-timegrid-axis-cushion {
-    color: #6b7280;
+    color: var(--st-ink-2);
     text-decoration: none;
     font-weight: 600;
 }
@@ -87,11 +87,11 @@
 ========================= */
 
 .fc .fc-day-today {
-    background: #f8fbff !important;
+    background: var(--st-surface-soft) !important;
 }
 
     .fc .fc-day-today .fc-daygrid-day-number {
-        background: #3699ff;
+        background: var(--st-primary-fill);
         color: #fff !important;
         border-radius: 999px;
         width: 28px;
@@ -110,7 +110,7 @@
     border: none !important;
     border-radius: 16px !important;
     padding: 10px !important;
-    background: #fff !important;
+    background: var(--st-surface) !important;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05), 0 10px 25px rgba(0, 0, 0, 0.05);
     transition: transform 0.2s ease, box-shadow 0.2s ease;
     cursor: pointer;
@@ -139,31 +139,31 @@
 .event-time {
     font-size: 12px;
     font-weight: 700;
-    color: #3699ff;
+    color: var(--st-primary);
 }
 
 .event-family {
     font-size: 14px;
     font-weight: 800;
-    color: #181c32;
+    color: var(--st-ink);
     line-height: 1.4;
 }
 
 .event-type {
     font-size: 12px;
-    color: #7e8299;
+    color: var(--st-muted);
 }
 
 .event-location {
     font-size: 12px;
     font-weight: 600;
-    color: #3f4254;
+    color: var(--st-ink);
 }
 
 .event-desc {
     font-size: 11px;
     line-height: 1.7;
-    color: #7e8299;
+    color: var(--st-muted);
 }
 
 /* =========================
@@ -171,13 +171,13 @@
 ========================= */
 
 .fc .fc-list-day-cushion {
-    background: #f9fafb;
-    color: #181c32;
+    background: var(--st-surface-soft);
+    color: var(--st-ink);
     font-weight: 700;
 }
 
 .fc .fc-list-event:hover td {
-    background: #f8fbff;
+    background: var(--st-surface-soft);
 }
 
 /* =========================
@@ -200,12 +200,12 @@
 }
 
 .fc ::-webkit-scrollbar-track {
-    background: #f3f4f6;
+    background: var(--st-surface-2);
     border-radius: 999px;
 }
 
 .fc ::-webkit-scrollbar-thumb {
-    background: #cbd5e1;
+    background: var(--st-border-strong);
     border-radius: 999px;
 }
 

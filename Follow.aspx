@@ -11,7 +11,7 @@
           .filter-bar input {
               flex: 1;
               padding: 8px;
-              border: 1px solid #ccc;
+              border: 1px solid var(--st-border-strong);
               border-radius: 5px;
               font-size: 14px;
               margin-right: 10px;
@@ -19,7 +19,7 @@
 
           .filter-bar button {
               padding: 8px 12px;
-              background-color: #007bff;
+              background-color: var(--st-primary-fill);
               color: white;
               border: none;
               border-radius: 5px;
@@ -28,7 +28,7 @@
           }
 
               .filter-bar button:hover {
-                  background-color: #0056b3;
+                  background-color: var(--st-primary-fill-hover);
               }
 
       table {
@@ -40,20 +40,20 @@
           table th, table td {
               padding: 10px;
               text-align: center;
-              border: 1px solid #dddddd;
+              border: 1px solid var(--st-border);
           }
 
           table th {
-              background-color: #f4f4f4;
-              color: #333;
+              background-color: var(--st-surface-2);
+              color: var(--st-ink);
           }
 
           table tr:nth-child(even) {
-              background-color: #f9f9f9;
+              background-color: var(--st-surface-soft);
           }
 
           table tr:hover {
-              background-color: #f1f1f1;
+              background-color: var(--st-surface-2);
           }
 
       .pagination {
@@ -65,30 +65,30 @@
 
           .pagination button {
               padding: 8px 12px;
-              border: 1px solid #ddd;
-              background-color: #fff;
+              border: 1px solid var(--st-border);
+              background-color: var(--st-surface);
               border-radius: 5px;
               cursor: pointer;
               font-size: 14px;
           }
 
               .pagination button:hover {
-                  background-color: #f4f4f4;
+                  background-color: var(--st-surface-2);
               }
 
               .pagination button:disabled {
-                  background-color: #e0e0e0;
+                  background-color: var(--st-border-strong);
                   cursor: not-allowed;
               }
 
           .pagination span {
               font-size: 14px;
-              color: #555;
+              color: var(--st-ink-2);
           }
 
       .modal-header h5 {
           font-weight: bold;
-          color: #333;
+          color: var(--st-ink);
       }
 
       .list-group-item {
@@ -98,68 +98,40 @@
       }
 
           .list-group-item:hover {
-              background-color: #f8f9fa;
+              background-color: var(--st-surface-soft);
           }
   </style>
     <link rel="stylesheet" href="<%= ResolveUrl("~/assets/css/studio-v3/studio-responsive-tables.css") %>?v=1.0" />
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" Runat="Server">
-    <div class="d-flex-column-auto flex-fill" id="kt_post">
-    <div id="kt_content_container">
-        <div class="card">
-            <div class="card-body pt-0">
-                <div class="container mt-5">
-                    <div class="row mb-3">
-                        <div class="col-md-2">
-                            <input type="text" id="filterInput" class="form-control" placeholder="جستجو..." data-help-target="fol-search">
-                        </div>
-                        <div class="col-md-3">
-                            <input class="form-control datepicker" placeholder="آخرین پیگیری از تاریخ" id="filter_From_Date" data-help-target="fol-from">
-                        </div>
-                        <div class="col-md-3">
-                            <input class="form-control datepicker" placeholder="آخرین پیگیری تا تاریخ" id="filter_To_Date">
-                        </div>
-                        <div class="col-md-2">
-                            <button id="filterBtn" class="btn btn-primary w-100">اعمال فیلتر</button>
-                        </div>
-                    </div>
-                    <div class="row mb-3">
-                        <div class="col-md-3">
-                            <select id="filter_Type" data-help-target="fol-type">
-                                <%--<%Response.Write(PublicMethod.GetCaseType(true)); %>--%>
-                            </select>
-                        </div>
-                        <div class="col-md-4">
-                            <div class="family-selector-container">
-                                <div class="family-display" id="filterFollow_familyDisplay">انتخاب خانواده</div>
-                                <button class="select-button" id="filterFollow_familyButton">انتخاب</button>
-                                <button class="btn remove-family-btn" id="filterFollow_removeFamilyButton">
-                                    <i class="fas fa-times"></i>
-                                    <!-- آیکون ضربدر -->
-                                </button>
-                                <div class="popup-box" id="filterFollow_familypopupBox">
-                                    <div class="search-container">
-                                        <input type="text" placeholder="جستجوی خانواده..." id="filterFollow_familysearchBox">
-                                    </div>
-                                    <ul class="family-list" id="filterFollow_familyList">
-                                        <!-- داده‌ها از دیتابیس اضافه می‌شود -->
-                                    </ul>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-3">
-                            <select id="filter_LastTrackBy" data-help-target="fol-last">
-                                <%--<%Response.Write(PublicMethod.GetAllPersonnels(true, "آخرین پیگیری توسط")); %>--%>
-                            </select>
-                        </div>
-                        <div class="col-md-3">
-                            <select id="filter_ReasonFailure" data-help-target="fol-reason">
-                                <%--<%Response.Write(PublicMethod.GetReasonFailure()); %>--%>
-                            </select>
+    <div id="kt_content_container" dir="rtl">
+        <header class="st-header">
+            <div class="st-header-title"><span class="st-header-icon" aria-hidden="true"><span class="st-i st-i-phone" aria-hidden="true"></span></span><div><p class="st-crumb">مشتریان و پیگیری‌ها / پیگیری‌ها</p><h1>پیگیری مشتریان</h1><p>پرونده‌های پیگیری را ببینید، تماس بعدی را ثبت کنید و نتیجه را دنبال کنید.</p></div></div>
+        </header>
+        <section class="st-card st-filter-card" aria-label="فیلتر پیگیری‌ها">
+            <div class="st-card-head"><span class="st-tile" aria-hidden="true"><span class="st-i st-i-sliders" aria-hidden="true"></span></span><div><h2>فیلتر پیگیری‌ها</h2><p>شرایط موردنظر را مشخص و فیلتر را اعمال کنید</p></div></div>
+            <div class="st-filter-grid">
+                <div class="st-field"><label for="filterInput">جستجو</label><input type="text" id="filterInput" class="form-control" placeholder="نام مشتری یا توضیحات…" data-help-target="fol-search"></div>
+                <div class="st-field"><label for="filter_From_Date">آخرین پیگیری از تاریخ</label><input class="form-control datepicker" placeholder="از تاریخ" id="filter_From_Date" data-help-target="fol-from"></div>
+                <div class="st-field"><label for="filter_To_Date">آخرین پیگیری تا تاریخ</label><input class="form-control datepicker" placeholder="تا تاریخ" id="filter_To_Date"></div>
+                <div class="st-field"><label for="filter_Type">نوع پیگیری</label><select id="filter_Type" data-help-target="fol-type"></select></div>
+                <div class="st-field"><label for="filter_LastTrackBy">آخرین پیگیری توسط</label><select id="filter_LastTrackBy" data-help-target="fol-last"></select></div>
+                <div class="st-field"><label for="filter_ReasonFailure">علت عدم موفقیت</label><select id="filter_ReasonFailure" data-help-target="fol-reason"></select></div>
+                <div class="st-field is-wide"><span class="st-label">مشتری</span>
+                    <div class="family-selector-container">
+                        <div class="family-display" id="filterFollow_familyDisplay">انتخاب خانواده</div>
+                        <button type="button" class="select-button" id="filterFollow_familyButton">انتخاب</button>
+                        <button type="button" class="btn remove-family-btn" id="filterFollow_removeFamilyButton" aria-label="حذف مشتری انتخاب‌شده"><i class="fas fa-times" aria-hidden="true"></i></button>
+                        <div class="popup-box" id="filterFollow_familypopupBox">
+                            <div class="search-container"><input type="text" placeholder="جستجوی خانواده..." id="filterFollow_familysearchBox"></div>
+                            <ul class="family-list" id="filterFollow_familyList"></ul>
                         </div>
                     </div>
                 </div>
-                <div class="row mt-3">
+                <div class="st-field is-action"><button type="button" id="filterBtn" class="btn btn-primary"><span class="st-i st-i-check" aria-hidden="true"></span> اعمال فیلتر</button></div>
+            </div>
+        </section>
+        <section class="st-card" aria-label="فهرست پیگیری‌ها">
                     <div class="mh-follow-list" style="min-width:0;max-width:100%;"><div class="mh-follow-scroll" tabindex="0" role="region" aria-label="فهرست پیگیری‌ها"><table class="table table-striped table-hover table-bordered mh-follow-table">
                         <thead class="table-primary">
                             <tr>
@@ -178,7 +150,7 @@
                             <!-- داده‌ها به صورت داینامیک اضافه می‌شوند -->
                         </tbody>
                     </table></div></div>
-                    <div class="d-flex justify-content-between align-items-center">
+                    <div class="st-paging">
                         <button id="prevPageBtn" class="btn btn-secondary">صفحه قبل</button>
                         <span>صفحه فعلی: <span id="currentPage" class="fw-bold">1</span></span>
                         <span>تعداد کل رکوردها: <span id="countAllTable" class="fw-bold">0</span></span>
@@ -195,12 +167,8 @@
                         </span>
                         <button id="nextPageBtn" class="btn btn-secondary">صفحه بعد</button>
                     </div>
-                </div>
-
-            </div>
-        </div>
+        </section>
     </div>
-</div>
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="End" Runat="Server">
      <script type="text/javascript">

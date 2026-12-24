@@ -9,11 +9,11 @@
     <header class="f2-heading">
       <div class="f2-heading-title">
         <span class="f2-heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M17 4.2a4 4 0 0 1 0 7.6M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></svg></span>
-        <div><h1>مدیریت مشتریان</h1><p>جستجو، مشاهده و مدیریت اطلاعات مشتریان آتلیه</p></div>
+        <div><p class="st-crumb">مشتریان و پیگیری‌ها / مشتریان</p><h1>مدیریت مشتریان</h1><p>جستجو، مشاهده و مدیریت اطلاعات مشتریان آتلیه</p></div>
       </div>
       <div class="f2-heading-actions">
         <%-- Loyalty Club: safe navigation only; family list and old APIs unchanged --%>
-        <a class="f2-btn f2-btn-outline" href="LoyaltyMembers.aspx" data-lc-entry title="پرونده باشگاه مشتریان">✦ باشگاه مشتریان</a>
+        <a class="f2-btn f2-btn-outline" href="LoyaltyMembers.aspx" data-lc-entry title="پرونده باشگاه مشتریان"><span class="st-i st-i-gift" aria-hidden="true"></span> باشگاه مشتریان</a>
         <div id="familyV2ExportWrap" class="f2-export-wrap" hidden>
           <button type="button" id="familyV2ExportBtn" class="f2-btn f2-btn-outline" aria-haspopup="true" aria-expanded="false" data-help-target="fam-export"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 16v4h14v-4"/></svg> خروجی اکسل</button>
           <div id="familyV2ExportMenu" class="f2-export-menu" hidden>
@@ -27,7 +27,7 @@
     <section class="f2-filter" aria-label="فیلتر مشتریان">
       <div class="f2-filter-top">
         <div class="f2-filter-text"><span class="f2-filter-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16l-6.5 7.5V20l-3-1.7v-5.8z"/></svg></span><div><h2>فیلتر مشتریان</h2><p>مشخصات موردنظر رو انتخاب و فیلتر رو اعمال کن</p></div></div>
-        <button type="button" id="familyV2ExpandFilters" class="f2-btn f2-btn-plain" aria-expanded="false" aria-controls="familyV2Advanced" data-help-target="fam-more">فیلترهای بیشتر <span aria-hidden="true">⌄</span></button>
+        <button type="button" id="familyV2ExpandFilters" class="f2-btn f2-btn-plain" aria-expanded="false" aria-controls="familyV2Advanced" data-help-target="fam-more">فیلترهای بیشتر</button>
       </div>
       <div class="f2-searchrow">
         <div class="f2-field f2-grow"><label for="filterInput">جستجو</label><div class="f2-input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg><input type="search" id="filterInput" class="form-control" placeholder="عنوان مشتری، نام یا شماره همراه" autocomplete="off"  data-help-target="fam-search"/></div></div>

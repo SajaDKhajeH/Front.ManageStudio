@@ -14,7 +14,7 @@
 #siteSettingsApp h2 { font-size: 17px; font-weight: 800; }
 #siteSettingsApp h3 { font-size: 14px; font-weight: 750; margin: 16px 0 6px; }
 #siteSettingsApp svg { width: 19px; height: 19px; flex: none; }
-#siteSettingsApp :is(button, input, select, textarea, a):focus-visible { outline: 3px solid #87b0ff; outline-offset: 2px; }
+#siteSettingsApp :is(button, input, select, textarea, a):focus-visible { outline: 3px solid var(--st-primary-line); outline-offset: 2px; }
 #siteSettingsApp .ss-muted { color: var(--ss-muted); font-size: 12px; }
 #siteSettingsApp .ss-grow { flex: 1; min-width: 0; }
 #siteSettingsApp .ss-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
@@ -27,10 +27,10 @@
 #siteSettingsApp .ss-avatar svg { width: 30px; height: 30px; }
 #siteSettingsApp .ss-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
 #siteSettingsApp .ss-chip { display: inline-flex; align-items: center; background: var(--ss-soft); color: var(--ss-blue); border-radius: 7px; padding: 3px 9px; font-size: 11px; max-width: 100%; overflow-wrap: anywhere; }
-#siteSettingsApp .ss-chip.is-ok { color: var(--ss-ok); background: color-mix(in srgb, var(--ss-ok) 13%, transparent); }
-#siteSettingsApp .ss-chip.is-warn { color: var(--ss-warn); background: color-mix(in srgb, var(--ss-warn) 15%, transparent); }
-#siteSettingsApp .ss-bar { height: 8px; border-radius: 10px; background: color-mix(in srgb, var(--ss-blue) 12%, transparent); overflow: hidden; margin-top: 14px; }
-#siteSettingsApp .ss-bar span { display: block; height: 100%; background: var(--ss-ok); border-radius: 10px; transition: width .25s; }
+#siteSettingsApp .ss-chip.is-ok { color: var(--ss-ok); background: color-mix(in srgb, var(--st-success-fill) 13%, transparent); }
+#siteSettingsApp .ss-chip.is-warn { color: var(--ss-warn); background: color-mix(in srgb, var(--st-warning-fill) 15%, transparent); }
+#siteSettingsApp .ss-bar { height: 8px; border-radius: 10px; background: color-mix(in srgb, var(--st-primary-fill) 12%, transparent); overflow: hidden; margin-top: 14px; }
+#siteSettingsApp .ss-bar span { display: block; height: 100%; background: var(--st-success-fill); border-radius: 10px; transition: width .25s; }
 
 /* layout + side menu */
 #siteSettingsApp .ss-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 17px; align-items: start; }
@@ -40,9 +40,9 @@
 #siteSettingsApp .ss-navbtn[aria-current=page] { background: var(--ss-soft); color: var(--ss-blue); }
 #siteSettingsApp .ss-navtext { flex: 1; }
 #siteSettingsApp .ss-dot { width: 9px; height: 9px; border-radius: 50%; background: transparent; flex: none; }
-#siteSettingsApp .ss-dot.is-ok { background: var(--ss-ok); }
-#siteSettingsApp .ss-dot.is-warn { background: #e0a21a; }
-#siteSettingsApp .ss-dot.is-bad { background: var(--ss-bad); }
+#siteSettingsApp .ss-dot.is-ok { background: var(--st-success-fill); }
+#siteSettingsApp .ss-dot.is-warn { background: var(--st-warning-fill); }
+#siteSettingsApp .ss-dot.is-bad { background: var(--st-danger-fill); }
 #siteSettingsApp .ss-main { min-width: 0; }
 
 /* section head */
@@ -55,7 +55,7 @@
 /* buttons */
 #siteSettingsApp .ss-btn { border: 1px solid var(--ss-border); border-radius: 9px; background: var(--ss-surface); color: var(--ss-ink); padding: 8px 14px; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 40px; font: inherit; font-weight: 700; cursor: pointer; }
 #siteSettingsApp .ss-btn:hover { background: var(--ss-soft); }
-#siteSettingsApp .ss-btn.is-primary { background: var(--ss-blue); border-color: var(--ss-blue); color: var(--st-on-primary, #fff); }
+#siteSettingsApp .ss-btn.is-primary { background: var(--st-primary-fill); border-color: var(--ss-blue); color: var(--st-on-primary, #fff); }
 #siteSettingsApp .ss-btn.is-primary:hover { filter: brightness(.93); }
 #siteSettingsApp .ss-btn.is-ghost { color: var(--ss-blue); border-color: color-mix(in srgb, var(--ss-blue) 40%, var(--ss-border)); }
 #siteSettingsApp .ss-btn.is-light { background: var(--ss-soft); border-color: transparent; color: var(--ss-blue); }
@@ -70,8 +70,8 @@
 #siteSettingsApp .ss-guide-head { display: flex; align-items: center; gap: 8px; color: var(--ss-blue); margin-bottom: 4px; }
 #siteSettingsApp .ss-guide ol { padding-inline-start: 22px; display: grid; gap: 2px; }
 #siteSettingsApp .ss-need { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; border: 1px solid var(--ss-border); border-inline-start: 4px solid var(--ss-blue); border-radius: 12px; padding: 11px 14px; margin: 10px 0; background: var(--ss-surface); }
-#siteSettingsApp .ss-need.is-warn { border-inline-start-color: #e0a21a; background: color-mix(in srgb, #e0a21a 8%, var(--ss-surface)); }
-#siteSettingsApp .ss-need.is-danger { border-inline-start-color: var(--ss-bad); background: color-mix(in srgb, var(--ss-bad) 7%, var(--ss-surface)); }
+#siteSettingsApp .ss-need.is-warn { border-inline-start-color: var(--st-warning); background: color-mix(in srgb, #e0a21a 8%, var(--ss-surface)); }
+#siteSettingsApp .ss-need.is-danger { border-inline-start-color: var(--ss-bad); background: color-mix(in srgb, var(--st-danger-fill) 7%, var(--ss-surface)); }
 #siteSettingsApp .ss-need-body { flex: 1; min-width: 200px; }
 #siteSettingsApp .ss-need-body p { color: var(--ss-muted); font-size: 12px; }
 #siteSettingsApp .ss-need-actions { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -80,8 +80,8 @@
 /* checklist */
 #siteSettingsApp .ss-check { display: flex; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--ss-border); flex-wrap: wrap; }
 #siteSettingsApp .ss-check:last-child { border-bottom: 0; }
-#siteSettingsApp .ss-mark { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; background: color-mix(in srgb, var(--ss-bad) 14%, transparent); color: var(--ss-bad); }
-#siteSettingsApp .ss-check.is-done .ss-mark { background: color-mix(in srgb, var(--ss-ok) 14%, transparent); color: var(--ss-ok); }
+#siteSettingsApp .ss-mark { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; background: color-mix(in srgb, var(--st-danger-fill) 14%, transparent); color: var(--ss-bad); }
+#siteSettingsApp .ss-check.is-done .ss-mark { background: color-mix(in srgb, var(--st-success-fill) 14%, transparent); color: var(--ss-ok); }
 #siteSettingsApp .ss-check.is-warn .ss-mark { background: color-mix(in srgb, #e0a21a 18%, transparent); color: var(--ss-warn); }
 
 /* payment modes */
@@ -105,7 +105,7 @@
 
 /* sub blocks */
 #siteSettingsApp .ss-sub { border: 1px solid var(--ss-border); border-radius: 12px; padding: 14px; margin-top: 12px; }
-#siteSettingsApp .ss-sub.is-inner { background: color-mix(in srgb, var(--ss-blue) 4%, transparent); }
+#siteSettingsApp .ss-sub.is-inner { background: color-mix(in srgb, var(--st-primary-fill) 4%, transparent); }
 #siteSettingsApp .ss-sub h3:first-child { margin-top: 0; }
 #siteSettingsApp .ss-bankrow { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 #siteSettingsApp .ss-bankrow.is-editing { display: block; }
@@ -116,7 +116,7 @@
 #siteSettingsApp .ss-thumbs { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
 #siteSettingsApp .ss-thumb { position: relative; width: 96px; height: 96px; border: 1px solid var(--ss-border); border-radius: 10px; overflow: hidden; background: var(--ss-soft); }
 #siteSettingsApp .ss-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-#siteSettingsApp .ss-thumb button { position: absolute; top: 3px; inset-inline-start: 3px; min-width: 30px; min-height: 30px; border-radius: 50%; border: 0; background: var(--ss-bad); color: #fff; cursor: pointer; }
+#siteSettingsApp .ss-thumb button { position: absolute; top: 3px; inset-inline-start: 3px; min-width: 30px; min-height: 30px; border-radius: 50%; border: 0; background: var(--st-danger-fill); color: #fff; cursor: pointer; }
 
 /* form paths: strip of what a path asks, summary under a type's select, phone preview */
 #siteSettingsApp .ss-btn.is-small { min-height: 34px; padding: 5px 12px; font-size: 12px; }
@@ -146,7 +146,7 @@
 #siteSettingsApp .ss-phone { border: 8px solid var(--ss-ink); border-radius: 28px; padding: 18px 16px; min-height: 420px; max-width: 340px; width: 100%; justify-self: center; display: flex; flex-direction: column; background: var(--ss-surface); }
 #siteSettingsApp .ss-phone-top { font-size: 11px; color: var(--ss-muted); }
 #siteSettingsApp .ss-phone-bar { height: 5px; border-radius: 5px; background: var(--ss-soft); overflow: hidden; margin: 6px 0 14px; }
-#siteSettingsApp .ss-phone-bar span { display: block; height: 100%; background: var(--ss-blue); transition: width .2s; }
+#siteSettingsApp .ss-phone-bar span { display: block; height: 100%; background: var(--st-primary-fill); transition: width .2s; }
 #siteSettingsApp .ss-phone h4 { margin: 0; font-size: 17px; font-weight: 800; }
 #siteSettingsApp .ss-phone-help { color: var(--ss-muted); font-size: 12px; margin: 4px 0 0; }
 #siteSettingsApp .ss-phone-form { display: grid; gap: 10px; margin: 16px 0; }

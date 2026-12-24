@@ -466,7 +466,7 @@
             list.appendChild(row);
             var previewRow = document.createElement('div'); previewRow.className = 'ss-preview-row' + (index === 0 ? ' is-open' : '');
             var previewName = document.createElement('span'); previewName.textContent = sectionNames[key] + (index === 0 ? ' — باز' : ' — بسته');
-            var chevron = document.createElement('span'); chevron.className = 'ss-p-chevron'; chevron.textContent = index === 0 ? '⌃' : '⌄';
+            var chevron = document.createElement('span'); chevron.className = 'ss-p-chevron st-chevron'; chevron.setAttribute('aria-hidden', 'true');
             previewRow.appendChild(previewName); previewRow.appendChild(chevron); preview.appendChild(previewRow);
         });
         setSortLocked('ssSectionOrder', busy);

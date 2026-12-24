@@ -11,7 +11,7 @@
                     <span class="qsms-title-icon" aria-hidden="true">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="14" rx="3"/><path d="m5 8 7 5 7-5"/><path d="M8 2h8"/></svg>
                     </span>
-                    <div><h1>مدیریت صف پیامک</h1><p>مشاهده، جستجو و مدیریت پیامک‌های منتظر ارسال</p></div>
+                    <div><p class="st-crumb">پیامک و ارتباطات / صف پیامک</p><h1>مدیریت صف پیامک</h1><p>مشاهده، جستجو و مدیریت پیامک‌های منتظر ارسال</p></div>
                 </div>
                 <span class="qsms-head-chip"><span class="qsms-chip-dot"></span> صف ارسال</span>
             </header>
@@ -67,7 +67,7 @@
                     <span class="qsms-count-badge"><b id="qsmsHeaderCount">۰</b> پیامک</span>
                 </div>
                 <div class="qsms-selection-bar">
-                    <div class="qsms-selection-info"><span class="qsms-selection-icon" aria-hidden="true">✓</span><span><b id="qsmsSelectedCount">۰</b> پیامک انتخاب شده <small>انتخاب فقط از صفحه جاری</small></span></div>
+                    <div class="qsms-selection-info"><span class="qsms-selection-icon" aria-hidden="true"><span class="st-i st-i-check" aria-hidden="true"></span></span><span><b id="qsmsSelectedCount">۰</b> پیامک انتخاب شده <small>انتخاب فقط از صفحه جاری</small></span></div>
                     <button type="button" id="qsmsDeleteSelected" class="qsms-btn qsms-btn-danger" onclick="deleteAllNotificationSchedule()" disabled>
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5"/></svg> حذف پیامک‌های انتخاب‌شده
                     </button>

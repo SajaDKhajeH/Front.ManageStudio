@@ -1,18 +1,18 @@
 ﻿.user-label {
     font-size: 1.3rem; /* اندازه فونت بهتر */
     font-weight: bold; /* ضخیم‌تر کردن فونت */
-    color: #4c4c6d; /* رنگ خاکستری زیبا */
+    color: var(--st-ink-2); /* رنگ خاکستری زیبا */
     text-transform: capitalize; /* نمایش حرف اول به صورت بزرگ */
     display: flex; /* نمایش آیکون و متن به صورت خطی */
     align-items: center; /* تراز کردن به صورت عمودی */
     white-space: nowrap; /* جلوگیری از شکستن به خط بعدی */
-    color: #f44336; /* رنگ خاکستری روشن */
+    color: var(--st-danger); /* رنگ خاکستری روشن */
 }
 
 .remove-family-btn {
     background-color: transparent;
     border: none;
-    color: #e74c3c;
+    color: var(--st-danger);
     font-size: 1rem;
     margin-left: 5px;
     cursor: pointer;
@@ -23,7 +23,7 @@
 }
 
     .remove-family-btn:hover {
-        color: #c0392b; /* تغییر رنگ هنگام هاور */
+        color: var(--st-danger); /* تغییر رنگ هنگام هاور */
     }
 /* استایل برای موبایل */
 @media (max-width: 600px) {
@@ -42,7 +42,7 @@
     max-width: 400px;
     margin: auto;
     position: relative;
-    border: 2px solid #ccc; /* رنگ سبز ملایم */
+    border: 2px solid var(--st-border-strong); /* رنگ سبز ملایم */
     border-radius: 10px; /* گوشه‌های گرد */
     padding: 5px; /* فضای داخلی برای محتوا */
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* سایه ملایم */
@@ -50,17 +50,17 @@
 }
 
     .family-selector-container:hover {
-        border-color: #2ecc71; /* رنگ سبز روشن */
+        border-color: var(--st-success); /* رنگ سبز روشن */
         box-shadow: 0 6px 10px rgba(0, 0, 0, 0.15); /* سایه عمیق‌تر */
         transform: translateY(-2px); /* افکت حرکت کوچک به بالا */
     }
 
 .family-display {
     flex: 1;
-    border: 1px solid #ccc;
+    border: 1px solid var(--st-border-strong);
     padding: 10px;
     border-radius: 5px;
-    background-color: #f9f9f9;
+    background-color: var(--st-surface-soft);
     cursor: text;
     text-align: right;
     font-size: 14px;
@@ -74,14 +74,14 @@
     margin-right: 10px;
     padding: 10px 15px;
     border: none;
-    background-color: #007bff;
+    background-color: var(--st-primary-fill);
     color: white;
     border-radius: 5px;
     cursor: pointer;
 }
 
     .select-button:hover {
-        background-color: #0056b3;
+        background-color: var(--st-primary-fill-hover);
     }
 
 /* Popup */
@@ -92,8 +92,8 @@
     width: 400px;
     max-height: 300px;
     overflow-y: auto;
-    border: 1px solid #ccc;
-    background-color: white;
+    border: 1px solid var(--st-border-strong);
+    background-color: var(--st-surface);
     border-radius: 5px;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
     z-index: 1000;
@@ -104,13 +104,13 @@
     /* Search Field */
     .popup-box-family .search-container {
         padding: 10px;
-        border-bottom: 1px solid #ccc;
+        border-bottom: 1px solid var(--st-border-strong);
     }
 
         .popup-box-family .search-container input {
             width: 100%;
             padding: 8px;
-            border: 1px solid #ccc;
+            border: 1px solid var(--st-border-strong);
             border-radius: 5px;
         }
 
@@ -123,12 +123,12 @@
 
         .popup-box-family .family-list li {
             padding: 10px;
-            border-bottom: 1px solid #f1f1f1;
+            border-bottom: 1px solid var(--st-border-soft);
             cursor: pointer;
         }
 
             .popup-box-family .family-list li:hover {
-                background-color: #f1f1f1;
+                background-color: var(--st-surface-2);
             }
 
 /* تگ‌های مشتری */
@@ -200,10 +200,10 @@
     justify-content: center;
     padding: 10px 16px;
     margin: 6px;
-    border: 1px dashed #007bff;
+    border: 1px dashed var(--st-primary);
     border-radius: 8px;
-    background: #f0f7ff;
-    color: #007bff;
+    background: var(--st-primary-soft);
+    color: var(--st-primary);
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
@@ -211,9 +211,9 @@
 }
 
     .new-family-add-btn:hover {
-        background: #dbeafe;
-        border-color: #2563eb;
-        color: #2563eb;
+        background: var(--st-primary-soft);
+        border-color: var(--st-primary);
+        color: var(--st-primary);
     }
 
     .new-family-add-btn i {
@@ -227,8 +227,8 @@
     left: 0;
     width: 340px;
     max-width: calc(100vw - 32px);
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
+    background: var(--st-surface);
+    border: 1px solid var(--st-border);
     border-radius: 12px;
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
     z-index: 2000;
@@ -253,21 +253,21 @@
     align-items: center;
     justify-content: space-between;
     padding: 12px 16px;
-    border-bottom: 1px solid #f1f5f9;
-    background: #f8fafc;
+    border-bottom: 1px solid var(--st-border-soft);
+    background: var(--st-surface-soft);
 }
 
 .add-new-family-title {
     font-weight: 700;
     font-size: 14px;
-    color: #1e293b;
+    color: var(--st-ink);
 }
 
 .add-new-family-close {
     background: none;
     border: none;
     font-size: 16px;
-    color: #94a3b8;
+    color: var(--st-muted);
     cursor: pointer;
     padding: 2px 6px;
     border-radius: 4px;
@@ -275,8 +275,8 @@
 }
 
     .add-new-family-close:hover {
-        background: #fee2e2;
-        color: #ef4444;
+        background: var(--st-danger-soft);
+        color: var(--st-danger);
     }
 
 .add-new-family-body {
@@ -289,7 +289,7 @@
     gap: 6px;
     font-size: 12px;
     font-weight: 600;
-    color: #64748b;
+    color: var(--st-ink-2);
     margin-bottom: 4px;
     margin-top: 12px;
 }
@@ -307,11 +307,11 @@
 .new-family-input {
     width: 100%;
     padding: 10px 12px;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--st-border);
     border-radius: 8px;
     font-size: 14px;
-    color: #1e293b;
-    background: #f8fafc;
+    color: var(--st-ink);
+    background: var(--st-surface-soft);
     outline: none;
     transition: border-color 0.2s, box-shadow 0.2s;
     direction: rtl;
@@ -319,12 +319,12 @@
 }
 
     .new-family-input:focus {
-        border-color: #3b82f6;
-        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        border-color: var(--st-primary);
+        box-shadow: 0 0 0 3px var(--st-ring);
     }
 
     .new-family-input::placeholder {
-        color: #94a3b8;
+        color: var(--st-muted);
     }
 
 .new-family-input--small {
@@ -333,7 +333,7 @@
 
 .add-new-family-footer {
     padding: 12px 16px;
-    border-top: 1px solid #f1f5f9;
+    border-top: 1px solid var(--st-border-soft);
 }
 
 .btn-add-new-family {
@@ -345,7 +345,7 @@
     padding: 10px;
     border: none;
     border-radius: 8px;
-    background: #2563eb;
+    background: var(--st-primary-fill);
     color: #fff;
     font-size: 14px;
     font-weight: 600;
@@ -354,11 +354,11 @@
 }
 
     .btn-add-new-family:hover {
-        background: #1d4ed8;
+        background: var(--st-primary-fill-hover);
     }
 
     .btn-add-new-family:active {
-        background: #1e40af;
+        background: var(--st-primary-fill-hover);
     }
 
 /* ──────────── ریسپانسیو ──────────── */
@@ -382,8 +382,8 @@
    ══════════════════════════════════════════════════════════ */
 
 .inline-add-family {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
+    background: var(--st-surface);
+    border: 1px solid var(--st-border);
     border-radius: 12px;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
     overflow: hidden;
@@ -409,7 +409,7 @@
 
 /* ──────────── Header ──────────── */
 .add-new-family-header {
-    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    background: linear-gradient(135deg, var(--st-primary-fill) 0%, var(--st-primary-fill) 100%);
     color: #ffffff;
     padding: 12px 16px;
     display: flex;
@@ -453,7 +453,7 @@
     gap: 6px;
     font-size: 13px;
     font-weight: 500;
-    color: #475569;
+    color: var(--st-ink-2);
     margin-bottom: 6px;
     margin-top: 12px;
 }
@@ -463,14 +463,14 @@
     }
 
     .new-family-label i {
-        color: #94a3b8;
+        color: var(--st-muted);
         font-size: 14px;
     }
 
 .new-family-input {
     width: 100%;
     padding: 10px 12px;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--st-border);
     border-radius: 8px;
     font-size: 14px;
     transition: all 0.2s;
@@ -480,8 +480,8 @@
 
     .new-family-input:focus {
         outline: none;
-        border-color: #3b82f6;
-        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        border-color: var(--st-primary);
+        box-shadow: 0 0 0 3px var(--st-ring);
     }
 
 .new-family-input--small {
@@ -491,14 +491,14 @@
 /* ──────────── Footer ──────────── */
 .add-new-family-footer {
     padding: 12px 16px;
-    background: #f8fafc;
-    border-top: 1px solid #e2e8f0;
+    background: var(--st-surface-soft);
+    border-top: 1px solid var(--st-border);
     display: flex;
     justify-content: flex-end;
 }
 
 .btn-add-new-family {
-    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    background: linear-gradient(135deg, var(--st-success-fill) 0%, var(--st-success-fill) 100%);
     color: #ffffff;
     border: none;
     padding: 10px 20px;
@@ -809,7 +809,7 @@
 .family-selector-container:focus-within {
     transform: none;
     border-color: var(--bs-primary, #009ef7);
-    box-shadow: 0 0 0 3px rgba(0, 158, 247, 0.09);
+    box-shadow: 0 0 0 3px var(--st-ring);
 }
 
 .family-search-row {
@@ -848,7 +848,7 @@
 .family-search-row > .family-display:focus {
     border-color: var(--bs-primary, #009ef7);
     background: var(--bs-body-bg, #fff);
-    box-shadow: 0 0 0 2px rgba(0, 158, 247, 0.08);
+    box-shadow: 0 0 0 2px var(--st-ring);
 }
 
 .family-search-row > .form-control::placeholder {
@@ -950,7 +950,7 @@
     max-width: 480px;
 }
 .inline-add-family--accordion .add-new-family-footer {
-    border-top: 1px solid #e2e8f0;
+    border-top: 1px solid var(--st-border);
 }
 
 @media (max-width: 575.98px) {

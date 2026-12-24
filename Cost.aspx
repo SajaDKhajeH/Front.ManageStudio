@@ -12,7 +12,7 @@
             <header class="f2-heading">
               <div class="f2-heading-title">
                 <span class="f2-heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="7" width="18" height="14" rx="3"/><path d="M8 7V4a4 4 0 0 1 8 0v3M3 12h18"/></svg></span>
-                <div><h1>مدیریت هزینه‌ها</h1><p>ثبت، پیگیری و گزارش هزینه‌های آتلیه</p></div>
+                <div><p class="st-crumb">مالی و حسابداری / هزینه‌ها</p><h1>مدیریت هزینه‌ها</h1><p>ثبت، پیگیری و گزارش هزینه‌های آتلیه</p></div>
               </div>
               <div class="f2-heading-actions">
                 <div class="f2-export-wrap" id="costV3ExportWrap" hidden>
@@ -32,7 +32,7 @@
             <section class="f2-filter" aria-label="فیلتر هزینه‌ها">
               <div class="f2-filter-top">
                 <div class="f2-filter-text"><span class="f2-filter-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h16l-6.5 7.5V20l-3-2v-5.5z"/></svg></span><div><h2>فیلتر هزینه‌ها</h2><p>شرایط دلخواه را مشخص و سپس اعمال کنید</p></div></div>
-                <button id="costV3ExpandFilters" type="button" class="f2-btn f2-btn-plain" aria-controls="costV3Advanced" aria-expanded="false">فیلترهای بیشتر <span aria-hidden="true">⌄</span></button>
+                <button id="costV3ExpandFilters" type="button" class="f2-btn f2-btn-plain" aria-controls="costV3Advanced" aria-expanded="false">فیلترهای بیشتر</button>
               </div>
               <div class="f2-searchrow">
                 <div class="f2-field f2-grow"><label for="filterInput">جستجو</label><div class="f2-input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg><input type="search" id="filterInput" class="form-control" placeholder="هزینه، نام شخص یا شماره پیگیری" autocomplete="off" enterkeyhint="search"  data-help-target="cost-search"/></div></div>

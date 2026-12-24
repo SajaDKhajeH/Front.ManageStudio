@@ -1,57 +1,57 @@
 ﻿/* Studio Finance V3: per-entity financial status. Scoped to .st-fin-* and the new containers only. */
-:root{--fin-primary:#4659d8;--fin-soft:#f0f3ff;--fin-ink:#182843;--fin-muted:#6b7a91;--fin-line:#e2e9f2;--fin-bg:#f6f8fc;--fin-debt:#c63838;--fin-ok:#0f7a59;--fin-warn:#8a5a06}
+:root{--fin-primary:var(--st-primary);--fin-soft:var(--st-primary-soft);--fin-ink:var(--st-ink);--fin-muted:var(--st-muted);--fin-line:var(--st-border);--fin-bg:var(--st-surface-soft);--fin-debt:var(--st-danger);--fin-ok:var(--st-success);--fin-warn:var(--st-warning)}
 
 /* tones */
 .st-fin-debt{color:var(--fin-debt)!important}.st-fin-ok{color:var(--fin-ok)!important}.st-fin-credit{color:var(--fin-primary)!important}.st-fin-muted{color:var(--fin-ink)!important}
 .st-fin-chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:3px 9px;font-size:10.5px;font-weight:700;line-height:1.6;white-space:nowrap}
-.st-fin-chip-ok{background:#e7f6ef;color:#0f7a59}.st-fin-chip-part{background:#fff3dc;color:#8a5a06}.st-fin-chip-debt{background:#fde7ea;color:#b4233a}
-.st-fin-chip-credit{background:#eef1ff;color:#4659d8}.st-fin-chip-muted{background:#eef1f5;color:#5d6d86}.st-fin-chip-okfill{background:#14956f;color:#fff}
+.st-fin-chip-ok{background:var(--st-success-soft);color:var(--st-success)}.st-fin-chip-part{background:var(--st-warning-soft);color:var(--st-warning)}.st-fin-chip-debt{background:var(--st-danger-soft);color:var(--st-danger)}
+.st-fin-chip-credit{background:var(--st-primary-soft);color:var(--st-primary)}.st-fin-chip-muted{background:var(--st-surface-2);color:var(--st-ink-2)}.st-fin-chip-okfill{background:var(--st-success-fill);color:#fff}
 
 /* states */
 .st-fin-state{border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.8}
-.st-fin-state-loading{background:#f6f8fc;color:var(--fin-muted)}
-.st-fin-state-error{background:#fff6f6;border:1px solid #f6d6d6;color:#9a2f2f}
+.st-fin-state-loading{background:var(--st-surface-soft);color:var(--fin-muted)}
+.st-fin-state-error{background:var(--st-surface-soft);border:1px solid var(--st-danger-line);color:var(--st-danger)}
 .st-fin-empty{color:var(--fin-muted);font-size:12px;padding:8px 0}
 
 /* payment modal strip */
 #m_SetPaidPrice .st-fin-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:0 0 12px}
 #m_SetPaidPrice .st-fin-strip>.st-fin-state{grid-column:1/-1}
-#m_SetPaidPrice .st-fin-cell{background:#fff;border:1px solid var(--fin-line);border-radius:12px;padding:9px 11px;min-width:0}
+#m_SetPaidPrice .st-fin-cell{background:var(--st-surface);border:1px solid var(--fin-line);border-radius:12px;padding:9px 11px;min-width:0}
 #m_SetPaidPrice .st-fin-cell small{display:block;font-size:10.5px;font-weight:700;color:var(--fin-muted)}
 #m_SetPaidPrice .st-fin-cell strong{display:block;font-size:14px;font-weight:800;margin-top:3px;overflow-wrap:anywhere}
 #m_SetPaidPrice .st-fin-cell span{display:block;font-size:10.5px;color:var(--fin-muted);margin-top:2px}
-#m_SetPaidPrice .st-fin-babat{border-color:#c9d2f6}
+#m_SetPaidPrice .st-fin-babat{border-color:var(--st-primary-line)}
 
 /* notes, table, options */
 .st-fin-note{display:flex;gap:10px;align-items:flex-start;border-radius:10px;padding:11px 12px;font-size:12px;line-height:1.9;margin-top:10px}
 .st-fin-note small{display:block;color:inherit;opacity:.85}
-.st-fin-note-ok{background:#eef9f4;border:1px solid #cdeedd;color:#14563f}
-.st-fin-note-info{background:#f6f8ff;border:1px solid #c9d2f6;color:#2f3f8f}
+.st-fin-note-ok{background:var(--st-success-soft);border:1px solid var(--st-success-line);color:var(--st-success)}
+.st-fin-note-info{background:var(--st-surface-soft);border:1px solid var(--st-primary-line);color:var(--st-primary)}
 .st-fin-table-wrap{overflow-x:auto;border:1px solid var(--fin-line);border-radius:10px}
 .st-fin-table{width:100%;border-collapse:collapse;font-size:12px;min-width:460px}
-.st-fin-table th{background:#f0f4fa;color:#66758e;font-weight:700;font-size:11px;padding:9px 10px;text-align:right;white-space:nowrap}
-.st-fin-table td{padding:9px 10px;border-top:1px solid #eef2f7;color:var(--fin-ink);vertical-align:middle}
-.st-fin-table tr.is-void td{color:#8a97ab;text-decoration:line-through}
-.st-fin-table .st-fin-tr-soft td{background:#fafbfe}
+.st-fin-table th{background:var(--st-surface-2);color:var(--st-muted);font-weight:700;font-size:11px;padding:9px 10px;text-align:right;white-space:nowrap}
+.st-fin-table td{padding:9px 10px;border-top:1px solid var(--st-border-soft);color:var(--fin-ink);vertical-align:middle}
+.st-fin-table tr.is-void td{color:var(--st-muted);text-decoration:line-through}
+.st-fin-table .st-fin-tr-soft td{background:var(--st-surface-soft)}
 .st-fin-take{font-weight:800;color:var(--fin-primary)!important}
 .st-fin-sub{display:block;font-size:10.5px;color:var(--fin-muted)}
 .st-fin-hint{font-size:11px;color:var(--fin-muted);margin-top:8px}
-.st-fin-creditbox{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;border:1px solid #c9d2f6;background:#f6f8ff;border-radius:10px;padding:10px 12px;font-size:12px}
+.st-fin-creditbox{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;border:1px solid var(--st-primary-line);background:var(--st-surface-soft);border-radius:10px;padding:10px 12px;font-size:12px}
 .st-fin-creditbox b{display:block;font-weight:800}.st-fin-creditbox small{display:block;font-size:11px;color:var(--fin-muted);margin-top:2px}
 .st-fin-actions{display:flex;gap:8px;flex-wrap:wrap}
-.st-fin-btn{min-height:38px;padding:0 14px;border-radius:9px;border:1px solid #e7edff;background:#f1f5ff;color:var(--fin-primary);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
-.st-fin-btn:hover{background:#e6ebff}.st-fin-btn:disabled{opacity:.55;cursor:not-allowed}
-.st-fin-btn-primary{background:var(--fin-primary);border-color:var(--fin-primary);color:#fff}.st-fin-btn-primary:hover{background:#3548c7}
-.st-fin-excess{margin-top:12px;border:1px solid #f1d39b;background:#fff8ea;border-radius:10px;padding:12px}
+.st-fin-btn{min-height:38px;padding:0 14px;border-radius:9px;border:1px solid var(--st-primary-line);background:var(--st-primary-soft);color:var(--fin-primary);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.st-fin-btn:hover{background:var(--st-primary-soft)}.st-fin-btn:disabled{opacity:.55;cursor:not-allowed}
+.st-fin-btn-primary{background:var(--st-primary-fill);border-color:var(--fin-primary);color:#fff}.st-fin-btn-primary:hover{background:var(--st-primary-fill-hover)}
+.st-fin-excess{margin-top:12px;border:1px solid var(--st-warning-line);background:var(--st-warning-soft);border-radius:10px;padding:12px}
 .st-fin-excess>b{display:block;font-size:12px;font-weight:800;color:var(--fin-warn)}
-.st-fin-excess>small{display:block;font-size:11.5px;color:#7a5a20;margin-top:3px;line-height:1.8}
-.st-fin-opt,.st-fin-credit-row{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;border:1px solid #dbe2ed;background:#fff;border-radius:10px;padding:10px 12px;margin-top:8px;cursor:pointer;font:inherit;text-align:right;color:var(--fin-ink)}
-.st-fin-opt.is-on,.st-fin-credit-row.is-on{border-color:var(--fin-primary);background:#f6f8ff}
+.st-fin-excess>small{display:block;font-size:11.5px;color:var(--st-warning);margin-top:3px;line-height:1.8}
+.st-fin-opt,.st-fin-credit-row{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;border:1px solid var(--st-border);background:var(--st-surface);border-radius:10px;padding:10px 12px;margin-top:8px;cursor:pointer;font:inherit;text-align:right;color:var(--fin-ink)}
+.st-fin-opt.is-on,.st-fin-credit-row.is-on{border-color:var(--fin-primary);background:var(--st-surface-soft)}
 .st-fin-opt:focus-visible,.st-fin-credit-row:focus-visible{outline:3px solid rgba(70,89,216,.25);outline-offset:2px}
-.st-fin-radio{width:16px;height:16px;border-radius:50%;border:2px solid #b8c3d6;flex:none;box-sizing:border-box}
+.st-fin-radio{width:16px;height:16px;border-radius:50%;border:2px solid var(--st-border-strong);flex:none;box-sizing:border-box}
 .st-fin-opt.is-on .st-fin-radio{border:5px solid var(--fin-primary)}
-.st-fin-check{width:18px;height:18px;border-radius:5px;border:2px solid #b8c3d6;flex:none;box-sizing:border-box}
-.st-fin-credit-row.is-on .st-fin-check{background:var(--fin-primary);border-color:var(--fin-primary);box-shadow:inset 0 0 0 3px #fff}
+.st-fin-check{width:18px;height:18px;border-radius:5px;border:2px solid var(--st-border-strong);flex:none;box-sizing:border-box}
+.st-fin-credit-row.is-on .st-fin-check{background:var(--st-primary-fill);border-color:var(--fin-primary);box-shadow:inset 0 0 0 3px #fff}
 .st-fin-opt-text{flex:1;min-width:0}.st-fin-opt-text b{display:block;font-size:12px;font-weight:800}.st-fin-opt-text small{display:block;font-size:11px;color:var(--fin-muted)}
 .st-fin-credit-row strong{font-size:13px;font-weight:800}
 .st-fin-sum{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;background:var(--fin-bg);border-radius:10px;padding:10px 12px;font-size:12px}
@@ -61,29 +61,29 @@
 .st-fin-kpis{display:grid;gap:8px}
 .st-fin-kpis-3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .st-fin-kpis-5{grid-template-columns:repeat(5,minmax(0,1fr))}
-.st-fin-kpi{background:#f6f8fc;border:1px solid var(--fin-line);border-radius:10px;padding:10px 12px;min-width:0}
+.st-fin-kpi{background:var(--st-surface-soft);border:1px solid var(--fin-line);border-radius:10px;padding:10px 12px;min-width:0}
 .st-fin-kpi small{display:block;font-size:10.5px;color:var(--fin-muted)}
 .st-fin-kpi strong{display:block;font-size:15px;font-weight:800;margin-top:3px;color:var(--fin-ink);overflow-wrap:anywhere}
-.st-fin-kpi-ok{background:#eef9f4;border-color:#d4efe2}.st-fin-kpi-ok strong{color:var(--fin-ok)}
-.st-fin-kpi-debt{background:#fdeeee;border-color:#f6d6d6}.st-fin-kpi-debt strong{color:var(--fin-debt)}
-.st-fin-kpi-credit{background:#f6f8ff;border-color:#d6ddfa}.st-fin-kpi-credit strong{color:var(--fin-primary)}
+.st-fin-kpi-ok{background:var(--st-success-soft);border-color:var(--st-success-line)}.st-fin-kpi-ok strong{color:var(--fin-ok)}
+.st-fin-kpi-debt{background:var(--st-danger-soft);border-color:var(--st-danger-line)}.st-fin-kpi-debt strong{color:var(--fin-debt)}
+.st-fin-kpi-credit{background:var(--st-surface-soft);border-color:var(--st-primary-line)}.st-fin-kpi-credit strong{color:var(--fin-primary)}
 .st-fin-list{margin-top:12px}.st-fin-list-title{font-size:12px;font-weight:800;margin-bottom:4px}
-.st-fin-row{display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:8px 0;border-bottom:1px solid #eef2f7}
-.st-fin-row.is-void{color:#8a97ab;text-decoration:line-through}
+.st-fin-row{display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:8px 0;border-bottom:1px solid var(--st-border-soft)}
+.st-fin-row.is-void{color:var(--st-muted);text-decoration:line-through}
 .st-fin-h3{font-size:14px;font-weight:800;margin:18px 0 10px;color:var(--fin-ink)}
 
 /* invoice modal sections reuse .invoice-v2-panel; project summary */
-#kt_modal_add_factor #stFinInvoiceStatus,#kt_modal_add_factor #stFinInvoiceCredit{border-color:#c9d2f6}
+#kt_modal_add_factor #stFinInvoiceStatus,#kt_modal_add_factor #stFinInvoiceCredit{border-color:var(--st-primary-line)}
 #stFinProjectSummary{display:grid;gap:10px}
 #stFinProjectSummary .st-fin-creditbox{margin-top:0}
 
 /* kanban card: project status + muted customer line */
-.studio-pm-v2 .pmv2-finance.prepay{color:#4659d8}
-.studio-pm-v2 .pmv2-finance-customer{display:flex;justify-content:space-between;gap:6px;font-size:10.5px;color:#7d8aa0;margin-top:4px}
+.studio-pm-v2 .pmv2-finance.prepay{color:var(--st-primary)}
+.studio-pm-v2 .pmv2-finance-customer{display:flex;justify-content:space-between;gap:6px;font-size:10.5px;color:var(--st-muted);margin-top:4px}
 
 /* project page payments: allocation + void */
 .payment-list .st-fin-alloc{display:block;font-size:11px;color:var(--fin-muted)}
-.payment-list li.is-void .fw-bold{text-decoration:line-through;color:#8a97ab}
+.payment-list li.is-void .fw-bold{text-decoration:line-through;color:var(--st-muted)}
 
 /* customer modal */
 #stFinCustomerModal .modal-dialog{max-width:1040px}
@@ -91,10 +91,10 @@
 #stFinCustomerModal .modal-header{padding:15px 18px;border-bottom:1px solid var(--fin-line);gap:10px;flex-wrap:wrap}
 #stFinCustomerModal .modal-title{font-size:17px;font-weight:800;margin:0}
 #stFinCustomerModal .modal-body{background:var(--fin-bg);padding:14px}
-#stFinCustomerModal .st-fin-refund{background:#fff;border:1px solid #c9d2f6;border-radius:14px;padding:14px;margin-bottom:12px}
+#stFinCustomerModal .st-fin-refund{background:var(--st-surface);border:1px solid var(--st-primary-line);border-radius:14px;padding:14px;margin-bottom:12px}
 #stFinCustomerModal .st-fin-refund-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-#stFinCustomerModal .st-fin-refund label{display:block;font-size:12px;font-weight:700;color:#3d4e68;margin-bottom:5px}
-#stFinCustomerModal .st-fin-refund .form-control,#stFinCustomerModal .st-fin-refund .form-select{height:44px;border:1px solid #d9e1ec;border-radius:10px;font-size:14px}
+#stFinCustomerModal .st-fin-refund label{display:block;font-size:12px;font-weight:700;color:var(--st-ink-2);margin-bottom:5px}
+#stFinCustomerModal .st-fin-refund .form-control,#stFinCustomerModal .st-fin-refund .form-select{height:44px;border:1px solid var(--st-border);border-radius:10px;font-size:14px}
 #stFinCustomerModal .st-fin-refund-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
 
 @media (max-width:767.98px){
@@ -105,7 +105,7 @@
   .st-fin-refund .form-control{font-size:16px}
 }
 /* customer list: finance action */
-#studioFamilyV2 .f2-finance{background:#eaf9f2;color:#15805f;border-color:#d8f0e5}
-.st-fin-chip-split{background:#fff4dd;color:#9a6200}
-.payment-list li.is-split{background:#fffaf0;border-inline-start:3px solid #e0a02b;padding-inline-start:10px}
-.payment-list .st-fin-split{display:block;font-size:11px;color:#7a5a1d;line-height:1.9}
+#studioFamilyV2 .f2-finance{background:var(--st-success-soft);color:var(--st-success);border-color:var(--st-border)}
+.st-fin-chip-split{background:var(--st-warning-soft);color:var(--st-warning)}
+.payment-list li.is-split{background:var(--st-warning-soft);border-inline-start:3px solid var(--st-warning);padding-inline-start:10px}
+.payment-list .st-fin-split{display:block;font-size:11px;color:var(--st-warning);line-height:1.9}

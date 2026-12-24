@@ -12,7 +12,7 @@
       <header class="f2-heading">
         <div class="f2-heading-title">
           <span class="f2-heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.8" y="5" width="18.4" height="14" rx="3"/><path d="M3 9h18M7 15h4"/></svg></span>
-          <div><h1>مدیریت پرداختی‌ها</h1><p>دریافت‌ها از مشتریان و وجه‌های عودت‌داده‌شده به آن‌ها</p></div>
+          <div><p class="st-crumb">مالی و حسابداری / پرداختی‌ها</p><h1>مدیریت پرداختی‌ها</h1><p>دریافت‌ها از مشتریان و وجه‌های عودت‌داده‌شده به آن‌ها</p></div>
         </div>
         <div class="f2-heading-actions">
           <div id="paidsV3ExportWrap" class="f2-export-wrap" hidden>
@@ -27,7 +27,7 @@
       <section class="f2-filter" aria-label="فیلتر پرداختی‌ها">
         <div class="f2-filter-top">
           <div class="f2-filter-text"><span class="f2-filter-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h16l-6.5 7.5V20l-3-1.7v-5.8z"/></svg></span><div><h2>فیلتر پرداختی‌ها</h2><p>شرایط موردنظر را انتخاب کرده و فیلتر را اعمال کنید</p></div></div>
-          <button type="button" class="f2-btn f2-btn-plain" id="paidsV3ExpandFilters" aria-expanded="false" aria-controls="paidsV3Advanced" data-help-target="paids-more">فیلترهای بیشتر <span aria-hidden="true">⌄</span></button>
+          <button type="button" class="f2-btn f2-btn-plain" id="paidsV3ExpandFilters" aria-expanded="false" aria-controls="paidsV3Advanced" data-help-target="paids-more">فیلترهای بیشتر</button>
         </div>
         <div class="f2-searchrow">
           <div class="f2-field pay-kind-field"><label for="filter_PaymentKind">نوع تراکنش</label><select id="filter_PaymentKind" class="form-select" data-help-target="paids-kind"><option value="All" selected>همه</option><option value="Received">دریافت از مشتری</option><option value="Refund">عودت وجه به مشتری</option></select></div>

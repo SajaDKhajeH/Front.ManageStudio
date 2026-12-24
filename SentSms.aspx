@@ -13,6 +13,7 @@
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v14H4z"/><path d="m4 7 8 6 8-6"/><path d="M17 3v5"/></svg>
                     </div>
                     <div>
+                        <p class="st-crumb">پیامک و ارتباطات / پیامک‌های ارسالی</p>
                         <h1>پیامک‌های ارسالی</h1>
                         <p>جستجو و بررسی وضعیت ارسال پیامک‌های مشتریان</p>
                     </div>
@@ -30,7 +31,7 @@
                         <div><h2 id="ssFilterTitle">فیلتر پیامک‌ها</h2><p>برای مشاهده پیامک‌ها، شرایط موردنظر را انتخاب و اعمال کنید</p></div>
                     </div>
                     <button type="button" id="ssToggleFilters" class="ss-filter-toggle" aria-expanded="false" aria-controls="ssFilterFields">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9l6 6 6-6"/></svg> نمایش فیلترها
+                        بستن فیلترها
                     </button>
                 </div>
 

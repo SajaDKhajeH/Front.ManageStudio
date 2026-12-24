@@ -4,13 +4,13 @@
 
     <main class="sct-root sct-page" id="sctEditorRoot" dir="rtl" aria-labelledby="sctEditorTitle">
         <div class="sct-head">
-            <div>
-                <div class="sct-crumb">تنظیمات <span>/</span> قالب‌های قرارداد</div>
+            <div class="st-header-title"><span class="st-header-icon" aria-hidden="true"><span class="st-i st-i-file" aria-hidden="true"></span></span><div>
+                <div class="sct-crumb">تنظیمات / قالب‌های قرارداد</div>
                 <h1 id="sctEditorTitle">قالب قرارداد جدید</h1>
                 <p class="sct-muted">قرارداد Word خودتان را یک بار معرفی کنید؛ از این به بعد روی هر پروژه با یک کلیک، فایل Word قرارداد پرشده را دانلود می‌کنید.</p>
-            </div>
+            </div></div>
             <div class="sct-head-actions">
-                <button type="button" class="sct-btn" data-help-open="all"><span aria-hidden="true">؟</span> راهنمای کامل</button>
+                <button type="button" class="sct-btn" data-help-open="all"><span class="st-i st-i-help" aria-hidden="true"></span> راهنمای کامل</button>
                 <a class="sct-btn" href="Settings.aspx#ssContracts">بازگشت به فهرست</a>
             </div>
         </div>

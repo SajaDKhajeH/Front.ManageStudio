@@ -13,14 +13,16 @@
         <!-- PAGE HEADER -->
         <div class="page-header">
             <div class="page-title">
-                <div class="page-title-icon"><i class="fas fa-camera"></i></div>
+                <div class="page-title-icon"><span class="st-i st-i-calendar" aria-hidden="true"></span></div>
                 <div>
+                    <p class="st-crumb">نوبت‌دهی و سالن‌ها / تقویم نوبت‌ها</p>
                     <h1>مدیریت نوبت‌دهی</h1>
+                    <p>برنامه سالن‌ها را ببینید، نوبت ثبت کنید و زمان‌های خالی را پیدا کنید.</p>
                 </div>
             </div>
             <div class="header-actions">
                 <%-- Loyalty Club: shortcut only, does not mutate booking logic --%>
-                <a class="btn btn-ghost" href="LoyaltyDashboard.aspx" data-lc-entry title="باشگاه مشتریان">✦ باشگاه مشتریان</a>
+                <a class="btn btn-ghost" href="LoyaltyDashboard.aspx" data-lc-entry title="باشگاه مشتریان"><span class="st-i st-i-gift" aria-hidden="true"></span> باشگاه مشتریان</a>
                 <button class="btn btn-ghost" onclick="openWorkHoursModal()" data-help-target="dash-workhours">
                     <i class="far fa-clock"></i>
                     تنظیم ساعات کاری
@@ -2070,8 +2072,8 @@
 
 
         th {
-            background: #f0f0f0;
-            border: 1px solid #ccc;
+            background: var(--st-surface-2);
+            border: 1px solid var(--st-border-strong);
             padding: 8px;
             font-family: Tahoma, Arial;
             font-size: 13px;
@@ -2080,7 +2082,7 @@
 
 
         td {
-            border: 1px solid #ccc;
+            border: 1px solid var(--st-border-strong);
             padding: 6px;
             font-family: Tahoma, Arial;
             font-size: 13px;
@@ -2090,13 +2092,13 @@
         .shift-title {
             font-weight: bold;
             text-align: center;
-            background: #f0f0f0;
+            background: var(--st-surface-2);
         }
 
 
         .shift-info {
             text-align: center;
-            background: #fafafa;
+            background: var(--st-surface-soft);
             font-size: 13px;
         }
 

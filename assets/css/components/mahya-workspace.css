@@ -2,11 +2,11 @@
 .mahya-filter-toggle{display:inline-flex!important;align-items:center;justify-content:center;gap:7px;min-height:40px;flex-shrink:0;white-space:normal}
 .mahya-filter-hidden{display:none!important}
 .mahya-filter-header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
-.mahya-filter-header strong{color:#344563;font-size:13px}
+.mahya-filter-header strong{color:var(--st-ink-2);font-size:13px}
 .mahya-header-help{display:inline-flex;align-items:center;gap:5px;min-height:40px}
 #mahyaAlertLink[hidden],#mahyaAlertBadge[hidden]{display:none!important}
 #mahyaHelpModal{font-family:ISW,Tahoma,sans-serif;text-align:right;direction:rtl}
-#mahyaHelpModal .modal-header{background:#1268cd;color:white;display:flex;justify-content:space-between;gap:12px}
+#mahyaHelpModal .modal-header{background:var(--st-primary-fill);color:white;display:flex;justify-content:space-between;gap:12px}
 #mahyaHelpModal .modal-title{color:white;font-size:16px}
 #mahyaHelpModal .modal-body{line-height:2.1;overflow-wrap:anywhere}
 #mahyaHelpModal ol{padding-inline-start:22px;margin:10px 0}
@@ -18,5 +18,5 @@
 #sentSmsApp #ssFilterFields.mahya-filter-hidden{display:none!important}
 .dp3-page .dp3-filter-optional.mahya-filter-hidden,.ev3-page .ev3-filter-optional.mahya-filter-hidden{display:none!important}
 
-.mahya-alert-digest{display:flex!important;flex-direction:row;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap;margin:0 0 12px;padding:12px;border:1px solid #dce7f4;border-radius:10px;background:#fff;color:#243550;text-align:right;font-family:ISW,Tahoma,sans-serif}.mahya-alert-digest span{font-size:12px;flex:1 1 170px}.mahya-alert-digest a{min-height:38px}
+.mahya-alert-digest{display:flex!important;flex-direction:row;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap;margin:0 0 12px;padding:12px;border:1px solid var(--st-primary-line);border-radius:10px;background:var(--st-surface);color:var(--st-ink);text-align:right;font-family:ISW,Tahoma,sans-serif}.mahya-alert-digest span{font-size:12px;flex:1 1 170px}.mahya-alert-digest a{min-height:38px}
 @media(max-width:991.98px){#kt_header #kt_header_nav{flex:1 1 0!important;min-width:0!important}#kt_header #master_PageTitle{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}#kt_header .studio-header-tools{gap:4px!important}#kt_header .studio-header-tools #mahyaPageHelp span{display:none}#kt_header .studio-header-tools #mahyaPageHelp,#kt_header .studio-header-tools #mahyaAlertLink{width:36px;min-width:36px}}

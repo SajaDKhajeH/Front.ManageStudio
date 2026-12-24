@@ -5,13 +5,13 @@
 
     <main class="sct-root sct-page itp-page" id="itpRoot" dir="rtl" aria-labelledby="itpPageTitle">
         <div class="sct-head">
-            <div>
-                <div class="sct-crumb">تنظیمات <span>/</span> قالب فاکتور</div>
+            <div class="st-header-title"><span class="st-header-icon" aria-hidden="true"><span class="st-i st-i-receipt" aria-hidden="true"></span></span><div>
+                <div class="sct-crumb">تنظیمات / قالب فاکتور</div>
                 <h1 id="itpPageTitle">قالب فاکتور</h1>
                 <p class="sct-muted">طرح فاکتور آتلیه را به‌صورت تصویر بدهید و مشخص کنید هر اطلاعات کجای آن چاپ شود. هر آتلیه یک قالب دارد.</p>
-            </div>
+            </div></div>
             <div class="sct-head-actions">
-                <button type="button" class="sct-btn" data-help-open="all"><span aria-hidden="true">؟</span> راهنمای کامل</button>
+                <button type="button" class="sct-btn" data-help-open="all"><span class="st-i st-i-help" aria-hidden="true"></span> راهنمای کامل</button>
                 <a class="sct-btn" href="Settings.aspx">بازگشت به تنظیمات</a>
             </div>
         </div>

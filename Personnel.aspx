@@ -12,7 +12,7 @@
 <div id="studioPersonnelV3" class="studio-admin f2-page"><div class="f2-container">
 <header class="f2-heading">
   <div class="f2-heading-title"><span class="f2-heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M17 4.2a4 4 0 0 1 0 7.6M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></svg></span>
-  <div><h1>مدیریت پرسنل</h1><p>مدیریت اعضای تیم، نقش‌ها و دسترسی‌های کاری</p></div></div>
+  <div><p class="st-crumb">پرسنل و پورسانت / پرسنل</p><h1>مدیریت پرسنل</h1><p>مدیریت اعضای تیم، نقش‌ها و دسترسی‌های کاری</p></div></div>
   <div class="f2-heading-actions"><button type="button" class="f2-btn f2-btn-primary open-modal-btn" onclick="ResetFeilds()" data-bs-toggle="modal" data-bs-target="#kt_modal_add_personnel" data-help-target="per-add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> افزودن پرسنل</button></div>
 </header>
 <section class="f2-filter" aria-label="فیلتر پرسنل">
@@ -67,7 +67,7 @@
             </section>
             <section class="pv2-form-card">
               <div class="pv2-section-title"><span class="pv2-step">۳</span><div><h3>نقش‌ها و توضیحات</h3><p>پس از ثبت حساب، نقش‌ها از لیست موجود در دیتابیس انتخاب می‌شوند.</p></div></div>
-              <div class="pv2-role-hint"><span aria-hidden="true">ⓘ</span><span>یک پرسنل می‌تواند چند نقش هم‌زمان داشته باشد (مثلاً طراح و تدوینگر). انتخاب نقش از پنجره بعد از ثبت انجام می‌شود؛ مرحله نقش‌ها را تکمیل کنید.</span></div>
+              <div class="pv2-role-hint"><span class="st-i st-i-info" aria-hidden="true"></span><span>یک پرسنل می‌تواند چند نقش هم‌زمان داشته باشد (مثلاً طراح و تدوینگر). انتخاب نقش از پنجره بعد از ثبت انجام می‌شود؛ مرحله نقش‌ها را تکمیل کنید.</span></div>
               <div class="pv2-fields">
                 <div class="pv2-field pv2-full"><label for="p_desc">توضیحات</label><textarea id="p_desc" class="form-control" rows="2" placeholder="توضیحات اختیاری"></textarea></div>
                 <div class="pv2-field pv2-full"><label for="p_address">آدرس</label><textarea id="p_address" class="form-control" rows="2" placeholder="آدرس اختیاری"></textarea></div>

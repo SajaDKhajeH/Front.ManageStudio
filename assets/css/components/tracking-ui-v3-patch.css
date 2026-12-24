@@ -1,11 +1,11 @@
 /* Optional additive polish for existing tracking modals. No identifiers are changed. */
-.tracking-modal .tracking-modal-content{border:1px solid #dce6f4}
-.tracking-modal .tracking-modal-header{background:linear-gradient(110deg,#147adf,#0756c1)}
+.tracking-modal .tracking-modal-content{border:1px solid var(--st-primary-line)}
+.tracking-modal .tracking-modal-header{background:linear-gradient(110deg,var(--st-primary-fill),var(--st-primary-fill))}
 .tracking-modal .tracking-section-heading h6{font-size:13px}
 .tracking-modal .tracking-modal-body{scrollbar-width:thin;scrollbar-color:#d4dfed transparent}
 .tracking-modal .tracking-modal-footer{position:relative}
-.tracking-modal .tracking-finish-choice input:focus-visible,.tracking-modal .tracking-control:focus-visible{outline:2px solid #6da9ed;outline-offset:2px}
+.tracking-modal .tracking-finish-choice input:focus-visible,.tracking-modal .tracking-control:focus-visible{outline:2px solid var(--st-primary);outline-offset:2px}
 .tracking-modal .tracking-outcome-option{cursor:pointer}
-.tracking-modal #trackingDetailCaseBadge.mt-closed-badge{background:#eef1f6;color:#5d6b7e}
+.tracking-modal #trackingDetailCaseBadge.mt-closed-badge{background:var(--st-surface-2);color:var(--st-ink-2)}
 .tracking-modal .NotShowWhenFinishedTrack[hidden]{display:none!important}
 @media(max-width:767px){.tracking-modal .tracking-modal-header{border-radius:0}.tracking-modal .tracking-modal-footer{padding-bottom:max(9px,env(safe-area-inset-bottom))}}

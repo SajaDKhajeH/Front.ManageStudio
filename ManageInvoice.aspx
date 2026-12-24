@@ -12,7 +12,7 @@
         <header class="f2-heading">
           <div class="f2-heading-title">
             <span class="f2-heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="2.8" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
-            <div><h1>مدیریت فاکتورها</h1><p>جستجو، مشاهده و پیگیری وضعیت مالی فاکتورهای آتلیه</p></div>
+            <div><p class="st-crumb">مالی و حسابداری / فاکتورها</p><h1>مدیریت فاکتورها</h1><p>جستجو، مشاهده و پیگیری وضعیت مالی فاکتورهای آتلیه</p></div>
           </div>
           <div class="f2-heading-actions">
             <div id="invoiceV3ExportWrap" class="f2-export-wrap" hidden>
@@ -30,7 +30,7 @@
         <section class="f2-filter" aria-label="فیلتر فاکتورها">
           <div class="f2-filter-top">
             <div class="f2-filter-text"><span class="f2-filter-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h16l-6.5 7.5V20l-3-1.7v-5.8z"/></svg></span><div><h2>فیلتر فاکتورها</h2><p>شرایط جستجو را مشخص کرده و روی اعمال فیلتر بزنید</p></div></div>
-            <button type="button" id="invoiceV3ExpandFilters" class="f2-btn f2-btn-plain" aria-expanded="false" aria-controls="invoiceV3Advanced">فیلترهای بیشتر <span aria-hidden="true">⌄</span></button>
+            <button type="button" id="invoiceV3ExpandFilters" class="f2-btn f2-btn-plain" aria-expanded="false" aria-controls="invoiceV3Advanced">فیلترهای بیشتر</button>
           </div>
           <div class="f2-searchrow">
             <div class="f2-field f2-grow"><label for="filterInput">جستجوی فاکتور</label><div class="f2-input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg><input type="search" id="filterInput" class="form-control" placeholder="شماره فاکتور یا عبارت جستجو" autocomplete="off" enterkeyhint="search"  data-help-target="inv-search"/></div></div>

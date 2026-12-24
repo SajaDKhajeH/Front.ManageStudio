@@ -353,7 +353,7 @@
             var panel = el('smsFilterPanel');
             var opened = panel.classList.toggle('is-collapsed') === false;
             this.setAttribute('aria-expanded', String(opened));
-            this.innerHTML = opened ? 'بستن فیلترها <span aria-hidden="true">⌃</span>' : 'فیلترها <span aria-hidden="true">⌄</span>';
+            this.innerHTML = opened ? 'بستن فیلترها' : 'فیلترها';
         });
         $('#smsJumpToCompose').on('click.smsV3', function () { el('messageText').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
         $('#smsClearFilters').on('click.smsV3', resetFilters);

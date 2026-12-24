@@ -11,6 +11,7 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4L3 21l1.6-4.6A8.4 8.4 0 1 1 21 11.5z"/></svg>
                 </span>
                 <div>
+                    <p class="st-crumb">مدیریت آتلیه / گزارش‌های خطا</p>
                     <h1>گزارش‌های خطا</h1>
                     <p>وضعیت گزارش‌ها و گفت‌وگو با پشتیبانی</p>
                 </div>
