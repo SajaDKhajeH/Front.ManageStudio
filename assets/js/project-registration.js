@@ -2436,6 +2436,18 @@ window.addEventListener('studio:finance:changed', function () {
     if (projectId) loadFinancialsAsync();
 });
 
+// After an invoice or payment is saved or deleted on this page. One change moves every number of the section (an edited invoice
+// can also release part of a payment), so invoices, payments, the summary and the customer's debt are always reloaded together.
+function refreshFinancialsAsync() {
+    return Promise.all([loadFinancialsAsync(), refreshCustomerBalanceAsync()]);
+}
+
+// «مانده بدهکاری» needs both lists, which are loaded in parallel: whichever arrives last must complete it.
+const financeTotals = { payable: 0, paid: 0 };
+function renderRemainingDebt() {
+    setCurrencyText('remainingDebt', Math.max(0, financeTotals.payable - financeTotals.paid));
+}
+
 async function loadInvoicesAsync() {
     await ajaxGet(`/Invoice/InvoicesOfProject?projectId=${projectId}`, function (items) {
         renderInvoices(items || []);
@@ -2476,6 +2488,8 @@ function renderInvoices(invoices) {
     setCurrencyText('sumTax', tax);
     $('#sumTaxRow').toggleClass('d-none', !(tax > 0));
     setCurrencyText('sumPayable', payable);
+    financeTotals.payable = payable;
+    renderRemainingDebt();
 
     const list = document.getElementById('invoiceList');
     const empty = document.getElementById('invoiceEmpty');
@@ -2596,9 +2610,8 @@ function renderPayments(payments) {
     const sum = payments.reduce((s, p) => s + (p.isVoided ? 0 : paymentOwnAmount(p)), 0); // Finance V3: voided payments don't count
     setCurrencyText('sumPayments', sum);
     // remaining debt = invoice payable - payments (informational)
-    const payable = readCurrencyNumber('sumPayable');
-    const remaining = Math.max(0, payable - sum);
-    setCurrencyText('remainingDebt', remaining);
+    financeTotals.paid = sum;
+    renderRemainingDebt();
 
     const list = document.getElementById('paymentList');
     if (!payments.length) { list.innerHTML = ''; toggleEmpty('paymentEmpty', true, 'پرداختی ثبت نشده'); return; }
@@ -2677,7 +2690,7 @@ async function onModalInvoiceClicked(invoiceId) {
 // Overridden here (vs. the page-reload default in AddEditProject.aspx) so the
 // financials + customer balance refresh over AJAX.
 function onInvoiceSaveChange() {
-    loadInvoicesAsync().then(() => refreshCustomerBalanceAsync());
+    refreshFinancialsAsync();
 }
 
 // ── Payment modal: reuse the master-page payment modal via showModalBeiane(). ──
@@ -2690,7 +2703,7 @@ function onBtnPaymentClicked() {
     // showModalBeiane(familyId, projectId, invoiceId, price, title, scheduleId, isScheduleDeposit, callback)
     if (typeof showModalBeiane === 'function') {
         showModalBeiane(familyId, projectId, 0, familyDebitPrice, title, scheduleId || 0, false, function () {
-            loadPaymentsAsync().then(() => refreshCustomerBalanceAsync());
+            refreshFinancialsAsync();
         });
     } else {
         showNotification('error', 'مودال پرداخت در دسترس نیست');
@@ -2702,8 +2715,7 @@ function deleteInvoice(id) {
     ajaxDelete(`/Invoice/Delete?id=${id}`, async function (res) {
         if (res && res.success) {
             showNotification('success', 'فاکتور حذف شد');
-            await loadInvoicesAsync();
-            await refreshCustomerBalanceAsync();
+            await refreshFinancialsAsync();
         } else {
             showNotification('error', (res && res.message) || 'خطا در حذف');
         }
@@ -2715,8 +2727,7 @@ function deletePayment(id) {
     ajaxDelete(`/Pay/Delete?id=${id}`, async function (res) {
         if (res && res.success) {
             showNotification('success', 'پرداختی حذف شد');
-            await loadPaymentsAsync();
-            await refreshCustomerBalanceAsync();
+            await refreshFinancialsAsync();
         } else {
             showNotification('error', (res && res.message) || 'خطا در حذف');
         }
@@ -3076,13 +3087,6 @@ function toggleEmpty(emptyId, show, msg) {
     if (show && msg) el.textContent = msg;
 }
 
-function readCurrencyNumber(id) {
-    // parses currency text back to number (best effort)
-    const el = document.getElementById(id);
-    if (!el) return 0;
-    const digits = convertPersianToEnglishNumbers(el.textContent).replace(/[^0-9]/g, '');
-    return Number(digits) || 0;
-}
 
 
 

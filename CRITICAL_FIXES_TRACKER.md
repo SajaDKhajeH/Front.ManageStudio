@@ -200,3 +200,8 @@ with the flag on and off. At 390px the page is 9px wider than the screen because
 - `Follow.aspx` put customer title, type, names and the last follow-up text into the grid as HTML. They now go through `escapeHtml`
   (leftover of FE-HIGH-01), because the text can come from an anonymous website visitor; line breaks of the text show. Checked in
   headless Chromium with a script payload. No other page needed a change: «پیگیری‌های من» and `ManageTracking.aspx` already escape.
+
+## Amounts of the project edit page after an invoice change (2026-12-26)
+- `project-registration.js`: saving or deleting an invoice or payment reloaded only its own list, so «مانده بدهکاری» and the finance
+  summary kept the old numbers. All of them now go through `refreshFinancialsAsync`. «مانده بدهکاری» also no longer depends on which
+  of the two parallel lists arrives first. Checked in headless Chromium with a stubbed API (old code fails, new code passes).
