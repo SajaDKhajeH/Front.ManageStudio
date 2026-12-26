@@ -6526,6 +6526,13 @@
                 }
             },
 
+            // Drops the cached settings and reads them again; call it after the studio settings are saved,
+            // otherwise the old values stay in use until the cache expires.
+            refresh() {
+                removeLocalStorage('setting');
+                return this.init();
+            },
+
             // Helper اختصاصی جهت تبدیل ajaxGet قدیمی به Promise (تسهیل Async/Await)
             _fetchAsync(url) {
                 return new Promise((resolve) => {

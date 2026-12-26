@@ -580,6 +580,8 @@
         message('در حال ذخیره امن تنظیمات روی سرور...', 'info');
         try {
             var result = await request('PUT', config.saveEndpoint, { settings: settings, version: serverVersion });
+            // The server has stored the settings: the copy MasPage.Master keeps in localStorage (order of the customer forms) is stale now.
+            if (typeof AppConfig !== 'undefined') AppConfig.refresh();
             var data = result.data && result.data.settings;
             if (!validIncoming(data)) throw new Error('پاسخ ذخیره‌سازی کامل نیست؛ برای جلوگیری از اختلاف، صفحه را مجدداً بارگذاری کنید.');
             if(window.MahyaExecutionSettings && !window.MahyaExecutionSettings.matches(settings,data)){
