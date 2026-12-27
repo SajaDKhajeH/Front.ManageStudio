@@ -466,7 +466,7 @@
             list.appendChild(row);
             var previewRow = document.createElement('div'); previewRow.className = 'ss-preview-row' + (index === 0 ? ' is-open' : '');
             var previewName = document.createElement('span'); previewName.textContent = sectionNames[key] + (index === 0 ? ' — باز' : ' — بسته');
-            var chevron = document.createElement('span'); chevron.className = 'ss-p-chevron'; chevron.textContent = index === 0 ? '⌃' : '⌄';
+            var chevron = document.createElement('span'); chevron.className = 'ss-p-chevron st-chevron'; chevron.setAttribute('aria-hidden', 'true');
             previewRow.appendChild(previewName); previewRow.appendChild(chevron); preview.appendChild(previewRow);
         });
         setSortLocked('ssSectionOrder', busy);
@@ -580,6 +580,8 @@
         message('در حال ذخیره امن تنظیمات روی سرور...', 'info');
         try {
             var result = await request('PUT', config.saveEndpoint, { settings: settings, version: serverVersion });
+            // The server has stored the settings: the copy MasPage.Master keeps in localStorage (order of the customer forms) is stale now.
+            if (typeof AppConfig !== 'undefined') AppConfig.refresh();
             var data = result.data && result.data.settings;
             if (!validIncoming(data)) throw new Error('پاسخ ذخیره‌سازی کامل نیست؛ برای جلوگیری از اختلاف، صفحه را مجدداً بارگذاری کنید.');
             if(window.MahyaExecutionSettings && !window.MahyaExecutionSettings.matches(settings,data)){

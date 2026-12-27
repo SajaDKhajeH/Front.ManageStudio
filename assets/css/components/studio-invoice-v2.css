@@ -1,8 +1,8 @@
 /* Studio Invoice Modal v2 — isolated from Metronic and other modals.
    Mobile-first; no global .btn/.modal/.form-control overrides. */
 #kt_modal_add_factor.invoice-v2 {
-  --iv-primary:#4659d8; --iv-primary-soft:#eef0ff; --iv-ink:#1a2943;
-  --iv-muted:#697891; --iv-border:#e1e7f0; --iv-bg:#f6f8fc;
+  --iv-primary:var(--st-primary); --iv-primary-soft:var(--st-primary-soft); --iv-ink:var(--st-ink);
+  --iv-muted:var(--st-muted); --iv-border:var(--st-border); --iv-bg:var(--st-surface-soft);
   --iv-radius:14px; color:var(--iv-ink); text-align:right;
 }
 #kt_modal_add_factor .invoice-v2-dialog {
@@ -13,13 +13,13 @@
 #kt_modal_add_factor .invoice-v2-content {
   max-height:calc(100vh - 12px); max-height:calc(100dvh - 12px);
   border:1px solid var(--iv-border); border-radius:16px;
-  background:#fff; box-shadow:0 22px 65px rgba(18,38,83,.19);
+  background:var(--st-surface); box-shadow:0 22px 65px rgba(18,38,83,.19);
   overflow:hidden; min-height:0; display:flex; flex-direction:column;
 }
 #kt_modal_add_factor .invoice-v2-header {
   flex:0 0 auto; display:flex; justify-content:space-between; align-items:center;
   padding:15px 16px !important; border-bottom:1px solid var(--iv-border);
-  background:#fff; margin:0;
+  background:var(--st-surface); margin:0;
 }
 #kt_modal_add_factor .invoice-v2-heading{display:flex; align-items:center; gap:11px; min-width:0;}
 #kt_modal_add_factor .invoice-v2-heading-icon{
@@ -31,16 +31,16 @@
 #kt_modal_add_factor .invoice-v2-heading p{margin:2px 0 0;color:var(--iv-muted);font-size:11px;line-height:1.6;}
 #kt_modal_add_factor .invoice-v2-close{
   width:40px;height:40px;flex-shrink:0;border:1px solid var(--iv-border);border-radius:11px;
-  color:#697891;background:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;
+  color:var(--st-muted);background:var(--st-surface);display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;
 }
-#kt_modal_add_factor .invoice-v2-close:hover{background:#f1f4fa;color:var(--iv-ink);}
+#kt_modal_add_factor .invoice-v2-close:hover{background:var(--st-surface-2);color:var(--iv-ink);}
 #kt_modal_add_factor .invoice-v2-body{
   margin:0 !important;padding:14px !important;min-height:0;flex:1 1 auto;
   overflow:auto !important;overflow-x:hidden !important;overscroll-behavior:contain;
   -webkit-overflow-scrolling:touch;background:var(--iv-bg);
 }
 #kt_modal_add_factor .invoice-v2-panel{
-  background:#fff;border:1px solid var(--iv-border);border-radius:var(--iv-radius);
+  background:var(--st-surface);border:1px solid var(--iv-border);border-radius:var(--iv-radius);
   padding:16px;margin-bottom:12px;min-width:0;
 }
 #kt_modal_add_factor .invoice-v2-section-heading{
@@ -55,40 +55,40 @@
 #kt_modal_add_factor .invoice-v2-form-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:13px;align-items:end;}
 #kt_modal_add_factor .invoice-v2-field{display:flex;flex-direction:column;gap:6px;min-width:0;}
 #kt_modal_add_factor .invoice-v2-field label,#kt_modal_add_factor .invoice-v2-discount-label{
-  margin:0;font-size:12px;font-weight:700;color:#3c4b65;
+  margin:0;font-size:12px;font-weight:700;color:var(--st-ink-2);
 }
-#kt_modal_add_factor .invoice-v2-optional{font-size:10px;color:#9ba6b9;font-weight:500;}
+#kt_modal_add_factor .invoice-v2-optional{font-size:10px;color:var(--st-muted);font-weight:500;}
 #kt_modal_add_factor .invoice-v2-field .form-control{
   height:46px;min-height:46px;width:100%;max-width:100%;margin:0 !important;
-  background:#fff;border:1px solid #d8e0ed;border-radius:10px;
+  background:var(--st-surface);border:1px solid var(--st-border);border-radius:10px;
   text-align:right;color:var(--iv-ink);font:inherit;font-size:14px;padding:10px 12px;
   box-shadow:none;
 }
 #kt_modal_add_factor .invoice-v2-field .form-control:focus{
-  border-color:var(--iv-primary);box-shadow:0 0 0 3px rgba(70,89,216,.10);
+  border-color:var(--iv-primary);box-shadow:0 0 0 3px var(--st-ring);
 }
 #kt_modal_add_factor .invoice-v2-tax-control{
   display:flex !important; flex-direction:row; justify-content:space-between;align-items:center;
   min-height:46px;border:1px solid var(--iv-border);border-radius:10px;padding:10px 12px;
-  background:#f9faff;cursor:pointer;gap:12px;margin:0 !important;
+  background:var(--st-surface-soft);cursor:pointer;gap:12px;margin:0 !important;
 }
 #kt_modal_add_factor .invoice-v2-tax-control .form-check{margin:0;padding:0;min-height:0;}
 #kt_modal_add_factor .invoice-v2-tax-control input[type="checkbox"]{width:38px !important;min-width:38px;margin:0 !important;}
 #kt_modal_add_factor .invoice-v2-products-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start;}
 #kt_modal_add_factor .invoice-v2-catalog,#kt_modal_add_factor .invoice-v2-lines{min-width:0;}
 #kt_modal_add_factor .invoice-v2-subheading{
-  display:flex;align-items:center;gap:8px;color:#40516d;font-size:13px;
+  display:flex;align-items:center;gap:8px;color:var(--st-ink-2);font-size:13px;
   margin:0 0 9px;line-height:1.5;
 }
 #kt_modal_add_factor .invoice-v2-subheading i{color:var(--iv-primary);}
 #kt_modal_add_factor #divProductGroups{
   width:100%;max-height:230px;overflow:auto;border:1px solid var(--iv-border);
-  background:#fafbff;border-radius:12px;padding:9px;margin:0;
+  background:var(--st-surface-soft);border-radius:12px;padding:9px;margin:0;
 }
 #kt_modal_add_factor #divProductGroups > button.button{
   display:flex;align-items:center;justify-content:space-between;gap:8px;
   width:100%;min-height:43px;margin:0 0 6px;padding:8px 12px;
-  border:1px solid var(--iv-border);border-radius:9px;background:#fff;
+  border:1px solid var(--iv-border);border-radius:9px;background:var(--st-surface);
   color:var(--iv-ink);font-size:12px;font-weight:700;text-align:right;
   box-shadow:none;cursor:pointer;
 }
@@ -96,21 +96,21 @@
   content:'+';font-size:18px;font-weight:500;color:var(--iv-primary);
 }
 #kt_modal_add_factor #divProductGroups > button.button:hover{
-  border-color:#aab5f8;background:#f4f5ff;
+  border-color:var(--st-primary-line);background:var(--st-surface-soft);
 }
 #kt_modal_add_factor #divProductGroups .child-buttons{
-  margin:0 5px 10px;padding:7px 8px;border-inline-start:2px solid #d9deff;
+  margin:0 5px 10px;padding:7px 8px;border-inline-start:2px solid var(--st-primary-line);
 }
 #kt_modal_add_factor #divProductGroups .child-button{
   display:block;width:100%;min-height:39px;margin:0 0 5px;padding:7px 10px;
-  border:1px solid #dfe8f7;background:#fff;color:#425570;border-radius:8px;
+  border:1px solid var(--st-primary-line);background:var(--st-surface);color:var(--st-ink-2);border-radius:8px;
   text-align:right;font-size:12px;white-space:normal;overflow-wrap:anywhere;
 }
 #kt_modal_add_factor #divProductGroups .child-button:hover{
-  background:var(--iv-primary-soft);border-color:#b6c0f7;color:var(--iv-primary);
+  background:var(--iv-primary-soft);border-color:var(--st-primary-line);color:var(--iv-primary);
 }
 #kt_modal_add_factor .invoice-v2-table-wrap{
-  border:1px solid var(--iv-border);border-radius:12px;background:#fff;
+  border:1px solid var(--iv-border);border-radius:12px;background:var(--st-surface);
   margin:0;padding:0;min-width:0;overflow:hidden;
 }
 #kt_modal_add_factor .invoice-v2-table{width:100%;border-collapse:separate;border-spacing:0;margin:0 !important;table-layout:fixed;}
@@ -125,7 +125,7 @@
 #kt_modal_add_factor #itemTableBody tr{
   display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;
   border:1px solid var(--iv-border);padding:11px;border-radius:10px;margin-bottom:8px;
-  background:#fbfcff;
+  background:var(--st-surface-soft);
 }
 #kt_modal_add_factor #itemTableBody tr:last-child{margin-bottom:0;}
 #kt_modal_add_factor #itemTableBody td{
@@ -134,7 +134,7 @@
   overflow-wrap:anywhere;
 }
 #kt_modal_add_factor #itemTableBody td:first-child{
-  grid-column:1/-1;font-size:13px;font-weight:700;color:#253650;
+  grid-column:1/-1;font-size:13px;font-weight:700;color:var(--st-ink);
   padding-bottom:4px !important;border-bottom:1px solid var(--iv-border) !important;
 }
 #kt_modal_add_factor #itemTableBody td:nth-child(2)::before{content:'تعداد';}
@@ -149,27 +149,27 @@
 #kt_modal_add_factor #itemTableBody td:nth-child(5){grid-column:1/-1;align-items:flex-end;}
 #kt_modal_add_factor #itemTableBody td input{
   min-width:0;width:100%;height:40px;min-height:40px;padding:7px 9px;margin:0 !important;
-  border:1px solid #d9e0ed;border-radius:8px;font-size:13px;background:#fff;color:var(--iv-ink);
+  border:1px solid var(--st-border);border-radius:8px;font-size:13px;background:var(--st-surface);color:var(--iv-ink);
 }
 #kt_modal_add_factor #itemTableBody td input:focus{border-color:var(--iv-primary);outline:none;}
 #kt_modal_add_factor #itemTableBody td button{
   width:auto;min-height:36px;padding:6px 12px;margin:0;max-height:none;
-  border:1px solid #fecaca;border-radius:8px;background:#fef2f2 !important;
-  color:#b91c1c !important;font-size:12px;font-weight:700;
+  border:1px solid var(--st-danger-line);border-radius:8px;background:var(--st-danger-soft) !important;
+  color:var(--st-danger) !important;font-size:12px;font-weight:700;
 }
 #kt_modal_add_factor .invoice-v2-bottom-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;}
 #kt_modal_add_factor .invoice-v2-discount{
-  background:#fcfcff;border:1px solid var(--iv-border);border-radius:12px;
+  background:var(--st-surface-soft);border:1px solid var(--iv-border);border-radius:12px;
   padding:14px;min-width:0;
 }
 #kt_modal_add_factor .invoice-v2-discount-label{display:block !important;margin-bottom:8px;}
 #kt_modal_add_factor .invoice-v2-discount-options{display:flex;gap:8px;margin-bottom:12px;}
 #kt_modal_add_factor .invoice-v2-discount-option{
   display:flex;flex:1;justify-content:center;align-items:center;gap:7px;
-  border:1px solid #dbe2ee;padding:10px;border-radius:9px;background:#fff;
-  font-size:12px;color:#40516d;font-weight:700;cursor:pointer;margin:0;
+  border:1px solid var(--st-border);padding:10px;border-radius:9px;background:var(--st-surface);
+  font-size:12px;color:var(--st-ink-2);font-weight:700;cursor:pointer;margin:0;
 }
-#kt_modal_add_factor .invoice-v2-discount-option:has(input:checked){background:var(--iv-primary-soft);border-color:#8996ef;color:var(--iv-primary);}
+#kt_modal_add_factor .invoice-v2-discount-option:has(input:checked){background:var(--iv-primary-soft);border-color:var(--st-primary-line);color:var(--iv-primary);}
 #kt_modal_add_factor .invoice-v2-discount-option input{
   width:16px !important;height:16px !important;margin:0 !important;flex-shrink:0;
 }
@@ -180,20 +180,20 @@
   font-size:12px;color:var(--iv-muted);pointer-events:none;
 }
 #kt_modal_add_factor .invoice-v2-policy-note{
-  display:flex;align-items:center;gap:6px;color:#697891;
+  display:flex;align-items:center;gap:6px;color:var(--st-muted);
   font-size:10px;line-height:1.75;margin-top:10px;
 }
-#kt_modal_add_factor .invoice-v2-policy-note i{color:#7c8fcb;}
+#kt_modal_add_factor .invoice-v2-policy-note i{color:var(--st-muted);}
 #kt_modal_add_factor .invoice-v2-summary-area{display:flex;flex-direction:column;gap:9px;min-width:0;}
 #kt_modal_add_factor .summary.invoice-v2-summary,#kt_modal_add_factor .summary.invoice-v2-tax-summary{
   display:flex;flex-direction:column;gap:0; padding:7px 13px;margin:0 !important;
-  border:1px solid var(--iv-border);border-radius:12px;background:#fff;
+  border:1px solid var(--iv-border);border-radius:12px;background:var(--st-surface);
 }
-#kt_modal_add_factor .invoice-v2-tax-summary{background:#fafdff !important;}
+#kt_modal_add_factor .invoice-v2-tax-summary{background:var(--st-surface-soft) !important;}
 #kt_modal_add_factor .invoice-v2-amount-row{
   width:100%;max-width:none;display:flex;align-items:center;justify-content:space-between;
   gap:10px;flex:0 0 auto;padding:12px 2px !important;
-  border:0 !important;border-bottom:1px dashed #e0e7f1 !important;
+  border:0 !important;border-bottom:1px dashed var(--st-border) !important;
   font-size:12px;line-height:1.6;border-radius:0 !important;
 }
 #kt_modal_add_factor .invoice-v2-amount-row:last-child{border-bottom:0 !important;}
@@ -210,10 +210,10 @@
   border:0 !important;
 }
 #kt_modal_add_factor .invoice-v2-amount-row.invoice-v2-payable>span,
-#kt_modal_add_factor .invoice-v2-amount-row.invoice-v2-payable strong{color:#3544b0;font-weight:800;}
+#kt_modal_add_factor .invoice-v2-amount-row.invoice-v2-payable strong{color:var(--st-primary);font-weight:800;}
 #kt_modal_add_factor .invoice-v2-footer{
   display:flex;flex:0 0 auto;align-items:center;flex-direction:column;
-  gap:9px;padding:12px 14px !important;margin:0;background:#fff;
+  gap:9px;padding:12px 14px !important;margin:0;background:var(--st-surface);
   border-top:1px solid var(--iv-border);
 }
 #kt_modal_add_factor .invoice-v2-footer-hint{
@@ -227,12 +227,12 @@
   padding:9px 14px;
 }
 #kt_modal_add_factor .invoice-v2-footer-buttons .invoice-v2-save{
-  color:#fff !important;background:var(--iv-primary) !important;border-color:var(--iv-primary) !important;
+  color:#fff !important;background:var(--st-primary-fill) !important;border-color:var(--iv-primary) !important;
 }
 #kt_modal_add_factor .invoice-v2-footer-buttons .invoice-v2-cancel{
-  color:#40516d !important;background:#f2f4f9 !important;border-color:#e1e7f0 !important;
+  color:var(--st-ink-2) !important;background:var(--st-surface-2) !important;border-color:var(--st-border) !important;
 }
-#kt_modal_add_factor .invoice-v2-footer-buttons .invoice-v2-save:hover{background:#3548be !important;}
+#kt_modal_add_factor .invoice-v2-footer-buttons .invoice-v2-save:hover{background:var(--st-primary-fill-hover) !important;}
 @media (min-width:600px){
   #kt_modal_add_factor .invoice-v2-dialog{width:calc(100% - 30px);height:auto;max-height:calc(100dvh - 30px);margin:15px auto;}
   #kt_modal_add_factor .invoice-v2-content{max-height:calc(100dvh - 30px);}
@@ -258,10 +258,10 @@
   #kt_modal_add_factor .invoice-v2-table thead{display:table-header-group;}
   #kt_modal_add_factor .invoice-v2-table thead th{
     padding:12px 6px;border:0;border-bottom:1px solid var(--iv-border);
-    background:#f5f7fc;color:#677894;font-size:11px;text-align:center;
+    background:var(--st-surface-soft);color:var(--st-muted);font-size:11px;text-align:center;
   }
   #kt_modal_add_factor #itemTableBody{display:table-row-group;padding:0;}
-  #kt_modal_add_factor #itemTableBody tr{display:table-row;background:#fff;}
+  #kt_modal_add_factor #itemTableBody tr{display:table-row;background:var(--st-surface);}
   #kt_modal_add_factor #itemTableBody td{
     display:table-cell;vertical-align:middle;text-align:center;padding:9px 5px !important;
     border-bottom:1px solid var(--iv-border) !important;font-weight:400;font-size:12px;

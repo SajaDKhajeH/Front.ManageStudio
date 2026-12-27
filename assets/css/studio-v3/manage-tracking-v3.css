@@ -1,74 +1,69 @@
 /* ManageTracking V3. Only the new page is affected. */
-#manageTrackingApp{--f2-blue:#4659d8;--f2-blue-soft:#edf1ff;text-align:right}
+#manageTrackingApp{--f2-blue:var(--st-primary);--f2-blue-soft:var(--st-primary-soft);text-align:right}
 #manageTrackingApp .f2-container{max-width:1660px;padding-top:18px}
 #manageTrackingApp .f2-filters-grid.mt-filter-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 #manageTrackingApp .mt-customer-field{position:relative;z-index:5}
 #manageTrackingApp .mt-family-combo{display:flex;gap:6px;align-items:center;position:relative}
 #manageTrackingApp .mt-family-combo .form-control{flex:1;min-width:0}
-#manageTrackingApp .mt-small-search{border:1px solid #dae3fa;background:#edf2ff;color:#4358c6;padding:8px 13px;border-radius:9px;font-size:12px;font-weight:800;min-height:43px}
-#manageTrackingApp .mt-customer-clear{width:30px;height:30px;position:absolute;left:74px;background:white;border:0;color:#8794ab;font-size:20px}
-#manageTrackingApp .mt-customer-results{position:absolute;top:calc(100% - 14px);left:0;right:0;z-index:60;background:white;max-height:240px;overflow-y:auto;border:1px solid #dce6f4;border-radius:10px;padding:6px;box-shadow:0 14px 38px #18284924}
-#manageTrackingApp .mt-customer-results button{border:0;border-radius:8px;padding:10px;width:100%;text-align:right;background:transparent;font-size:12px;color:#354761}
-#manageTrackingApp .mt-customer-results button:hover,#manageTrackingApp .mt-customer-results button:focus{background:#f0f4ff}
-#manageTrackingApp .mt-field-help{display:block;margin-top:5px;font-size:10px;color:#8493ad;line-height:1.6}
-#manageTrackingApp .mt-checkbox-cell{display:flex;align-items:end}
-#manageTrackingApp .mt-checkbox-label{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:8px 12px;border:1px solid #e2e8f1;border-radius:10px;min-height:57px;cursor:pointer;margin:0;background:#fafbff}
-#manageTrackingApp .mt-checkbox-label strong{display:block;font-size:12px;color:#334564}
-#manageTrackingApp .mt-checkbox-label small{display:block;font-size:10px;color:#8795aa;margin-top:4px}
-#manageTrackingApp .mt-checkbox-label input{width:18px;height:18px;accent-color:#4659d8;cursor:pointer;flex:none}
+#manageTrackingApp .mt-small-search{border:1px solid var(--st-primary-line);background:var(--st-primary-soft);color:var(--st-primary);padding:8px 13px;border-radius:9px;font-size:12px;font-weight:800;min-height:43px}
+#manageTrackingApp .mt-customer-clear{width:30px;height:30px;position:absolute;left:74px;background:var(--st-surface);border:0;color:var(--st-muted);font-size:20px}
+#manageTrackingApp .mt-customer-results{position:absolute;top:calc(100% - 14px);left:0;right:0;z-index:60;background:var(--st-surface);max-height:240px;overflow-y:auto;border:1px solid var(--st-primary-line);border-radius:10px;padding:6px;box-shadow:0 14px 38px #18284924}
+#manageTrackingApp .mt-customer-results button{border:0;border-radius:8px;padding:10px;width:100%;text-align:right;background:transparent;font-size:12px;color:var(--st-ink-2)}
+#manageTrackingApp .mt-customer-results button:hover,#manageTrackingApp .mt-customer-results button:focus{background:var(--st-primary-soft)}
+#manageTrackingApp .mt-field-help{display:block;margin-top:5px;font-size:10px;color:var(--st-muted);line-height:1.6}
 #manageTrackingApp .mt-table{min-width:1320px}
 #manageTrackingApp .mt-table th,#manageTrackingApp .mt-table td{padding:12px 10px;line-height:1.7;vertical-align:middle}
 #manageTrackingApp .mt-table td{white-space:normal;min-width:110px}
 #manageTrackingApp .mt-table td:first-child{min-width:130px;font-weight:800}
 #manageTrackingApp .mt-table th:last-child,#manageTrackingApp .mt-table td:last-child{min-width:105px}
-#manageTrackingApp .mt-dateval{direction:ltr;display:inline-block;unicode-bidi:isolate;white-space:nowrap;color:#455873;font-variant-numeric:tabular-nums}
+#manageTrackingApp .mt-dateval{direction:ltr;display:inline-block;unicode-bidi:isolate;white-space:nowrap;color:var(--st-ink-2);font-variant-numeric:tabular-nums}
 #manageTrackingApp .mt-badge{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:11px;padding:6px 10px;border-radius:100px;white-space:nowrap}
 #manageTrackingApp .mt-badge:before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
-#manageTrackingApp .mt-open{background:#e9f5ff;color:#136dbe}
-#manageTrackingApp .mt-closed{background:#eef0f5;color:#58677e}
-#manageTrackingApp .mt-success{color:#12844c;background:#e8f9f0}
-#manageTrackingApp .mt-failed{color:#c34b58;background:#fff0f2}
-#manageTrackingApp .mt-pending{color:#8c729b;background:#f5eeff}
+#manageTrackingApp .mt-open{background:var(--st-info-soft);color:var(--st-primary)}
+#manageTrackingApp .mt-closed{background:var(--st-surface-2);color:var(--st-ink-2)}
+#manageTrackingApp .mt-success{color:var(--st-success);background:var(--st-success-soft)}
+#manageTrackingApp .mt-failed{color:var(--st-danger);background:var(--st-danger-soft)}
+#manageTrackingApp .mt-pending{color:var(--st-muted);background:var(--st-violet-soft)}
 #manageTrackingApp .mt-result-wrap{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
-#manageTrackingApp .mt-reason{font-size:10px;color:#9b5b66;max-width:200px;overflow-wrap:anywhere;line-height:1.8}
+#manageTrackingApp .mt-reason{font-size:10px;color:var(--st-muted);max-width:200px;overflow-wrap:anywhere;line-height:1.8}
 #manageTrackingApp .mt-actions{display:flex;flex-direction:row;gap:6px;align-items:center;justify-content:flex-start;white-space:nowrap}
-#manageTrackingApp .mt-icon-btn{display:inline-grid;place-items:center;width:36px;height:36px;border:1px solid #e0e8fa;border-radius:10px;background:#f3f6ff;color:#495fd5;cursor:pointer;padding:0}
+#manageTrackingApp .mt-icon-btn{display:inline-grid;place-items:center;width:36px;height:36px;border:1px solid var(--st-primary-line);border-radius:10px;background:var(--st-surface-soft);color:var(--st-primary);cursor:pointer;padding:0}
 #manageTrackingApp .mt-icon-btn svg{width:17px;height:17px;display:block}
-#manageTrackingApp .mt-icon-btn:hover{background:#e9eeff}
-#manageTrackingApp .mt-delete-btn{border-color:#f9dfe4;color:#c54a5a;background:#fff2f4}
-#manageTrackingApp .mt-delete-btn:hover{background:#ffe6eb}
+#manageTrackingApp .mt-icon-btn:hover{background:var(--st-primary-soft)}
+#manageTrackingApp .mt-delete-btn{border-color:var(--st-danger-line);color:var(--st-danger);background:var(--st-danger-soft)}
+#manageTrackingApp .mt-delete-btn:hover{background:var(--st-danger-soft)}
 #manageTrackingApp .mt-icon-btn:disabled{opacity:.45;cursor:not-allowed}
-#manageTrackingApp .mt-alert{border:1px solid #d4e2fa;background:#eff5ff;padding:13px 15px;border-radius:10px;font-size:12px;line-height:1.9;color:#35599a;margin:6px 0 13px;overflow-wrap:anywhere}
-#manageTrackingApp .mt-alert.mt-error{background:#fff4f4;color:#b43e50;border-color:#f9d9dc}
-#manageTrackingApp .mt-alert.mt-success-message{background:#e9f9f0;color:#147348;border-color:#d8eee1}
-#manageTrackingApp .mt-case-card{padding:13px;background:white;border:1px solid #e1e8f3;border-radius:12px;box-shadow:0 3px 9px #1e35540a}
-#manageTrackingApp .mt-card-head{display:flex;align-items:start;justify-content:space-between;gap:9px;border-bottom:1px solid #ebf0f8;padding-bottom:10px}
-#manageTrackingApp .mt-card-head strong{display:block;font-size:14px;color:#263854;line-height:1.7}
-#manageTrackingApp .mt-card-head small{font-size:11px;color:#8090a8}
+#manageTrackingApp .mt-alert{border:1px solid var(--st-primary-line);background:var(--st-primary-soft);padding:13px 15px;border-radius:10px;font-size:12px;line-height:1.9;color:var(--st-primary);margin:6px 0 13px;overflow-wrap:anywhere}
+#manageTrackingApp .mt-alert.mt-error{background:var(--st-danger-soft);color:var(--st-danger);border-color:var(--st-danger-line)}
+#manageTrackingApp .mt-alert.mt-success-message{background:var(--st-success-soft);color:var(--st-success);border-color:var(--st-border)}
+#manageTrackingApp .mt-case-card{padding:13px;background:var(--st-surface);border:1px solid var(--st-border);border-radius:12px;box-shadow:0 3px 9px #1e35540a}
+#manageTrackingApp .mt-card-head{display:flex;align-items:start;justify-content:space-between;gap:9px;border-bottom:1px solid var(--st-border-soft);padding-bottom:10px}
+#manageTrackingApp .mt-card-head strong{display:block;font-size:14px;color:var(--st-ink);line-height:1.7}
+#manageTrackingApp .mt-card-head small{font-size:11px;color:var(--st-muted)}
 #manageTrackingApp .mt-card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:10px 0}
 #manageTrackingApp .mt-card-grid .mt-card-field{min-width:0}
-#manageTrackingApp .mt-card-grid small{display:block;color:#8d9cb0;font-size:10px;margin-bottom:4px}
-#manageTrackingApp .mt-card-grid span{display:block;font-size:12px;color:#3a506b;overflow-wrap:anywhere}
-#manageTrackingApp .mt-card-actions{display:flex;justify-content:flex-start;gap:8px;padding-top:10px;border-top:1px solid #eef1f7}
-#manageTrackingApp .mt-card-actions button{display:inline-flex;gap:6px;align-items:center;justify-content:center;border-radius:9px;border:1px solid #dfe7fa;background:#f2f6ff;color:#465bc8;font-size:11px;font-weight:800;padding:9px 13px}
-#manageTrackingApp .mt-card-actions button.mt-danger{background:#fff2f3;color:#c44355;border-color:#f6dce1}
+#manageTrackingApp .mt-card-grid small{display:block;color:var(--st-muted);font-size:10px;margin-bottom:4px}
+#manageTrackingApp .mt-card-grid span{display:block;font-size:12px;color:var(--st-ink-2);overflow-wrap:anywhere}
+#manageTrackingApp .mt-card-actions{display:flex;justify-content:flex-start;gap:8px;padding-top:10px;border-top:1px solid var(--st-border-soft)}
+#manageTrackingApp .mt-card-actions button{display:inline-flex;gap:6px;align-items:center;justify-content:center;border-radius:9px;border:1px solid var(--st-primary-line);background:var(--st-primary-soft);color:var(--st-primary);font-size:11px;font-weight:800;padding:9px 13px}
+#manageTrackingApp .mt-card-actions button.mt-danger{background:var(--st-danger-soft);color:var(--st-danger);border-color:var(--st-danger-line)}
 #manageTrackingApp .mt-card-actions svg{width:14px;height:14px}
 #manageTrackingApp #mtExpand{display:none}
 .mt-overlay[hidden],#manageTrackingApp [hidden]{display:none!important}
 .mt-overlay{position:fixed;inset:0;z-index:3000;background:rgba(24,32,52,.54);display:grid;place-items:center;padding:18px;direction:rtl;text-align:right}
-.mt-dialog{background:#fff;color:#263956;box-shadow:0 16px 55px #15203650;border-radius:14px;width:min(100%,520px);max-height:calc(100dvh - 36px);display:flex;flex-direction:column;overflow:hidden}
-.mt-dialog-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ebeff6;padding:18px 19px;gap:10px}
+.mt-dialog{background:var(--st-surface);color:var(--st-ink);box-shadow:0 16px 55px #15203650;border-radius:14px;width:min(100%,520px);max-height:calc(100dvh - 36px);display:flex;flex-direction:column;overflow:hidden}
+.mt-dialog-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--st-border);padding:18px 19px;gap:10px}
 .mt-dialog-head h2{margin:0;font-size:16px;font-weight:900}
-.mt-dialog-head p{font-size:11px;color:#7d8b9e;margin:4px 0 0}
-.mt-x{width:34px;height:34px;border:1px solid #e6eaf2;border-radius:8px;background:#f7f9fc;font-size:22px;color:#7c8da7}
+.mt-dialog-head p{font-size:11px;color:var(--st-muted);margin:4px 0 0}
+.mt-x{width:34px;height:34px;border:1px solid var(--st-border);border-radius:8px;background:var(--st-surface-soft);font-size:22px;color:var(--st-muted)}
 .mt-dialog-body{padding:18px;overflow-y:auto}
-.mt-delete-warning{border:1px solid #ffdce2;background:#fff6f7;color:#af4155;border-radius:10px;padding:13px;font-size:12px;line-height:1.85}
+.mt-delete-warning{border:1px solid var(--st-danger-line);background:var(--st-surface-soft);color:var(--st-danger);border-radius:10px;padding:13px;font-size:12px;line-height:1.85}
 .mt-delete-check{display:flex;align-items:center;gap:10px;font-size:12px;margin-top:15px;cursor:pointer;line-height:1.8}
-.mt-delete-check input{width:18px;height:18px;accent-color:#d64e61}
-.mt-inline-error{padding:9px 12px;border-radius:8px;background:#fff0f1;color:#ad3449;margin-top:10px;font-size:12px}
-.mt-dialog-foot{display:flex;justify-content:flex-end;gap:8px;padding:13px 18px;border-top:1px solid #ecf0f5}
+.mt-delete-check input{width:18px;height:18px;accent-color:var(--st-danger)}
+.mt-inline-error{padding:9px 12px;border-radius:8px;background:var(--st-danger-soft);color:var(--st-danger);margin-top:10px;font-size:12px}
+.mt-dialog-foot{display:flex;justify-content:flex-end;gap:8px;padding:13px 18px;border-top:1px solid var(--st-border)}
 .mt-dialog-foot .f2-btn{border-radius:9px;padding:9px 14px;font-size:12px;font-weight:800;min-height:40px}
-.mt-danger-button{background:#d94c63;color:#fff;border-color:#d94c63}
+.mt-danger-button{background:var(--st-danger-fill);color:#fff;border-color:var(--st-danger)}
 .mt-dialog-foot button:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:1000px){#manageTrackingApp .f2-filters-grid.mt-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:767px){

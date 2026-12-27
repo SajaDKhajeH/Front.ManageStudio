@@ -2,9 +2,10 @@
 
 <!DOCTYPE html>
 
-<html lang="en" direction="rtl" dir="rtl" style="direction: rtl">
+<html lang="fa" direction="rtl" dir="rtl" style="direction: rtl">
 <head>
     <base href="../../../">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>نتیجه پرداخت</title>
     <meta name="description" content="" />
     <meta name="keywords" content="آتلیه" />
@@ -23,43 +24,12 @@
     <!--begin::Global Stylesheets Bundle(used by all pages)-->
     <link href="assets/plugins/global/plugins.bundle.rtl.css" rel="stylesheet" type="text/css" />
     <link href="assets/css/style.bundle.rtl.css" rel="stylesheet" type="text/css" />
-    <style>
-        @font-face {
-            font-family: 'ISW';
-            src: url('assets/Fonts/IRANSANSWEB.TTF');
-        }
-
-        body {
-            font-family: 'ISW', Tahoma, sans-serif;
-            direction: rtl;
-            background-color: #f8f9fa;
-        }
-
-        .payment-container {
-            max-width: 450px;
-            margin: 50px auto;
-            padding: 30px;
-            background: white;
-            border-radius: 10px;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-            text-align: center;
-        }
-
-        .payment-logo {
-            max-width: 100px;
-            margin-bottom: 20px;
-        }
-
-        .payment-btn {
-            width: 100%;
-            font-size: 18px;
-        }
-    </style>
+    <link href="assets/css/customer/customer-public.css?v=<%=Constants.Version%>" rel="stylesheet" type="text/css" />
 </head>
 <body>
     <div class="payment-container">
         <img src="<%Response.Write(SpecialStudio.Logo); %>" alt="لوگوی آتلیه" class="payment-logo">
-        <h3 class="fw-bold"><%Response.Write(SpecialStudio.StudioName); %></h3>
+        <h1 class="studio-name"><%Response.Write(SpecialStudio.StudioName); %></h1>
         <hr>
         <div id="divMain">
 
@@ -87,35 +57,46 @@
             return value === null || value === undefined || value === '' ? '—' : String(value);
         }
 
-        function heading(cls, value, bold) {
-            const h5 = document.createElement('h5');
-            if (cls) h5.className = cls;
-            const span = document.createElement('span');
-            if (bold) span.className = 'fw-bold';
-            span.textContent = value; // text only — never markup
-            h5.appendChild(span);
-            return h5;
+        function el(tag, cls, value) {
+            const node = document.createElement(tag);
+            if (cls) node.className = cls;
+            if (value !== undefined) node.textContent = value; // text only — never markup
+            return node;
         }
 
-        function render(cls, title, rows) {
-            const root = document.getElementById('divMain');
-            root.replaceChildren(heading(cls, title, true));
+        function icon(ok) {
+            const NS = 'http://www.w3.org/2000/svg';
+            const svg = document.createElementNS(NS, 'svg');
+            const attrs = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
+            Object.keys(attrs).forEach(function (k) { svg.setAttribute(k, attrs[k]); });
+            const path = document.createElementNS(NS, 'path');
+            path.setAttribute('d', ok ? 'm5 12.5 4.5 4.5L19 7.5' : 'M7 7l10 10M17 7 7 17');
+            svg.appendChild(path);
+            const tile = el('span', 'payment-result-icon ' + (ok ? 'is-success' : 'is-error'));
+            tile.setAttribute('aria-hidden', 'true');
+            tile.appendChild(svg);
+            return tile;
+        }
+
+        function render(ok, title, rows) {
+            const list = el('dl', 'payment-result-rows');
             rows.forEach(function (row) {
-                root.appendChild(heading(cls, row[0] + ':', true));
-                root.appendChild(heading(cls, text(row[1]), true));
-                root.appendChild(document.createElement('hr'));
+                const line = el('div');
+                line.append(el('dt', '', row[0]), el('dd', '', text(row[1])));
+                list.appendChild(line);
             });
+            document.getElementById('divMain').replaceChildren(icon(ok), el('h2', 'payment-result-title ' + (ok ? 'is-success' : 'is-error'), title), list);
         }
 
         function renderFailure(message, trackingCode, transactionId) {
-            render('text-danger', '❌ ' + text(message || GENERIC_ERROR), [
+            render(false, text(message || GENERIC_ERROR), [
                 ['شماره پیگیری', trackingCode],
                 ['شناسه تراکنش', transactionId]
             ]);
         }
 
         function renderSuccess(d) {
-            render('text-success', '✅ پرداخت موفق', [
+            render(true, 'پرداخت موفق', [
                 ['زمان تراکنش', d.dateTime],
                 ['مبلغ', d.price],
                 ['شماره پیگیری', d.refId]

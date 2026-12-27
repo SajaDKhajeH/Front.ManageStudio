@@ -285,7 +285,7 @@
                 }).join('') + '</div>' +
                 '<label class="sct-check"><input type="checkbox" data-totals="' + esc(slot.slotId) + '"' + (m.showTotals !== false ? ' checked' : '') + ' /> زیر هر جدول جمع کل، تخفیف، مالیات و مبلغ قابل پرداخت همان فاکتور نوشته شود</label>';
         } else if (st === 'c-none') {
-            html += '<div class="sct-mcard-hint" style="color:#8a2a25">اگر این جدول برای خدمات و مبلغ‌هاست، «فاکتورهای پروژه» را انتخاب کنید.</div>';
+            html += '<div class="sct-mcard-hint" style="color:var(--st-danger)">اگر این جدول برای خدمات و مبلغ‌هاست، «فاکتورهای پروژه» را انتخاب کنید.</div>';
         }
         return html + '</div>';
     }
@@ -323,7 +323,7 @@
             hint = '<div class="sct-mcard-hint">حدس سامانه است. اگر درست است «درسته» را بزنید.</div>';
             ok = '<button type="button" class="sct-btn sct-btn-sm sct-ok-btn" data-ok="' + esc(slot.slotId) + '">✓ درسته</button>';
         } else if (st === 'c-none') {
-            hint = '<div class="sct-mcard-hint" style="color:#8a2a25">از فهرست انتخاب کنید. اگر در سامانه نیست «موقع چاپ بپرس» را بزنید.</div>';
+            hint = '<div class="sct-mcard-hint" style="color:var(--st-danger)">از فهرست انتخاب کنید. اگر در سامانه نیست «موقع چاپ بپرس» را بزنید.</div>';
         }
         return '<div class="sct-mcard ' + st + '" data-row="' + esc(slot.slotId) + '">' +
             '<div class="sct-mcard-top"><span class="sct-mcard-num">' + fa(n) + '</span><div class="sct-ctx">' + contextHtml(slot) + '</div></div>' +

@@ -5,9 +5,9 @@
 
     <style>
         #studioSettingsRoot button.ss-nav-link { width: 100%; border: 0; background: transparent; text-align: right; font-family: inherit; }
-        #studioSettingsRoot button.ss-nav-link:hover { background: #f4f7fe; }
-        #studioSettingsRoot button.ss-nav-link.is-active { background: #edf4ff; }
-        #studioSettingsRoot button.ss-nav-link:focus-visible { outline: 2px solid #2463eb; outline-offset: -2px; }
+        #studioSettingsRoot button.ss-nav-link:hover { background: var(--st-surface-soft); }
+        #studioSettingsRoot button.ss-nav-link.is-active { background: var(--st-primary-soft); }
+        #studioSettingsRoot button.ss-nav-link:focus-visible { outline: 2px solid var(--st-primary); outline-offset: -2px; }
         @media (max-width: 760px) {
             #studioSettingsRoot button.ss-nav-link { width: auto; flex: 0 0 auto; min-height: 44px; }
         }
@@ -17,34 +17,34 @@
         #studioSettingsRoot .ss-profile-head { display:flex; align-items:center; gap:10px; padding-bottom:14px; border-bottom:1px solid var(--ss-border); margin-bottom:16px; }
         #studioSettingsRoot .ss-profile-head h3 { margin:0; font-size:15px; }
         #studioSettingsRoot .ss-profile-head p { margin:3px 0 0; }
-        #studioSettingsRoot .ss-profile-icon { width:38px; height:38px; border-radius:11px; display:grid; place-items:center; font-weight:800; flex-shrink:0; color:#2463eb; background:#eaf1ff; }
-        #studioSettingsRoot .ss-payment-profile[data-profile="debt"] .ss-profile-icon { color:#148b75; background:#e5f7f1; }
+        #studioSettingsRoot .ss-profile-icon { width:38px; height:38px; border-radius:11px; display:grid; place-items:center; font-weight:800; flex-shrink:0; color:var(--st-primary); background:var(--st-primary-soft); }
+        #studioSettingsRoot .ss-payment-profile[data-profile="debt"] .ss-profile-icon { color:var(--st-success); background:var(--st-success-soft); }
         #studioSettingsRoot .ss-profile-field { margin:0 0 14px; }
-        #studioSettingsRoot .ss-profile-field label { display:block; font-size:13px; font-weight:700; margin-bottom:7px; color:#25334c; }
+        #studioSettingsRoot .ss-profile-field label { display:block; font-size:13px; font-weight:700; margin-bottom:7px; color:var(--st-ink); }
         #studioSettingsRoot .ss-profile-tab .ss-segment label { margin:0; }
         #studioSettingsRoot .ss-profile-tab .ss-segment span { min-height:44px; display:flex; align-items:center; justify-content:center; }
         #studioSettingsRoot .ss-profile-tab .ss-segment input:disabled + span { opacity:.65; cursor:not-allowed; }
-        #studioSettingsRoot .ss-profile-tab small { display:block; margin-top:6px; color:#61718a; }
+        #studioSettingsRoot .ss-profile-tab small { display:block; margin-top:6px; color:var(--st-ink-2); }
         #studioSettingsRoot .ss-profile-field select { min-height:45px; width:100%; }
         #studioSettingsRoot .ss-profile-field select:disabled { opacity:.65; cursor:not-allowed; }
-        #studioSettingsRoot .ss-profile-note { font-size:12px; color:#61718a; margin:9px 0 13px; line-height:1.9; }
+        #studioSettingsRoot .ss-profile-note { font-size:12px; color:var(--st-ink-2); margin:9px 0 13px; line-height:1.9; }
         #studioSettingsRoot #ssPaymentDefaultsStatus { margin:0 0 14px; }
         #studioSettingsRoot .ss-profile-actions { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
         #studioSettingsRoot .ss-profile-actions .ss-btn { min-height:40px; height:auto; white-space:normal; }
         @media (max-width:1100px) { #studioSettingsRoot .ss-payment-profiles { grid-template-columns:1fr; } }
         #studioSettingsRoot .ss-team-preview { display:flex; flex-wrap:wrap; gap:8px; padding:12px 0; }
-        #studioSettingsRoot .ss-team-preview span { padding:8px 11px; border:1px solid #dce5f3; border-radius:8px; background:#f6f8fd; color:#405575; font-size:12px; }
+        #studioSettingsRoot .ss-team-preview span { padding:8px 11px; border:1px solid var(--st-border); border-radius:8px; background:var(--st-surface-soft); color:var(--st-ink-2); font-size:12px; }
         #studioSettingsRoot #ssBookingMethod { min-height:44px; }
         #studioSettingsRoot .ss-role-controls { padding-bottom:16px; }
     </style>
 
     <main class="ss-page" id="studioSettingsRoot" dir="rtl" aria-labelledby="ssPageTitle">
         <div class="ss-page-head">
-            <div>
-                <div class="ss-breadcrumb">مدیریت سامانه <span> / </span> تنظیمات</div>
-                <h1 id="ssPageTitle">تنظیمات مجموعه <span class="ss-title-mark">⚙</span></h1>
+            <div class="st-header-title"><span class="st-header-icon" aria-hidden="true"><span class="st-i st-i-gear" aria-hidden="true"></span></span><div>
+                <div class="ss-breadcrumb">مدیریت سامانه / تنظیمات</div>
+                <h1 id="ssPageTitle">تنظیمات مجموعه</h1>
                 <p>رفتار پیش‌فرض بخش‌های پرداخت، نوبت‌دهی، ثبت پروژه و ثبت مشتری را متناسب با شیوه کاری آتلیه تنظیم کنید.</p>
-            </div>
+            </div></div>
             <div class="ss-header-actions">
                 <span id="ssDirtyBadge" class="ss-dirty-badge" hidden>تغییرات ذخیره نشده</span>
             </div>
@@ -57,22 +57,22 @@
         <div class="ss-grid">
             <nav class="ss-nav" aria-label="دسته‌بندی تنظیمات">
                 <div class="ss-nav-title">دسته‌بندی‌ها</div>
-                <button type="button" class="ss-nav-link is-active" data-ss-nav="financial" aria-controls="ssFinancial" aria-current="location"><span class="ss-nav-glyph ss-financial">﷼</span><span>مالی و پرداخت</span><span class="ss-nav-arrow">‹</span></button>
-                <button type="button" class="ss-nav-link" data-ss-nav="paymentDefaults" aria-controls="ssPaymentDefaults"><span class="ss-nav-glyph ss-financial">▤</span><span>پیش‌فرض مدال پرداخت</span><span class="ss-nav-arrow">‹</span></button>
-                <button type="button" class="ss-nav-link" data-ss-nav="appointments" aria-controls="ssAppointments"><span class="ss-nav-glyph ss-appointments">◷</span><span>نوبت‌دهی</span><span class="ss-nav-arrow">‹</span></button>
-                <button type="button" class="ss-nav-link" data-ss-nav="projects" aria-controls="ssProjects"><span class="ss-nav-glyph ss-customers">▦</span><span>ثبت پروژه</span><span class="ss-nav-arrow">‹</span></button>
-                <button type="button" class="ss-nav-link" data-ss-nav="customers" aria-controls="ssCustomers"><span class="ss-nav-glyph ss-customers">♧</span><span>ثبت مشتری</span><span class="ss-nav-arrow">‹</span></button>
-                <button type="button" class="ss-nav-link" data-ss-nav="contracts" aria-controls="ssContracts"><span class="ss-nav-glyph ss-customers">✎</span><span>قالب‌های قرارداد</span></button>
-                <button type="button" class="ss-nav-link" data-ss-nav="invoiceTemplate" aria-controls="ssInvoiceTemplate"><span class="ss-nav-glyph ss-financial">▥</span><span>قالب فاکتور</span></button>
-                <button type="button" class="ss-nav-link" data-ss-nav="loyalty" aria-controls="ssLoyaltyClub" hidden><span class="ss-nav-glyph">✦</span><span>باشگاه مشتریان</span><span class="ss-nav-arrow">‹</span></button>
-                <button type="button" class="ss-nav-link" data-ss-nav="survey" aria-controls="ssSurvey" hidden><span class="ss-nav-glyph ss-financial">★</span><span>نظرسنجی</span><span class="ss-nav-arrow">›</span></button>
+                <button type="button" class="ss-nav-link is-active" data-ss-nav="financial" aria-controls="ssFinancial" aria-current="location"><span class="ss-nav-glyph ss-financial"><span class="st-i st-i-money" aria-hidden="true"></span></span><span>مالی و پرداخت</span><span class="ss-nav-arrow">‹</span></button>
+                <button type="button" class="ss-nav-link" data-ss-nav="paymentDefaults" aria-controls="ssPaymentDefaults"><span class="ss-nav-glyph ss-financial"><span class="st-i st-i-card" aria-hidden="true"></span></span><span>پیش‌فرض مدال پرداخت</span><span class="ss-nav-arrow">‹</span></button>
+                <button type="button" class="ss-nav-link" data-ss-nav="appointments" aria-controls="ssAppointments"><span class="ss-nav-glyph ss-appointments"><span class="st-i st-i-calendar" aria-hidden="true"></span></span><span>نوبت‌دهی</span><span class="ss-nav-arrow">‹</span></button>
+                <button type="button" class="ss-nav-link" data-ss-nav="projects" aria-controls="ssProjects"><span class="ss-nav-glyph ss-customers"><span class="st-i st-i-folder" aria-hidden="true"></span></span><span>ثبت پروژه</span><span class="ss-nav-arrow">‹</span></button>
+                <button type="button" class="ss-nav-link" data-ss-nav="customers" aria-controls="ssCustomers"><span class="ss-nav-glyph ss-customers"><span class="st-i st-i-user-plus" aria-hidden="true"></span></span><span>ثبت مشتری</span><span class="ss-nav-arrow">‹</span></button>
+                <button type="button" class="ss-nav-link" data-ss-nav="contracts" aria-controls="ssContracts"><span class="ss-nav-glyph ss-customers"><span class="st-i st-i-file" aria-hidden="true"></span></span><span>قالب‌های قرارداد</span></button>
+                <button type="button" class="ss-nav-link" data-ss-nav="invoiceTemplate" aria-controls="ssInvoiceTemplate"><span class="ss-nav-glyph ss-financial"><span class="st-i st-i-receipt" aria-hidden="true"></span></span><span>قالب فاکتور</span></button>
+                <button type="button" class="ss-nav-link" data-ss-nav="loyalty" aria-controls="ssLoyaltyClub" hidden><span class="ss-nav-glyph"><span class="st-i st-i-gift" aria-hidden="true"></span></span><span>باشگاه مشتریان</span><span class="ss-nav-arrow">‹</span></button>
+                <button type="button" class="ss-nav-link" data-ss-nav="survey" aria-controls="ssSurvey" hidden><span class="ss-nav-glyph ss-financial"><span class="st-i st-i-star" aria-hidden="true"></span></span><span>نظرسنجی</span><span class="ss-nav-arrow">›</span></button>
                 <div class="ss-nav-foot">این ساختار برای افزودن تنظیمات جدید در نسخه‌های بعدی در نظر گرفته شده است.</div>
             </nav>
 
             <div class="ss-content">
                 <section class="ss-section" id="ssFinancial" aria-labelledby="ssFinancialTitle" data-help-target="set-finance">
                     <div class="ss-section-heading">
-                        <div class="ss-section-icon ss-financial">﷼</div>
+                        <div class="ss-section-icon ss-financial"><span class="st-i st-i-money" aria-hidden="true"></span></div>
                         <div><h2 id="ssFinancialTitle">تنظیمات مالی و پرداخت</h2><p>مقدار بیعانه و مالیات فاکتور</p></div>
                     </div>
                     <div class="ss-card">
@@ -83,7 +83,7 @@
                 </section>
 
                 <section class="ss-section" id="ssPaymentDefaults" aria-labelledby="ssPaymentDefaultsTitle" data-help-target="set-payment">
-                    <div class="ss-section-heading"><div class="ss-section-icon ss-financial">▤</div><div><h2 id="ssPaymentDefaultsTitle">پیش‌فرض‌های مدال پرداخت</h2><p>تنظیم مستقل تب فعال، روش پرداخت و حساب مقصد برای بیعانه و بدهی</p></div></div>
+                    <div class="ss-section-heading"><div class="ss-section-icon ss-financial"><span class="st-i st-i-card" aria-hidden="true"></span></div><div><h2 id="ssPaymentDefaultsTitle">پیش‌فرض‌های مدال پرداخت</h2><p>تنظیم مستقل تب فعال، روش پرداخت و حساب مقصد برای بیعانه و بدهی</p></div></div>
                     <div class="ss-alert ss-alert-info" id="ssPaymentDefaultsStatus" role="status" aria-live="polite"><span class="ss-alert-symbol">i</span><span id="ssPaymentDefaultsStatusText">در حال دریافت تنظیمات و اطلاعات پایه...</span></div>
                     <div class="ss-payment-profiles">
                         <div class="ss-card ss-payment-profile" data-profile="deposit">
@@ -112,7 +112,7 @@
                 </section>
 
                 <section class="ss-section" id="ssAppointments" aria-labelledby="ssAppointmentsTitle" data-help-target="set-booking">
-                    <div class="ss-section-heading"><div class="ss-section-icon ss-appointments">◷</div><div><h2 id="ssAppointmentsTitle">تنظیمات ثبت نوبت</h2><p>مقادیر اولیه فرم ثبت نوبت و رفتار پرداخت بیعانه</p></div></div>
+                    <div class="ss-section-heading"><div class="ss-section-icon ss-appointments"><span class="st-i st-i-calendar" aria-hidden="true"></span></div><div><h2 id="ssAppointmentsTitle">تنظیمات ثبت نوبت</h2><p>مقادیر اولیه فرم ثبت نوبت و رفتار پرداخت بیعانه</p></div></div>
                     <div class="ss-card">
                         <div class="ss-field"><div class="ss-field-copy"><label for="ssDefaultDuration">مدت زمان پیش‌فرض نوبت</label><p>هنگام باز شدن پنجره ثبت نوبت جدید، این مدت در فیلد «مدت زمان» انتخاب شود. مقدار ساعت پایان متناسب با آن محاسبه شود.</p></div><div class="ss-control-col"><div class="ss-select-wrap"><select id="ssDefaultDuration"><option value="0" selected>بدون پیش‌فرض (انتخاب دستی)</option><option value="15">۱۵ دقیقه</option><option value="30">۳۰ دقیقه</option><option value="45">۴۵ دقیقه</option><option value="60">۶۰ دقیقه</option><option value="75">۷۵ دقیقه</option><option value="90">۹۰ دقیقه</option><option value="105">۱۰۵ دقیقه</option><option value="120">۱۲۰ دقیقه</option><option value="135">۱۳۵ دقیقه</option><option value="150">۱۵۰ دقیقه</option><option value="165">۱۶۵ دقیقه</option><option value="180">۱۸۰ دقیقه</option></select></div><small>همان گزینه‌های فیلد «مدت زمان» در پنجره ثبت نوبت.</small></div></div>
                         <div class="ss-divider"></div>
@@ -128,7 +128,7 @@
                 </section>
 
                 <section class="ss-section" id="ssProjects" aria-labelledby="ssProjectsTitle" data-help-target="set-projects">
-                    <div class="ss-section-heading"><div class="ss-section-icon ss-customers">▦</div><div><h2 id="ssProjectsTitle">تنظیمات ثبت و ویرایش پروژه</h2><p>انتخاب بخش‌های قابل نمایش، کنترل ویرایش تایم‌ها و ترتیب نقش‌های تیم اجرایی</p></div></div>
+                    <div class="ss-section-heading"><div class="ss-section-icon ss-customers"><span class="st-i st-i-folder" aria-hidden="true"></span></div><div><h2 id="ssProjectsTitle">تنظیمات ثبت و ویرایش پروژه</h2><p>انتخاب بخش‌های قابل نمایش، کنترل ویرایش تایم‌ها و ترتیب نقش‌های تیم اجرایی</p></div></div>
                     <div class="ss-card ss-visibility-card">
                         <div class="ss-customer-head"><div><h3>بخش‌های قابل نمایش در تایم‌های پروژه</h3><p>به‌صورت مستقل مشخص کنید کدام بخش‌ها در ثبت و ویرایش هر تایم دیده شوند.</p></div><span class="ss-mini-label" id="ssVisibleSectionCount">۵ از ۵ بخش</span></div>
                         <div id="ssProjectVisibilityStatus" class="ss-alert ss-alert-info" role="status">در حال دریافت تنظیمات...</div>
@@ -170,7 +170,7 @@
                 </section>
 
                 <section class="ss-section" id="ssCustomers" aria-labelledby="ssCustomersTitle">
-                    <div class="ss-section-heading"><div class="ss-section-icon ss-customers">♧</div><div><h2 id="ssCustomersTitle">تنظیمات ثبت مشتری جدید</h2><p>ترتیب نمایش اطلاعات کودک، مادر و پدر در پنجره ثبت مشتری</p></div></div>
+                    <div class="ss-section-heading"><div class="ss-section-icon ss-customers"><span class="st-i st-i-user-plus" aria-hidden="true"></span></div><div><h2 id="ssCustomersTitle">تنظیمات ثبت مشتری جدید</h2><p>ترتیب نمایش اطلاعات کودک، مادر و پدر در پنجره ثبت مشتری</p></div></div>
                     <div class="ss-card">
                         <div class="ss-customer-head"><div><h3>ترتیب فرم‌های اطلاعات</h3><p>بخش‌ها را بکشید و رها کنید تا ترتیب تغییر کند؛ اولین بخش هنگام باز شدن پنجره ثبت مشتری باز است و بقیه بسته‌اند.</p></div><span class="ss-mini-label">قابل مرتب‌سازی</span></div>
                         <div id="ssSectionOrder" class="ss-sort-list" aria-label="ترتیب بخش‌های ثبت مشتری"></div>
@@ -182,7 +182,7 @@
 
                 <!-- Contract templates (قالب قرارداد): independent list, not part of the settings save bar. -->
                 <section class="ss-section sct-root" id="ssContracts" aria-labelledby="ssContractsTitle" data-help-target="set-contracts">
-                    <div class="ss-section-heading"><div class="ss-section-icon ss-customers">✎</div><div><h2 id="ssContractsTitle">قالب‌های قرارداد</h2><p>فایل Word قرارداد آتلیه را معرفی کنید تا روی هر پروژه با دکمه «قرارداد» پر شود و فایل Word آن را دانلود کنید.</p></div></div>
+                    <div class="ss-section-heading"><div class="ss-section-icon ss-customers"><span class="st-i st-i-file" aria-hidden="true"></span></div><div><h2 id="ssContractsTitle">قالب‌های قرارداد</h2><p>فایل Word قرارداد آتلیه را معرفی کنید تا روی هر پروژه با دکمه «قرارداد» پر شود و فایل Word آن را دانلود کنید.</p></div></div>
                     <div class="ss-card">
                         <div class="sct-list-head">
                             <p>هر قالب به یک یا چند نوع پروژه وصل می‌شود. تغییرات این بخش جدا و فوری ذخیره می‌شوند و به دکمه «ذخیره تنظیمات» نیاز ندارند.</p>
@@ -194,7 +194,7 @@
 
                 <!-- Invoice print template (one per studio): its own page, not part of the settings save bar. -->
                 <section class="ss-section" id="ssInvoiceTemplate" aria-labelledby="ssInvoiceTemplateTitle" data-help-target="set-invoice-template">
-                    <div class="ss-section-heading"><div class="ss-section-icon ss-financial">▥</div><div><h2 id="ssInvoiceTemplateTitle">قالب فاکتور</h2><p>طرح فاکتور آتلیه (تصویر JPG یا PNG) را معرفی کنید تا فاکتورها با همان طرح چاپ شوند.</p></div></div>
+                    <div class="ss-section-heading"><div class="ss-section-icon ss-financial"><span class="st-i st-i-receipt" aria-hidden="true"></span></div><div><h2 id="ssInvoiceTemplateTitle">قالب فاکتور</h2><p>طرح فاکتور آتلیه (تصویر JPG یا PNG) را معرفی کنید تا فاکتورها با همان طرح چاپ شوند.</p></div></div>
                     <div class="ss-card">
                         <div class="ss-field"><div class="ss-field-copy"><strong>طراحی قالب</strong><p>آپلود طرح، جای اطلاعات و جدول اقلام. تغییرات همان‌جا ذخیره می‌شوند و به دکمه «ذخیره تنظیمات» نیاز ندارند.</p></div><div class="ss-control-col"><a class="ss-btn ss-btn-primary" href="InvoiceTemplateEditor.aspx">باز کردن قالب فاکتور</a></div></div>
                     </div>
@@ -202,7 +202,7 @@
 
                 <!-- Loyalty club feature gate. New independent IDs; original settings forms untouched. -->
                 <section class="ss-section" id="ssLoyaltyClub" aria-labelledby="ssLoyaltyTitle" hidden>
-                    <div class="ss-section-heading"><div class="ss-section-icon ss-appointments">✦</div><div>
+                    <div class="ss-section-heading"><div class="ss-section-icon ss-appointments"><span class="st-i st-i-gift" aria-hidden="true"></span></div><div>
                         <h2 id="ssLoyaltyTitle">باشگاه مشتریان</h2>
                         <p>فعال‌سازی باشگاه، ثبت معرف در فرم مشتری و نمایش آفرهای مرتبط</p>
                     </div></div>
@@ -227,7 +227,7 @@
                 </section>
 
                 <section class="ss-section" id="ssSurvey" aria-labelledby="ssSurveyTitle" hidden>
-                    <div class="ss-section-heading"><div class="ss-section-icon ss-financial">★</div><div><h2 id="ssSurveyTitle">نظرسنجی و رضایت مشتری</h2><p>کنترل ارسال خودکار لینک نظرسنجی براساس وضعیت پروژه</p></div></div>
+                    <div class="ss-section-heading"><div class="ss-section-icon ss-financial"><span class="st-i st-i-star" aria-hidden="true"></span></div><div><h2 id="ssSurveyTitle">نظرسنجی و رضایت مشتری</h2><p>کنترل ارسال خودکار لینک نظرسنجی براساس وضعیت پروژه</p></div></div>
                     <div class="ss-card"><div class="ss-field"><div class="ss-field-copy"><label for="ssSurveyEnabled">فعال بودن نظرسنجی</label><p>در حالت غیرفعال، دعوت‌نامه و یادآوری جدید ارسال نمی‌شود. پاسخ‌های قبلی حفظ می‌شوند و لینک‌های ارسال‌شده تا پایان اعتبار قابل استفاده هستند.</p></div><div class="ss-control-col"><label class="ss-switch-row" for="ssSurveyEnabled"><span id="ssSurveyEnabledLabel">در حال بررسی...</span><span class="ss-switch"><input id="ssSurveyEnabled" type="checkbox" disabled /><span class="ss-slider"></span></span></label><small id="ssSurveySupportMessage" role="status">در انتظار تنظیمات سرور...</small></div></div>
                     <div class="ss-divider"></div><div class="ss-field"><div class="ss-field-copy"><strong>تعریف پرسشنامه و قوانین ارسال</strong><p>برای تعیین وضعیت پروژه، گیرنده، زمان ارسال و متن پیامک به بخش نظرسنجی بروید.</p></div><div class="ss-control-col"><a class="ss-btn ss-btn-subtle" href="<%= ResolveUrl("~/SurveySettings.aspx") %>">تنظیمات نظرسنجی</a></div></div></div>
                 </section>

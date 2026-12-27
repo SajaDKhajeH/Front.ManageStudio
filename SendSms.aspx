@@ -12,7 +12,7 @@
                     <span class="smsv3-heading-icon" aria-hidden="true">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 8 8 6 8-6"/></svg>
                     </span>
-                    <div><h1>ارسال پیامک گروهی</h1><p>مشتریان را فیلتر و انتخاب کنید، پیام را بنویسید و برای شماره‌های انتخابی بفرستید.</p></div>
+                    <div><p class="st-crumb">پیامک و ارتباطات / ارسال پیامک</p><h1>ارسال پیامک گروهی</h1><p>مشتریان را فیلتر و انتخاب کنید، پیام را بنویسید و برای شماره‌های انتخابی بفرستید.</p></div>
                 </div>
                 <span class="smsv3-head-note"><span aria-hidden="true">●</span> پیامک فقط برای مشتریان انتخاب‌شده ارسال می‌شود</span>
             </header>
@@ -21,7 +21,7 @@
                 <section class="smsv3-card smsv3-customer-card" aria-labelledby="smsCustomersHeading">
                     <header class="smsv3-card-header">
                         <div><h2 id="smsCustomersHeading">انتخاب مشتریان</h2><p>فیلتر مشتریان ثبت‌شده در سامانه</p></div>
-                        <div class="smsv3-customer-head-actions"><span class="smsv3-card-counter"><span id="lblCountAllTable">۰</span> مشتری</span><button type="button" id="smsToggleFilters" class="smsv3-toggle-filters" aria-controls="smsFilterPanel" aria-expanded="false">فیلترها <span aria-hidden="true">⌄</span></button></div>
+                        <div class="smsv3-customer-head-actions"><span class="smsv3-card-counter"><span id="lblCountAllTable">۰</span> مشتری</span><button type="button" id="smsToggleFilters" class="smsv3-toggle-filters" aria-controls="smsFilterPanel" aria-expanded="false">فیلترها</button></div>
                     </header>
                     <div class="smsv3-filter-box is-collapsed" id="smsFilterPanel">
                         <div class="smsv3-filter-heading"><h3>فیلتر مشتریان</h3><button type="button" id="smsClearFilters" class="smsv3-ghost-button">پاک‌کردن فیلترها</button></div>

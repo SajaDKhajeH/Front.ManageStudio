@@ -13,26 +13,26 @@
 
 
 .st2-root {
-    --primary: #4F6EF7;
-    --primary-light: #EEF1FF;
-    --primary-dark: #3451D1;
-    --success: #22C55E;
-    --success-light: #DCFCE7;
-    --warning: #F59E0B;
-    --warning-light: #FEF3C7;
-    --danger: #EF4444;
-    --danger-light: #FEE2E2;
-    --gray-50: #F8FAFC;
-    --gray-100: #F1F5F9;
-    --gray-200: #E2E8F0;
+    --primary: var(--st-primary);
+    --primary-light: var(--st-primary-soft);
+    --primary-dark: var(--st-primary);
+    --success: var(--st-success);
+    --success-light: var(--st-success-soft);
+    --warning: var(--st-warning);
+    --warning-light: var(--st-warning-soft);
+    --danger: var(--st-danger);
+    --danger-light: var(--st-danger-soft);
+    --gray-50: var(--st-surface-soft);
+    --gray-100: var(--st-surface-2);
+    --gray-200: var(--st-surface-2);
     --gray-300: #CBD5E1;
     --gray-400: #94A3B8;
-    --gray-500: #64748B;
-    --gray-600: #475569;
-    --gray-700: #334155;
-    --gray-800: #1E293B;
-    --gray-900: #0F172A;
-    --white: #FFFFFF;
+    --gray-500: var(--st-ink-2);
+    --gray-600: var(--st-ink-2);
+    --gray-700: var(--st-ink);
+    --gray-800: var(--st-ink);
+    --gray-900: var(--st-ink);
+    --white: var(--st-surface);
     --radius-sm: 6px;
     --radius-md: 10px;
     --radius-lg: 16px;
@@ -81,7 +81,7 @@
 .st2-root .page-title-icon {
     width: 44px;
     height: 44px;
-    background: var(--primary);
+    background: var(--st-primary-fill);
     border-radius: var(--radius-md);
     display: flex;
     align-items: center;
@@ -139,7 +139,7 @@
 
 
 .st2-root .btn-primary {
-    background: var(--primary);
+    background: var(--st-primary-fill);
     color: white;
     box-shadow: 0 4px 12px rgba(79,110,247,0.3);
 }
@@ -147,7 +147,7 @@
 
     
 .st2-root .btn-primary:hover {
-        background: var(--primary-dark);
+        background: var(--st-primary-fill);
         transform: translateY(-1px);
         box-shadow: 0 6px 16px rgba(79,110,247,0.4);
     }
@@ -241,7 +241,7 @@
 
     
 .st2-root .location-tab.active {
-        background: var(--primary);
+        background: var(--st-primary-fill);
         color: var(--white);
         font-weight: 700;
         box-shadow: 0 4px 12px rgba(79,110,247,0.3);
@@ -369,7 +369,7 @@
 
     
 .st2-root .hall-tab.active .hall-dot, .st2-root .hall-tab:hover .hall-dot {
-        background: var(--primary);
+        background: var(--st-primary-fill);
     }
 
 
@@ -429,7 +429,7 @@
 
     
 .st2-root .week-nav-btn:hover {
-        background: var(--primary);
+        background: var(--st-primary-fill);
         color: var(--white);
         border-color: var(--primary);
     }
@@ -507,7 +507,7 @@
 
 
 .st2-root .days-panel-header {
-    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    background: linear-gradient(135deg, var(--st-primary-fill) 0%, var(--st-primary-fill) 100%);
     padding: 16px 18px;
     color: white;
 }
@@ -568,7 +568,7 @@
             top: 0;
             bottom: 0;
             width: 3px;
-            background: var(--primary);
+            background: var(--st-primary-fill);
             border-radius: 0 3px 3px 0;
         }
 
@@ -597,14 +597,14 @@
 
 
 .st2-root .day-item.selected .day-circle {
-    background: var(--primary);
+    background: var(--st-primary-fill);
     box-shadow: 0 4px 10px rgba(79,110,247,0.35);
 }
 
 
 
 .st2-root .day-item.today .day-circle {
-    background: var(--warning);
+    background: var(--st-warning-fill);
     box-shadow: 0 4px 10px rgba(245,158,11,0.3);
 }
 
@@ -674,7 +674,7 @@
     font-size: 12px;
     font-weight: 700;
     color: var(--white);
-    background: var(--primary);
+    background: var(--st-primary-fill);
     border-radius: 20px;
     padding: 2px 9px;
     min-width: 28px;
@@ -691,7 +691,7 @@
 
     
 .st2-root .appt-count-badge.busy {
-        background: var(--danger);
+        background: var(--st-danger-fill);
     }
 
 
@@ -741,7 +741,7 @@
         width: 42px;
         height: 42px;
         border-radius: var(--radius-md);
-        background: var(--primary);
+        background: var(--st-primary-fill);
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -804,14 +804,14 @@
     
 .st2-root .stat-chip.free {
         background: var(--success-light);
-        color: #16A34A;
+        color: var(--st-success);
     }
 
 
     
 .st2-root .stat-chip.booked {
         background: var(--danger-light);
-        color: #DC2626;
+        color: var(--st-danger);
     }
 
 
@@ -963,53 +963,53 @@
 
     
 .st2-root .appointment-card.type-portrait {
-        background: linear-gradient(135deg, #EEF2FF 0%, #E0E7FF 100%);
-        border-color: #C7D2FE;
+        background: linear-gradient(135deg, var(--st-primary-soft) 0%, var(--st-primary-soft) 100%);
+        border-color: var(--st-primary-line);
     }
 
 
         
 .st2-root .appointment-card.type-portrait::before {
-            background: #6366F1;
+            background: var(--st-primary-fill);
         }
 
 
     
 .st2-root .appointment-card.type-wedding {
-        background: linear-gradient(135deg, #FDF2F8 0%, #FCE7F3 100%);
-        border-color: #F9A8D4;
+        background: linear-gradient(135deg, var(--st-violet-soft) 0%, var(--st-violet-soft) 100%);
+        border-color: var(--st-violet-line);
     }
 
 
         
 .st2-root .appointment-card.type-wedding::before {
-            background: #EC4899;
+            background: var(--st-danger-fill);
         }
 
 
     
 .st2-root .appointment-card.type-newborn {
-        background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%);
-        border-color: #A7F3D0;
+        background: linear-gradient(135deg, var(--st-success-soft) 0%, var(--st-success-soft) 100%);
+        border-color: var(--st-success-line);
     }
 
 
         
 .st2-root .appointment-card.type-newborn::before {
-            background: #10B981;
+            background: var(--st-success-fill);
         }
 
 
     
 .st2-root .appointment-card.type-commercial {
-        background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
-        border-color: #FDE68A;
+        background: linear-gradient(135deg, var(--st-warning-soft) 0%, var(--st-warning-soft) 100%);
+        border-color: var(--st-warning-line);
     }
 
 
         
 .st2-root .appointment-card.type-commercial::before {
-            background: #F59E0B;
+            background: var(--st-warning-fill);
         }
 
 
@@ -1047,7 +1047,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #64748B;
+    color: var(--st-ink-2);
     transition: all 0.2s;
     box-shadow: 0 2px 4px rgba(0,0,0,0.1);
 }
@@ -1056,7 +1056,7 @@
     
 .st2-root .appt-menu-btn:hover {
         background: gray;
-        color: #334155;
+        color: var(--st-ink);
         box-shadow: 0 4px 8px rgba(0,0,0,0.15);
     }
 
@@ -1064,8 +1064,8 @@
 
 .st2-root .appt-menu-dropdown {
     position: fixed; /* مهم‌ترین تغییر: fixed به جای absolute */
-    background: white;
-    border: 1px solid #ddd;
+    background: var(--st-surface);
+    border: 1px solid var(--st-border);
     border-radius: 8px;
     box-shadow: 0 4px 20px rgba(0,0,0,0.15);
     min-width: 180px;
@@ -1087,16 +1087,16 @@
     width: 100%;
     padding: 10px 16px;
     border: none;
-    background: white;
+    background: var(--st-surface);
     text-align: right;
     cursor: pointer;
     display: flex;
     align-items: center;
     gap: 10px;
     font-size: 14px;
-    color: #334155;
+    color: var(--st-ink);
     transition: background 0.2s;
-    border-bottom: 1px solid #F1F5F9;
+    border-bottom: 1px solid var(--st-border-soft);
 }
 
 
@@ -1108,19 +1108,19 @@
 
     
 .st2-root .appt-menu-item:hover {
-        background: #F8FAFC;
+        background: var(--st-surface-soft);
     }
 
 
     
 .st2-root .appt-menu-item.danger {
-        color: #DC2626;
+        color: var(--st-danger);
     }
 
 
         
 .st2-root .appt-menu-item.danger:hover {
-            background: #FEF2F2;
+            background: var(--st-danger-soft);
         }
 
 
@@ -1181,29 +1181,29 @@
 
 
 .st2-root .type-portrait .appt-type-tag {
-    background: #C7D2FE;
-    color: #4338CA;
+    background: var(--st-primary-soft);
+    color: var(--st-primary);
 }
 
 
 
 .st2-root .type-wedding .appt-type-tag {
-    background: #FBCFE8;
-    color: #BE185D;
+    background: var(--st-violet-soft);
+    color: var(--st-danger);
 }
 
 
 
 .st2-root .type-newborn .appt-type-tag {
-    background: #A7F3D0;
-    color: #065F46;
+    background: var(--st-success-line);
+    color: var(--st-success);
 }
 
 
 
 .st2-root .type-commercial .appt-type-tag {
-    background: #FDE68A;
-    color: #92400E;
+    background: var(--st-warning-line);
+    color: var(--st-warning);
 }
 
 
@@ -1458,7 +1458,7 @@
 .st2-root .time-input-wrap input:focus {
             border-color: var(--primary);
             background: var(--white);
-            box-shadow: 0 0 0 3px rgba(79,110,247,0.12);
+            box-shadow: 0 0 0 3px var(--st-ring);
         }
 
 
@@ -1494,7 +1494,7 @@
     
 .st2-root .duration-option.active {
         border-color: var(--primary);
-        background: var(--primary);
+        background: var(--st-primary-fill);
         color: white;
     }
 
@@ -1543,7 +1543,7 @@
 .st2-root .form-input:focus, .st2-root .form-select:focus {
         border-color: var(--primary);
         background: var(--white);
-        box-shadow: 0 0 0 3px rgba(79,110,247,0.12);
+        box-shadow: 0 0 0 3px var(--st-ring);
     }
 
 
@@ -1812,8 +1812,8 @@
 
 .st2-root .out-of-range-row {
     opacity: 0.78;
-    border-right: 3px solid #f59e0b;
-    background: #fffbeb;
+    border-right: 3px solid var(--st-warning);
+    background: var(--st-warning-soft);
 }
 
 
@@ -1821,7 +1821,7 @@
 .st2-root .out-of-range-row .time-label::after {
         content: "⚠";
         font-size: 0.7em;
-        color: #f59e0b;
+        color: var(--st-warning);
     }
 
 
@@ -1832,7 +1832,7 @@
 .st2-root .out-of-range-badge {
     margin-top: 6px;
     font-size: 0.72rem;
-    color: #b45309;
+    color: var(--st-warning);
     display: flex;
     align-items: center;
     gap: 4px;
@@ -1844,7 +1844,7 @@
 
 
 .st2-root .slot-cell.out-of-range-empty {
-    background: repeating-linear-gradient( -45deg, transparent, transparent 6px, #fef3c7 6px, #fef3c7 12px );
+    background: repeating-linear-gradient( -45deg, transparent, transparent 6px, var(--st-warning-soft) 6px, var(--st-warning-soft) 12px );
     cursor: not-allowed;
 }
 
@@ -1890,7 +1890,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #64748B;
+    color: var(--st-ink-2);
     transition: all 0.2s;
     box-shadow: 0 2px 8px rgba(0,0,0,0.12);
 }
@@ -1898,8 +1898,8 @@
 
     
 .st2-root .appt-menu-btn:hover {
-        background: white;
-        color: #334155;
+        background: var(--st-surface);
+        color: var(--st-ink);
         box-shadow: 0 4px 12px rgba(0,0,0,0.18);
         transform: scale(1.05);
     }
@@ -1908,7 +1908,7 @@
 
 .st2-root .appt-menu-dropdown {
     position: fixed; /* تغییر از absolute به fixed */
-    background: white;
+    background: var(--st-surface);
     border-radius: var(--radius-md);
     box-shadow: 0 12px 32px rgba(0,0,0,0.2);
     min-width: 190px;
@@ -1934,16 +1934,16 @@
     width: 100%;
     padding: 12px 16px;
     border: none;
-    background: white;
+    background: var(--st-surface);
     text-align: right;
     cursor: pointer;
     display: flex;
     align-items: center;
     gap: 12px;
     font-size: 14px;
-    color: #334155;
+    color: var(--st-ink);
     transition: all 0.15s;
-    border-bottom: 1px solid #F1F5F9;
+    border-bottom: 1px solid var(--st-border-soft);
 }
 
 
@@ -1955,20 +1955,20 @@
 
     
 .st2-root .appt-menu-item:hover {
-        background: #F8FAFC;
+        background: var(--st-surface-soft);
         padding-right: 20px;
     }
 
 
     
 .st2-root .appt-menu-item.danger {
-        color: #DC2626;
+        color: var(--st-danger);
     }
 
 
         
 .st2-root .appt-menu-item.danger:hover {
-            background: #FEF2F2;
+            background: var(--st-danger-soft);
         }
 
 
@@ -1996,7 +1996,7 @@
 
 .st2-root .appt-name {
     font-weight: 600;
-    color: #1E293B;
+    color: var(--st-ink);
     font-size: 15px;
     flex: 1;
     overflow: hidden;
@@ -2020,7 +2020,7 @@
 
 .st2-root .appointment-card {
     position: relative; /* ✅ اضافه شد */
-    background: #fff;
+    background: var(--st-surface);
     border-radius: 8px;
     padding: 12px;
     margin-bottom: 6px;
@@ -2046,7 +2046,7 @@
     border: none;
     padding: 6px 8px;
     cursor: pointer;
-    color: #666;
+    color: var(--st-ink-2);
     border-radius: 4px;
     transition: all 0.2s;
 }
@@ -2055,7 +2055,7 @@
     
 .st2-root .appt-menu-btn:hover {
         background: rgba(0,0,0,0.05);
-        color: #333;
+        color: var(--st-ink);
     }
 
 
@@ -2065,8 +2065,8 @@
     top: 100%;
     left: 0;
     margin-top: 4px;
-    background: white;
-    border: 1px solid #ddd;
+    background: var(--st-surface);
+    border: 1px solid var(--st-border);
     border-radius: 8px;
     box-shadow: 0 4px 12px rgba(0,0,0,0.15);
     min-width: 180px;
@@ -2099,33 +2099,33 @@
     width: 100%;
     padding: 10px 14px;
     border: none;
-    background: white;
+    background: var(--st-surface);
     text-align: right;
     cursor: pointer;
     display: flex;
     align-items: center;
     gap: 10px;
     font-size: 14px;
-    color: #333;
+    color: var(--st-ink);
     transition: background 0.2s;
 }
 
 
     
 .st2-root .appt-menu-item:hover {
-        background: #f5f5f5;
+        background: var(--st-surface-2);
     }
 
 
     
 .st2-root .appt-menu-item.danger {
-        color: #dc3545;
+        color: var(--st-danger);
     }
 
 
         
 .st2-root .appt-menu-item.danger:hover {
-            background: #fff5f5;
+            background: var(--st-danger-soft);
         }
 
 
@@ -2141,8 +2141,8 @@
     display: none;
     position: fixed;
     z-index: 999;
-    background: #fff;
-    border: 1px solid #e2e8f0;
+    background: var(--st-surface);
+    border: 1px solid var(--st-border);
     border-radius: 8px;
     box-shadow: 0 4px 16px rgba(0,0,0.15);
     min-width: 170px;
@@ -2184,7 +2184,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #64748B;
+    color: var(--st-ink-2);
     transition: all 0.2s;
     box-shadow: 0 2px 6px rgba(0,0,0,0.1);
     font-size: 14px;
@@ -2193,8 +2193,8 @@
 
     
 .st2-root .appt-menu-btn:hover {
-        background: #f1f5f9;
-        color: #475569;
+        background: var(--st-surface-2);
+        color: var(--st-ink-2);
         transform: scale(1.08);
     }
 
@@ -2234,35 +2234,35 @@
 
 
 .st2-root .day-item.holiday {
-    background: #f7c8c8;
-    border-color: #F59E0B;
+    background: var(--st-danger-line);
+    border-color: var(--st-warning);
 }
 
 
     
 .st2-root .day-item.holiday:hover {
-        background: linear-gradient(135deg, #FDE68A 0%, #FCD34D 100%);
-        border-color: #D97706;
+        background: linear-gradient(135deg, var(--st-warning-line) 0%, var(--st-warning-fill) 100%);
+        border-color: var(--st-warning);
     }
 
 
     
 .st2-root .day-item.holiday.selected {
-        background: linear-gradient(135deg, #FBBF24 0%, #F59E0B 100%);
-        border-color: #D97706;
+        background: linear-gradient(135deg, var(--st-warning-fill) 0%, var(--st-warning-fill) 100%);
+        border-color: var(--st-warning);
     }
 
 
 
 .st2-root .day-circle.holiday-circle {
-    background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+    background: linear-gradient(135deg, var(--st-warning-fill) 0%, var(--st-warning-fill) 100%);
     color: white;
 }
 
 
 
 .st2-root .holiday-reason {
-    color: #92400E;
+    color: var(--st-warning);
     font-size: 12px;
     font-weight: 600;
 }
@@ -2279,20 +2279,20 @@
 
 
 .st2-root .day-item.holiday {
-    border: 2px solid #EF4444;
+    border: 2px solid var(--st-danger);
 }
 
 
     
 .st2-root .day-item.holiday:hover {
-        border-color: #DC2626;
-        background-color: #FFF5F5;
+        border-color: var(--st-danger);
+        background-color: var(--st-danger-soft);
     }
 
 
     
 .st2-root .day-item.holiday.selected {
-        border-color: #DC2626;
+        border-color: var(--st-danger);
     }
 
 
@@ -2302,8 +2302,8 @@
 
 .st2-root .holiday-tag {
     display: inline-block;
-    background: #FEE2E2;
-    color: #DC2626;
+    background: var(--st-danger-soft);
+    color: var(--st-danger);
     font-size: 11px;
     padding: 1px 5px;
     border-radius: 4px;
@@ -2327,7 +2327,7 @@
     top: calc(100% + 8px);
     right: 0;
     z-index: 200;
-    background: #fff;
+    background: var(--st-surface);
     border: 1px solid var(--gray-200, #e5e7eb);
     border-radius: 12px;
     padding: 10px 12px;
@@ -2370,7 +2370,7 @@
 
     
 .st2-root .goto-date-input.error {
-        border-color: #ef4444;
+        border-color: var(--st-danger);
         animation: input-shake 0.35s ease;
     }
 
@@ -2646,7 +2646,7 @@
     padding: 10px 14px 10px 44px;
     margin-bottom: 6px;
     border: 1.5px solid transparent;
-    background: #fff;
+    background: var(--st-surface);
     cursor: pointer;
     transition: transform 120ms ease, box-shadow 120ms ease;
 }
@@ -2731,7 +2731,7 @@
 
 
 .st2-root .appointment-card {
-    background: #f4f5f7;
+    background: var(--st-surface-2);
 }
 
 

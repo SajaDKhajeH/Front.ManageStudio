@@ -12,6 +12,7 @@
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 14-6v14L3 13z"/><path d="M7 14v5h4v-3.5M20 9v6"/></svg>
                     </span>
                     <div>
+                        <p class="st-crumb">مدیریت آتلیه / به‌روزرسانی‌ها</p>
                         <h1>به‌روزرسانی‌های سامانه</h1>
                         <p>امکانات جدید، بهبودها و اشکال‌های رفع‌شده در هر به‌روزرسانی؛ همه‌چیز یک‌جا و به‌ترتیب تاریخ.</p>
                     </div>

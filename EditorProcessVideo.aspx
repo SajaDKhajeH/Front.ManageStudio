@@ -10,7 +10,7 @@
         }
 
         .kanban-column {
-            background: #fff;
+            background: var(--st-surface);
             border-radius: 12px;
             min-width: 320px;
             max-height: 90vh;
@@ -21,7 +21,7 @@
 
         .kanban-header {
             padding: 1rem;
-            border-bottom: 1px solid #dee2e6;
+            border-bottom: 1px solid var(--st-border);
             border-top-left-radius: 12px;
             border-top-right-radius: 12px;
             font-weight: bold;
@@ -29,8 +29,8 @@
         }
 
         .project-card {
-            background: #ffffff;
-            border: 1px solid #e0e0e0;
+            background: var(--st-surface);
+            border: 1px solid var(--st-border);
             border-radius: 10px;
             padding: 1rem;
             margin: 0.5rem;
@@ -43,7 +43,7 @@
                 position: absolute;
                 top: 0;
                 right: 0;
-                background-color: #dc3545;
+                background-color: var(--st-danger-fill);
                 color: white;
                 padding: 0.2rem 0.5rem;
                 border-bottom-left-radius: 8px;
@@ -54,7 +54,7 @@
             position: absolute;
             top: 8px;
             left: 8px;
-            background-color: #f8a521;
+            background-color: var(--st-warning-fill);
             color: white;
             padding: 0.2rem 0.5rem;
             border-radius: 5px;
@@ -64,15 +64,15 @@
         .project-days {
             font-size: 2rem;
             font-weight: bold;
-            color: #0d6efd;
+            color: var(--st-primary);
             margin-bottom: 0.5rem;
         }
 
         .project-footer {
             font-size: 0.8rem;
-            color: #6c757d;
+            color: var(--st-ink-2);
             margin-top: 1rem;
-            border-top: 1px solid #dee2e6;
+            border-top: 1px solid var(--st-border);
             padding-top: 0.5rem;
         }
 
@@ -87,7 +87,7 @@
         }
 
         .month-header {
-            background-color: #e9ecef;
+            background-color: var(--st-surface-2);
             padding: 0.5rem 1rem;
             cursor: pointer;
             font-weight: bold;
@@ -100,8 +100,8 @@
 
         .empty-dropzone {
             min-height: 100px;
-            border: 2px dashed #bbb;
-            background-color: #f9f9f9;
+            border: 2px dashed var(--st-border-strong);
+            background-color: var(--st-surface-soft);
             display: flex;
             flex-direction: column;
             gap: 10px;
@@ -109,7 +109,7 @@
         }
 
             .empty-dropzone:hover {
-                background-color: #e2e6ea;
+                background-color: var(--st-surface-2);
             }
 
         #checklistForm .form-check-input {
@@ -125,8 +125,8 @@
         <div id="kt_content_container">
             <header class="ev3-titlebar">
                 <div class="ev3-title">
-                    <span class="ev3-icon" aria-hidden="true">▦</span>
-                    <div><h1>آماده‌سازی فیلم‌های پروژه</h1><p class="ev3-subtitle">پیگیری مراحل تدوین، فیلم‌های پروژه و ثبت لاگ</p></div>
+                    <span class="ev3-icon" aria-hidden="true"><span class="st-i st-i-video" aria-hidden="true"></span></span>
+                    <div><p class="st-crumb">پروژه‌ها و آماده‌سازی / آماده‌سازی فیلم</p><h1>آماده‌سازی فیلم‌های پروژه</h1><p class="ev3-subtitle">پیگیری مراحل تدوین، فیلم‌های پروژه و ثبت لاگ</p></div>
                 </div>
                 <span class="ev3-chip">مراحل قابل تنظیم از اطلاعات پایه</span>
             </header>
@@ -530,7 +530,7 @@
                 </div>
             </div>
         </div>
-        <div class="kanban-content p-2 overflow-auto" style="background-color: #f0f0f0; min-height: 150px;"></div>
+        <div class="kanban-content p-2 overflow-auto" style="background-color: var(--st-surface-2); min-height: 150px;"></div>
     `;
 
             const container = col.querySelector('.kanban-content');

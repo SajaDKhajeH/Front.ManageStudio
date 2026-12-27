@@ -1,11 +1,11 @@
 /* Account UI (AUTH 4): role switch, session warning and sign-in again, account security tab, sign-in card. */
-.acu-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:9px;border:1px solid #dce5f3;background:#fff;color:#1b2c4d;font:inherit;font-size:12px;font-weight:800;text-decoration:none}
-.acu-btn:hover{background:#f5f8ff;color:#1b2c4d}
+.acu-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:9px;border:1px solid var(--st-border);background:var(--st-surface);color:var(--st-ink);font:inherit;font-size:12px;font-weight:800;text-decoration:none}
+.acu-btn:hover{background:var(--st-surface-soft);color:var(--st-ink)}
 .acu-btn:focus-visible,.acu-tabs button:focus-visible,.acu-role:focus-visible{outline:3px solid #455bdd66;outline-offset:2px}
-.acu-primary,.acu-primary:hover{background:#465bdd;border-color:#465bdd;color:#fff}
-.acu-primary:hover{background:#3348d1}
-.acu-title{font-size:16px;font-weight:800;margin:0;color:#1b2c4d}
-.acu-text{font-size:12px;line-height:1.9;margin:0;color:#5c6b87}
+.acu-primary,.acu-primary:hover{background:var(--st-primary-fill-hover);border-color:var(--st-primary);color:#fff}
+.acu-primary:hover{background:var(--st-primary-fill-hover)}
+.acu-title{font-size:16px;font-weight:800;margin:0;color:var(--st-ink)}
+.acu-text{font-size:12px;line-height:1.9;margin:0;color:var(--st-ink-2)}
 .acu-actions{display:flex;flex-wrap:wrap;gap:8px}
 .acu-role-item{min-height:44px}
 
@@ -15,38 +15,38 @@
 .acu-reauth{width:min(560px,100vw);height:min(820px,100vh);height:min(820px,100dvh);max-width:100vw;max-height:100vh;max-height:100dvh;border:0;border-radius:16px;padding:16px;box-shadow:0 20px 65px rgba(18,40,81,.3);text-align:right}
 .acu-reauth[open]{display:flex;flex-direction:column;gap:10px}
 .acu-reauth::backdrop{background:#14203a} /* opaque: the page may be left unattended */
-.acu-frame{flex:1;width:100%;min-height:0;border:1px solid #e2e8f3;border-radius:11px}
+.acu-frame{flex:1;width:100%;min-height:0;border:1px solid var(--st-border);border-radius:11px}
 @media(max-width:600px){.acu-reauth{width:100vw;height:100vh;height:100dvh;border-radius:0;padding:12px}}
 
-.acu-tabs{display:flex;gap:8px;margin:0 0 15px;border-bottom:1px solid #e2e8f3}
+.acu-tabs{display:flex;gap:8px;margin:0 0 15px;border-bottom:1px solid var(--st-border)}
 .acu-tabs[hidden]{display:none}
-.acu-tabs button{min-height:44px;padding:0 18px;border:0;border-bottom:3px solid transparent;background:transparent;color:#8290aa;font:inherit;font-size:13px;font-weight:800}
-.acu-tabs button[aria-selected="true"]{color:#465bdd;border-bottom-color:#465bdd}
+.acu-tabs button{min-height:44px;padding:0 18px;border:0;border-bottom:3px solid transparent;background:transparent;color:var(--st-muted);font:inherit;font-size:13px;font-weight:800}
+.acu-tabs button[aria-selected="true"]{color:var(--st-primary);border-bottom-color:var(--st-primary)}
 .acu-list{list-style:none;margin:0 0 12px;padding:0}
-.acu-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:10px 0;border-bottom:1px solid #f0f4fa}
+.acu-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:10px 0;border-bottom:1px solid var(--st-border-soft)}
 .acu-row:last-child{border-bottom:0}
 .acu-info{display:flex;flex-direction:column;gap:3px;min-width:0;font-size:12px}
 .acu-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.acu-meta{font-size:11px;color:#8290aa;unicode-bidi:plaintext}
+.acu-meta{font-size:11px;color:var(--st-muted);unicode-bidi:plaintext}
 .acu-badge{font-size:10px;font-weight:750;border-radius:100px;padding:2px 9px}
-.acu-badge.is-ok{background:#e6f5f0;color:#11906b}
-.acu-badge.is-bad{background:#fbe9ec;color:#b32f47}
-.acu-success{font-size:12px;color:#11906b;margin:0}
+.acu-badge.is-ok{background:var(--st-surface-2);color:var(--st-success)}
+.acu-badge.is-bad{background:var(--st-danger-soft);color:var(--st-danger)}
+.acu-success{font-size:12px;color:var(--st-success);margin:0}
 .acu-success:empty{display:none}
 
 /* Sign-in card (Login.aspx, class "ux" on body while the switch is on). */
-.auth-error{background:#fbe9ec;border:1px solid #f3c5cd;border-radius:11px;color:#a82a40;font-size:12px;line-height:1.9;padding:10px 14px;margin-bottom:16px;white-space:pre-line}
-.auth-caps{color:#9a640b;font-size:11px;line-height:1.8;margin-top:6px}
+.auth-error{background:var(--st-danger-soft);border:1px solid var(--st-danger-line);border-radius:11px;color:var(--st-danger);font-size:12px;line-height:1.9;padding:10px 14px;margin-bottom:16px;white-space:pre-line}
+.auth-caps{color:var(--st-warning);font-size:11px;line-height:1.8;margin-top:6px}
 body.ux .auth-eye{width:44px;height:44px;left:5px;display:flex;align-items:center;justify-content:center}
 body.ux #staff-login .auth-input{padding-left:52px}
 body.ux .auth-forgot-link,body.ux #login-remember,body.ux .tf-link{min-height:44px}
 body.ux #login-remember:not([hidden]){display:flex;align-items:center;gap:8px}
 body.ux #login-remember .form-check-input{margin:0;float:none}
 .acu-roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.acu-role{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:104px;padding:14px;border:1px solid #dce5f3;border-radius:13px;background:#fff;color:#1b2c4d;font:inherit;font-size:13px;font-weight:800}
-.acu-role:hover{background:#f5f8ff;border-color:#465bdd}
-.acu-role svg{width:28px;height:28px;color:#465bdd}
+.acu-role{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:104px;padding:14px;border:1px solid var(--st-border);border-radius:13px;background:var(--st-surface);color:var(--st-ink);font:inherit;font-size:13px;font-weight:800}
+.acu-role:hover{background:var(--st-surface-soft);border-color:var(--st-primary)}
+.acu-role svg{width:28px;height:28px;color:var(--st-primary)}
 body.auth-reauth .auth-brand,body.auth-reauth .auth-enamad,body.auth-reauth .auth-footer,body.auth-reauth .auth-form-head{display:none}
-body.auth-reauth .auth-page{padding:0;align-items:flex-start;background:#fff}
+body.auth-reauth .auth-page{padding:0;align-items:flex-start;background:var(--st-surface)}
 body.auth-reauth .auth-layout{grid-template-columns:1fr;max-width:520px;border:0;box-shadow:none;border-radius:0}
 body.auth-reauth .auth-form-side{padding:20px 16px}

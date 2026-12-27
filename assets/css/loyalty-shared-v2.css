@@ -2,10 +2,10 @@
 html.lc-feature-off [data-lc-entry],html.lc-feature-off .studio-nav-group[data-studio-group="loyalty"],html.lc-feature-off .lc-bridge{display:none!important}
 #lcFamilyReferrerSection[hidden]{display:none!important}
 #lcFamilyReferrerSection .lc-referrer-results{display:grid;gap:5px;max-height:150px;overflow-y:auto}
-#lcFamilyReferrerSection .lc-referrer-choice{display:block;width:100%;border:1px solid #dce4f2;padding:11px 13px;border-radius:9px;background:#f7faff;text-align:right;font-size:12px;color:#203757;min-height:42px}
-#lcFamilyReferrerSection .lc-referrer-choice:hover,#lcFamilyReferrerSection .lc-referrer-choice:focus{background:#eaf0ff;border-color:#7893ef}
-#lcFamilyReferrerSection .lc-referrer-hint{font-size:11px;line-height:1.85;color:#60728a;margin:8px 0}
-#lcFamilyReferrerSection .lc-referrer-clear{border:0;background:#fff0f0;color:#9c354a;border-radius:8px;padding:7px 12px;font-size:11px}
+#lcFamilyReferrerSection .lc-referrer-choice{display:block;width:100%;border:1px solid var(--st-border);padding:11px 13px;border-radius:9px;background:var(--st-surface-soft);text-align:right;font-size:12px;color:var(--st-ink);min-height:42px}
+#lcFamilyReferrerSection .lc-referrer-choice:hover,#lcFamilyReferrerSection .lc-referrer-choice:focus{background:var(--st-primary-soft);border-color:var(--st-primary)}
+#lcFamilyReferrerSection .lc-referrer-hint{font-size:11px;line-height:1.85;color:var(--st-ink-2);margin:8px 0}
+#lcFamilyReferrerSection .lc-referrer-clear{border:0;background:var(--st-danger-soft);color:var(--st-danger);border-radius:8px;padding:7px 12px;font-size:11px}
 #ssLoyaltyClub .ss-field{align-items:center}
 @media(max-width:768px){#lcFamilyReferrerSection .lc-referrer-choice{min-height:46px}#ssLoyaltyClub .ss-field{align-items:stretch}}
 

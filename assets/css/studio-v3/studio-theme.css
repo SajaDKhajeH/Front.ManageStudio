@@ -1,47 +1,79 @@
 /*
- * Studio theme (light / dark) — hand-written part.
+ * Studio theme (light / dark) — hand-written part. The palette and shape tokens below are described in DESIGN_SYSTEM.md.
  *  - Metronic's own dark look comes from swapping style.bundle.rtl.css / plugins.bundle.rtl.css for the *.dark.* files
  *    (see the bootstrap script at the top of MasPage.Master and assets/js/studio-v3/studio-theme-v1.js).
  *  - The per-page colours are remapped by studio-dark.generated.css (built by tools/build-dark-theme.js).
  *  - This file holds the tokens new pages should use (var(--st-*)) and the dark fixes the generator cannot infer.
  */
 :root {
-  --st-canvas: #f5f7fb;
-  --st-surface: #ffffff;
-  --st-surface-2: #f0f4fa;
+  /* surfaces */
+  --st-canvas: #f5f7fb;          /* page background */
+  --st-surface: #ffffff;         /* cards, inputs, dialogs */
+  --st-surface-soft: #f8fafd;    /* inner blocks, zebra rows */
+  --st-surface-2: #f0f4fa;       /* table head, neutral fills */
+  /* lines */
   --st-border: #e2e8f3;
+  --st-border-soft: #edf1f7;     /* separators inside a card */
+  --st-border-strong: #c9d4e5;   /* dashed areas, disabled outlines */
+  /* text (all of them pass 4.5:1 on --st-surface) */
   --st-ink: #1b2c4d;
-  --st-muted: #8290aa;
-  --st-primary: #465bdd;
-  --st-primary-soft: #eef1ff;
-  --st-on-primary: #ffffff;   /* text/icons on a --st-primary or --st-danger fill */
-  --st-success: #14956f;
-  --st-danger: #dc4760;
-  --st-warning: #c98512;
-  --st-shadow: 0 5px 20px rgba(27, 49, 88, .045);
+  --st-ink-2: #46577a;           /* labels, secondary text */
+  --st-muted: #66758f;           /* hints, captions */
+  /* tones: plain = text and icons, -fill = solid background with white text, -soft = tint, -line = border of a tint */
+  --st-primary: #465bdd;  --st-primary-fill: #465bdd;  --st-primary-fill-hover: #3348d1;  --st-primary-soft: #eef1ff;  --st-primary-line: #cfd7fb;
+  --st-success: #0f7f5f;  --st-success-fill: #12835f;  --st-success-soft: #e7f6f0;  --st-success-line: #bfe5d6;
+  --st-danger: #cf3a54;   --st-danger-fill: #cf3a54;   --st-danger-soft: #fdeff2;   --st-danger-line: #f6cdd5;
+  --st-warning: #96640f;  --st-warning-fill: #b4740c;  --st-warning-soft: #fdf4e2;  --st-warning-line: #f0dbb0;
+  --st-info: #1268cd;     --st-info-fill: #1268cd;     --st-info-soft: #eaf4ff;     --st-info-line: #c6e0fa;
+  --st-violet: #6d4bc3;   --st-violet-fill: #6d4bc3;   --st-violet-soft: #f3effe;   --st-violet-line: #dbcffa;
+  --st-on-primary: #ffffff;      /* text and icons on any -fill */
+  --st-ring: rgba(70, 91, 221, .18);   /* focus ring: box-shadow: 0 0 0 3px var(--st-ring) */
+  --st-shadow: 0 4px 16px rgba(34, 58, 100, .063);
+  --st-shadow-pop: 0 14px 38px rgba(27, 49, 88, .14);   /* menus, dialogs */
+  /* the one chevron: a mask, so it takes the text colour (see .st-expander / .st-chevron in studio-ui.css) */
+  --st-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --st-search: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='m16 16 4.5 4.5'/%3E%3C/svg%3E");
+  /* shape */
+  --st-radius: 15px;             /* cards */
+  --st-radius-md: 12px;          /* blocks inside a card */
+  --st-radius-sm: 9px;           /* buttons, inputs */
+  --st-radius-xs: 7px;           /* chips */
+  --st-control: 42px;            /* height of buttons and inputs */
+  --st-pad: 18px;                /* inside a card */
+  --st-gap: 16px;                /* between cards */
+  --st-gutter: 24px;             /* page edge to content */
+}
+@media (max-width: 767.98px) {
+  :root { --st-pad: 14px; --st-gap: 12px; --st-gutter: 12px; }
 }
 html[data-theme="dark"] {
   color-scheme: dark;
   --st-canvas: #11141d;
   --st-surface: #202532;
+  --st-surface-soft: #1c212d;
   --st-surface-2: #1a1f2b;
   --st-border: #2c3542;
+  --st-border-soft: #272e3b;
+  --st-border-strong: #3f4a60;
   --st-ink: #e3e8f2;
+  --st-ink-2: #bcc6da;
   --st-muted: #9aa6bf;
-  --st-primary: #8c9cff;
-  --st-primary-soft: #1e2542;
-  --st-on-primary: #11141d;   /* the dark primary is light: dark text reads better on it */
-  --st-success: #4fd6a8;
-  --st-danger: #ff7b90;
-  --st-warning: #e8b04f;
-  --st-shadow: 0 5px 20px rgba(0, 0, 0, .35);
+  --st-primary: #97a5ff;  --st-primary-fill: #5468ea;  --st-primary-fill-hover: #6577f0;  --st-primary-soft: #252d4f;  --st-primary-line: #3a4680;
+  --st-success: #4fd6a8;  --st-success-fill: #12835f;  --st-success-soft: #17342d;  --st-success-line: #235a4a;
+  --st-danger: #ff8b9e;   --st-danger-fill: #cb3f59;   --st-danger-soft: #3d202b;   --st-danger-line: #6d3344;
+  --st-warning: #e8b04f;  --st-warning-fill: #a86f12;  --st-warning-soft: #382c17;  --st-warning-line: #62491d;
+  --st-info: #7cbcff;     --st-info-fill: #1268cd;     --st-info-soft: #182f47;     --st-info-line: #2a4e75;
+  --st-violet: #bda5f7;   --st-violet-fill: #6d4bc3;   --st-violet-soft: #2c2349;   --st-violet-line: #4a3c78;
+  --st-ring: rgba(151, 165, 255, .28);
+  --st-shadow: 0 4px 16px rgba(0, 0, 0, .3);
+  --st-shadow-pop: 0 14px 38px rgba(0, 0, 0, .5);
 }
 
 /* ---- canvas ---- */
-html[data-theme="dark"] body,
-html[data-theme="dark"] .wrapper,
-html[data-theme="dark"] #kt_content,
-html[data-theme="dark"] #kt_wrapper {
+html[data-theme] body,
+html[data-theme] .wrapper,
+html[data-theme] #kt_content,
+html[data-theme] #kt_wrapper {
   background-color: var(--st-canvas);
   color: var(--st-ink);
 }

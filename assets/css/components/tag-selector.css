@@ -1,5 +1,5 @@
 ﻿.tag-selector {
-    background: #fff;
+    background: var(--st-surface);
     border-radius: 16px;
     padding: 1.5rem;
     max-width: 800px;
@@ -90,10 +90,10 @@
 }
 
 .tag-group {
-    --group-primary: #3b82f6;
-    --group-primary-light: #dbeafe;
-    --group-primary-dark: #1d4ed8;
-    --group-primary-darker: #1e40af;
+    --group-primary: var(--st-primary);
+    --group-primary-light: var(--st-primary-soft);
+    --group-primary-dark: var(--st-primary);
+    --group-primary-darker: var(--st-primary);
 }
 
     .tag-group .group-header {
@@ -121,7 +121,7 @@
     }
 
         .tag-group .tag.selected {
-            background: var(--group-primary);
+            background: var(--st-primary-fill);
             color: #fff;
             border-color: var(--group-primary);
             box-shadow: 0 4px 12px rgba(0,0,0,.15);
@@ -129,7 +129,7 @@
 /* ─── Divider between groups ─── */
 .tag-group + .tag-group {
     padding-top: 1.5rem;
-    border-top: 1px solid #f1f5f9;
+    border-top: 1px solid var(--st-border-soft);
 }
 
 /* ─── Responsive ─── */

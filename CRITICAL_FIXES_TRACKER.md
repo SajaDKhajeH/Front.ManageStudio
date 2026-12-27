@@ -146,7 +146,8 @@ older API, or the flag off, the token is used as before. FE-HIGH-01 still matter
 Verified: `aspnet_compiler`, and the two JS files run in Node against a local API. **Not tested in a browser.**
 
 ## Two-factor sign-in (2026-12-14, AUTH 2)
-Inert until the backend flag `Authentication:TwoFactor:Enabled` is on. `Login.aspx` code step and forced setup
+Inert until the backend flag `Authentication:TwoFactor:Enabled` is on. Optional for Admins too since 2026-12-27: the sign-in reminder,
+the forced setup and the enrolment card show only where the backend sets `Authentication:TwoFactor:MandatoryForAdmin`. `Login.aspx` code step and forced setup
 (`auth-two-factor-v3.js`), «امنیت حساب» card on `PersonnelProfile.aspx` (`account-security-v3.js`), Admin reset on
 `Personnel.aspx`, platform reset in tenant management. `PersonnelProfile.aspx` got a UTF-8 BOM (its Persian markup was
 read with the system code page). Checked in headless Edge against a local API; not checked with a real authenticator app.
@@ -195,3 +196,13 @@ with the flag on and off. At 390px the page is 9px wider than the screen because
   `Panels/Admin/SupportTickets.aspx`; «گزارش این خطا» toast for network failures, 5xx and this site's script errors, at most once a
   minute (`support-ticket-v3.js`, `window.StudioSupport`). `studio:api-error` now carries `aborted`. `Constants.Version` 2026.12.17.11.
 - Needs the backend of the same change: deploy it first.
+
+## Requests of the studio's own website (2026-12-24, backend `POST api/site/leads`)
+- `Follow.aspx` put customer title, type, names and the last follow-up text into the grid as HTML. They now go through `escapeHtml`
+  (leftover of FE-HIGH-01), because the text can come from an anonymous website visitor; line breaks of the text show. Checked in
+  headless Chromium with a script payload. No other page needed a change: «پیگیری‌های من» and `ManageTracking.aspx` already escape.
+
+## Amounts of the project edit page after an invoice change (2026-12-26)
+- `project-registration.js`: saving or deleting an invoice or payment reloaded only its own list, so «مانده بدهکاری» and the finance
+  summary kept the old numbers. All of them now go through `refreshFinancialsAsync`. «مانده بدهکاری» also no longer depends on which
+  of the two parallel lists arrives first. Checked in headless Chromium with a stubbed API (old code fails, new code passes).

@@ -8,14 +8,14 @@
         .checklist-input {
             flex: 1;
             padding: 8px;
-            border: 1px solid #ccc;
+            border: 1px solid var(--st-border-strong);
             border-radius: 4px;
         }
 
         .checklist-button {
             flex: 0.2;
             margin: 8px;
-            border: 1px solid #ccc;
+            border: 1px solid var(--st-border-strong);
             border-radius: 4px;
         }
     </style>
@@ -27,7 +27,7 @@
             width: 25px; /* Set the width and height to make it look circular */
             height: 25px;
             border-radius: 50%; /* Makes a perfect circle */
-            background-color: #007BFF; /* Background color */
+            background-color: var(--st-primary-fill); /* Background color */
             color: black; /* Text color */
             font-size: 10px; /* Number font size */
             font-weight: bold; /* Make the number bold */
@@ -37,29 +37,29 @@
 <style>
 /* SMS Template Manager • Metronic/Bootstrap 5 • scoped to #kt_modal_projecttype_messages */
 #kt_modal_projecttype_messages {
-    --stm-primary: #2563eb;
-    --stm-primary-light: #eff6ff;
-    --stm-dark: #17243d;
-    --stm-muted: #8290a5;
-    --stm-border: #e8edf4;
-    --stm-surface: #f7f9fd;
-    --stm-success: #059669;
+    --stm-primary: var(--st-primary);
+    --stm-primary-light: var(--st-primary-soft);
+    --stm-dark: var(--st-ink);
+    --stm-muted: var(--st-muted);
+    --stm-border: var(--st-border);
+    --stm-surface: var(--st-surface-soft);
+    --stm-success: var(--st-success);
     font-family: inherit;
     color: var(--stm-dark);
     text-align: right;
 }
 #kt_modal_projecttype_messages *, #kt_modal_projecttype_messages *::before, #kt_modal_projecttype_messages *::after { box-sizing: border-box; }
 #kt_modal_projecttype_messages .stm-dialog { max-width: 1090px; width: calc(100% - 32px); margin-inline: auto; }
-#kt_modal_projecttype_messages .stm-text-only-note { background: var(--stm-primary-light); border-color: #dbe7fe; }
+#kt_modal_projecttype_messages .stm-text-only-note { background: var(--stm-primary-light); border-color: var(--st-primary-line); }
 #kt_modal_projecttype_messages .stm-text-only-note[hidden], #kt_modal_projecttype_messages .stm-settings-card[hidden] { display: none; }
 #kt_modal_projecttype_messages .stm-content {
     height: min(820px, calc(100dvh - 48px));
     max-height: calc(100dvh - 48px);
     min-height: 0;
-    border: 1px solid #edf0f6;
+    border: 1px solid var(--st-border-soft);
     border-radius: 20px;
     overflow: hidden;
-    background: #fff;
+    background: var(--st-surface);
     box-shadow: 0 24px 80px rgba(18, 36, 73, .20);
     display: flex;
     flex-direction: column;
@@ -73,12 +73,12 @@
     align-items: center;
     gap: 12px;
     flex: 0 0 auto;
-    background: #fff;
+    background: var(--st-surface);
 }
 #kt_modal_projecttype_messages .stm-header-main { display: flex; align-items: center; gap: 13px; min-width: 0; }
 #kt_modal_projecttype_messages .stm-brand-icon {
     display: grid; place-items: center; flex: 0 0 48px; width: 48px; height: 48px;
-    border-radius: 14px; background: linear-gradient(135deg, #397cf8, #2558db); color: #fff;
+    border-radius: 14px; background: linear-gradient(135deg, var(--st-primary-fill), var(--st-primary-fill)); color: #fff;
     box-shadow: 0 7px 15px rgba(37, 99, 235, .18);
 }
 #kt_modal_projecttype_messages .stm-brand-icon svg { width: 24px; height: 24px; }
@@ -86,128 +86,128 @@
 #kt_modal_projecttype_messages .stm-subtitle { margin: 2px 0 0; font-size: 12px; line-height: 1.75; color: var(--stm-muted); }
 #kt_modal_projecttype_messages .stm-icon-button {
     width: 36px; height: 36px; display: grid; place-items: center; flex: 0 0 auto;
-    border: 0; border-radius: 10px; background: #f2f5f9; color: #7e8a9b; cursor: pointer;
+    border: 0; border-radius: 10px; background: var(--st-surface-2); color: var(--st-muted); cursor: pointer;
     transition: .15s ease;
 }
-#kt_modal_projecttype_messages .stm-icon-button:hover { background: #fee2e2; color: #dc2626; }
+#kt_modal_projecttype_messages .stm-icon-button:hover { background: var(--st-danger-soft); color: var(--st-danger); }
 #kt_modal_projecttype_messages .stm-icon-button svg { width: 19px; height: 19px; }
 #kt_modal_projecttype_messages .stm-toolbar {
-    background: #fff; flex: 0 0 auto; min-height: 84px; padding: 13px 24px;
+    background: var(--st-surface); flex: 0 0 auto; min-height: 84px; padding: 13px 24px;
     display: flex; gap: 20px; align-items: center; justify-content: space-between;
     border-bottom: 1px solid var(--stm-border);
 }
 #kt_modal_projecttype_messages .stm-project-picker { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-#kt_modal_projecttype_messages .stm-project-picker > label { color: #65758e; font-size: 12px; font-weight: 700; white-space: nowrap; }
+#kt_modal_projecttype_messages .stm-project-picker > label { color: var(--st-muted); font-size: 12px; font-weight: 700; white-space: nowrap; }
 #kt_modal_projecttype_messages .stm-select-wrap { width: min(280px, 50vw); position: relative; }
-#kt_modal_projecttype_messages .stm-select-wrap > svg:first-child { width: 18px; height: 18px; position: absolute; right: 13px; top: 50%; transform: translateY(-50%); pointer-events: none; color: #607594; }
-#kt_modal_projecttype_messages .stm-select-wrap .stm-select-chevron { width: 17px; height: 17px; position: absolute; left: 12px; top: 50%; transform: translateY(-50%); pointer-events: none; color: #607594; }
+#kt_modal_projecttype_messages .stm-select-wrap > svg:first-child { width: 18px; height: 18px; position: absolute; right: 13px; top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--st-muted); }
+#kt_modal_projecttype_messages .stm-select-wrap .stm-select-chevron { width: 17px; height: 17px; position: absolute; left: 12px; top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--st-muted); }
 #kt_modal_projecttype_messages #stmProjectSelect {
     width: 100%; height: 44px; padding: 7px 40px 7px 38px;
-    border: 1px solid #dce5f1; border-radius: 10px;
+    border: 1px solid var(--st-border); border-radius: 10px;
     color: var(--stm-dark); font-size: 13px; font-weight: 700;
     background: var(--stm-surface); outline: 0; appearance: none;
     box-shadow: none; cursor: pointer;
 }
-#kt_modal_projecttype_messages #stmProjectSelect:focus { border-color: #93b4ff; box-shadow: 0 0 0 3px rgba(37, 99, 235, .10); }
+#kt_modal_projecttype_messages #stmProjectSelect:focus { border-color: var(--st-primary-line); box-shadow: 0 0 0 3px var(--st-ring); }
 #kt_modal_projecttype_messages .stm-toolbar-status { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
-#kt_modal_projecttype_messages .stm-count-badge { display: inline-flex; gap: 9px; align-items: center; border-radius: 30px; background: #ebfaf3; color: #08794f; padding: 9px 12px; font-size: 12px; font-weight: 700; white-space: nowrap; }
-#kt_modal_projecttype_messages .stm-status-dot { width: 7px; height: 7px; border-radius: 50%; background: #10b981; }
-#kt_modal_projecttype_messages .stm-dirty-label { color: #d97706; font-size: 11px; font-weight: 700; }
+#kt_modal_projecttype_messages .stm-count-badge { display: inline-flex; gap: 9px; align-items: center; border-radius: 30px; background: var(--st-success-soft); color: var(--st-success); padding: 9px 12px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+#kt_modal_projecttype_messages .stm-status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--st-success-fill); }
+#kt_modal_projecttype_messages .stm-dirty-label { color: var(--st-warning); font-size: 11px; font-weight: 700; }
 #kt_modal_projecttype_messages .stm-body { padding: 0 !important; flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 270px minmax(0, 1fr); overflow: hidden; }
-#kt_modal_projecttype_messages .stm-sidebar { background: #fbfcff; border-left: 1px solid var(--stm-border); display: flex; flex-direction: column; min-height: 0; padding: 20px 13px 16px; }
-#kt_modal_projecttype_messages .stm-sidebar-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 0 10px 14px; color: #60718b; font-weight: 800; font-size: 12px; }
-#kt_modal_projecttype_messages .stm-sidebar-count { background: #eef2f7; color: #7a8ba1; font-size: 10px; border-radius: 6px; padding: 4px 8px; }
+#kt_modal_projecttype_messages .stm-sidebar { background: var(--st-surface-soft); border-left: 1px solid var(--stm-border); display: flex; flex-direction: column; min-height: 0; padding: 20px 13px 16px; }
+#kt_modal_projecttype_messages .stm-sidebar-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 0 10px 14px; color: var(--st-ink-2); font-weight: 800; font-size: 12px; }
+#kt_modal_projecttype_messages .stm-sidebar-count { background: var(--st-surface-2); color: var(--st-muted); font-size: 10px; border-radius: 6px; padding: 4px 8px; }
 #kt_modal_projecttype_messages .stm-message-nav { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 7px; padding: 2px; scrollbar-width: thin; }
 #kt_modal_projecttype_messages .stm-nav-item {
     text-align: right; width: 100%; position: relative; display: flex; align-items: center; gap: 10px;
     border: 1px solid transparent; border-radius: 11px; background: transparent; padding: 11px 10px;
-    min-height: 57px; color: #60718b; cursor: pointer; transition: background .15s, color .15s, border-color .15s;
+    min-height: 57px; color: var(--st-ink-2); cursor: pointer; transition: background .15s, color .15s, border-color .15s;
 }
-#kt_modal_projecttype_messages .stm-nav-item:hover { background: #f1f5fb; }
-#kt_modal_projecttype_messages .stm-nav-item.is-selected { background: var(--stm-primary-light); color: #2359c7; border-color: #cfe0ff; }
-#kt_modal_projecttype_messages .stm-nav-item.is-selected::before { content: ""; width: 3px; height: 26px; border-radius: 4px; background: var(--stm-primary); position: absolute; right: -2px; top: 50%; transform: translateY(-50%); }
-#kt_modal_projecttype_messages .stm-nav-symbol { display: grid; place-items: center; flex: 0 0 36px; height: 36px; border-radius: 10px; background: #eef2f7; color: #8b9aaf; }
+#kt_modal_projecttype_messages .stm-nav-item:hover { background: var(--st-surface-2); }
+#kt_modal_projecttype_messages .stm-nav-item.is-selected { background: var(--stm-primary-light); color: var(--st-primary); border-color: var(--st-primary-line); }
+#kt_modal_projecttype_messages .stm-nav-item.is-selected::before { content: ""; width: 3px; height: 26px; border-radius: 4px; background: var(--st-primary-fill); position: absolute; right: -2px; top: 50%; transform: translateY(-50%); }
+#kt_modal_projecttype_messages .stm-nav-symbol { display: grid; place-items: center; flex: 0 0 36px; height: 36px; border-radius: 10px; background: var(--st-surface-2); color: var(--st-muted); }
 #kt_modal_projecttype_messages .stm-nav-symbol svg { width: 18px; height: 18px; }
-#kt_modal_projecttype_messages .stm-nav-item.is-selected .stm-nav-symbol { color: #2563eb; background: #dce9ff; }
+#kt_modal_projecttype_messages .stm-nav-item.is-selected .stm-nav-symbol { color: var(--st-primary); background: var(--st-primary-soft); }
 #kt_modal_projecttype_messages .stm-nav-copy { display: flex; flex-direction: column; min-width: 0; flex: 1; gap: 4px; }
 #kt_modal_projecttype_messages .stm-nav-name { font-weight: 800; font-size: 12px; line-height: 1.5; }
-#kt_modal_projecttype_messages .stm-nav-state { display: flex; align-items: center; gap: 5px; color: #a2acba; font-size: 10px; }
-#kt_modal_projecttype_messages .stm-nav-state::before { content: ""; width: 6px; height: 6px; background: #c8ced9; border-radius: 50%; }
-#kt_modal_projecttype_messages .stm-nav-item.is-enabled .stm-nav-state { color: #0b9566; }
-#kt_modal_projecttype_messages .stm-nav-item.is-enabled .stm-nav-state::before { background: #10b981; }
-#kt_modal_projecttype_messages .stm-sidebar-note { display: flex; gap: 8px; color: #73849b; background: #f1f5fb; font-size: 10px; line-height: 1.9; padding: 13px; border-radius: 10px; margin-top: 13px; }
+#kt_modal_projecttype_messages .stm-nav-state { display: flex; align-items: center; gap: 5px; color: var(--st-muted); font-size: 10px; }
+#kt_modal_projecttype_messages .stm-nav-state::before { content: ""; width: 6px; height: 6px; background: var(--st-border-strong); border-radius: 50%; }
+#kt_modal_projecttype_messages .stm-nav-item.is-enabled .stm-nav-state { color: var(--st-success); }
+#kt_modal_projecttype_messages .stm-nav-item.is-enabled .stm-nav-state::before { background: var(--st-success-fill); }
+#kt_modal_projecttype_messages .stm-sidebar-note { display: flex; gap: 8px; color: var(--st-muted); background: var(--st-surface-2); font-size: 10px; line-height: 1.9; padding: 13px; border-radius: 10px; margin-top: 13px; }
 #kt_modal_projecttype_messages .stm-sidebar-note svg { flex: 0 0 16px; width: 16px; height: 16px; margin-top: 2px; }
 #kt_modal_projecttype_messages .stm-editor { overflow-y: auto; overscroll-behavior: contain; min-width: 0; min-height: 0; padding: 26px 30px 35px; scrollbar-width: thin; }
 #kt_modal_projecttype_messages .stm-editor-intro { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 19px; }
 #kt_modal_projecttype_messages .stm-eyebrow { color: var(--stm-primary); font-size: 11px; font-weight: 800; }
 #kt_modal_projecttype_messages .stm-editor-title { color: var(--stm-dark); font-size: 19px; font-weight: 800; margin: 5px 0 3px; }
 #kt_modal_projecttype_messages .stm-editor-description { color: var(--stm-muted); font-size: 11px; margin: 0; line-height: 1.8; }
-#kt_modal_projecttype_messages .stm-editor-status { border: 1px solid #e5eaf0; border-radius: 20px; padding: 6px 11px; color: #8995a8; background: #f6f8fb; font-size: 11px; font-weight: 800; white-space: nowrap; }
-#kt_modal_projecttype_messages .stm-editor-status.is-enabled { background: #e9faf1; border-color: #cbf4df; color: #059669; }
-#kt_modal_projecttype_messages .stm-settings-card, #kt_modal_projecttype_messages .stm-composer-card, #kt_modal_projecttype_messages .stm-preview-card { border: 1px solid var(--stm-border); border-radius: 14px; background: #fff; margin-bottom: 16px; }
+#kt_modal_projecttype_messages .stm-editor-status { border: 1px solid var(--st-border); border-radius: 20px; padding: 6px 11px; color: var(--st-muted); background: var(--st-surface-soft); font-size: 11px; font-weight: 800; white-space: nowrap; }
+#kt_modal_projecttype_messages .stm-editor-status.is-enabled { background: var(--st-success-soft); border-color: var(--st-success-line); color: var(--st-success); }
+#kt_modal_projecttype_messages .stm-settings-card, #kt_modal_projecttype_messages .stm-composer-card, #kt_modal_projecttype_messages .stm-preview-card { border: 1px solid var(--stm-border); border-radius: 14px; background: var(--st-surface); margin-bottom: 16px; }
 #kt_modal_projecttype_messages .stm-settings-card { padding: 19px 20px; }
 #kt_modal_projecttype_messages .stm-setting-line { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
 #kt_modal_projecttype_messages .stm-setting-copy, #kt_modal_projecttype_messages .stm-field-heading { display: flex; flex-direction: column; gap: 5px; }
-#kt_modal_projecttype_messages .stm-setting-copy strong, #kt_modal_projecttype_messages .stm-field-heading strong { font-size: 13px; font-weight: 800; color: #273750; }
-#kt_modal_projecttype_messages .stm-setting-copy span, #kt_modal_projecttype_messages .stm-field-heading span { font-size: 11px; line-height: 1.8; color: #8a98a9; }
+#kt_modal_projecttype_messages .stm-setting-copy strong, #kt_modal_projecttype_messages .stm-field-heading strong { font-size: 13px; font-weight: 800; color: var(--st-ink); }
+#kt_modal_projecttype_messages .stm-setting-copy span, #kt_modal_projecttype_messages .stm-field-heading span { font-size: 11px; line-height: 1.8; color: var(--st-muted); }
 #kt_modal_projecttype_messages .stm-card-divider { border-top: 1px solid var(--stm-border); margin: 19px 0; }
 #kt_modal_projecttype_messages .stm-switch { display: inline-block; width: 46px; height: 26px; position: relative; flex: 0 0 46px; cursor: pointer; }
 #kt_modal_projecttype_messages .stm-switch input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
-#kt_modal_projecttype_messages .stm-switch-track { background: #cbd4e0; border-radius: 50px; position: absolute; inset: 0; pointer-events: none; transition: background .18s; }
-#kt_modal_projecttype_messages .stm-switch-track::after { content: ""; position: absolute; width: 20px; height: 20px; border-radius: 50%; top: 3px; left: 3px; background: #fff; box-shadow: 0 1px 4px #0002; transition: transform .18s; }
-#kt_modal_projecttype_messages .stm-switch input:checked + .stm-switch-track { background: #10b981; }
+#kt_modal_projecttype_messages .stm-switch-track { background: var(--st-border-strong); border-radius: 50px; position: absolute; inset: 0; pointer-events: none; transition: background .18s; }
+#kt_modal_projecttype_messages .stm-switch-track::after { content: ""; position: absolute; width: 20px; height: 20px; border-radius: 50%; top: 3px; left: 3px; background: var(--st-surface); box-shadow: 0 1px 4px #0002; transition: transform .18s; }
+#kt_modal_projecttype_messages .stm-switch input:checked + .stm-switch-track { background: var(--st-success-fill); }
 #kt_modal_projecttype_messages .stm-switch input:checked + .stm-switch-track::after { transform: translateX(20px); }
-#kt_modal_projecttype_messages .stm-switch input:focus-visible + .stm-switch-track { outline: 3px solid #93b4ff; outline-offset: 2px; }
+#kt_modal_projecttype_messages .stm-switch input:focus-visible + .stm-switch-track { outline: 3px solid var(--st-primary-line); outline-offset: 2px; }
 #kt_modal_projecttype_messages .stm-recipient-group { display: flex; justify-content: space-between; align-items: center; gap: 18px; }
 #kt_modal_projecttype_messages .stm-recipient-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); min-width: 315px; gap: 8px; }
 #kt_modal_projecttype_messages .stm-recipient-option { margin: 0; cursor: pointer; position: relative; }
 #kt_modal_projecttype_messages .stm-recipient-option input { position: absolute; width: 100%; height: 100%; inset: 0; opacity: 0; cursor: pointer; }
-#kt_modal_projecttype_messages .stm-recipient-option > span { display: flex; align-items: center; justify-content: center; gap: 6px; height: 41px; padding: 7px 12px; border-radius: 9px; color: #6c7e97; background: #f8fafc; font-weight: 700; font-size: 12px; border: 1px solid #e5ebf2; white-space: nowrap; transition: .15s; }
+#kt_modal_projecttype_messages .stm-recipient-option > span { display: flex; align-items: center; justify-content: center; gap: 6px; height: 41px; padding: 7px 12px; border-radius: 9px; color: var(--st-muted); background: var(--st-surface-soft); font-weight: 700; font-size: 12px; border: 1px solid var(--st-border); white-space: nowrap; transition: .15s; }
 #kt_modal_projecttype_messages .stm-hours-group[hidden] { display: none; }
 #kt_modal_projecttype_messages .stm-hours-group { display: flex; flex-direction: column; gap: 16px; }
-#kt_modal_projecttype_messages .stm-hours-input { display: flex; align-items: center; gap: 8px; min-width: 200px; font-size: 12px; font-weight: 700; color: #6c7e97; }
+#kt_modal_projecttype_messages .stm-hours-input { display: flex; align-items: center; gap: 8px; min-width: 200px; font-size: 12px; font-weight: 700; color: var(--st-muted); }
 #kt_modal_projecttype_messages .stm-hours-input input { width: 100px; height: 41px; text-align: center; direction: ltr; }
 #kt_modal_projecttype_messages .stm-recipient-option svg { width: 16px; height: 16px; }
-#kt_modal_projecttype_messages .stm-recipient-option input:checked + span { color: #1d5ad2; background: #eff6ff; border-color: #aacbff; box-shadow: inset 0 0 0 1px #e0ebff; }
-#kt_modal_projecttype_messages .stm-recipient-option input:focus-visible + span { outline: 3px solid #93b4ff; outline-offset: 2px; }
+#kt_modal_projecttype_messages .stm-recipient-option input:checked + span { color: var(--st-primary); background: var(--st-primary-soft); border-color: var(--st-primary-line); box-shadow: inset 0 0 0 1px var(--st-ring); }
+#kt_modal_projecttype_messages .stm-recipient-option input:focus-visible + span { outline: 3px solid var(--st-primary-line); outline-offset: 2px; }
 #kt_modal_projecttype_messages .stm-composer-card { padding: 20px; }
 #kt_modal_projecttype_messages .stm-composer-head, #kt_modal_projecttype_messages .stm-keyword-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-#kt_modal_projecttype_messages .stm-composer-head label { color: #273750; font-size: 13px; font-weight: 800; }
-#kt_modal_projecttype_messages .stm-char-count, #kt_modal_projecttype_messages .stm-token-selection { color: #8e9bad; font-size: 11px; white-space: nowrap; }
-#kt_modal_projecttype_messages .stm-message-input { resize: vertical; min-height: 143px; width: 100%; margin-top: 11px; border: 1px solid #dce4ee; background: #fbfcff; border-radius: 10px; padding: 15px; color: #293c55; line-height: 2; font-size: 13px; transition: border-color .15s, box-shadow .15s; }
-#kt_modal_projecttype_messages .stm-message-input:focus { outline: 0; border-color: #90b6fd; box-shadow: 0 0 0 3px rgba(37,99,235,.08); }
-#kt_modal_projecttype_messages .stm-message-input::placeholder { color: #abb5c3; }
+#kt_modal_projecttype_messages .stm-composer-head label { color: var(--st-ink); font-size: 13px; font-weight: 800; }
+#kt_modal_projecttype_messages .stm-char-count, #kt_modal_projecttype_messages .stm-token-selection { color: var(--st-muted); font-size: 11px; white-space: nowrap; }
+#kt_modal_projecttype_messages .stm-message-input { resize: vertical; min-height: 143px; width: 100%; margin-top: 11px; border: 1px solid var(--st-border); background: var(--st-surface-soft); border-radius: 10px; padding: 15px; color: var(--st-ink); line-height: 2; font-size: 13px; transition: border-color .15s, box-shadow .15s; }
+#kt_modal_projecttype_messages .stm-message-input:focus { outline: 0; border-color: var(--st-primary-line); box-shadow: 0 0 0 3px var(--st-ring); }
+#kt_modal_projecttype_messages .stm-message-input::placeholder { color: var(--st-muted); }
 #kt_modal_projecttype_messages .stm-keyword-head { margin: 19px 0 11px; }
 #kt_modal_projecttype_messages .stm-keyword-head > div { display: flex; flex-direction: column; gap: 5px; }
-#kt_modal_projecttype_messages .stm-keyword-head strong { color: #273750; font-size: 12px; font-weight: 800; }
-#kt_modal_projecttype_messages .stm-keyword-head span { color: #9aa8b8; font-size: 10px; line-height: 1.6; }
+#kt_modal_projecttype_messages .stm-keyword-head strong { color: var(--st-ink); font-size: 12px; font-weight: 800; }
+#kt_modal_projecttype_messages .stm-keyword-head span { color: var(--st-muted); font-size: 10px; line-height: 1.6; }
 #kt_modal_projecttype_messages .stm-tokens { display: flex; flex-wrap: wrap; gap: 8px; }
 #kt_modal_projecttype_messages .stm-token {
     display: inline-flex; gap: 6px; align-items: center; justify-content: center;
     padding: 7px 10px; min-height: 32px; border-radius: 8px;
-    background: #f6f8fb; color: #687b96; border: 1px dashed #d6e0ec;
+    background: var(--st-surface-soft); color: var(--st-muted); border: 1px dashed var(--st-border);
     font-size: 11px; font-weight: 700; cursor: pointer; transition: .16s;
 }
-#kt_modal_projecttype_messages .stm-token:hover { background: #eaf3ff; border-color: #9fc2fa; color: #245bc4; }
-#kt_modal_projecttype_messages .stm-token.is-active { color: #1f5ccb; border: 1px solid #9fc2ff; background: #ecf4ff; }
+#kt_modal_projecttype_messages .stm-token:hover { background: var(--st-primary-soft); border-color: var(--st-primary-line); color: var(--st-primary); }
+#kt_modal_projecttype_messages .stm-token.is-active { color: var(--st-primary); border: 1px solid var(--st-primary-line); background: var(--st-primary-soft); }
 #kt_modal_projecttype_messages .stm-token-symbol { width: 15px; height: 15px; display: grid; place-items: center; font-weight: 900; font-size: 14px; line-height: 1; }
-#kt_modal_projecttype_messages .stm-preview-card { padding: 19px 20px; background: #f8fbff; border-color: #e4edf9; margin-bottom: 0; }
+#kt_modal_projecttype_messages .stm-preview-card { padding: 19px 20px; background: var(--st-surface-soft); border-color: var(--st-border); margin-bottom: 0; }
 #kt_modal_projecttype_messages .stm-preview-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 13px; }
-#kt_modal_projecttype_messages .stm-preview-title { display: inline-flex; gap: 8px; align-items: center; color: #263c5b; }
-#kt_modal_projecttype_messages .stm-preview-title svg { width: 18px; height: 18px; color: #2e69d6; }
+#kt_modal_projecttype_messages .stm-preview-title { display: inline-flex; gap: 8px; align-items: center; color: var(--st-ink); }
+#kt_modal_projecttype_messages .stm-preview-title svg { width: 18px; height: 18px; color: var(--st-primary); }
 #kt_modal_projecttype_messages .stm-preview-title strong { font-size: 12px; font-weight: 800; }
-#kt_modal_projecttype_messages .stm-preview-header > span { color: #8192aa; font-size: 10px; }
-#kt_modal_projecttype_messages .stm-sms-bubble { font-size: 12px; color: #34435d; white-space: pre-wrap; overflow-wrap: anywhere; background: #fff; line-height: 2.1; padding: 15px 17px; border-radius: 13px 13px 4px 13px; border: 1px solid #e6edf7; box-shadow: 0 5px 12px rgba(40,73,121,.04); min-height: 65px; }
-#kt_modal_projecttype_messages .stm-sms-bubble.is-empty { color: #a1adbb; }
-#kt_modal_projecttype_messages .stm-preview-footnote { color: #8495aa; font-size: 10px; line-height: 1.8; margin: 10px 0 0; }
-#kt_modal_projecttype_messages .stm-footer { flex: 0 0 auto; padding: 14px 24px; display: flex; justify-content: space-between; gap: 12px; align-items: center; border-top: 1px solid var(--stm-border); background: #fff; }
-#kt_modal_projecttype_messages .stm-footer-note { font-size: 11px; color: #8190a5; line-height: 1.7; }
+#kt_modal_projecttype_messages .stm-preview-header > span { color: var(--st-muted); font-size: 10px; }
+#kt_modal_projecttype_messages .stm-sms-bubble { font-size: 12px; color: var(--st-ink); white-space: pre-wrap; overflow-wrap: anywhere; background: var(--st-surface); line-height: 2.1; padding: 15px 17px; border-radius: 13px 13px 4px 13px; border: 1px solid var(--st-border); box-shadow: 0 5px 12px rgba(40,73,121,.04); min-height: 65px; }
+#kt_modal_projecttype_messages .stm-sms-bubble.is-empty { color: var(--st-muted); }
+#kt_modal_projecttype_messages .stm-preview-footnote { color: var(--st-muted); font-size: 10px; line-height: 1.8; margin: 10px 0 0; }
+#kt_modal_projecttype_messages .stm-footer { flex: 0 0 auto; padding: 14px 24px; display: flex; justify-content: space-between; gap: 12px; align-items: center; border-top: 1px solid var(--stm-border); background: var(--st-surface); }
+#kt_modal_projecttype_messages .stm-footer-note { font-size: 11px; color: var(--st-muted); line-height: 1.7; }
 #kt_modal_projecttype_messages .stm-footer-actions { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; }
 #kt_modal_projecttype_messages .stm-btn-cancel, #kt_modal_projecttype_messages .stm-btn-save { border-radius: 10px; min-height: 42px; padding: 9px 17px; font-size: 12px; font-weight: 800; border: 1px solid transparent; display: inline-flex; align-items: center; justify-content: center; gap: 8px; line-height: 1.4; }
-#kt_modal_projecttype_messages .stm-btn-cancel { color: #667790; background: #f0f3f8; }
-#kt_modal_projecttype_messages .stm-btn-cancel:hover { background: #e8eef6; color: #475569; }
-#kt_modal_projecttype_messages .stm-btn-save { color: #fff; background: var(--stm-primary); box-shadow: 0 5px 14px rgba(37,99,235,.22); }
-#kt_modal_projecttype_messages .stm-btn-save:hover { color: #fff; background: #1d4ed8; }
+#kt_modal_projecttype_messages .stm-btn-cancel { color: var(--st-muted); background: var(--st-surface-2); }
+#kt_modal_projecttype_messages .stm-btn-cancel:hover { background: var(--st-surface-2); color: var(--st-ink-2); }
+#kt_modal_projecttype_messages .stm-btn-save { color: #fff; background: var(--st-primary-fill); box-shadow: 0 5px 14px rgba(37,99,235,.22); }
+#kt_modal_projecttype_messages .stm-btn-save:hover { color: #fff; background: var(--st-primary-fill-hover); }
 #kt_modal_projecttype_messages .stm-btn-save:disabled { opacity: .65; cursor: progress; box-shadow: none; }
 #kt_modal_projecttype_messages .stm-btn-save svg { width: 16px; height: 16px; }
 #kt_modal_projecttype_messages .stm-content.is-loading .stm-body { opacity: .5; pointer-events: none; }
@@ -293,14 +293,15 @@
         <main id="bdv3-root" class="bdv3-app">
             <div class="bdv3-topbar">
                 <div class="bdv3-heading">
-                    <span class="bdv3-title-icon" aria-hidden="true">▦</span>
+                    <span class="bdv3-title-icon" aria-hidden="true"><span class="st-i st-i-grid" aria-hidden="true"></span></span>
                     <div>
+                        <p class="st-crumb">مدیریت سامانه / اطلاعات پایه</p>
                         <h1 class="bdv3-title">مدیریت اطلاعات پایه</h1>
                         <p class="bdv3-subtitle">مدیریت تنظیمات، وضعیت‌ها، سالن‌ها و داده‌های مرجع آتلیه</p>
                     </div>
                 </div>
                 <button type="button" id="bdv3AddButton" class="btn bdv3-btn-primary open-modal-btn" onclick="ResetFeilds()" data-bs-toggle="modal" data-bs-target="#kt_modal_add_customer" data-help-target="bd-add">
-                    <span class="bdv3-add-mark" aria-hidden="true">＋</span> افزودن اطلاعات
+                    <span class="st-i st-i-plus" aria-hidden="true"></span> افزودن اطلاعات
                 </button>
             </div>
             <div class="er-ui" style="margin-bottom:12px"><button type="button" class="er-btn primary" data-er-cap="canManageCatalog" data-er-legacy="roles" hidden>نقش‌های اجرایی و ارتباط با وضعیت پروژه</button></div>
@@ -308,8 +309,7 @@
             <section id="mbp-toolbar" hidden="hidden" aria-label="تنظیمات نوبت‌دهی سایت"></section>
             <section class="bdv3-panel bdv3-filter-panel" aria-label="فیلتر اطلاعات پایه">
                 <div class="bdv3-panel-title">
-                    <div class="bdv3-panel-heading"><span class="bdv3-panel-icon" aria-hidden="true">⌕</span><div><strong>جستجو و فیلتر</strong><small>نوع اطلاعات را انتخاب کنید تا عملیات مخصوص همان نوع نمایش داده شود.</small></div></div>
-                    <span class="bdv3-panel-kicker">فیلترها</span>
+                    <div class="bdv3-panel-heading"><span class="bdv3-panel-icon" aria-hidden="true"><span class="st-i st-i-search" aria-hidden="true"></span></span><div><strong>جستجو و فیلتر</strong><small>نوع اطلاعات را انتخاب کنید تا عملیات مخصوص همان نوع نمایش داده شود.</small></div></div>
                 </div>
                 <div class="bdv3-filter-grid">
                     <div class="bdv3-field bdv3-type-field">
@@ -325,11 +325,11 @@
                         <select onchange="loadTableDataBasicData()" id="filter_tagGroupId" class="form-select d-none" data-help-target="bd-taggroup"></select>
                     </div>
                 </div>
-                <div class="bdv3-type-hint" id="bdv3-type-hint" role="note"><span aria-hidden="true">ⓘ</span><span id="bdv3-type-hint-text">برای مشاهده اطلاعات و عملیات وابسته، نوع اطلاعات پایه را مشخص کنید.</span></div>
+                <div class="bdv3-type-hint" id="bdv3-type-hint" role="note"><span class="st-i st-i-info" aria-hidden="true"></span><span id="bdv3-type-hint-text">برای مشاهده اطلاعات و عملیات وابسته، نوع اطلاعات پایه را مشخص کنید.</span></div>
             </section>
             <section class="bdv3-panel bdv3-list-panel" aria-label="فهرست اطلاعات پایه">
                 <div class="bdv3-list-header">
-                    <div class="bdv3-panel-heading"><span class="bdv3-panel-icon" aria-hidden="true">≡</span><div><strong>فهرست اطلاعات</strong><small id="bdv3-list-subtitle">برای ویرایش یا مشاهده عملیات تخصصی هر ردیف از بخش عملیات استفاده کنید.</small></div></div>
+                    <div class="bdv3-panel-heading"><span class="bdv3-panel-icon" aria-hidden="true"><span class="st-i st-i-list" aria-hidden="true"></span></span><div><strong>فهرست اطلاعات</strong><small id="bdv3-list-subtitle">برای ویرایش یا مشاهده عملیات تخصصی هر ردیف از بخش عملیات استفاده کنید.</small></div></div>
                     <span class="bdv3-count-chip"><strong id="bdv3-count-visual">۰</strong> رکورد</span>
                 </div>
                 <div class="bdv3-table-scroll" tabindex="0" role="region" aria-label="جدول قابل پیمایش" >
@@ -339,7 +339,7 @@
                     </table>
                 </div>
                 <div id="bdv3-mobile-list" class="bdv3-mobile-list" aria-label="فهرست کارت‌های اطلاعات پایه"></div>
-                <div id="bdv3-empty" class="bdv3-empty" hidden="hidden" data-help-target="bd-empty"><span class="bdv3-empty-icon" aria-hidden="true">▤</span><strong>موردی برای نمایش وجود ندارد</strong><p>برای این نوع اطلاعات پایه هنوز موردی ثبت نشده است یا نتیجه‌ای با جستجوی شما مطابقت ندارد.</p></div>
+                <div id="bdv3-empty" class="bdv3-empty" hidden="hidden" data-help-target="bd-empty"><span class="bdv3-empty-icon" aria-hidden="true"><span class="st-i st-i-box" aria-hidden="true"></span></span><strong>موردی برای نمایش وجود ندارد</strong><p>برای این نوع اطلاعات پایه هنوز موردی ثبت نشده است یا نتیجه‌ای با جستجوی شما مطابقت ندارد.</p></div>
                 <div class="bdv3-pagination">
                     <button type="button" id="prevPageBtn" class="btn bdv3-page-button">صفحه قبل</button>
                     <span class="bdv3-page-label">صفحه <strong id="pageIndex">1</strong></span>

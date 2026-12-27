@@ -10,7 +10,7 @@
         }
 
         .kanban-column {
-            background: #fff;
+            background: var(--st-surface);
             border-radius: 12px;
             min-width: 320px;
             max-height: 90vh;
@@ -21,7 +21,7 @@
 
         .kanban-header {
             padding: 1rem;
-            border-bottom: 1px solid #dee2e6;
+            border-bottom: 1px solid var(--st-border);
             border-top-left-radius: 12px;
             border-top-right-radius: 12px;
             font-weight: bold;
@@ -29,8 +29,8 @@
         }
 
         .project-card {
-            background: #ffffff;
-            border: 1px solid #e0e0e0;
+            background: var(--st-surface);
+            border: 1px solid var(--st-border);
             border-radius: 10px;
             padding: 1rem;
             margin: 0.5rem;
@@ -41,15 +41,15 @@
         .project-days {
             font-size: 2rem;
             font-weight: bold;
-            color: #0d6efd;
+            color: var(--st-primary);
             margin-bottom: 0.5rem;
         }
 
         .project-footer {
             font-size: 0.8rem;
-            color: #6c757d;
+            color: var(--st-ink-2);
             margin-top: 1rem;
-            border-top: 1px solid #dee2e6;
+            border-top: 1px solid var(--st-border);
             padding-top: 0.5rem;
         }
 
@@ -64,7 +64,7 @@
         }
 
         .month-header {
-            background-color: #e9ecef;
+            background-color: var(--st-surface-2);
             padding: 0.5rem 1rem;
             cursor: pointer;
             font-weight: bold;
@@ -76,22 +76,22 @@
         }
 
         .empty-dropzone {
-            border: 2px dashed #ced4da;
-            background-color: #f8f9fa;
+            border: 2px dashed var(--st-border-strong);
+            background-color: var(--st-surface-soft);
             border-radius: 10px;
             min-height: 100px;
             padding: 1rem;
             display: flex;
             align-items: center;
             justify-content: center;
-            color: #6c757d;
+            color: var(--st-ink-2);
             font-size: 0.9rem;
             text-align: center;
             transition: background-color 0.3s ease;
         }
 
             .empty-dropzone:hover {
-                background-color: #e2e6ea;
+                background-color: var(--st-surface-2);
             }
 
         .project-card .card-actions button {
@@ -107,7 +107,7 @@
             position: absolute;
             top: 0;
             right: 0;
-            background-color: #dc3545;
+            background-color: var(--st-danger-fill);
             color: white;
             padding: 0.2rem 0.5rem;
             border-bottom-left-radius: 8px;
@@ -129,7 +129,7 @@
             top: 0;
             right: 22px;
             padding: 0.2rem 0.3rem;
-            background-color: #f8a521;
+            background-color: var(--st-warning-fill);
             color: white;
             border-bottom-left-radius: 8px;
             font-size: 0.85rem;
@@ -155,7 +155,7 @@
             padding: 16px 20px;
             border-radius: 12px;
             margin-top: 10px;
-            border: 1px solid #eaeaf0;
+            border: 1px solid var(--st-border);
         }
         /* هدر: عنوان و دکمه چسبیده به هم، سمت راست */
         .filter-header {
@@ -171,11 +171,11 @@
             display: flex;
             align-items: center;
             gap: 6px;
-            color: #181c32;
+            color: var(--st-ink);
         }
 
             .filter-title i {
-                color: #f1bc00;
+                color: var(--st-warning);
             }
 
         #filterBtn {
@@ -220,7 +220,7 @@
             gap: 7px;
             margin: 0;
             padding: 6px 12px;
-            background: #f4f4f7;
+            background: var(--st-surface-2);
             border-radius: 8px;
             cursor: pointer;
             white-space: nowrap;
@@ -266,7 +266,7 @@
     <style>
         /* استایل سوییچر نما و جدول پیشرفته */
         .view-switch-btn-group {
-            background: #f1f5f9;
+            background: var(--st-surface-2);
             padding: 3px;
             border-radius: 8px;
             display: inline-flex;
@@ -279,23 +279,23 @@
                 padding: 6px 14px;
                 font-size: 13px;
                 font-weight: 600;
-                color: #64748b;
+                color: var(--st-ink-2);
                 border-radius: 6px;
                 transition: all 0.2s ease;
                 cursor: pointer;
             }
 
                 .view-switch-btn-group .btn-mode.active {
-                    background: #ffffff;
-                    color: #0d6efd;
+                    background: var(--st-surface);
+                    color: var(--st-primary);
                     box-shadow: 0 2px 6px rgba(0,0,0,0.08);
                 }
 
         .table-custom-card {
-            background: #ffffff;
+            background: var(--st-surface);
             border-radius: 12px;
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
-            border: 1px solid #eef2f6;
+            border: 1px solid var(--st-border-soft);
             overflow: hidden;
         }
 
@@ -305,11 +305,11 @@
         }
 
             .table-custom thead th {
-                background: #f8fafc;
-                color: #475569;
+                background: var(--st-surface-soft);
+                color: var(--st-ink-2);
                 font-weight: 700;
                 font-size: 13px;
-                border-bottom: 1px solid #e2e8f0;
+                border-bottom: 1px solid var(--st-border);
                 padding: 14px 16px;
                 white-space: nowrap;
             }
@@ -317,12 +317,12 @@
             .table-custom tbody td {
                 padding: 12px 16px;
                 font-size: 13.5px;
-                color: #334155;
-                border-bottom: 1px solid #f1f5f9;
+                color: var(--st-ink);
+                border-bottom: 1px solid var(--st-border-soft);
             }
 
             .table-custom tbody tr:hover {
-                background-color: #f8fafc;
+                background-color: var(--st-surface-soft);
             }
 
         .badge-status {
@@ -341,23 +341,23 @@
             align-items: center;
             justify-content: center;
             border-radius: 6px;
-            border: 1px solid #e2e8f0;
-            background: #ffffff;
-            color: #64748b;
+            border: 1px solid var(--st-border);
+            background: var(--st-surface);
+            color: var(--st-ink-2);
             transition: all 0.2s;
             margin: 0 2px;
         }
 
             .table-action-btn:hover {
-                background: #f1f5f9;
-                color: #0f172a;
-                border-color: #cbd5e1;
+                background: var(--st-surface-2);
+                color: var(--st-ink);
+                border-color: var(--st-border-strong);
             }
 
             .table-action-btn.btn-delete:hover {
-                background: #fee2e2;
-                color: #dc2626;
-                border-color: #fca5a5;
+                background: var(--st-danger-soft);
+                color: var(--st-danger);
+                border-color: var(--st-danger-line);
             }
     </style>
     <link rel="stylesheet" href="assets/css/studio-v2/manage-project-v2.css?v=2" />
@@ -370,8 +370,8 @@
         <div id="kt_content_container">
             <div class="card-body pt-0">
                 <div class="pmv2-pagehead">
-                    <div><h1 class="pmv2-title">مدیریت پروژه‌ها</h1><p class="pmv2-subtitle">پیگیری سریع مراحل، مسئولان تولید، وضعیت مالی و اقدامات موردنیاز</p></div>
-                    <div class="pmv2-info"><i class="bi bi-info-circle"></i> مراحل کانبان براساس وضعیت‌های تعریف‌شده در اطلاعات پایه</div>
+                    <div class="st-header-title"><span class="st-header-icon" aria-hidden="true"><span class="st-i st-i-folder" aria-hidden="true"></span></span><div><p class="st-crumb">پروژه‌ها و آماده‌سازی / پروژه‌ها</p><h1 class="pmv2-title">مدیریت پروژه‌ها</h1><p class="pmv2-subtitle">پیگیری سریع مراحل، مسئولان تولید، وضعیت مالی و اقدامات موردنیاز</p></div></div>
+                    <div class="pmv2-info"><span class="st-i st-i-info" aria-hidden="true"></span> مراحل کانبان براساس وضعیت‌های تعریف‌شده در اطلاعات پایه</div>
                 </div>
                 <section class="card filter-card pmv3-filter mb-4" aria-label="فیلتر پروژه‌ها">
                     <div class="pmv3-filter-head">
@@ -379,7 +379,7 @@
                             <span class="pmv3-filter-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16l-6.5 7.5V20l-3-1.7v-5.8z"/></svg></span>
                             <div><h2>فیلتر پروژه‌ها</h2><p>مشخصات موردنظر را انتخاب و سپس فیلتر را اعمال کنید</p></div>
                         </div>
-                        <button type="button" id="pmv3FilterToggle" class="pmv3-expand" aria-controls="pmv3Advanced" aria-expanded="false" data-help-target="pm-more-filters">فیلترهای بیشتر <span aria-hidden="true">⌄</span></button>
+                        <button type="button" id="pmv3FilterToggle" class="pmv3-expand" aria-controls="pmv3Advanced" aria-expanded="false" data-help-target="pm-more-filters">فیلترهای بیشتر</button>
                     </div>
                     <div class="pmv3-searchrow">
                         <div class="pmv3-field pmv3-search-field">
@@ -1224,7 +1224,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="kanban-content p-2 overflow-auto" style="background-color: #f0f0f0; min-height: 150px;"></div>
+                    <div class="kanban-content p-2 overflow-auto" style="background-color: var(--st-surface-2); min-height: 150px;"></div>
                 `;
                 container.appendChild(col);
 

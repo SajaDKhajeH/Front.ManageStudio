@@ -317,7 +317,7 @@
             '<div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg"><div class="modal-content" dir="rtl">' +
             '<div class="modal-header"><h3 class="modal-title fs-5" id="invTplPrintTitle">چاپ فاکتور با قالب</h3>' +
             '<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button></div>' +
-            '<div class="modal-body" style="background:#f4f6fb"><div id="invTplPrintState" role="status" aria-live="polite" class="text-center py-6"></div>' +
+            '<div class="modal-body" style="background:var(--st-canvas)"><div id="invTplPrintState" role="status" aria-live="polite" class="text-center py-6"></div>' +
             '<div id="invTplPrintPages"></div></div>' +
             '<div class="modal-footer" style="justify-content:flex-start;gap:8px">' +
             '<button type="button" class="btn btn-primary" data-invtpl-out="pdf" disabled>دانلود PDF</button>' +

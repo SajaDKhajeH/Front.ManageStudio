@@ -1,0 +1,302 @@
+/*
+ * Studio UI — the one look of every staff page (reference: PersonnelProfile, SiteRequests, SiteSettings). See DESIGN_SYSTEM.md.
+ *
+ *  - New pages use the st-* classes. Older pages keep their own class names; they are listed next to the st-* class here,
+ *    so the shape of a header, card, button, field, chip or table is written in this file only.
+ *  - Colours and sizes come from the tokens in studio-theme.css; light and dark need no separate rules.
+ *  - Loaded last in MasPage.Master. The html[data-theme] #kt_post prefix outranks the page stylesheets without !important;
+ *    the few !important below answer an !important in an older page.
+ */
+
+/* ============ 1. page frame ============ */
+html[data-theme] body#kt_body { margin: 0; background-color: var(--st-canvas); color: var(--st-ink); }
+html[data-theme] body.header-fixed #kt_wrapper { padding-top: 65px; }
+html[data-theme] :where(#kt_post, .modal) a { color: var(--st-primary); }
+html[data-theme] #kt_content { padding: 0; text-align: start; background-color: var(--st-canvas); }
+html[data-theme] #kt_content > #kt_post { padding: 20px var(--st-gutter) 44px !important; min-width: 0; max-width: 100%; display: flex; flex-direction: column; align-items: stretch; }
+html[data-theme] #kt_post #kt_post { padding: 0; min-width: 0; max-width: 100%; display: block !important; }
+/* every page body: full width up to 1600px, no gutter of its own */
+html[data-theme] #kt_post > :is(#kt_content_container, main, #lc-app, #st2Root, .lc-guide-shell, .mahya-loyalty-referrals, #kt_post),
+html[data-theme] #kt_post > #kt_post > #kt_content_container { width: 100%; min-width: 0; max-width: 1600px; margin-inline: auto; padding: 0; flex: 0 1 auto; }
+html[data-theme] #kt_post :is(#mahyaStaffProfile, #securityPanel, #siteSettingsApp, #siteRequestsApp, #mahyaAlertApp, #erWorkspace, #mahyaCustomerProfile, #customerBalancesRoot,
+  .f2-container, .sv-shell, .lal-page, .qsms-page, .mr-page, .sct-page, .rn-page, .mp3, .bdv3-app, .lc-wrap, .smsv3-shell, .ss-root, .ss-wrap, .ss-page, .sr-app, .sh-center, .bdv3-shell, .pr-app, .pmv2-shell, .dashboard-wrapper, .dp3-page, .ev3-page, .st-page) {
+  width: 100%; max-width: none; min-width: 0; margin: 0; padding: 0;
+}
+html[data-theme] #kt_content #kt_content_container { padding: 0 !important; }
+html[data-theme] #kt_post :is(.mkb-active, .studio-pm-v2, .dp3-page, .ev3-page) { padding-inline: 0 !important; }
+/* the header title that Metronic moves into the page on small screens: every page has its own header, so it only left an empty gap */
+html[data-theme] #kt_post .page-title[data-kt-swapper] { display: none !important; }
+html[data-theme] #kt_post > main.ss-page { max-width: 1600px; margin-inline: auto; }
+html[data-theme] #kt_post :is(#lc-app, .st2-root) { background: transparent; min-height: 0; }
+html[data-theme] #kt_post > .lc-guide-shell { padding: 0; }
+html[data-theme] #kt_post { color: var(--st-ink); font-size: 13px; }
+
+/* ============ 2. page header ============ */
+/* <header class="st-header"><div class="st-header-title"><span class="st-header-icon"><svg/></span><div><p class="st-crumb">گروه / صفحه</p><h1>عنوان</h1><p>توضیح</p></div></div><div class="st-actions">…</div></header> */
+html[data-theme] #kt_post :is(.st-header, .f2-heading, .av-head, .bdv3-topbar, .pr-hero, :where(.er-ui) > .er-head, :where(.sct-page) > .sct-head, .cb-header, :where(.st2-root) .page-header, .ev3-titlebar, .dp3-titlebar,
+  .lal-titlebar, .lc-top, .pmv2-pagehead, :where(#srApp) > .sr-header, .mr-titlebar, .mp3-heading, .qsms-titlebar, .rn-hero, .smsv3-page-head, .ss-page-header, .ss-page-head, .cp-head, .ss-header, .sr-card:where(.sr-header), .pp-header) {
+  position: relative; overflow: visible; background: var(--st-surface); color: var(--st-ink); border: 1px solid var(--st-border); border-top: 4px solid var(--st-primary-fill);
+  border-radius: var(--st-radius); box-shadow: var(--st-shadow); padding: var(--st-pad); margin: 0 0 var(--st-gap); min-height: 0; text-align: start;
+}
+html[data-theme] #kt_post :is(.st-header, .f2-heading, .av-head, .bdv3-topbar, .pr-hero, :where(.er-ui) > .er-head, :where(.sct-page) > .sct-head, .cb-header, :where(.st2-root) .page-header, .ev3-titlebar, .dp3-titlebar,
+  .lal-titlebar, .lc-top, .pmv2-pagehead, :where(#srApp) > .sr-header, .mr-titlebar, .mp3-heading, .qsms-titlebar, .rn-hero, .smsv3-page-head, .ss-page-header, .ss-page-head) {
+  display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+}
+html[data-theme] #kt_post .rn-hero::before, html[data-theme] #kt_post .rn-hero::after { display: none; }
+html[data-theme] #kt_post :is(.st-header-title, .f2-heading-title, .bdv3-heading, .pr-hero-title, .cb-heading, :where(.st2-root .page-header) .page-title, .ev3-title, .dp3-title, .lal-titlegroup, .sr-header-brand,
+  :where(.mp3-heading) > .mp3-heading-main, .qsms-titlegroup, .rn-hero-text, .smsv3-head-title, .ss-page-title) {
+  display: flex; align-items: center; justify-content: flex-start; gap: 14px; flex: 1 1 300px; min-width: 0; margin: 0; padding: 0;
+}
+html[data-theme] #kt_post :is(#mahyaStaffProfile, [data-acs-head]) h1 { margin-bottom: 10px; }
+html[data-theme] #kt_post .mr-titlebar { justify-content: flex-start; }
+html[data-theme] #kt_post :is(.st-header, :where(.er-ui) > .er-head) > div:first-child:not(.st-header-icon) { min-width: 0; }
+html[data-theme] #kt_post :is(.st-header-icon, .f2-heading-icon, .bdv3-title-icon, .pr-hero-icon, .cb-icon-main, :where(.st2-root) .page-title-icon, .ev3-icon, .dp3-icon, .lal-title-icon, .sr-main-logo, :where(.mr-titlebar) > .mr-tile,
+  :where(:where(.mp3-heading) > .mp3-heading-main) > .mp3-icon, .qsms-title-icon, .rn-hero-icon, .smsv3-heading-icon, .ss-page-icon, .cp-avatar, .pp-avatar, .ss-avatar, .sr-avatar, .acs-avatar) {
+  width: 56px; height: 56px; min-width: 56px; flex: none; display: grid; place-items: center; border: 0; border-radius: 17px; box-shadow: none; background: var(--st-primary-soft); color: var(--st-primary); font-size: 22px; font-weight: 800; line-height: 1;
+}
+html[data-theme] #kt_post :is(.st-header-icon, .f2-heading-icon, .bdv3-title-icon, .pr-hero-icon, .cb-icon-main, .ev3-icon, .dp3-icon, .lal-title-icon, .sr-main-logo, .mr-tile, :where(:where(.mp3-heading) > .mp3-heading-main) > .mp3-icon,
+  .qsms-title-icon, .rn-hero-icon, .smsv3-heading-icon, .ss-page-icon, .cp-avatar, .ss-avatar, .sr-avatar, .acs-avatar, .page-title-icon) svg { width: 27px; height: 27px; stroke: currentColor; fill: none; }
+html[data-theme] #kt_post :is(.st-header, .f2-heading, .page-header) i[class*=fa-] { color: inherit; }
+html[data-theme] #kt_post h1 { margin: 0; color: var(--st-ink); font-size: 23px; font-weight: 800; line-height: 1.55; letter-spacing: 0; text-align: start; }
+html[data-theme] #kt_post h1 ~ p, html[data-theme] #kt_post :is(.pr-hero-heading) + p, html[data-theme] #kt_post :is(.lc-subtitle, .pmv2-subtitle, .bdv3-subtitle, .ev3-subtitle, .dp3-subtitle, .sh-sub) { margin: 0; color: var(--st-muted); font-size: 12px; font-weight: 400; line-height: 1.9; max-width: none; }
+/* breadcrumb line above the title */
+html[data-theme] #kt_post :is(.st-crumb, .lc-kicker, .cb-crumb, .ss-breadcrumb, .sct-breadcrumb, .sct-crumb, .sr-eyebrow, .av-head .av-muted:first-child) { display: block; margin: 0; color: var(--st-muted); font-size: 12px; font-weight: 400; line-height: 1.7; letter-spacing: 0; direction: rtl; }
+html[data-theme] #kt_post :is(.st-actions, .f2-heading-actions, .er-actions, .cb-actions, .header-actions, .lc-top-actions, .sr-header-actions, .pr-hero-actions, .ss-header-actions, .sct-head-actions, .av-actions) {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0;
+}
+/* small note at the end of a header */
+html[data-theme] #kt_post :is(.st-note-chip, .qsms-head-chip, .ev3-chip, .dp3-chip, .pmv2-info, .smsv3-head-note, .ss-header-meta, .lal-head-chip, .sr-data-badge) {
+  display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 5px 11px; border: 0; border-radius: var(--st-radius-xs); background: var(--st-primary-soft); color: var(--st-primary); font-size: 11px; font-weight: 700; line-height: 1.7;
+}
+html[data-theme] #kt_post .days-panel-header :is(h3, p) { color: #fff; }
+html[data-theme] #kt_post .rn-hero-stats { display: flex; gap: 10px; }
+html[data-theme] #kt_post .rn-hero-stats > div { background: var(--st-surface-soft); border: 1px solid var(--st-border); border-radius: var(--st-radius-md); padding: 8px 14px; color: var(--st-ink); min-width: 104px; }
+html[data-theme] #kt_post .rn-hero-stats :is(strong, span) { color: inherit; }
+html[data-theme] #kt_post .rn-hero-stats span { color: var(--st-muted); }
+
+/* ============ 3. cards ============ */
+html[data-theme] #kt_post :is(.st-card, .f2-filter, .f2-results, .er-panel, .er-stat, .av-card, .av-panel, .bdv3-panel, :where(:where(#mbp-toolbar)), :where(:where(#mbp-demo-switch)), .sct-card, .cb-panel, .cb-metric, .cp-card, .pp-card, .acs-card, .tf-card,
+  .lal-panel, .lc-card, .sr-panel, .sr-kpi, .sr-card, .mr-panel, .mp3-panel, .qsms-panel, .rn-panel, .smsv3-card, .ss-panel, .ss-card, .ss-nav, .sv-card, .sh-card, .ev3-card, .dp3-card, .pmv3-filter,
+  .location-tabs-bar, .hall-tabs-section, .st2-capacity, .week-nav, .days-panel, .schedule-panel, .itp-stage-wrap):where(:not(.modal-box, .modal-content)) {
+  border: 1px solid var(--st-border); border-radius: var(--st-radius); box-shadow: var(--st-shadow); background-color: var(--st-surface); background-image: none;
+}
+html[data-theme] #kt_post :is(.st-card, .f2-filter, .f2-results, .er-panel, .er-stat, .av-card, .av-panel, .bdv3-panel, .cb-filters, .cp-card, .pp-card, .lal-panel, .lc-card-pad, .sr-panel, .sr-card, .mr-panel, .mp3-panel, .qsms-panel, .rn-filters,
+  .sv-card, .sh-card, .ev3-card, .dp3-card, .pmv3-filter) { padding: var(--st-pad); }
+html[data-theme] #kt_post :is(.f2-filter, .f2-results, .er-panel, .av-panel, .bdv3-panel, .cb-panel, .lal-panel, .sr-panel, .mp3-panel, .qsms-panel, .ev3-card, .dp3-card, .pmv3-filter, .ss-panel) { margin-bottom: var(--st-gap); }
+html[data-theme] #kt_post :is(.lal-page, .qsms-page) { display: grid; gap: var(--st-gap); }
+html[data-theme] #kt_post :is(.lal-page, .qsms-page) > * { margin: 0 !important; min-width: 0; }
+/* the header keeps its accent over the plain card border above */
+html[data-theme] #kt_post :is(.cp-card.cp-head, .pp-card.pp-header, .ss-card.ss-header, .sr-card.sr-header) { border-top: 4px solid var(--st-primary-fill); }
+html[data-theme] #kt_post :is(.st-card, .f2-filter, .f2-results, .er-panel, .bdv3-panel, .cb-panel, .cp-card, .lal-panel, .lc-card, .sr-panel, .mr-panel, .mp3-panel, .qsms-panel, .smsv3-card, .ss-panel, .sv-card, .sh-card, .ev3-card, .dp3-card, .pmv3-filter, .ss-section-head, .tf-card) h2 {
+  margin: 0; color: var(--st-ink); font-size: 16px; font-weight: 800; line-height: 1.7; text-align: start;
+}
+html[data-theme] #kt_post :is(.f2-filter, .f2-results, .bdv3-panel, .cb-panel, .lal-panel, .mp3-panel, .qsms-panel, .smsv3-card, .ss-panel, .ev3-card, .dp3-card, .pmv3-filter, .sr-panel) h2 + p { margin: 0; color: var(--st-muted); font-size: 12px; line-height: 1.8; text-align: start; }
+/* small icon tile in a card heading */
+html[data-theme] #kt_post :is(.st-tile, .f2-filter-icon, .qsms-section-icon, .lal-section-icon, .bdv3-panel-icon, .ss-section-icon, .mp3-small-icon, .sr-section-icon, .smsv3-section-icon, .pmv3-filter-icon) {
+  width: 38px; height: 38px; min-width: 38px; flex: none; display: grid; place-items: center; border: 0; border-radius: 11px; box-shadow: none; background: var(--st-primary-soft); color: var(--st-primary);
+}
+
+html[data-theme] #kt_post :is(.st-card-head) { display: flex; align-items: center; flex-wrap: wrap; gap: 11px; margin-bottom: 14px; }
+html[data-theme] #kt_post .st-card-head > div { flex: 1 1 220px; min-width: 0; }
+html[data-theme] #kt_post :is(.st-card, .st-filter-card):not(:last-child) { margin-bottom: var(--st-gap); }
+html[data-theme] #kt_post .st-filter-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 13px 12px; align-items: end; }
+html[data-theme] #kt_post .st-field { min-width: 0; }
+html[data-theme] #kt_post .st-field.is-wide { grid-column: span 2; }
+html[data-theme] #kt_post .st-field > :is(input, select, .btn) { width: 100%; }
+html[data-theme] #kt_post .st-switch-field { display: flex; align-items: center; gap: 10px; min-height: var(--st-control); margin: 0; padding: 0 12px; border: 1px solid var(--st-border); border-radius: var(--st-radius-sm); }
+/* icons keep the size of their tile */
+html[data-theme] #kt_post :is(.st-header-icon, .f2-heading-icon, .bdv3-title-icon, .pr-hero-icon, .ev3-icon, .dp3-icon, .page-title-icon) .st-i { width: 27px; height: 27px; }
+html[data-theme] #kt_post :is(.st-tile, .bdv3-panel-icon, .ss-section-icon, .ss-nav-glyph, .sr-nav-mini, .lc-nav .lc-icon, .sr-side-mark, .av-cat-icon) .st-i { width: 19px; height: 19px; }
+
+/* ============ 4. side menu inside a page ============ */
+html[data-theme] #kt_post :is(.st-nav, .pp-nav, .acs-nav, .ss-nav, .sr-nav, .cp-nav) button, html[data-theme] #kt_post .ss-nav-link, html[data-theme] #kt_post .sr-nav-item {
+  min-height: 42px; border: 0; border-radius: var(--st-radius-sm); box-shadow: none; font-size: 13px; font-weight: 650; color: var(--st-ink-2); background: transparent;
+}
+html[data-theme] #kt_post :is(.st-nav, .pp-nav, .acs-nav, .ss-nav, .sr-nav, .cp-nav) button:hover, html[data-theme] #kt_post :is(.ss-nav-link, .sr-nav-item):hover { background: var(--st-surface-2); }
+html[data-theme] #kt_post :is(.st-nav, .pp-nav, .acs-nav, .ss-nav, .sr-nav, .cp-nav) button:is([aria-current=page], [aria-current=true], .is-active, .active), html[data-theme] #kt_post :is(.ss-nav-link.is-active, .sr-nav-item.active) { background: var(--st-primary-soft); color: var(--st-primary); border: 0; box-shadow: none; }
+html[data-theme] #kt_post :is(.ss-nav-link.is-active, .sr-nav-item.active)::before { display: none; }
+
+/* ============ 5. buttons ============ */
+html[data-theme] :is(#kt_post, .modal) :is(.st-btn, .f2-btn, .er-btn, .av-btn, .cp-btn, .pp-btn, .cb-btn, .mp3-btn, .sct-btn, .lc-btn, .sv-btn, .lal-btn, .qsms-btn, .smsv3-button, .ss-btn, .sr-btn, .mr-btn, .sh-btn, .rn-btn, .tf-btn, .acu-btn, .pv2-btn,
+  .bdv3-btn-primary, .bdv3-page-button, .smsv3-pagination-button, .mbp-primary, .ev3-apply, .dp3-apply, .pmv3-apply, .pmv3-expand, .pay-search-btn, .inv-search-btn, .stc-small-btn, .family-search-button, .select-button, .mt-small-search, .ss-filter-toggle, .mahya-filter-toggle,
+  .btn:where(:not(.btn-icon, .btn-close, .btnDataTable, .btn-link, .btn-sm, .remove-family-btn))) {
+  min-height: var(--st-control); height: auto; padding: 8px 15px; border: 1px solid var(--st-border); border-radius: var(--st-radius-sm); box-shadow: none; background: var(--st-surface); color: var(--st-ink);
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px; font-family: inherit; font-size: 13px; font-weight: 700; line-height: 1.6; letter-spacing: 0; text-decoration: none; transform: none; cursor: pointer;
+  transition: background-color .15s, border-color .15s, color .15s;
+}
+html[data-theme] :is(#kt_post, .modal) :is(.st-btn, .f2-btn, .er-btn, .av-btn, .cp-btn, .pp-btn, .cb-btn, .mp3-btn, .sct-btn, .lc-btn, .sv-btn, .lal-btn, .qsms-btn, .smsv3-button, .ss-btn, .sr-btn, .mr-btn, .sh-btn, .rn-btn, .tf-btn, .bdv3-page-button, .smsv3-pagination-button, .btn-secondary, .btn-light):hover:not(:disabled) { background: var(--st-surface-2); color: var(--st-ink); border-color: var(--st-border); transform: none; }
+html[data-theme] :is(#kt_post, .modal) :is(.st-btn, .f2-btn, .er-btn, .av-btn, .cp-btn, .pp-btn, .cb-btn, .mp3-btn, .sct-btn, .lc-btn, .sv-btn, .lal-btn, .qsms-btn, .smsv3-button, .ss-btn, .sr-btn, .mr-btn, .sh-btn, .btn)[hidden] { display: none; }
+html[data-theme] :is(#kt_post, .modal) :is(.st-btn, .f2-btn, .er-btn, .av-btn, .cp-btn, .pp-btn, .cb-btn, .mp3-btn, .sct-btn, .lc-btn, .sv-btn, .lal-btn, .qsms-btn, .smsv3-button, .ss-btn, .sr-btn, .mr-btn, .sh-btn, .btn):not(.btn-icon) svg { width: 17px; height: 17px; flex: none; }
+/* primary: one per area */
+html[data-theme] :is(#kt_post, .modal) :is(.st-btn.is-primary, .f2-btn-primary, .er-btn.primary, .av-btn.primary, .cp-btn.primary, .cp-btn.cp-primary, .pp-btn.pp-primary, .cb-btn.cb-primary, .mp3-btn.mp3-primary, .sct-btn.sct-btn-primary, .lc-btn.lc-btn-primary, .sv-btn.sv-btn-primary,
+  .lal-btn.lal-btn-primary, .pv2-btn.pv2-btn-primary, .acu-btn.is-primary, .qsms-btn.qsms-btn-primary, .smsv3-button.smsv3-button-primary, .smsv3-button.smsv3-button-send, .ss-btn.ss-btn-primary, .ss-btn.is-primary, .sr-btn.sr-btn-main, .sr-btn.is-primary, .mr-btn.primary, .mr-btn.is-active, .sh-btn.primary, .tf-btn.primary, .tf-btn.is-primary,
+  .bdv3-btn-primary, .mbp-primary, .ev3-apply, .dp3-apply, .pmv3-apply, .family-search-button, .select-button, .pay-search-btn, .inv-search-btn, .stc-small-btn, .mt-small-search, .btn.btn-primary, .btn.btn-bg-warning, .btn.btn-warning, .btn.btn-success, .btn.btn-info) {
+  background: var(--st-primary-fill); border-color: var(--st-primary-fill); color: #fff;
+}
+html[data-theme] :is(#kt_post, .modal) :is(.st-btn.is-primary, .f2-btn-primary, .er-btn.primary, .av-btn.primary, .cp-btn.primary, .cp-btn.cp-primary, .pp-btn.pp-primary, .cb-btn.cb-primary, .mp3-btn.mp3-primary, .sct-btn.sct-btn-primary, .lc-btn.lc-btn-primary, .sv-btn.sv-btn-primary,
+  .lal-btn.lal-btn-primary, .pv2-btn.pv2-btn-primary, .acu-btn.is-primary, .qsms-btn.qsms-btn-primary, .smsv3-button.smsv3-button-primary, .smsv3-button.smsv3-button-send, .ss-btn.ss-btn-primary, .ss-btn.is-primary, .sr-btn.sr-btn-main, .sr-btn.is-primary, .mr-btn.primary, .mr-btn.is-active, .sh-btn.primary, .tf-btn.primary, .tf-btn.is-primary,
+  .bdv3-btn-primary, .mbp-primary, .ev3-apply, .dp3-apply, .pmv3-apply, .family-search-button, .select-button, .pay-search-btn, .inv-search-btn, .stc-small-btn, .mt-small-search, .btn.btn-primary, .btn.btn-bg-warning, .btn.btn-warning, .btn.btn-success, .btn.btn-info):hover:not(:disabled) {
+  background: var(--st-primary-fill-hover); border-color: var(--st-primary-fill-hover); color: #fff; filter: none;
+}
+html[data-theme] :is(#kt_post, .modal) :is(.btn-primary, .btn-warning, .btn-success, .btn-info, .btn-danger, .btn-bg-warning) i { color: inherit; }
+html[data-theme] :is(#kt_post, .modal) :is(.sp-tabs, .av-tabs, .mr-tabs, .st-tabs, .f2-tabs) > button:is([aria-pressed=true], [aria-selected=true]) { background: var(--st-primary-fill); border-color: var(--st-primary-fill); color: #fff; }
+/* soft: secondary action, filter toggles */
+html[data-theme] :is(#kt_post, .modal) :is(.st-btn.is-soft, .f2-btn.f2-btn-plain, .mp3-btn.mp3-soft, .sct-btn.sct-btn-ghost, .lc-btn.lc-btn-soft, .ss-btn.is-light, .sr-btn.is-light, .ss-btn.ss-btn-subtle, .ss-filter-toggle, .pmv3-expand, .btn.btn-light-primary, .btn.btn-light-info, .smsv3-toggle-filters, .mahya-filter-toggle) {
+  background: var(--st-primary-soft); border-color: transparent; color: var(--st-primary);
+}
+html[data-theme] :is(#kt_post, .modal) :is(.st-btn.is-soft, .f2-btn.f2-btn-plain, .mp3-btn.mp3-soft, .sct-btn.sct-btn-ghost, .lc-btn.lc-btn-soft, .ss-btn.is-light, .sr-btn.is-light, .ss-btn.ss-btn-subtle, .ss-filter-toggle, .pmv3-expand, .btn.btn-light-primary, .btn.btn-light-info, .smsv3-toggle-filters, .mahya-filter-toggle):hover:not(:disabled) {
+  background: var(--st-primary-line); border-color: transparent; color: var(--st-primary);
+}
+html[data-theme] :is(#kt_post, .modal) :is(.st-btn.is-ghost, .ss-btn.is-ghost, .sr-btn.is-ghost) { color: var(--st-primary); border-color: var(--st-primary-line); }
+html[data-theme] :is(#kt_post, .modal) :is(.st-btn.is-danger, .er-btn.danger, .av-btn.danger, .cp-btn.danger, .pp-btn.pp-danger, .sct-btn.sct-btn-danger, .lc-btn.lc-btn-danger, .sv-btn.sv-btn-danger, .qsms-btn.qsms-btn-danger, .ss-btn.ss-btn-danger, .ss-btn.is-danger, .sr-btn.is-danger:not(.is-solid), .btn.btn-danger, .btn.btn-light-danger) {
+  background: var(--st-danger-soft); border-color: var(--st-danger-line); color: var(--st-danger);
+}
+html[data-theme] :is(#kt_post, .modal) :is(.st-btn.is-danger, .er-btn.danger, .av-btn.danger, .cp-btn.danger, .sct-btn.sct-btn-danger, .lc-btn.lc-btn-danger, .sv-btn.sv-btn-danger, .qsms-btn.qsms-btn-danger, .ss-btn.ss-btn-danger, .ss-btn.is-danger, .btn.btn-danger, .btn.btn-light-danger):hover:not(:disabled) { background: var(--st-danger-line); border-color: var(--st-danger-line); color: var(--st-danger); }
+html[data-theme] :is(#kt_post, .modal) .ss-btn.ss-btn-warn { background: var(--st-warning-soft); border-color: var(--st-warning-line); color: var(--st-warning); }
+html[data-theme] :is(#kt_post, .modal) :is(.st-btn, .btn, button):disabled { opacity: .5; cursor: not-allowed; }
+/* compact: inside table rows and cards */
+html[data-theme] :is(#kt_post, .modal) :is(.st-btn.is-small, .er-btn.er-sm, .sct-btn.sct-btn-sm, .lc-btn.lc-btn-sm, .ss-btn.is-small, .sr-btn.is-small, td .er-btn, td .sv-btn, .btn.btn-sm:not(.btn-icon, .mahya-filter-toggle)) {
+  min-height: 36px; padding: 5px 12px; border-radius: var(--st-radius-sm); font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 6px; box-shadow: none; white-space: nowrap;
+}
+html[data-theme] :is(#kt_post, .modal) .btn.d-none, html[data-theme] :is(#kt_post, .modal) .btn[style*="display: none"], html[data-theme] :is(#kt_post, .modal) .btn[style*="display:none"] { display: none !important; }
+html[data-theme] :is(#kt_post, .modal) :is(button, a, [role=button], input[type=checkbox], input[type=radio]):focus-visible { outline: 3px solid var(--st-ring); outline-offset: 2px; }
+/* text actions */
+html[data-theme] :is(#kt_post, .modal) :is(.st-link, .cb-link, .qsms-text-action, .lal-text-action, .sr-link-button, .f2-clear, .smsv3-ghost-button, .ss-clear-button) { min-height: 36px; padding: 4px 10px; border: 0; border-radius: var(--st-radius-sm); background: transparent; color: var(--st-primary); font-size: 12px; font-weight: 700; }
+html[data-theme] :is(#kt_post, .modal) :is(.st-link, .cb-link, .qsms-text-action, .lal-text-action, .sr-link-button, .f2-clear, .smsv3-ghost-button, .ss-clear-button):hover { background: var(--st-primary-soft); }
+
+/* ============ 6. fields ============ */
+html[data-theme] :is(#kt_post, .modal) :is(input:where(:not([type=checkbox], [type=radio], [type=color], [type=range], [type=file], [type=hidden])), select, textarea, .form-control, .form-select):where(:not(.select2-search__field, .fc *)) {
+  min-height: var(--st-control); border: 1px solid var(--st-border); border-radius: var(--st-radius-sm); box-shadow: none; background-color: var(--st-surface); color: var(--st-ink); font-family: inherit; font-size: 13px; font-weight: 400; text-align: start;
+}
+html[data-theme] :is(#kt_post, .modal) select:not([multiple]) {
+  -webkit-appearance: none; appearance: none; padding-block: 7px; padding-inline: 12px 34px; background-repeat: no-repeat; background-position: left 12px center; background-size: 14px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2366758f' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+html[data-theme] :is(#kt_post, .modal) :is(input, select, textarea, .form-control, .form-select):not([type=checkbox], [type=radio]):focus { border-color: var(--st-primary); box-shadow: 0 0 0 3px var(--st-ring); outline: 0; }
+html[data-theme] :is(#kt_post, .modal) :is(input, textarea)::placeholder { color: var(--st-muted); opacity: .8; }
+html[data-theme] :is(#kt_post, .modal) :is(input, select, textarea):disabled { background-color: var(--st-surface-2); color: var(--st-muted); }
+html[data-theme] :is(#kt_post, .modal) input:is([type=checkbox], [type=radio]):not(.form-switch .form-check-input, [role=switch]) { accent-color: var(--st-primary-fill); }
+html[data-theme] :is(#kt_post, .modal) .form-check-input:checked { background-color: var(--st-primary-fill); border-color: var(--st-primary-fill); }
+html[data-theme] :is(#kt_post, .modal) :is(.st-field > label, .f2-field > label:where(:not(.f2-switch-card)), .er-field > label, .qsms-field > label, .lal-field > label, .bdv3-field > label, .smsv3-field > label, .ss-field > label, .sr-field > label, .mp3-field > label, .cb-field > label, .dp3-field > label, .ev3-field > label, .pmv3-field > label, .sct-field > label, .form-label, .st-label) {
+  display: block; margin: 0 0 6px; color: var(--st-ink-2); font-size: 12px; font-weight: 700; line-height: 1.7; text-align: start;
+}
+/* on/off switch: one shape everywhere */
+html[data-theme] :is(#kt_post, .modal) :is(.form-switch .form-check-input, .f2-switch-card input[type=checkbox], input[type=checkbox][role=switch]) {
+  -webkit-appearance: none; appearance: none; flex: none; width: 42px; height: 24px; min-height: 0; margin: 0; padding: 0; float: none; border: 0; border-radius: 999px; box-shadow: none; cursor: pointer; background-color: var(--st-border-strong);
+  background-image: radial-gradient(circle at center, #fff 0 8px, transparent 8.6px); background-size: 24px 24px; background-repeat: no-repeat; background-position: right center; transition: background-color .18s, background-position .18s;
+}
+html[data-theme] :is(#kt_post, .modal) :is(.form-switch .form-check-input, .f2-switch-card input[type=checkbox], input[type=checkbox][role=switch]):checked { background-color: var(--st-primary-fill); background-position: left center; background-image: radial-gradient(circle at center, #fff 0 8px, transparent 8.6px); }
+html[data-theme] :is(#kt_post, .modal) .f2-switch-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; background: transparent; }
+html[data-theme] :is(#kt_post, .modal) .f2-switch-card > span { display: flex; flex-direction: column; flex: 1 1 auto; }
+html[data-theme] :is(#kt_post, .modal) :is(.form-switch .form-check-input, .f2-switch-card input[type=checkbox], input[type=checkbox][role=switch])::before, html[data-theme] :is(#kt_post, .modal) :is(.form-switch .form-check-input, .f2-switch-card input[type=checkbox], input[type=checkbox][role=switch])::after { content: none; }
+/* customer picker: one line — text box, search button, clear button. No box inside a box. */
+html[data-theme] #kt_post .family-selector-container { width: 100%; max-width: none; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: transparent; transform: none; display: flex; flex-flow: row wrap; align-items: center; justify-content: flex-start; gap: 0 6px; }
+html[data-theme] #kt_post :is(.family-selector-container .family-search-row, .pay-family-row, .inv-family-search-row, .mt-family-combo, .stc-family-combo) { display: flex; flex: 1 1 0; width: auto; min-width: 0; min-height: 0; align-items: center; gap: 6px; padding: 0; border: 0; background: transparent; box-shadow: none; }
+html[data-theme] #kt_post :is(.family-selector-container .family-search-row, .pay-family-row, .inv-family-search-row, .mt-family-combo, .stc-family-combo) > input { flex: 1 1 0 !important; width: 0 !important; min-width: 0 !important; height: var(--st-control) !important; margin: 0; padding: 8px 12px !important; border: 1px solid var(--st-border) !important; border-radius: var(--st-radius-sm) !important; background: var(--st-surface) !important; }
+html[data-theme] #kt_post .family-selector-container > .family-display { flex: 1 1 0; width: 0; min-width: 0; }
+html[data-theme] #kt_post .family-selector-container > .family-tags-container { order: 9; flex: 0 0 100%; }
+html[data-theme] #kt_post .family-selector-container > :is(.popup-box-family, .popup-box) { max-width: 100%; }
+/* its search button is always the same icon button; the text stays for screen readers */
+html[data-theme] #kt_post :is(.family-selector-container .family-search-button, .family-selector-container .select-button, .pay-search-btn, .inv-search-btn, .stc-small-btn, .mt-small-search) { flex: none; width: var(--st-control); min-width: 0; height: var(--st-control); min-height: 0; margin: 0; padding: 0; gap: 0; overflow: hidden; font-size: 0; border-radius: var(--st-radius-sm); }
+html[data-theme] #kt_post :is(.family-selector-container .family-search-button, .family-selector-container .select-button, .pay-search-btn, .inv-search-btn, .stc-small-btn, .mt-small-search) > * { display: none; }
+html[data-theme] #kt_post :is(.family-selector-container .family-search-button, .family-selector-container .select-button, .pay-search-btn, .inv-search-btn, .stc-small-btn, .mt-small-search)::before { content: ""; width: 18px; height: 18px; background-color: #fff; -webkit-mask: var(--st-search) center / contain no-repeat; mask: var(--st-search) center / contain no-repeat; }
+html[data-theme] #kt_post .family-display { min-height: var(--st-control); padding: 8px 12px; border: 1px solid var(--st-border); border-radius: var(--st-radius-sm); background: var(--st-surface); color: var(--st-muted); font-size: 13px; line-height: 1.8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html[data-theme] #kt_post :is(.remove-family-btn, .pay-clear-btn, .inv-clear-btn, .mt-customer-clear, .stc-clear-customer):not([hidden]) { flex: none; width: var(--st-control); min-width: 0; height: var(--st-control); min-height: 0; margin: 0; padding: 0; display: inline-grid; place-items: center; border: 1px solid var(--st-border); border-radius: var(--st-radius-sm); background: var(--st-surface); color: var(--st-muted); }
+html[data-theme] #kt_post :is(.remove-family-btn, .pay-clear-btn, .inv-clear-btn, .mt-customer-clear, .stc-clear-customer):hover { background: var(--st-danger-soft); border-color: var(--st-danger-line); color: var(--st-danger); }
+html[data-theme] #kt_post .remove-family-btn i { padding: 0; color: inherit; font-size: 13px; }
+
+html[data-theme] #kt_post .select2-container .select2-selection__placeholder { color: var(--st-muted); }
+html[data-theme] :is(#kt_post, .modal) .text-muted { color: var(--st-muted) !important; }
+html[data-theme] #kt_post .acu-tabs { margin-bottom: 14px; }
+
+/* ============ 7. chips and counters ============ */
+html[data-theme] #kt_post :is(.st-chip, .f2-state, .f2-count, .f2-chip, .pp-chip, .cp-chip, .ss-chip, .sr-chip, .lc-pill, .sv-tag, .sct-badge, .mr-pill, .qsms-count-badge, .lal-count-badge, .lal-badge, .bdv3-count-chip, .cb-result-count, .mp3-count, .mp3-status, .ss-badge, .ss-total-pill, .ss-mini-label,
+  .smsv3-card-counter, .smsv3-selected-chip, .stc-status, .mt-badge, .pay-kind, .inv-number, .rn-mini, .rn-area, .pr-mode-badge, .sr-count-pill, .badge:not(.badge-circle)) {
+  min-height: 24px; padding: 3px 9px; border-radius: var(--st-radius-xs); font-size: 11px; font-weight: 700; line-height: 1.6;
+}
+html[data-theme] #kt_post :is(.f2-count, .qsms-count-badge, .lal-count-badge, .bdv3-count-chip, .cb-result-count, .mp3-count, .ss-total-pill, .smsv3-card-counter, .smsv3-selected-chip, .inv-number, .sr-count-pill, .badge-light-primary, .bg-light-primary) { border: 0; background: var(--st-primary-soft); color: var(--st-primary); }
+html[data-theme] #kt_post .badge-light-success { background: var(--st-success-soft); color: var(--st-success); }
+html[data-theme] #kt_post .badge-light-danger { background: var(--st-danger-soft); color: var(--st-danger); }
+html[data-theme] #kt_post :is(.badge-light-warning, .bg-light-warning) { background: var(--st-warning-soft); color: var(--st-warning); }
+html[data-theme] #kt_post .bg-light-warning.text-white { color: var(--st-warning) !important; }
+html[data-theme] #kt_post .badge-light-info { background: var(--st-violet-soft); color: var(--st-violet); }
+
+/* ============ 8. tables and paging ============ */
+html[data-theme] #kt_post :is(.st-table-wrap, .f2-tablewrap, .pay-tablewrap, .inv-tablewrap, .cost-tablewrap, .stc-tablewrap, .mt-tablewrap, .qsms-table-wrap, .lal-table-wrap, .bdv3-table-wrap, .mp3-table-wrap, .smsv3-table-scroll, .ss-table-wrap, .sr-table-wrap, .er-table-wrap, .cb-table-wrap) {
+  max-width: 100%; border: 1px solid var(--st-border); border-radius: var(--st-radius-md); overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--st-border-strong) transparent;
+}
+html[data-theme] #kt_post table:where(:not(.fc *, .datepicker-plot-area *)) > thead > tr > th { background-color: var(--st-surface-2) !important; color: var(--st-ink-2); font-size: 12px; font-weight: 750; border-bottom: 1px solid var(--st-border); }
+html[data-theme] #kt_post table:where(:not(.fc *, .datepicker-plot-area *)) > tbody > tr > td { border-bottom: 1px solid var(--st-border-soft); color: var(--st-ink); }
+html[data-theme] #kt_post table:where(:not(.fc *, .datepicker-plot-area *)) > tbody > tr:last-child > td { border-bottom: 0; }
+/* row actions stay on one line, so rows keep one height */
+html[data-theme] #kt_post td :is(.st-row-actions, .f2-actions, .sa-actions, .pay-actions, .inv-actions, .stc-actions, .mt-actions, .cost-actions, .action-buttons) { display: flex; flex-wrap: nowrap !important; align-items: center; justify-content: flex-start; gap: 6px; }
+html[data-theme] #kt_post :is(.st-paging, .f2-pagination, .qsms-pagination, .lal-pagination, .mp3-pagination, .ss-pagination, .cb-pagination, .bdv3-pagination) { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--st-border-soft); color: var(--st-ink-2); font-size: 12px; }
+
+/* ============ 9. chevrons ============ */
+/* Never a text arrow: .st-expander (and every filter toggle) draws the chevron itself and turns it with aria-expanded; .st-chevron is the bare icon. */
+html[data-theme] :is(.st-expander, .mahya-filter-toggle)::after, html[data-theme] .st-chevron::before {
+  content: ""; display: inline-block; flex: none; width: 15px; height: 15px; background-color: currentColor; transition: transform .18s; vertical-align: middle;
+  -webkit-mask: var(--st-chevron) center / contain no-repeat; mask: var(--st-chevron) center / contain no-repeat;
+}
+html[data-theme] :is(.st-expander, .mahya-filter-toggle)[aria-expanded=true]::after, html[data-theme] .is-open > .st-chevron::before { transform: rotate(180deg); }
+html[data-theme] #kt_post .mahya-filter-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+html[data-theme] #kt_post .mahya-filter-heading > :first-child:not(.st-tile) { flex: 1 1 220px; }
+html[data-theme] #kt_post .mahya-filter-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+
+/* ============ 10. states ============ */
+html[data-theme] #kt_post :is(.st-empty, .f2-empty, .qsms-empty, .lal-empty, .mp3-empty, .ss-empty, .cb-empty, .pp-empty) { padding: 36px 16px; text-align: center; color: var(--st-muted); }
+
+/* ============ 11. bootstrap / metronic accents in shared dialogs ============ */
+html[data-theme] { --bs-primary: var(--st-primary-fill); --bs-link-color: var(--st-primary); }
+html[data-theme] .btn.btn-primary { background-color: var(--st-primary-fill); border-color: var(--st-primary-fill); color: #fff; }
+html[data-theme] .btn.btn-primary:is(:hover, :focus, :active):not(:disabled) { background-color: var(--st-primary-fill-hover) !important; border-color: var(--st-primary-fill-hover) !important; color: #fff; }
+html[data-theme] .btn.btn-light-primary { background-color: var(--st-primary-soft); border-color: transparent; color: var(--st-primary); }
+html[data-theme] .btn.btn-light-primary:is(:hover, :focus, :active):not(:disabled) { background-color: var(--st-primary-line) !important; color: var(--st-primary) !important; }
+html[data-theme] .text-primary { color: var(--st-primary) !important; }
+html[data-theme] .modal-content { border: 1px solid var(--st-border); border-radius: 16px; background-color: var(--st-surface); color: var(--st-ink); }
+/* one dialog: white heading with an ink title, body, then the actions on a hairline */
+html[data-theme] :is(#kt_post, .modal) .modal-header { background: var(--st-surface) !important; background-image: none !important; color: var(--st-ink); border: 0; border-bottom: 1px solid var(--st-border-soft); border-radius: 16px 16px 0 0; box-shadow: none; }
+html[data-theme] :is(#kt_post, .modal) .modal-header :is(h1, h2, h3, h4, h5, .modal-title, strong) { color: var(--st-ink) !important; font-size: 16px; font-weight: 800; }
+html[data-theme] :is(#kt_post, .modal) .modal-header :is(p, small, .tracking-modal-subtitle) { color: var(--st-muted) !important; font-size: 12px; }
+html[data-theme] :is(#kt_post, .modal) .modal-header :is(.mp3-modal-icon, .tracking-modal-heading-icon, .st-header-icon) { background: var(--st-primary-soft); border-color: transparent; color: var(--st-primary); }
+html[data-theme] :is(#kt_post, .modal) .modal-header :is(button, .btn):not(.btn-close) { background: transparent; border: 1px solid var(--st-border); color: var(--st-ink-2); box-shadow: none; }
+html[data-theme] :is(#kt_post, .modal) .modal-header :is(button, .btn):not(.btn-close) :is(i, svg) { color: inherit !important; }
+html[data-theme] :is(#kt_post, .modal) .modal-header :is(.mp3-modal-icon, .tracking-modal-heading-icon) i { color: inherit !important; opacity: 1; }
+html[data-theme] :is(#kt_post, .modal) .modal-header .btn-close { filter: none; }
+html[data-theme="dark"] :is(#kt_post, .modal) .modal-header .btn-close { filter: invert(1) grayscale(1); }
+html[data-theme] #appointmentModal .modal-footer #btn_AddEditRequeest { background: var(--st-primary-fill) !important; color: var(--st-on-primary) !important; }
+html[data-theme] #appointmentModal .modal-footer #btn_AddEditRequeest_A_GetDeposit { background: var(--st-surface) !important; color: var(--st-primary) !important; border: 1px solid var(--st-primary-line) !important; }
+html[data-theme] :is(#kt_post, .modal) .modal-footer { background: var(--st-surface); border-top: 1px solid var(--st-border-soft); gap: 8px; }
+html[data-theme] .swal2-popup .swal2-confirm:not([style*=background]) { background-color: var(--st-primary-fill); }
+html[data-theme] .swal2-popup :is(.swal2-confirm, .swal2-cancel, .swal2-deny) { min-height: var(--st-control); border-radius: var(--st-radius-sm); font-size: 13px; font-weight: 700; }
+
+html[data-theme] #kt_post .ss-wrap > .ss-page-header { margin-bottom: 0; }
+
+html[data-theme] #kt_post .bg-light-warning:where(.badge) { background: var(--st-warning-soft) !important; color: var(--st-warning) !important; }
+
+/* ============ 12. small screens ============ */
+@media (max-width: 991.98px) { html[data-theme] body.header-fixed #kt_wrapper { padding-top: 60px; } }
+@media (max-width: 767.98px) {
+  html[data-theme] #kt_content > #kt_post { padding: 12px var(--st-gutter) 32px !important; }
+  html[data-theme] #kt_post h1 { font-size: 19px; }
+  html[data-theme] #kt_post :is(.st-header-icon, .f2-heading-icon, .bdv3-title-icon, .pr-hero-icon, .cb-icon-main, :where(.st2-root) .page-title-icon, .ev3-icon, .dp3-icon, .lal-title-icon, .sr-main-logo, :where(.mr-titlebar) > .mr-tile,
+    :where(:where(.mp3-heading) > .mp3-heading-main) > .mp3-icon, .qsms-title-icon, .rn-hero-icon, .smsv3-heading-icon, .ss-page-icon, .cp-avatar, .pp-avatar, .ss-avatar, .sr-avatar, .acs-avatar) { width: 46px; height: 46px; min-width: 46px; border-radius: 14px; }
+  html[data-theme] #kt_post :is(.st-header-icon, .f2-heading-icon, .bdv3-title-icon, .cb-icon-main, .ev3-icon, .dp3-icon, .lal-title-icon, .sr-main-logo, .mr-tile, .qsms-title-icon, .rn-hero-icon, .smsv3-heading-icon, .ss-page-icon, .cp-avatar, .ss-avatar, .sr-avatar, .acs-avatar) svg { width: 23px; height: 23px; }
+  /* title on its own row, actions share the next one */
+  html[data-theme] #kt_post :is(.st-header-title, .f2-heading-title, .bdv3-heading, .pr-hero-title, .cb-heading, :where(.st2-root .page-header) .page-title, .ev3-title, .dp3-title, .lal-titlegroup, .sr-header-brand, :where(.mp3-heading) > .mp3-heading-main, .qsms-titlegroup, .rn-hero-text, .smsv3-head-title, .ss-page-title) { flex: 1 1 100%; }
+  html[data-theme] #kt_post :is(.st-actions, .f2-heading-actions, :where(.er-ui) > .er-head > .er-actions, .cb-actions, .header-actions, .lc-top-actions, .sr-header-actions, .pr-hero-actions, .ss-header-actions, .av-head > .av-actions, .ss-headact, .sr-headact) { width: 100%; }
+  html[data-theme] #kt_post :is(.st-actions, .f2-heading-actions, :where(.er-ui) > .er-head > .er-actions, .cb-actions, .header-actions, .lc-top-actions, .sr-header-actions, .pr-hero-actions, .av-head > .av-actions, .ss-headact, .sr-headact) > :is(button, a, .f2-export-wrap) { flex: 1 1 130px; }
+  html[data-theme] #kt_post .f2-export-wrap > button { width: 100%; }
+  html[data-theme] #kt_post :is(.mp3-heading, .bdv3-topbar) > button { flex: 1 1 100%; }
+  html[data-theme] #kt_post .st-filter-grid { grid-template-columns: minmax(0, 1fr); }
+  html[data-theme] #kt_post .st-field.is-wide { grid-column: auto; }
+  html[data-theme] #kt_post .pmv3-searchrow { flex-direction: column; align-items: stretch; }
+  html[data-theme] #kt_post .pmv3-searchrow > * { flex: 0 0 auto !important; width: 100% !important; max-width: none; }
+  html[data-theme] #kt_post .pp-header > .pp-row:last-child:not(:first-child) { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  /* 16px keeps iOS from zooming into a focused field */
+  html[data-theme] #kt_post :is(input:not([type=checkbox], [type=radio]), select, textarea) { font-size: 16px; }
+  html[data-theme] #kt_post :is(input, textarea)::placeholder { font-size: 13px; }
+  html[data-theme] .modal :is(input:not([type=checkbox], [type=radio]), select, textarea) { font-size: 16px; }
+  html[data-theme] #kt_post :is(.btn.btn-sm:not(.btn-icon), .er-btn, .sct-btn.sct-btn-sm, .lc-btn.lc-btn-sm, td .er-btn) { min-height: 40px; }
+}
+@media (prefers-reduced-motion: reduce) { html[data-theme] #kt_post *, html[data-theme] #menu_div * { transition: none !important; } }

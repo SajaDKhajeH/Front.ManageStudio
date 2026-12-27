@@ -8,9 +8,9 @@
         #projectRegistrationApp #modalInvoiceDetail .pr-invoice-notes {
             margin: 0 0 16px;
             padding: 14px 16px;
-            background: #f8faff;
-            border: 1px solid #dce7fb;
-            border-right: 3px solid #4564da;
+            background: var(--st-surface-soft);
+            border: 1px solid var(--st-primary-line);
+            border-right: 3px solid var(--st-primary);
             border-radius: 12px;
             text-align: right;
         }
@@ -18,13 +18,13 @@
             display: flex;
             align-items: center;
             gap: 8px;
-            color: #304c8d;
+            color: var(--st-primary);
             font-size: 12px;
             font-weight: 800;
         }
         #projectRegistrationApp #modalInvoiceDetail .pr-invoice-notes p {
             margin: 8px 0 0;
-            color: #34415d;
+            color: var(--st-ink);
             font-size: 12px;
             line-height: 2;
             white-space: pre-wrap;
@@ -36,20 +36,20 @@
         }
         /* Project workflow tabs: keep text readable in all Bootstrap button states. */
         #projectRegistrationApp #status_tabs .nav-link {
-            color: #475569 !important;
-            background-color: #f4f6fb !important;
-            border-color: #e5eaf4 !important;
+            color: var(--st-ink-2) !important;
+            background-color: var(--st-surface-soft) !important;
+            border-color: var(--st-border) !important;
         }
         #projectRegistrationApp #status_tabs .nav-link:not(.active):hover,
         #projectRegistrationApp #status_tabs .nav-link:not(.active):focus {
-            color: #174b91 !important;
-            background-color: #f0f6ff !important;
-            border-color: #c9daf5 !important;
+            color: var(--st-primary) !important;
+            background-color: var(--st-primary-soft) !important;
+            border-color: var(--st-primary-line) !important;
         }
         #projectRegistrationApp #status_tabs .nav-link.active {
-            color: #174b91 !important;
-            background-color: #e8f1ff !important;
-            border-color: #82a8e8 !important;
+            color: var(--st-primary) !important;
+            background-color: var(--st-primary-soft) !important;
+            border-color: var(--st-primary) !important;
             box-shadow: none;
         }
         #projectRegistrationApp #status_tabs .nav-link i,
@@ -58,7 +58,7 @@
             color: inherit !important;
         }
         #projectRegistrationApp #status_tabs .nav-link:focus-visible {
-            outline: 2px solid #2563b9;
+            outline: 2px solid var(--st-primary);
             outline-offset: 2px;
         }
     </style>
@@ -68,8 +68,9 @@
     <div id="projectRegistrationApp" class="pr-app" dir="rtl">
         <header class="pr-hero" aria-label="اطلاعات صفحه پروژه">
             <div class="pr-hero-title">
-                <span class="pr-hero-icon" aria-hidden="true"><i class="fas fa-folder-open"></i></span>
+                <span class="pr-hero-icon" aria-hidden="true"><span class="st-i st-i-folder" aria-hidden="true"></span></span>
                 <div>
+                    <p class="st-crumb">پروژه‌ها و آماده‌سازی / ثبت پروژه</p>
                     <div class="pr-hero-heading">
                         <h1 id="prPageHeading">ثبت پروژه جدید</h1>
                         <span id="prModeBadge" class="pr-mode-badge">پروژه جدید</span>
@@ -85,7 +86,7 @@
                 <%-- Loyalty Club: navigation only. Invoice, payments, project functions remain unmodified. --%>
                 <%-- Contract templates: opens the print modal for this project (edit mode only). --%>
                 <button type="button" id="btnPrintContract" class="btn btn-sm btn-light-info d-none" onclick="StudioContractPrint.open((typeof projectId !== 'undefined' && projectId) || new URLSearchParams(window.location.search).get('id'));" title="دانلود فایل Word قرارداد این پروژه"><i class="bi bi-file-earmark-word"></i> دانلود فایل Word قرارداد</button>
-                <a href="LoyaltyMembers.aspx" data-lc-entry class="btn btn-sm btn-light-primary" title="بررسی باشگاه مشتریان">✦ باشگاه مشتری</a>
+                <a href="LoyaltyMembers.aspx" data-lc-entry class="btn btn-sm btn-light-primary" title="بررسی باشگاه مشتریان"><span class="st-i st-i-gift" aria-hidden="true"></span> باشگاه مشتری</a>
             </div>
         </header>
 

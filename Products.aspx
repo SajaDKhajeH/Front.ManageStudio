@@ -7,11 +7,11 @@
   <div id="kt_content_container" class="container-fluid">
     <main id="mahyaProducts" class="mp3" dir="rtl">
       <header class="mp3-heading">
-        <div class="mp3-heading-main"><span class="mp3-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10M7.5 5l9 4"/></svg></span><div><h1>مدیریت کالاها</h1><p>تعریف و مدیریت کالاها، قیمت خرید و فروش و موجودی آتلیه</p></div></div>
+        <div class="mp3-heading-main"><span class="mp3-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10M7.5 5l9 4"/></svg></span><div><p class="st-crumb">مدیریت سامانه / کالاها</p><h1>مدیریت کالاها</h1><p>تعریف و مدیریت کالاها، قیمت خرید و فروش و موجودی آتلیه</p></div></div>
         <button type="button" id="openModalBtn" class="mp3-btn mp3-primary" data-help-target="prd-add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> افزودن کالا</button>
       </header>
       <section class="mp3-panel" aria-labelledby="mp3FilterTitle">
-        <div class="mp3-section-head"><div class="mp3-heading-main"><span class="mp3-icon mp3-small-icon"><svg viewBox="0 0 24 24"><path d="M4 5h16l-6 7v7l-4-2v-5z"/></svg></span><div><h2 id="mp3FilterTitle">جستجو و فیلتر</h2><p>کالاهای موردنظر را بر اساس عنوان و گروه پیدا کنید.</p></div></div><button type="button" class="mp3-btn mp3-soft" id="mp3Toggle" aria-controls="mp3FilterBody" aria-expanded="true">بستن فیلترها <span aria-hidden="true">⌃</span></button></div>
+        <div class="mp3-section-head"><div class="mp3-heading-main"><span class="mp3-icon mp3-small-icon"><svg viewBox="0 0 24 24"><path d="M4 5h16l-6 7v7l-4-2v-5z"/></svg></span><div><h2 id="mp3FilterTitle">جستجو و فیلتر</h2><p>کالاهای موردنظر را بر اساس عنوان و گروه پیدا کنید.</p></div></div><button type="button" class="mp3-btn mp3-soft st-expander" id="mp3Toggle" aria-controls="mp3FilterBody" aria-expanded="true">بستن فیلترها</button></div>
         <div id="mp3FilterBody" class="mp3-filter-grid">
           <div class="mp3-field"><label for="filterInput">جستجو</label><div class="mp3-search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="filterInput" type="search" placeholder="عنوان کالا یا عبارت جستجو" autocomplete="off" enterkeyhint="search"  data-help-target="prd-search"/></div></div>
           <div class="mp3-field"><label for="filter_productgroup">گروه کالا</label><select id="filter_productgroup" data-help-target="prd-group-filter"><option value="0">همه گروه‌های کالا</option></select></div>

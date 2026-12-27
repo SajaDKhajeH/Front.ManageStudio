@@ -2436,6 +2436,18 @@ window.addEventListener('studio:finance:changed', function () {
     if (projectId) loadFinancialsAsync();
 });
 
+// After an invoice or payment is saved or deleted on this page. One change moves every number of the section (an edited invoice
+// can also release part of a payment), so invoices, payments, the summary and the customer's debt are always reloaded together.
+function refreshFinancialsAsync() {
+    return Promise.all([loadFinancialsAsync(), refreshCustomerBalanceAsync()]);
+}
+
+// «مانده بدهکاری» needs both lists, which are loaded in parallel: whichever arrives last must complete it.
+const financeTotals = { payable: 0, paid: 0 };
+function renderRemainingDebt() {
+    setCurrencyText('remainingDebt', Math.max(0, financeTotals.payable - financeTotals.paid));
+}
+
 async function loadInvoicesAsync() {
     await ajaxGet(`/Invoice/InvoicesOfProject?projectId=${projectId}`, function (items) {
         renderInvoices(items || []);
@@ -2476,6 +2488,8 @@ function renderInvoices(invoices) {
     setCurrencyText('sumTax', tax);
     $('#sumTaxRow').toggleClass('d-none', !(tax > 0));
     setCurrencyText('sumPayable', payable);
+    financeTotals.payable = payable;
+    renderRemainingDebt();
 
     const list = document.getElementById('invoiceList');
     const empty = document.getElementById('invoiceEmpty');
@@ -2596,9 +2610,8 @@ function renderPayments(payments) {
     const sum = payments.reduce((s, p) => s + (p.isVoided ? 0 : paymentOwnAmount(p)), 0); // Finance V3: voided payments don't count
     setCurrencyText('sumPayments', sum);
     // remaining debt = invoice payable - payments (informational)
-    const payable = readCurrencyNumber('sumPayable');
-    const remaining = Math.max(0, payable - sum);
-    setCurrencyText('remainingDebt', remaining);
+    financeTotals.paid = sum;
+    renderRemainingDebt();
 
     const list = document.getElementById('paymentList');
     if (!payments.length) { list.innerHTML = ''; toggleEmpty('paymentEmpty', true, 'پرداختی ثبت نشده'); return; }
@@ -2677,7 +2690,7 @@ async function onModalInvoiceClicked(invoiceId) {
 // Overridden here (vs. the page-reload default in AddEditProject.aspx) so the
 // financials + customer balance refresh over AJAX.
 function onInvoiceSaveChange() {
-    loadInvoicesAsync().then(() => refreshCustomerBalanceAsync());
+    refreshFinancialsAsync();
 }
 
 // ── Payment modal: reuse the master-page payment modal via showModalBeiane(). ──
@@ -2690,7 +2703,7 @@ function onBtnPaymentClicked() {
     // showModalBeiane(familyId, projectId, invoiceId, price, title, scheduleId, isScheduleDeposit, callback)
     if (typeof showModalBeiane === 'function') {
         showModalBeiane(familyId, projectId, 0, familyDebitPrice, title, scheduleId || 0, false, function () {
-            loadPaymentsAsync().then(() => refreshCustomerBalanceAsync());
+            refreshFinancialsAsync();
         });
     } else {
         showNotification('error', 'مودال پرداخت در دسترس نیست');
@@ -2702,8 +2715,7 @@ function deleteInvoice(id) {
     ajaxDelete(`/Invoice/Delete?id=${id}`, async function (res) {
         if (res && res.success) {
             showNotification('success', 'فاکتور حذف شد');
-            await loadInvoicesAsync();
-            await refreshCustomerBalanceAsync();
+            await refreshFinancialsAsync();
         } else {
             showNotification('error', (res && res.message) || 'خطا در حذف');
         }
@@ -2715,8 +2727,7 @@ function deletePayment(id) {
     ajaxDelete(`/Pay/Delete?id=${id}`, async function (res) {
         if (res && res.success) {
             showNotification('success', 'پرداختی حذف شد');
-            await loadPaymentsAsync();
-            await refreshCustomerBalanceAsync();
+            await refreshFinancialsAsync();
         } else {
             showNotification('error', (res && res.message) || 'خطا در حذف');
         }
@@ -3076,13 +3087,6 @@ function toggleEmpty(emptyId, show, msg) {
     if (show && msg) el.textContent = msg;
 }
 
-function readCurrencyNumber(id) {
-    // parses currency text back to number (best effort)
-    const el = document.getElementById(id);
-    if (!el) return 0;
-    const digits = convertPersianToEnglishNumbers(el.textContent).replace(/[^0-9]/g, '');
-    return Number(digits) || 0;
-}
 
 
 
@@ -3212,7 +3216,7 @@ function showChangeProjectStatus(number) {
     const activeCircle = selectedStep.querySelector('.status-circle');
     const activeNumber = activeCircle.querySelector('span');
     const activeTitle = selectedStep.querySelector('h6');
-    let selectedItem = statusColors[number - 1] || { color: selectedStep.dataset.stepColor || '#4659d7' };
+    let selectedItem = statusColors[number - 1] || { color: selectedStep.dataset.stepColor || '#465bdd' };
 
     activeCircle.style.background = selectedItem.color;
     activeNumber.style.color = 'white';
@@ -3237,10 +3241,10 @@ async function getStatusesAsync(projectStatusId) {
     let html =
         `
  <!-- خط پیشرفت پس‌زمینه -->
- <div class="position-absolute top-50 start-0 translate-middle-y" style="height: 6px; background: #E4E6EF; z-index: 0; width: calc(100% - 80px); right: 40px;"></div>
+ <div class="position-absolute top-50 start-0 translate-middle-y" style="height: 6px; background: var(--st-border); z-index: 0; width: calc(100% - 80px); right: 40px;"></div>
 
  <!-- خط پیشرفت رنگی (تا وضعیت فعلی) -->
- <div class="position-absolute top-50 start-0 translate-middle-y" id="progress_line" style="height: 6px; background: linear-gradient(to left, #3E97FF, #50CD89); z-index: 0; width: 0%; right: 40px; transition: width 0.5s ease;"></div>
+ <div class="position-absolute top-50 start-0 translate-middle-y" id="progress_line" style="height: 6px; background: var(--st-primary-fill); z-index: 0; width: 0%; right: 40px; transition: width 0.5s ease;"></div>
             `;
 
 
@@ -3253,7 +3257,7 @@ async function getStatusesAsync(projectStatusId) {
             var item = items[i];
             html +=
                 `
- <div class="status-step text-center position-relative" data-status="${number}" data-order="${number}" data-step-color="${escapeAttr(item.color || '#4659d7')}" onclick="changeProjectStatus(${item.id},${number}, true)" style="z-index: 1; flex: 1;">
+ <div class="status-step text-center position-relative" data-status="${number}" data-order="${number}" data-step-color="${escapeAttr(item.color || '#465bdd')}" onclick="changeProjectStatus(${item.id},${number}, true)" style="z-index: 1; flex: 1;">
      <div class="status-circle mx-auto mb-3 d-flex align-items-center justify-content-center"
          style="width: 50px; height: 50px; border-radius: 50%; background: ${item.color}; border: 4px solid #fff; cursor: pointer; transition: all 0.3s; box-shadow: 0 2px 8px rgba(0,0,0,0.15);">
          <span class="text-white fw-bold fs-5">${number}</span>
@@ -3288,10 +3292,10 @@ async function getStepsAsync(stepId, htmlId, stepTypeId) {
     let html =
         `
 <!-- خط پیشرفت پس‌زمینه -->
-<div class="position-absolute top-50 start-0 translate-middle-y" style="height: 6px; background: #E4E6EF; z-index: 0; width: calc(100% - 80px); right: 40px;"></div>
+<div class="position-absolute top-50 start-0 translate-middle-y" style="height: 6px; background: var(--st-border); z-index: 0; width: calc(100% - 80px); right: 40px;"></div>
 
 <!-- خط پیشرفت رنگی (تا وضعیت فعلی) -->
-<div class="position-absolute top-50 start-0 translate-middle-y" id="progress_step_line_${stepTypeId}" style="height: 6px; background: linear-gradient(to left, #3E97FF, #50CD89); z-index: 0; width: 0%; right: 40px; transition: width 0.5s ease;"></div>
+<div class="position-absolute top-50 start-0 translate-middle-y" id="progress_step_line_${stepTypeId}" style="height: 6px; background: var(--st-primary-fill); z-index: 0; width: 0%; right: 40px; transition: width 0.5s ease;"></div>
            `;
 
 
@@ -3313,7 +3317,7 @@ async function getStepsAsync(stepId, htmlId, stepTypeId) {
             var item = items[i];
             html +=
                 `
-<div class="worker-step_${stepTypeId} text-center position-relative" data-status="${number}" data-order="${number}" data-step-color="${escapeAttr(item.color || '#4659d7')}" onclick="changeStep(${item.id},${stepTypeId},${number}, true)" style="z-index: 1; flex: 1;">
+<div class="worker-step_${stepTypeId} text-center position-relative" data-status="${number}" data-order="${number}" data-step-color="${escapeAttr(item.color || '#465bdd')}" onclick="changeStep(${item.id},${stepTypeId},${number}, true)" style="z-index: 1; flex: 1;">
     <div class="status-circle mx-auto mb-3 d-flex align-items-center justify-content-center"
         style="width: 50px; height: 50px; border-radius: 50%; background: ${item.color}; border: 4px solid #fff; cursor: pointer; transition: all 0.3s; box-shadow: 0 2px 8px rgba(0,0,0,0.15);">
         <span class="text-white fw-bold fs-5">${number}</span>
@@ -3456,7 +3460,7 @@ function showChangeStep(number, stepTypeId) {
     const activeCircle = selectedStep.querySelector('.status-circle');
     const activeNumber = activeCircle.querySelector('span');
     const activeTitle = selectedStep.querySelector('h6');
-    let selectedItem = { color: selectedStep.dataset.stepColor || '#4659d7' };
+    let selectedItem = { color: selectedStep.dataset.stepColor || '#465bdd' };
 
     activeCircle.style.background = selectedItem.color;
     activeNumber.style.color = 'white';

@@ -17,7 +17,8 @@
     <!--begin::Global Stylesheets Bundle(used by all pages)-->
     <link href="assets/plugins/global/plugins.bundle.rtl.css" rel="stylesheet" type="text/css" />
     <link href="assets/css/style.bundle.rtl.css" rel="stylesheet" type="text/css" />
-    <link href="assets/css/login-modern.css" rel="stylesheet" type="text/css" />
+    <link href="assets/css/studio-v3/studio-theme.css?v=<%=Constants.Version%>" rel="stylesheet" type="text/css" />
+    <link href="assets/css/login-modern.css?v=<%=Constants.Version%>" rel="stylesheet" type="text/css" />
     <link href="assets/css/studio-v3/two-factor-v3.css?v=<%=Constants.Version%>" rel="stylesheet" type="text/css" />
     <link href="assets/css/studio-v3/auth-password-v3.css?v=<%=Constants.Version%>" rel="stylesheet" type="text/css" />
     <link href="assets/css/studio-v3/account-ui-v3.css?v=<%=Constants.Version%>" rel="stylesheet" type="text/css" />

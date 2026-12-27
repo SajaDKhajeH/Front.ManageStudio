@@ -14,7 +14,7 @@
         border-radius: 16px;
         overflow: hidden;
         box-shadow: 0 18px 55px rgba(20, 39, 68, .20);
-        background: #f5f7fb;
+        background: var(--st-surface-soft);
     }
 
     .tracking-modal .tracking-detail-dialog {
@@ -34,7 +34,7 @@
         gap: 12px;
         color: #fff;
         border: 0;
-        background: linear-gradient(110deg, #0875df 0%, #0755bd 100%);
+        background: linear-gradient(110deg, var(--st-primary-fill) 0%, var(--st-primary-fill) 100%);
     }
 
     .tracking-modal .tracking-modal-heading {
@@ -103,14 +103,14 @@
         overflow-y: auto;
         overscroll-behavior: contain;
         padding: 14px;
-        background: #f5f7fb;
+        background: var(--st-surface-soft);
     }
 
     .tracking-modal .tracking-modal-footer {
         min-height: 54px;
         padding: 8px 14px;
-        border-top: 1px solid #e9edf4;
-        background: #fff;
+        border-top: 1px solid var(--st-border);
+        background: var(--st-surface);
     }
 
     .tracking-modal .tracking-secondary-button {
@@ -118,15 +118,15 @@
         border: 0;
         border-radius: 9px;
         padding: 8px 15px;
-        background: #eef1f6;
-        color: #34415a;
+        background: var(--st-surface-2);
+        color: var(--st-ink);
         font-size: 12px;
         font-weight: 700;
     }
 
         .tracking-modal .tracking-secondary-button:hover {
-            background: #e1e7f0;
-            color: #1e2c45;
+            background: var(--st-surface-2);
+            color: var(--st-ink);
         }
 
     .tracking-modal .tracking-primary-button {
@@ -149,24 +149,24 @@
     .tracking-modal .tracking-control {
         width: 100%;
         min-height: 36px;
-        border: 1px solid #d8e0eb;
+        border: 1px solid var(--st-border);
         border-radius: 8px;
         padding: 7px 10px;
-        background-color: #fff;
-        color: #26364f;
+        background-color: var(--st-surface);
+        color: var(--st-ink);
         font-size: 12px;
         line-height: 1.5;
         box-shadow: none;
     }
 
         .tracking-modal .tracking-control:focus {
-            border-color: #66a9f4;
+            border-color: var(--st-primary);
             outline: 0;
-            box-shadow: 0 0 0 3px rgba(13,110,253,.10);
+            box-shadow: 0 0 0 3px var(--st-ring);
         }
 
     .tracking-modal label {
-        color: #52617a;
+        color: var(--st-ink-2);
         font-size: 11px;
         font-weight: 700;
         margin-bottom: 5px;
@@ -177,9 +177,9 @@
     }
 
     .tracking-modal .tracking-panel, .tracking-modal .tracking-customer-picker {
-        border: 1px solid #e2e9f2;
+        border: 1px solid var(--st-border);
         border-radius: 12px;
-        background: #fff;
+        background: var(--st-surface);
         box-shadow: 0 4px 14px rgba(36,54,83,.045);
     }
 
@@ -204,8 +204,8 @@
         width: 34px;
         height: 34px;
         border-radius: 10px;
-        color: #0875df;
-        background: #edf5ff;
+        color: var(--st-primary);
+        background: var(--st-primary-soft);
         font-size: 17px;
     }
 
@@ -217,13 +217,13 @@
         .tracking-modal .tracking-customer-picker-content label {
             display: block;
             margin-bottom: 4px;
-            color: #34415a;
+            color: var(--st-ink);
         }
 
     .tracking-modal #trackingCustomerHelp, .tracking-modal .tracking-field-help {
         display: block;
         margin-top: 5px;
-        color: #8290a6;
+        color: var(--st-muted);
         font-size: 10px;
         line-height: 1.5;
     }
@@ -238,7 +238,7 @@
 
         .tracking-modal .tracking-section-heading h6, .tracking-modal .tracking-subsection-heading h6 {
             margin: 0;
-            color: #0875df;
+            color: var(--st-primary);
             font-size: 13px;
             font-weight: 800;
             line-height: 1.5;
@@ -250,7 +250,7 @@
 
         .tracking-modal .tracking-section-heading p, .tracking-modal .tracking-subsection-heading p {
             margin: 2px 0 0;
-            color: #8a96a9;
+            color: var(--st-muted);
             font-size: 10px;
             line-height: 1.5;
         }
@@ -263,19 +263,19 @@
         min-height: 30px;
         padding: 6px 10px;
         margin-bottom: 10px;
-        border: 1px dashed #d9e5f5;
+        border: 1px dashed var(--st-primary-line);
         border-radius: 8px;
-        background: #f8fbff;
+        background: var(--st-surface-soft);
         font-size: 11px;
     }
 
     .tracking-modal .tracking-family-title-label {
-        color: #77859a;
+        color: var(--st-muted);
         font-weight: 700;
     }
 
     .tracking-modal .tracking-family-title-row strong {
-        color: #26364f;
+        color: var(--st-ink);
         font-size: 12px;
     }
 
@@ -289,14 +289,14 @@
     .tracking-modal .tracking-person-card {
         min-width: 0;
         padding: 10px;
-        border: 1px solid #e0e8f2;
-        border-top: 3px solid #1681ed;
+        border: 1px solid var(--st-border);
+        border-top: 3px solid var(--st-primary);
         border-radius: 11px;
-        background: #fbfcfe;
+        background: var(--st-surface-soft);
     }
 
     .tracking-modal .tracking-person-card--mother {
-        border-top-color: #b35bd7;
+        border-top-color: var(--st-violet);
     }
 
     .tracking-modal .tracking-person-card-heading {
@@ -314,19 +314,19 @@
         align-items: center;
         justify-content: center;
         border-radius: 9px;
-        color: #147de0;
-        background: #eaf4ff;
+        color: var(--st-primary);
+        background: var(--st-info-soft);
         font-size: 15px;
     }
 
     .tracking-modal .tracking-person-card--mother .tracking-person-avatar {
-        color: #a34dc7;
-        background: #f8edfc;
+        color: var(--st-violet);
+        background: var(--st-violet-soft);
     }
 
     .tracking-modal .tracking-person-card-heading h6 {
         margin: 0;
-        color: #2e3c53;
+        color: var(--st-ink);
         font-size: 11px;
         font-weight: 800;
     }
@@ -334,7 +334,7 @@
     .tracking-modal .tracking-person-card-heading small {
         display: block;
         margin-top: 1px;
-        color: #8c98ab;
+        color: var(--st-muted);
         font-size: 9px;
     }
 
@@ -352,14 +352,14 @@
         justify-content: center;
         gap: 3px;
         padding: 6px 7px;
-        border: 1px solid #e9eef5;
+        border: 1px solid var(--st-border);
         border-radius: 7px;
-        background: #fff;
+        background: var(--st-surface);
     }
 
         .tracking-modal .tracking-info-field span {
             overflow: hidden;
-            color: #8a96a9;
+            color: var(--st-muted);
             font-size: 9px;
             white-space: nowrap;
             text-overflow: ellipsis;
@@ -367,7 +367,7 @@
 
         .tracking-modal .tracking-info-field strong {
             overflow-wrap: anywhere;
-            color: #2c3a51;
+            color: var(--st-ink);
             font-size: 10px;
             line-height: 1.45;
             font-weight: 800;
@@ -375,9 +375,9 @@
 
     .tracking-modal .tracking-finance-panel {
         padding: 10px;
-        border: 1px solid #e0e9f5;
+        border: 1px solid var(--st-border);
         border-radius: 10px;
-        background: #f8fafd;
+        background: var(--st-surface-soft);
     }
 
     .tracking-modal .tracking-subsection-heading {
@@ -405,36 +405,36 @@
         justify-content: center;
         gap: 5px;
         padding: 7px 9px;
-        border: 1px solid #e3eaf3;
+        border: 1px solid var(--st-border);
         border-radius: 8px;
-        background: #fff;
+        background: var(--st-surface);
     }
 
     .tracking-modal .tracking-finance-label {
         display: flex;
         align-items: center;
         gap: 4px;
-        color: #6e7d93;
+        color: var(--st-muted);
         font-size: 9px;
         font-weight: 700;
     }
 
         .tracking-modal .tracking-finance-label i {
             font-size: 12px;
-            color: #1681ed;
+            color: var(--st-primary);
         }
 
     .tracking-modal .tracking-finance-item--discount .tracking-finance-label i {
-        color: #e4a11b;
+        color: var(--st-warning);
     }
 
     .tracking-modal .tracking-finance-item--payment .tracking-finance-label i {
-        color: #16a085;
+        color: var(--st-success);
     }
 
     .tracking-modal .tracking-finance-item strong {
         overflow-wrap: anywhere;
-        color: #273750;
+        color: var(--st-ink);
         font-size: 11px;
         font-weight: 800;
     }
@@ -442,29 +442,29 @@
     .tracking-modal .tracking-financial-status {
         width: fit-content;
         padding: 2px 8px;
-        border: 1px solid #dfe5ed;
+        border: 1px solid var(--st-border);
         border-radius: 20px;
-        background: #f4f6f9;
-        color: #68778d !important;
+        background: var(--st-surface-2);
+        color: var(--st-muted) !important;
         font-size: 10px !important;
     }
 
         .tracking-modal .tracking-financial-status.is-settled {
-            border-color: #b8e8d0;
-            background: #eaf9f1;
-            color: #16834d !important;
+            border-color: var(--st-success-line);
+            background: var(--st-success-soft);
+            color: var(--st-success) !important;
         }
 
         .tracking-modal .tracking-financial-status.is-debtor {
-            border-color: #f4c6c2;
-            background: #fff0ef;
-            color: #c0392b !important;
+            border-color: var(--st-danger-line);
+            background: var(--st-danger-soft);
+            color: var(--st-danger) !important;
         }
 
         .tracking-modal .tracking-financial-status.is-creditor {
-            border-color: #b9d8fb;
-            background: #edf6ff;
-            color: #1767b1 !important;
+            border-color: var(--st-info-line);
+            background: var(--st-info-soft);
+            color: var(--st-primary) !important;
         }
 
     .tracking-modal .tracking-finance-secondary {
@@ -473,9 +473,9 @@
         gap: 6px;
         margin-top: 7px;
         padding: 7px 9px;
-        border: 1px dashed #dce5f1;
+        border: 1px dashed var(--st-border);
         border-radius: 7px;
-        background: #fff;
+        background: var(--st-surface);
     }
 
         .tracking-modal .tracking-finance-secondary > div {
@@ -487,12 +487,12 @@
         }
 
         .tracking-modal .tracking-finance-secondary span {
-            color: #8793a7;
+            color: var(--st-muted);
             font-size: 9px;
         }
 
         .tracking-modal .tracking-finance-secondary strong {
-            color: #3b4a62;
+            color: var(--st-ink-2);
             font-size: 10px;
             overflow-wrap: anywhere;
         }
@@ -508,9 +508,9 @@
         min-width: 0;
         min-height: 48px;
         padding: 8px 9px;
-        border: 1px solid #e0e8f2;
+        border: 1px solid var(--st-border);
         border-radius: 8px;
-        background: #fff;
+        background: var(--st-surface);
     }
 
     .tracking-modal .tracking-meta-label {
@@ -518,19 +518,19 @@
         align-items: center;
         gap: 5px;
         margin-bottom: 4px;
-        color: #738198;
+        color: var(--st-muted);
         font-size: 9px;
         font-weight: 700;
     }
 
         .tracking-modal .tracking-meta-label i {
-            color: #0875df;
+            color: var(--st-primary);
             font-size: 12px;
         }
 
     .tracking-modal .tracking-meta-item > strong {
         display: block;
-        color: #2e3c53;
+        color: var(--st-ink);
         font-size: 10px;
         line-height: 1.5;
         overflow-wrap: anywhere;
@@ -547,17 +547,17 @@
         display: inline-flex;
         align-items: center;
         padding: 3px 7px;
-        border: 1px solid #d9e7f8;
+        border: 1px solid var(--st-primary-line);
         border-radius: 20px;
-        background: #edf5ff;
-        color: #2465a7;
+        background: var(--st-primary-soft);
+        color: var(--st-primary);
         font-size: 9px;
         font-weight: 700;
         line-height: 1.3;
     }
 
     .tracking-modal .tracking-tags-empty {
-        color: #a0aabc;
+        color: var(--st-muted);
         font-size: 9px;
     }
 
@@ -584,17 +584,17 @@
         flex-direction: column;
         gap: 5px;
         padding: 12px;
-        border: 1px dashed #d7e1ef;
+        border: 1px dashed var(--st-border);
         border-radius: 9px;
-        color: #8b98ac;
-        background: #fafcff;
+        color: var(--st-muted);
+        background: var(--st-surface-soft);
         font-size: 11px;
         text-align: center;
     }
 
         .tracking-modal .tracking-empty-state i {
             font-size: 21px;
-            color: #9eb5d3;
+            color: var(--st-muted);
         }
 
     .tracking-modal .tracking-case-card {
@@ -602,9 +602,9 @@
         display: flex;
         flex-direction: column;
         overflow: hidden;
-        border: 1px solid #e0e7f0;
+        border: 1px solid var(--st-border);
         border-radius: 10px;
-        background: #fff;
+        background: var(--st-surface);
         box-shadow: 0 3px 10px rgba(32,50,77,.045);
         transition: box-shadow .18s ease, transform .18s ease;
     }
@@ -621,7 +621,7 @@
         gap: 8px;
         padding: 9px 11px;
         color: #fff;
-        background: linear-gradient(110deg, #087ce7, #0960c8);
+        background: linear-gradient(110deg, var(--st-primary-fill), var(--st-primary-fill));
     }
 
     .tracking-modal .tracking-case-card-title {
@@ -660,13 +660,13 @@
         .tracking-modal .tracking-case-meta span {
             display: block;
             margin-bottom: 2px;
-            color: #8c98aa;
+            color: var(--st-muted);
             font-size: 9px;
         }
 
         .tracking-modal .tracking-case-meta strong {
             display: block;
-            color: #34435b;
+            color: var(--st-ink);
             font-size: 10px;
             line-height: 1.5;
             overflow-wrap: anywhere;
@@ -675,7 +675,7 @@
     .tracking-modal .tracking-case-meta--wide {
         grid-column: 1 / -1;
         padding-top: 6px;
-        border-top: 1px solid #f0f2f6;
+        border-top: 1px solid var(--st-border-soft);
     }
 
     .tracking-modal .tracking-case-card-footer {
@@ -684,8 +684,8 @@
         flex-wrap: wrap;
         gap: 7px;
         padding: 8px 10px;
-        border-top: 1px solid #eef1f5;
-        background: #fbfcfe;
+        border-top: 1px solid var(--st-border-soft);
+        background: var(--st-surface-soft);
     }
 
     .tracking-modal .tracking-action-button {
@@ -705,25 +705,25 @@
         }
 
     .tracking-modal .tracking-action-details {
-        border: 1px solid #b8d8fb;
-        color: #086bc8;
-        background: #f1f8ff;
+        border: 1px solid var(--st-info-line);
+        color: var(--st-primary);
+        background: var(--st-info-soft);
     }
 
         .tracking-modal .tracking-action-details:hover {
             color: #fff;
-            background: #0875df;
+            background: var(--st-primary-fill-hover);
         }
 
     .tracking-modal .tracking-action-finish {
-        border: 1px solid #f2c7cc;
-        color: #c43d4e;
-        background: #fff6f7;
+        border: 1px solid var(--st-danger-line);
+        color: var(--st-danger);
+        background: var(--st-surface-soft);
     }
 
         .tracking-modal .tracking-action-finish:hover {
             color: #fff;
-            background: #d9485f;
+            background: var(--st-danger-fill);
         }
 
     .tracking-modal .tracking-create-form {
@@ -758,9 +758,9 @@
         gap: 10px;
         padding: 9px 11px;
         margin-bottom: 10px;
-        border: 1px solid #dfe9f6;
+        border: 1px solid var(--st-border);
         border-radius: 9px;
-        background: #fff;
+        background: var(--st-surface);
     }
 
         .tracking-modal .tracking-detail-summary > div {
@@ -771,15 +771,15 @@
         }
 
     .tracking-modal .tracking-detail-summary-label {
-        color: #8793a6;
+        color: var(--st-muted);
         font-size: 10px;
     }
 
     .tracking-modal .tracking-case-status {
         padding: 3px 9px;
         border-radius: 20px;
-        color: #14734b;
-        background: #eaf8f0;
+        color: var(--st-success);
+        background: var(--st-success-soft);
         font-size: 10px;
     }
 
@@ -792,9 +792,9 @@
         display: flex;
         flex-direction: column;
         overflow: hidden;
-        border: 1px solid #e0e7f0;
+        border: 1px solid var(--st-border);
         border-radius: 10px;
-        background: #fff;
+        background: var(--st-surface);
         box-shadow: 0 3px 10px rgba(32,50,77,.045);
     }
 
@@ -804,7 +804,7 @@
         gap: 7px;
         padding: 9px 11px;
         color: #fff;
-        background: linear-gradient(110deg, #159eb1, #117b91);
+        background: linear-gradient(110deg, var(--st-info-fill), var(--st-info-fill));
         font-size: 11px;
         font-weight: 800;
     }
@@ -820,7 +820,7 @@
 
         .tracking-modal .tracking-detail-card-body p {
             margin: 0 0 7px;
-            color: #45546b;
+            color: var(--st-ink-2);
             font-size: 10px;
             line-height: 1.8;
             overflow-wrap: anywhere;
@@ -831,7 +831,7 @@
             }
 
         .tracking-modal .tracking-detail-card-body strong {
-            color: #253650;
+            color: var(--st-ink);
             font-weight: 800;
         }
 
@@ -841,8 +841,8 @@
         flex-wrap: wrap;
         gap: 7px;
         padding: 8px 10px;
-        border-top: 1px solid #edf0f4;
-        background: #fbfcfe;
+        border-top: 1px solid var(--st-border);
+        background: var(--st-surface-soft);
     }
 
     .tracking-modal .tracking-detail-action {
@@ -858,25 +858,25 @@
     }
 
     .tracking-modal .tracking-detail-action-edit {
-        border: 1px solid #f1d27b;
-        color: #916700;
-        background: #fff9e8;
+        border: 1px solid var(--st-warning);
+        color: var(--st-warning);
+        background: var(--st-warning-soft);
     }
 
         .tracking-modal .tracking-detail-action-edit:hover {
             color: #fff;
-            background: #e5a900;
+            background: var(--st-warning-fill);
         }
 
     .tracking-modal .tracking-detail-action-delete {
-        border: 1px solid #efc2c8;
-        color: #be3448;
-        background: #fff5f6;
+        border: 1px solid var(--st-danger-line);
+        color: var(--st-danger);
+        background: var(--st-danger-soft);
     }
 
         .tracking-modal .tracking-detail-action-delete:hover {
             color: #fff;
-            background: #d94358;
+            background: var(--st-danger-fill);
         }
 
     .tracking-modal .tracking-add-followup {
@@ -899,10 +899,10 @@
         gap: 7px;
         padding: 9px 10px;
         margin-bottom: 11px;
-        border: 1px solid #dceaf9;
+        border: 1px solid var(--st-info-line);
         border-radius: 8px;
-        color: #5e718a;
-        background: #f2f8ff;
+        color: var(--st-ink-2);
+        background: var(--st-primary-soft);
         font-size: 10px;
         line-height: 1.7;
     }
@@ -910,7 +910,7 @@
         .tracking-modal .tracking-form-intro i, .tracking-modal .tracking-finish-note i {
             flex: 0 0 auto;
             margin-top: 1px;
-            color: #0875df;
+            color: var(--st-primary);
             font-size: 14px;
         }
 
@@ -929,20 +929,20 @@
     }
 
     .tracking-modal .tracking-required-mark {
-        color: #dc3545;
+        color: var(--st-danger);
         font-weight: 900;
     }
 
     .tracking-modal .tracking-form-section {
         padding: 11px;
         margin-top: 10px;
-        border: 1px solid #e1e9f3;
+        border: 1px solid var(--st-border);
         border-radius: 10px;
-        background: #fff;
+        background: var(--st-surface);
     }
 
     .tracking-modal .tracking-form-section--next {
-        background: #fbfcff;
+        background: var(--st-surface-soft);
     }
 
     .tracking-modal .tracking-form-section-title {
@@ -960,27 +960,27 @@
         align-items: center;
         justify-content: center;
         border-radius: 8px;
-        color: #086dcf;
-        background: #eaf4ff;
+        color: var(--st-primary);
+        background: var(--st-info-soft);
         font-size: 11px;
         font-weight: 900;
     }
 
     .tracking-modal .tracking-form-section-title strong {
         display: block;
-        color: #33435b;
+        color: var(--st-ink);
         font-size: 11px;
     }
 
     .tracking-modal .tracking-form-section-title small {
         display: block;
         margin-top: 1px;
-        color: #8c98aa;
+        color: var(--st-muted);
         font-size: 9px;
     }
 
     .tracking-modal .tracking-optional-label {
-        color: #9aa5b5;
+        color: var(--st-muted);
         font-size: 9px;
         font-weight: 500;
     }
@@ -1009,17 +1009,17 @@
         justify-content: center;
         gap: 6px;
         padding: 8px 10px;
-        border: 1px solid #a8d9bd;
+        border: 1px solid var(--st-border-strong);
         border-radius: 9px;
-        color: #16834d;
-        background: #f2fbf5;
+        color: var(--st-success);
+        background: var(--st-surface-2);
         font-size: 11px;
         font-weight: 800;
     }
 
         .tracking-modal .tracking-close-case-button:hover {
             color: #fff;
-            background: #198754;
+            background: var(--st-success-fill);
         }
 
     /* Finish modal */
@@ -1042,9 +1042,9 @@
         align-items: center;
         gap: 9px;
         padding: 10px;
-        border: 1px solid #e0e7ef;
+        border: 1px solid var(--st-border);
         border-radius: 10px;
-        background: #fff;
+        background: var(--st-surface);
         cursor: pointer;
         transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
     }
@@ -1053,25 +1053,25 @@
             position: absolute;
             top: 9px;
             left: 9px;
-            accent-color: #198754;
+            accent-color: var(--st-success);
         }
 
     .tracking-modal .tracking-outcome-option--failed input {
-        accent-color: #dc3545;
+        accent-color: var(--st-danger);
     }
 
     .tracking-modal .tracking-outcome-option:has(input:checked) {
-        box-shadow: 0 0 0 3px rgba(13,110,253,.08);
+        box-shadow: 0 0 0 3px var(--st-ring);
     }
 
     .tracking-modal .tracking-outcome-option--success:has(input:checked) {
-        border-color: #45b47b;
-        background: #f3fbf6;
+        border-color: var(--st-success);
+        background: var(--st-surface-soft);
     }
 
     .tracking-modal .tracking-outcome-option--failed:has(input:checked) {
-        border-color: #e57b87;
-        background: #fff6f7;
+        border-color: var(--st-danger);
+        background: var(--st-surface-soft);
     }
 
     .tracking-modal .tracking-outcome-icon {
@@ -1082,14 +1082,14 @@
         align-items: center;
         justify-content: center;
         border-radius: 10px;
-        color: #16834d;
-        background: #e7f7ed;
+        color: var(--st-success);
+        background: var(--st-success-soft);
         font-size: 18px;
     }
 
     .tracking-modal .tracking-outcome-option--failed .tracking-outcome-icon {
-        color: #c63e50;
-        background: #ffeaed;
+        color: var(--st-danger);
+        background: var(--st-danger-soft);
     }
 
     .tracking-modal .tracking-outcome-copy {
@@ -1099,23 +1099,23 @@
 
         .tracking-modal .tracking-outcome-copy strong {
             display: block;
-            color: #30415a;
+            color: var(--st-ink);
             font-size: 12px;
         }
 
         .tracking-modal .tracking-outcome-copy small {
             display: block;
             margin-top: 3px;
-            color: #8793a6;
+            color: var(--st-muted);
             font-size: 9px;
             line-height: 1.5;
         }
 
     .tracking-modal .tracking-failure-reason {
         padding: 11px;
-        border: 1px solid #f0d2d6;
+        border: 1px solid var(--st-danger-line);
         border-radius: 9px;
-        background: #fff9fa;
+        background: var(--st-surface-soft);
     }
 
     .tracking-modal .tracking-finish-note {
@@ -1323,9 +1323,9 @@
     justify-content: space-between;
     gap: 9px;
     padding: 10px 12px;
-    border: 1px solid #e1e9f3;
+    border: 1px solid var(--st-border);
     border-radius: 11px;
-    background: #fff;
+    background: var(--st-surface);
     box-shadow: 0 3px 12px rgba(36,54,83,.04);
 }
 
@@ -1333,13 +1333,13 @@
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        color: #60718a;
+        color: var(--st-ink-2);
         font-size: 11px;
         font-weight: 700;
     }
 
         .tracking-modal .tracking-myfu-summary-card span i {
-            color: #0875df;
+            color: var(--st-primary);
             font-size: 15px;
         }
 
@@ -1351,36 +1351,36 @@
         justify-content: center;
         padding: 0 7px;
         border-radius: 9px;
-        color: #075dbb;
-        background: #edf5ff;
+        color: var(--st-primary);
+        background: var(--st-primary-soft);
         font-size: 14px;
         font-weight: 900;
     }
 
 .tracking-modal .tracking-myfu-summary-card--today {
-    border-color: #ccebd9;
-    background: #fbfffc;
+    border-color: var(--st-border);
+    background: var(--st-surface-soft);
 }
 
     .tracking-modal .tracking-myfu-summary-card--today span i, .tracking-modal .tracking-myfu-summary-card--today strong {
-        color: #16834d;
+        color: var(--st-success);
     }
 
     .tracking-modal .tracking-myfu-summary-card--today strong {
-        background: #eaf8f0;
+        background: var(--st-success-soft);
     }
 
 .tracking-modal .tracking-myfu-summary-card--overdue {
-    border-color: #f1d4d6;
-    background: #fffdfd;
+    border-color: var(--st-danger-line);
+    background: var(--st-surface);
 }
 
     .tracking-modal .tracking-myfu-summary-card--overdue span i, .tracking-modal .tracking-myfu-summary-card--overdue strong {
-        color: #c43d4e;
+        color: var(--st-danger);
     }
 
     .tracking-modal .tracking-myfu-summary-card--overdue strong {
-        background: #fff0f2;
+        background: var(--st-danger-soft);
     }
 
 .tracking-modal .tracking-myfu-list-panel {
@@ -1397,9 +1397,9 @@
     gap: 7px;
     margin: 0 0 11px;
     padding: 5px;
-    border: 1px solid #e5ebf3;
+    border: 1px solid var(--st-border);
     border-radius: 10px;
-    background: #f7f9fc;
+    background: var(--st-surface-soft);
 }
 
 .tracking-modal .tracking-myfu-filter {
@@ -1407,7 +1407,7 @@
     padding: 5px 13px;
     border: 1px solid transparent;
     border-radius: 8px;
-    color: #68788f;
+    color: var(--st-muted);
     background: transparent;
     font-size: 10px;
     font-weight: 800;
@@ -1416,22 +1416,22 @@
 }
 
     .tracking-modal .tracking-myfu-filter:hover {
-        color: #096dce;
-        background: #fff;
+        color: var(--st-primary);
+        background: var(--st-surface);
     }
 
     .tracking-modal .tracking-myfu-filter.is-active {
-        color: #075fc2;
-        border-color: #d7e7fb;
-        background: #fff;
+        color: var(--st-primary);
+        border-color: var(--st-primary-line);
+        background: var(--st-surface);
         box-shadow: 0 2px 7px rgba(25,78,139,.07);
     }
 
 .tracking-modal .tracking-myfu-card {
     overflow: hidden;
-    border: 1px solid #e0e8f2;
+    border: 1px solid var(--st-border);
     border-radius: 11px;
-    background: #fff;
+    background: var(--st-surface);
     box-shadow: 0 3px 12px rgba(32,50,77,.045);
     transition: box-shadow .18s ease, transform .18s ease;
 }
@@ -1447,8 +1447,8 @@
     justify-content: space-between;
     gap: 10px;
     padding: 11px 13px;
-    border-bottom: 1px solid #edf1f6;
-    background: linear-gradient(110deg, #fbfdff, #f3f8ff);
+    border-bottom: 1px solid var(--st-border-soft);
+    background: linear-gradient(110deg, var(--st-surface-soft), var(--st-surface-soft));
 }
 
 .tracking-modal .tracking-myfu-identity {
@@ -1460,13 +1460,13 @@
 
 .tracking-modal .tracking-myfu-family {
     overflow-wrap: anywhere;
-    color: #26364f;
+    color: var(--st-ink);
     font-size: 12px;
     font-weight: 900;
 }
 
 .tracking-modal .tracking-myfu-case {
-    color: #74839a;
+    color: var(--st-muted);
     font-size: 10px;
     line-height: 1.6;
 }
@@ -1477,24 +1477,24 @@
     align-items: center;
     justify-content: center;
     padding: 4px 9px;
-    border: 1px solid #dbe5f0;
+    border: 1px solid var(--st-border);
     border-radius: 20px;
-    color: #65748a;
-    background: #f3f6fa;
+    color: var(--st-ink-2);
+    background: var(--st-surface-2);
     font-size: 9px;
     font-weight: 900;
 }
 
     .tracking-modal .tracking-myfu-status.is-today {
-        border-color: #b9e6cb;
-        color: #167a49;
-        background: #edfaf2;
+        border-color: var(--st-success-line);
+        color: var(--st-success);
+        background: var(--st-success-soft);
     }
 
     .tracking-modal .tracking-myfu-status.is-overdue {
-        border-color: #f2c5ca;
-        color: #bb3447;
-        background: #fff0f2;
+        border-color: var(--st-danger-line);
+        color: var(--st-danger);
+        background: var(--st-danger-soft);
     }
 
 .tracking-modal .tracking-myfu-meta-grid {
@@ -1512,27 +1512,27 @@
     justify-content: center;
     gap: 3px;
     padding: 6px 8px;
-    border: 1px solid #edf1f6;
+    border: 1px solid var(--st-border-soft);
     border-radius: 8px;
-    background: #fbfcfe;
+    background: var(--st-surface-soft);
 }
 
 .tracking-modal .tracking-myfu-meta-label {
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    color: #8995a8;
+    color: var(--st-muted);
     font-size: 9px;
     font-weight: 700;
 }
 
     .tracking-modal .tracking-myfu-meta-label i {
-        color: #0a78d9;
+        color: var(--st-primary);
         font-size: 12px;
     }
 
 .tracking-modal .tracking-myfu-meta strong {
-    color: #34435b;
+    color: var(--st-ink);
     font-size: 10px;
     font-weight: 800;
     line-height: 1.55;
@@ -1542,22 +1542,22 @@
 .tracking-modal .tracking-myfu-note {
     margin: 9px 12px 0;
     padding: 8px 10px;
-    border-right: 3px solid #74aef0;
+    border-right: 3px solid var(--st-primary);
     border-radius: 7px;
-    background: #f5f9ff;
+    background: var(--st-surface-soft);
 }
 
 .tracking-modal .tracking-myfu-note-label {
     display: block;
     margin-bottom: 3px;
-    color: #71819a;
+    color: var(--st-muted);
     font-size: 9px;
     font-weight: 800;
 }
 
 .tracking-modal .tracking-myfu-note p {
     margin: 0;
-    color: #3b4a62;
+    color: var(--st-ink-2);
     font-size: 10px;
     line-height: 1.8;
     overflow-wrap: anywhere;
@@ -1571,8 +1571,8 @@
     gap: 7px;
     padding: 10px 12px;
     margin-top: 9px;
-    border-top: 1px solid #edf1f6;
-    background: #fcfdff;
+    border-top: 1px solid var(--st-border-soft);
+    background: var(--st-surface-soft);
 }
 
 .tracking-modal .tracking-myfu-action {
@@ -1594,36 +1594,36 @@
     }
 
 .tracking-modal .tracking-myfu-action--details {
-    border-color: #cfe2fb;
-    color: #096cc9;
-    background: #f2f8ff;
+    border-color: var(--st-primary-line);
+    color: var(--st-primary);
+    background: var(--st-primary-soft);
 }
 
     .tracking-modal .tracking-myfu-action--details:hover {
         color: #fff;
-        background: #0875df;
+        background: var(--st-primary-fill-hover);
     }
 
 .tracking-modal .tracking-myfu-action--continue {
-    border-color: #bce5ce;
-    color: #16834d;
-    background: #f0fbf4;
+    border-color: var(--st-border-strong);
+    color: var(--st-success);
+    background: var(--st-success-soft);
 }
 
     .tracking-modal .tracking-myfu-action--continue:hover {
         color: #fff;
-        background: #198754;
+        background: var(--st-success-fill);
     }
 
 .tracking-modal .tracking-myfu-action--finish {
-    border-color: #efcbd0;
-    color: #bf3a4c;
-    background: #fff5f6;
+    border-color: var(--st-danger-line);
+    color: var(--st-danger);
+    background: var(--st-danger-soft);
 }
 
     .tracking-modal .tracking-myfu-action--finish:hover {
         color: #fff;
-        background: #d94358;
+        background: var(--st-danger-fill);
     }
 
 .tracking-modal .tracking-myfu-empty {
@@ -1636,10 +1636,10 @@
     gap: 7px;
     margin-top: 10px;
     padding: 8px 10px;
-    border: 1px solid #e2eaf4;
+    border: 1px solid var(--st-border);
     border-radius: 8px;
-    color: #8190a5;
-    background: #fff;
+    color: var(--st-muted);
+    background: var(--st-surface);
     font-size: 9px;
     line-height: 1.7;
 }
@@ -1647,7 +1647,7 @@
     .tracking-modal .tracking-myfu-privacy-note i {
         flex: 0 0 auto;
         margin-top: 2px;
-        color: #16834d;
+        color: var(--st-success);
         font-size: 13px;
     }
 
@@ -1783,10 +1783,10 @@
     justify-content: center;
     min-height: 27px;
     padding: 4px 8px;
-    border: 1px solid #dbe7f6;
+    border: 1px solid var(--st-primary-line);
     border-radius: 20px;
-    color: #536681;
-    background: #f5f9ff;
+    color: var(--st-ink-2);
+    background: var(--st-surface-soft);
     font-size: 10px;
     font-weight: 800;
     white-space: nowrap;
@@ -1799,19 +1799,19 @@
     justify-content: center;
     gap: 5px;
     padding: 5px 9px;
-    border: 1px solid #b8d8fb;
+    border: 1px solid var(--st-info-line);
     border-radius: 8px;
-    color: #086bc6;
-    background: #f0f7ff;
+    color: var(--st-primary);
+    background: var(--st-primary-soft);
     font-size: 10px;
     font-weight: 800;
     transition: background .16s ease,border-color .16s ease;
 }
 
     .tracking-modal .tracking-sample-button:hover, .tracking-modal .tracking-sample-button:focus {
-        border-color: #78b4f4;
-        color: #064f9a;
-        background: #e3f1ff;
+        border-color: var(--st-primary);
+        color: var(--st-primary);
+        background: var(--st-info-soft);
         outline: 0;
     }
 
@@ -1848,19 +1848,19 @@
     justify-content: center;
     gap: 6px;
     padding: 7px 12px;
-    border: 1px solid #cfe1f8;
+    border: 1px solid var(--st-primary-line);
     border-radius: 9px;
-    color: #086bc6;
-    background: #f2f8ff;
+    color: var(--st-primary);
+    background: var(--st-primary-soft);
     font-size: 11px;
     font-weight: 800;
     transition: background .16s ease,border-color .16s ease,color .16s ease;
 }
 
     .tracking-modal .tracking-back-button:hover, .tracking-modal .tracking-back-button:focus {
-        color: #064f9a;
-        border-color: #86baf2;
-        background: #e5f2ff;
+        color: var(--st-primary);
+        border-color: var(--st-info-line);
+        background: var(--st-info-soft);
         outline: 0;
     }
 
@@ -1898,9 +1898,9 @@
     margin: 0 0 12px;
     padding: 13px 15px 11px;
     overflow: visible !important;
-    border: 1px solid #dbe7f5;
+    border: 1px solid var(--st-primary-line);
     border-radius: 13px;
-    background: linear-gradient(180deg, #fff 0%, #f8fbff 100%);
+    background: linear-gradient(180deg, var(--st-surface) 0%, var(--st-surface-soft) 100%);
     box-shadow: 0 3px 12px rgba(31, 71, 125, .045);
 }
 
@@ -1924,7 +1924,7 @@
     #trackingModal .tracking-customer-picker-heading label {
         display: block;
         margin: 0;
-        color: #1e3a5f;
+        color: var(--st-ink);
         font-size: 13px;
         font-weight: 700;
         line-height: 1.5;
@@ -1938,8 +1938,8 @@
     width: 30px;
     height: 30px;
     border-radius: 9px;
-    color: #1475df;
-    background: #eaf3ff;
+    color: var(--st-primary);
+    background: var(--st-primary-soft);
     font-size: 13px;
 }
 
@@ -1993,11 +1993,11 @@
     min-height: 42px !important;
     margin: 0 !important;
     padding: 9px 13px !important;
-    border: 1px solid #cbd8e8 !important;
+    border: 1px solid var(--st-border-strong) !important;
     border-radius: 9px !important;
     outline: 0;
-    background: #fff !important;
-    color: #24364b !important;
+    background: var(--st-surface) !important;
+    color: var(--st-ink) !important;
     box-shadow: none !important;
     font-family: inherit;
     font-size: 13px;
@@ -2009,14 +2009,14 @@
 }
 
     #trackingModal #factorFamilyForTrackingDisplay::placeholder {
-        color: #94a3b8;
+        color: var(--st-muted);
         opacity: 1;
         font-weight: 400;
     }
 
 #trackingModal .tracking-customer-picker .family-selector-container:focus-within #factorFamilyForTrackingDisplay {
-    border-color: #2684e8 !important;
-    box-shadow: 0 0 0 3px rgba(38, 132, 232, .12) !important;
+    border-color: var(--st-primary) !important;
+    box-shadow: 0 0 0 3px var(--st-ring) !important;
 }
 
 /* تگ‌های مشتری انتخاب‌شده */
@@ -2061,9 +2061,9 @@
     transform: none !important;
     overflow-x: hidden !important;
     overflow-y: auto !important;
-    border: 1px solid #d7e2ef !important;
+    border: 1px solid var(--st-border) !important;
     border-radius: 10px !important;
-    background: #fff !important;
+    background: var(--st-surface) !important;
     box-shadow: 0 12px 28px rgba(15, 35, 65, .16) !important;
     text-align: right;
 }
@@ -2094,9 +2094,9 @@
         margin: 0;
         padding: 9px 10px;
         border: 0;
-        border-bottom: 1px solid #eef2f7;
+        border-bottom: 1px solid var(--st-border-soft);
         border-radius: 7px;
-        color: #334155;
+        color: var(--st-ink);
         background: transparent;
         font-family: inherit;
         font-size: 12px;
@@ -2114,14 +2114,14 @@
         #trackingModal #factorFamilyForTrackingList > li:focus,
         #trackingModal #factorFamilyForTrackingList > li.active {
             outline: 0;
-            color: #075db5;
-            background: #edf6ff;
+            color: var(--st-primary);
+            background: var(--st-info-soft);
         }
 
 #trackingModal .tracking-customer-picker-content > small {
     display: block;
     margin: 0;
-    color: #8796a9;
+    color: var(--st-muted);
     font-size: 10.5px;
     font-weight: 400;
     line-height: 1.7;

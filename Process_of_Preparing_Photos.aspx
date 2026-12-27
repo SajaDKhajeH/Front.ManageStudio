@@ -10,7 +10,7 @@
         }
 
         .kanban-column {
-            background: #fff;
+            background: var(--st-surface);
             border-radius: 12px;
             min-width: 320px;
             max-height: 90vh;
@@ -21,7 +21,7 @@
 
         .kanban-header {
             padding: 1rem;
-            border-bottom: 1px solid #dee2e6;
+            border-bottom: 1px solid var(--st-border);
             border-top-left-radius: 12px;
             border-top-right-radius: 12px;
             font-weight: bold;
@@ -29,8 +29,8 @@
         }
 
         .project-card {
-            background: #ffffff;
-            border: 1px solid #e0e0e0;
+            background: var(--st-surface);
+            border: 1px solid var(--st-border);
             border-radius: 10px;
             padding: 1rem;
             margin: 0.5rem;
@@ -43,7 +43,7 @@
                 position: absolute;
                 top: 0;
                 right: 0;
-                background-color: #dc3545;
+                background-color: var(--st-danger-fill);
                 color: white;
                 padding: 0.2rem 0.5rem;
                 border-bottom-left-radius: 8px;
@@ -54,7 +54,7 @@
             position: absolute;
             top: 8px;
             left: 8px;
-            background-color: #f8a521;
+            background-color: var(--st-warning-fill);
             color: white;
             padding: 0.2rem 0.5rem;
             border-radius: 5px;
@@ -64,15 +64,15 @@
         .project-days {
             font-size: 2rem;
             font-weight: bold;
-            color: #0d6efd;
+            color: var(--st-primary);
             margin-bottom: 0.5rem;
         }
 
         .project-footer {
             font-size: 0.8rem;
-            color: #6c757d;
+            color: var(--st-ink-2);
             margin-top: 1rem;
-            border-top: 1px solid #dee2e6;
+            border-top: 1px solid var(--st-border);
             padding-top: 0.5rem;
         }
 
@@ -87,7 +87,7 @@
         }
 
         .month-header {
-            background-color: #e9ecef;
+            background-color: var(--st-surface-2);
             padding: 0.5rem 1rem;
             cursor: pointer;
             font-weight: bold;
@@ -100,8 +100,8 @@
 
         .empty-dropzone {
             min-height: 100px;
-            border: 2px dashed #bbb;
-            background-color: #f9f9f9;
+            border: 2px dashed var(--st-border-strong);
+            background-color: var(--st-surface-soft);
             display: flex;
             flex-direction: column;
             gap: 10px;
@@ -109,7 +109,7 @@
         }
 
             .empty-dropzone:hover {
-                background-color: #e2e6ea;
+                background-color: var(--st-surface-2);
             }
 
         #checklistForm .form-check-input {
@@ -119,48 +119,26 @@
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="Server">
-    <div class="d-flex-column-auto flex-fill">
-        <div id="kt_content_container">
-            <div class="card">
-                <div class="card-body pt-0">
-                    <div class="container mt-5">
-                        <div class="row mb-3">
-                            <div class="col-md-2">
-                                <input type="text" id="filterInput" class="form-control" placeholder="جستجو..." data-help-target="pp-search">
-                            </div>
-                            <div class="col-md-2">
-                                <select id="filter_Family" data-dropdown-parent="#kt_post" data-control="select2" class="form-select form-select-solid select2-hidden-accessible" data-placeholder="انتخاب مشتری">
-                                </select>
-                            </div>
-                            <div class="col-md-2">
-                                <select id="filter_Causer">
-                                </select>
-                            </div>
-                            <div class="col-md-2">
-                                <button id="filterBtn" class="btn btn-bg-warning w-100" data-help-target="pp-apply">اعمال فیلتر</button>
-                            </div>
-                        </div>
-                        <div class="row mb-3">
-                            <div class="col-md-2">
-                                <select id="filter_Designer" data-help-target="pp-designer">
-                                </select>
-                            </div>
-                            <div class="col-md-2">
-                                <input type="text" id="filter_DayPastFromLastStep" class="form-control" placeholder="روز گذشته از آخرین مرحله" data-help-target="pp-days">
-                            </div>
-                            <div class="col-md-2">
-                                <div class="d-flex flex-stack" style="margin: 3px">
-                                    <label class="form-check form-switch form-check-custom form-check-solid">
-                                        <input id="filter_ProjectForce" class="form-check-input" type="checkbox"  data-help-target="pp-force"/>
-                                        <span class="form-check-label fw-bold text-dark">انجام فوری</span>
-                                    </label>
-                                </div>
-                            </div>
-
-                        </div>
-                    </div>
-                    <div class="row mt-3">
-                        <div class="kanban-board">
+    <div id="kt_content_container" dir="rtl">
+        <header class="st-header">
+            <div class="st-header-title"><span class="st-header-icon" aria-hidden="true"><span class="st-i st-i-image" aria-hidden="true"></span></span><div><p class="st-crumb">پروژه‌ها و آماده‌سازی / آماده‌سازی عکس‌ها</p><h1>مراحل آماده‌سازی عکس‌ها</h1><p>هر پروژه را در ستون مرحله خودش ببینید و با تکمیل کار به مرحله بعد ببرید.</p></div></div>
+        </header>
+        <section class="st-card st-filter-card" aria-label="فیلتر پروژه‌ها">
+            <div class="st-card-head"><span class="st-tile" aria-hidden="true"><span class="st-i st-i-sliders" aria-hidden="true"></span></span><div><h2>فیلتر پروژه‌ها</h2><p>شرایط موردنظر را مشخص و فیلتر را اعمال کنید</p></div></div>
+            <div class="st-filter-grid">
+                <div class="st-field"><label for="filterInput">جستجو</label><input type="text" id="filterInput" class="form-control" placeholder="جستجو..." data-help-target="pp-search"></div>
+                <div class="st-field"><label for="filter_Family">مشتری</label><select id="filter_Family" data-dropdown-parent="#kt_post" data-control="select2" class="form-select form-select-solid select2-hidden-accessible" data-placeholder="انتخاب مشتری"></select></div>
+                <div class="st-field"><label for="filter_Causer">ثبت‌کننده</label><select id="filter_Causer"></select></div>
+                <div class="st-field"><label for="filter_Designer">طراح</label><select id="filter_Designer" data-help-target="pp-designer"></select></div>
+                <div class="st-field"><label for="filter_DayPastFromLastStep">روز گذشته از آخرین مرحله</label><input type="text" id="filter_DayPastFromLastStep" class="form-control" placeholder="مثلاً ۷" data-help-target="pp-days"></div>
+                <label class="form-check form-switch form-check-custom form-check-solid st-switch-field">
+                    <input id="filter_ProjectForce" class="form-check-input" type="checkbox" data-help-target="pp-force"/>
+                    <span class="form-check-label">انجام فوری</span>
+                </label>
+                <div class="st-field is-action"><button type="button" id="filterBtn" class="btn btn-primary" data-help-target="pp-apply"><span class="st-i st-i-check" aria-hidden="true"></span> اعمال فیلتر</button></div>
+            </div>
+        </section>
+        <div class="kanban-board">
                             <script>
                                 const statuses = [
                                     { key: 'readyForDesign', label: 'آماده طراحی', color: '#6c757d' },
@@ -174,11 +152,6 @@
 
                             <div id="kanban-container" class="d-flex gap-3 w-100"></div>
                         </div>
-
-                    </div>
-                </div>
-            </div>
-        </div>
     </div>
     <div class="modal fade" id="smsModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog">
@@ -405,7 +378,7 @@
                 <option value="desc">جدیدترین</option>
             </select>
         </div>
-        <div class="kanban-content p-2 overflow-auto" style="background-color: #f0f0f0; min-height: 150px;"></div>
+        <div class="kanban-content p-2 overflow-auto" style="background-color: var(--st-surface-2); min-height: 150px;"></div>
     `;
 
             const container = col.querySelector('.kanban-content');

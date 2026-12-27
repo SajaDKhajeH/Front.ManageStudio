@@ -1,9 +1,9 @@
 /* Studio Payment Modal V2 — 100% scoped to #m_SetPaidPrice.
    Keep Metronic styles, old IDs, API functions and invoice V2 unchanged. */
 #m_SetPaidPrice{
-  --sp-primary:#4659d8;--sp-primary-dark:#3648ba;--sp-soft:#f0f3ff;
-  --sp-text:#182843;--sp-muted:#718098;--sp-line:#e2e9f2;
-  --sp-bg:#f6f8fc;--sp-white:#fff;--sp-radius:14px;
+  --sp-primary:var(--st-primary);--sp-primary-dark:var(--st-primary);--sp-soft:var(--st-primary-soft);
+  --sp-text:var(--st-ink);--sp-muted:var(--st-muted);--sp-line:var(--st-border);
+  --sp-bg:var(--st-surface-soft);--sp-white:var(--st-surface);--sp-radius:14px;
   direction:rtl;text-align:right;color:var(--sp-text);
 }
 #m_SetPaidPrice .st-pay-dialog{
@@ -20,7 +20,7 @@
 #m_SetPaidPrice .st-pay-header{
   display:flex;justify-content:space-between;align-items:center;
   flex:0 0 auto;gap:12px;padding:15px 18px !important;
-  margin:0;border-bottom:1px solid var(--sp-line);background:#fff;
+  margin:0;border-bottom:1px solid var(--sp-line);background:var(--st-surface);
 }
 #m_SetPaidPrice .st-pay-heading{display:flex;align-items:center;gap:12px;min-width:0;}
 #m_SetPaidPrice .st-pay-heading-icon{
@@ -33,7 +33,7 @@
 #m_SetPaidPrice .st-pay-heading p{font-size:11px;margin:3px 0 0;line-height:1.65;color:var(--sp-muted);}
 #m_SetPaidPrice .st-pay-close{
   width:39px;height:39px;min-width:39px;display:flex;align-items:center;justify-content:center;
-  border:1px solid var(--sp-line);background:#fff;color:#6f7e92;border-radius:10px;
+  border:1px solid var(--sp-line);background:var(--st-surface);color:var(--st-muted);border-radius:10px;
   font-size:24px;line-height:1;cursor:pointer;transition:background .15s;
 }
 #m_SetPaidPrice .st-pay-close:hover{background:var(--sp-bg);color:var(--sp-text);}
@@ -43,7 +43,7 @@
   -webkit-overflow-scrolling:touch;background:var(--sp-bg);scrollbar-width:thin;
 }
 #m_SetPaidPrice .st-pay-panel{
-  border:1px solid var(--sp-line);background:#fff;border-radius:var(--sp-radius);
+  border:1px solid var(--sp-line);background:var(--st-surface);border-radius:var(--sp-radius);
   padding:14px;margin:0 0 12px;min-width:0;
 }
 #m_SetPaidPrice .st-pay-section-title{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
@@ -56,12 +56,12 @@
 #m_SetPaidPrice .st-pay-modes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;}
 #m_SetPaidPrice .st-pay-mode{
   min-height:47px;display:flex;align-items:center;justify-content:center;gap:8px;
-  border:1px solid #dbe2ed;border-radius:10px;background:#fff;color:#43526a;
+  border:1px solid var(--st-border);border-radius:10px;background:var(--st-surface);color:var(--st-ink-2);
   font-weight:700;font-size:13px;cursor:pointer;padding:10px;text-align:center;transition:all .15s;
 }
-#m_SetPaidPrice .st-pay-mode i{font-size:15px;color:#8390a5;}
+#m_SetPaidPrice .st-pay-mode i{font-size:15px;color:var(--st-muted);}
 #m_SetPaidPrice .st-pay-modes .btn-check:checked + .st-pay-mode{
-  background:var(--sp-primary);color:#fff;border-color:var(--sp-primary);box-shadow:0 3px 10px rgba(70,89,216,.2);
+  background:var(--st-primary-fill);color:#fff;border-color:var(--sp-primary);box-shadow:0 3px 10px rgba(70,89,216,.2);
 }
 #m_SetPaidPrice .st-pay-modes .btn-check:checked + .st-pay-mode i{color:#fff;}
 #m_SetPaidPrice .btn-check:focus-visible + label{outline:3px solid rgba(70,89,216,.25);outline-offset:2px;}
@@ -69,14 +69,14 @@
 #m_SetPaidPrice .st-pay-field{display:flex;flex-direction:column;min-width:0;gap:6px;margin-bottom:13px;}
 #m_SetPaidPrice .st-pay-form-grid .st-pay-field{margin-bottom:0;}
 #m_SetPaidPrice .st-pay-field>label{
-  display:block;font-size:12px;font-weight:700;line-height:1.6;color:#3d4e68;
+  display:block;font-size:12px;font-weight:700;line-height:1.6;color:var(--st-ink-2);
   margin:0;padding:0;
 }
-#m_SetPaidPrice .st-pay-required{color:#dc3545;font-size:14px;margin-inline-start:3px;}
-#m_SetPaidPrice .st-pay-optional{font-size:10px;color:#96a3b7;font-weight:400;}
+#m_SetPaidPrice .st-pay-required{color:var(--st-danger);font-size:14px;margin-inline-start:3px;}
+#m_SetPaidPrice .st-pay-optional{font-size:10px;color:var(--st-muted);font-weight:400;}
 #m_SetPaidPrice .st-pay-field .form-control,#m_SetPaidPrice .st-pay-field .form-select{
   min-width:0;width:100%;height:46px;min-height:46px;max-width:100%;margin:0 !important;
-  border:1px solid #d9e1ec;background:#fff;color:var(--sp-text);
+  border:1px solid var(--st-border);background:var(--st-surface);color:var(--sp-text);
   border-radius:10px;font-size:14px;padding:10px 12px;box-shadow:none;
   font-family:inherit;text-align:right;
 }
@@ -85,7 +85,7 @@
   height:auto;min-height:105px;resize:vertical;line-height:1.9;white-space:pre-wrap;
 }
 #m_SetPaidPrice .st-pay-field .form-control:focus,#m_SetPaidPrice .st-pay-field .form-select:focus{
-  border-color:var(--sp-primary);background:#fff;box-shadow:0 0 0 3px rgba(70,89,216,.11);
+  border-color:var(--sp-primary);background:var(--st-surface);box-shadow:0 0 0 3px var(--st-ring);
 }
 #m_SetPaidPrice .st-pay-money-wrap{position:relative;min-width:0;}
 #m_SetPaidPrice .st-pay-money-wrap .form-control{
@@ -93,13 +93,13 @@
 }
 #m_SetPaidPrice .st-pay-money-wrap>span{
   position:absolute;inset-inline-end:12px;top:50%;transform:translateY(-50%);
-  color:#65738a;background:#f1f3f8;border-radius:6px;padding:3px 7px;font-size:11px;pointer-events:none;
+  color:var(--st-ink-2);background:var(--st-surface-2);border-radius:6px;padding:3px 7px;font-size:11px;pointer-events:none;
 }
 #m_SetPaidPrice .st-pay-status{
   display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap;padding:14px;
-  border-radius:12px;border:1px solid #cddfff;margin-bottom:12px;background:#f0f7ff;
+  border-radius:12px;border:1px solid var(--st-primary-line);margin-bottom:12px;background:var(--st-primary-soft);
 }
-#m_SetPaidPrice #depositPaidInfo{background:#effcf4;border-color:#bfeacc;}
+#m_SetPaidPrice #depositPaidInfo{background:var(--st-success-soft);border-color:var(--st-success-line);}
 #m_SetPaidPrice .st-pay-status-icon{font-size:18px;line-height:1.4;}
 #m_SetPaidPrice .st-pay-status .flex-grow-1{min-width:160px;flex:1;}
 #m_SetPaidPrice .st-pay-status p{font-size:11px;line-height:1.7;margin:0;}
@@ -108,19 +108,19 @@
 #m_SetPaidPrice .st-pay-token-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:5px;}
 #m_SetPaidPrice .st-pay-token-row span{font-size:10px;color:var(--sp-muted);}
 #m_SetPaidPrice .st-pay-token{
-  border:1px solid #cdd8fa;border-radius:7px;background:#f6f8ff;color:#435bc6;
+  border:1px solid var(--st-primary-line);border-radius:7px;background:var(--st-surface-soft);color:var(--st-primary);
   font-size:11px;font-weight:600;padding:4px 9px;cursor:pointer;direction:rtl;
 }
-#m_SetPaidPrice .st-pay-token.is-present{background:#dce5ff;border-color:#7990ef;color:#3148b2;}
+#m_SetPaidPrice .st-pay-token.is-present{background:var(--st-primary-soft);border-color:var(--st-primary);color:var(--st-primary);}
 #m_SetPaidPrice #KeyforPaySMSText{min-height:0;margin:0;font-size:11px;line-height:1.6;}
 #m_SetPaidPrice .st-pay-recipient-group{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
 #m_SetPaidPrice .st-pay-recipient{
   display:flex;gap:8px;justify-content:center;align-items:center;min-height:44px;
-  border-radius:9px;border:1px solid var(--sp-line);background:#fff;
-  color:#4b5a70;font-size:13px;font-weight:700;cursor:pointer;
+  border-radius:9px;border:1px solid var(--sp-line);background:var(--st-surface);
+  color:var(--st-ink-2);font-size:13px;font-weight:700;cursor:pointer;
 }
 #m_SetPaidPrice .st-pay-recipient-group .btn-check:checked+.st-pay-recipient{
-  color:#06744b;background:#e8fbf2;border-color:#42be8a;
+  color:var(--st-success);background:var(--st-success-soft);border-color:var(--st-success);
 }
 #m_SetPaidPrice .st-pay-switch-row{
   display:flex;align-items:center;justify-content:space-between;gap:14px;
@@ -130,7 +130,7 @@
 #m_SetPaidPrice .st-pay-switch-row:last-child{border:0;}
 #m_SetPaidPrice .st-pay-switch-row label{
   cursor:pointer;display:flex;flex:1;flex-direction:column;gap:3px;min-width:0;
-  font-size:12px;line-height:1.5;margin:0;color:#2b3950;
+  font-size:12px;line-height:1.5;margin:0;color:var(--st-ink);
 }
 #m_SetPaidPrice .st-pay-switch-row label strong{font-size:12px;color:var(--sp-text);}
 #m_SetPaidPrice .st-pay-switch-row label small{font-size:11px;line-height:1.6;color:var(--sp-muted);}
@@ -138,28 +138,28 @@
   flex:0 0 auto;margin:0 !important;float:none !important;width:42px;height:23px;
   cursor:pointer;background-position:left center;
 }
-#m_SetPaidPrice .st-pay-switch-row .form-check-input:checked{background-color:var(--sp-primary);border-color:var(--sp-primary);}
+#m_SetPaidPrice .st-pay-switch-row .form-check-input:checked{background-color:var(--st-primary-fill);border-color:var(--sp-primary);}
 #m_SetPaidPrice #reminderFields{padding-top:12px;}
 #m_SetPaidPrice .st-pay-reminder-card{
-  border:1px solid var(--sp-line);border-radius:12px;background:#fbfcff;
+  border:1px solid var(--sp-line);border-radius:12px;background:var(--st-surface-soft);
   padding:13px;margin:0 0 12px;
 }
-#m_SetPaidPrice .st-pay-expiry-card{background:#fffafa;border-color:#fae1e2;}
-#m_SetPaidPrice .st-pay-miniheading{display:flex;align-items:center;gap:7px;margin-bottom:13px;color:#354b66;font-size:12px;}
+#m_SetPaidPrice .st-pay-expiry-card{background:var(--st-surface-soft);border-color:var(--st-danger-line);}
+#m_SetPaidPrice .st-pay-miniheading{display:flex;align-items:center;gap:7px;margin-bottom:13px;color:var(--st-ink-2);font-size:12px;}
 #m_SetPaidPrice .st-pay-order{
-  width:24px;height:24px;border-radius:7px;background:#e6ebff;color:var(--sp-primary);
+  width:24px;height:24px;border-radius:7px;background:var(--st-primary-soft);color:var(--sp-primary);
   display:inline-flex;align-items:center;justify-content:center;font-weight:800;
 }
 #m_SetPaidPrice .st-pay-date-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;}
-#m_SetPaidPrice .st-pay-hint{font-size:11px;color:#5f74c5;margin-top:3px;}
+#m_SetPaidPrice .st-pay-hint{font-size:11px;color:var(--st-primary);margin-top:3px;}
 #m_SetPaidPrice .st-pay-warning{
-  display:flex;align-items:flex-start;gap:8px;color:#b45309;font-size:11px;line-height:1.8;
-  padding:10px;background:#fff6e8;border:1px solid #f9d9ab;border-radius:9px;
+  display:flex;align-items:flex-start;gap:8px;color:var(--st-warning);font-size:11px;line-height:1.8;
+  padding:10px;background:var(--st-warning-soft);border:1px solid var(--st-warning-line);border-radius:9px;
 }
 #m_SetPaidPrice .st-pay-footer{
   flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;
   flex-wrap:wrap;gap:9px;margin:0;padding:12px 14px !important;
-  background:#fff;border-top:1px solid var(--sp-line);
+  background:var(--st-surface);border-top:1px solid var(--sp-line);
 }
 #m_SetPaidPrice .st-pay-footer-note{display:none;align-items:center;gap:6px;color:var(--sp-muted);font-size:11px;}
 #m_SetPaidPrice .st-pay-footer-actions{display:flex;gap:8px;align-items:center;justify-content:stretch;width:100%;}
@@ -167,9 +167,9 @@
   border-radius:10px;min-height:44px;line-height:1.5;padding:10px 13px;font-weight:700;
   font-size:12px;box-shadow:none;margin:0 !important;display:flex;align-items:center;justify-content:center;gap:7px;
 }
-#m_SetPaidPrice .st-pay-footer .st-pay-cancel{border:1px solid var(--sp-line);background:#f5f7fa;color:#65758f;flex:0 0 auto;}
-#m_SetPaidPrice .st-pay-footer .st-pay-submit{flex:1;background:var(--sp-primary);border-color:var(--sp-primary);color:#fff;}
-#m_SetPaidPrice .st-pay-footer .st-pay-submit:hover{background:var(--sp-primary-dark);}
+#m_SetPaidPrice .st-pay-footer .st-pay-cancel{border:1px solid var(--sp-line);background:var(--st-surface-soft);color:var(--st-muted);flex:0 0 auto;}
+#m_SetPaidPrice .st-pay-footer .st-pay-submit{flex:1;background:var(--st-primary-fill);border-color:var(--sp-primary);color:#fff;}
+#m_SetPaidPrice .st-pay-footer .st-pay-submit:hover{background:var(--st-primary-fill);}
 #m_SetPaidPrice .st-pay-footer [style*="display:none"],#m_SetPaidPrice .st-pay-footer [style*="display: none"]{display:none !important;}
 #m_SetPaidPrice .st-pay-footer .st-pay-submit:disabled{opacity:.55;cursor:not-allowed;}
 /* Mid and larger screens */
