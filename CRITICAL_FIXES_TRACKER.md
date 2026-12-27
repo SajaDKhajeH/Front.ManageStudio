@@ -146,7 +146,8 @@ older API, or the flag off, the token is used as before. FE-HIGH-01 still matter
 Verified: `aspnet_compiler`, and the two JS files run in Node against a local API. **Not tested in a browser.**
 
 ## Two-factor sign-in (2026-12-14, AUTH 2)
-Inert until the backend flag `Authentication:TwoFactor:Enabled` is on. `Login.aspx` code step and forced setup
+Inert until the backend flag `Authentication:TwoFactor:Enabled` is on. Optional for Admins too since 2026-12-27: the sign-in reminder,
+the forced setup and the enrolment card show only where the backend sets `Authentication:TwoFactor:MandatoryForAdmin`. `Login.aspx` code step and forced setup
 (`auth-two-factor-v3.js`), «امنیت حساب» card on `PersonnelProfile.aspx` (`account-security-v3.js`), Admin reset on
 `Personnel.aspx`, platform reset in tenant management. `PersonnelProfile.aspx` got a UTF-8 BOM (its Persian markup was
 read with the system code page). Checked in headless Edge against a local API; not checked with a real authenticator app.
