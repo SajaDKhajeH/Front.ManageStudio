@@ -2,7 +2,9 @@
 const familyTagsSelectedIds = new Set();
 const initialfamilyTagsSelectedIds = new Set();
 
+let familyTagsRenderSeq = 0;
 async function renderTags_Family(familyId) {
+    const seq = ++familyTagsRenderSeq; // tags of a customer opened earlier must not land in the current form
     const wrapper = document.getElementById('tagSelectorFamily');
     wrapper.innerHTML = '<div class="text-center py-3">در حال بارگذاری تگ‌ها...</div>';
     familyTagsSelectedIds.clear();
@@ -15,6 +17,7 @@ async function renderTags_Family(familyId) {
         if (familyId) {
             assignedTags = await ajaxAuthCall('GET', `/Tag/GetByFamily?familyId=${familyId}`, null);
         }
+        if (seq !== familyTagsRenderSeq) return;
 
         assignedTags.forEach(t => familyTagsSelectedIds.add(t.tagId));
         assignedTags.forEach(t => initialfamilyTagsSelectedIds.add(t.tagId));
@@ -37,6 +40,7 @@ async function renderTags_Family(familyId) {
 
         $('#count-tag').text(familyTagsSelectedIds.size);
     } catch (err) {
+        if (seq !== familyTagsRenderSeq) return;
         wrapper.innerHTML = '<div class="text-center text-danger py-3">خطا در بارگذاری تگ‌ها</div>';
         console.error(err);
     }

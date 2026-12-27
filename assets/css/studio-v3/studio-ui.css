@@ -189,6 +189,11 @@ html[data-theme] :is(#kt_post, .modal) :is(.form-switch .form-check-input, .f2-s
 html[data-theme] :is(#kt_post, .modal) .f2-switch-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; background: transparent; }
 html[data-theme] :is(#kt_post, .modal) .f2-switch-card > span { display: flex; flex-direction: column; flex: 1 1 auto; }
 html[data-theme] :is(#kt_post, .modal) :is(.form-switch .form-check-input, .f2-switch-card input[type=checkbox], input[type=checkbox][role=switch])::before, html[data-theme] :is(#kt_post, .modal) :is(.form-switch .form-check-input, .f2-switch-card input[type=checkbox], input[type=checkbox][role=switch])::after { content: none; }
+/* placeholder blocks while data is loading */
+html[data-theme] :is(#kt_post, .modal) .st-skeleton { display: block; height: var(--st-control); border-radius: var(--st-radius-sm); background: var(--st-border); animation: st-skeleton 1.2s ease-in-out infinite alternate; }
+html[data-theme] :is(#kt_post, .modal) .st-skeleton.is-title { width: 35%; height: 16px; margin-bottom: 16px; }
+@keyframes st-skeleton { from { opacity: 1; } to { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { html[data-theme] :is(#kt_post, .modal) .st-skeleton { animation: none; } }
 /* customer picker: one line — text box, search button, clear button. No box inside a box. */
 html[data-theme] #kt_post .family-selector-container { width: 100%; max-width: none; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: transparent; transform: none; display: flex; flex-flow: row wrap; align-items: center; justify-content: flex-start; gap: 0 6px; }
 html[data-theme] #kt_post :is(.family-selector-container .family-search-row, .pay-family-row, .inv-family-search-row, .mt-family-combo, .stc-family-combo) { display: flex; flex: 1 1 0; width: auto; min-width: 0; min-height: 0; align-items: center; gap: 6px; padding: 0; border: 0; background: transparent; box-shadow: none; }

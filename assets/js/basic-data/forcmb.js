@@ -1,6 +1,6 @@
 ﻿function getHospitalsForCMBAsync(required, callBack) {
     const defaultOption = '<option value="">انتخاب بیمارستان</option>';
-    ajaxGet('/BasicData/Hospitals', function (hospitals) {
+    return ajaxGet('/BasicData/Hospitals', function (hospitals) {
         let hospitalOptions = hospitals.map(hospital =>
             `<option value='${escapeHtml(hospital.id)}'>${escapeHtml(hospital.title)}</option>`
         ).join('');
