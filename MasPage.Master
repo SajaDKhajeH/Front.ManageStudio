@@ -3490,13 +3490,56 @@
                     line-height: 1.7
                 }
 
-                #modal_addedit_family .sf-family-toggle-row .form-check-input {
-                    width: 40px;
-                    height: 22px;
-                    flex: none;
-                    margin: 0;
-                    cursor: pointer
+            /* While a customer is being fetched (or the fetch failed) the form itself is not shown, so old values never appear. */
+            #modal_addedit_family .sf-family-body:not([data-state=ready]) > .sf-family-section {
+                display: none
+            }
+
+            #modal_addedit_family .sf-family-loading-text {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 10px;
+                margin: 4px 0 16px;
+                color: var(--st-ink-2);
+                font-size: 13px;
+                font-weight: 700
+            }
+
+            #modal_addedit_family .sf-family-spinner {
+                flex: none;
+                width: 20px;
+                height: 20px;
+                border: 3px solid var(--st-primary-line);
+                border-top-color: var(--st-primary);
+                border-radius: 50%;
+                animation: sf-family-spin .8s linear infinite
+            }
+
+            #modal_addedit_family .sf-skeleton-card {
+                padding: 18px;
+                margin-bottom: 14px;
+                background: var(--sf-surface);
+                border: 1px solid var(--sf-line);
+                border-radius: var(--sf-radius)
+            }
+
+            #modal_addedit_family .sf-family-load-error {
+                padding: 28px 18px;
+                text-align: center;
+                color: var(--st-danger);
+                background: var(--st-danger-soft);
+                border: 1px solid var(--sf-line);
+                border-radius: var(--sf-radius);
+                font-size: 13px;
+                line-height: 1.9
+            }
+
+            @keyframes sf-family-spin {
+                to {
+                    transform: rotate(360deg)
                 }
+            }
 
             #modal_addedit_family .sf-family-tags-note {
                 font-size: 11px;
@@ -4233,7 +4276,19 @@
                     </div>
                     <button id="btn_closeFamily" class="sf-family-close" type="button" title="بستن" aria-label="بستن"><i class="fas fa-times" aria-hidden="true"></i></button>
                 </div>
-                <div class="modal-body sf-family-body">
+                <div class="modal-body sf-family-body" id="sfFamilyBody" data-state="ready">
+                    <div id="sfFamilyLoading" class="sf-family-loading" hidden>
+                        <p class="sf-family-loading-text" role="status"><span class="sf-family-spinner" aria-hidden="true"></span>در حال دریافت اطلاعات مشتری؛ لطفاً منتظر بمانید…</p>
+                        <div class="sf-family-skeleton" aria-hidden="true">
+                            <div class="sf-skeleton-card"><i class="st-skeleton is-title"></i><div class="sf-family-grid sf-family-grid--3"><i class="st-skeleton"></i><i class="st-skeleton"></i><i class="st-skeleton"></i></div></div>
+                            <div class="sf-skeleton-card"><i class="st-skeleton is-title"></i><div class="sf-family-grid sf-family-grid--2"><i class="st-skeleton"></i><i class="st-skeleton"></i><i class="st-skeleton"></i><i class="st-skeleton"></i></div></div>
+                            <div class="sf-skeleton-card"><i class="st-skeleton is-title"></i><i class="st-skeleton"></i></div>
+                        </div>
+                    </div>
+                    <div id="sfFamilyLoadError" class="sf-family-load-error" role="alert" hidden>
+                        <p id="sfFamilyLoadErrorText"></p>
+                        <button type="button" id="sfFamilyRetry" class="st-btn">تلاش دوباره</button>
+                    </div>
                     <section class="sf-family-section" aria-labelledby="sfMainInfoTitle">
                         <div class="sf-family-section-head">
                             <span class="sf-family-step">۱</span><h3 id="sfMainInfoTitle">اطلاعات اصلی مشتری</h3>
@@ -4331,8 +4386,8 @@
                             </div>
                         </div>
                         <div class="sf-family-settings">
-                            <label class="sf-family-toggle-row" for="f_archive"><span><strong>مشتری فعال</strong><small>وضعیت فعال‌بودن مشتری</small></span><input id="f_archive" class="form-check-input" name="billing" type="checkbox" value="1" checked="checked" /></label>
-                            <label class="sf-family-toggle-row" for="f_ClearingBed_WhenAccpetFromPanel"><span><strong>تسویه قبل از تأیید فایل‌ها</strong><small>تأیید عکس و فیلم در پنل مشتری تنها پس از تسویه انجام شود</small></span><input id="f_ClearingBed_WhenAccpetFromPanel" class="form-check-input" name="billing" type="checkbox" value="1" checked="checked" /></label>
+                            <label class="sf-family-toggle-row" for="f_archive"><span><strong>مشتری فعال</strong><small>وضعیت فعال‌بودن مشتری</small></span><input id="f_archive" name="billing" type="checkbox" role="switch" value="1" checked="checked" /></label>
+                            <label class="sf-family-toggle-row" for="f_ClearingBed_WhenAccpetFromPanel"><span><strong>تسویه قبل از تأیید فایل‌ها</strong><small>تأیید عکس و فیلم در پنل مشتری تنها پس از تسویه انجام شود</small></span><input id="f_ClearingBed_WhenAccpetFromPanel" name="billing" type="checkbox" role="switch" value="1" checked="checked" /></label>
                         </div>
                     </section>
                     <!-- Loyalty V2: referrer belongs to customer registration. Existing family IDs preserved. -->
@@ -5037,7 +5092,7 @@
 
 
     <script src="assets/js/main.js"></script>
-    <script src="assets/js/basic-data/forcmb.js"></script>
+    <script src="assets/js/basic-data/forcmb.js?v=<%=Constants.Version%>"></script>
     <script src="assets/js/users/forcmb.js"></script>
     <script src="assets/js/components/tag-selector.js?v=<%Response.Write(Constants.Version); %>"></script>
     <script src="assets/js/components/family-selector.js?v=<%Response.Write(Constants.Version); %>"></script>
@@ -5795,9 +5850,10 @@
             }
         });
         function ResetFeildsFamily() {
+            studioFamilyLoadSeq++;
             selectedFamilyIdForEdit = 0;
             studioFamilyResetUI(false);
-            btnAddEdit_ChangeDisable("btn_submitdataFamily", false);
+            studioFamilySetState('ready');
             $("#m_name").val("");
             $("#m_lastname").val("");
             $("#m_mobile").val("");
@@ -5842,86 +5898,73 @@
         $('#btn_closeFamily').click(function () {
             closeModalFamily();
         });
+        // One serial per opening of the form: an answer that arrives after the form was closed or opened for another customer is dropped.
+        let studioFamilyLoadSeq = 0;
+        // 'loading' | 'error' | 'ready'. Saving is possible only in 'ready', so a half-loaded customer can never be saved.
+        function studioFamilySetState(state, message) {
+            const body = document.getElementById('sfFamilyBody');
+            body.dataset.state = state;
+            body.setAttribute('aria-busy', state === 'loading' ? 'true' : 'false');
+            document.getElementById('sfFamilyLoading').hidden = state !== 'loading';
+            document.getElementById('sfFamilyLoadError').hidden = state !== 'error';
+            if (state === 'error') document.getElementById('sfFamilyLoadErrorText').textContent = message || 'اطلاعات مشتری دریافت نشد. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.';
+            if (state !== 'ready') body.scrollTop = 0;
+            btnAddEdit_ChangeDisable("btn_submitdataFamily", state !== 'ready');
+        }
+        function studioFamilyFillPerson(prefix, person) {
+            const p = person || {};
+            $('#' + prefix + '_name').attr(prefix + '_name_id', p.id || '').val(p.firstName || '');
+            $('#' + prefix + '_lastname').val(p.lastName || '');
+            $('#' + prefix + '_mobile').val(p.mobile || '');
+            $('#' + prefix + '_BirthDate').val(p.birthDate || '');
+        }
+        function studioFamilyFillForm(data, hospitalsHtml) {
+            const children = data.children || [];
+            studioFamilyFillPerson('m', data.mother);
+            studioFamilyFillPerson('f', data.father);
+            $("#f_phone").val(data.phone);
+            $("#f_title").val(data.title);
+            $("#f_address").val(data.address);
+            $("#f_archive").prop("checked", data.active);
+            $("#f_ClearingBed_WhenAccpetFromPanel").prop("checked", data.requireSettlementForMediaApproval);
+            $("#f_desc").val(data.desc);
+            $("#f_MarriageDate").val(data.marriageDate);
+            $("#f_InviteType").val(data.discoveryMethodId || '');
+            childrenTableBody.innerHTML = getChildrenHtml(children, hospitalsHtml);
+            studioFamilyUpdateChildrenEmpty();
+            $('.datepickerBirthDate').persianDatepicker({
+                format: 'YYYY/MM/DD', initialValue: false, autoClose: true,
+                calendar: { persian: { locale: 'fa' } }
+            });
+            children.forEach(child => $("#fDate_" + child.id).val(child.birthDate));
+        }
         async function GetInfoForEditFamily(id) {
+            const seq = ++studioFamilyLoadSeq;
             selectedFamilyIdForEdit = id;
             studioFamilyResetUI(true);
-            let query = '?id=' + id;
-            await fillFamilyDiscoveryMethodsMaster();
-            ajaxGet('/Family/GetFamily' + query, function (res) {
-                if (res.success) {
-                    var data = res.data;
-
-                    renderTags_Family(selectedFamilyIdForEdit);
-
-                    if (data.mother == null) {
-                        $("#m_name").attr('m_name_id', '');
-                        $("#m_name").val('');
-                        $("#m_lastname").val('');
-                        $("#m_mobile").val('');
-                        $("#m_BirthDate").val('');
-                    } else {
-                        $("#m_name").attr('m_name_id', data.mother.id);
-                        $("#m_name").val(data.mother.firstName);
-                        $("#m_lastname").val(data.mother.lastName);
-                        $("#m_mobile").val(data.mother.mobile);
-                        $("#m_BirthDate").val(data.mother.birthDate);
-                    }
-
-                    if (data.father == null) {
-                        $("#f_name").attr('f_name_id', '');
-                        $("#f_name").val('');
-                        $("#f_lastname").val('');
-                        $("#f_mobile").val('');
-                        $("#f_BirthDate").val('');
-                    } else {
-                        $("#f_name").attr('f_name_id', data.father.id);
-                        $("#f_name").val(data.father.firstName);
-                        $("#f_lastname").val(data.father.lastName);
-                        $("#f_mobile").val(data.father.mobile);
-                        $("#f_BirthDate").val(data.father.birthDate);
-                    }
-
-
-                    $("#f_phone").val(data.phone);
-                    $("#f_title").val(data.title);
-                    $("#f_address").val(data.address);
-                    $("#f_archive").prop("checked", data.active);
-                    $("#f_ClearingBed_WhenAccpetFromPanel").prop("checked", data.requireSettlementForMediaApproval);
-
-                    $("#f_desc").val(data.desc);
-                    $("#f_MarriageDate").val(data.marriageDate);
-                    if (data.discoveryMethodId) {
-                        $("#f_InviteType").val(data.discoveryMethodId);
-                    } else {
-                        $("#f_InviteType").val('');
-                    }
-                    getHospitalsForCMBAsync(false, function (htmlCmb) {
-
-                        childrenTableBody.innerHTML = getChildrenHtml(data.children || [], htmlCmb);
-                        studioFamilyUpdateChildrenEmpty();
-
-                        $('.datepickerBirthDate').persianDatepicker({
-                            format: 'YYYY/MM/DD',
-                            initialValue: false,
-                            autoClose: true,
-                            calendar: {
-                                persian: {
-                                    locale: 'fa'
-                                }
-                            }
-                        });
-                        for (var i = 0; i < (data.children || []).length; i++) {
-                            $("#fDate_" + data.children[i].id).val(data.children[i].birthDate);
-                        }
-                    });
+            studioFamilySetState('loading');
+            let hospitalsHtml = '';
+            try {
+                const [res] = await Promise.all([
+                    ajaxGet('/Family/GetFamily?id=' + encodeURIComponent(id)),
+                    fillFamilyDiscoveryMethodsMaster(),
+                    getHospitalsForCMBAsync(false, html => { hospitalsHtml = html; }),
+                    renderTags_Family(id)
+                ]);
+                if (seq !== studioFamilyLoadSeq) return;
+                if (!res || !res.success) {
+                    studioFamilySetState('error', res && res.message);
+                    return;
                 }
-                else {
-                    ShowError(res.message);
-                }
-            }, function (xhr) {
-                alert("error");
-            });
+                studioFamilyFillForm(res.data, hospitalsHtml);
+                studioFamilySetState('ready');
+            } catch (err) {
+                if (seq === studioFamilyLoadSeq) studioFamilySetState('error');
+            }
         }
+        document.getElementById('sfFamilyRetry').addEventListener('click', () => {
+            if (selectedFamilyIdForEdit > 0) GetInfoForEditFamily(selectedFamilyIdForEdit);
+        });
         // خروجی نام‌ها/IDهای قدیمی برای کد ذخیره حفظ شده است.
         function studioFamilyEscapeHTML(v) {
             return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -6627,9 +6670,11 @@
             TrackingCustomerSelectionChanged(familyId, familyTitle);
         }
         async function fillFamilyDiscoveryMethodsMaster() {
+            const seq = fillFamilyDiscoveryMethodsMaster.seq = (fillFamilyDiscoveryMethodsMaster.seq || 0) + 1;
             $('#f_InviteType').html('');
             const defaultOption = '<option value="">انتخاب نحوه آشنایی</option>';
             await ajaxGet('/BasicData/DiscoveryMethods', function (items) {
+                if (seq !== fillFamilyDiscoveryMethodsMaster.seq) return; // an older answer must not reset the chosen value
                 let options = items.map(item =>
                     `<option value='${escapeHtml(item.id)}'>${escapeHtml(item.title)}</option>`
                 ).join('');
