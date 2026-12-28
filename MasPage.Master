@@ -7890,9 +7890,19 @@
                 return;
             }
 
-            if (productsOfGroup.has(groupId)) {
-                $(childButtons).empty().append(productsOfGroup.get(groupId));
+            // Cache the products, never the button elements: jQuery's empty() strips the click handlers of the buttons it
+            // removes, so cached buttons did nothing after their group was closed and opened again.
+            function showProducts(items) {
+                $(childButtons).empty().append(items.map(item =>
+                    $("<button type='button' class='child-button'></button>")
+                        .text(item.title)
+                        .on('click', function () { addItem(String(item.id), Number(item.salePrice) || 0, item.title, item.groupTitle); })
+                ));
                 childButtons.style.display = "block";
+            }
+
+            if (productsOfGroup.has(groupId)) {
+                showProducts(productsOfGroup.get(groupId));
                 return;
             }
 
@@ -7900,14 +7910,8 @@
             ajaxGet('/Product/GetAllProducts' + query, function (items) {
 
                 hideProgress();
-                const buttons = items.map(item =>
-                    $("<button type='button' class='child-button'></button>")
-                        .text(item.title)
-                        .on('click', function () { addItem(String(item.id), Number(item.salePrice) || 0, item.title, item.groupTitle); })
-                );
-                productsOfGroup.set(groupId, buttons);
-                $(childButtons).empty().append(buttons);
-                childButtons.style.display = "block";
+                productsOfGroup.set(groupId, items);
+                showProducts(items);
             }, function () {
                 hideProgress();
             });
