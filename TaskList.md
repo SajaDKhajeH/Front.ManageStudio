@@ -508,3 +508,7 @@ Plan and open questions: `docs/help/HELP-INVENTORY.md`. Nothing below is started
 - [x] **[FE-HELP-09]** Deploy-ready zip + list of changed files. **Done 2026-12-19:** see the final summary / `help-system-deploy.zip`.
 
 - [ ] **[FE-DEAD-REFUND]** Review/remove legacy refund UI (owner: unused, not to be documented in tutorials): `#stFinCustomerModal` refund section, FactorPaids «عودت وجه» display, calls to `Finance/RefundCredit`. Do not delete without a separate review.
+
+## نقش‌های کاربری به‌جای نقش‌های اجرایی، مرحله ۱ – 2026-12-28 (در حال انجام)
+- [x] ذخیره پروژه ردیف تیمِ فرد غیرفعال یا نقشِ بدون ستون را حفظ می‌کند. فرم این افراد را با برچسب «غیرفعال در این نقش» نشان می‌دهد و فقط ردیف‌های حذف‌شده را در `removedTeamIds` می‌فرستد.
+- [ ] نقش‌های جدید، فعال‌سازی برای هر آتلیه، حذف رابط نقش اجرایی، `MyDesk.aspx`، آموزش‌ها
