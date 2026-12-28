@@ -50,7 +50,14 @@ html[data-theme] .md-body{margin:0;min-width:320px;min-height:100vh;background:v
 .md-item-shift .md-chip{background:var(--st-success-soft);color:var(--st-success)}
 .md-family{font-weight:700}
 .md-sub,.md-place{color:var(--st-muted);font-size:12px}
+.md-booked{display:grid;gap:6px;margin-top:6px;padding-top:8px;border-top:1px solid var(--st-border-soft)}
+.md-booking{display:grid;gap:2px;padding:8px;border-radius:var(--st-radius-sm);background:var(--st-surface-soft)}
 .md-free{color:var(--st-muted);font-size:12px}
+
+.md-guide{margin-bottom:var(--st-gap)}
+.md-guide summary{display:inline-flex;align-items:center;min-height:44px;color:var(--st-primary);font-weight:700;cursor:pointer}
+.md-guide summary:focus-visible{outline:0;border-radius:var(--st-radius-sm);box-shadow:0 0 0 3px var(--st-ring)}
+.md-guide ul{display:grid;gap:8px;margin:0;padding:0 18px 0 0;color:var(--st-ink-2)}
 
 .md-follow{display:grid;gap:18px}
 .md-group{display:grid;gap:10px}

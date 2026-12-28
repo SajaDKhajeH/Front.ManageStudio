@@ -103,6 +103,21 @@
 
     function place(row) { return [row.hall, row.location].filter(Boolean).join('، '); }
 
+    // What is booked in the hall during the person's shift.
+    function appointments(shift) {
+        if (!shift.appointments || !shift.appointments.length) return null;
+        var box = el('div', 'md-booked');
+        var list = el('ul', 'md-items');
+        shift.appointments.forEach(function (x) {
+            var item = el('li', 'md-booking');
+            item.append(el('span', 'md-clock', fa(x.start) + (x.end ? ' تا ' + fa(x.end) : '')));
+            [line('md-family', x.familyTitle), line('md-sub', x.projectType)].forEach(function (part) { if (part) item.append(part); });
+            list.append(item);
+        });
+        box.append(el('span', 'md-label', 'نوبت‌های این شیفت'), list);
+        return box;
+    }
+
     function drawWeek(data) {
         var list = byId('mdWeek');
         list.replaceChildren.apply(list, data.days.map(function (day, index) {
@@ -113,7 +128,7 @@
             var items = el('ul', 'md-items');
 
             data.shifts.filter(function (x) { return x.date === day.date; }).forEach(function (x) {
-                items.append(entry('shift', '', x.start, x.end, [line('md-place', place(x))]));
+                items.append(entry('shift', '', x.start, x.end, [line('md-place', place(x)), appointments(x)]));
             });
             data.times.filter(function (x) { return x.date === day.date; }).forEach(function (x) {
                 items.append(entry('time', x.roles.join('، '), x.start, x.end, [
