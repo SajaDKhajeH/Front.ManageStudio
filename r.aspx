@@ -335,10 +335,10 @@
     }
 
     function isDesignTeam(role) {
-        return (role == 'Designer' || role == "DesignSupervisor");
+        return (role == 'Designer');
     }
     function isEditTeam(role) {
-        return (role == 'Editor' || role == "EditorSupervisor");
+        return (role == 'Editor');
     }
     function isStaffTeam(role) {
         return (role == 'Admin' || role == "Secretary");

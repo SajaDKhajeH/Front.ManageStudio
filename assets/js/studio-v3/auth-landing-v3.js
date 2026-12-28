@@ -5,14 +5,13 @@
     var PAGES = {
         SystemAdmin: 'Panels/Admin/ManageTenants.aspx',
         Admin: 'Dashboard.aspx',
-        Photographer: 'Dashboard.aspx',
+        Photographer: 'MyDesk.aspx',
+        Videographer: 'MyDesk.aspx',
         Designer: 'DesignerProcessPhoto.aspx',
-        DesignSupervisor: 'DesignerProcessPhoto.aspx',
-        Editor: 'EditorProcessVideo.aspx',
-        EditorSupervisor: 'EditorProcessVideo.aspx'
+        Editor: 'EditorProcessVideo.aspx'
     };
 
-    // Roles without a page of their own (secretary, videographer, …) land on their own desk.
+    // Roles without a page of their own (secretary, …) land on their own desk.
     w.StudioLanding = function (role) {
         return Object.prototype.hasOwnProperty.call(PAGES, role) ? PAGES[role] : 'PersonnelProfile.aspx';
     };

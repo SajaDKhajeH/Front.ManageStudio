@@ -302,7 +302,7 @@
             return String(v == null ? '' : v).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
         }
         function personnelV2RolesMarkup(roles) {
-            const names = {1:'مدیر',2:'سرپرست طراحی',3:'طراح',4:'عکاس',5:'منشی',7:'تدوینگر',9:'سرپرست تدوین'};
+            const names = {1:'مدیر',3:'طراح',4:'عکاس',5:'منشی',7:'تدوینگر'};
             if (!Array.isArray(roles) || roles.length === 0) return '<span class="pv2-role-none">بدون نقش</span>';
             return '<div class="pv2-role-tags">' + roles.map(r => '<span>' + personnelV2Escape(r.title || names[r.roleId] || 'نقش') + '</span>').join('') + '</div>';
         }
@@ -562,11 +562,9 @@
         let gettingData = false;
 
         const AdminRole = 1;
-        const DesignSupervisorRole = 2;
         const DesignerRole = 3;
         const SecretaryRole = 5;
         const EditorRole = 7;
-        const EditorSupervisorRole = 9;
 
 
         function loadTableDataPersonnel() {
@@ -617,7 +615,6 @@
                     if (personnelV2ViewerRole() === 'Admin') {
                         actions += `<button type='button' class='btnDataTable btnDataTable-edit sa-icon-action' data-tf-reset='${personnelV2Escape(row.id)}' title='غیرفعال‌سازی ورود دومرحله‌ای' aria-label='غیرفعال‌سازی ورود دومرحله‌ای'><i class='fas fa-mobile-alt' aria-hidden='true'></i></button>`;
                     }
-                    actions += `<button type='button' class='btnDataTable btnDataTable-edit sa-icon-action er-eligibility-btn' data-er-legacy='eligibility' data-user-id='${personnelV2Escape(row.id)}' title='مسئولیت‌های اجرایی' aria-label='مسئولیت‌های اجرایی'><i class='fas fa-user-check' aria-hidden='true'></i></button>`;
                     actions += '</div>';
 
                     let status = '';
@@ -685,18 +682,25 @@
                     `
                         <div class='form-check custom-checkbox'>
                            <input class='form-check-input access-checkbox' name='PersonRoleChk' type='checkbox' id='${role.id}' data-role-name='${personnelV2Escape(role.name)}' ${(role.hasRole ? "checked" : "")}>
-                           <label class='form-check-label' for='${role.id}'>${personnelV2Escape(role.title)}</label>
+                           <label class='form-check-label' for='${role.id}'>${personnelV2Escape(role.title)}${role.available === false ? ' (برای مجموعه فعال نیست؛ پس از حذف قابل انتخاب نخواهد بود)' : ''}</label>
                         </div>
                     `
                 ).join('');
                 $("#table-personel-roles").html(permissionsHtml);
-                $('#btnSubmitRoles').removeAttr('hidden');
+                // Same rule as the API: anyone but the manager needs the «مدیریت پرسنل» page to change a role.
+                const mayChange = personnelV2ViewerRole() === 'Admin' || !window.MahyaMenuAccessReady || window.MahyaGrantedMenuKeys.has('personnel');
+                if (mayChange) {
+                    $('#btnSubmitRoles').removeAttr('hidden');
+                } else {
+                    $('#table-personel-roles input').prop('disabled', true);
+                    $('#table-personel-roles').append($('<p class="pv2-role-none">').text('برای تغییر نقش‌ها، دسترسی «مدیریت پرسنل» لازم است.'));
+                }
             });
         }
         let selectedUserRoleId = '';
         let selectedPersonIdForSettingAccess = '';
         function roleCanEditAccess(roleId) {
-            if (roleId === SecretaryRole || roleId === DesignerRole || roleId === DesignSupervisorRole || roleId === EditorRole || roleId === EditorSupervisorRole) {
+            if (roleId === SecretaryRole || roleId === DesignerRole || roleId === EditorRole) {
                 return true;
             } else {
                 return false;
@@ -767,10 +771,10 @@
 
                 } else {
                     $('#tab-menus').attr('hidden', 'hidden');
-                    if (roleId === DesignerRole || roleId === DesignSupervisorRole) {
+                    if (roleId === DesignerRole) {
                         $('#tab-album-steps').removeAttr('hidden');
                         showTab('#tab-photo-steps');
-                    } else if (roleId === EditorRole || roleId === EditorSupervisorRole) {
+                    } else if (roleId === EditorRole) {
                         showTab('#tab-video-steps');
                     }
                 }
@@ -1071,7 +1075,6 @@
             return data;
         }
     </script>
-<script src="<%= ResolveUrl("~/assets/js/studio-v3/execution-workspace-v2.js") %>?v=<%=Constants.Version%>"></script>
 <script src="<%= ResolveUrl("~/assets/js/studio-v3/personnel-profile-link.js") %>?v=<%= Constants.Version %>"></script>
 <script src="<%= ResolveUrl("~/assets/js/studio-v3/personnel-two-factor-v3.js") %>?v=<%= Constants.Version %>"></script>
 </asp:Content>

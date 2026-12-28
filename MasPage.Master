@@ -5655,6 +5655,13 @@
     <script src="assets/plugins/global/plugins.bundle.js"></script>
     <script src="assets/js/studio-storage.js?v=<%=Constants.Version%>"></script>
     <script src="assets/js/studio-v3/auth-session-v3.js?v=<%=Constants.Version%>"></script>
+    <script>
+        // Photographers and videographers only have their own desk; the API refuses them everything these pages load.
+        (function () {
+            const login = window.StudioAuth && StudioAuth.read();
+            if (login && (login.role === 'Photographer' || login.role === 'Videographer')) location.replace('<%= ResolveUrl("~/MyDesk.aspx") %>');
+        })();
+    </script>
     <script src="assets/js/studio-v3/impersonation-v3.js?v=<%=Constants.Version%>"></script>
     <script src="assets/js/scripts.bundle.js"></script>
     <script src="assets/js/sweetalert2.js"></script>
@@ -6760,9 +6767,9 @@
             $('#exportData, #exportDataItem').prop('hidden', !isAdmin(role));
         }
         function isDesignTeam(role) {
-            return (role == 'Designer' || role == "DesignSupervisor");
+            return (role == 'Designer');
         } function isEditTeam(role) {
-            return (role == 'Editor' || role == "EditorSupervisor");
+            return (role == 'Editor');
         } function isStaffTeam(role) {
             return (isAdmin(role) || role == "Secretary");
         } function isAdmin(role) {

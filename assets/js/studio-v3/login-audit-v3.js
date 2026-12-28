@@ -53,7 +53,7 @@
     const ROLES = {
         Admin: 'مدیر', DesignSupervisor: 'سرپرست طراحی', Designer: 'طراح', Photographer: 'عکاس', Secretary: 'منشی',
         PhotographerInHospital: 'عکاس بیمارستان', Editor: 'ادیتور', Videographer: 'فیلمبردار', EditorSupervisor: 'سرپرست ادیتور',
-        Helishot: 'هلی‌شات', Crane: 'کرین'
+        Helishot: 'هلی‌شات', Crane: 'کرین', Reservation: 'رزرواسیون', Reception: 'پذیرش', PhotoSelection: 'انتخاب عکس'
     };
     const MAX_SUMMARY_DAYS = 366; // mirrors LoginAuditRules.MaxSummaryDays
     const TEHRAN_OFFSET = '+03:30'; // Iran has no DST since 2022

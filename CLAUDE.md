@@ -27,6 +27,7 @@ using a tenant origin that exists in the `base.Tenant` table (the API resolves t
 | `*.aspx` (root) | Staff pages. Markup + large inline `<script>` blocks. Most have no code-behind (deleted 2026-11-20); a page that still has one must keep `CodeFile` pointing at an existing `.aspx.cs`, or the `aspnet_compiler` check fails. |
 | `Login.aspx` | Staff login (has its own copies of the storage/ajax helpers). |
 | `r.aspx`, `PayResult.aspx`, `Panels/Customer/*` | **Public / customer surface**: short links, printable invoice (`r.aspx?invoice={guid}` ← `/Invoice/GetForPrint`, also opened by the staff `PrintFactor(guid)`), payment result, rules acceptance, customer OTP login and panel. Highest risk. |
+| `MyDesk.aspx` | The only page of photographers and videographers (standalone, no master page; `my-desk-v1.js/css`). `MasPage.Master` redirects them there; the API refuses them everything else. |
 | `Panels/Admin/*` | SystemAdmin tenant provisioning (`ManageTenants`, `NewTenant`). |
 | `assets/js/studio-v2/*`, `assets/js/studio-v3/*` | Newer refactors. v2 = overlays that wrap/monkey-patch legacy globals; v3 = page rewrites (IIFE modules, `textContent`, delegated `data-action` handlers, request serials). **New code goes here (or a new module), not inline.** |
 | `assets/js/components/*` | Shared widgets (family-selector, tag-selector, tracking-modals, studio-invoice-v2). |
