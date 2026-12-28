@@ -214,3 +214,8 @@ with the flag on and off. At 390px the page is 9px wider than the screen because
 - Left out on purpose: photo, film and album steps, project status, message texts (they need the full Basic Data form).
 - `AddEditProject.aspx`: the label «تعداد کلیپ» of the clip type list is now «نوع کلیپ».
 - Checked in headless Chromium with a stubbed API at 1440px and 390px. Not checked: a real API, stage.
+
+## Greeting SMS: wedding anniversary and "days before" (2026-12-28)
+- `BasicData.aspx`, message texts: the days box follows `maxSendDaysToEvent` of `NotificationTemplate/Get` (limit, label, hint, check before
+  saving). An older backend does not send the field, so the box then behaves as before. Backend: "Greeting SMS" in its tracker; deploy it first.
+- Checked in headless Chromium with a stubbed API at 1440px and 390px. Not checked: a real API, stage.
