@@ -214,3 +214,10 @@ with the flag on and off. At 390px the page is 9px wider than the screen because
 - Left out on purpose: photo, film and album steps, project status, message texts (they need the full Basic Data form).
 - `AddEditProject.aspx`: the label «تعداد کلیپ» of the clip type list is now «نوع کلیپ».
 - Checked in headless Chromium with a stubbed API at 1440px and 390px. Not checked: a real API, stage.
+
+## Group name beside a customer tag (2026-12-28)
+- `tagWithGroup(title, groupTitle)` in `main.js` writes «شغل آقا: مهندس» wherever a tag is shown outside its group: SMS filter, customer
+  balances (filter and rows), customer profile, tracking modal, family selector. Without `groupTitle` (old API) only the title is shown.
+- `MasPage.Master` now loads `main.js` with `?v=`; before, browsers could keep an old copy after a release.
+- Checked in headless Chromium with a stubbed API at 1440px and 390px. Not checked: a real API, stage.
+- `studio-theme.css`: in dark mode a selected tag in the customer and project forms was white on white; fixed.

@@ -684,7 +684,7 @@ function trackingRenderCustomerTags(tags) {
     tagList.forEach(function (tag) {
         var name = typeof tag === "string" ? tag : trackingGetFirstValue(tag, ["Title", "Name", "TagTitle", "title", "name"]);
         if (name == null || String(name).trim() === "") return;
-        var $chip = $("<span>", { "class": "customer-tag-chip" }).text(String(name).trim());
+        var $chip = $("<span>", { "class": "customer-tag-chip" }).text(tagWithGroup(String(name).trim(), trackingGetFirstValue(tag, ["groupTitle", "GroupTitle"])));
         var color = tag && typeof tag === "object" ? trackingGetFirstValue(tag, ["Color", "HexColor", "color", "hexColor"]) : null;
         if (typeof color === "string" && /^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(color.trim())) {
             $chip.css({ "background-color": color.trim(), "border-color": color.trim(), "color": "#fff" });

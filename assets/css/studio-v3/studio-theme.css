@@ -128,6 +128,12 @@ html[data-theme="dark"] .fc-theme-standard th, html[data-theme="dark"] .fc-theme
 html[data-theme="dark"] .fc .fc-col-header-cell, html[data-theme="dark"] .fc .fc-daygrid-day { background: transparent; }
 html[data-theme="dark"] .fc .fc-daygrid-day-number, html[data-theme="dark"] .fc .fc-col-header-cell-cushion { color: var(--st-ink); }
 
+/* ---- tags in the customer and project forms: the group colour stays on the line, texts follow the theme ---- */
+html[data-theme="dark"] .tag-group .group-name { color: var(--st-ink); }
+html[data-theme="dark"] .tag-group .tags-wrap .tag, html[data-theme="dark"] .tag-group .group-count { background: var(--st-surface-2); color: var(--st-ink-2); }
+html[data-theme="dark"] .tag-group .tags-wrap .tag { border-color: var(--st-border); }
+html[data-theme="dark"] .tag-group .tags-wrap .tag.selected { background: var(--st-primary-fill); color: var(--st-on-primary); border-color: var(--group-primary); }
+
 /* ---- images that are drawn dark-on-transparent ---- */
 html[data-theme="dark"] .studio-invert-dark { filter: invert(1) hue-rotate(180deg); }
 

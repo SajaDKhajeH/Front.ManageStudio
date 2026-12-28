@@ -5091,7 +5091,7 @@
     </div>
 
 
-    <script src="assets/js/main.js"></script>
+    <script src="assets/js/main.js?v=<%=Constants.Version%>"></script>
     <script src="assets/js/basic-data/forcmb.js?v=<%=Constants.Version%>"></script>
     <script src="assets/js/users/forcmb.js"></script>
     <script src="assets/js/components/tag-selector.js?v=<%Response.Write(Constants.Version); %>"></script>
