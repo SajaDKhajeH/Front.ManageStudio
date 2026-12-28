@@ -27,15 +27,6 @@
   "bd-taggroup",
   "bd-type-filter"
  ],
- "commissioncalculation": [
-  "er-workspace"
- ],
- "commissionrules": [
-  "er-workspace"
- ],
- "commissionsettlements": [
-  "er-workspace"
- ],
  "contracttemplateeditor": [
   "ct-accept",
   "ct-download",
@@ -389,6 +380,26 @@
   "ss-setup",
   "ss-sms",
   "ss-status"
+ ],
+ "staffpay": [
+  "sp-amount",
+  "sp-export",
+  "sp-issues",
+  "sp-kpis",
+  "sp-month",
+  "sp-people",
+  "sp-rates",
+  "sp-trial"
+ ],
+ "staffpayrates": [
+  "spr-dialog",
+  "spr-exception",
+  "spr-month",
+  "spr-role",
+  "spr-roles",
+  "spr-salary",
+  "spr-settings",
+  "spr-work"
  ],
  "supporttickets": [
   "...",

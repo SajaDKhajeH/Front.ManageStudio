@@ -25,5 +25,5 @@ module.exports = {
     { question: 'رمز را فراموش کرده است.', html: p('رمز جدید را در فرم ویرایش بنویسید.') }
   ],
   errors: [{ message: 'حداقل ۸ نویسه', meaning: 'رمز کوتاه است.', fix: 'رمز طولانی‌تر انتخاب کنید.' }, { message: 'برای تغییر نقش پرسنل، دسترسی به صفحه «مدیریت پرسنل» لازم است', meaning: 'حساب شما اجازهٔ تغییر نقش ندارد.', fix: 'از مدیر بخواهید این دسترسی را به شما بدهد.' }],
-  nextSteps: [{ text: 'ثبت پروژه', linkPage: 'addeditproject' }]
+  nextSteps: [{ text: 'ثبت پروژه', linkPage: 'addeditproject' }, { text: 'تعیین حقوق هر نقش (مدیر)', linkPage: 'staffpayrates' }]
 };
