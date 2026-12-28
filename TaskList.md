@@ -516,3 +516,11 @@ Plan and open questions: `docs/help/HELP-INVENTORY.md`. Nothing below is started
 - [x] `MyDesk.aspx` (بدون master؛ `my-desk-v1.js/css`) برای عکاس و فیلمبردار؛ `MasPage.Master` این دو نقش را به آن می‌فرستد.
 - [x] آموزش‌ها: `personnel`، `addeditproject`، `managetenants`، `basicdata`، `personnelperformance`؛ باید در HelpAdmin وارد و منتشر شوند.
 - بررسی: Playwright با داده نمونه (فرم پروژه، تنظیمات، پرسنل، اطلاعات پایه، گزارش‌ها، MyDesk). **انجام نشده:** ورود واقعی با API واقعی؛ `aspnet_compiler` را CI اجرا می‌کند. فایل‌های حذف‌شده روی سرور می‌مانند (FE-HIGH-04).
+
+## حقوق و پورسانت پرسنل، مرحله ۱ و ۲ – 2026-12-28 (منتظر stage)
+- [x] `StaffPayRates.aspx` و `StaffPay.aspx` (فقط مدیر، با امکان `staff-pay`). دکمه‌های «راهنما» همان بخش آموزش را باز می‌کنند.
+- [x] فرم پروژه: «بدون دستمزد»، پنهان بودن مبلغ از طراح و تدوینگر، ماندن شناسهٔ آلبوم و نام طراح غیرفعال.
+- [x] آموزش `staffpayrates` و `staffpay` (با تور و تصویر)، به‌روزرسانی `addeditproject`، `managetenants`، `personnel`. باید در HelpAdmin وارد و منتشر شوند.
+- [x] حذف `CommissionRules/Calculation/Settlements.aspx` و آموزش‌هایشان. فایل‌ها روی سرور می‌مانند و باید دستی پاک شوند (FE-HIGH-04).
+- بررسی: Playwright با دادهٔ نمونه (1440 و 390، روشن و تاریک، تور و پنجره‌ها). **انجام نشده:** API واقعی در مرورگر؛ `aspnet_compiler` را CI اجرا می‌کند.
+- [ ] شاخه‌های پورسانت در `execution-workspace-v2.js` دیگر استفاده نمی‌شوند؛ با بازنویسی `PersonnelPerformance` حذف شوند.

@@ -614,7 +614,7 @@ function fillPhotoInfo(timeData) {
 
     if (timeData.photos.length === 1) {
         const photo = timeData.photos[0];
-        document.getElementById(`photoDesigner_${cid}`).value = photo.designer?.id;
+        selectStoredPerson(document.getElementById(`photoDesigner_${cid}`), photo.designer);
         document.getElementById(`photoSelectedCount_${cid}`).value = photo.selectCount;
         document.getElementById(`photoThemeCount_${cid}`).value = photo.themeCount;
         document.getElementById(`photoShootCount_${cid}`).value = photo.shotCount;
@@ -635,7 +635,7 @@ function fillAlbumInfo(timeData) {
 
     if (timeData.albums.length === 1) {
         const album = timeData.albums[0];
-        document.getElementById(`albumDesigner_${cid}`).value = album.designer?.id;
+        selectStoredPerson(document.getElementById(`albumDesigner_${cid}`), album.designer);
         document.getElementById(`albumSize_${cid}`).value = album.size?.id;
         document.getElementById(`albumType_${cid}`).value = album.type?.id;
         document.getElementById(`albumPageCount_${cid}`).value = album.sheetCount;
@@ -1502,6 +1502,7 @@ function buildPayload(typeIds, familyId, code) {
             })) : null,
             albumActive: t.albumActive,
             albums: t.albums.map(f => ({
+                id: f.id,
                 designer: f.designer, size: f.size, type: f.type,
                 sheetCount: f.sheetCount, extraSheetCount: f.extraSheetCount,
                 designerDescription: f.designerDescription,
@@ -1683,14 +1684,14 @@ function setTeamFormData(time) {
         .map(badge => {
             const container = badge.closest(`.team-members-${cid}`);
             const feeInput = badge.querySelector('.fee-input');
-
-            const roleTitle = findTeamRole(feeInput.dataset.role)?.title;
-            const roleId = findTeamRole(feeInput.dataset.role)?.roleId;
+            const role = findTeamRole(badge.dataset.role);
             return {
                 id: Number(badge.dataset.id),
-                role: { id: roleId, title: roleTitle },
+                role: { id: role?.roleId, title: role?.title },
                 beneficiary: { id: Number(badge.dataset.memberId), title: badge.querySelector('.badge-name').textContent.trim() },
-                fee: Number(feeInput.value || 0),
+                // Without the right to see fees nothing is sent, and the server keeps what is stored.
+                fee: feeInput ? Number(feeInput.value || 0) : null,
+                noPay: feeInput ? !!badge.querySelector('.no-pay-input').checked : null,
             };
         });
     // Rows without a column (hidden or switched-off role) are sent back as they were loaded.
@@ -1707,8 +1708,10 @@ function setAlbumFormData(time) {
     const sheetCount = document.getElementById(`albumPageCount_${timeId}`)?.value;
     const extraSheetCount = document.getElementById(`albumExtraPage_${timeId}`)?.value;
 
+    const existingAlbumId = time.albums && time.albums[0] ? time.albums[0].id : undefined;
     time.albums = [];
     time.albums.push({
+        ...(existingAlbumId != null ? { id: existingAlbumId } : {}),
         designer: designerId ? { id: Number(designerId), title: el.selectedOptions[0].text } : null,
         size: sizeId ? { id: Number(sizeId), title: '' } : null,
         type: typeId ? { id: Number(typeId), title: '' } : null,
@@ -1769,7 +1772,7 @@ function initTeamForm(cid) {
             time.teamWithoutColumn.push(staff);
             continue;
         }
-        addTeamMember(staff.id, cid, role, staff.beneficiary.id, staff.fee, staff.beneficiary.title);
+        addTeamMember(staff.id, cid, role, staff.beneficiary.id, staff.fee, staff.beneficiary.title, staff.noPay);
     }
     showTeamWithoutColumnNote(cid, time.teamWithoutColumn);
 }
@@ -1787,7 +1790,7 @@ function showTeamWithoutColumnNote(cid, rows) {
 
 // اضافه کردن عضو تیم
 // storedTitle: name of a saved member. Someone who is no longer selectable (deactivated, role taken away) is still shown.
-function addTeamMember(id, cid, role, memberId, fee = 0, storedTitle = '') {
+function addTeamMember(id, cid, role, memberId, fee = 0, storedTitle = '', noPay = false) {
 
     const container = document.getElementById(`team${capitalizeFirst(role)}_${cid}`);
     const selectable = (cacheUsersByRole[role] || []).find(m => m.id == memberId);
@@ -1809,6 +1812,7 @@ function addTeamMember(id, cid, role, memberId, fee = 0, storedTitle = '') {
     badge.className = 'team-member-badge';
     badge.setAttribute('data-member-id', memberId);
     badge.setAttribute('data-id', id);
+    badge.setAttribute('data-role', role);
     if (!selectable) badge.classList.add('is-inactive');
     badge.innerHTML = `
         <div class="badge-top">
@@ -1820,20 +1824,36 @@ function addTeamMember(id, cid, role, memberId, fee = 0, storedTitle = '') {
             </button>
         </div>
         ${selectable ? '' : '<small class="badge-inactive">غیرفعال در این نقش</small>'}
-        <div class="badge-fee">
+        ${canSeeFees() ? `<div class="badge-fee">
             <input type="number"
                    class="fee-input"
                    data-member-id="${memberId}"
                    data-role="${role}"
                    placeholder="حق‌الزحمه"
+                   aria-label="حق‌الزحمه ${escapeAttr(member.title)}"
                    min="0"
-                   value="${fee}"
+                   value="${Number(fee) || (noPay ? '' : 0)}"
+                   ${noPay ? 'disabled' : ''}
                    onchange="updateTimeSummary()"
                    oninput="formatFeeInput(this)" />
         </div>
+        <label class="badge-no-pay"><input type="checkbox" class="no-pay-input" ${noPay ? 'checked' : ''} onchange="onNoPayChanged(this)" />بدون دستمزد</label>` : ''}
     `;
 
     container.appendChild(badge);
+    updateTimeSummary();
+}
+
+// The team's fees belong to Admin and Secretary; the API leaves them out for everybody else.
+function canSeeFees() {
+    return isAdmin(currentUserRole) || currentUserRole === 'Secretary';
+}
+
+// «بدون دستمزد»: zero on purpose. An empty or zero fee only means «as the pay rules say».
+function onNoPayChanged(input) {
+    const fee = input.closest('.team-member-badge').querySelector('.fee-input');
+    fee.disabled = input.checked;
+    if (input.checked) fee.value = '';
     updateTimeSummary();
 }
 
@@ -2920,7 +2940,8 @@ function fillProjectFields(d) {
                 id: b.id,
                 beneficiary: b.beneficiary,
                 role: b.role,
-                fee: Number(b.fee) || 0,
+                fee: b.fee == null ? null : Number(b.fee) || 0,
+                noPay: b.noPay ?? null,
                 desc: b.desc || ''
             })),
             removedTeamIds: pt.removedTeamIds || [], // from a restored draft
@@ -2955,6 +2976,7 @@ function fillProjectFields(d) {
             })),
             albumActive: pt.albumActive,
             albums: (pt.albums || []).map(f => ({
+                id: f.id,
                 designer: f.designer, size: f.size, type: f.type,
                 sheetCount: f.sheetCount, extraSheetCount: f.extraSheetCount,
                 designerDescription: f.designerDescription,
@@ -3114,6 +3136,14 @@ function fillPhotoDesignerSelect(cid) {
     if (!sel) return;
     sel.querySelectorAll('option:not([value=""])').forEach(o => o.remove());
     (cacheUsersByRole['Designer'] || []).forEach(x => sel.appendChild(new Option(x.title, x.id)));
+}
+
+// Someone who has left is no longer in the list. Without an option of their own, saving would clear them from their finished work.
+function selectStoredPerson(sel, person) {
+    if (person?.id && ![...sel.options].some(o => o.value == person.id)) {
+        sel.appendChild(new Option(`${person.title || 'بدون نام'} (غیرفعال)`, person.id));
+    }
+    sel.value = person?.id ?? '';
 }
 
 function fillAlbumDesignerSelect(cid) {

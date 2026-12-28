@@ -61,39 +61,6 @@
    }
   ]
  },
- "commissioncalculation": {
-  "images": [
-   {
-    "file": "commissioncalculation-1.jpg",
-    "kind": "overview",
-    "steps": [
-     0
-    ]
-   }
-  ]
- },
- "commissionrules": {
-  "images": [
-   {
-    "file": "commissionrules-1.jpg",
-    "kind": "overview",
-    "steps": [
-     0
-    ]
-   }
-  ]
- },
- "commissionsettlements": {
-  "images": [
-   {
-    "file": "commissionsettlements-1.jpg",
-    "kind": "overview",
-    "steps": [
-     0
-    ]
-   }
-  ]
- },
  "contracttemplateeditor": {
   "images": [
    {
@@ -797,6 +764,38 @@
     "kind": "overview",
     "steps": [
      0
+    ]
+   }
+  ]
+ },
+ "staffpay": {
+  "images": [
+   {
+    "file": "staffpay-1.jpg",
+    "kind": "overview",
+    "steps": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   }
+  ]
+ },
+ "staffpayrates": {
+  "images": [
+   {
+    "file": "staffpayrates-1.jpg",
+    "kind": "overview",
+    "steps": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
     ]
    }
   ]

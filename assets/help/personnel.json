@@ -132,6 +132,10 @@
       {
         "text": "ثبت پروژه",
         "linkPage": "addeditproject"
+      },
+      {
+        "text": "تعیین حقوق هر نقش (مدیر)",
+        "linkPage": "staffpayrates"
       }
     ]
   }

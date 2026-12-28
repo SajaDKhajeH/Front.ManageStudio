@@ -6855,7 +6855,7 @@
                 if (page === 'alertcenter' || page === 'alertsettings') return 'alerts';
                 if (page === 'siterequests' || page === 'sitesettings') return 'website';
                 // No fabricated shortcuts or grants: only registered API menus enter this group.
-                if (['personnel','personnelperformance','commissionrules','commissioncalculation','commissionsettlements'].includes(page)) return 'personnel';
+                if (['personnel','personnelperformance','staffpay','staffpayrates'].includes(page)) return 'personnel';
                 if (page === 'personnelprofile' || page === 'help' || page === 'gettingstarted') return 'overview';
                 if (page === 'customerbalances') return 'finance';
                 if (page.indexOf('survey') === 0) return 'survey';
