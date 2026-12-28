@@ -124,7 +124,7 @@
     <div class="modal-body"><div id="mp3ModalFeedback" class="mp3-modal-feedback" role="status" hidden></div>
       <fieldset id="mp3ProductFields" class="mp3-form-fields">
       <section class="mp3-form-section"><div class="mp3-form-heading"><span>۱</span><div><h3>اطلاعات اصلی</h3><p>گروه، عنوان و ترتیب نمایش کالا</p></div></div><div class="mp3-form-grid">
-        <div class="mp3-field"><label for="p_productgroup">گروه کالا <b>*</b></label><select id="p_productgroup"></select></div>
+        <div class="mp3-field"><label for="p_productgroup">گروه کالا <b>*</b></label><select id="p_productgroup" data-quick-add="productGroup"></select></div>
         <div class="mp3-field"><label for="p_Title">عنوان کالا <b>*</b></label><input id="p_Title" maxlength="59" placeholder="مثلاً چاپ عکس ۳۰×۴۰"  data-help-target="prd-title"/></div>
         <div class="mp3-field"><label for="p_pariority">ترتیب نمایش در گروه</label><input id="p_pariority" type="number" step="1" placeholder="ترتیب نمایش" /></div>
         <label class="mp3-switch-tile" for="p_active"><span><strong>کالای فعال</strong><small>قابل استفاده در سامانه</small></span><input id="p_active" type="checkbox" role="switch" /></label>
@@ -202,5 +202,5 @@
         populateTable();
     </script>
 
-  <script src="<%= ResolveUrl("~/assets/js/studio-v3/products-v3.js") %>?v=1"></script>
+  <script src="<%= ResolveUrl("~/assets/js/studio-v3/products-v3.js") %>?v=<%=Constants.Version%>"></script>
 </asp:Content>

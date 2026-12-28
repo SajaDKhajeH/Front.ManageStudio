@@ -279,6 +279,41 @@ html[data-theme] #kt_post .ss-wrap > .ss-page-header { margin-bottom: 0; }
 
 html[data-theme] #kt_post .bg-light-warning:where(.badge) { background: var(--st-warning-soft) !important; color: var(--st-warning) !important; }
 
+/* ============ quick-add («ثبت سریع», quick-add-v1.js) ============ */
+/* The button sits on the label's row, at the far end, so no form has to change its layout. */
+html[data-theme] .st-quick-host { position: relative; }
+html[data-theme] .st-quick-host > select:disabled ~ .st-quick-open { display: none; }
+html[data-theme] td.st-quick-host > .st-quick-open, html[data-theme] .sf-family-section-head > .st-quick-open { position: relative; inset: auto; }
+html[data-theme] .sf-family-section-head > .st-quick-open { margin-inline-start: auto; }
+html[data-theme] button.st-quick-open { position: absolute; inset-block-start: -2px; inset-inline-end: 0; display: inline-flex; align-items: center; gap: 4px; width: auto; min-height: 24px; height: 24px; margin: 0; padding: 0 6px;
+  border: 0; border-radius: var(--st-radius-xs); background: transparent; color: var(--st-primary); font-family: inherit; font-size: 12px; font-weight: 600; line-height: 1; box-shadow: none; cursor: pointer; }
+html[data-theme] button.st-quick-open::before { content: ""; position: absolute; inset: -8px -4px; } /* 40px touch target */
+html[data-theme] button.st-quick-open:hover { background: var(--st-primary-soft); color: var(--st-primary); }
+html[data-theme] button.st-quick-open:focus-visible { outline: 0; box-shadow: 0 0 0 3px var(--st-ring); }
+html[data-theme] button.st-quick-open .st-i { width: 14px; height: 14px; }
+html[data-theme] dialog.st-quick { width: min(420px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); margin: auto; padding: 0; overflow: auto; border: 1px solid var(--st-border); border-radius: var(--st-radius); background: var(--st-surface);
+  color: var(--st-ink); box-shadow: var(--st-shadow-pop); font-family: inherit; }
+html[data-theme] dialog.st-quick::backdrop { background: rgba(17, 20, 29, .5); }
+html[data-theme] dialog.st-quick form { display: grid; gap: 14px; margin: 0; padding: var(--st-pad); }
+html[data-theme] dialog.st-quick h2 { margin: 0; color: var(--st-ink); font-size: 16px; font-weight: 700; }
+html[data-theme] .st-quick-field { display: grid; gap: 6px; min-width: 0; }
+html[data-theme] .st-quick-field label { margin: 0; color: var(--st-ink-2); font-size: 12px; font-weight: 600; }
+html[data-theme] .st-quick-field small { color: var(--st-muted); font-weight: 400; }
+html[data-theme] .st-quick-field :is(input, select) { width: 100%; height: var(--st-control); min-height: var(--st-control); border: 1px solid var(--st-border); border-radius: var(--st-radius-sm); background-color: var(--st-surface); color: var(--st-ink); font-size: 13px; }
+html[data-theme] .st-quick-field :is(input, select):focus { border-color: var(--st-primary); box-shadow: 0 0 0 3px var(--st-ring); }
+html[data-theme] .st-quick-field input[type=color] { width: 72px; padding: 4px; }
+html[data-theme] .st-quick-field [hidden] { display: none; }
+html[data-theme] :is(.st-quick-note, .st-quick-error) { margin: 0; padding: 9px 12px; border-radius: var(--st-radius-sm); font-size: 12px; line-height: 1.8; }
+html[data-theme] .st-quick-note { background: var(--st-info-soft); color: var(--st-info); }
+html[data-theme] .st-quick-error { background: var(--st-danger-soft); color: var(--st-danger); }
+html[data-theme] .st-quick-error[hidden] { display: none; }
+html[data-theme] .st-quick-foot { display: flex; gap: 8px; }
+html[data-theme] .st-quick-btn { min-height: var(--st-control); padding: 0 16px; border: 1px solid var(--st-border); border-radius: var(--st-radius-sm); background: var(--st-surface); color: var(--st-ink-2); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+html[data-theme] .st-quick-btn:focus-visible { outline: 0; box-shadow: 0 0 0 3px var(--st-ring); }
+html[data-theme] .st-quick-btn.is-primary { flex: 1; border-color: var(--st-primary-fill); background: var(--st-primary-fill); color: var(--st-on-primary); }
+html[data-theme] .st-quick-btn:disabled { opacity: .6; cursor: default; }
+@media (max-width: 767.98px) { html[data-theme] .st-quick-field :is(input, select) { font-size: 16px; } }
+
 /* ============ 12. small screens ============ */
 @media (max-width: 991.98px) { html[data-theme] body.header-fixed #kt_wrapper { padding-top: 60px; } }
 @media (max-width: 767.98px) {

@@ -3953,11 +3953,11 @@
                                 <label for="pay_Time">ساعت <span class="st-pay-required">*</span></label><input type="time" id="pay_Time" class="form-control" placeholder="انتخاب زمان">
                             </div>
                             <div class="st-pay-field">
-                                <label for="pay_PaidType">طریقه پرداخت <span class="st-pay-required">*</span></label><select id="pay_PaidType" data-control="select" data-placeholder="نوع پرداخت" class="form-select form-select-solid fw-bolder"><option value="">انتخاب روش پرداخت</option>
+                                <label for="pay_PaidType">طریقه پرداخت <span class="st-pay-required">*</span></label><select id="pay_PaidType" data-quick-add="payType" data-control="select" data-placeholder="نوع پرداخت" class="form-select form-select-solid fw-bolder"><option value="">انتخاب روش پرداخت</option>
                                 </select>
                             </div>
                             <div class="st-pay-field">
-                                <label for="pay_Cash_A_Bank">صندوق / بانک <span class="st-pay-required">*</span></label><select id="pay_Cash_A_Bank" data-control="select" data-placeholder="صندوق/بانک" class="form-select form-select-solid fw-bolder"><option value="">انتخاب حساب مقصد</option>
+                                <label for="pay_Cash_A_Bank">صندوق / بانک <span class="st-pay-required">*</span></label><select id="pay_Cash_A_Bank" data-quick-add="fundBank" data-control="select" data-placeholder="صندوق/بانک" class="form-select form-select-solid fw-bolder"><option value="">انتخاب حساب مقصد</option>
                                 </select>
                             </div>
                             <div class="st-pay-field">
@@ -4104,7 +4104,7 @@
                             <div><label for="stFinRefundAmount">مبلغ برگشتی *</label><input type="text" inputmode="numeric" maxlength="15" class="form-control" id="stFinRefundAmount" onkeyup="TextFormatPrice(this)" onchange="TextFormatPrice(this)" /><small class="st-fin-sub" id="stFinRefundMax"></small></div>
                             <div><label for="stFinRefundDate">تاریخ *</label><input type="text" class="form-control datepicker selectedShamsiDate" id="stFinRefundDate" /></div>
                             <div><label for="stFinRefundTime">ساعت *</label><input type="time" class="form-control" id="stFinRefundTime" /></div>
-                            <div><label for="stFinRefundCash">پرداخت از صندوق / بانک *</label><select class="form-select" id="stFinRefundCash"></select></div>
+                            <div><label for="stFinRefundCash">پرداخت از صندوق / بانک *</label><select class="form-select" id="stFinRefundCash" data-quick-add="fundBank"></select></div>
                         </div>
                         <div style="margin-top:10px"><label for="stFinRefundReason">دلیل برگشت *</label><input type="text" maxlength="500" class="form-control" id="stFinRefundReason" placeholder="مثلاً اضافه‌پرداخت پروژه" /></div>
                         <div class="st-fin-refund-foot">
@@ -4191,7 +4191,7 @@
                     <div class="row mb-3">
                         <div class="col-md-6">
                             <label for="appointmentTime">خدمات</label>
-                            <select id="turn_Type">
+                            <select id="turn_Type" data-quick-add="projectType">
                             </select>
                         </div>
                         <div class="col-md-6">
@@ -4239,7 +4239,7 @@
                     <div class="row g-3 mb-3" id="turn_BookingDetails">
                         <div class="col-12 col-md-6" id="turn_BookingMethodRow">
                             <label for="turn_BookingMethod" class="form-label">طریقه نوبت‌گیری</label>
-                            <select id="turn_BookingMethod" class="form-select" disabled><option value="">انتخاب کنید...</option></select>
+                            <select id="turn_BookingMethod" data-quick-add="bookingMethod" class="form-select" disabled><option value="">انتخاب کنید...</option></select>
                             <small id="turn_BookingMethodHint" class="text-muted d-block mt-1"></small>
                         </div>
                         <div class="col-12" id="erReservationRow" hidden style="display:none"><label for="erReservation" class="form-label">مسئول واقعی رزرواسیون</label><select class="form-select" id="erReservation" disabled><option value="">تعیین نشده</option></select><small class="text-muted d-block mt-1" id="erReservationHint"></small></div>
@@ -4376,7 +4376,7 @@
                         </div>
                         <div class="sf-family-grid sf-family-grid--3">
                             <div class="sf-field">
-                                <label for="f_InviteType">نحوه آشنایی</label><select id="f_InviteType" class="form-select"></select>
+                                <label for="f_InviteType">نحوه آشنایی</label><select id="f_InviteType" data-quick-add="discoveryMethod" class="form-select"></select>
                             </div>
                             <div class="sf-field sf-field--span2">
                                 <label for="f_address">آدرس منزل</label><input type="text" id="f_address" class="form-control" placeholder="آدرس مشتری" />
@@ -4413,7 +4413,7 @@
                     <section class="sf-family-section" aria-labelledby="sfTagsTitle">
                         <div class="sf-family-section-head">
                             <span class="sf-family-step">۵</span><h3 id="sfTagsTitle">برچسب‌های مشتری</h3>
-                            <span class="sf-section-hint">از اطلاعات پایه تعریف می‌شوند</span>
+                            <span class="sf-section-hint" id="sfTagsHint">از اطلاعات پایه تعریف می‌شوند</span>
                         </div>
                         <div class="sf-family-tags-note">تگ‌های تعریف‌شده در دیتابیس در این بخش نمایش داده می‌شوند؛ می‌توانید چند مورد انتخاب کنید.</div>
                         <div class="tag-selector" id="tagSelectorFamily"></div>
@@ -4439,7 +4439,7 @@
                     <div class="modal-body">
                         <div class="mb-3">
                             <label for="cmb-cancel-reason" class="form-label">علت کنسلی</label>
-                            <select id="cmb-cancel-reason" class="form-select">
+                            <select id="cmb-cancel-reason" data-quick-add="cancelReason" class="form-select">
                             </select>
                         </div>
                         <div class="mb-3">
@@ -4815,7 +4815,7 @@
                         <div class="tracking-create-form">
                             <div class="form-group tracking-create-type">
                                 <label for="caseType">نوع پیگیری</label>
-                                <select class="form-control tracking-control" id="caseType" name="caseType">
+                                <select class="form-control tracking-control" id="caseType" name="caseType" data-quick-add="trackType">
                                     <option value="">انتخاب نوع پیگیری...</option>
                                     <%--<%Response.Write(PublicMethod.GetCaseType()); %>--%>
                                 </select>
@@ -4998,7 +4998,7 @@
                     </div>
                     <div class="form-group tracking-form-group tracking-failure-reason" id="div_ReasonFailure" style="display: none">
                         <label for="t_ReasonFailure">علت عدم موفقیت <span class="tracking-required-mark">*</span></label>
-                        <select id="t_ReasonFailure" data-control="select" class="form-control tracking-control">
+                        <select id="t_ReasonFailure" data-quick-add="trackFailureReason" data-control="select" class="form-control tracking-control">
                             <option value="">انتخاب علت...</option>
                             <%--<% Response.Write(PublicMethod.GetReasonFailure()); %>--%>
                         </select>
@@ -5386,10 +5386,10 @@
                 const validLookup = value != null && Array.from(method.options).some(o=>o.value===String(value));
                 if (knownMethod && value != null && !validLookup) method.add(new Option('مقدار قبلی (خارج از فهرست فعلی)',String(value)));
                 method.value = value == null ? '' : String(value);
-                method.disabled = method.options.length <= 1 || (!isNew && !knownMethod);
+                method.disabled = !isNew && !knownMethod; // an empty list stays usable: «ثبت سریع» can fill it
             }
-            methodHint.textContent = !method.disabled ? '' : hasMethods && !defaults.bookingMethods.length
-                ? 'طریقه نوبت‌گیری در «اطلاعات پایه» تعریف نشده است.' : 'اطلاعات طریقه نوبت‌گیری دریافت نشده است.';
+            methodHint.textContent = hasMethods && !defaults.bookingMethods.length ? 'طریقه نوبت‌گیری در «اطلاعات پایه» تعریف نشده است.'
+                : method.disabled ? 'اطلاعات طریقه نوبت‌گیری دریافت نشده است.' : '';
             document.getElementById('turn_BookingMethodRow').classList.toggle('col-md-6', defaults?.showMinimumPhotoCount === true);
             const row = document.getElementById('turn_MinimumPhotoRow'), count = document.getElementById('turn_MinimumPhotoCount');
             const shown = defaults?.showMinimumPhotoCount === true;
@@ -5828,6 +5828,7 @@
         const childrenTableBody = document.getElementById('childrenTableBody');
         const addRowButtonChild = document.getElementById('addRowButtonChild');
         let childHospitalsHtml = '';
+        document.addEventListener('studio:quick-add', e => { if (e.detail.type === 'hospital') childHospitalsHtml = ''; });
         addRowButtonChild.addEventListener('click', () => {
             if (childHospitalsHtml) {
                 addChildHtml();
@@ -5842,6 +5843,7 @@
             const newRow = document.createElement('tr');
             newRow.innerHTML = studioFamilyChildRowHtml({ id: '', name: '', gender: 1, birthDate: '', hospitalId: null }, childHospitalsHtml);
             childrenTableBody.appendChild(newRow);
+            StudioQuickAdd.decorate(newRow);
             $('.newdatepicker').persianDatepicker({
                 format: 'YYYY/MM/DD', initialValue: false, autoClose: true,
                 calendar: { persian: { locale: 'fa' } }
@@ -5938,6 +5940,7 @@
             $("#f_MarriageDate").val(data.marriageDate);
             $("#f_InviteType").val(data.discoveryMethodId || '');
             childrenTableBody.innerHTML = getChildrenHtml(children, hospitalsHtml);
+            StudioQuickAdd.decorate(childrenTableBody);
             studioFamilyUpdateChildrenEmpty();
             $('.datepickerBirthDate').persianDatepicker({
                 format: 'YYYY/MM/DD', initialValue: false, autoClose: true,
@@ -5994,7 +5997,7 @@
             return `<td data-label="نام فرزند"><input name="childId" value="${safeId}" type="hidden"><input name="childName" value="${studioFamilyEscapeHTML(c.name || '')}" type="text" class="form-control" placeholder="نام فرزند"></td>
                 <td data-label="جنسیت"><label class="sf-gender-control"><input name="childSex" type="checkbox" ${girlChecked} aria-label="جنسیت فرزند"><span class="sf-gender-girl">دختر</span><span class="sf-gender-boy">پسر</span></label></td>
                 <td data-label="تاریخ تولد"><input ${safeId ? 'id="fDate_' + safeId + '"' : ''} name="childBirthDate" type="text" class="form-control ${safeId ? 'datepickerBirthDate' : 'newdatepicker'}" placeholder="تاریخ تولد"></td>
-                <td data-label="بیمارستان"><select name="childHospital" class="form-select">${hospitalOptions}</select></td>
+                <td data-label="بیمارستان"><select name="childHospital" class="form-select" data-quick-add="hospital">${hospitalOptions}</select></td>
                 <td data-label="عملیات"><button class="btn btn-danger btn-remove" type="button" title="حذف فرزند"><i class="fas fa-trash" aria-hidden="true"></i><span> حذف</span></button></td>`;
         }
         function getChildrenHtml(children, htmlCmb) {
@@ -8044,6 +8047,7 @@
     <% } %>
     <script src="<%= ResolveUrl("~/assets/js/alerts/alert-config.js") %>?v=<%= Constants.Version %>"></script>
     <script src="<%= ResolveUrl("~/assets/js/alerts/alert-api.js") %>?v=<%= Constants.Version %>"></script>
+    <script src="<%= ResolveUrl("~/assets/js/studio-v3/quick-add-v1.js") %>?v=<%=Constants.Version%>"></script>
     <script src="<%= ResolveUrl("~/assets/js/studio-v3/execution-common-v2.js") %>?v=<%=Constants.Version%>"></script>
     <asp:ContentPlaceHolder ID="End" runat="server"></asp:ContentPlaceHolder>
     <script src="<%= ResolveUrl("~/assets/js/components/studio-help.js") %>?v=<%= Constants.Version %>" data-api="<%= Constants.BaseApiUrl %>"></script>

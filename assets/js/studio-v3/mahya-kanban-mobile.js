@@ -130,9 +130,9 @@
   async function reason(){
     const data=await request('GET','/BasicData/FailedProjectReasons',null);
     if(!Array.isArray(data))throw new Error('فهرست علت‌های عدم موفقیت قابل دریافت نیست.');
-    setPhase('reason');choices.append(el('p','mkb-help','مرحله مقصد: '+label(byKey(pending.target))));const s=el('select','mkb-stage-select');s.setAttribute('aria-label','علت عدم موفقیت');s.append(new Option('علت عدم موفقیت را انتخاب کنید',''));
+    setPhase('reason');choices.append(el('p','mkb-help','مرحله مقصد: '+label(byKey(pending.target))));const s=el('select','mkb-stage-select');s.setAttribute('aria-label','علت عدم موفقیت');s.dataset.quickAdd='failedReason';s.append(new Option('علت عدم موفقیت را انتخاب کنید',''));
     data.forEach(item=>{if(item?.id!=null)s.append(new Option(String(item.title||item.id),String(item.id)));});
-    const field=el('label','mkb-field','علت عدم موفقیت');field.append(s);const note=el('label','mkb-field','توضیحات تکمیلی');const text=el('textarea','mkb-textarea');text.rows=3;note.append(text);choices.append(field,note);s.addEventListener('change',updateConfirm);
+    const field=el('label','mkb-field','علت عدم موفقیت');field.append(s);const note=el('label','mkb-field','توضیحات تکمیلی');const text=el('textarea','mkb-textarea');text.rows=3;note.append(text);choices.append(field,note);window.StudioQuickAdd?.decorate(choices);s.addEventListener('change',updateConfirm);
     if(!data.length)setError('هیچ علت عدم موفقیتی تعریف نشده است.');
   }
   function checklist(rows){

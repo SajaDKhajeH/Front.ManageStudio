@@ -284,7 +284,7 @@ function renderProjectTime(timeData, expanded = true) {
                     <div class="col-md-3">
                         <label class="form-label required">لوکیشن</label>
                         <select class="form-select location-select" 
-                                id="time_location_${cid}"
+                                id="time_location_${cid}" data-quick-add="location"
                                 onchange="onLocationChanged('${cid}')">
                             <option value="">انتخاب کنید...</option>
                         </select>
@@ -292,7 +292,7 @@ function renderProjectTime(timeData, expanded = true) {
                     <div class="col-md-3">
                         <label class="form-label required">نام سالن</label>
                         <select class="form-select hall-select" 
-                                id="time_hall_${cid}"
+                                id="time_hall_${cid}" data-quick-add="hall" data-quick-add-parent="time_location_${cid}"
                                 onchange="onHallChanged('${cid}')">
                             <option value="">انتخاب کنید...</option>
                         </select>
@@ -431,13 +431,13 @@ function renderProjectTime(timeData, expanded = true) {
                             </div>
                             <div class="pr-field">
                                 <label class="form-label" for="albumSize_${cid}">سایز آلبوم</label>
-                                <select class="form-select" id="albumSize_${cid}" disabled>
+                                <select class="form-select" id="albumSize_${cid}" data-quick-add="albumSize" disabled>
                                     <option value="">انتخاب سایز...</option>
                                 </select>
                             </div>
                             <div class="pr-field">
                                 <label class="form-label" for="albumType_${cid}">نوع آلبوم</label>
-                                <select class="form-select" id="albumType_${cid}" disabled>
+                                <select class="form-select" id="albumType_${cid}" data-quick-add="albumType" disabled>
                                     <option value="">انتخاب نوع...</option>
                                 </select>
                             </div>
@@ -485,6 +485,7 @@ function renderProjectTime(timeData, expanded = true) {
     container.appendChild(timeCard);
 
     fillLocationSelect(cid);
+    StudioQuickAdd.decorate(timeCard);
     if (!isScheduleLockedTime(timeData)) {
         initDatepicker(`#time_date_${cid}`);
         document.getElementById(`time_date_${cid}`).dataset.dpReady = '1';
@@ -1007,7 +1008,7 @@ function openEquipmentModal(cid) {
                     <div class="modal-body">
                         <div class="mb-3">
                             <label class="form-label required">نوع تجهیزات</label>
-                            <select id="equipmentType_${cid}" class="form-select">
+                            <select id="equipmentType_${cid}" data-quick-add="equipment" class="form-select">
                             </select>
                         </div>
                         <div class="mb-3">
@@ -1037,6 +1038,7 @@ function openEquipmentModal(cid) {
     modal.show();
 
     fillEquipmentTypeSelect(cid);
+    StudioQuickAdd.decorate(document.getElementById('equipmentModal'));
 }
 
 function addEquipment(cid) {
@@ -1151,8 +1153,8 @@ function openVideoModal(cid) {
                                 <input type="number" id="videoFinalDuration_${cid}" class="form-control" placeholder="۰" />
                             </div>
                             <div class="col-md-4">
-                                <label class="form-label">تعداد کلیپ</label>
-                                <select id="clipType_${cid}" class="form-select select2">
+                                <label class="form-label">نوع کلیپ</label>
+                                <select id="clipType_${cid}" data-quick-add="clipType" class="form-select select2">
                                 </select>
                             </div>
                             <div class="col-12">
@@ -1180,6 +1182,7 @@ function openVideoModal(cid) {
 
     fillVideoEditorSelect(cid);
     fillClipTypeSelect(cid);
+    StudioQuickAdd.decorate(document.getElementById('videoModal'));
     initDatepicker(`#videoDeliveryDate_${cid}`);
 
 }
@@ -2137,6 +2140,13 @@ function applyRoleBasedVisibility() {
 
 
 
+
+// «ثبت سریع»: time cards and dialogs opened later are filled from these lists.
+document.addEventListener('studio:quick-add', function (e) {
+    const item = e.detail;
+    const cache = { location: cacheLocations, hall: cacheHalls, albumSize: cacheAlbumSizes, albumType: cacheAlbumTypes, equipment: cacheEquipments, clipType: cacheClipTypes }[item.type];
+    if (cache) cache.push({ id: item.id, title: item.title, parentId: item.parentId });
+});
 
 function fillClipTypeSelect(cid) {
     const sel = document.getElementById(`clipType_${cid}`);

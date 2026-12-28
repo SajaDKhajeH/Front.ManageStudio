@@ -47,6 +47,18 @@ async function renderTags_Family(familyId) {
 }
 
 
+// «ثبت سریع»: a new tag is added, selected, to the form as it is; what was already chosen stays.
+document.addEventListener('studio:quick-add', function (e) {
+    if (e.detail.type !== 'tag' || e.detail.tagGroupType !== 2) return;
+    const group = familyTagData.find(g => g.id === e.detail.group.id);
+    const tag = { id: e.detail.id, label: e.detail.title };
+    if (group) group.tags.push(tag);
+    else familyTagData.push({ id: e.detail.group.id, name: e.detail.group.title, color: e.detail.group.color, tags: [tag] });
+    familyTagsSelectedIds.add(tag.id);
+    familyRenderTagsUI();
+    $('#count-tag').text(familyTagsSelectedIds.size);
+});
+
 function familyRenderTagsUI() {
     const wrapper = document.getElementById('tagSelectorFamily');
     if (familyTagData && familyTagData.length > 0) {
@@ -71,7 +83,7 @@ function familyRenderTagsUI() {
 
         groupEl.innerHTML = `
   <div class="group-header">
-    <span class="group-name">${group.name}</span>
+    <span class="group-name">${escapeHtml(group.name)}</span>
     <span class="group-count" id="count-${group.id}">
       ${selCount}/${group.tags.length}
     </span>
@@ -86,7 +98,7 @@ function familyRenderTagsUI() {
              stroke="currentColor" stroke-width="3">
           <polyline points="20 6 9 17 4 12"/>
         </svg>
-        ${tag.label}
+        ${escapeHtml(tag.label)}
       </div>
     `).join('')}
   </div>
@@ -185,7 +197,7 @@ function projectRenderTagsUI() {
 
         groupEl.innerHTML = `
   <div class="group-header">
-    <span class="group-name">${group.name}</span>
+    <span class="group-name">${escapeHtml(group.name)}</span>
     <span class="group-count" id="count-${group.id}">
       ${selCount}/${group.tags.length}
     </span>
@@ -200,7 +212,7 @@ function projectRenderTagsUI() {
              stroke="currentColor" stroke-width="3">
           <polyline points="20 6 9 17 4 12"/>
         </svg>
-        ${tag.label}
+        ${escapeHtml(tag.label)}
       </div>
     `).join('')}
   </div>

@@ -532,6 +532,7 @@
         const c = card('تأیید رسید و ثبت بیعانه', 'check', 'sr-action'); c.setAttribute('data-help-target', 'sr-approve');
         c.appendChild(el('p', 'sr-muted', 'مبلغ ' + money(d.item.depositAmount) + ' به‌عنوان بیعانهٔ همین نوبت در پرداخت‌های مشتری ثبت می‌شود؛ درست مثل ثبت دستی بیعانه از تقویم.'));
         const pay = el('select'); const bank = el('select');
+        pay.dataset.quickAdd = 'payType'; bank.dataset.quickAdd = 'fundBank';
         [pay, bank].forEach((s) => { s.disabled = true; const o = el('option', '', 'در حال دریافت…'); o.value = ''; s.appendChild(o); });
         const track = el('input'); track.type = 'text'; track.maxLength = 59; track.inputMode = 'numeric'; track.dir = 'ltr'; track.autocomplete = 'off';
         const grid = el('div', 'sr-grid is-two');
@@ -552,7 +553,7 @@
         const needs = el('div'); c.appendChild(needs);
         const go = button('تأیید رسید و ثبت بیعانه', 'is-primary', 'check'); go.disabled = true;
         const actions = el('div', 'sr-actions'); actions.appendChild(go); c.appendChild(actions);
-        let bankCount = 0;
+        let bankCount = 0, loaded = false;
         const seq = state.detailSeq;
 
         function loadLookups() {
@@ -562,6 +563,8 @@
                 fillSelect(pay, p.items, p.ok ? 'انتخاب کنید' : 'دریافت نشد');
                 fillSelect(bank, b.items, b.ok ? 'انتخاب کنید' : 'دریافت نشد');
                 bankCount = b.items.length;
+                pay.disabled = !p.ok; bank.disabled = !b.ok; // an empty list stays usable: «ثبت سریع» can fill it
+                loaded = p.ok && b.ok;
                 if (!p.ok || !b.ok) {
                     const retry = button('تلاش دوباره', 'is-ghost', 'refresh'); retry.addEventListener('click', loadLookups);
                     needs.appendChild(need('danger', 'فهرست ' + (!p.ok ? 'نحوه پرداخت' : 'صندوق و بانک') + ' دریافت نشد', p.message || b.message || 'ارتباط با سرور برقرار نشد.', [retry]));
@@ -576,6 +579,14 @@
             });
         }
         loadLookups();
+        // An item from «ثبت سریع» answers the box that asked for it.
+        [pay, bank].forEach((s) => s.addEventListener('change', () => {
+            if (!loaded || !s.value) return;
+            bankCount = bank.options.length - 1;
+            if (pay.options.length > 1 && bankCount) needs.textContent = '';
+            go.disabled = pay.options.length <= 1;
+        }));
+        StudioQuickAdd.decorate(c);
 
         go.addEventListener('click', () => {
             pay.removeAttribute('aria-invalid'); bank.removeAttribute('aria-invalid');

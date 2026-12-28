@@ -567,7 +567,7 @@
                     <form id="failedReasonForm">
                         <div class="mb-3">
                             <label for="failedReasonSelect" class="form-label">علت:</label>
-                            <select class="form-select" id="failedReasonSelect" required>
+                            <select class="form-select" id="failedReasonSelect" data-quick-add="failedReason" required>
                             </select>
                         </div>
                         <div class="mb-3">
