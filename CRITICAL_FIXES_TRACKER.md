@@ -215,6 +215,11 @@ with the flag on and off. At 390px the page is 9px wider than the screen because
 - `AddEditProject.aspx`: the label «تعداد کلیپ» of the clip type list is now «نوع کلیپ».
 - Checked in headless Chromium with a stubbed API at 1440px and 390px. Not checked: a real API, stage.
 
+## Greeting SMS: wedding anniversary and "days before" (2026-12-28)
+- `BasicData.aspx`, message texts: the days box follows `maxSendDaysToEvent` of `NotificationTemplate/Get` (limit, label, hint, check before
+  saving). An older backend does not send the field, so the box then behaves as before. Backend: "Greeting SMS" in its tracker; deploy it first.
+- Checked in headless Chromium with a stubbed API at 1440px and 390px. Not checked: a real API, stage.
+
 ## Group name beside a customer tag (2026-12-28)
 - `tagWithGroup(title, groupTitle)` in `main.js` writes «شغل آقا: مهندس» wherever a tag is shown outside its group: SMS filter, customer
   balances (filter and rows), customer profile, tracking modal, family selector. Without `groupTitle` (old API) only the title is shown.

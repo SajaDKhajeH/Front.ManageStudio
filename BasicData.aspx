@@ -474,8 +474,9 @@
                             </div>
                         </div>
                         <div class="fv-row mb-7" id="div_DurationForSend">
-                            <label class="fs-6 fw-bold mb-2" id="d_lbl_DusrationForSend"></label>
-                            <input type="number" id="d_DurationForSend" maxlength="365" class="form-control form-control-solid" placeholder="مدت زمان" />
+                            <label class="fs-6 fw-bold mb-2" id="d_lbl_DusrationForSend" for="d_DurationForSend"></label>
+                            <input type="number" id="d_DurationForSend" min="0" step="1" inputmode="numeric" class="form-control form-control-solid" placeholder="مدت زمان" aria-describedby="d_DurationHint" />
+                            <div class="form-text" id="d_DurationHint" hidden="hidden"></div>
                         </div>
                         <div class="fv-row mb-15" id="div_DescForUser">
                             <label class="fs-6 fw-bold mb-2">توضیحات برای کاربر</label>
@@ -1127,13 +1128,15 @@
                 var defulatsms = $("#d_defaultsms").val();
                 var SendForWomen = $("#d_SendForWomen").prop("checked");
                 var SendForMen = $("#d_SendForMen").prop("checked");
-                let sendDaysToEvent = 0;
-                try {
-                    sendDaysToEvent = parseInt($("#d_DurationForSend").val());
-                } catch {
-                    sendDaysToEvent = 0;
+                const maxLeadDays = $("#d_DurationForSend").attr('max');
+                const durationText = String($("#d_DurationForSend").val() || '').trim();
+                // An emptied or non-numeric box reads as ''. Messages with a limit must say a number; the others fall back to 0.
+                if (typeId == NotificationTemplate && maxLeadDays && !(/^\d+$/.test(durationText) && Number(durationText) <= Number(maxLeadDays))) {
+                    toastr.warning('تعداد روز را بین ۰ تا ' + convertEnglishToPersianNumbers(maxLeadDays) + ' وارد کنید', 'چند روز زودتر');
+                    $("#d_DurationForSend").trigger('focus');
+                    return;
                 }
-
+                const sendDaysToEvent = parseInt(durationText, 10) || 0;
 
                 let route = '';
                 let method = 'POST';
@@ -1380,7 +1383,8 @@
             //$("#d_desc").val("");
             $("#model_basicDataHeader").text("ثبت اطلاعات پایه ");
             $("#d_defaultsms").val("");
-            $("#d_DurationForSend").val("");
+            $("#d_DurationForSend").val("").removeAttr('max');
+            $("#d_DurationHint").attr('hidden', 'hidden').text('');
             div_DurationForSend.classList.add('d-none');
             //div_DurationForSend.style.visibility = 'hidden';
             //div_DescForUser.style.visibility = 'hidden';
@@ -1520,11 +1524,19 @@
                     }
 
                     //نمایش مدت زمان ارسال پیام
+                    $("#d_DurationForSend").removeAttr('max');
+                    $("#d_DurationHint").attr('hidden', 'hidden').text('');
                     if (result.canSetSendDaysToEvent || result.canSetSendHoursToEvent) {
                         let title = '';
                         if (result.canSetSendDaysToEvent) {
                             $("#d_DurationForSend").val(result.sendDaysToEvent);
                             title = 'روز مانده به ' + result.title;
+                            if (result.maxSendDaysToEvent != null) {
+                                title = 'چند روز زودتر ارسال شود؟';
+                                $("#d_DurationForSend").attr('max', result.maxSendDaysToEvent);
+                                $("#d_DurationHint").text('از ۰ (همان روز) تا ' + convertEnglishToPersianNumbers(String(result.maxSendDaysToEvent))
+                                    + ' روز. اگر زودتر ارسال می‌شود، در متن ننویسید «امروز»؛ مثلاً بنویسید «… نزدیک است؛ برای رزرو نوبت با ما تماس بگیرید».').removeAttr('hidden');
+                            }
                         } else {
                             $("#d_DurationForSend").val(result.sendHoursToEvent);
                             if (result.sendBeforeEvent) {
