@@ -888,10 +888,10 @@ function renderFamilyTags(container, familyId) {
         items.forEach(function (item, i) {
             const span = document.createElement('span');
             span.className = 'family-tag';
-            span.textContent = item.tagTitle;
+            span.textContent = tagWithGroup(item.tagTitle, item.groupTitle);
             span.style.backgroundColor = item.groupColor;
             span.style.animationDelay = `${i * 0.05}s`;
-            span.title = item.tagTitle;
+            span.title = span.textContent;
             container.appendChild(span);
         });
     });

@@ -311,7 +311,7 @@
         list.forEach(function (item) {
             var id = item && (item.id != null ? item.id : item.tagId);
             var title = item && (item.title || item.tagTitle || item.name);
-            if (id != null && title) select.appendChild(new Option(String(title), String(id)));
+            if (id != null && title) select.appendChild(new Option(window.tagWithGroup(title, item.groupTitle), String(id)));
         });
         select.disabled = !config.supportedFilters.tag || select.options.length <= 1;
         if (!config.supportedFilters.tag) select.options[0].text = 'فیلتر تگ نیازمند اتصال API است';

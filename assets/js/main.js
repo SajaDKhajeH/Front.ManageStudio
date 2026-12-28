@@ -157,3 +157,9 @@ function formatTimeInput(input) {
   
     }
 }
+
+/* A customer tag as shown outside its group: «شغل آقا: مهندس». Two groups may hold the same tag title. */
+function tagWithGroup(title, groupTitle) {
+    title = String(title == null ? '' : title);
+    return groupTitle ? groupTitle + ': ' + title : title;
+}
