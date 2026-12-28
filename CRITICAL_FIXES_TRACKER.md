@@ -202,6 +202,11 @@ with the flag on and off. At 390px the page is 9px wider than the screen because
   (leftover of FE-HIGH-01), because the text can come from an anonymous website visitor; line breaks of the text show. Checked in
   headless Chromium with a script payload. No other page needed a change: «پیگیری‌های من» and `ManageTracking.aspx` already escape.
 
+## Products of a reopened group in the invoice dialog (2026-12-28)
+- `MasPage.Master` `toggleChildButtons`: closing a product group and opening it again left buttons that did nothing, so a customer could not
+  get past four invoice items. The page cached the button elements, and jQuery's `empty()` removes their click handlers. It now caches the
+  products and builds the buttons each time. Checked in headless Chromium with a stubbed API (old code stays at 4 items, new code passes).
+
 ## Amounts of the project edit page after an invoice change (2026-12-26)
 - `project-registration.js`: saving or deleting an invoice or payment reloaded only its own list, so «مانده بدهکاری» and the finance
   summary kept the old numbers. All of them now go through `refreshFinancialsAsync`. «مانده بدهکاری» also no longer depends on which
