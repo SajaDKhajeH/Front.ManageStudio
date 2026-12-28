@@ -1475,6 +1475,7 @@ function buildPayload(typeIds, familyId, code) {
             duration: t.duration ? Number(t.duration) : null,
             staffsActive: t.staffsActive,
             team: t.team,
+            removedTeamIds: t.removedTeamIds || [],
             ...(window.MahyaExecutionTeam?.payload(t)||{}),
             equipmentsActive: t.equipmentsActive,
             equipments: t.equipmentsActive ? t.equipments.map(m => ({
@@ -1696,7 +1697,8 @@ function setTeamFormData(time) {
                 fee: Number(feeInput.value || 0),
             };
         });
-    time.team = selectedMembers;
+    // Rows without a column (hidden or switched-off role) are sent back as they were loaded.
+    time.team = selectedMembers.concat(time.teamWithoutColumn || []);
 }
 
 function setAlbumFormData(time) {
@@ -1763,21 +1765,37 @@ function initTeamForm(cid) {
     });
 
     const time = projectTimes.find(t => t.clientId == cid);
+    time.teamWithoutColumn = [];
     for (var i = 0; i < time.team.length; i++) {
         const staff = time.team[i];
         const role = TeamRoleInfo.find(x => x.roleId == staff.role?.id)?.key;
-        if (!role || !cacheUsersByRole[role]) continue;
-        addTeamMember(staff.id, cid, role, staff.beneficiary.id, staff.fee);
+        if (!role || !document.getElementById(`team${capitalizeFirst(role)}_${cid}`)) {
+            time.teamWithoutColumn.push(staff);
+            continue;
+        }
+        addTeamMember(staff.id, cid, role, staff.beneficiary.id, staff.fee, staff.beneficiary.title);
     }
+    showTeamWithoutColumnNote(cid, time.teamWithoutColumn);
+}
 
+// The kept rows are named, so nobody thinks they were lost.
+function showTeamWithoutColumnNote(cid, rows) {
+    const wrapper = document.getElementById(`teamForm_${cid}`);
+    if (!wrapper || !rows.length) return;
+    const note = document.createElement('p');
+    note.className = 'team-kept-note';
+    note.textContent = 'این افراد در نقشی ثبت شده‌اند که ستون آن نمایش داده نمی‌شود و با ذخیره پروژه حفظ می‌شوند: '
+        + rows.map(x => x.beneficiary?.title).filter(Boolean).join('، ');
+    wrapper.append(note);
 }
 
 // اضافه کردن عضو تیم
-function addTeamMember(id, cid, role, memberId, fee = 0) {
+// storedTitle: name of a saved member. Someone who is no longer selectable (deactivated, role taken away) is still shown.
+function addTeamMember(id, cid, role, memberId, fee = 0, storedTitle = '') {
 
     const container = document.getElementById(`team${capitalizeFirst(role)}_${cid}`);
-    const member = (cacheUsersByRole[role] || []).find(m => m.id == memberId);
-
+    const selectable = (cacheUsersByRole[role] || []).find(m => m.id == memberId);
+    const member = selectable || (id ? { id: memberId, title: storedTitle || 'بدون نام' } : null);
 
     if (!member) return;
 
@@ -1795,6 +1813,7 @@ function addTeamMember(id, cid, role, memberId, fee = 0) {
     badge.className = 'team-member-badge';
     badge.setAttribute('data-member-id', memberId);
     badge.setAttribute('data-id', id);
+    if (!selectable) badge.classList.add('is-inactive');
     badge.innerHTML = `
         <div class="badge-top">
             <span class="badge-name" title="${escapeAttr(member.title)}">${escapeHtml(member.title)}</span>
@@ -1804,6 +1823,7 @@ function addTeamMember(id, cid, role, memberId, fee = 0) {
                 <i class="fas fa-times"></i>
             </button>
         </div>
+        ${selectable ? '' : '<small class="badge-inactive">غیرفعال در این نقش</small>'}
         <div class="badge-fee">
             <input type="number"
                    class="fee-input"
@@ -1832,6 +1852,10 @@ function removeTeamMember(timeId, role, memberId) {
     const badge = container.querySelector(`[data-member-id="${memberId}"]`);
 
     if (badge) {
+        // The server removes only the saved rows named here.
+        const savedId = Number(badge.dataset.id);
+        const time = getTime(timeId);
+        if (savedId && time) time.removedTeamIds = [...(time.removedTeamIds || []), savedId];
         badge.remove();
         updateTimeSummary();
     }
@@ -2910,6 +2934,7 @@ function fillProjectFields(d) {
                 fee: Number(b.fee) || 0,
                 desc: b.desc || ''
             })),
+            removedTeamIds: pt.removedTeamIds || [], // from a restored draft
             equipmentsActive: pt.equipmentsActive,
             equipments: (pt.equipments || []).map(m => ({
                 id: m.id,
