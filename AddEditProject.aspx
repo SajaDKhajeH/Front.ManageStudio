@@ -297,6 +297,7 @@
                                         <div class="col-md-4">
                                             <label class="form-label required">نوع خدمات</label>
                                             <select id="projectTypeSelect"
+                                                data-quick-add="projectType"
                                                 class="form-select"
                                                 multiple="multiple"
                                                 data-control="select2"

@@ -206,3 +206,11 @@ with the flag on and off. At 390px the page is 9px wider than the screen because
 - `project-registration.js`: saving or deleting an invoice or payment reloaded only its own list, so «مانده بدهکاری» and the finance
   summary kept the old numbers. All of them now go through `refreshFinancialsAsync`. «مانده بدهکاری» also no longer depends on which
   of the two parallel lists arrives first. Checked in headless Chromium with a stubbed API (old code fails, new code passes).
+
+## Quick-add («ثبت سریع») beside lists fed by Basic Data (2026-12-28)
+- `assets/js/studio-v3/quick-add-v1.js`: `<select data-quick-add="TYPE">` gets the button (types: `TYPES` in the file). Markup built later
+  needs `StudioQuickAdd.decorate(root)`. Every save raises `studio:quick-add` on `document`; a page that caches a list listens to it.
+  Entry forms only, never filters or reports. The button follows the Basic Data menu entry; the API refuses the write (403) on its own.
+- Left out on purpose: photo, film and album steps, project status, message texts (they need the full Basic Data form).
+- `AddEditProject.aspx`: the label «تعداد کلیپ» of the clip type list is now «نوع کلیپ».
+- Checked in headless Chromium with a stubbed API at 1440px and 390px. Not checked: a real API, stage.

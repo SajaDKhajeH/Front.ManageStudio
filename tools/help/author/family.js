@@ -1,5 +1,5 @@
 ﻿'use strict';
-const { p, ol, ul, tip, b, go } = require('./lib');
+const { p, ol, ul, tip, b, go, quickAdd } = require('./lib');
 module.exports = {
   key: 'family', file: 'Family.aspx', title: 'مدیریت مشتریان', category: 'شروع کار', order: 30,
   summary: 'فهرست خانواده‌های مشتری را جستجو و فیلتر کنید، خروجی اکسل بگیرید و به پروفایل و وضعیت مالی هر مشتری بروید.',
@@ -19,7 +19,7 @@ module.exports = {
     { t: 'fam-chips', sel: '#familyV2FilterChips', title: 'فیلترهای فعال', html: p('با «پاک‌کردن همه» برداشته می‌شوند.') }
   ],
   examples: [{ title: 'پیدا کردن مشتری با موبایل', html: p('مشتری فقط شمارهٔ خود را گفته است.'), values: [{ field: 'جستجو', value: '09123456789' }], result: 'خانوادهٔ دارای این شماره نمایش داده می‌شود.' }],
-  faq: [{ question: 'مشتری‌ای پیدا نشد؟', html: p('فیلترها را پاک کنید؛ شاید مشتری غیرفعال باشد.') }],
+  faq: [quickAdd('«نحوه آشنایی»، «بیمارستان» و «برچسب‌های مشتری»'), { question: 'مشتری‌ای پیدا نشد؟', html: p('فیلترها را پاک کنید؛ شاید مشتری غیرفعال باشد.') }],
   errors: [{ message: 'مشتری‌ای پیدا نشد', meaning: 'نتیجه‌ای برای فیلتر نیست.', fix: 'فیلترها را بردارید.' }],
   nextSteps: [{ text: 'پروفایل مشتری', linkPage: 'customerprofile' }, { text: 'وضعیت مالی مشتریان', linkPage: 'customerbalances' }]
 };
