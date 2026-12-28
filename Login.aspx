@@ -636,7 +636,7 @@
             location.href = 'PersonnelProfile.aspx#security';
             return;
         }
-        location.href = StudioLanding(role);
+        StudioLanding.afterSignIn(role, jwtToken, baseUrl, function (page) { location.href = page; });
     }
     function isStaffTeam(role) {
         return (role == 'Admin' || role == "Secretary");

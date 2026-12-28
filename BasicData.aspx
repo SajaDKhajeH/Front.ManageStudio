@@ -1629,7 +1629,11 @@
         });
         function fillInfo() {
             fillCmbCategories(function () {
-                loadTableDataBasicData();
+                // BasicData.aspx?type=65 opens the page on that list (links of GettingStarted.aspx).
+                const wanted = new URLSearchParams(location.search).get('type');
+                const filter = document.getElementById('filter_typeId');
+                if (wanted && Array.from(filter.options).some(o => o.value === wanted)) filter.value = wanted;
+                refreshData();
             });
 
         }
