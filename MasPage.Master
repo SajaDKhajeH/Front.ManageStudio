@@ -6813,6 +6813,7 @@
                 { id: 'other', title: 'سایر بخش‌ها', icon: 'fa-ellipsis-h' }
             ];
             const newAdminPages = [
+                { name: '<%= ResolveUrl("~/GettingStarted.aspx") %>', title: 'شروع کار با سامانه', icon: '<span class="menu-icon"><i class="fas fa-tasks"></i></span>' },
                 { name: 'ManageCheque.aspx', title: 'مدیریت چک‌ها', icon: '<span class="menu-icon"><i class="fas fa-money-check-alt"></i></span>' },
                 { name: 'ManageTracking.aspx', title: 'مدیریت پیگیری‌ها', icon: '<span class="menu-icon"><i class="fas fa-clipboard-list"></i></span>' },
                 { name: 'QueueSMS.aspx', title: 'صف پیامک', icon: '<span class="menu-icon"><i class="fas fa-hourglass-half"></i></span>' },
@@ -6852,7 +6853,7 @@
                 if (page === 'siterequests' || page === 'sitesettings') return 'website';
                 // No fabricated shortcuts or grants: only registered API menus enter this group.
                 if (['personnel','personnelperformance','commissionrules','commissioncalculation','commissionsettlements'].includes(page)) return 'personnel';
-                if (page === 'personnelprofile' || page === 'help') return 'overview';
+                if (page === 'personnelprofile' || page === 'help' || page === 'gettingstarted') return 'overview';
                 if (page === 'customerbalances') return 'finance';
                 if (page.indexOf('survey') === 0) return 'survey';
                 if (page.indexOf('loyalty') === 0) return 'loyalty';
