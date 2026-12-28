@@ -402,17 +402,16 @@
         Admin: 'M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6l-7-3Zm-3 9 2 2 4-4',
         Secretary: 'M4 5h16v15H4zM4 10h16M8 3v4M16 3v4',
         Photographer: 'M4 8h4l2-3h4l2 3h4v11H4zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z',
-        Design: 'M4 20l4-1L19 8l-3-3L5 16l-1 4Zm10-13 3 3',
+        Designer: 'M4 20l4-1L19 8l-3-3L5 16l-1 4Zm10-13 3 3',
         Editor: 'M3 6h13v12H3zM16 10l5-3v10l-5-3',
         other: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM5 21c0-4 2.6-6.5 7-6.5s7 2.5 7 6.5'
     };
     function roleIcon(name) {
-        const kind = /^Design/.test(name) ? 'Design' : String(name).replace('Supervisor', '');
         const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
         const path = document.createElementNS(svg.namespaceURI, 'path');
         const attributes = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.7', 'aria-hidden': 'true' };
         Object.keys(attributes).forEach(k => svg.setAttribute(k, attributes[k]));
-        path.setAttribute('d', roleIcons[kind] || roleIcons.other);
+        path.setAttribute('d', roleIcons[name] || roleIcons.other);
         svg.append(path);
         return svg;
     }

@@ -122,7 +122,7 @@ function trackingCallApi(method, payload) {
 function trackingUserMayTrack() {
     try {
         var login = JSON.parse(getLocalStorage("login") || "null");
-        return ["Admin", "Secretary", "Designer", "DesignSupervisor", "Editor", "EditorSupervisor"].indexOf(login && login.role) >= 0;
+        return ["Admin", "Secretary", "Designer", "Editor"].indexOf(login && login.role) >= 0;
     } catch (error) { return false; }
 }
 function trackingLoadLookupOptions() {

@@ -304,7 +304,6 @@
                     <span class="st-i st-i-plus" aria-hidden="true"></span> افزودن اطلاعات
                 </button>
             </div>
-            <div class="er-ui" style="margin-bottom:12px"><button type="button" class="er-btn primary" data-er-cap="canManageCatalog" data-er-legacy="roles" hidden>نقش‌های اجرایی و ارتباط با وضعیت پروژه</button></div>
             <div id="mbp-demo-switch" hidden="hidden"></div>
             <section id="mbp-toolbar" hidden="hidden" aria-label="تنظیمات نوبت‌دهی سایت"></section>
             <section class="bdv3-panel bdv3-filter-panel" aria-label="فیلتر اطلاعات پایه">
@@ -2705,5 +2704,4 @@
 </script>
 
     <script src="assets/js/studio-v3/basicdata-v3.js?v=<%Response.Write(Constants.Version); %>"></script>
-<script src="<%= ResolveUrl("~/assets/js/studio-v3/execution-workspace-v2.js") %>?v=<%=Constants.Version%>"></script>
 </asp:Content>

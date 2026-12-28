@@ -65,7 +65,6 @@ document.addEventListener('DOMContentLoaded', async function () {
     initializeShortcuts();
     initializeSelect2();
     await loadInitialDataAsync();
-    window.MahyaExecutionTeam?.bind({times:()=>projectTimes,types:()=>$('#projectTypeSelect').val()||[]});
 
     setupFamilySelector('project_family', projectId ? null : prefillFamilyId, function () { /* onFamilyChanged */ });
 
@@ -213,7 +212,6 @@ function addNewProjectTime() {
     prefillTime = '';
     prefillDuration = null;
     prefillScheduleLinked = false;
-    window.MahyaExecutionTeam?.initNew(time);
     projectTimes.push(time);
     renderProjectTime(time);
     updateTimeSummary();
@@ -319,19 +317,19 @@ function renderProjectTime(timeData, expanded = true) {
                 ${renderCollapsibleSection(cid, 'staffsActive', cid, 'team', 'تیم اجرایی', 'users', `
                     <div class="team-inline-form" id="teamForm_${cid}">
                         <div class="team-columns-wrapper">
-                            ${TeamRoleInfo.map(col => col.key).filter(role => Object.prototype.hasOwnProperty.call(cacheUsersByRole, role)).map(role => `
-                                <div class="team-role-column" data-et-key="legacy:${TeamRoleInfo.find(col=>col.key===role)?.roleId}">
+                            ${teamColumnsOf(timeData).map(role => `
+                                <div class="team-role-column">
                                     <div class="team-role-header">
                                         <i class="fas fa-${getRoleIcon(role)}"></i>
-                                        ${getRoleTitle(role)}
+                                        ${escapeHtml(getRoleTitle(role))}
                                     </div>
                                     <div class="team-members-container team-members-${cid}" id="team${role}_${cid}"></div>
-                                    <select class="form-select form-select-sm team-member-select" 
+                                    ${KeptRoleInfo.some(x => x.key === role) ? '<small class="badge-inactive">این نقش فعال نیست؛ افزودن فرد جدید ممکن نیست.</small>' : `<select class="form-select form-select-sm team-member-select" 
                                             data-role="${role}" 
                                             data-time-id="${cid}"
                                             disabled>
                                         <option value="">انتخاب کنید...</option>
-                                    </select>
+                                    </select>`}
                                 </div>
                             `).join('')}
                         </div>
@@ -500,7 +498,6 @@ function renderProjectTime(timeData, expanded = true) {
     initPhotoTagInput(timeData);
     initTeamForm(cid);
     setSwitchsState(timeData);
-    window.MahyaExecutionTeam?.refresh(timeData);
     applyTimeSectionVisibility(cid);
     renderVideos(cid);
     renderEquipments(cid);
@@ -756,15 +753,14 @@ function toggleSectionEnabled(cid, fieldName, timeId, sectionName, isEnabled) {
 
     updateTimeData(cid, fieldName, isEnabled)
     if (sectionName === 'photo') updatePhotoCodesToolbar(cid);
-    if (sectionName === 'team') { const t=getTime(cid); if(t) window.MahyaExecutionTeam?.refresh(t); }
 }
 
 function getRoleIcon(role) {
-    return TeamRoleInfo.find(x => x.key == role)?.icon || 'user';
+    return findTeamRole(role)?.icon || 'user';
 }
 
 function getRoleTitle(role) {
-    return TeamRoleInfo.find(x => x.key == role)?.title || role;
+    return findTeamRole(role)?.title || role;
 }
 
 function updateTimeSummary() {
@@ -1341,8 +1337,6 @@ function calculateTotals() {
 
 // ===== ذخیره پروژه =====
 function saveProject() {
-    const executionError=window.MahyaExecutionTeam?.validate(projectTimes);
-    if(executionError){showNotification('warning',executionError);return;}
     const errors = [];
     const familyInput = document.getElementById('project_familyDisplay');
     const familyId = $(familyInput).attr('data-id');
@@ -1475,7 +1469,7 @@ function buildPayload(typeIds, familyId, code) {
             duration: t.duration ? Number(t.duration) : null,
             staffsActive: t.staffsActive,
             team: t.team,
-            ...(window.MahyaExecutionTeam?.payload(t)||{}),
+            removedTeamIds: t.removedTeamIds || [],
             equipmentsActive: t.equipmentsActive,
             equipments: t.equipmentsActive ? t.equipments.map(m => ({
                 equipment: m.equipment, cost: Number(m.cost) || 0, desc: m.desc || ''
@@ -1687,8 +1681,8 @@ function setTeamFormData(time) {
             const container = badge.closest(`.team-members-${cid}`);
             const feeInput = badge.querySelector('.fee-input');
 
-            const roleTitle = TeamRoleInfo.find(x => x.key == feeInput.dataset.role)?.title;
-            const roleId = TeamRoleInfo.find(x => x.key == feeInput.dataset.role)?.roleId;
+            const roleTitle = findTeamRole(feeInput.dataset.role)?.title;
+            const roleId = findTeamRole(feeInput.dataset.role)?.roleId;
             return {
                 id: Number(badge.dataset.id),
                 role: { id: roleId, title: roleTitle },
@@ -1696,7 +1690,8 @@ function setTeamFormData(time) {
                 fee: Number(feeInput.value || 0),
             };
         });
-    time.team = selectedMembers;
+    // Rows without a column (hidden or switched-off role) are sent back as they were loaded.
+    time.team = selectedMembers.concat(time.teamWithoutColumn || []);
 }
 
 function setAlbumFormData(time) {
@@ -1763,21 +1758,37 @@ function initTeamForm(cid) {
     });
 
     const time = projectTimes.find(t => t.clientId == cid);
+    time.teamWithoutColumn = [];
     for (var i = 0; i < time.team.length; i++) {
         const staff = time.team[i];
-        const role = TeamRoleInfo.find(x => x.roleId == staff.role?.id)?.key;
-        if (!role || !cacheUsersByRole[role]) continue;
-        addTeamMember(staff.id, cid, role, staff.beneficiary.id, staff.fee);
+        const role = TeamRoleInfo.concat(KeptRoleInfo).find(x => x.roleId == staff.role?.id)?.key;
+        if (!role || !document.getElementById(`team${capitalizeFirst(role)}_${cid}`)) {
+            time.teamWithoutColumn.push(staff);
+            continue;
+        }
+        addTeamMember(staff.id, cid, role, staff.beneficiary.id, staff.fee, staff.beneficiary.title);
     }
+    showTeamWithoutColumnNote(cid, time.teamWithoutColumn);
+}
 
+// The kept rows are named, so nobody thinks they were lost.
+function showTeamWithoutColumnNote(cid, rows) {
+    const wrapper = document.getElementById(`teamForm_${cid}`);
+    if (!wrapper || !rows.length) return;
+    const note = document.createElement('p');
+    note.className = 'team-kept-note';
+    note.textContent = 'این افراد در نقشی ثبت شده‌اند که ستون آن نمایش داده نمی‌شود و با ذخیره پروژه حفظ می‌شوند: '
+        + rows.map(x => x.beneficiary?.title).filter(Boolean).join('، ');
+    wrapper.append(note);
 }
 
 // اضافه کردن عضو تیم
-function addTeamMember(id, cid, role, memberId, fee = 0) {
+// storedTitle: name of a saved member. Someone who is no longer selectable (deactivated, role taken away) is still shown.
+function addTeamMember(id, cid, role, memberId, fee = 0, storedTitle = '') {
 
     const container = document.getElementById(`team${capitalizeFirst(role)}_${cid}`);
-    const member = (cacheUsersByRole[role] || []).find(m => m.id == memberId);
-
+    const selectable = (cacheUsersByRole[role] || []).find(m => m.id == memberId);
+    const member = selectable || (id ? { id: memberId, title: storedTitle || 'بدون نام' } : null);
 
     if (!member) return;
 
@@ -1795,6 +1806,7 @@ function addTeamMember(id, cid, role, memberId, fee = 0) {
     badge.className = 'team-member-badge';
     badge.setAttribute('data-member-id', memberId);
     badge.setAttribute('data-id', id);
+    if (!selectable) badge.classList.add('is-inactive');
     badge.innerHTML = `
         <div class="badge-top">
             <span class="badge-name" title="${escapeAttr(member.title)}">${escapeHtml(member.title)}</span>
@@ -1804,6 +1816,7 @@ function addTeamMember(id, cid, role, memberId, fee = 0) {
                 <i class="fas fa-times"></i>
             </button>
         </div>
+        ${selectable ? '' : '<small class="badge-inactive">غیرفعال در این نقش</small>'}
         <div class="badge-fee">
             <input type="number"
                    class="fee-input"
@@ -1832,6 +1845,10 @@ function removeTeamMember(timeId, role, memberId) {
     const badge = container.querySelector(`[data-member-id="${memberId}"]`);
 
     if (badge) {
+        // The server removes only the saved rows named here.
+        const savedId = Number(badge.dataset.id);
+        const time = getTime(timeId);
+        if (savedId && time) time.removedTeamIds = [...(time.removedTeamIds || []), savedId];
         badge.remove();
         updateTimeSummary();
     }
@@ -2233,25 +2250,19 @@ async function loadInitialDataAsync() {
     await ajaxGet('/BasicData/ProjectEquipments', function (equipments) { cacheEquipments = equipments || []; });
     await ajaxGet('/BasicData/ClipTypes', function (clipTypes) { cacheClipTypes = clipTypes || []; });
 
-    let rolesInfo = [];
+    // The team columns are the roles the API marks as such: the public ones and those activated for this studio.
     await ajaxGet('/Role/GetAllRoles', function (roles) {
-        for (var i = 0; i < roles.length; i++) {
-            const role = roles[i];
-            rolesInfo.push({
-                roleId: role.id,
-                key: role.name,
-                title: role.title,
-                icon: TEAM_FRONT_INFO.find(x => x.key == role.name)?.icon,
-                endpoint: TEAM_FRONT_INFO.find(x => x.key == role.name)?.endpoint
-            });
-        }
+        TeamRoleInfo = (roles || []).filter(role => role.isTeamColumn).map(role => ({
+            roleId: role.id,
+            key: role.name,
+            title: role.title,
+            icon: TEAM_ROLE_ICONS[role.name] || 'clipboard',
+            endpoint: '/User/GetByRole?' + new URLSearchParams({ role: role.name })
+        }));
     });
-
-    TeamRoleInfo = rolesInfo.filter(col => col.endpoint);
     // Presentation preference only. Unknown/deleted IDs never remove an available role.
     try {
         const formDefaults = await getFormDefaultsAsync();
-        window.MahyaExecutionTeam?.configure(formDefaults);
         scheduleLockSetting = formDefaults && typeof formDefaults.lockScheduleLinkedTimeFields === 'boolean'
             ? formDefaults.lockScheduleLinkedTimeFields : null;
         const visible = (formDefaults && formDefaults.visibleTimeSections) || {};
@@ -2286,32 +2297,25 @@ async function loadInitialDataAsync() {
     }
 }
 let TeamRoleInfo = [];
-let TEAM_FRONT_INFO = [
-    { key: 'Photographer', title: 'عکاس', icon: 'camera', endpoint: '/User/GetAllPhotographers' },
-    { key: 'Videographer', title: 'فیلمبردار', icon: 'video', endpoint: '/User/GetAllVideographers' },
-    // { key: 'Editor', title: 'تدوینگر', icon: 'film', endpoint: '/User/GetAllEditors' },
-    // { key: 'Designer', title: 'طراح', icon: 'palette', endpoint: '/User/GetAllDesigners' },
-    { key: 'Secretary', title: 'منشی', icon: 'clipboard', endpoint: '/User/GetAllSecretaries' },
-    { key: 'Helishot', title: 'هلی شات - fpv', icon: 'clipboard', endpoint: '/User/GetAllHelishots' },
-    { key: 'Crane', title: 'کرین', icon: 'clipboard', endpoint: '/User/GetAllCranes' },
-];
+// Roles that are switched off for the studio but still have rows on a loaded time: shown there, without a picker.
+const KeptRoleInfo = [];
 
+function findTeamRole(key) {
+    return TeamRoleInfo.concat(KeptRoleInfo).find(x => x.key == key);
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+function teamColumnsOf(time) {
+    const open = TeamRoleInfo.filter(col => Object.prototype.hasOwnProperty.call(cacheUsersByRole, col.key));
+    const kept = [];
+    (time.team || []).forEach(({ role }) => {
+        if (!role?.id || TeamRoleInfo.some(x => x.roleId == role.id) || kept.some(x => x.roleId == role.id)) return;
+        let info = KeptRoleInfo.find(x => x.roleId == role.id);
+        if (!info) KeptRoleInfo.push(info = { roleId: role.id, key: `Kept${Number(role.id)}`, title: role.title || 'نقش غیرفعال', icon: 'user' });
+        kept.push(info);
+    });
+    return open.concat(kept).map(col => col.key);
+}
+const TEAM_ROLE_ICONS = { Photographer: 'camera', Videographer: 'video' };
 
 function getTodayShamsi() {
     try {
@@ -2383,7 +2387,6 @@ async function loadScheduleInfoForPrefillProjectTimeAsync(scheduleId) {
     await ajaxGet(route, function (items) {
         if (items && items.length === 1) {
             const schedule = items[0];
-            window.MahyaExecutionTeam?.setPrefill(schedule);
             prefillDate = schedule.date;
             prefillTime = schedule.shortTime;
             prefillDuration = Number(schedule.duration) || null;
@@ -2910,6 +2913,7 @@ function fillProjectFields(d) {
                 fee: Number(b.fee) || 0,
                 desc: b.desc || ''
             })),
+            removedTeamIds: pt.removedTeamIds || [], // from a restored draft
             equipmentsActive: pt.equipmentsActive,
             equipments: (pt.equipments || []).map(m => ({
                 id: m.id,
@@ -2948,7 +2952,6 @@ function fillProjectFields(d) {
             }))
         };
 
-        window.MahyaExecutionTeam?.hydrate(time,pt);
         projectTimes.push(time);
         // Existing project times start collapsed; newly added times stay open.
         renderProjectTime(time, !pt.id);
@@ -3137,12 +3140,12 @@ let stepColors = [];
 let currentStepId = 0; // Legacy fallback only
 const currentStepByType = Object.create(null);
 
-let executionTransitionBusy = false;
+let statusChangeBusy = false;
 async function changeProjectStatus(statusId, number, isClicked) {
     if (isClicked) {
-        if (executionTransitionBusy) return;
+        if (statusChangeBusy) return;
         if(window.ProjectDraft?.hasUnsavedChanges?.() && !confirm('تغییرات ذخیره نشده دارید. ابتدا پروژه را ذخیره کنید یا با حفظ پیش‌نویس به تغییر وضعیت ادامه دهید. ادامه؟'))return;
-        executionTransitionBusy=true;
+        statusChangeBusy=true;
         let changeProjectStatusCommand =
         {
             id: projectId,
@@ -3150,15 +3153,9 @@ async function changeProjectStatus(statusId, number, isClicked) {
         };
 
         let route = '/Project/ChangeStatus';
-        try {
-            if(!window.MahyaExecutionCommon)throw Error('سرویس تأیید مسئولیت در دسترس نیست.');
-            const command=await window.MahyaExecutionCommon.prepareTransition(changeProjectStatusCommand);
-            if(!command){executionTransitionBusy=false;return;}
-            changeProjectStatusCommand=command;
-        }catch(e){window.MahyaExecutionCommon?.showError(e);executionTransitionBusy=false;return;}
         showProgress();
         ajaxAuthCall('PATCH', route, changeProjectStatusCommand, function (res) {
-            executionTransitionBusy=false;
+            statusChangeBusy=false;
             hideProgress();
             if (!res.success) {
                 ShowError(res.message);
@@ -3170,7 +3167,7 @@ async function changeProjectStatus(statusId, number, isClicked) {
                 window.ProjectDraft?.allowLeave();
                 window.location.reload();
             }, 59);
-        },function(){executionTransitionBusy=false;hideProgress();}).catch(function(){executionTransitionBusy=false;hideProgress();});
+        },function(){statusChangeBusy=false;hideProgress();}).catch(function(){statusChangeBusy=false;hideProgress();});
     } else {
         showChangeProjectStatus(number);
     }
