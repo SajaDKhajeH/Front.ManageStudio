@@ -212,6 +212,8 @@
       cancel.addEventListener('click', function () { dialog.close(); });
       // Escape while saving would hide a save that still goes through.
       dialog.addEventListener('cancel', function (e) { if (busy) e.preventDefault(); });
+      // Pages close their own layer on Escape or on an outside click: these belong to this window alone.
+      ['keydown', 'mousedown', 'click'].forEach(function (name) { dialog.addEventListener(name, function (e) { e.stopPropagation(); }); });
       dialog.addEventListener('close', function () { current = null; dialog.remove(); resolve(result); });
       form.addEventListener('submit', function (e) {
         e.preventDefault();

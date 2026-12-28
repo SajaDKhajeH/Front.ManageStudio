@@ -282,6 +282,8 @@ html[data-theme] #kt_post .bg-light-warning:where(.badge) { background: var(--st
 /* ============ quick-add («ثبت سریع», quick-add-v1.js) ============ */
 /* The button sits on the label's row, at the far end, so no form has to change its layout. */
 html[data-theme] .st-quick-host { position: relative; }
+html[data-theme] .st-quick-host[class*="col-"] > .st-quick-open { inset-inline-end: calc(var(--bs-gutter-x, 0px) * .5); }
+html[data-theme] .tracking-failure-reason.st-quick-host > .st-quick-open { inset-block-start: 8px; inset-inline-end: 12px; }
 html[data-theme] .st-quick-host > select:disabled ~ .st-quick-open { display: none; }
 html[data-theme] td.st-quick-host > .st-quick-open, html[data-theme] .sf-family-section-head > .st-quick-open { position: relative; inset: auto; }
 html[data-theme] .sf-family-section-head > .st-quick-open { margin-inline-start: auto; }

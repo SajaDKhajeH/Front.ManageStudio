@@ -1,5 +1,5 @@
 ﻿'use strict';
-const { p, ol, ul, tip, b, go } = require('./lib');
+const { p, ol, ul, tip, b, go, quickAdd } = require('./lib');
 module.exports = {
   key: 'products', file: 'Products.aspx', title: 'مدیریت کالاها', category: 'مالی و پرداخت', order: 50,
   summary: 'کالاها و خدمات قابل فروش (اقلام فاکتور) را با قیمت خرید، قیمت فروش و موجودی تعریف کنید و قیمت گروهی را درصدی یا مبلغی تغییر دهید.',
@@ -14,7 +14,7 @@ module.exports = {
     { t: 'prd-group-filter', sel: '#filter_productgroup', title: 'گروه کالا', html: p('فیلتر بر اساس گروه.') },
   ],
   examples: [{ title: 'افزودن قاب عکس', html: p('قاب ۳۰×۴۰ برای فروش.'), values: [{ field: 'گروه کالا', value: 'قاب' }, { field: 'عنوان', value: 'قاب ۳۰×۴۰ چوب' }, { field: 'قیمت خرید', value: '800,000' }, { field: 'قیمت فروش', value: '1,500,000' }, { field: 'کنترل موجودی', value: 'روشن، موجودی ۱۰' }], result: 'کالا در فاکتورها قابل انتخاب است.' }],
-  faq: [{ question: 'چرا کالا در فاکتور نیست؟', html: p('احتمالاً غیرفعال است.') }],
+  faq: [quickAdd('گروه کالا'), { question: 'چرا کالا در فاکتور نیست؟', html: p('احتمالاً غیرفعال است.') }],
   errors: [{ message: 'خطا در ذخیره', meaning: 'اطلاعات اجباری ناقص است.', fix: 'گروه و عنوان را پر کنید.' }],
   nextSteps: [{ text: 'ثبت پروژه و فاکتور', linkPage: 'addeditproject' }]
 };
