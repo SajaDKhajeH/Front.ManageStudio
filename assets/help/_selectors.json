@@ -130,6 +130,12 @@
   "fol-search",
   "fol-type"
  ],
+ "gettingstarted": [
+  "gs-essential",
+  "gs-optional",
+  "gs-progress",
+  "gs-skip"
+ ],
  "help": [
   "hc-grid",
   "hc-search"
