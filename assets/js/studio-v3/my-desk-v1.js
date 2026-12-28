@@ -118,7 +118,7 @@
             data.times.filter(function (x) { return x.date === day.date; }).forEach(function (x) {
                 items.append(entry('time', x.roles.join('، '), x.start, x.end, [
                     line('md-family', x.familyTitle),
-                    line('md-sub', [x.projectTitle, x.projectTypes].filter(Boolean).filter(function (v, i, all) { return all.indexOf(v) === i; }).join(' · ')),
+                    line('md-sub', x.projectTypes),
                     line('md-place', place(x))
                 ]));
             });
@@ -159,26 +159,7 @@
         return el('span', 'md-due', text);
     }
 
-    function phone(number) {
-        var link = el('a', 'md-phone', number);
-        link.href = 'tel:' + ui.digits(number).replace(/[^0-9+]/g, '');
-        link.dir = 'ltr';
-        return link;
-    }
-
-    function drawDetail(box, row, data) {
-        var phones = el('div', 'md-phones');
-        phones.append(el('span', 'md-label', 'شمارهٔ تماس'));
-        if (data.phones.length) data.phones.forEach(function (number) { phones.append(phone(number)); });
-        else phones.append(el('span', '', 'ثبت نشده'));
-
-        var history = el('ol', 'md-history');
-        data.entries.forEach(function (x) {
-            var item = el('li');
-            item.append(el('span', 'md-history-head', [fa(x.date), fa(x.time), x.byTitle].filter(Boolean).join(' · ')), el('p', '', x.description));
-            history.append(item);
-        });
-
+    function drawForm(box, row) {
         var form = el('form', 'md-form');
         form.noValidate = true;
         var label = el('label', 'md-label', 'نتیجهٔ پیگیری');
@@ -186,7 +167,7 @@
         note.id = 'mdNote' + row.trackId;
         note.maxLength = 500;
         note.rows = 3;
-        note.placeholder = 'مثلاً: تماس گرفتم، زمان جلسه تأیید شد.';
+        note.placeholder = 'مثلاً: لوکیشن را دیدم، مناسب است.';
         label.htmlFor = note.id;
         var error = ui.message();
         var submit = el('button', 'md-btn md-primary', 'انجام شد');
@@ -202,7 +183,7 @@
             }
             submit.disabled = true;
             error.textContent = '';
-            call('POST', '/MyDesk/CompleteFollowup', { trackId: row.trackId, detailId: data.detailId, description: note.value.trim() })
+            call('POST', '/MyDesk/CompleteFollowup', { trackId: row.trackId, detailId: row.detailId, description: note.value.trim() })
                 .then(function (result) {
                     submit.disabled = false;
                     if (!result.success) {
@@ -213,7 +194,7 @@
                     loadFollow();
                 });
         });
-        box.replaceChildren(phones, el('span', 'md-label', 'سابقهٔ پرونده'), history, form);
+        box.replaceChildren(form);
     }
 
     function followCard(row) {
@@ -225,26 +206,19 @@
         var detail = el('div', 'md-detail');
         detail.id = 'mdDetail' + row.trackId;
         detail.hidden = true;
-        var open = el('button', 'md-btn', 'مشاهده و ثبت نتیجه');
+        var open = el('button', 'md-btn', 'ثبت نتیجه');
         open.type = 'button';
         open.setAttribute('aria-expanded', 'false');
         open.setAttribute('aria-controls', detail.id);
 
-        function load() {
-            wait(detail, 'در حال دریافت…');
-            call('GET', '/MyDesk/Followup?' + new URLSearchParams({ trackId: row.trackId })).then(function (result) {
-                if (result.success && result.data) drawDetail(detail, row, result.data);
-                else retry(detail, result.message, load);
-            });
-        }
         open.addEventListener('click', function () {
             var show = detail.hidden;
             detail.hidden = !show;
             open.setAttribute('aria-expanded', String(show));
-            open.textContent = show ? 'بستن' : 'مشاهده و ثبت نتیجه';
-            if (show && !detail.children.length) load();
+            open.textContent = show ? 'بستن' : 'ثبت نتیجه';
+            if (show && !detail.children.length) drawForm(detail, row);
         });
-        card.append(head, el('p', 'md-case-text', row.description || ''), open, detail);
+        card.append(head, open, detail);
         return card;
     }
 
