@@ -8,6 +8,7 @@
   "project-log",
   "project-logs",
   "project-payment",
+  "project-photos",
   "project-save",
   "project-status",
   "project-times",
@@ -69,6 +70,7 @@
   "cu-finance",
   "cu-logout",
   "cu-pay",
+  "cu-photos",
   "cu-projects"
  ],
  "customerprofile": [

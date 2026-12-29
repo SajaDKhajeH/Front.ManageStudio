@@ -1,6 +1,7 @@
 /*
  * Customer panel (Panels/Customer/CustomerPanel.aspx): appointments, projects, finance and, when the studio has shared photos,
- * the photo review. Data: GET /CustomerPanel/Overview; photos: GET /Project/GetCustomerProjects.
+ * the photo review. Data: GET /CustomerPanel/Overview and /CustomerPanel/Photos. A photo has no public address: it is fetched
+ * with the customer's token (/CustomerPanel/Photo) and shown from memory.
  * Every text from the API is written with textContent.
  */
 (function () {
@@ -24,7 +25,7 @@
 
     var api = String(window.customerApiBaseUrl || '').replace(/\/$/, '');
     var demoQuery = new URLSearchParams(window.location.search).get('demo');
-    var state = { token: null, currency: 'تومان', galleries: [], selectedProjectId: null, decisions: Object.create(null), toastTimer: null, request: 0, demo: demoQuery === '1' };
+    var state = { token: null, currency: 'تومان', projects: [], galleries: [], selectedProjectId: null, decisions: Object.create(null), openPhotoId: null, sending: false, toastTimer: null, request: 0, demo: demoQuery === '1' };
     var byId = function (id) { return document.getElementById(id); };
 
     // ---- helpers ----
@@ -239,97 +240,215 @@
 
     // ---- photos ----
 
-    function safeUrl(value) {
-        try { var url = new URL(value, window.location.origin); return (url.protocol === 'https:' || url.protocol === 'http:') ? url.href : ''; }
-        catch (_) { return ''; }
+    var DECISION_CHIPS = {
+        approved: { text: 'تأیید شده', tone: 'success' },
+        changes: { text: 'درخواست اصلاح', tone: 'warning' },
+        none: { text: 'منتظر نظر شما', tone: 'neutral' }
+    };
+    var images = Object.create(null); // «id:version:size» → promise of an object URL ('' when the photo cannot be shown)
+    var imageQueue = [], imagesRunning = 0;
+
+    function nextImage() {
+        while (imagesRunning < 6 && imageQueue.length) {
+            imagesRunning++;
+            imageQueue.shift()().finally(function () { imagesRunning--; nextImage(); });
+        }
     }
+    function photoUrl(photo, full) {
+        if (photo.url) return Promise.resolve(photo.url); // sample data only
+        var key = photo.id + ':' + photo.version + (full ? ':full' : ':thumb');
+        if (images[key]) return images[key];
+        images[key] = new Promise(function (resolve) {
+            var job = function () {
+                return window.fetch(api + '/CustomerPanel/Photo?' + new URLSearchParams({ id: photo.id, full: String(!!full) }),
+                    { headers: { Authorization: 'Bearer ' + state.token }, credentials: 'omit' })
+                    .then(function (response) {
+                        if (response.status === 401) goToLogin();
+                        return response.ok && /^image\//.test(response.headers.get('Content-Type') || '') ? response.blob() : null;
+                    })
+                    .catch(function () { return null; })
+                    .then(function (blob) {
+                        if (!blob) delete images[key]; // the next look tries again
+                        resolve(blob ? URL.createObjectURL(blob) : '');
+                    });
+            };
+            if (full) imageQueue.unshift(job); else imageQueue.push(job);
+            nextImage();
+        });
+        return images[key];
+    }
+    function showPhoto(host, photo, full) {
+        host.classList.add('is-loading');
+        return photoUrl(photo, full).then(function (url) {
+            host.classList.remove('is-loading');
+            host.classList.toggle('cp-image-unavailable', !url);
+            if (!url) return;
+            var image = document.createElement('img'); image.src = url; image.alt = 'عکس با کد ' + photo.code; image.draggable = false;
+            host.prepend(image);
+        });
+    }
+    var lazyPhotos = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            lazyPhotos.unobserve(entry.target);
+            var photo = findPhoto(Number(entry.target.dataset.openPhoto));
+            if (photo) showPhoto(entry.target, photo, false);
+        });
+    }, { rootMargin: '300px' });
+
     function selectedGallery() {
-        return state.galleries.find(function (project) { return project.id === state.selectedProjectId; });
+        return state.galleries.find(function (gallery) { return gallery.id === state.selectedProjectId; });
     }
-    function updateDecisionCount() {
-        var count = Object.keys(state.decisions).length;
-        byId('selectedCount').textContent = formatNumber(count) + ' عکس برای بازبینی';
-        byId('feedbackBar').hidden = count === 0;
+    function galleryPhotos() { var gallery = selectedGallery(); return gallery ? gallery.photos : []; }
+    function findPhoto(id) { return galleryPhotos().find(function (photo) { return photo.id === id; }); }
+    /** What the customer says now: the choice that is not sent yet, otherwise the one the studio already has. */
+    function answerOf(photo) {
+        var draft = state.decisions[photo.id];
+        return draft ? { decision: draft.approved ? 'approved' : 'changes', note: draft.note, unsent: true } : { decision: photo.decision, note: photo.note, unsent: false };
     }
-    function setDecision(photoId, decision) {
-        if (decision) state.decisions[photoId] = decision; else delete state.decisions[photoId];
-        renderPhotos();
+    function setDecision(photo, approved, note) {
+        var same = approved ? photo.decision === 'approved' : photo.decision === 'changes' && note === (photo.note || '');
+        if (approved === null || same) delete state.decisions[photo.id];
+        else state.decisions[photo.id] = { approved: approved, note: note || '', version: photo.version };
+        updateCard(photo);
+        updateFeedbackBar();
     }
-    function decisionButton(photo, value, text) {
-        var current = state.decisions[photo.id] === value;
-        var button = make('button', 'cp-photo-action ' + value, text); button.type = 'button';
-        button.setAttribute('aria-pressed', String(current));
-        button.addEventListener('click', function () { setDecision(photo.id, current ? null : value); });
-        return button;
-    }
+
     function photoCard(photo) {
-        var card = make('article', 'cp-photo-card');
-        var media = make('div', 'cp-photo-image');
-        var code = photo.codes || photo.title || 'بدون کد';
-        var url = state.demo && /^data:image\/svg\+xml;charset=utf-8,/.test(photo.url || '') ? photo.url : safeUrl(photo.url);
-        if (url) {
-            var image = document.createElement('img'); image.src = url; image.alt = 'عکس با کد ' + code; image.loading = 'lazy';
-            image.addEventListener('error', function () { image.remove(); media.classList.add('cp-image-unavailable'); });
-            media.appendChild(image);
-        } else media.classList.add('cp-image-unavailable');
-        media.appendChild(make('span', 'cp-photo-code', code));
-        var current = state.decisions[photo.id];
-        var status = current ? (current === 'approve' ? 'برای ثبت تأیید انتخاب شده' : 'برای درخواست اصلاح انتخاب شده')
-            : photo.hasFeedback ? (photo.isApproved ? 'نظر قبلی شما: مورد تأیید' : 'نظر قبلی شما: نیازمند اصلاح')
-            : 'نظرتان را درباره این عکس انتخاب کنید.';
-        var body = make('div', 'cp-photo-body');
-        body.appendChild(make('div', 'cp-photo-title', status));
-        var actions = make('div', 'cp-photo-actions');
-        actions.append(decisionButton(photo, 'approve', 'مورد تأیید است'), decisionButton(photo, 'revise', 'درخواست اصلاح'));
-        body.appendChild(actions);
-        card.append(media, body);
+        var card = make('article', 'cp-photo-card'); card.dataset.photoCard = photo.id;
+        var media = make('button', 'cp-photo-image'); media.type = 'button'; media.dataset.openPhoto = photo.id;
+        media.setAttribute('aria-label', 'بزرگ‌نمایی عکس با کد ' + photo.code);
+        media.appendChild(make('span', 'cp-photo-code', photo.code));
+        lazyPhotos.observe(media);
+        card.append(media, make('div', 'cp-photo-body'));
+        fillCard(card, photo);
         return card;
     }
+    function fillCard(card, photo) {
+        var answer = answerOf(photo), info = DECISION_CHIPS[answer.decision] || DECISION_CHIPS.none;
+        var status = make('div', 'cp-photo-title');
+        status.appendChild(chip(info.text, info.tone));
+        if (answer.unsent) status.appendChild(make('small', '', 'هنوز ثبت نشده'));
+        if (answer.decision === 'changes' && answer.note) status.appendChild(make('p', '', answer.note));
+        var actions = make('div', 'cp-photo-actions');
+        [['approve', 'تأیید', 'approved'], ['revise', 'اصلاح', 'changes']].forEach(function (x) {
+            var button = make('button', 'cp-photo-action ' + x[0], x[1]); button.type = 'button';
+            button.dataset[x[0]] = photo.id;
+            button.setAttribute('aria-pressed', String(answer.decision === x[2]));
+            button.setAttribute('aria-label', (x[0] === 'approve' ? 'تأیید عکس ' : 'درخواست اصلاح برای عکس ') + photo.code);
+            actions.appendChild(button);
+        });
+        card.querySelector('.cp-photo-body').replaceChildren(status, actions);
+    }
+    function updateCard(photo) {
+        var card = byId('photoGrid').querySelector('[data-photo-card="' + Number(photo.id) + '"]');
+        if (!card) return;
+        var focused = card.contains(document.activeElement) && document.activeElement.className;
+        fillCard(card, photo);
+        if (focused) { var again = card.getElementsByClassName(focused)[0]; if (again) again.focus(); } // the button was drawn again
+    }
+    function updateFeedbackBar() {
+        var count = Object.keys(state.decisions).length;
+        byId('selectedCount').textContent = 'نظر شما دربارهٔ ' + formatNumber(count) + ' عکس هنوز ثبت نشده است';
+        byId('feedbackBar').hidden = count === 0;
+        var photos = galleryPhotos();
+        var tally = function (key) { return photos.filter(function (photo) { return answerOf(photo).decision === key; }).length; };
+        byId('galleryCount').textContent = join('، ', [formatNumber(photos.length) + ' عکس', tally('approved') && formatNumber(tally('approved')) + ' تأییدشده',
+            tally('changes') && formatNumber(tally('changes')) + ' درخواست اصلاح']);
+        byId('approveRest').hidden = !tally('none');
+        byId('approveRest').textContent = 'تأیید ' + formatNumber(tally('none')) + ' عکس باقی‌مانده';
+    }
     function renderPhotos() {
-        var project = selectedGallery();
-        byId('gallerySection').hidden = byId('galleryTab').hidden = !project;
-        if (!project) return;
-        var photos = project.pictures;
-        byId('gallerySubtitle').textContent = project.title || '';
-        byId('galleryCount').textContent = formatNumber(photos.length) + ' عکس';
-        var feedback = photos.filter(function (p) { return p.hasFeedback; }).length;
-        byId('feedbackCount').textContent = feedback ? formatNumber(feedback) + ' بازخورد ثبت‌شده' : '';
-        byId('photoGrid').replaceChildren.apply(byId('photoGrid'), photos.map(photoCard));
-        updateDecisionCount();
+        var gallery = selectedGallery();
+        byId('galleryReview').hidden = !gallery;
+        if (!gallery) return;
+        byId('gallerySubtitle').textContent = gallery.title;
+        byId('photoGrid').replaceChildren.apply(byId('photoGrid'), gallery.photos.map(photoCard));
+        updateFeedbackBar();
     }
+    /** Keeps the answers that are not sent yet, except for photos the studio replaced or removed meanwhile. */
     function applyGalleries(projects) {
-        state.decisions = Object.create(null);
-        state.galleries = array(projects).map(function (project) {
-            return { id: Number(project.id), title: project.title || '', pictures: array(project.pictures) };
-        }).filter(function (project) { return project.pictures.length; });
-        if (!selectedGallery()) state.selectedProjectId = state.galleries.length ? state.galleries[0].id : null;
+        state.galleries = array(projects).map(function (item) {
+            var project = state.projects.find(function (x) { return Number(x.id) === Number(item.projectId); });
+            return { id: Number(item.projectId), title: project && project.title || '', photos: array(item.photos) };
+        }).filter(function (gallery) { return gallery.photos.length; });
+        if (!selectedGallery()) { state.selectedProjectId = state.galleries.length ? state.galleries[0].id : null; state.decisions = Object.create(null); }
+        Object.keys(state.decisions).forEach(function (id) {
+            var photo = findPhoto(Number(id));
+            if (!photo || photo.version !== state.decisions[id].version) delete state.decisions[id];
+        });
         renderPhotos();
     }
+    function hasUnsent() { return Object.keys(state.decisions).length > 0; }
     function openGallery(projectId) {
-        if (projectId !== state.selectedProjectId) { state.selectedProjectId = projectId; state.decisions = Object.create(null); }
-        renderPhotos();
+        if (projectId !== state.selectedProjectId) {
+            if (hasUnsent()) { showToast('اول نظرتان دربارهٔ عکس‌های این پروژه را ثبت کنید.', 'error'); byId('feedbackBar').scrollIntoView({ block: 'center' }); return; }
+            state.selectedProjectId = projectId;
+            renderPhotos();
+        }
         byId('gallerySection').scrollIntoView({ block: 'start' });
     }
     function submitFeedback() {
-        var project = selectedGallery();
-        if (!project) return;
-        var approved = [], rejected = [];
-        Object.keys(state.decisions).forEach(function (id) {
-            if (state.decisions[id] === 'approve') approved.push(Number(id));
-            else rejected.push({ id: Number(id), reason: 'لطفاً برای این عکس اصلاح انجام شود.' });
+        if (state.sending || !hasUnsent()) return;
+        var items = Object.keys(state.decisions).map(function (id) {
+            var draft = state.decisions[id];
+            return { id: Number(id), approved: draft.approved, note: draft.approved ? '' : draft.note, version: draft.version };
         });
-        if (!approved.length && !rejected.length) return;
-        if (state.demo) { state.decisions = Object.create(null); renderPhotos(); showToast('حالت پیش‌نمایش: بازخورد نمونه ثبت یا به سرور ارسال نمی‌شود.'); return; }
-        var button = byId('submitFeedback'); button.disabled = true; button.textContent = 'در حال ثبت…';
-        apiRequest('/Project/SaveCustomerReactions', { method: 'POST', body: { projectId: project.id, approved: approved, rejected: rejected, overallNote: '' } })
-            .then(function () { showToast('بازخورد شما برای آتلیه ثبت شد.'); return loadGalleries(state.request); })
-            .catch(function (error) { showToast(error.message, 'error'); })
-            .finally(function () { button.disabled = false; button.textContent = 'ثبت بازخورد'; });
+        if (state.demo) { state.decisions = Object.create(null); renderPhotos(); showToast('حالت پیش‌نمایش: نظر نمونه ثبت یا به سرور ارسال نمی‌شود.'); return; }
+        var button = byId('submitFeedback'); state.sending = button.disabled = true; button.textContent = 'در حال ثبت…';
+        apiRequest('/CustomerPanel/PhotoDecisions', { method: 'POST', body: { projectId: state.selectedProjectId, items: items } })
+            .then(function () { state.decisions = Object.create(null); showToast('نظر شما برای آتلیه ثبت شد.'); }, function (error) { showToast(error.message, 'error'); })
+            .then(function () { return loadGalleries(state.request); }) // after a refusal too: the studio may have replaced photos
+            .catch(function () { updateFeedbackBar(); })
+            .finally(function () { state.sending = button.disabled = false; button.textContent = 'ثبت نظر'; });
     }
     function loadGalleries(requestId) {
-        return apiRequest('/Project/GetCustomerProjects').then(function (data) {
-            if (requestId === state.request) applyGalleries(data && data.projects);
+        return apiRequest('/CustomerPanel/Photos').then(function (projects) {
+            if (requestId === state.request) applyGalleries(projects);
         });
+    }
+
+    // ---- large view ----
+
+    var viewer = byId('photoViewer');
+    function openPhoto(id, writeNote) {
+        var photos = galleryPhotos(), index = photos.findIndex(function (photo) { return photo.id === id; }), photo = photos[index];
+        if (!photo) return;
+        state.openPhotoId = id;
+        byId('viewerCode').textContent = photo.code;
+        byId('viewerPosition').textContent = formatNumber(index + 1) + ' از ' + formatNumber(photos.length);
+        byId('viewerPrevious').disabled = index === 0;
+        byId('viewerNext').disabled = index === photos.length - 1;
+        var frame = make('div', 'cp-viewer-frame'); // an image that arrives late lands in a frame that is gone
+        byId('viewerStage').replaceChildren(frame);
+        showPhoto(frame, photo, true);
+        fillViewer(photo, !!writeNote);
+        if (!viewer.open) viewer.showModal();
+        if (writeNote) byId('viewerNote').focus();
+    }
+    function fillViewer(photo, writeNote) {
+        var answer = answerOf(photo), info = DECISION_CHIPS[answer.decision] || DECISION_CHIPS.none;
+        byId('viewerStatus').replaceChildren(chip(info.text, info.tone));
+        byId('viewerApprove').setAttribute('aria-pressed', String(answer.decision === 'approved' && !writeNote));
+        byId('viewerRevise').setAttribute('aria-pressed', String(answer.decision === 'changes' || writeNote));
+        byId('viewerNoteBox').hidden = !(answer.decision === 'changes' || writeNote);
+        byId('viewerNote').value = answer.decision === 'changes' ? answer.note || '' : '';
+        byId('viewerNoteError').hidden = true;
+    }
+    /** Takes the text of the open photo into the answers. False when a requested change says nothing yet. */
+    function keepNote(insist) {
+        var photo = findPhoto(state.openPhotoId);
+        if (!photo || byId('viewerNoteBox').hidden) return true;
+        var note = byId('viewerNote').value.trim();
+        if (note) { setDecision(photo, false, note); return true; }
+        if (insist) { byId('viewerNoteError').hidden = false; byId('viewerNote').focus(); return false; }
+        return true;
+    }
+    function stepPhoto(by) {
+        keepNote(false);
+        var photos = galleryPhotos();
+        var next = photos[photos.findIndex(function (photo) { return photo.id === state.openPhotoId; }) + by];
+        if (next) openPhoto(next.id);
     }
 
     // ---- page ----
@@ -340,7 +459,12 @@
         if (panel.customerName) byId('customerName').textContent = panel.customerName;
         renderAccount(panel);
         renderAppointments(array(panel.appointments));
-        renderProjects(array(panel.projects));
+        state.projects = array(panel.projects);
+        renderProjects(state.projects);
+        var hasPhotos = state.projects.some(function (project) { return project.photoCount > 0; });
+        byId('gallerySection').hidden = byId('galleryTab').hidden = !(hasPhotos || panel.photosLocked);
+        byId('photosLocked').hidden = !panel.photosLocked;
+        if (!hasPhotos) applyGalleries([]);
         renderList(byId('invoiceList'), array(panel.invoices), invoiceRow, 'فاکتوری برای شما ثبت نشده است.');
         renderList(byId('paymentList'), array(panel.payments), paymentRow, 'پرداختی برای شما ثبت نشده است.');
         showView('body');
@@ -365,9 +489,7 @@
         apiRequest('/CustomerPanel/Overview').then(function (panel) {
             if (requestId !== state.request) return;
             render(panel);
-            var hasPhotos = array(panel && panel.projects).some(function (project) { return project.photoCount > 0; });
-            if (hasPhotos) loadGalleries(requestId).catch(function (error) { showToast(error.message, 'error'); });
-            else applyGalleries([]);
+            if (state.projects.some(function (project) { return project.photoCount > 0; })) loadGalleries(requestId).catch(function (error) { showToast(error.message, 'error'); });
         }).catch(function (error) { if (requestId === state.request) showView('error', error.message); });
     }
     function logout() {
@@ -379,10 +501,10 @@
 
     function demoPanel() {
         var palettes = [['#b5d6df', '#f3d7bd', '#688f89', '#426c70'], ['#c8d9d1', '#e8d0a8', '#7f9b83', '#526f73'], ['#c6d7e9', '#efdcb8', '#738ba0', '#566c80'], ['#b4c9c9', '#f0d5ba', '#738b7c', '#485f62']];
-        function photo(id, code, index, feedback) {
+        function photo(id, code, index, decision, note) {
             var c = palettes[index % palettes.length];
             var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 675"><defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="' + c[0] + '"/><stop offset="1" stop-color="' + c[1] + '"/></linearGradient></defs><rect width="900" height="675" fill="url(#s)"/><circle cx="690" cy="175" r="72" fill="#f4dfb5" opacity=".92"/><path d="M0 430Q190 285 370 423T760 386T1000 420V675H0Z" fill="' + c[2] + '"/><path d="M0 520Q220 410 430 525T900 490V675H0Z" fill="' + c[3] + '"/></svg>';
-            return { id: id, codes: code, url: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg), hasFeedback: !!feedback, isApproved: feedback === 'approved' };
+            return { id: id, code: code, version: 1, url: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg), decision: decision || 'none', note: note || '' };
         }
         return {
             customerName: 'نگار احمدی', currency: 'تومان', debt: 3250000, credit: 0, canPayOnline: true,
@@ -405,7 +527,7 @@
                 { date: '1405/06/10', kind: 'deposit', method: 'درگاه پرداخت', project: 'نوزاد', amount: 1000000 },
                 { date: '1404/09/15', kind: 'payment', method: 'کارت به کارت', project: 'خانوادگی', amount: 4600000 }
             ],
-            galleries: [{ id: 91001, title: 'نوزاد', pictures: [photo(92001, '0012', 0, 'approved'), photo(92002, '0013', 1), photo(92003, '0017', 2), photo(92004, '0021', 3, 'revise')] }]
+            galleries: [{ projectId: 91001, photos: [photo(92001, '0012', 0, 'approved'), photo(92002, '0013', 1), photo(92003, '0017', 2), photo(92004, '0021', 3, 'changes', 'لطفاً نور صورت کمی بیشتر شود.')] }]
         };
     }
 
@@ -416,6 +538,42 @@
     byId('retryButton').addEventListener('click', load);
     byId('payButton').addEventListener('click', pay);
     byId('submitFeedback').addEventListener('click', submitFeedback);
+    byId('approveRest').addEventListener('click', function () {
+        galleryPhotos().forEach(function (photo) { if (answerOf(photo).decision === 'none') setDecision(photo, true); });
+    });
+    byId('photoGrid').addEventListener('click', function (event) {
+        var button = event.target.closest('button');
+        if (!button) return;
+        var photo = findPhoto(Number(button.dataset.openPhoto || button.dataset.approve || button.dataset.revise));
+        if (!photo) return;
+        if (button.dataset.openPhoto) openPhoto(photo.id);
+        else if (button.dataset.revise) openPhoto(photo.id, true);
+        else setDecision(photo, state.decisions[photo.id] && state.decisions[photo.id].approved ? null : true); // a second tap takes it back
+    });
+    byId('viewerApprove').addEventListener('click', function () {
+        var photo = findPhoto(state.openPhotoId);
+        if (!photo) return;
+        setDecision(photo, true); fillViewer(photo, false);
+    });
+    byId('viewerRevise').addEventListener('click', function () {
+        var photo = findPhoto(state.openPhotoId);
+        if (!photo) return;
+        if (byId('viewerNoteBox').hidden) fillViewer(photo, true);
+        byId('viewerNote').focus();
+    });
+    byId('viewerNote').addEventListener('input', function () { byId('viewerNoteError').hidden = true; });
+    byId('viewerNoteSave').addEventListener('click', function () { if (keepNote(true)) viewer.close(); });
+    byId('viewerPrevious').addEventListener('click', function () { stepPhoto(-1); });
+    byId('viewerNext').addEventListener('click', function () { stepPhoto(1); });
+    byId('viewerClose').addEventListener('click', function () { viewer.close(); });
+    viewer.addEventListener('close', function () { keepNote(false); });
+    viewer.addEventListener('keydown', function (event) { // the next photo is on the left in a right-to-left page
+        if (event.target === byId('viewerNote')) return;
+        if (event.key === 'ArrowLeft') stepPhoto(1); else if (event.key === 'ArrowRight') stepPhoto(-1);
+    });
+    window.addEventListener('beforeunload', function (event) {
+        if (hasUnsent() && !state.demo) { event.preventDefault(); event.returnValue = ''; }
+    });
     byId('logoutButton').addEventListener('click', logout);
     // Back from the gateway may restore this page as it was left: the balance may have changed and the button is still busy.
     window.addEventListener('pageshow', function (event) { if (event.persisted) { setPaying(false); load(); } });

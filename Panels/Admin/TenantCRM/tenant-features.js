@@ -23,6 +23,11 @@ function row(feature){
   button.addEventListener('click',()=>toggle(feature,button,paint));
   paint();
   item.append(text,state,button);
+  if(feature.key==='photo-upload'){
+    const place=element('button','crm-button crm-button--sm crm-button--outline','فضای عکس');place.type='button';
+    place.addEventListener('click',()=>window.TenantStorage.open(tenant.id));
+    item.append(place);
+  }
   return item;
 }
 
@@ -35,7 +40,10 @@ async function toggle(feature,button,paint){
   try{
     await C.api('POST','/Tenant/SetFeature',{tenantId:tenant.id,key:feature.key,enabled});
     feature.enabled=enabled;
-    if(current===seq){paint();status('«'+feature.title+'» '+(enabled?'فعال':'غیرفعال')+' شد.','success')}
+    if(current===seq){
+      paint();status('«'+feature.title+'» '+(enabled?'فعال':'غیرفعال')+' شد.','success');
+      if(enabled&&feature.key==='photo-upload')window.TenantStorage.open(tenant.id); // uploading needs the studio's host too
+    }
   }catch(err){
     if(current===seq)status(err.message,'error');
   }finally{saving=false;button.disabled=false}
@@ -44,7 +52,7 @@ async function toggle(feature,button,paint){
 async function open(customer){
   if(!customer||saving)return;
   const current=++seq;
-  tenant=customer;status('');
+  tenant=customer;status('');window.TenantStorage.close();
   C.text('featureTenantName',customer.businessName||customer.fullName||'—');
   empty('در حال دریافت امکانات…');
   overlay.hidden=false;document.body.style.overflow='hidden';
@@ -59,7 +67,7 @@ async function open(customer){
     empty('دریافت امکانات ناموفق بود.');status(err.message,'error');
   }
 }
-function close(){if(saving||overlay.hidden)return;seq++;overlay.hidden=true;document.body.style.overflow=''}
+function close(){if(saving||overlay.hidden||!window.TenantStorage.close())return;seq++;overlay.hidden=true;document.body.style.overflow=''}
 
 $('closeFeatureModal').addEventListener('click',close);
 overlay.addEventListener('click',e=>{if(e.target===overlay)close()});

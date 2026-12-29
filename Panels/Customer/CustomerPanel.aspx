@@ -69,15 +69,20 @@
                 <div id="projectList" class="cp-project-list"></div>
             </section>
 
-            <section id="gallerySection" class="cp-section" aria-labelledby="galleryHeading" hidden>
-                <div class="cp-section-heading">
-                    <div><h2 id="galleryHeading">عکس‌های پروژه</h2><p id="gallerySubtitle"></p></div>
-                    <div class="cp-gallery-meta"><span id="galleryCount"></span><span id="feedbackCount" class="cp-feedback-count"></span></div>
-                </div>
-                <div id="photoGrid" class="cp-photo-grid"></div>
-                <div id="feedbackBar" class="cp-feedback-bar" hidden>
-                    <div><b id="selectedCount"></b><span>انتخاب‌ها و درخواست‌های اصلاح فقط پس از ثبت برای آتلیه ارسال می‌شوند.</span></div>
-                    <button id="submitFeedback" type="button" class="cp-primary-button">ثبت بازخورد</button>
+            <section id="gallerySection" class="cp-section" aria-labelledby="galleryHeading" data-help-target="cu-photos" hidden>
+                <h2 id="galleryHeading">عکس‌های پروژه</h2>
+                <p id="photosLocked" class="cp-empty" hidden>عکس‌های شما در آتلیه آماده است و بعد از تسویه حساب همین‌جا نمایش داده می‌شود.</p>
+                <div id="galleryReview" hidden>
+                    <div class="cp-section-heading">
+                        <div><b id="gallerySubtitle"></b><p id="galleryCount" role="status"></p></div>
+                        <button id="approveRest" type="button" class="cp-secondary-button" hidden></button>
+                    </div>
+                    <p class="cp-gallery-hint">روی هر عکس بزنید تا بزرگ شود. عکس را تأیید کنید یا بنویسید چه چیزی اصلاح شود، و در پایان «ثبت نظر» را بزنید.</p>
+                    <div id="photoGrid" class="cp-photo-grid"></div>
+                    <div id="feedbackBar" class="cp-feedback-bar" hidden>
+                        <div><b id="selectedCount"></b><span>آتلیه نظر شما را فقط بعد از ثبت می‌بیند.</span></div>
+                        <button id="submitFeedback" type="button" class="cp-primary-button">ثبت نظر</button>
+                    </div>
                 </div>
             </section>
 
@@ -91,6 +96,31 @@
         </div>
 
         <footer class="cp-footer">این اطلاعات فقط با شماره موبایل خودتان قابل مشاهده است. اگر موردی درست نیست، با آتلیه تماس بگیرید.</footer>
+        <dialog id="photoViewer" class="cp-viewer" aria-labelledby="viewerCode">
+            <div class="cp-viewer-head">
+                <span id="viewerCode" class="cp-viewer-code"></span>
+                <span id="viewerPosition" class="cp-viewer-position"></span>
+                <span id="viewerStatus"></span>
+                <button id="viewerClose" type="button" class="cp-viewer-button" aria-label="بستن"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+            </div>
+            <div class="cp-viewer-main">
+                <button id="viewerPrevious" type="button" class="cp-viewer-button" aria-label="عکس قبلی"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+                <div id="viewerStage" class="cp-viewer-stage"></div>
+                <button id="viewerNext" type="button" class="cp-viewer-button" aria-label="عکس بعدی"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+            </div>
+            <div class="cp-viewer-foot">
+                <div class="cp-photo-actions">
+                    <button id="viewerApprove" type="button" class="cp-photo-action approve">تأیید</button>
+                    <button id="viewerRevise" type="button" class="cp-photo-action revise">درخواست اصلاح</button>
+                </div>
+                <div id="viewerNoteBox" class="cp-viewer-note" hidden>
+                    <label for="viewerNote">چه چیزی اصلاح شود؟</label>
+                    <textarea id="viewerNote" rows="2" maxlength="500" placeholder="مثلاً نور صورت کمی بیشتر شود"></textarea>
+                    <p id="viewerNoteError" class="cp-viewer-error" role="alert" hidden>برای درخواست اصلاح بنویسید چه چیزی تغییر کند.</p>
+                    <button id="viewerNoteSave" type="button" class="cp-primary-button">ذخیره توضیح</button>
+                </div>
+            </div>
+        </dialog>
         <div id="toast" class="cp-toast" role="status" aria-live="polite" hidden></div>
     </main>
     <script>window.customerApiBaseUrl = '<%=Constants.BaseApiUrl%>';</script>

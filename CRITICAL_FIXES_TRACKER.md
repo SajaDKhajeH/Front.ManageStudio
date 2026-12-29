@@ -256,3 +256,14 @@ with the flag on and off. At 390px the page is 9px wider than the screen because
 - Needs the backend change of the same date: **deploy the backend first**.
 - Tutorial changed: `customerpanel`; import it in `HelpAdmin.aspx` after deploy.
 - Checked in headless Chromium at 1440px and 390px, and against a real API and SQL Server. Not checked: stage, a real gateway.
+
+## Customer panel, stage two: project photos (2026-12-29)
+- `ManageTenants.aspx`: «آپلود عکس پروژه» in the features of a studio, with «فضای عکس» (`tenant-storage.js`): FTP host, space, size per photo, tested before it is saved.
+- `AddEditProject.aspx`: «عکس‌های پروژه برای تأیید مشتری» (`studio-v3/project-photos-v1.js`, `.css`). The browser makes a light JPEG and a thumbnail; the original is not sent. Shown only when the
+  studio has the feature (or already has photos).
+- `CustomerPanel.aspx`: gallery with a large view, approval, change request with the customer's own words. Images are fetched with the token, never by address.
+- SweetAlert2 on the master is version 7: `type` and `answer.value`, not `icon` and `isConfirmed`. `voidPayment` in `studio-finance-v3.js` and `removePhotoFile` in
+  `project-registration.js` test `isConfirmed` and so never go on (found here, not changed).
+- Needs the backend change of the same date: **deploy the backend first**.
+- Tutorials changed: `customerpanel`, `addeditproject`, `managetenants`; import them in `HelpAdmin.aspx` after deploy.
+- Checked in headless Chromium at 1440px and 390px (staff also dark) against a real API, SQL Server and a local FTPS server. Not checked: stage, a real phone.
