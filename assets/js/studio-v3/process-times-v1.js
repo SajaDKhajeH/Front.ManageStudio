@@ -1,5 +1,5 @@
 /* The project cards of the preparation boards (photo / album / video): the customer on top, below it the times (تایم) of the project that have
- * this kind of work, each with its own details and its own «انجام شد». The board pages call ProcessTimes.use(kind) once and ProcessTimes.card(item).
+ * this kind of work. A time is closed at first and shows only its place, date and hour; it opens to its details and its own «انجام شد». The board pages call ProcessTimes.use(kind) once and ProcessTimes.card(item).
  * The API returns only what the user may see: the office gets every time, a designer or editor their own and the unassigned. */
 (function (window, document) {
     'use strict';
@@ -14,7 +14,7 @@
     const NOT_SET = 'ثبت نشده';
     let kind = null;
     const serials = new Map();      // project -> serial of its last read
-    const opened = new Set();       // what the person opened (work:part); it stays open when the card is drawn again
+    const opened = new Set();       // what the person opened (a time, or a part of a work); it stays open when the card is drawn again
 
     const isOffice = () => isLoginedUserStaffTeam(); // how the card reads; the API decides what it may contain
     const fa = value => convertEnglishToPersianNumbers(value);
@@ -117,12 +117,9 @@
 
         longParts(work, codes).forEach(([key, label, text, content]) => {
             const id = kind + ':' + work.id + ':' + key, opener = button('st-expander pt-part', '', 'part', { part: id });
-            content.id = 'pt-' + id.replace(/:/g, '-');
             content.classList.add('pt-part-body');
-            content.hidden = !opened.has(id);
             opener.append(el('span', '', label), el('b', '', text));
-            opener.setAttribute('aria-expanded', String(!content.hidden));
-            opener.setAttribute('aria-controls', content.id);
+            opens(opener, content, id);
             box.append(opener, content);
         });
 
@@ -135,9 +132,17 @@
         return box;
     }
 
+    /* Ties a button to the content it opens; closed until the person opens it. */
+    function opens(opener, content, id) {
+        content.id = 'pt-' + id.replace(/:/g, '-');
+        content.hidden = !opened.has(id);
+        opener.setAttribute('aria-expanded', String(!content.hidden));
+        opener.setAttribute('aria-controls', content.id);
+    }
+
     // ---- one time ----
     function line(icon, label, text) {
-        const row = el('div', 'pt-line'), mark = el('span', 'st-i st-i-' + icon);
+        const row = el('span', 'pt-line'), mark = el('span', 'st-i st-i-' + icon);
         mark.setAttribute('aria-hidden', 'true');
         row.append(mark, el('span', 'visually-hidden', label + ': '), el('span', '', text));
         return row;
@@ -145,27 +150,33 @@
 
     function timeBlock(time, title, last) {
         const done = isDone(time), late = !last && time.works.some(x => x.overdue), many = time.works.length > 1;
-        const box = el('section', 'pt-time' + (done ? ' is-done' : late ? ' is-late' : ''));
-        const head = el('div', 'pt-time-head');
-        head.append(el('b', '', title));
-        if (done || late) head.append(el('span', 'st-chip ' + (done ? 'is-success' : 'is-danger'), done ? 'انجام شد' : 'تحویل گذشته'));
-        box.append(head,
-            line('calendar', 'تاریخ و ساعت', fa([filled(time.date) ? time.date : 'بدون تاریخ', filled(time.time) ? 'ساعت ' + time.time : ''].filter(Boolean).join('، '))));
-        const where = [time.location, time.hall].filter(filled).join('، ');
-        if (where) box.append(line('pin', 'لوکیشن و سالن', where));
-        if (!time.works.length) { box.append(el('p', 'pt-hint', KINDS[kind].blank)); return box; }
-
-        // Films of one time mostly share their editor: the name is written once then.
-        const sameWorker = many && time.works.every(x => x.workerName === time.works[0].workerName);
-        if (sameWorker) {
-            const list = el('dl', 'pt-fields pt-shared');
-            workerField(list, time.works[0].workerName);
-            if (list.childElementCount) box.append(list);
+        const section = el('section', 'pt-time' + (done ? ' is-done' : late ? ' is-late' : ''));
+        const id = kind + ':time:' + time.id, head = button('st-expander pt-time-head', '', 'part', { part: id }), box = el('div', 'pt-time-body');
+        const lines = el('span', 'pt-lines');
+        lines.append(el('span', 'visually-hidden', title + (done ? '، انجام شد' : late ? '، تحویل گذشته' : '')));
+        if (filled(time.location)) lines.append(line('pin', 'لوکیشن', time.location));
+        lines.append(line('calendar', 'تاریخ و ساعت', fa([filled(time.date) ? time.date : 'بدون تاریخ', filled(time.time) ? 'ساعت ' + time.time : ''].filter(Boolean).join('، '))));
+        head.append(lines);
+        if (done || late) {
+            const mark = el('span', 'pt-state st-i st-i-' + (done ? 'check' : 'alert')); // the colour alone is not enough for everyone
+            mark.setAttribute('aria-hidden', 'true');
+            mark.title = done ? 'انجام شد' : 'تحویل گذشته';
+            head.append(mark);
         }
+        opens(head, box, id);
+        section.append(head, box);
+
+        // The hall and whose work it is belong to the whole time; films with different editors each name their own.
+        const sameWorker = time.works.length > 0 && time.works.every(x => x.workerName === time.works[0].workerName);
+        const list = el('dl', 'pt-fields');
+        if (filled(time.hall)) field(list, 'سالن', time.hall);
+        if (sameWorker) workerField(list, time.works[0].workerName);
+        if (list.childElementCount) box.append(list);
+        if (!time.works.length) { box.append(el('p', 'pt-hint', KINDS[kind].blank)); return section; }
         time.works.forEach((work, i) => box.append(workBlock(work, { last, sameWorker, title: filled(work.title) ? work.title : many ? KINDS[kind].item + ' ' + fa(i + 1) : '' })));
         const open = time.works.filter(x => !x.done);
         if (many && open.length > 1) box.append(button('st-btn is-soft is-small pt-mark', 'همهٔ کارهای این تایم انجام شد', 'done', { ids: open.map(x => x.id).join(',') }));
-        return box;
+        return section;
     }
 
     // ---- the card ----
@@ -185,7 +196,7 @@
     function paint(card, item) {
         const tags = card.querySelector('.pt-tags');
         tags.replaceChildren();
-        if (isOverdue(item) && item.times?.length !== 1) tags.append(el('span', 'st-chip is-danger', 'تحویل گذشته'));
+        if (isOverdue(item)) tags.append(el('span', 'st-chip is-danger', 'تحویل گذشته'));
         if (item.urgent) tags.append(el('span', 'st-chip is-warning', 'فوری'));
         drawTimes(card.querySelector('.pt-times'), item);
         return ProjectReturns.paint(card, item);
