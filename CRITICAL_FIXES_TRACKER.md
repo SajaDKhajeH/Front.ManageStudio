@@ -269,6 +269,12 @@ with the flag on and off. At 390px the page is 9px wider than the screen because
 - Tutorials changed: `customerpanel`, `addeditproject`, `managetenants`; import them in `HelpAdmin.aspx` after deploy.
 - Checked in headless Chromium at 1440px and 390px (staff also dark) against a real API, SQL Server and a local FTPS server. Not checked: stage, a real phone.
 
+## Album details on the album board cards (2026-12-29)
+- `DesignerProcessAlbum.aspx`: each card shows the album of every time (type, size, sheets, extra sheets, designer, note) without opening «تایم‌ها و آلبوم‌ها» (`designer-process-album-v3.js` `albumDetails`, classes `al-*`).
+- Reads the new `albums` of `ProjectWorker/GetAllProjectsWithDetailForAlbumDesigner`; without it (older API) the block stays hidden. Deploy the backend first.
+- Tutorial changed: `designerprocessalbum`; import it in `HelpAdmin.aspx` after deploy.
+- Checked in headless Chromium with a stubbed API at 1440px and 390px, light and dark. Not checked: stage.
+
 ## Projects that go back to an earlier stage (2026-12-29)
 Asked by the owner. Backend part: `../backend/CRITICAL_FIXES_TRACKER.md`, same title; **deploy the backend first**, the old pages cannot move a project back once it is live.
 - `studio-v3/project-returns-v1.js` (`window.ProjectReturns`, loaded by the master) is the only place for this: the question before a move back (`askIfBack`), the mark on

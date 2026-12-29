@@ -33,6 +33,28 @@
     const loading=ProcessBoard.sync(key,pref.sort,pref.limit,()=>columnUpdate(col,key),()=>{if(hint)hint.textContent='دریافت پروژه‌ها ناموفق بود.';});
     if(loading&&hint)hint.textContent='در حال دریافت پروژه‌ها…';
   }
+  /* What was entered about the album of each time. An API older than 2026-12-29 sends no `albums`; then nothing is drawn. */
+  function albumDetails(item) {
+    const box=document.createElement('div');box.className='al-list';
+    const albums=Array.isArray(item.albums)?item.albums:null;
+    if(!albums){box.hidden=true;return box;}
+    const add=(parent,tag,className,text)=>{const node=document.createElement(tag);if(className)node.className=className;if(text!==undefined)node.textContent=text;parent.append(node);return node;};
+    const shown=value=>value===null||value===undefined||String(value).trim()===''?'—':convertEnglishToPersianNumbers(value);
+    if(!albums.length){add(box,'p','al-empty','اطلاعات آلبوم ثبت نشده است.');return box;}
+    const times=[...new Set(albums.map(x=>x.timeId))];
+    albums.forEach(album=>{
+      const block=add(box,'section','al-album'),head=add(block,'div','al-head');
+      add(head,'b','',times.length>1?'آلبوم تایم '+convertEnglishToPersianNumbers(times.indexOf(album.timeId)+1):'اطلاعات آلبوم');
+      if(times.length>1&&album.date)add(head,'span','',convertEnglishToPersianNumbers(album.date));
+      const list=add(block,'dl','al-fields');
+      [['نوع آلبوم',album.type],['سایز',album.size],['تعداد برگ',album.pageCount],['برگ اضافی',album.extraPageCount]].forEach(([label,value])=>{
+        const field=add(list,'div','');add(field,'dt','',label);add(field,'dd','',shown(value));
+      });
+      if(album.designer)add(block,'p','al-line','طراح: '+album.designer);
+      if(album.description&&album.description.trim())add(block,'p','al-line al-note',album.description.trim());
+    });
+    return box;
+  }
   // Global function overrides keep the original loadPageAsync / Sortable transition API intact.
   window.createCard = function(item) {
     const card=document.createElement('article');card.className='project-card'+(item.debt?' debtor':'');
@@ -46,12 +68,14 @@
         <div class="ev3-kv"><span>تاریخ تحویل آلبوم</span><b data-pt="due"></b></div>
         <div class="ev3-kv"><span>ثبت‌کننده پروژه</span><b>${val(item.creator)}</b></div>
       </div>
+      <div class="al-list"></div>
       <div class="pt-summary"></div>
       <div class="ev3-card-foot">تاریخ و ساعت ثبت: ${val(convertEnglishToPersianNumbers(reg))}</div>
       <div class="ev3-card-actions">
         <button type="button" data-pt-action="toggle" data-help-target="da-times" aria-expanded="false">تایم‌ها و آلبوم‌ها</button>
         <button type="button" id="btn-desc-${esc(item.id)}" onclick="AlbumV3.log(event,this.closest('.project-card').dataset.id)">ثبت لاگ</button>
       </div><div class="pt-panel" hidden aria-live="polite"></div>`;
+    card.querySelector('.al-list').replaceWith(albumDetails(item));
     return ProcessTimes.paint(card,item);
   };
   window.createColumn = function(statusKey,label,items) {

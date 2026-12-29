@@ -9,7 +9,7 @@ public class Constants
             return ConfigurationSettings.AppSettings["ApiBaseUrl"];
         }
     }
-    public static string Version = "2026.12.29.10";
+    public static string Version = "2026.12.29.11";
 
     /// <summary>
     /// Alert Center deployment switch (web.config appSettings "AlertCenterMode"): "live", "demo" or "disabled".

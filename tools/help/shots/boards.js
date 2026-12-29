@@ -32,6 +32,7 @@ module.exports = (a, q, b) => {
       const open = times.flatMap(t => t.works).filter(w => !w.done && w.deliveryDate).map(w => w.deliveryDate).sort(), statusId = first + (i % count);
       return { id: x.id, title: x.title, family: x.family, code: x.code, familyId: x.familyId, urgent: x.urgent, debtAmount: Math.max(x.balance, 0), debt: x.balance > 0, creator: x.creator, creationDate: x.creationDate, creationTime: '10:20', statusId, date: x.date,
         timeCount: times.length, doneTimeCount: times.filter(t => t.works.every(w => w.done)).length, deliveryDate: open[0] || null, overdue: !!open[0] && open[0] < D.TODAY && statusId !== first + count - 1,
+        albums: kind === 'album' ? times.flatMap(t => t.works.map(w => ({ id: w.id, timeId: t.id, date: t.date, type: w.albumType, size: w.albumSize, pageCount: w.pageCount, extraPageCount: w.extraPageCount, designer: w.workerName, description: w.description }))) : null,
         selectedPhotoCount: kind === 'photo' ? times.reduce((s, t) => s + t.works[0].selectCount, 0) : null,
         returns: returns.mark(x.id, returns.WORK[kind]) };
     });
