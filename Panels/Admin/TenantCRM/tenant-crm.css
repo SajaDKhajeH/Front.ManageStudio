@@ -18,8 +18,10 @@
 .crm-menu button:hover,.crm-menu button:focus-visible{background:var(--st-primary-soft);color:var(--st-primary);outline:0}
 .crm-modal--wide{width:min(100%,820px)}
 .crm-form-card{background:var(--st-surface-soft);border:1px solid var(--st-border);border-radius:14px;padding:14px;margin-bottom:14px}
+.crm-form-card .crm-field--full{grid-column:1/-1}
 .crm-form-card .crm-cell-strong{margin:0 0 10px}
 .crm-check{display:flex;gap:9px;align-items:flex-start;margin-top:12px;font-size:12px;cursor:pointer}
+.crm-check[hidden]{display:none}
 .crm-check input{margin-top:5px}
 .crm-check small{display:block;color:var(--st-muted);font-size:11px}
 .crm-check--warn{background:var(--st-warning-soft);border:1px solid var(--st-warning-line);border-radius:10px;padding:9px 12px}
@@ -37,3 +39,14 @@ body.crm-body :is(.crm-input,.crm-select,.crm-textarea){font-size:13px}
 /* the pages that share a staff stylesheet fill the same column as the others */
 .crm-shell>:is(.rn-page,.ha-page,.ha-app,.rn-admin){max-width:none;margin-inline:0}
 @media(max-width:699px){body.crm-body :is(input,select,textarea){font-size:16px}}
+.crm-switch-list{border:1px solid var(--st-border);border-radius:12px;overflow:hidden}
+.crm-switch-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;padding:0 14px;font-size:13px;font-weight:700;cursor:pointer}
+.crm-switch-row+.crm-switch-row{border-top:1px solid var(--st-border-soft)}
+.crm-switch-row small{margin-inline-start:8px;color:var(--st-muted);font-size:11px;font-weight:400}
+.crm-switch-row input{appearance:none;flex:none;position:relative;width:42px;height:24px;margin:0;border-radius:24px;background:var(--st-muted);cursor:pointer;transition:background .15s}
+.crm-switch-row input::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:18px;height:18px;border-radius:50%;background:var(--st-surface);transition:inset-inline-start .15s}
+.crm-switch-row input:checked{background:var(--st-primary-fill)}
+.crm-switch-row input:checked::after{inset-inline-start:21px}
+.crm-switch-row input:focus-visible{outline:2px solid var(--st-primary);outline-offset:2px}
+.crm-switch-row input:disabled{opacity:.5}
+.crm-switch-note{font-size:12px;line-height:1.9;margin:12px 0 0}

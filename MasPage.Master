@@ -3490,13 +3490,56 @@
                     line-height: 1.7
                 }
 
-                #modal_addedit_family .sf-family-toggle-row .form-check-input {
-                    width: 40px;
-                    height: 22px;
-                    flex: none;
-                    margin: 0;
-                    cursor: pointer
+            /* While a customer is being fetched (or the fetch failed) the form itself is not shown, so old values never appear. */
+            #modal_addedit_family .sf-family-body:not([data-state=ready]) > .sf-family-section {
+                display: none
+            }
+
+            #modal_addedit_family .sf-family-loading-text {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 10px;
+                margin: 4px 0 16px;
+                color: var(--st-ink-2);
+                font-size: 13px;
+                font-weight: 700
+            }
+
+            #modal_addedit_family .sf-family-spinner {
+                flex: none;
+                width: 20px;
+                height: 20px;
+                border: 3px solid var(--st-primary-line);
+                border-top-color: var(--st-primary);
+                border-radius: 50%;
+                animation: sf-family-spin .8s linear infinite
+            }
+
+            #modal_addedit_family .sf-skeleton-card {
+                padding: 18px;
+                margin-bottom: 14px;
+                background: var(--sf-surface);
+                border: 1px solid var(--sf-line);
+                border-radius: var(--sf-radius)
+            }
+
+            #modal_addedit_family .sf-family-load-error {
+                padding: 28px 18px;
+                text-align: center;
+                color: var(--st-danger);
+                background: var(--st-danger-soft);
+                border: 1px solid var(--sf-line);
+                border-radius: var(--sf-radius);
+                font-size: 13px;
+                line-height: 1.9
+            }
+
+            @keyframes sf-family-spin {
+                to {
+                    transform: rotate(360deg)
                 }
+            }
 
             #modal_addedit_family .sf-family-tags-note {
                 font-size: 11px;
@@ -3718,6 +3761,7 @@
     <link rel="stylesheet" href="<%= ResolveUrl("~/assets/css/studio-v3/studio-dark.generated.css") %>?v=<%=Constants.Version%>" />
     <%-- Studio UI: the shared header/card/button/field/chip/table look of every page (DESIGN_SYSTEM.md). Keep it after the page and dark stylesheets. --%>
     <link rel="stylesheet" href="<%= ResolveUrl("~/assets/css/studio-v3/studio-icons.css") %>?v=<%=Constants.Version%>" />
+    <link rel="stylesheet" href="<%= ResolveUrl("~/assets/css/studio-v3/project-returns-v1.css") %>?v=<%=Constants.Version%>" />
     <link rel="stylesheet" href="<%= ResolveUrl("~/assets/css/studio-v3/studio-ui.css") %>?v=<%=Constants.Version%>" />
     <script src="<%= ResolveUrl("~/assets/js/studio-v3/studio-theme-v1.js") %>?v=<%=Constants.Version%>"></script>
     <script src="<%= ResolveUrl("~/assets/js/studio-v3/studio-maintenance-v1.js") %>?v=<%=Constants.Version%>"></script>
@@ -3789,7 +3833,7 @@
                             <div class="d-flex align-items-center flex-shrink-0 studio-header-actions">
                                 <%-- Header actions V5: one "create" dropdown (primary), then a compact tool strip. Original element IDs/handlers are kept. --%>
                                 <div id="divAdminActions" class="dropdown flex-shrink-0 studio-header-actions-bar">
-                                    <button hidden="hidden" type="button" class="btn btn-primary studio-create-toggle" id="btnHeaderCreate" data-bs-toggle="dropdown" data-bs-offset="0,8" aria-expanded="false" aria-haspopup="true" aria-label="ایجاد مورد جدید" title="ایجاد مورد جدید">
+                                    <button hidden="hidden" type="button" class="btn btn-primary studio-create-toggle" id="btnHeaderCreate" data-help-target="head-create" data-bs-toggle="dropdown" data-bs-offset="0,8" aria-expanded="false" aria-haspopup="true" aria-label="ایجاد مورد جدید" title="ایجاد مورد جدید">
                                         <i class="fas fa-plus studio-create-icon" aria-hidden="true"></i><span class="studio-create-plus" aria-hidden="true">+</span><span class="studio-create-label">ایجاد جدید</span><i class="fas fa-chevron-down studio-create-caret" aria-hidden="true"></i>
                                     </button>
                                     <ul class="dropdown-menu studio-header-menu studio-create-menu" aria-labelledby="btnHeaderCreate">
@@ -3822,7 +3866,8 @@
                                         <svg class="studio-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
                                         <svg class="studio-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
                                     </button>
-                                    <button type="button" class="btn btn-icon studio-hbtn mahya-header-help" id="mahyaPageHelp" title="راهنمای این صفحه" aria-label="راهنمای این صفحه"><i class="fas fa-question-circle" aria-hidden="true"></i><span>راهنما</span></button>
+                                    <button type="button" class="btn btn-icon studio-hbtn mahya-header-help" id="mahyaPageHelp" title="سوالی دارید؟ (F1)" aria-label="سوالی دارید؟ سوالات متداول و راهنمای این صفحه"><i class="fas fa-question-circle" aria-hidden="true"></i><span>سوالی دارید؟</span></button>
+                                    <button type="button" class="btn btn-icon studio-hbtn pr-header" id="projectReturnsBtn" data-pr-action="waiting" data-root="<%= ResolveUrl("~/") %>" hidden><i class="fas fa-undo-alt" aria-hidden="true"></i><span class="pr-header-text">اصلاحیه</span><b id="projectReturnsBadge"></b></button>
                                     <a class="btn btn-icon studio-hbtn position-relative" id="mahyaAlertLink" href="<%= ResolveUrl("~/AlertCenter.aspx") %>" title="مرکز هشدارهای هوشمند" aria-label="مرکز هشدارهای هوشمند" hidden><i class="fas fa-exclamation-circle" aria-hidden="true"></i><span id="mahyaAlertBadge" class="badge badge-circle badge-danger position-absolute top-0 start-100 translate-middle fs-9" hidden></span></a>
                                     <button type="button" class="btn btn-icon studio-hbtn" id="supportReportBtn" data-version="<%= Constants.Version %>" title="گزارش خطا به پشتیبانی" aria-label="گزارش خطا به پشتیبانی" hidden><i class="fas fa-bug" aria-hidden="true"></i></button>
                                     <a class="btn btn-icon studio-hbtn position-relative studio-hbtn-release" id="releaseNotesLink" href="<%= ResolveUrl("~/ReleaseNotes.aspx") %>" title="به‌روزرسانی‌های سامانه" aria-label="به‌روزرسانی‌های سامانه"><i class="fas fa-bullhorn" aria-hidden="true"></i><span id="releaseNotesDot" class="position-absolute top-0 start-100 translate-middle p-1 bg-danger rounded-circle" hidden></span></a>
@@ -3835,7 +3880,7 @@
                                             <i class="fas fa-user-circle" aria-hidden="true"></i><i class="fas fa-chevron-down studio-user-caret" aria-hidden="true"></i>
                                         </button>
                                         <ul id="menuProfile" class="dropdown-menu dropdown-menu-end studio-header-menu" aria-labelledby="userMenuButton">
-                                            <li class="studio-menu-only-sm"><a class="dropdown-item d-flex align-items-center" href="#" onclick="document.getElementById('mahyaPageHelp').click();return false;"><i class="fas fa-question-circle me-2"></i>راهنمای این صفحه</a></li>
+                                            <li class="studio-menu-only-sm"><a class="dropdown-item d-flex align-items-center" href="#" onclick="document.getElementById('mahyaPageHelp').click();return false;"><i class="fas fa-question-circle me-2"></i>سوالی دارید؟</a></li>
                                             <li class="studio-menu-only-sm"><a class="dropdown-item d-flex align-items-center" href="<%= ResolveUrl("~/ReleaseNotes.aspx") %>"><i class="fas fa-bullhorn me-2"></i>به‌روزرسانی‌های سامانه</a></li>
                                             <li class="studio-menu-only-sm"><a class="dropdown-item d-flex align-items-center" href="#" id="supportReportItem" hidden><i class="fas fa-bug me-2"></i>گزارش خطا به پشتیبانی</a></li>
                                             <li><a class="dropdown-item d-flex align-items-center" href="<%= ResolveUrl("~/MyReports.aspx") %>" id="supportMineItem" hidden><i class="fas fa-comments me-2"></i>گزارش‌های من<span class="badge badge-circle badge-danger ms-2 sp-unread" hidden></span></a></li>
@@ -3910,11 +3955,11 @@
                                 <label for="pay_Time">ساعت <span class="st-pay-required">*</span></label><input type="time" id="pay_Time" class="form-control" placeholder="انتخاب زمان">
                             </div>
                             <div class="st-pay-field">
-                                <label for="pay_PaidType">طریقه پرداخت <span class="st-pay-required">*</span></label><select id="pay_PaidType" data-control="select" data-placeholder="نوع پرداخت" class="form-select form-select-solid fw-bolder"><option value="">انتخاب روش پرداخت</option>
+                                <label for="pay_PaidType">طریقه پرداخت <span class="st-pay-required">*</span></label><select id="pay_PaidType" data-quick-add="payType" data-control="select" data-placeholder="نوع پرداخت" class="form-select form-select-solid fw-bolder"><option value="">انتخاب روش پرداخت</option>
                                 </select>
                             </div>
                             <div class="st-pay-field">
-                                <label for="pay_Cash_A_Bank">صندوق / بانک <span class="st-pay-required">*</span></label><select id="pay_Cash_A_Bank" data-control="select" data-placeholder="صندوق/بانک" class="form-select form-select-solid fw-bolder"><option value="">انتخاب حساب مقصد</option>
+                                <label for="pay_Cash_A_Bank">صندوق / بانک <span class="st-pay-required">*</span></label><select id="pay_Cash_A_Bank" data-quick-add="fundBank" data-control="select" data-placeholder="صندوق/بانک" class="form-select form-select-solid fw-bolder"><option value="">انتخاب حساب مقصد</option>
                                 </select>
                             </div>
                             <div class="st-pay-field">
@@ -4061,7 +4106,7 @@
                             <div><label for="stFinRefundAmount">مبلغ برگشتی *</label><input type="text" inputmode="numeric" maxlength="15" class="form-control" id="stFinRefundAmount" onkeyup="TextFormatPrice(this)" onchange="TextFormatPrice(this)" /><small class="st-fin-sub" id="stFinRefundMax"></small></div>
                             <div><label for="stFinRefundDate">تاریخ *</label><input type="text" class="form-control datepicker selectedShamsiDate" id="stFinRefundDate" /></div>
                             <div><label for="stFinRefundTime">ساعت *</label><input type="time" class="form-control" id="stFinRefundTime" /></div>
-                            <div><label for="stFinRefundCash">پرداخت از صندوق / بانک *</label><select class="form-select" id="stFinRefundCash"></select></div>
+                            <div><label for="stFinRefundCash">پرداخت از صندوق / بانک *</label><select class="form-select" id="stFinRefundCash" data-quick-add="fundBank"></select></div>
                         </div>
                         <div style="margin-top:10px"><label for="stFinRefundReason">دلیل برگشت *</label><input type="text" maxlength="500" class="form-control" id="stFinRefundReason" placeholder="مثلاً اضافه‌پرداخت پروژه" /></div>
                         <div class="st-fin-refund-foot">
@@ -4148,7 +4193,7 @@
                     <div class="row mb-3">
                         <div class="col-md-6">
                             <label for="appointmentTime">خدمات</label>
-                            <select id="turn_Type">
+                            <select id="turn_Type" data-quick-add="projectType">
                             </select>
                         </div>
                         <div class="col-md-6">
@@ -4196,7 +4241,7 @@
                     <div class="row g-3 mb-3" id="turn_BookingDetails">
                         <div class="col-12 col-md-6" id="turn_BookingMethodRow">
                             <label for="turn_BookingMethod" class="form-label">طریقه نوبت‌گیری</label>
-                            <select id="turn_BookingMethod" class="form-select" disabled><option value="">انتخاب کنید...</option></select>
+                            <select id="turn_BookingMethod" data-quick-add="bookingMethod" class="form-select" disabled><option value="">انتخاب کنید...</option></select>
                             <small id="turn_BookingMethodHint" class="text-muted d-block mt-1"></small>
                         </div>
                         <div class="col-12" id="erReservationRow" hidden style="display:none"><label for="erReservation" class="form-label">مسئول واقعی رزرواسیون</label><select class="form-select" id="erReservation" disabled><option value="">تعیین نشده</option></select><small class="text-muted d-block mt-1" id="erReservationHint"></small></div>
@@ -4233,7 +4278,19 @@
                     </div>
                     <button id="btn_closeFamily" class="sf-family-close" type="button" title="بستن" aria-label="بستن"><i class="fas fa-times" aria-hidden="true"></i></button>
                 </div>
-                <div class="modal-body sf-family-body">
+                <div class="modal-body sf-family-body" id="sfFamilyBody" data-state="ready">
+                    <div id="sfFamilyLoading" class="sf-family-loading" hidden>
+                        <p class="sf-family-loading-text" role="status"><span class="sf-family-spinner" aria-hidden="true"></span>در حال دریافت اطلاعات مشتری؛ لطفاً منتظر بمانید…</p>
+                        <div class="sf-family-skeleton" aria-hidden="true">
+                            <div class="sf-skeleton-card"><i class="st-skeleton is-title"></i><div class="sf-family-grid sf-family-grid--3"><i class="st-skeleton"></i><i class="st-skeleton"></i><i class="st-skeleton"></i></div></div>
+                            <div class="sf-skeleton-card"><i class="st-skeleton is-title"></i><div class="sf-family-grid sf-family-grid--2"><i class="st-skeleton"></i><i class="st-skeleton"></i><i class="st-skeleton"></i><i class="st-skeleton"></i></div></div>
+                            <div class="sf-skeleton-card"><i class="st-skeleton is-title"></i><i class="st-skeleton"></i></div>
+                        </div>
+                    </div>
+                    <div id="sfFamilyLoadError" class="sf-family-load-error" role="alert" hidden>
+                        <p id="sfFamilyLoadErrorText"></p>
+                        <button type="button" id="sfFamilyRetry" class="st-btn">تلاش دوباره</button>
+                    </div>
                     <section class="sf-family-section" aria-labelledby="sfMainInfoTitle">
                         <div class="sf-family-section-head">
                             <span class="sf-family-step">۱</span><h3 id="sfMainInfoTitle">اطلاعات اصلی مشتری</h3>
@@ -4321,7 +4378,7 @@
                         </div>
                         <div class="sf-family-grid sf-family-grid--3">
                             <div class="sf-field">
-                                <label for="f_InviteType">نحوه آشنایی</label><select id="f_InviteType" class="form-select"></select>
+                                <label for="f_InviteType">نحوه آشنایی</label><select id="f_InviteType" data-quick-add="discoveryMethod" class="form-select"></select>
                             </div>
                             <div class="sf-field sf-field--span2">
                                 <label for="f_address">آدرس منزل</label><input type="text" id="f_address" class="form-control" placeholder="آدرس مشتری" />
@@ -4331,8 +4388,8 @@
                             </div>
                         </div>
                         <div class="sf-family-settings">
-                            <label class="sf-family-toggle-row" for="f_archive"><span><strong>مشتری فعال</strong><small>وضعیت فعال‌بودن مشتری</small></span><input id="f_archive" class="form-check-input" name="billing" type="checkbox" value="1" checked="checked" /></label>
-                            <label class="sf-family-toggle-row" for="f_ClearingBed_WhenAccpetFromPanel"><span><strong>تسویه قبل از تأیید فایل‌ها</strong><small>تأیید عکس و فیلم در پنل مشتری تنها پس از تسویه انجام شود</small></span><input id="f_ClearingBed_WhenAccpetFromPanel" class="form-check-input" name="billing" type="checkbox" value="1" checked="checked" /></label>
+                            <label class="sf-family-toggle-row" for="f_archive"><span><strong>مشتری فعال</strong><small>وضعیت فعال‌بودن مشتری</small></span><input id="f_archive" name="billing" type="checkbox" role="switch" value="1" checked="checked" /></label>
+                            <label class="sf-family-toggle-row" for="f_ClearingBed_WhenAccpetFromPanel"><span><strong>تسویه قبل از تأیید فایل‌ها</strong><small>تأیید عکس و فیلم در پنل مشتری تنها پس از تسویه انجام شود</small></span><input id="f_ClearingBed_WhenAccpetFromPanel" name="billing" type="checkbox" role="switch" value="1" checked="checked" /></label>
                         </div>
                     </section>
                     <!-- Loyalty V2: referrer belongs to customer registration. Existing family IDs preserved. -->
@@ -4358,7 +4415,7 @@
                     <section class="sf-family-section" aria-labelledby="sfTagsTitle">
                         <div class="sf-family-section-head">
                             <span class="sf-family-step">۵</span><h3 id="sfTagsTitle">برچسب‌های مشتری</h3>
-                            <span class="sf-section-hint">از اطلاعات پایه تعریف می‌شوند</span>
+                            <span class="sf-section-hint" id="sfTagsHint">از اطلاعات پایه تعریف می‌شوند</span>
                         </div>
                         <div class="sf-family-tags-note">تگ‌های تعریف‌شده در دیتابیس در این بخش نمایش داده می‌شوند؛ می‌توانید چند مورد انتخاب کنید.</div>
                         <div class="tag-selector" id="tagSelectorFamily"></div>
@@ -4384,7 +4441,7 @@
                     <div class="modal-body">
                         <div class="mb-3">
                             <label for="cmb-cancel-reason" class="form-label">علت کنسلی</label>
-                            <select id="cmb-cancel-reason" class="form-select">
+                            <select id="cmb-cancel-reason" data-quick-add="cancelReason" class="form-select">
                             </select>
                         </div>
                         <div class="mb-3">
@@ -4760,7 +4817,7 @@
                         <div class="tracking-create-form">
                             <div class="form-group tracking-create-type">
                                 <label for="caseType">نوع پیگیری</label>
-                                <select class="form-control tracking-control" id="caseType" name="caseType">
+                                <select class="form-control tracking-control" id="caseType" name="caseType" data-quick-add="trackType">
                                     <option value="">انتخاب نوع پیگیری...</option>
                                     <%--<%Response.Write(PublicMethod.GetCaseType()); %>--%>
                                 </select>
@@ -4943,7 +5000,7 @@
                     </div>
                     <div class="form-group tracking-form-group tracking-failure-reason" id="div_ReasonFailure" style="display: none">
                         <label for="t_ReasonFailure">علت عدم موفقیت <span class="tracking-required-mark">*</span></label>
-                        <select id="t_ReasonFailure" data-control="select" class="form-control tracking-control">
+                        <select id="t_ReasonFailure" data-quick-add="trackFailureReason" data-control="select" class="form-control tracking-control">
                             <option value="">انتخاب علت...</option>
                             <%--<% Response.Write(PublicMethod.GetReasonFailure()); %>--%>
                         </select>
@@ -5036,8 +5093,8 @@
     </div>
 
 
-    <script src="assets/js/main.js"></script>
-    <script src="assets/js/basic-data/forcmb.js"></script>
+    <script src="assets/js/main.js?v=<%=Constants.Version%>"></script>
+    <script src="assets/js/basic-data/forcmb.js?v=<%=Constants.Version%>"></script>
     <script src="assets/js/users/forcmb.js"></script>
     <script src="assets/js/components/tag-selector.js?v=<%Response.Write(Constants.Version); %>"></script>
     <script src="assets/js/components/family-selector.js?v=<%Response.Write(Constants.Version); %>"></script>
@@ -5331,10 +5388,10 @@
                 const validLookup = value != null && Array.from(method.options).some(o=>o.value===String(value));
                 if (knownMethod && value != null && !validLookup) method.add(new Option('مقدار قبلی (خارج از فهرست فعلی)',String(value)));
                 method.value = value == null ? '' : String(value);
-                method.disabled = method.options.length <= 1 || (!isNew && !knownMethod);
+                method.disabled = !isNew && !knownMethod; // an empty list stays usable: «ثبت سریع» can fill it
             }
-            methodHint.textContent = !method.disabled ? '' : hasMethods && !defaults.bookingMethods.length
-                ? 'طریقه نوبت‌گیری در «اطلاعات پایه» تعریف نشده است.' : 'اطلاعات طریقه نوبت‌گیری دریافت نشده است.';
+            methodHint.textContent = hasMethods && !defaults.bookingMethods.length ? 'طریقه نوبت‌گیری در «اطلاعات پایه» تعریف نشده است.'
+                : method.disabled ? 'اطلاعات طریقه نوبت‌گیری دریافت نشده است.' : '';
             document.getElementById('turn_BookingMethodRow').classList.toggle('col-md-6', defaults?.showMinimumPhotoCount === true);
             const row = document.getElementById('turn_MinimumPhotoRow'), count = document.getElementById('turn_MinimumPhotoCount');
             const shown = defaults?.showMinimumPhotoCount === true;
@@ -5600,6 +5657,13 @@
     <script src="assets/plugins/global/plugins.bundle.js"></script>
     <script src="assets/js/studio-storage.js?v=<%=Constants.Version%>"></script>
     <script src="assets/js/studio-v3/auth-session-v3.js?v=<%=Constants.Version%>"></script>
+    <script>
+        // Photographers and videographers only have their own desk; the API refuses them everything these pages load.
+        (function () {
+            const login = window.StudioAuth && StudioAuth.read();
+            if (login && (login.role === 'Photographer' || login.role === 'Videographer')) location.replace('<%= ResolveUrl("~/MyDesk.aspx") %>');
+        })();
+    </script>
     <script src="assets/js/studio-v3/impersonation-v3.js?v=<%=Constants.Version%>"></script>
     <script src="assets/js/scripts.bundle.js"></script>
     <script src="assets/js/sweetalert2.js"></script>
@@ -5766,6 +5830,7 @@
         const childrenTableBody = document.getElementById('childrenTableBody');
         const addRowButtonChild = document.getElementById('addRowButtonChild');
         let childHospitalsHtml = '';
+        document.addEventListener('studio:quick-add', e => { if (e.detail.type === 'hospital') childHospitalsHtml = ''; });
         addRowButtonChild.addEventListener('click', () => {
             if (childHospitalsHtml) {
                 addChildHtml();
@@ -5780,6 +5845,7 @@
             const newRow = document.createElement('tr');
             newRow.innerHTML = studioFamilyChildRowHtml({ id: '', name: '', gender: 1, birthDate: '', hospitalId: null }, childHospitalsHtml);
             childrenTableBody.appendChild(newRow);
+            StudioQuickAdd.decorate(newRow);
             $('.newdatepicker').persianDatepicker({
                 format: 'YYYY/MM/DD', initialValue: false, autoClose: true,
                 calendar: { persian: { locale: 'fa' } }
@@ -5795,9 +5861,10 @@
             }
         });
         function ResetFeildsFamily() {
+            studioFamilyLoadSeq++;
             selectedFamilyIdForEdit = 0;
             studioFamilyResetUI(false);
-            btnAddEdit_ChangeDisable("btn_submitdataFamily", false);
+            studioFamilySetState('ready');
             $("#m_name").val("");
             $("#m_lastname").val("");
             $("#m_mobile").val("");
@@ -5842,86 +5909,74 @@
         $('#btn_closeFamily').click(function () {
             closeModalFamily();
         });
+        // One serial per opening of the form: an answer that arrives after the form was closed or opened for another customer is dropped.
+        let studioFamilyLoadSeq = 0;
+        // 'loading' | 'error' | 'ready'. Saving is possible only in 'ready', so a half-loaded customer can never be saved.
+        function studioFamilySetState(state, message) {
+            const body = document.getElementById('sfFamilyBody');
+            body.dataset.state = state;
+            body.setAttribute('aria-busy', state === 'loading' ? 'true' : 'false');
+            document.getElementById('sfFamilyLoading').hidden = state !== 'loading';
+            document.getElementById('sfFamilyLoadError').hidden = state !== 'error';
+            if (state === 'error') document.getElementById('sfFamilyLoadErrorText').textContent = message || 'اطلاعات مشتری دریافت نشد. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.';
+            if (state !== 'ready') body.scrollTop = 0;
+            btnAddEdit_ChangeDisable("btn_submitdataFamily", state !== 'ready');
+        }
+        function studioFamilyFillPerson(prefix, person) {
+            const p = person || {};
+            $('#' + prefix + '_name').attr(prefix + '_name_id', p.id || '').val(p.firstName || '');
+            $('#' + prefix + '_lastname').val(p.lastName || '');
+            $('#' + prefix + '_mobile').val(p.mobile || '');
+            $('#' + prefix + '_BirthDate').val(p.birthDate || '');
+        }
+        function studioFamilyFillForm(data, hospitalsHtml) {
+            const children = data.children || [];
+            studioFamilyFillPerson('m', data.mother);
+            studioFamilyFillPerson('f', data.father);
+            $("#f_phone").val(data.phone);
+            $("#f_title").val(data.title);
+            $("#f_address").val(data.address);
+            $("#f_archive").prop("checked", data.active);
+            $("#f_ClearingBed_WhenAccpetFromPanel").prop("checked", data.requireSettlementForMediaApproval);
+            $("#f_desc").val(data.desc);
+            $("#f_MarriageDate").val(data.marriageDate);
+            $("#f_InviteType").val(data.discoveryMethodId || '');
+            childrenTableBody.innerHTML = getChildrenHtml(children, hospitalsHtml);
+            StudioQuickAdd.decorate(childrenTableBody);
+            studioFamilyUpdateChildrenEmpty();
+            $('.datepickerBirthDate').persianDatepicker({
+                format: 'YYYY/MM/DD', initialValue: false, autoClose: true,
+                calendar: { persian: { locale: 'fa' } }
+            });
+            children.forEach(child => $("#fDate_" + child.id).val(child.birthDate));
+        }
         async function GetInfoForEditFamily(id) {
+            const seq = ++studioFamilyLoadSeq;
             selectedFamilyIdForEdit = id;
             studioFamilyResetUI(true);
-            let query = '?id=' + id;
-            await fillFamilyDiscoveryMethodsMaster();
-            ajaxGet('/Family/GetFamily' + query, function (res) {
-                if (res.success) {
-                    var data = res.data;
-
-                    renderTags_Family(selectedFamilyIdForEdit);
-
-                    if (data.mother == null) {
-                        $("#m_name").attr('m_name_id', '');
-                        $("#m_name").val('');
-                        $("#m_lastname").val('');
-                        $("#m_mobile").val('');
-                        $("#m_BirthDate").val('');
-                    } else {
-                        $("#m_name").attr('m_name_id', data.mother.id);
-                        $("#m_name").val(data.mother.firstName);
-                        $("#m_lastname").val(data.mother.lastName);
-                        $("#m_mobile").val(data.mother.mobile);
-                        $("#m_BirthDate").val(data.mother.birthDate);
-                    }
-
-                    if (data.father == null) {
-                        $("#f_name").attr('f_name_id', '');
-                        $("#f_name").val('');
-                        $("#f_lastname").val('');
-                        $("#f_mobile").val('');
-                        $("#f_BirthDate").val('');
-                    } else {
-                        $("#f_name").attr('f_name_id', data.father.id);
-                        $("#f_name").val(data.father.firstName);
-                        $("#f_lastname").val(data.father.lastName);
-                        $("#f_mobile").val(data.father.mobile);
-                        $("#f_BirthDate").val(data.father.birthDate);
-                    }
-
-
-                    $("#f_phone").val(data.phone);
-                    $("#f_title").val(data.title);
-                    $("#f_address").val(data.address);
-                    $("#f_archive").prop("checked", data.active);
-                    $("#f_ClearingBed_WhenAccpetFromPanel").prop("checked", data.requireSettlementForMediaApproval);
-
-                    $("#f_desc").val(data.desc);
-                    $("#f_MarriageDate").val(data.marriageDate);
-                    if (data.discoveryMethodId) {
-                        $("#f_InviteType").val(data.discoveryMethodId);
-                    } else {
-                        $("#f_InviteType").val('');
-                    }
-                    getHospitalsForCMBAsync(false, function (htmlCmb) {
-
-                        childrenTableBody.innerHTML = getChildrenHtml(data.children || [], htmlCmb);
-                        studioFamilyUpdateChildrenEmpty();
-
-                        $('.datepickerBirthDate').persianDatepicker({
-                            format: 'YYYY/MM/DD',
-                            initialValue: false,
-                            autoClose: true,
-                            calendar: {
-                                persian: {
-                                    locale: 'fa'
-                                }
-                            }
-                        });
-                        for (var i = 0; i < (data.children || []).length; i++) {
-                            $("#fDate_" + data.children[i].id).val(data.children[i].birthDate);
-                        }
-                    });
+            studioFamilySetState('loading');
+            let hospitalsHtml = '';
+            try {
+                const [res] = await Promise.all([
+                    ajaxGet('/Family/GetFamily?id=' + encodeURIComponent(id)),
+                    fillFamilyDiscoveryMethodsMaster(),
+                    getHospitalsForCMBAsync(false, html => { hospitalsHtml = html; }),
+                    renderTags_Family(id)
+                ]);
+                if (seq !== studioFamilyLoadSeq) return;
+                if (!res || !res.success) {
+                    studioFamilySetState('error', res && res.message);
+                    return;
                 }
-                else {
-                    ShowError(res.message);
-                }
-            }, function (xhr) {
-                alert("error");
-            });
+                studioFamilyFillForm(res.data, hospitalsHtml);
+                studioFamilySetState('ready');
+            } catch (err) {
+                if (seq === studioFamilyLoadSeq) studioFamilySetState('error');
+            }
         }
+        document.getElementById('sfFamilyRetry').addEventListener('click', () => {
+            if (selectedFamilyIdForEdit > 0) GetInfoForEditFamily(selectedFamilyIdForEdit);
+        });
         // خروجی نام‌ها/IDهای قدیمی برای کد ذخیره حفظ شده است.
         function studioFamilyEscapeHTML(v) {
             return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -5944,7 +5999,7 @@
             return `<td data-label="نام فرزند"><input name="childId" value="${safeId}" type="hidden"><input name="childName" value="${studioFamilyEscapeHTML(c.name || '')}" type="text" class="form-control" placeholder="نام فرزند"></td>
                 <td data-label="جنسیت"><label class="sf-gender-control"><input name="childSex" type="checkbox" ${girlChecked} aria-label="جنسیت فرزند"><span class="sf-gender-girl">دختر</span><span class="sf-gender-boy">پسر</span></label></td>
                 <td data-label="تاریخ تولد"><input ${safeId ? 'id="fDate_' + safeId + '"' : ''} name="childBirthDate" type="text" class="form-control ${safeId ? 'datepickerBirthDate' : 'newdatepicker'}" placeholder="تاریخ تولد"></td>
-                <td data-label="بیمارستان"><select name="childHospital" class="form-select">${hospitalOptions}</select></td>
+                <td data-label="بیمارستان"><select name="childHospital" class="form-select" data-quick-add="hospital">${hospitalOptions}</select></td>
                 <td data-label="عملیات"><button class="btn btn-danger btn-remove" type="button" title="حذف فرزند"><i class="fas fa-trash" aria-hidden="true"></i><span> حذف</span></button></td>`;
         }
         function getChildrenHtml(children, htmlCmb) {
@@ -6627,9 +6682,11 @@
             TrackingCustomerSelectionChanged(familyId, familyTitle);
         }
         async function fillFamilyDiscoveryMethodsMaster() {
+            const seq = fillFamilyDiscoveryMethodsMaster.seq = (fillFamilyDiscoveryMethodsMaster.seq || 0) + 1;
             $('#f_InviteType').html('');
             const defaultOption = '<option value="">انتخاب نحوه آشنایی</option>';
             await ajaxGet('/BasicData/DiscoveryMethods', function (items) {
+                if (seq !== fillFamilyDiscoveryMethodsMaster.seq) return; // an older answer must not reset the chosen value
                 let options = items.map(item =>
                     `<option value='${escapeHtml(item.id)}'>${escapeHtml(item.title)}</option>`
                 ).join('');
@@ -6715,9 +6772,9 @@
             $('#exportData, #exportDataItem').prop('hidden', !isAdmin(role));
         }
         function isDesignTeam(role) {
-            return (role == 'Designer' || role == "DesignSupervisor");
+            return (role == 'Designer');
         } function isEditTeam(role) {
-            return (role == 'Editor' || role == "EditorSupervisor");
+            return (role == 'Editor');
         } function isStaffTeam(role) {
             return (isAdmin(role) || role == "Secretary");
         } function isAdmin(role) {
@@ -6761,6 +6818,7 @@
                 { id: 'other', title: 'سایر بخش‌ها', icon: 'fa-ellipsis-h' }
             ];
             const newAdminPages = [
+                { name: '<%= ResolveUrl("~/GettingStarted.aspx") %>', title: 'شروع کار با سامانه', icon: '<span class="menu-icon"><i class="fas fa-tasks"></i></span>' },
                 { name: 'ManageCheque.aspx', title: 'مدیریت چک‌ها', icon: '<span class="menu-icon"><i class="fas fa-money-check-alt"></i></span>' },
                 { name: 'ManageTracking.aspx', title: 'مدیریت پیگیری‌ها', icon: '<span class="menu-icon"><i class="fas fa-clipboard-list"></i></span>' },
                 { name: 'QueueSMS.aspx', title: 'صف پیامک', icon: '<span class="menu-icon"><i class="fas fa-hourglass-half"></i></span>' },
@@ -6799,8 +6857,8 @@
                 if (page === 'alertcenter' || page === 'alertsettings') return 'alerts';
                 if (page === 'siterequests' || page === 'sitesettings') return 'website';
                 // No fabricated shortcuts or grants: only registered API menus enter this group.
-                if (['personnel','personnelperformance','commissionrules','commissioncalculation','commissionsettlements'].includes(page)) return 'personnel';
-                if (page === 'personnelprofile' || page === 'help') return 'overview';
+                if (['personnel','personnelperformance','staffpay','staffpayrates'].includes(page)) return 'personnel';
+                if (page === 'personnelprofile' || page === 'help' || page === 'gettingstarted') return 'overview';
                 if (page === 'customerbalances') return 'finance';
                 if (page.indexOf('survey') === 0) return 'survey';
                 if (page.indexOf('loyalty') === 0) return 'loyalty';
@@ -7996,9 +8054,12 @@
     <% } %>
     <script src="<%= ResolveUrl("~/assets/js/alerts/alert-config.js") %>?v=<%= Constants.Version %>"></script>
     <script src="<%= ResolveUrl("~/assets/js/alerts/alert-api.js") %>?v=<%= Constants.Version %>"></script>
+    <script src="<%= ResolveUrl("~/assets/js/studio-v3/quick-add-v1.js") %>?v=<%=Constants.Version%>"></script>
+    <script src="<%= ResolveUrl("~/assets/js/studio-v3/project-returns-v1.js") %>?v=<%=Constants.Version%>"></script>
     <script src="<%= ResolveUrl("~/assets/js/studio-v3/execution-common-v2.js") %>?v=<%=Constants.Version%>"></script>
     <asp:ContentPlaceHolder ID="End" runat="server"></asp:ContentPlaceHolder>
     <script src="<%= ResolveUrl("~/assets/js/components/studio-help.js") %>?v=<%= Constants.Version %>" data-api="<%= Constants.BaseApiUrl %>"></script>
+    <script src="<%= ResolveUrl("~/assets/js/components/studio-faq.js") %>?v=<%= Constants.Version %>"></script>
     <script src="<%= ResolveUrl("~/assets/js/components/mahya-workspace.js") %>?v=<%= Constants.Version %>" data-root="<%= ResolveUrl("~/") %>"></script>
     <%-- فاکتور V2: دستیار رابط کاربری؛ مسیرهای API و محاسبات قبلی بدون تغییر --%>
     <script>

@@ -2,7 +2,7 @@
 
 <asp:Content ID="Content1" ContentPlaceHolderID="Head" runat="Server">
     <link href="assets/css/project-registration.css?v=<%Response.Write(Constants.Version); %>-4.4-ux" rel="stylesheet" />
-    <link href="assets/css/studio-v3/execution-team-v1.css?v=<%Response.Write(Constants.Version); %>" rel="stylesheet" />
+    <link href="assets/css/studio-v3/project-photos-v1.css?v=<%=Constants.Version%>" rel="stylesheet" />
     <!-- Scoped invoice-note styling: keeps the existing shared CSS and master page untouched. -->
     <style>
         #projectRegistrationApp #modalInvoiceDetail .pr-invoice-notes {
@@ -298,6 +298,7 @@
                                         <div class="col-md-4">
                                             <label class="form-label required">نوع خدمات</label>
                                             <select id="projectTypeSelect"
+                                                data-quick-add="projectType"
                                                 class="form-select"
                                                 multiple="multiple"
                                                 data-control="select2"
@@ -387,6 +388,55 @@
                                 </button>
                             </div>
                         </div>
+
+                        <!-- عکس‌های پروژه برای تأیید مشتری (assets/js/studio-v3/project-photos-v1.js) -->
+                        <section class="section-wrapper mb-6" id="pr-photos" aria-labelledby="pp1Title" data-help-target="project-photos" hidden>
+                            <div class="section-title">
+                                <span class="st-i st-i-image" aria-hidden="true"></span>
+                                <h4 class="mb-0" id="pp1Title">عکس‌های پروژه برای تأیید مشتری</h4>
+                                <span id="pp1Usage" class="pp1-usage"></span>
+                            </div>
+                            <p id="pp1Blocked" class="pp1-alert" role="status" hidden></p>
+                            <p id="pp1Locked" class="pp1-alert" role="status" hidden>این مشتری بدهی دارد و در پرونده‌اش «تأیید عکس وابسته به تسویه» روشن است؛ تا تسویه نکند هیچ عکسی را در پنل خودش نمی‌بیند.</p>
+                            <div id="pp1Drop" class="pp1-drop" hidden>
+                                <label class="st-btn is-primary"><span class="st-i st-i-plus" aria-hidden="true"></span> انتخاب عکس‌ها<input type="file" id="pp1File" accept="image/*" multiple aria-describedby="pp1DropHint" /></label>
+                                <span>یا عکس‌ها را اینجا رها کنید</span>
+                                <small id="pp1DropHint">چند عکس را با هم انتخاب کنید. نسخهٔ سبک خودکار ساخته می‌شود و نام فایل، کد عکس است.</small>
+                            </div>
+                            <div id="pp1Progress" class="pp1-progress" role="status" hidden>
+                                <span id="pp1ProgressText"></span>
+                                <button type="button" id="pp1Stop" class="st-btn is-small">توقف</button>
+                                <progress id="pp1Bar" class="st-progress" value="0" max="1" aria-label="پیشرفت آپلود"></progress>
+                            </div>
+                            <div id="pp1Report" class="pp1-alert" role="status" hidden></div>
+                            <div id="pp1Tools" class="pp1-tools" hidden>
+                                <div class="pp1-filters" role="group" aria-label="فیلتر عکس‌ها">
+                                    <button type="button" data-filter="all">همه <span></span></button>
+                                    <button type="button" data-filter="approved">تأییدشده <span></span></button>
+                                    <button type="button" data-filter="changes">درخواست اصلاح <span></span></button>
+                                    <button type="button" data-filter="none">بدون نظر <span></span></button>
+                                </div>
+                                <div class="pp1-actions">
+                                    <label class="pp1-all"><input type="checkbox" id="pp1SelectAll" /> انتخاب همه</label>
+                                    <button type="button" id="pp1Delete" class="st-btn is-danger is-small" hidden></button>
+                                    <button type="button" id="pp1Copy" class="st-btn is-small">کپی کد تأییدشده‌ها</button>
+                                </div>
+                            </div>
+                            <div id="pp1Grid" class="pp1-grid"></div>
+                            <p id="pp1Empty" class="st-empty" hidden></p>
+                            <dialog id="pp1Viewer" aria-labelledby="pp1ViewerCode">
+                                <div class="pp1-viewer-head">
+                                    <div><b id="pp1ViewerCode"></b><small id="pp1ViewerInfo"></small></div>
+                                    <button type="button" id="pp1Close" class="st-btn is-small">بستن</button>
+                                </div>
+                                <div id="pp1Stage"></div>
+                                <div class="pp1-viewer-foot">
+                                    <button type="button" id="pp1Prev" class="st-btn is-small">قبلی</button>
+                                    <p id="pp1ViewerNote" hidden></p>
+                                    <button type="button" id="pp1Next" class="st-btn is-small">بعدی</button>
+                                </div>
+                            </dialog>
+                        </section>
 
                         <!-- بخش ۳: فاکتورها و پرداختی‌ها -->
                         <div class="section-wrapper" id="pr-step-3" data-help-target="project-finance">
@@ -755,11 +805,11 @@
 <asp:Content ID="Content3" ContentPlaceHolderID="End" runat="Server">
     <script src="assets/js/studio-v3/add-edit-project-form-v3.js?v=<%Response.Write(Constants.Version); %>-3"></script>
     <script src="assets/js/studio-v3/add-edit-project-draft-v3.js?v=<%Response.Write(Constants.Version); %>-3-execution"></script>
-    <script src="assets/js/studio-v3/execution-team-v1.js?v=<%=Constants.Version%>"></script>
     <script src="assets/js/components/studio-invoice-template.js?v=<%=Constants.Version%>"></script>
     <script src="assets/js/project-registration.js?v=<%Response.Write(Constants.Version); %>-5.1-execution"></script>
     <link rel="stylesheet" href="assets/css/components/studio-contract.css?v=<%Response.Write(Constants.Version); %>" />
     <script src="assets/js/components/studio-contract-print.js?v=<%Response.Write(Constants.Version); %>"></script>
+    <script src="assets/js/studio-v3/project-photos-v1.js?v=<%=Constants.Version%>"></script>
     <script>
         (function () {
             // Shown only for a saved project (?id=...) that has an active contract template for its project type.

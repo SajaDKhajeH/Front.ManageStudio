@@ -5,10 +5,6 @@ module.exports = {
   basicdata: { extras: [{ id: 'empty', caption: 'وقتی موردی پیدا نشود، این پیام نمایش داده می‌شود', prep: async page => { await page.fill('#filterInput', 'zzzzqq'); await page.waitForTimeout(1500); }, marks: [{ sel: '[data-help-target="bd-search"]' }, { sel: '#bdv3-empty' }] }] },
   customerprofile: { query: '?id=101' },
   projectrules: { query: '?t=demo' },
-  commissioncalculation: {
-    prep: async page => {
-      await page.fill('#er-from', '1405/09/01'); await page.fill('#er-to', '1405/09/30');
-      await page.click('[data-er="filter"]'); await page.waitForSelector('.er-table', { timeout: 8000 }).catch(() => { }); await page.waitForTimeout(600);
-    }
-  }
+  staffpay: { height: 2600, prep: async page => { await page.click('[data-action=person] >> nth=1'); } },
+  staffpayrates: { height: 1700, query: '?role=7' }
 };

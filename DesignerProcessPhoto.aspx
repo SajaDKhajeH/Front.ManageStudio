@@ -117,8 +117,9 @@
             margin-top: 0.2rem;
         }
     </style>
-    <link rel="stylesheet" href="assets/css/studio-v3/designer-process-photo-v3.css?v=4" />
-        <link rel="stylesheet" href="assets/css/studio-v3/mahya-kanban-mobile.css?v=1.0" />
+    <link rel="stylesheet" href="assets/css/studio-v3/designer-process-photo-v3.css?v=<%=Constants.Version%>" />
+        <link rel="stylesheet" href="assets/css/studio-v3/process-times-v1.css?v=<%=Constants.Version%>" />
+    <link rel="stylesheet" href="assets/css/studio-v3/mahya-kanban-mobile.css?v=<%=Constants.Version%>" />
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="Server">
     <div class="dp3-page" id="dp3-page" dir="rtl" data-mahya-kanban="photo">
@@ -179,7 +180,6 @@
                 </div>
                 <p class="dp3-hint">مرتب‌سازی و تعداد نمایش هر مرحله مستقل است. جابه‌جایی کارت‌ها تابع دسترسی‌های فعلی کاربر خواهد بود.</p>
             </section>
-            <div id="dp3-api-warning" class="dp3-warning" role="status" hidden></div>
             <div class="dp3-no-steps" id="dp3-no-steps" hidden>
                 <strong>هنوز مرحله‌ای برای آماده‌سازی عکس تعریف نشده است</strong>
                 <p>از منوی «اطلاعات پایه ← مراحل آماده‌سازی عکس» مراحل موردنیازتان را تعریف کنید، سپس به این صفحه بازگردید.</p>
@@ -191,15 +191,6 @@
         </div>
     </div>
     <%-- شناسه filter_Family در نسخه قبلی فقط در کد غیرفعال وجود داشت: <select id="filter_Family"></select> --%>
-    <div class="modal fade" id="photoV3NotesModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
-            <div class="modal-content" dir="rtl">
-                <div class="modal-header"><h5 class="modal-title">توضیحات طراح / روتوش‌کار</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button></div>
-                <div class="modal-body" id="photoV3NotesBody" aria-live="polite"></div>
-                <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">بستن</button></div>
-            </div>
-        </div>
-    </div>
     <div class="modal fade" id="smsModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
@@ -1145,6 +1136,8 @@
                 $('#filter_Causer').val(creatorId);
             }
 
+            document.getElementById('dp3-only-overdue').checked = params.get('onlyOverdue') === 'true';
+
             let onlyForce = params.get("onlyForce");
             if (onlyForce) {
                 $('#filter_ProjectForce').attr('checked', 'checked');
@@ -1188,6 +1181,10 @@
             let lastStepChangeDaysGone = $('#filter_DayPastFromLastStep').val();
             if (lastStepChangeDaysGone) {
                 query += `&lastStepChangeDaysGone=${lastStepChangeDaysGone}`;
+            }
+
+            if (document.getElementById('dp3-only-overdue').checked) {
+                query += '&onlyOverdue=true';
             }
 
             return query;
@@ -1269,7 +1266,7 @@
                         draggedCard = evt.item;
                         fromColumn = evt.from;
                     },
-                    onAdd: evt => {
+                    onAdd: async evt => {
                         draggedCard = evt.item;
                         toColumn = evt.to;
                         fromColumn = evt.from;
@@ -1319,6 +1316,14 @@
                             id: projectId,
                             targetStepId: targetId
                         };
+
+                        // برگشت به مرحله قبل: علت و اصلاحیه بودن پرسیده می‌شود
+                        const returnInfo = await ProjectReturns.askIfBack(statuses, sourceId, targetId, { project: ProjectReturns.cardName(draggedCard) });
+                        if (returnInfo === null) {
+                            $(checklistCancel).trigger('click');
+                            return;
+                        }
+                        changeDesignerStepCommand.return = returnInfo;
 
                         showProgress();
                         let route = '/ProjectWorker/ChangeDesignerStep';
@@ -1487,9 +1492,10 @@
         }
 
     </script>
-    <script src="assets/js/studio-v3/process-family-filter-v4.js?v=4"></script>
-    <script src="assets/js/studio-v3/process-board-paging.js?v=1"></script>
-    <script src="assets/js/studio-v3/designer-process-photo-v3.js?v=4.2"></script>
+    <script src="assets/js/studio-v3/process-family-filter-v4.js?v=<%=Constants.Version%>"></script>
+    <script src="assets/js/studio-v3/process-board-paging.js?v=<%=Constants.Version%>"></script>
+    <script src="assets/js/studio-v3/process-times-v1.js?v=<%=Constants.Version%>"></script>
+    <script src="assets/js/studio-v3/designer-process-photo-v3.js?v=<%=Constants.Version%>"></script>
     <script src="assets/js/studio-v3/mahya-kanban-mobile.js?v=<%=Constants.Version%>" charset="utf-8"></script>
 </asp:Content>
 

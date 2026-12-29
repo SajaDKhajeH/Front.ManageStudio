@@ -92,6 +92,7 @@
             </div>
             <div class="invoice-actions">
                 <button type="button" class="cp-button" id="invPrint">چاپ فاکتور</button>
+                <a class="cp-panel-link" href="/panel">ورود به پنل مشتری</a>
             </div>
         </div>
     </section>
@@ -335,10 +336,10 @@
     }
 
     function isDesignTeam(role) {
-        return (role == 'Designer' || role == "DesignSupervisor");
+        return (role == 'Designer');
     }
     function isEditTeam(role) {
-        return (role == 'Editor' || role == "EditorSupervisor");
+        return (role == 'Editor');
     }
     function isStaffTeam(role) {
         return (role == 'Admin' || role == "Secretary");

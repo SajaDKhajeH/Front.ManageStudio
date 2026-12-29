@@ -189,6 +189,11 @@ html[data-theme] :is(#kt_post, .modal) :is(.form-switch .form-check-input, .f2-s
 html[data-theme] :is(#kt_post, .modal) .f2-switch-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; background: transparent; }
 html[data-theme] :is(#kt_post, .modal) .f2-switch-card > span { display: flex; flex-direction: column; flex: 1 1 auto; }
 html[data-theme] :is(#kt_post, .modal) :is(.form-switch .form-check-input, .f2-switch-card input[type=checkbox], input[type=checkbox][role=switch])::before, html[data-theme] :is(#kt_post, .modal) :is(.form-switch .form-check-input, .f2-switch-card input[type=checkbox], input[type=checkbox][role=switch])::after { content: none; }
+/* placeholder blocks while data is loading */
+html[data-theme] :is(#kt_post, .modal) .st-skeleton { display: block; height: var(--st-control); border-radius: var(--st-radius-sm); background: var(--st-border); animation: st-skeleton 1.2s ease-in-out infinite alternate; }
+html[data-theme] :is(#kt_post, .modal) .st-skeleton.is-title { width: 35%; height: 16px; margin-bottom: 16px; }
+@keyframes st-skeleton { from { opacity: 1; } to { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { html[data-theme] :is(#kt_post, .modal) .st-skeleton { animation: none; } }
 /* customer picker: one line — text box, search button, clear button. No box inside a box. */
 html[data-theme] #kt_post .family-selector-container { width: 100%; max-width: none; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: transparent; transform: none; display: flex; flex-flow: row wrap; align-items: center; justify-content: flex-start; gap: 0 6px; }
 html[data-theme] #kt_post :is(.family-selector-container .family-search-row, .pay-family-row, .inv-family-search-row, .mt-family-combo, .stc-family-combo) { display: flex; flex: 1 1 0; width: auto; min-width: 0; min-height: 0; align-items: center; gap: 6px; padding: 0; border: 0; background: transparent; box-shadow: none; }
@@ -215,6 +220,11 @@ html[data-theme] #kt_post :is(.st-chip, .f2-state, .f2-count, .f2-chip, .pp-chip
   min-height: 24px; padding: 3px 9px; border-radius: var(--st-radius-xs); font-size: 11px; font-weight: 700; line-height: 1.6;
 }
 html[data-theme] #kt_post :is(.f2-count, .qsms-count-badge, .lal-count-badge, .bdv3-count-chip, .cb-result-count, .mp3-count, .ss-total-pill, .smsv3-card-counter, .smsv3-selected-chip, .inv-number, .sr-count-pill, .badge-light-primary, .bg-light-primary) { border: 0; background: var(--st-primary-soft); color: var(--st-primary); }
+html[data-theme] #kt_post .st-chip { display: inline-flex; align-items: center; background: var(--st-primary-soft); color: var(--st-primary); }
+html[data-theme] #kt_post .st-chip.is-success { background: var(--st-success-soft); color: var(--st-success); }
+html[data-theme] #kt_post .st-chip.is-warning { background: var(--st-warning-soft); color: var(--st-warning); }
+html[data-theme] #kt_post .st-chip.is-danger { background: var(--st-danger-soft); color: var(--st-danger); }
+html[data-theme] #kt_post .st-chip.is-neutral { background: var(--st-surface-2); color: var(--st-ink-2); }
 html[data-theme] #kt_post .badge-light-success { background: var(--st-success-soft); color: var(--st-success); }
 html[data-theme] #kt_post .badge-light-danger { background: var(--st-danger-soft); color: var(--st-danger); }
 html[data-theme] #kt_post :is(.badge-light-warning, .bg-light-warning) { background: var(--st-warning-soft); color: var(--st-warning); }
@@ -246,6 +256,31 @@ html[data-theme] #kt_post .mahya-filter-header { display: flex; align-items: cen
 /* ============ 10. states ============ */
 html[data-theme] #kt_post :is(.st-empty, .f2-empty, .qsms-empty, .lal-empty, .mp3-empty, .ss-empty, .cb-empty, .pp-empty) { padding: 36px 16px; text-align: center; color: var(--st-muted); }
 
+/* occasion of an official holiday on a calendar day (official-holidays-v1.js); not "closed" */
+html[data-theme] .st-official-holiday { display: inline-block; max-width: 100%; padding: 1px 8px; border-radius: var(--st-radius-xs); background: var(--st-danger-soft); color: var(--st-danger); font-size: 11px; font-weight: 700; line-height: 1.8; overflow-wrap: anywhere; }
+
+/* checklist: <progress class="st-progress"> and <ol class="st-steps"><li class="st-step is-done"><span class="st-tile"/><div class="st-step-body"><div class="st-step-title"><h3/><span class="st-chip"/></div><p/></div><div class="st-step-actions"/></li></ol> */
+html[data-theme] #kt_post .st-progress { display: block; width: 100%; height: 10px; border: 0; border-radius: var(--st-radius-xs); overflow: hidden; appearance: none; background: var(--st-surface-2); }
+html[data-theme] #kt_post .st-progress::-webkit-progress-bar { background: var(--st-surface-2); }
+html[data-theme] #kt_post .st-progress::-webkit-progress-value { background: var(--st-success-fill); border-radius: var(--st-radius-xs); }
+html[data-theme] #kt_post .st-progress::-moz-progress-bar { background: var(--st-success-fill); border-radius: var(--st-radius-xs); }
+html[data-theme] #kt_post .st-steps { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+html[data-theme] #kt_post .st-step { display: flex; align-items: center; gap: 12px; padding: 14px; border: 1px solid var(--st-border); border-radius: var(--st-radius-md); background: var(--st-surface-soft); }
+html[data-theme] #kt_post .st-step.is-done > .st-tile { background: var(--st-success-soft); color: var(--st-success); }
+html[data-theme] #kt_post .st-step-body { flex: 1 1 auto; min-width: 0; }
+html[data-theme] #kt_post .st-step-title { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
+html[data-theme] #kt_post .st-step h3 { margin: 0; color: var(--st-ink); font-size: 14px; font-weight: 750; line-height: 1.8; }
+html[data-theme] #kt_post .st-step p { margin: 2px 0 0; color: var(--st-ink-2); font-size: 12px; line-height: 1.9; }
+html[data-theme] #kt_post .st-step-actions { display: flex; align-items: center; justify-content: flex-end; flex: none; gap: 8px; }
+html[data-theme] #kt_post .st-step .st-link { display: inline-flex; align-items: center; text-decoration: none; }
+@media (max-width: 767.98px) {
+  html[data-theme] #kt_post .st-step { flex-wrap: wrap; align-items: flex-start; }
+  html[data-theme] #kt_post .st-step-body { flex-basis: calc(100% - 50px); }
+  html[data-theme] #kt_post .st-step-actions { flex: 1 1 100%; }
+  html[data-theme] #kt_post .st-step-actions > .st-btn { flex: 1 1 0; }
+  html[data-theme] #kt_post .st-step .st-link { min-height: 40px; }
+}
+
 /* ============ 11. bootstrap / metronic accents in shared dialogs ============ */
 html[data-theme] { --bs-primary: var(--st-primary-fill); --bs-link-color: var(--st-primary); }
 html[data-theme] .btn.btn-primary { background-color: var(--st-primary-fill); border-color: var(--st-primary-fill); color: #fff; }
@@ -273,6 +308,43 @@ html[data-theme] .swal2-popup :is(.swal2-confirm, .swal2-cancel, .swal2-deny) { 
 html[data-theme] #kt_post .ss-wrap > .ss-page-header { margin-bottom: 0; }
 
 html[data-theme] #kt_post .bg-light-warning:where(.badge) { background: var(--st-warning-soft) !important; color: var(--st-warning) !important; }
+
+/* ============ quick-add («ثبت سریع», quick-add-v1.js) ============ */
+/* The button sits on the label's row, at the far end, so no form has to change its layout. */
+html[data-theme] .st-quick-host { position: relative; }
+html[data-theme] .st-quick-host[class*="col-"] > .st-quick-open { inset-inline-end: calc(var(--bs-gutter-x, 0px) * .5); }
+html[data-theme] .tracking-failure-reason.st-quick-host > .st-quick-open { inset-block-start: 8px; inset-inline-end: 12px; }
+html[data-theme] .st-quick-host > select:disabled ~ .st-quick-open { display: none; }
+html[data-theme] td.st-quick-host > .st-quick-open, html[data-theme] .sf-family-section-head > .st-quick-open { position: relative; inset: auto; }
+html[data-theme] .sf-family-section-head > .st-quick-open { margin-inline-start: auto; }
+html[data-theme] button.st-quick-open { position: absolute; inset-block-start: -2px; inset-inline-end: 0; display: inline-flex; align-items: center; gap: 4px; width: auto; min-height: 24px; height: 24px; margin: 0; padding: 0 6px;
+  border: 0; border-radius: var(--st-radius-xs); background: transparent; color: var(--st-primary); font-family: inherit; font-size: 12px; font-weight: 600; line-height: 1; box-shadow: none; cursor: pointer; }
+html[data-theme] button.st-quick-open::before { content: ""; position: absolute; inset: -8px -4px; } /* 40px touch target */
+html[data-theme] button.st-quick-open:hover { background: var(--st-primary-soft); color: var(--st-primary); }
+html[data-theme] button.st-quick-open:focus-visible { outline: 0; box-shadow: 0 0 0 3px var(--st-ring); }
+html[data-theme] button.st-quick-open .st-i { width: 14px; height: 14px; }
+html[data-theme] dialog.st-quick { width: min(420px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); margin: auto; padding: 0; overflow: auto; border: 1px solid var(--st-border); border-radius: var(--st-radius); background: var(--st-surface);
+  color: var(--st-ink); box-shadow: var(--st-shadow-pop); font-family: inherit; }
+html[data-theme] dialog.st-quick::backdrop { background: rgba(17, 20, 29, .5); }
+html[data-theme] dialog.st-quick form { display: grid; gap: 14px; margin: 0; padding: var(--st-pad); }
+html[data-theme] dialog.st-quick h2 { margin: 0; color: var(--st-ink); font-size: 16px; font-weight: 700; }
+html[data-theme] .st-quick-field { display: grid; gap: 6px; min-width: 0; }
+html[data-theme] .st-quick-field label { margin: 0; color: var(--st-ink-2); font-size: 12px; font-weight: 600; }
+html[data-theme] .st-quick-field small { color: var(--st-muted); font-weight: 400; }
+html[data-theme] .st-quick-field :is(input, select) { width: 100%; height: var(--st-control); min-height: var(--st-control); border: 1px solid var(--st-border); border-radius: var(--st-radius-sm); background-color: var(--st-surface); color: var(--st-ink); font-size: 13px; }
+html[data-theme] .st-quick-field :is(input, select):focus { border-color: var(--st-primary); box-shadow: 0 0 0 3px var(--st-ring); }
+html[data-theme] .st-quick-field input[type=color] { width: 72px; padding: 4px; }
+html[data-theme] .st-quick-field [hidden] { display: none; }
+html[data-theme] :is(.st-quick-note, .st-quick-error) { margin: 0; padding: 9px 12px; border-radius: var(--st-radius-sm); font-size: 12px; line-height: 1.8; }
+html[data-theme] .st-quick-note { background: var(--st-info-soft); color: var(--st-info); }
+html[data-theme] .st-quick-error { background: var(--st-danger-soft); color: var(--st-danger); }
+html[data-theme] .st-quick-error[hidden] { display: none; }
+html[data-theme] .st-quick-foot { display: flex; gap: 8px; }
+html[data-theme] .st-quick-btn { min-height: var(--st-control); padding: 0 16px; border: 1px solid var(--st-border); border-radius: var(--st-radius-sm); background: var(--st-surface); color: var(--st-ink-2); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+html[data-theme] .st-quick-btn:focus-visible { outline: 0; box-shadow: 0 0 0 3px var(--st-ring); }
+html[data-theme] .st-quick-btn.is-primary { flex: 1; border-color: var(--st-primary-fill); background: var(--st-primary-fill); color: var(--st-on-primary); }
+html[data-theme] .st-quick-btn:disabled { opacity: .6; cursor: default; }
+@media (max-width: 767.98px) { html[data-theme] .st-quick-field :is(input, select) { font-size: 16px; } }
 
 /* ============ 12. small screens ============ */
 @media (max-width: 991.98px) { html[data-theme] body.header-fixed #kt_wrapper { padding-top: 60px; } }

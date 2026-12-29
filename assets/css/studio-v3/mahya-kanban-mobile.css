@@ -51,8 +51,8 @@
   [data-mahya-kanban].mkb-active .kanban-header select{width:100%!important;min-width:0!important;min-height:42px!important}
   [data-mahya-kanban].mkb-active .project-list{width:100%!important;min-width:0!important;max-width:100%!important;touch-action:pan-y!important}
   [data-mahya-kanban].mkb-active .project-card{width:100%!important;max-width:100%!important;min-width:0!important;cursor:auto!important;touch-action:pan-y!important;overflow-wrap:anywhere;text-align:right}
-  [data-mahya-kanban].mkb-active .project-card :is(.pmv2-card-actions,.dp3-card-actions,.ev3-card-actions){grid-template-columns:repeat(2,minmax(0,1fr))!important}
-  [data-mahya-kanban].mkb-active .project-card :is(.pmv2-card-actions,.dp3-card-actions,.ev3-card-actions) button{min-width:0;min-height:42px;white-space:normal!important;font-size:11px}
+  [data-mahya-kanban].mkb-active .project-card .pmv2-card-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  [data-mahya-kanban].mkb-active .project-card .pmv2-card-actions button{min-width:0;min-height:42px;white-space:normal!important;font-size:11px}
   [data-mahya-kanban].mkb-active .pmv2-tabs{display:none!important}
   [data-mahya-kanban].mkb-active .mkb-nav:not([hidden]){display:flex;flex-direction:column;gap:9px;background:var(--st-surface);border:1px solid var(--st-border);border-radius:12px;padding:11px;margin:0 0 10px;text-align:right;position:sticky;top:calc(var(--kt-header-height-tablet-and-mobile,157px) + 4px);z-index:6;scroll-margin-top:calc(var(--kt-header-height-tablet-and-mobile,157px) + 4px)}
   .mkb-nav-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--st-ink)}.mkb-position{font-size:11px;color:var(--st-muted)}

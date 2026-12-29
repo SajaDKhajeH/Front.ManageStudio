@@ -1848,6 +1848,11 @@
 #projectRegistrationApp .team-role-header {font-size:11px;color:var(--st-primary);min-height:25px;padding-bottom:5px;margin-bottom:9px;border-bottom:1px solid var(--st-primary-line)}
 #projectRegistrationApp .team-member-badge {min-width:0;max-width:none;width:100%;border:1px solid var(--st-border);border-radius:7px;box-shadow:none;background:var(--st-surface-soft)}
 #projectRegistrationApp .team-member-badge:hover {transform:none;box-shadow:0 2px 5px #20335814}
+#projectRegistrationApp .team-member-badge.is-inactive {border-style:dashed}
+#projectRegistrationApp .badge-inactive {display:block;font-size:11px;color:var(--st-muted)}
+#projectRegistrationApp .badge-no-pay {display:flex;align-items:center;white-space:nowrap;gap:6px;min-height:28px;margin:0;font-size:11px;color:var(--st-muted);cursor:pointer}
+#projectRegistrationApp .badge-fee .fee-input:disabled {background:var(--st-surface-2);cursor:not-allowed}
+#projectRegistrationApp .team-kept-note {margin:10px 0 0;padding:10px;font-size:12px;color:var(--st-ink-2);background:var(--st-primary-soft);border:1px solid var(--st-primary-line);border-radius:8px}
 #projectRegistrationApp .team-member-select {width:100%;max-width:100%;min-height:36px;font-size:11px}
 #projectRegistrationApp .time-section {border:1px solid var(--st-border)}
 #projectRegistrationApp .photo-inline-form .row > *,#projectRegistrationApp .album-inline-form .row > * {min-width:0}

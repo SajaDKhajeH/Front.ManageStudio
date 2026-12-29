@@ -28,8 +28,14 @@
         var date = new Date(/Z|[+-]\d\d:\d\d$/.test(utc) ? utc : utc + 'Z');
         return date.toLocaleString('fa-IR', { timeZone: 'Asia/Tehran', dateStyle: 'short', timeStyle: 'short' });
     }
-    function statusTitle(status) { return (STATUS[status] || [String(status)])[0]; }
-    function pill(status) { return element('span', 'mr-pill ' + (STATUS[status] || ['', ''])[1], statusTitle(status)); }
+    /* A question asked from «سوالی دارید؟» has no bug status: it waits, is answered or is closed. */
+    function isQuestion(item) { return item.kind === 2; }
+    function code(item) { return (isQuestion(item) ? 'Q-' : 'ER-') + item.id; }
+    function statusOf(item) {
+        if (!isQuestion(item)) return STATUS[item.status] || [String(item.status), ''];
+        return CLOSED.indexOf(item.status) >= 0 ? ['بسته', ''] : item.awaitingSupport ? ['در انتظار پاسخ', 'warn'] : ['پاسخ داده شد', 'ok'];
+    }
+    function pill(item) { var s = statusOf(item); return element('span', 'mr-pill ' + s[1], s[0]); }
     function newId() {
         if (window.crypto && window.crypto.randomUUID) return window.crypto.randomUUID();
         return 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, function () { return (Math.random() * 16 | 0).toString(16); });
@@ -64,7 +70,7 @@
             if (!res || !res.success) { failed(res && res.message); return; }
             var data = res.data;
             data.items.forEach(function (item) { byId('mrRows').appendChild(row(item)); });
-            byId('mrListState').textContent = data.items.length ? '' : 'گزارشی ثبت نشده است.';
+            byId('mrListState').textContent = data.items.length ? '' : 'گزارش یا سوالی ثبت نشده است.';
             var pages = Math.max(1, Math.ceil(data.totalCount / PAGE_SIZE));
             byId('mrPager').hidden = pages < 2;
             byId('mrPageInfo').textContent = 'صفحه ' + (state.pageIndex + 1).toLocaleString('fa-IR') + ' از ' + pages.toLocaleString('fa-IR');
@@ -78,7 +84,7 @@
         var button = element('button', 'mr-row' + (item.unread ? ' unread' : ''));
         button.type = 'button';
         var meta = element('span', 'mr-meta');
-        meta.append(element('strong', null, 'ER-' + item.id), pill(item.status), element('span', null, when(item.createdUtc)));
+        meta.append(element('strong', null, code(item)), pill(item), element('span', null, when(item.createdUtc)));
         if (state.scope === 'studio') meta.append(element('span', null, item.reporterName || '-'));
         if (item.unread) meta.append(element('span', 'mr-pill bad', 'پاسخ تازه'));
         button.append(meta, element('span', 'mr-text', item.description));
@@ -136,15 +142,15 @@
             if (seq !== state.detailSeq) return;
             if (!res || !res.success) { failed(res && res.message); return; }
             var t = res.data;
-            byId('mrTitle').textContent = 'گزارش ER-' + t.id;
+            byId('mrTitle').textContent = (isQuestion(t) ? 'سوال ' : 'گزارش ') + code(t);
             byId('mrFields').replaceChildren();
             clearImages();
-            addField('وضعیت', statusTitle(t.status));
+            addField('وضعیت', statusOf(t)[0]);
             addField('توضیح پشتیبانی', t.statusNote);
-            if (!own) addField('گزارش‌دهنده', t.reporterName);
+            if (!own) addField(isQuestion(t) ? 'سوال‌کننده' : 'گزارش‌دهنده', t.reporterName);
             addField('زمان', when(t.createdUtc));
-            addField('شدت', SEVERITY[t.severity]);
-            addField('شرح', t.description);
+            if (!isQuestion(t)) addField('شدت', SEVERITY[t.severity]);
+            addField(isQuestion(t) ? 'سوال' : 'شرح', t.description);
             addField('انتظار', t.expected);
             addField('صفحه', t.pageUrl);
             t.attachments.forEach(function (a) { loadImage(a.id, seq); });
@@ -163,6 +169,7 @@
             byId('mrReply').hidden = !canReply;
             byId('mrNoReply').hidden = canReply || !own;
             byId('mrNoReply').textContent = support ? 'در نشست پشتیبانی پاسخ ثبت نمی‌شود.'
+                : isQuestion(t) ? 'این سوال بسته شده است؛ سوال تازه را از دکمهٔ «سوالی دارید؟» بفرستید.'
                 : 'این گزارش بسته شده است؛ اگر مشکل ادامه دارد گزارش تازه بفرستید.';
             byId('mrList').hidden = true;
             byId('mrTabs').hidden = true;

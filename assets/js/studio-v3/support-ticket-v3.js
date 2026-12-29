@@ -311,7 +311,7 @@
         w.setTimeout(function () { leaving = false; }, 5000);
     });
 
-    w.StudioSupport = { open: open, refreshUnread: refreshUnread };
+    w.StudioSupport = { open: open, refreshUnread: refreshUnread, isEnabled: function () { return !!(config && config.enabled); } };
 
     button.addEventListener('click', open);
     if (menuItem) menuItem.addEventListener('click', function (e) { e.preventDefault(); open(); });

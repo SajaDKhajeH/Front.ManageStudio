@@ -1,5 +1,5 @@
 ﻿'use strict';
-const { p, ol, ul, tip, b, go } = require('./lib');
+const { p, ol, ul, tip, b, go, quickAdd } = require('./lib');
 module.exports = {
   key: 'cost', file: 'Cost.aspx', title: 'مدیریت هزینه‌ها', category: 'مالی و پرداخت', order: 40,
   summary: 'هزینه‌های آتلیه (مثل خرید تجهیزات یا دستمزد) را ثبت و فیلتر کنید و خروجی اکسل بگیرید.',
@@ -15,7 +15,7 @@ module.exports = {
     { t: 'cost-type', sel: '#filter_CostType', title: 'نوع هزینه', html: p('بر اساس نوع.') },
   ],
   examples: [{ title: 'ثبت خرید لنز', html: p('آتلیه یک لنز خریده است.'), values: [{ field: 'پرداخت‌کننده', value: 'صندوق آتلیه' }, { field: 'مبلغ', value: '45,000,000' }, { field: 'روش پرداخت', value: 'کارت' }, { field: 'تاریخ پرداخت', value: '1405/10/05' }, { field: 'نوع هزینه', value: 'تجهیزات' }, { field: 'توضیحات', value: 'خرید لنز ۸۵ میلی‌متر' }], result: 'هزینه در فهرست می‌آید.' }],
-  faq: [{ question: 'مبلغ را به چه واحدی بزنم؟', html: p('همان واحد پولی که مجموعه در سامانه دارد؛ جداکنندهٔ هزارگان خودکار است.') }],
+  faq: [quickAdd('«نوع هزینه» و روش پرداخت'), { question: 'مبلغ را به چه واحدی بزنم؟', html: p('همان واحد پولی که مجموعه در سامانه دارد؛ جداکنندهٔ هزارگان خودکار است.') }],
   errors: [{ message: 'هزینه‌ای پیدا نشد', meaning: 'با فیلتر فعلی هزینه‌ای نیست.', fix: 'فیلترها را بردارید.' }],
   nextSteps: [{ text: 'گزارش‌های مدیریتی', linkPage: 'managementreports' }]
 };

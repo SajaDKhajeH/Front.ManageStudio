@@ -1,4 +1,5 @@
-﻿/* Help Center (Help.aspx): table of contents by workflow + search. Data comes only from the API (Help/Toc, Help/Search). */
+﻿/* Help Center (Help.aspx): frequently asked questions (components/studio-faq.js), table of contents by workflow, search in both.
+   Data comes only from the API (Faq/*, Help/Toc, Help/Search). */
 (function () {
     'use strict';
     var root = document.getElementById('helpCenterApp');
@@ -44,20 +45,34 @@
         var b = h('button', 'sh-btn', 'تلاش دوباره'); b.type = 'button'; b.onclick = load; box.appendChild(b); grid.textContent = ''; grid.appendChild(box);
     }
 
+    /* The list below gives way to the results or the support form. */
+    var all = document.getElementById('hcAll'), input = document.getElementById('hcQuery'), searchSeq = 0;
+    function back() { searchSeq++; input.value = ''; hits.textContent = ''; status.textContent = ''; all.hidden = false; }
+    function backButton() { var b = h('button', 'sh-link', 'بازگشت به همهٔ سوال‌ها و آموزش‌ها'); b.type = 'button'; b.onclick = function () { back(); input.focus(); }; return b; }
+    function ask(text, faqItemId) { searchSeq++; status.textContent = ''; all.hidden = true; window.StudioFaq.askForm(hits, text, faqItemId, back); hits.scrollIntoView({ block: 'center' }); }
+
     document.getElementById('hcSearch').addEventListener('submit', function (e) {
         e.preventDefault();
-        var q = document.getElementById('hcQuery').value.trim(); hits.textContent = '';
-        if (!q) return;
-        status.textContent = 'در حال جستجو…';
-        window.StudioHelp.request('/Help/Search?q=' + encodeURIComponent(q)).then(function (env) {
-            status.textContent = '';
-            if (!env.success) { status.textContent = env.message || 'جستجو انجام نشد.'; return; }
-            if (!env.data.length) { status.textContent = 'نتیجه‌ای برای «' + q + '» پیدا نشد.'; return; }
-            var ul = h('ul', 'sh-hits'); ul.style.marginBottom = '16px';
-            env.data.forEach(function (x) { var li = h('li'); li.appendChild(link(x.title, x.pageKey)); li.appendChild(h('small', null, x.category)); li.appendChild(h('span', null, x.snippet)); ul.appendChild(li); });
-            hits.appendChild(ul);
-        }, function (err) { status.textContent = (err && err.message) || 'جستجو انجام نشد.'; });
+        var my = ++searchSeq, q = input.value.trim(); hits.textContent = '';
+        if (!q) { back(); return; }
+        status.textContent = 'در حال جستجو…'; all.hidden = true;
+        var questions = h('div'), pages = h('div');
+        hits.append(backButton(), questions, pages); window.StudioFaq.askBox(hits, q, ask);
+        Promise.all([
+            window.StudioFaq.renderSearch(questions, q, { ask: ask, stale: function () { return my !== searchSeq; } }),
+            window.StudioHelp.request('/Help/Search?q=' + encodeURIComponent(q))
+        ]).then(function (r) {
+            if (my !== searchSeq) return;
+            var env = r[1];
+            status.textContent = !env.success ? env.message || 'جستجو انجام نشد.' : r[0] || env.data.length ? '' : 'نتیجه‌ای برای «' + q + '» پیدا نشد.';
+            if (!env.success || !env.data.length) return;
+            pages.appendChild(h('h3', 'sh-faq-title', 'آموزش‌های مرتبط'));
+            var ul = h('ul', 'sh-hits');
+            env.data.slice(0, 10).forEach(function (x) { var li = h('li'); li.appendChild(link(x.title, x.pageKey, 'page')); li.appendChild(h('small', null, x.category)); li.appendChild(h('span', null, x.snippet)); ul.appendChild(li); });
+            pages.appendChild(ul);
+        }).catch(function (err) { if (my === searchSeq) status.textContent = (err && err.message) || 'جستجو انجام نشد.'; });
     });
+    function start() { load(); window.StudioFaq.renderAll(document.getElementById('hcFaq'), { ask: ask }); }
     /* studio-help.js is written after the End placeholder, so wait for the whole page before using window.StudioHelp. */
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', load); else load();
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

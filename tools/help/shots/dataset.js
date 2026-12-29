@@ -24,7 +24,7 @@ const staff = [
 const roles = [
   { id: 3, name: 'Admin', title: 'مدیر' }, { id: 4, name: 'Secretary', title: 'منشی' }, { id: 5, name: 'Photographer', title: 'عکاس' },
   { id: 6, name: 'Videographer', title: 'تصویربردار' }, { id: 7, name: 'Designer', title: 'طراح' }, { id: 8, name: 'Editor', title: 'تدوینگر' },
-  { id: 9, name: 'Assistant', title: 'دستیار' }, { id: 10, name: 'Makeup', title: 'آرایشگر' }
+  { id: 9, name: 'Reservation', title: 'رزرواسیون' }, { id: 10, name: 'PhotoSelection', title: 'انتخاب عکس' }
 ];
 
 // customers (families): [id, title, mother, father, motherMobile, fatherMobile, createdBy, createdOn]

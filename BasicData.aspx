@@ -304,7 +304,6 @@
                     <span class="st-i st-i-plus" aria-hidden="true"></span> افزودن اطلاعات
                 </button>
             </div>
-            <div class="er-ui" style="margin-bottom:12px"><button type="button" class="er-btn primary" data-er-cap="canManageCatalog" data-er-legacy="roles" hidden>نقش‌های اجرایی و ارتباط با وضعیت پروژه</button></div>
             <div id="mbp-demo-switch" hidden="hidden"></div>
             <section id="mbp-toolbar" hidden="hidden" aria-label="تنظیمات نوبت‌دهی سایت"></section>
             <section class="bdv3-panel bdv3-filter-panel" aria-label="فیلتر اطلاعات پایه">
@@ -475,8 +474,9 @@
                             </div>
                         </div>
                         <div class="fv-row mb-7" id="div_DurationForSend">
-                            <label class="fs-6 fw-bold mb-2" id="d_lbl_DusrationForSend"></label>
-                            <input type="number" id="d_DurationForSend" maxlength="365" class="form-control form-control-solid" placeholder="مدت زمان" />
+                            <label class="fs-6 fw-bold mb-2" id="d_lbl_DusrationForSend" for="d_DurationForSend"></label>
+                            <input type="number" id="d_DurationForSend" min="0" step="1" inputmode="numeric" class="form-control form-control-solid" placeholder="مدت زمان" aria-describedby="d_DurationHint" />
+                            <div class="form-text" id="d_DurationHint" hidden="hidden"></div>
                         </div>
                         <div class="fv-row mb-15" id="div_DescForUser">
                             <label class="fs-6 fw-bold mb-2">توضیحات برای کاربر</label>
@@ -1051,6 +1051,7 @@
 <asp:Content ID="Content7" ContentPlaceHolderID="End" runat="Server">
     <script src="assets/js/components/booking-patterns-config.js?v=1.1"></script>
     <script src="assets/js/components/booking-patterns.js?v=1.1"></script>
+    <script src="assets/js/studio-v3/official-holidays-v1.js?v=<%=Constants.Version%>"></script>
     <script src="assets/js/components/hall-calendar.js?v=<%Response.Write(Constants.Version); %>&amp;hc=2"></script>
 
     <script type="text/javascript">
@@ -1128,13 +1129,15 @@
                 var defulatsms = $("#d_defaultsms").val();
                 var SendForWomen = $("#d_SendForWomen").prop("checked");
                 var SendForMen = $("#d_SendForMen").prop("checked");
-                let sendDaysToEvent = 0;
-                try {
-                    sendDaysToEvent = parseInt($("#d_DurationForSend").val());
-                } catch {
-                    sendDaysToEvent = 0;
+                const maxLeadDays = $("#d_DurationForSend").attr('max');
+                const durationText = String($("#d_DurationForSend").val() || '').trim();
+                // An emptied or non-numeric box reads as ''. Messages with a limit must say a number; the others fall back to 0.
+                if (typeId == NotificationTemplate && maxLeadDays && !(/^\d+$/.test(durationText) && Number(durationText) <= Number(maxLeadDays))) {
+                    toastr.warning('تعداد روز را بین ۰ تا ' + convertEnglishToPersianNumbers(maxLeadDays) + ' وارد کنید', 'چند روز زودتر');
+                    $("#d_DurationForSend").trigger('focus');
+                    return;
                 }
-
+                const sendDaysToEvent = parseInt(durationText, 10) || 0;
 
                 let route = '';
                 let method = 'POST';
@@ -1381,7 +1384,8 @@
             //$("#d_desc").val("");
             $("#model_basicDataHeader").text("ثبت اطلاعات پایه ");
             $("#d_defaultsms").val("");
-            $("#d_DurationForSend").val("");
+            $("#d_DurationForSend").val("").removeAttr('max');
+            $("#d_DurationHint").attr('hidden', 'hidden').text('');
             div_DurationForSend.classList.add('d-none');
             //div_DurationForSend.style.visibility = 'hidden';
             //div_DescForUser.style.visibility = 'hidden';
@@ -1521,11 +1525,19 @@
                     }
 
                     //نمایش مدت زمان ارسال پیام
+                    $("#d_DurationForSend").removeAttr('max');
+                    $("#d_DurationHint").attr('hidden', 'hidden').text('');
                     if (result.canSetSendDaysToEvent || result.canSetSendHoursToEvent) {
                         let title = '';
                         if (result.canSetSendDaysToEvent) {
                             $("#d_DurationForSend").val(result.sendDaysToEvent);
                             title = 'روز مانده به ' + result.title;
+                            if (result.maxSendDaysToEvent != null) {
+                                title = 'چند روز زودتر ارسال شود؟';
+                                $("#d_DurationForSend").attr('max', result.maxSendDaysToEvent);
+                                $("#d_DurationHint").text('از ۰ (همان روز) تا ' + convertEnglishToPersianNumbers(String(result.maxSendDaysToEvent))
+                                    + ' روز. اگر زودتر ارسال می‌شود، در متن ننویسید «امروز»؛ مثلاً بنویسید «… نزدیک است؛ برای رزرو نوبت با ما تماس بگیرید».').removeAttr('hidden');
+                            }
                         } else {
                             $("#d_DurationForSend").val(result.sendHoursToEvent);
                             if (result.sendBeforeEvent) {
@@ -1630,7 +1642,11 @@
         });
         function fillInfo() {
             fillCmbCategories(function () {
-                loadTableDataBasicData();
+                // BasicData.aspx?type=65 opens the page on that list (links of GettingStarted.aspx).
+                const wanted = new URLSearchParams(location.search).get('type');
+                const filter = document.getElementById('filter_typeId');
+                if (wanted && Array.from(filter.options).some(o => o.value === wanted)) filter.value = wanted;
+                refreshData();
             });
 
         }
@@ -2170,7 +2186,8 @@
                 '{{Time}}': '{{ساعت نوبت}}',
                 '{{AppointmentSubject}}': '{{موضوع نوبت}}',
                 '{{PaymentLink}}': '{{لینک}}',
-                '{{Amount}}': '{{مبلغ}}'
+                '{{Amount}}': '{{مبلغ}}',
+                '{{CustomerPanelLink}}': '{{لینک پنل مشتری}}'
             };
             const replaceAll = (text, map) => Object.entries(map)
                 .reduce((acc, [from, to]) => acc.split(from).join(to), text || '');
@@ -2260,6 +2277,8 @@
             // 'Description' is not offered: no backend sender replaces it (see SmsTemplatesAdapter TOKEN_MAP).
             const BASE_KEYS = ['CustomerTitle', 'Date', 'Time', 'AppointmentSubject'];
             const PAYMENT_KEYS = [...BASE_KEYS, 'PaymentLink', 'Amount'];
+            // Only the messages the backend sends by itself; the deposit texts are filled in the payment popup.
+            const APPOINTMENT_KEYS = [...BASE_KEYS, 'CustomerPanelLink'];
 
             const KEYWORDS = {
                 CustomerTitle: { label: 'عنوان مشتری', sample: 'خانواده احمدی' },
@@ -2268,17 +2287,18 @@
                 AppointmentSubject: { label: 'موضوع نوبت', sample: 'عکاسی بارداری' },
                 Description: { label: 'توضیحات', sample: 'لطفاً ۱۵ دقیقه زودتر تشریف بیاورید.' },
                 PaymentLink: { label: 'لینک', sample: 'https://example.com/pay/123' },
-                Amount: { label: 'مبلغ', sample: '۱٬۵۰۰٬۰۰۰ تومان' }
+                Amount: { label: 'مبلغ', sample: '۱٬۵۰۰٬۰۰۰ تومان' },
+                CustomerPanelLink: { label: 'لینک پنل مشتری', sample: window.location.origin + '/panel' }
             };
 
             const TYPES = [
-                { key: 'appointmentReminder', title: 'یادآوری نوبت', hint: 'پیش از زمان نوبت (برای نوبت گذشته ارسال نمی‌شود)', icon: 'bell', keywords: BASE_KEYS, hasHours: true },
-                { key: 'afterBooking', title: 'پس از رزرو نوبت', hint: 'پس از ثبت نوبت؛ فقط برای نوبت آینده‌ای که پرداخت بیعانه برایش الزامی است ارسال می‌شود', icon: 'calendar', keywords: BASE_KEYS },
+                { key: 'appointmentReminder', title: 'یادآوری نوبت', hint: 'پیش از زمان نوبت (برای نوبت گذشته ارسال نمی‌شود)', icon: 'bell', keywords: APPOINTMENT_KEYS, hasHours: true },
+                { key: 'afterBooking', title: 'پس از رزرو نوبت', hint: 'پس از ثبت نوبت؛ فقط برای نوبت آینده‌ای که پرداخت بیعانه برایش الزامی است ارسال می‌شود', icon: 'calendar', keywords: APPOINTMENT_KEYS },
                 // textOnly: no on/off switch and no recipients; the text is the default of the deposit payment popup.
                 { key: 'depositReminder', title: 'یادآور پرداخت بیعانه', hint: 'متن پیش‌فرض پیامک لینک پرداخت در پنجره پرداخت بیعانه', icon: 'credit', keywords: PAYMENT_KEYS, textOnly: true },
                 { key: 'depositExpiredCancellation', title: 'لغو نوبت و منقضی شدن لینک پرداخت بیعانه', hint: 'متن پیش‌فرض پیامک لغو در پنجره پرداخت بیعانه', icon: 'clock', keywords: BASE_KEYS, textOnly: true },
-                { key: 'appointmentConfirmed', title: 'قطعی شدن نوبت', hint: 'پس از پرداخت اولین بیعانه (حضوری یا آنلاین)', icon: 'check', keywords: BASE_KEYS },
-                { key: 'appointmentRescheduled', title: 'تغییر زمان نوبت', hint: 'پس از تغییر تاریخ یا ساعت نوبت', icon: 'repeat', keywords: BASE_KEYS }
+                { key: 'appointmentConfirmed', title: 'قطعی شدن نوبت', hint: 'پس از پرداخت اولین بیعانه (حضوری یا آنلاین)', icon: 'check', keywords: APPOINTMENT_KEYS },
+                { key: 'appointmentRescheduled', title: 'تغییر زمان نوبت', hint: 'پس از تغییر تاریخ یا ساعت نوبت', icon: 'repeat', keywords: APPOINTMENT_KEYS }
             ];
 
             const SVG_PATHS = {
@@ -2705,5 +2725,4 @@
 </script>
 
     <script src="assets/js/studio-v3/basicdata-v3.js?v=<%Response.Write(Constants.Version); %>"></script>
-<script src="<%= ResolveUrl("~/assets/js/studio-v3/execution-workspace-v2.js") %>?v=<%=Constants.Version%>"></script>
 </asp:Content>

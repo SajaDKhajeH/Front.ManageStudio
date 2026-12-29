@@ -11,7 +11,7 @@
 <body class="crm-body" data-help-page="helpadmin" data-help-nohint>
 <main class="crm-shell">
  <header class="crm-top"><div class="crm-topline"><div><div class="crm-eyebrow">پنل مدیریت سامانه · آموزش</div><h1>مدیریت آموزش‌ها</h1><p>آموزش هر صفحه را بنویسید، پیش‌نمایش بگیرید و منتشر کنید؛ همهٔ آتلیه‌ها همان متن را می‌بینند. آتلیه‌ها فقط می‌خوانند و به این صفحه دسترسی ندارند.</p></div><div class="crm-top-actions"><a href="#" data-logout onclick="return false" class="crm-button crm-button--logout" title="خروج از پنل مدیریت">خروج</a></div></div></header>
- <nav class="crm-nav" aria-label="بخش‌های پنل"><a href="ManageTenants.aspx">مشتریان</a><a href="NewTenant.aspx">افزودن مشتری</a><a href="ReleaseNotesAdmin.aspx">به‌روزرسانی‌های سامانه</a><a class="is-active" href="HelpAdmin.aspx">مدیریت آموزش‌ها</a><a href="SupportTickets.aspx">گزارش‌های خطا</a></nav>
+ <nav class="crm-nav" aria-label="بخش‌های پنل"><a href="ManageTenants.aspx">مشتریان</a><a href="NewTenant.aspx">افزودن مشتری</a><a href="Roles.aspx">نقش‌ها</a><a href="ReleaseNotesAdmin.aspx">به‌روزرسانی‌های سامانه</a><a class="is-active" href="HelpAdmin.aspx">مدیریت آموزش‌ها</a><a href="SupportTickets.aspx">گزارش‌های خطا</a><a href="FaqAdmin.aspx">سوالات متداول</a></nav>
  <div id="helpAdminApp" class="ha-page" dir="rtl">
   <div id="haNotice" class="ha-notice" role="status" aria-live="polite" hidden></div>
   <section id="haListView">

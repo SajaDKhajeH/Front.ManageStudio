@@ -131,6 +131,7 @@ Both `TaskList.md` files get a `[FEATURE] In-app help system` section with the u
 - **Q6.** Include tutorials for `Panels/Admin/*` (tenants, release notes, support tickets, club) and the customer pages (`CustomerLogin`, `CustomerPanel`, `ProjectRules`)? Default plan: staff pages only.
 - **Q7.** Rich-text editor: write a minimal self-hosted one, or is there a vendored editor you already approve? And one `BodyJson` per version (my plan) vs separate relational tables.
 - **Q8.** May I install Node + Playwright locally (screenshots, selector check) and add the check to `deploy.yml`? Without it screenshots are placeholders and JS-rendered pages cannot be verified.
+- 2026-12-28: `CommissionRules/Calculation/Settlements` were deleted; `StaffPayRates.aspx` and `StaffPay.aspx` replace them.
 - **Q9.** Legacy/unclear pages: `Follow.aspx` (marked «legacy» in its own guide), `Process_of_Preparing_Photos.aspx` (no base.Page row, 35 KB, likely replaced by the three process boards), `MyReports`, `CommissionRules/Calculation/Settlements` (not in menu). Write tutorials for them or skip?
 - **Q10.** 31 pages have no row in `PageSeed.cs` (Part B says so per page). 13 of them are not staff pages. Of the other 18, 13 are named in `MasPage.Master` (the `newAdminPages` / `coreStaffPages` lists or the nav: AddEditProject, Follow, LoginAuditLogs, Loyalty ×6 except Referrals, ManageCheque, ManagementReports, ManageTracking, MyReports, PersonnelProfile, ReleaseNotes, Settings) and `Settings` also sits in the `Init` migration. **Not referenced anywhere I searched** (master or migrations): `LoyaltyReferrals.aspx`, `Process_of_Preparing_Photos.aspx`, `Survey.aspx`. Are these three live, or leftovers (then no tutorial)? (`Cost.aspx` *is* seeded, id 8.)
 - **Q11 — answered from code, please just confirm.** `StudioPolicies.cs:45-46` sets `FallbackPolicy` = authenticated **staff** (any staff role, not Customer, not SystemAdmin). So actions without an attribute (`BasicData/*`, `Dashboard/*`, `Project/*` writes, …) are open to **every signed-in staff role** including photographers/designers/editors, unless the handler checks. Tutorials will say "all staff" for those, and I will not claim a restriction the API does not enforce. If you consider any of these a security gap, it is a backend tracker item, not a help-content item.
@@ -1891,7 +1892,7 @@ Modal blocks found in `MasPage.Master` (by `class="modal"` + id). These host the
 - **Routes:** BasicData/PayTypes (GET; fallback policy: any signed-in staff); BasicData/FundAndBanks (GET; fallback policy: any signed-in staff)
 
 #### assets/js/studio-v3/studio-finance-v3.js (37KB)
-- **Routes:** Finance/PaymentContext (GET; Roles = CoreStaffs); Finance/ApplyCredit (POST; Roles = CoreStaffs); Finance/RefundCredit (POST; Roles = CoreStaffs); Finance/ProjectSummary (GET; Roles = CoreStaffs); Finance/InvoiceStatus (GET; Roles = CoreStaffs); Finance/AvailableCredit (GET; Roles = CoreStaffs); Finance/CustomerStatement (GET; Roles = CoreStaffs); Pay/Void (POST; Roles = CoreStaffs)
+- **Routes:** Finance/PaymentContext (GET; Roles = CoreStaffs); Finance/ApplyCredit (POST; Roles = CoreStaffs); Finance/RefundCredit (POST; Roles = CoreStaffs); Finance/ProjectSummary (GET; Roles = CoreStaffs); Finance/InvoiceStatus (GET; Roles = CoreStaffs); Finance/AvailableCredit (GET; Roles = CoreStaffs); Finance/CustomerStatement (GET; Roles = CoreStaffs)
 - **Messages:**
   - لطفاً منتظر بمانید ...
   - به هیچ پروژه‌ای وصل نیست
@@ -1905,11 +1906,6 @@ Modal blocks found in `MasPage.Master` (by `class="modal"` + id). These host the
   - مبلغ برگشتی نمی‌تواند از اعتبار آزاد (
   - ) بیشتر باشد.
   - دلیل برگشت وجه الزامی است.
-  - ابطال پرداخت
-  - دلیل ابطال (الزامی)
-  - مثلاً ثبت تکراری
-  - دلیل ابطال را بنویسید.
-  - ابطال انجام نشد.
 
 #### assets/js/studio-v3/support-ticket-v3.js (13KB)
 - **Routes:** SupportTicket/UnreadCount (GET; fallback policy: any signed-in staff); SupportTicket/Config (GET; fallback policy: any signed-in staff); SupportTicket/Create (POST; fallback policy: any signed-in staff)
@@ -2186,7 +2182,7 @@ Extracted from ackend/Studio.Application/Features/** (WithMessage(...) and Resu
 
 #### Finance (34)
   - [FinanceSession] پرداخت متعلق به این مشتری نیست
-  - [FinanceSession] بخشی از این پرداخت به مشتری برگشت داده شده است؛ ابتدا برگشت وجه مربوط را باطل کنید
+  - [FinanceSession] بخشی از این پرداخت به مشتری برگشت داده شده است؛ ابتدا سند عودت وجه مربوط را حذف کنید
   - [FinanceCommands] مبلغ باید بزرگ‌تر از صفر باشد
   - [FinanceCommands] مبلغ باید عدد صحیح باشد
   - [FinanceCommands] پروژه یا فاکتور مقصد مشخص نیست
@@ -2201,14 +2197,9 @@ Extracted from ackend/Studio.Application/Features/** (WithMessage(...) and Resu
   - [FinanceCommands] تاریخ وارد شده معتبر نمی باشد
   - [FinanceCommands] مشتری یافت نشد
   - [FinanceCommands] صندوق / بانک انتخاب‌شده معتبر نیست
-  - [FinanceCommands] دلیل ابطال الزامی است
-  - [FinanceCommands] ابطال پرداخت فقط توسط مدیر سیستم امکان‌پذیر است
   - [FinanceCommands] پرداخت یافت نشد
   - [FinanceCommands] این پرداخت مربوط به یک چک است؛ برگشت یا حذف آن را از صفحه مدیریت چک‌ها انجام دهید
-  - [FinanceCommands] این پرداخت قبلاً باطل شده است
   - [FinanceCommands] این ردیف مربوط به فاکتور است و فقط از طریق ویرایش یا حذف فاکتور تغییر می‌کند
-  - [FinanceCommands] پرداخت آنلاین تأییدشده توسط درگاه قابل ابطال نیست؛ برای پس دادن مبلغ از «برگشت اعتبار به مشتری» استفاده کنید
-  - [FinanceCommands] این ردیف قابل ابطال نیست
   - [FinanceCommands] فاکتور یافت نشد
   - [FinanceCommands] فاکتور متعلق به این مشتری/پروژه نیست
   - [FinanceCommands] پروژه یافت نشد

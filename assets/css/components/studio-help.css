@@ -52,6 +52,25 @@
 .sh-q { border: 1px solid var(--sh-border); border-radius: 10px; margin: 0 0 8px; background: var(--sh-surface); }
 .sh-q summary { cursor: pointer; padding: 8px 12px; font-weight: 700; }
 .sh-q div { padding: 0 12px 8px; }
+.sh-q summary::marker { color: var(--sh-muted); }
+.sh-faq-title { margin: 0 0 8px; font-size: 13px; font-weight: 800; color: var(--sh-ink); }
+.sh-q + .sh-faq-title, .sh-faq-home + div > .sh-page-help { margin-top: 18px; }
+.sh-page-help { padding-top: 14px; border-top: 1px solid var(--sh-border); }
+.sh-faq-body .sh-faq-answer { margin: 0 0 10px; white-space: pre-line; color: var(--sh-ink); }
+.sh-faq-body .sh-faq-note, .sh-ask .sh-faq-note { margin: 0 0 8px; font-size: 12px; color: var(--sh-muted); }
+.sh-q div.sh-faq-actions { padding: 0; }
+.sh-faq-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.sh-faq-actions .sh-btn { min-height: 44px; }
+.sh-link { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--sh-primary); font: 700 12px/44px inherit; cursor: pointer; text-decoration: none; }
+.sh-link:hover { text-decoration: underline; }
+.sh-link:focus-visible { outline: 3px solid var(--sh-primary); outline-offset: 2px; border-radius: 6px; }
+.sh-ask-offer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 16px 0 0; font-weight: 700; }
+.sh-ask label { display: block; font-weight: 700; }
+.sh-ask textarea { width: 100%; margin: 4px 0 6px; padding: 8px 12px; border: 1px solid var(--sh-border); border-radius: 9px; background: var(--sh-surface); color: var(--sh-ink); font: inherit; resize: vertical; }
+.sh-ask textarea:focus-visible, .sh-search input:focus-visible { outline: 3px solid var(--sh-primary); outline-offset: 1px; }
+.sh-ask-message { min-height: 26px; margin: 0; font-weight: 700; color: var(--sh-muted); }
+.sh-ask-message.err { color: var(--sh-danger); }
+.sh-ask-done { outline: 0; }
 .sh-state { text-align: center; padding: 32px 12px; color: var(--sh-muted); }
 .sh-state.err { color: var(--sh-danger); }
 .sh-hits { list-style: none; padding: 0; margin: 0; }
@@ -94,3 +113,6 @@
 .sh-card ol, .sh-card ul { margin: 0; padding-inline-start: 20px; font-size: 12px; line-height: 2.1; }
 .sh-card a { color: var(--st-primary, #465bdd); text-decoration: none; font-weight: 700; }
 .sh-center .sh-search { padding: 0 0 16px; border: 0; }
+.sh-center h2.sh-part { margin: 24px 0 12px; font-size: 15px; font-weight: 800; }
+.sh-center-grid.sh-faq-grid { display: block; columns: 3 360px; column-gap: 15px; }
+.sh-faq-grid .sh-card { break-inside: avoid; margin-bottom: 15px; }

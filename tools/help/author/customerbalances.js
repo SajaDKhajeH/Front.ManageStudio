@@ -1,5 +1,5 @@
 ﻿'use strict';
-const { p, ol, ul, tip, b, go } = require('./lib');
+const { p, ol, ul, tip, b, go, quickAdd } = require('./lib');
 module.exports = {
   key: 'customerbalances', file: 'CustomerBalances.aspx', title: 'بدهکاران و بستانکاران', category: 'مالی و پرداخت', order: 60,
   summary: 'وضعیت مالی همهٔ مشتریان: چه کسی بدهکار است و چه کسی بستانکار؛ با مبلغ مانده، تاریخ آخرین پرداخت و ارسال پیامک گروهی بدهی.',
@@ -18,7 +18,7 @@ module.exports = {
     { t: 'cb-select', sel: '#cbSelectPage', title: 'انتخاب همه این صفحه', html: p('برای ارسال گروهی پیامک.') },
   ],
   examples: [{ title: 'یادآوری بدهی‌های بالای یک میلیون', html: p('می‌خواهید به بدهکاران عمده یادآوری کنید.'), values: [{ field: 'مبلغ بدهی بیش از', value: '1,000,000' }, { field: 'مرتب‌سازی', value: 'بدهکاران' }, { field: 'گیرنده', value: 'خانم' }], result: 'پیش‌نمایش گیرندگان را می‌بینید و پیامک ارسال می‌شود.' }],
-  faq: [{ question: 'چرا مشتری بستانکار است؟', html: p('بیشتر از جمع فاکتورها پرداخت کرده است.') }],
+  faq: [quickAdd('صندوق یا بانک'), { question: 'چرا مشتری بستانکار است؟', html: p('بیشتر از جمع فاکتورها پرداخت کرده است.') }],
   errors: [{ message: 'خطا در ارتباط با سرور', meaning: 'پاسخ نیامد.', fix: 'دوباره تلاش کنید.' }],
   nextSteps: [{ text: 'پرداخت‌ها', linkPage: 'factorpaids' }, { text: 'ارسال پیامک', linkPage: 'sendsms' }]
 };

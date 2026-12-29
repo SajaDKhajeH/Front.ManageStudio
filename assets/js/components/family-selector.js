@@ -256,7 +256,7 @@ function openNewFamilyPopup(selectorId, prefillText) {
                     <label class="new-family-label" for="nfDiscoveryMethod_${sid}">
                         <i class="fas fa-handshake"></i> نحوه آشنایی
                     </label>
-                    <select id="nfDiscoveryMethod_${sid}" class="new-family-input">
+                    <select id="nfDiscoveryMethod_${sid}" class="new-family-input" data-quick-add="discoveryMethod">
                         <option value="">انتخاب نحوه آشنایی</option>
                     </select>
                 </div>
@@ -273,6 +273,7 @@ function openNewFamilyPopup(selectorId, prefillText) {
 
     container.insertAdjacentElement('afterend', form);
     fillNewFamilyDiscoveryMethods(document.getElementById('nfDiscoveryMethod_' + sid));
+    if (window.StudioQuickAdd) StudioQuickAdd.decorate(form);
 
     // مقدار اولیه نام یا موبایل بر اساس اولین بخش فعال در تنظیمات آتلیه
     if (prefillText?.trim()) {
@@ -887,10 +888,10 @@ function renderFamilyTags(container, familyId) {
         items.forEach(function (item, i) {
             const span = document.createElement('span');
             span.className = 'family-tag';
-            span.textContent = item.tagTitle;
+            span.textContent = tagWithGroup(item.tagTitle, item.groupTitle);
             span.style.backgroundColor = item.groupColor;
             span.style.animationDelay = `${i * 0.05}s`;
-            span.title = item.tagTitle;
+            span.title = span.textContent;
             container.appendChild(span);
         });
     });

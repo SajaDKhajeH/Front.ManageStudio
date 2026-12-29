@@ -567,7 +567,7 @@
                     <form id="failedReasonForm">
                         <div class="mb-3">
                             <label for="failedReasonSelect" class="form-label">علت:</label>
-                            <select class="form-select" id="failedReasonSelect" required>
+                            <select class="form-select" id="failedReasonSelect" data-quick-add="failedReason" required>
                             </select>
                         </div>
                         <div class="mb-3">
@@ -1075,12 +1075,6 @@
                 };
 
                 let route = '/Project/ChangeStatus';
-                try {
-                    if (!window.MahyaExecutionCommon) throw new Error('سرویس تأیید مسئولیت در دسترس نیست.');
-                    const prepared = await window.MahyaExecutionCommon.prepareTransition(changeProjectStatusCommand);
-                    if (!prepared) { failedAction(); return; }
-                    changeProjectStatusCommand = prepared;
-                } catch(e) { window.MahyaExecutionCommon?.showError(e); failedAction(); return; }
                 ajaxAuthCall('PATCH', route, changeProjectStatusCommand, function (res) {
                     if (!res.success) {
                         ShowError(res.message);

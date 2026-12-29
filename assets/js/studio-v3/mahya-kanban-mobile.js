@@ -107,7 +107,7 @@
   function openMove(card){
     if(busy||dialog.open||!card)return;
     const source=card.closest('.kanban-column');const id=card.dataset.id;if(!source||!validId(id))return;
-    pending={id,source:source.dataset.status,target:null,card, name:card.querySelector('.pmv2-card-name,.dp3-card-title,.ev3-card-title')?.textContent?.trim()||'پروژه',code:card.querySelector('.pmv2-project-code,.dp3-project-code,.ev3-project-code')?.textContent?.trim()||id};
+    pending={id,source:source.dataset.status,target:null,card, name:card.querySelector('.pmv2-card-name,.pt-customer')?.textContent?.trim()||'پروژه',code:card.querySelector('.pmv2-project-code,.pt-project-code')?.textContent?.trim()||id};
     summary.replaceChildren(el('strong','',pending.name+' · '+pending.code),el('span','','مرحله فعلی: '+label(source)));
     setPhase('destination');choices.append(el('p','mkb-help','مرحله مقصد را انتخاب کنید. پروژه تا تأیید و ثبت موفق در مرحله فعلی می‌ماند.'));
     for(const col of allColumns()){
@@ -127,12 +127,14 @@
   });}
   function failText(e){return String(e?.responseJSON?.message||e?.message||'ارتباط با سرور برقرار نشد. وضعیت پروژه را قبل از تلاش دوباره بررسی کنید.');}
   function ensureSuccess(res){if(!res||res.success!==true)throw new Error(res?.message||'انتقال توسط سرور تأیید نشد.');return res;}
+  // On the preparation boards a step back needs its reason first; undefined = not a step back, null = the person changed their mind.
+  function askBack(tx){return window.ProjectReturns.askIfBack(stages(),tx.source,tx.target,{project:window.ProjectReturns.cardName(tx.card)});}
   async function reason(){
     const data=await request('GET','/BasicData/FailedProjectReasons',null);
     if(!Array.isArray(data))throw new Error('فهرست علت‌های عدم موفقیت قابل دریافت نیست.');
-    setPhase('reason');choices.append(el('p','mkb-help','مرحله مقصد: '+label(byKey(pending.target))));const s=el('select','mkb-stage-select');s.setAttribute('aria-label','علت عدم موفقیت');s.append(new Option('علت عدم موفقیت را انتخاب کنید',''));
+    setPhase('reason');choices.append(el('p','mkb-help','مرحله مقصد: '+label(byKey(pending.target))));const s=el('select','mkb-stage-select');s.setAttribute('aria-label','علت عدم موفقیت');s.dataset.quickAdd='failedReason';s.append(new Option('علت عدم موفقیت را انتخاب کنید',''));
     data.forEach(item=>{if(item?.id!=null)s.append(new Option(String(item.title||item.id),String(item.id)));});
-    const field=el('label','mkb-field','علت عدم موفقیت');field.append(s);const note=el('label','mkb-field','توضیحات تکمیلی');const text=el('textarea','mkb-textarea');text.rows=3;note.append(text);choices.append(field,note);s.addEventListener('change',updateConfirm);
+    const field=el('label','mkb-field','علت عدم موفقیت');field.append(s);const note=el('label','mkb-field','توضیحات تکمیلی');const text=el('textarea','mkb-textarea');text.rows=3;note.append(text);choices.append(field,note);window.StudioQuickAdd?.decorate(choices);s.addEventListener('change',updateConfirm);
     if(!data.length)setError('هیچ علت عدم موفقیتی تعریف نشده است.');
   }
   function checklist(rows){
@@ -143,7 +145,7 @@
   choices.addEventListener('change',updateConfirm);
   async function refreshAfterCommit(tx){
     // Refresh from server; do not copy, clone or mutate the project in browser storage.
-    activeKey=tx.target;
+    activeKey=tx.target;if(!manage)window.ProjectReturns.reloadNotice();
     try{
       if(manage){for(const key of [tx.source,tx.target]){const col=byKey(key);if(!col)continue;await reloadSingleColumn(key,col,parseInt(col.querySelector('.project-count')?.value||'50',10),col.querySelector('.sort-select')?.value||'des');}}
       else {await loadPageAsync(true);}
@@ -162,14 +164,10 @@
       if(step==='destination'&&manage&&truth(target.dataset.failed)){await reason();return;}
       if(step==='reason')ensureSuccess(await request('PATCH','/Project/Failed',{id:tx.id,isFailed:true,desc,failedReasonId:reasonId}));
       else if(step==='checklist')ensureSuccess(await request('PUT',config.checklist,{items:checks,projectId:tx.id,currentStep:tx.source,targetStep:tx.target}));
-      else if(manage){
-        if(!window.MahyaExecutionCommon)throw Error('سرویس تأیید مسئولیت در دسترس نیست.');
-        const command=await window.MahyaExecutionCommon.prepareTransition({id:tx.id,statusId:tx.target});
-        if(!command){setError('تغییر وضعیت لغو شد؛ اطلاعات اصلی دست‌نخورده‌اند.');return;}
-        ensureSuccess(await request('PATCH',config.change,command));
-      }
+      else if(manage)ensureSuccess(await request('PATCH',config.change,{id:tx.id,statusId:tx.target}));
       else {
-        const res=ensureSuccess(await request('PATCH',config.change,{id:tx.id,targetStepId:tx.target}));
+        const why=await askBack(tx);if(why===null)return;
+        const res=ensureSuccess(await request('PATCH',config.change,{id:tx.id,targetStepId:tx.target,return:why}));
         if(!res.data||typeof res.data.hasUnDoneCheckList==='undefined'){
           await refreshAfterCommit(tx);announce('پاسخ تغییر مرحله کامل نبود؛ برد را بررسی کنید و در صورت نیاز صفحه را تازه‌سازی کنید.',true);lock(false);dialog.close();return;
         }

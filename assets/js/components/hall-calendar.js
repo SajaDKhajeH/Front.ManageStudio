@@ -373,6 +373,10 @@ const StudioScheduleManager = (function () {
         return weeks;
     }
 
+    function jalaliDate(day) {
+        return `${currentYear}/${currentMonth}/${day}`;
+    }
+
     function renderAllCards() {
         const container = document.getElementById("daysScheduleContainer");
         if (!container) return;
@@ -391,6 +395,10 @@ const StudioScheduleManager = (function () {
                 </div>
                 <div class="week-days-container d-none" id="weekDays_${week.weekNumber}"></div>
             `;
+            // روزها در ابتدا بسته‌اند؛ مناسبت‌های رسمی هفته در عنوان هفته هم دیده شود.
+            const occasions = new Set(week.days.map(d => StudioOfficialHolidays.title(jalaliDate(d.day))).filter(Boolean));
+            occasions.forEach(text => section.querySelector(".week-header > span").append(" ", StudioOfficialHolidays.label(text)));
+
             const daysContainer = section.querySelector(`#weekDays_${week.weekNumber}`);
             week.days.forEach(d => daysContainer.appendChild(renderDayCardHtml(d)));
             container.appendChild(section);
@@ -428,6 +436,7 @@ const StudioScheduleManager = (function () {
                             <div>
                                 <div class="fw-bold text-gray-800 fs-6">${data.dayName}</div>
                                 <div class="text-muted fs-8">روز ${data.day} ماه</div>
+                                <div class="hall-day-occasion"></div>
                             </div>
                         </div>
                         <div class="form-check form-switch form-check-custom form-check-danger form-check-solid hall-day-off">
@@ -528,6 +537,8 @@ const StudioScheduleManager = (function () {
             </div>
         `;
 
+        const officialHoliday = StudioOfficialHolidays.labelFor(jalaliDate(data.day));
+        if (officialHoliday) card.querySelector('.hall-day-occasion').append(officialHoliday);
         card.querySelector('.chk-day-off').addEventListener('change', (e) => toggleDayOff(data.day, e.target.checked));
         return card;
     }
@@ -826,7 +837,9 @@ const StudioScheduleManager = (function () {
 })();
 function loadHallCalendarData(hallId, year, month) {
     showProgress();
+    const officialHolidays = StudioOfficialHolidays.load();
     StudioScheduleManager.loadAvailableStaff(async function (staffList) {
+        await officialHolidays;
         StudioScheduleManager.init(hallId, year, month);
         await StudioScheduleManager.fetchMonthSchedule();
         hideProgress();

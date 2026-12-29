@@ -56,8 +56,6 @@
     ];
     var minimumPhotoEditable = false, projectVisibilityEditable = false;
     var projectTimeLockEditable = false;
-    // Same role names as TEAM_FRONT_INFO in project-registration.js. IDs and titles are from the existing API.
-    var teamRoleKeys = ['Photographer','Videographer','Editor','Designer','Secretary','Helishot','Crane'];
     function demoLoyalty() { return !!(window.StudioLoyaltyConfig && window.StudioLoyaltyConfig.demo === true); }
     function loyaltyFeature() { return window.StudioLoyaltyFeature || null; }
 
@@ -213,7 +211,6 @@
     function supportsBooking(settings) { return hasOwn(settings.appointment, 'defaultBookingMethodId') && validDefaultId(settings.appointment.defaultBookingMethodId); }
     function supportsRoles(settings) { return !!settings.projectRegistration && validRoleOrder(settings.projectRegistration.teamRoleOrder); }
     function setBookingLookups(data) {
-        window.MahyaExecutionSettings?.setCatalog(data);
         bookingMethodsReady = validLookupList(data && data.bookingMethods);
         bookingMethods = bookingMethodsReady ? data.bookingMethods : [];
     }
@@ -302,7 +299,7 @@
         try {
             var items = await ajaxGet('/Role/GetAllRoles');
             if (!validLookupList(items)) throw new Error('Invalid role list');
-            teamRoles = items.filter(function (item) { return teamRoleKeys.indexOf(item.name) >= 0; }); roleLookupReady = true;
+            teamRoles = items.filter(function (item) { return item.isTeamColumn === true; }); roleLookupReady = true;
         } catch (_) { roleLookupError = true; }
         // Do not refill other controls while asynchronous lookups are running.
         roleEditable = loaded && supportsRoles(savedState) && roleLookupReady && teamRoles.length > 0;
@@ -359,7 +356,6 @@
                 lockScheduleLinkedTimeFields: byId('ssLockScheduleLinkedTimeFields').checked
             });
         }
-        window.MahyaExecutionSettings?.merge(savedState,result);
         if (surveyFlagSupported) result.surveyEnabled = !!byId('ssSurveyEnabled').checked;
         if (loyaltyFlagSupported && !demoLoyalty()) result.loyaltyClubEnabled = !!byId('ssLoyaltyEnabled').checked;
         return Object.assign({}, savedState, result, {
@@ -431,7 +427,6 @@
         updateNewSettingsUI(settings);
         fillVisibility(settings);
         fillProjectTimeLock(settings);
-        window.MahyaExecutionSettings?.fill(settings,loaded,updateSaveStatus);
         renderOrder();
         updateToggleLabels();
         updateSaveStatus();
@@ -487,9 +482,6 @@
         setText('ssSaveBottom', pending && busy ? 'در حال ذخیره...' : 'ذخیره تنظیمات');
     }
     function updateSaveStatus() {
-        window.MahyaExecutionSettings?.lock(busy);
-        var legacyRoleCard=byId("erLegacyRoleOrder");
-        if(legacyRoleCard) legacyRoleCard.hidden=window.MahyaExecutionSettings?.isEnabled()===true;
         var dirty = JSON.stringify(currentState()) !== JSON.stringify(savedState);
         byId('ssDirtyBadge').hidden = !dirty;
         byId('ssSaveBottom').disabled = !connected || !loaded || busy || !dirty;
@@ -584,11 +576,6 @@
             if (typeof AppConfig !== 'undefined') AppConfig.refresh();
             var data = result.data && result.data.settings;
             if (!validIncoming(data)) throw new Error('پاسخ ذخیره‌سازی کامل نیست؛ برای جلوگیری از اختلاف، صفحه را مجدداً بارگذاری کنید.');
-            if(window.MahyaExecutionSettings && !window.MahyaExecutionSettings.matches(settings,data)){
-                savedState=clone(data);serverVersion=result.data.version==null?null:result.data.version;
-                window.MahyaExecutionSettings.setCatalog(result.data);fillForm(savedState);
-                throw new Error('سرور تنظیمات نقش‌های اجرایی را تأیید نکرد؛ اطلاعات برگشتی نمایش داده شد.');
-            }
             if (projectTimeLockEditable && (!supportsProjectTimeLock(data) || settings.projectRegistration.lockScheduleLinkedTimeFields !== data.projectRegistration.lockScheduleLinkedTimeFields)) {
                 savedState = clone(data); serverVersion = result.data.version == null ? null : result.data.version;
                 if (hasOwn(result.data, 'bookingMethods')) setBookingLookups(result.data);
@@ -632,7 +619,6 @@
                 throw new Error('سرور تنظیمات یادآوری لینک بیعانه را تأیید نکرد؛ اطلاعات برگشتی نمایش داده شد.');
             }
             savedState = clone(data); serverVersion = result.data.version == null ? null : result.data.version;
-            window.MahyaExecutionSettings?.setCatalog(result.data);
             fillForm(savedState);
             if (loyaltyFlagSupported && loyaltyFeature()) loyaltyFeature().refresh();
             message('تنظیمات با موفقیت روی سرور ذخیره شد.', 'success');

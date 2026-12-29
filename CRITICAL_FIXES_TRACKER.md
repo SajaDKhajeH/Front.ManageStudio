@@ -211,3 +211,88 @@ with the flag on and off. At 390px the page is 9px wider than the screen because
 - `project-registration.js`: saving or deleting an invoice or payment reloaded only its own list, so «مانده بدهکاری» and the finance
   summary kept the old numbers. All of them now go through `refreshFinancialsAsync`. «مانده بدهکاری» also no longer depends on which
   of the two parallel lists arrives first. Checked in headless Chromium with a stubbed API (old code fails, new code passes).
+
+## Quick-add («ثبت سریع») beside lists fed by Basic Data (2026-12-28)
+- `assets/js/studio-v3/quick-add-v1.js`: `<select data-quick-add="TYPE">` gets the button (types: `TYPES` in the file). Markup built later
+  needs `StudioQuickAdd.decorate(root)`. Every save raises `studio:quick-add` on `document`; a page that caches a list listens to it.
+  Entry forms only, never filters or reports. The button follows the Basic Data menu entry; the API refuses the write (403) on its own.
+- Left out on purpose: photo, film and album steps, project status, message texts (they need the full Basic Data form).
+- `AddEditProject.aspx`: the label «تعداد کلیپ» of the clip type list is now «نوع کلیپ».
+- Checked in headless Chromium with a stubbed API at 1440px and 390px. Not checked: a real API, stage.
+
+## Greeting SMS: wedding anniversary and "days before" (2026-12-28)
+- `BasicData.aspx`, message texts: the days box follows `maxSendDaysToEvent` of `NotificationTemplate/Get` (limit, label, hint, check before
+  saving). An older backend does not send the field, so the box then behaves as before. Backend: "Greeting SMS" in its tracker; deploy it first.
+- Checked in headless Chromium with a stubbed API at 1440px and 390px. Not checked: a real API, stage.
+
+## Group name beside a customer tag (2026-12-28)
+- `tagWithGroup(title, groupTitle)` in `main.js` writes «شغل آقا: مهندس» wherever a tag is shown outside its group: SMS filter, customer
+  balances (filter and rows), customer profile, tracking modal, family selector. Without `groupTitle` (old API) only the title is shown.
+- `MasPage.Master` now loads `main.js` with `?v=`; before, browsers could keep an old copy after a release.
+- Checked in headless Chromium with a stubbed API at 1440px and 390px. Not checked: a real API, stage.
+- `studio-theme.css`: in dark mode a selected tag in the customer and project forms was white on white; fixed.
+
+## FAQ in the panel and questions to support (2026-12-29)
+- Header button «سوالی دارید؟» (also on phones) opens the drawer with the questions of this page, everyday-language search, the tutorial, and «از پشتیبانی بپرسید». Needs the backend change of the same date (`FaqController`, migration `Faq`): deploy the backend first. Until then the drawer shows a retry message above the tutorial.
+- The ask button is shown only where `GET /SupportTicket/...` says support is enabled. A question is a support ticket of kind Question (`Q-n`) and its answer arrives in `MyReports.aspx`.
+- `Panels/Admin/FaqAdmin.aspx`: users' questions (answer, or polish and add to the FAQ), questions, categories. Link in all platform admin pages.
+- Tutorials changed: `help`, `myreports`, `supporttickets`, `loyaltyguide`, new `faqadmin`; import `assets/help/_seed-import.json` in `HelpAdmin.aspx` after deploy.
+- Not done: the automatic suggestion for a user who wanders between pages (stage two). Found: `openHolidaysModal()` of the dashboard has no button that calls it.
+
+## Times of a project on the preparation boards (2026-12-29)
+- `DesignerProcessPhoto`, `DesignerProcessAlbum`, `EditorProcessVideo`: the card shows how many times the project has and how many are done; one
+  button opens a block per time with its own details and «انجام شد» / «برگرداندن». Shared module `studio-v3/process-times-v1.js` (`ProcessTimes.use(kind)`)
+  and `process-times-v1.css`. The old per-page readers of `Project/GetPhotos|GetVideos|GetAlbums` on these cards are gone.
+- The delivery date and «تحویل گذشته» come from the API now (`deliveryDate`, `onlyOverdue`, `sortBy=nearDeadline`); the "not in the API" notes are removed.
+- Needs the backend change of the same date: **deploy the backend first**. An older backend answers without `timeCount`, so the summary stays hidden and the button shows an error with «تلاش دوباره».
+- Tutorials changed: `designerprocessphoto`, `designerprocessalbum`, `editorprocessvideo`, `staffpayrates`; import them in `HelpAdmin.aspx` after deploy.
+- Checked in headless Chromium with a stubbed API (`tools/help/shots/boards.js`) at 1440px and 390px, light and dark. Not checked: a real API, stage.
+
+## Customer panel, stage one: appointments, projects, finance (2026-12-29)
+- `Panels/Customer/CustomerPanel.aspx` was rebuilt on `GET /CustomerPanel/Overview`: balance and online payment, upcoming and earlier appointments, projects, invoices and
+  payments. The photo section shows only when a project has photos. `?demo=1` shows sample data without the API.
+- New short address `/panel` (`panel.aspx`), used by the SMS keyword «لینک پنل مشتری» of `BasicData.aspx`; links to the panel in `r.aspx` and `PayResult.aspx`.
+- Studio name and logo on the sign-in page and the panel (`customer-brand.js`). Logout revokes the sign-in on the server.
+- Needs the backend change of the same date: **deploy the backend first**.
+- Tutorial changed: `customerpanel`; import it in `HelpAdmin.aspx` after deploy.
+- Checked in headless Chromium at 1440px and 390px, and against a real API and SQL Server. Not checked: stage, a real gateway.
+
+## Customer panel, stage two: project photos (2026-12-29)
+- `ManageTenants.aspx`: «آپلود عکس پروژه» in the features of a studio, with «فضای عکس» (`tenant-storage.js`): FTP host, space, size per photo, tested before it is saved.
+- `AddEditProject.aspx`: «عکس‌های پروژه برای تأیید مشتری» (`studio-v3/project-photos-v1.js`, `.css`). The browser makes a light JPEG and a thumbnail; the original is not sent. Shown only when the
+  studio has the feature (or already has photos).
+- `CustomerPanel.aspx`: gallery with a large view, approval, change request with the customer's own words. Images are fetched with the token, never by address.
+- SweetAlert2 on the master is version 7: `type` and `answer.value`, not `icon` and `isConfirmed`. `removePhotoFile` in
+  `project-registration.js` tests `isConfirmed` and so never goes on (found here, not changed). `voidPayment` had the same fault; it had no
+  button any more and was removed on 2026-12-29 (payments are only refunded or deleted).
+- Needs the backend change of the same date: **deploy the backend first**.
+- Tutorials changed: `customerpanel`, `addeditproject`, `managetenants`; import them in `HelpAdmin.aspx` after deploy.
+- Checked in headless Chromium at 1440px and 390px (staff also dark) against a real API, SQL Server and a local FTPS server. Not checked: stage, a real phone.
+
+## Album details on the album board cards (2026-12-29)
+- `DesignerProcessAlbum.aspx`: each card shows the album of every time (type, size, sheets, extra sheets, designer, note) without opening «تایم‌ها و آلبوم‌ها» (`designer-process-album-v3.js` `albumDetails`, classes `al-*`).
+- Reads the new `albums` of `ProjectWorker/GetAllProjectsWithDetailForAlbumDesigner`; without it (older API) the block stays hidden. Deploy the backend first.
+- Tutorial changed: `designerprocessalbum`; import it in `HelpAdmin.aspx` after deploy.
+- Checked in headless Chromium with a stubbed API at 1440px and 390px, light and dark. Not checked: stage.
+
+## Preparation work that goes back to an earlier step (2026-12-29)
+Asked by the owner, for the three preparation boards (photo, album, film) only: the project list and the project form move a project back without a question.
+Backend part: `../backend/CRITICAL_FIXES_TRACKER.md`, same title; deploy the backend first.
+- `studio-v3/project-returns-v1.js` (`window.ProjectReturns`, loaded by the master) is the only place for this: the question before a move back (`askIfBack`), the mark on
+  the cards (`paint`), the history and the header button `#projectReturnsBtn`.
+- Admin and Secretary write the reason and say whether it is a correction; a designer or editor writes only the reason. The API applies the same rule.
+- The boards send `return` with `ProjectWorker/Change*Step` when the move goes back; `null` from `askIfBack` = the person cancelled.
+- The header button is hidden while nothing waits. On phones the bug button gives its place to it (it is in the user menu there).
+- Checked in a browser against a local API with real data: the three boards as secretary, admin, designer and editor, two of them also at 390px; the project list moves back without a question. Not checked: stage.
+
+## Cards of the preparation boards by time (2026-12-29)
+Asked by the owner: the customer's name once at the top, below it only the times that have the work of that board, each with its own details, nothing crowded.
+- The card of the three boards is now one piece of code: `ProcessTimes.card` in `studio-v3/process-times-v1.js` with `process-times-v1.css`. The `dp3-card-*`, `ev3-card-*`, `*-kv` and `al-*` rules are gone.
+- A time is closed at first and shows only its place, date and hour (owner's decision); its button opens the details. What was opened stays open while the page is open.
+- Order: code and tags (late, urgent), customer, project types, the return/correction mark, the times, then the registration line and «یادداشت و لاگ» (the page's `logsModal`).
+- Photo codes, notes and the less used numbers (`جزئیات بیشتر`) open in place with a button; what a person opened stays open when the card is drawn again.
+- The designer's or editor's name is written for Admin and Secretary only; for the others only «تعیین نشده» is written.
+- Removed from the photo card: the read-only dialog «توضیحات طراح» (`photoV3NotesModal`); the same notes are in «یادداشت و لاگ». «توضیحات طراح» on the card is now the note of that time.
+- Reads the new `times`, `otherTimes` and `types` of the board lists: **deploy the backend first**. With an older backend the times part stays hidden.
+- Tutorials changed: `designerprocessphoto`, `designerprocessalbum`, `editorprocessvideo`; import them in `HelpAdmin.aspx` after deploy.
+- Checked in headless Chromium with a stubbed API at 1440px and 390px, light and dark, as office and as designer/editor: mark, undo, a refused mark, notes, corrections. Not checked: stage.
