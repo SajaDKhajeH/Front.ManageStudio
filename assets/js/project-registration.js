@@ -3177,6 +3177,19 @@ const AlbumSteps = '140';
 
 let statusColors = [];
 let stepColors = [];
+let currentStatusId = 0;
+const stepsByType = Object.create(null);
+
+// برگشت به مرحله قبل: علت و اصلاحیه بودن پرسیده می‌شود (undefined = برگشت نیست، null = انصراف)
+function askProjectReturn(items, fromId, toId, askWorks) {
+    const list = (items || []).map(x => ({ key: x.id, label: x.title, sort: x.priority, isFailed: x.failed }));
+    return ProjectReturns.askIfBack(list, fromId, toId, { projectId: projectId, askWorks: askWorks });
+}
+function showProjectReturns() {
+    const holder = document.getElementById('projectReturnMark');
+    if (holder && projectId) ProjectReturns.show(holder, projectId);
+    ProjectReturns.reloadNotice();
+}
 let currentStepId = 0; // Legacy fallback only
 const currentStepByType = Object.create(null);
 
@@ -3186,10 +3199,13 @@ async function changeProjectStatus(statusId, number, isClicked) {
         if (statusChangeBusy) return;
         if(window.ProjectDraft?.hasUnsavedChanges?.() && !confirm('تغییرات ذخیره نشده دارید. ابتدا پروژه را ذخیره کنید یا با حفظ پیش‌نویس به تغییر وضعیت ادامه دهید. ادامه؟'))return;
         statusChangeBusy=true;
+        const returnInfo = await askProjectReturn(statusColors, currentStatusId, statusId, true);
+        if (returnInfo === null) { statusChangeBusy=false; return; }
         let changeProjectStatusCommand =
         {
             id: projectId,
-            statusId: statusId
+            statusId: statusId,
+            return: returnInfo
         };
 
         let route = '/Project/ChangeStatus';
@@ -3275,6 +3291,8 @@ function showChangeProjectStatus(number) {
 }
 
 async function getStatusesAsync(projectStatusId) {
+    currentStatusId = projectStatusId || 0;
+    showProjectReturns();
     let html =
         `
  <!-- خط پیشرفت پس‌زمینه -->
@@ -3349,6 +3367,7 @@ async function getStepsAsync(stepId, htmlId, stepTypeId) {
     await ajaxGet(route, function (res) {
         var items = res.data;
         stepColors = items;
+        stepsByType[stepTypeId] = items;
         for (var i = 0; i < items.length; i++) {
             const number = i + 1;
             var item = items[i];
@@ -3382,13 +3401,16 @@ async function getStepsAsync(stepId, htmlId, stepTypeId) {
     });
 }
 
-function changeStep(targetStepId, stepTypeId, number, isClicked) {
+async function changeStep(targetStepId, stepTypeId, number, isClicked) {
     if (isClicked) {
+        const returnInfo = await askProjectReturn(stepsByType[stepTypeId], currentStepByType[stepTypeId], targetStepId, false);
+        if (returnInfo === null) return;
         showProgress();
         let changeStepCommand =
         {
             id: projectId,
-            targetStepId: targetStepId
+            targetStepId: targetStepId,
+            return: returnInfo
         };
 
         let route;
@@ -3449,6 +3471,7 @@ function changeStep(targetStepId, stepTypeId, number, isClicked) {
                 }
                 toastr.success(msg);
                 showChangeStep(number, stepTypeId);
+                showProjectReturns();
             }
 
         });
@@ -3566,6 +3589,7 @@ function setupChecklistModal() {
             btn.html(defaultText);
             if (success) {
                 showChangeStep(number, stepTypeId);
+                showProjectReturns();
             } else {
                 $(checklistCancel).trigger('click');
             }

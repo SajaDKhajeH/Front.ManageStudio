@@ -66,7 +66,7 @@
             tag.textContent = late ? 'تحویل گذشته' : item.urgent ? 'فوری' : tag.dataset.label;
         }
         card.querySelector('.pt-summary')?.replaceWith(summary(item));
-        return card;
+        return ProjectReturns.paint(card, item);
     }
 
     const itemOf = projectId => Object.values(kanbanData).flat().find(x => String(x.id) === String(projectId));

@@ -19,7 +19,7 @@ function projectDto(p) {
   return { canViewCustomerProfile: true, designer: p.designerStep ? 'مریم طاهری' : '', designerStep: p.designerStep, editor: p.editorStep ? 'پوریا عباسی' : '', editorStep: p.editorStep, albumDesigner: p.statusId === 19 ? 'کیان فرهادی' : '',
     sumPayments: p.paid, sumInvoices: sales, projectBalance: p.balance, customerDebt: Math.max(p.balance, 0), lastTime: { date: p.date, time: p.time, photoCount: 40, videoType: null, albumType: null, location: { id: 1, title: 'شعبه مرکزی' }, hall: { id: hall.id, title: hall.title }, staffs: [{ id: p.photographerId, name: p.photographer, roleTitle: 'عکاس' }] },
     id: p.id, title: p.title, family: p.family, code: p.code, fatherMobile: f.fatherMobile, motherMobile: f.motherMobile, types: p.types, familyId: p.familyId, urgent: p.urgent, debtAmount: Math.max(p.balance, 0), debt: p.balance > 0,
-    creator: p.creator, creationDate: p.creationDate, creationTime: '10:20', statusId: p.statusId, stepTotal: 5, date: p.date };
+    creator: p.creator, creationDate: p.creationDate, creationTime: '10:20', statusId: p.statusId, stepTotal: 5, date: p.date, returns: require('./returns').mark(p.id) };
 }
 function appointmentsFor(date, hallId) {
   const d = latin(date); const out = [];
@@ -62,6 +62,7 @@ function route(method, pathname, q, body) {
     case 'ProjectWorker/GetEditorStepsWithDetail': return ok(['تدوین', 'اصلاح', 'تحویل'].map((t, i) => ({ id: 4 + i, title: t, priority: i + 1, color: ['#4f8df5', '#f5a524', '#34b38a'][i], canGoNext: i < 2, canGoPre: i > 0 })));
     case 'ProjectWorker/GetAlbumDesignerStepsWithDetail': return ok(['طراحی', 'تأیید مشتری', 'چاپ', 'تحویل'].map((t, i) => ({ id: 7 + i, title: t, priority: i + 1, color: ['#4f8df5', '#f5a524', '#9b6bd9', '#34b38a'][i], canGoNext: i < 3, canGoPre: i > 0 })));
     case 'ProjectWorker/GetAllProjectsWithDetailForDesigner': case 'ProjectWorker/GetAllProjectsWithDetailForEditor': case 'ProjectWorker/GetAllProjectsWithDetailForAlbumDesigner': case 'ProjectWorker/GetDesignerTimes': case 'ProjectWorker/GetAlbumTimes': case 'ProjectWorker/GetEditorTimes': case 'ProjectWorker/SetDesignerWorkDone': case 'ProjectWorker/SetAlbumWorkDone': case 'ProjectWorker/SetEditorWorkDone': return require('./boards')(a, q, b);
+    case 'ProjectReturn/OpenCorrections': case 'ProjectReturn/History': case 'ProjectReturn/Mark': case 'ProjectReturn/Works': case 'ProjectReturn/Corrected': return require('./returns').route(a, q, b);
     case 'User/GetAllUsers': return D.staff.map(s => ({ id: s.id, title: s.title }));
     case 'User/GetInvoiceCreators': return list([D.staff[0], D.staff[1], D.staff[2], D.staff[3]]);
     case 'User/GetAllUsersForFamilyFilter': return list([D.staff[0], D.staff[1], D.staff[2], D.staff[3]]);

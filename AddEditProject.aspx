@@ -136,6 +136,7 @@
                             </li>
                         </ul>
 
+                        <div id="projectReturnMark" class="pr-open" aria-live="polite" hidden></div>
                         <!-- محتوای تب‌ها -->
                         <div class="tab-content" id="status_tabs_content">
 

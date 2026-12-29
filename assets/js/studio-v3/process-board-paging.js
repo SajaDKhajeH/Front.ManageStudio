@@ -96,5 +96,8 @@
         totals.set(target, targetTotal + 1);
         invalidate(source);
         invalidate(target);
+        // The move may have opened or closed a return; only the server knows.
+        var item = rows(target).find(function (x) { return String(x.id) === String(card.dataset.id); });
+        if (item && window.ProjectReturns) ProjectReturns.refresh(item, function () { window.reloadColumnHeader(target); });
     };
 })(window);

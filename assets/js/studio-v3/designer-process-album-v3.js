@@ -17,6 +17,7 @@
     else if(pref.sort==='nearDeadline')list.sort((a,b)=>(a.deliveryDate||'9999').localeCompare(b.deliveryDate||'9999'));
     else if(pref.sort==='code')list.sort((a,b)=>String(a.code||'').localeCompare(String(b.code||''),'fa',{numeric:true}));
     else list.sort((a,b)=>compareDate(b,a));
+    ProjectReturns.first(list);
     const wrap=col.querySelector('.project-list');if(!wrap)return;
     wrap.replaceChildren();
     if(!list.length) {

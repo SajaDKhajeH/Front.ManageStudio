@@ -268,3 +268,11 @@ with the flag on and off. At 390px the page is 9px wider than the screen because
 - Needs the backend change of the same date: **deploy the backend first**.
 - Tutorials changed: `customerpanel`, `addeditproject`, `managetenants`; import them in `HelpAdmin.aspx` after deploy.
 - Checked in headless Chromium at 1440px and 390px (staff also dark) against a real API, SQL Server and a local FTPS server. Not checked: stage, a real phone.
+
+## Projects that go back to an earlier stage (2026-12-29)
+Asked by the owner. Backend part: `../backend/CRITICAL_FIXES_TRACKER.md`, same title; **deploy the backend first**, the old pages cannot move a project back once it is live.
+- `studio-v3/project-returns-v1.js` (`window.ProjectReturns`, loaded by the master) is the only place for this: the question before a move back (`askIfBack`), the mark on
+  the cards (`paint`, `show`, `badge`), the history and the header button `#projectReturnsBtn`. A page only calls it; a new place that moves a project must ask it too.
+- Every caller of `Project/ChangeStatus` and `ProjectWorker/Change*Step` sends `return` when the move goes back; `null` from `askIfBack` = the person cancelled.
+- The header button is hidden while nothing waits. On phones the bug button gives its place to it (it is in the user menu there).
+- Checked in a browser against a local API with real data: project board and list, project form, photo board as admin and as designer, alert settings.

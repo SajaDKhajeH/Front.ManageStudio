@@ -1039,6 +1039,14 @@
         //    updateEmptyDropzoneState(sourceColumnElement);
         //    updateEmptyDropzoneState(targetColumnElement);
         //}
+        function reloadColumn(column) {
+            return reloadSingleColumn(column.dataset.status, column, parseInt(column.querySelector('.project-count')?.value || 50), column.querySelector('.sort-select')?.value || 'des');
+        }
+        // اصلاحیه یک پروژه بسته شد: ستون همان کارت دوباره خوانده می‌شود
+        document.addEventListener('studio:project-returns', event => {
+            const column = [...document.querySelectorAll('#kanban-container .project-card')].find(x => x.dataset.id === event.detail.projectId)?.closest('.kanban-column');
+            if (column) reloadColumn(column);
+        });
         async function onCardDrop(cardElement, sourceColumnElement, targetColumnElement) {
             const targetStatus = targetColumnElement.dataset.status;
             const targetStatusFailed = targetColumnElement.dataset.failed;
@@ -1068,10 +1076,19 @@
                     }, 1001);
                 };
 
+                // برگشت به وضعیت قبل: علت و اصلاحیه بودن پرسیده می‌شود
+                const returnInfo = await ProjectReturns.askIfBack(statuses, sourceColumnElement.dataset.status, targetStatus,
+                    { project: ProjectReturns.cardName(cardElement), projectId: projectId, askWorks: true });
+                if (returnInfo === null) {
+                    [sourceColumnElement, targetColumnElement].forEach(reloadColumn);
+                    return;
+                }
+
                 let changeProjectStatusCommand =
                 {
                     id: projectId,
-                    statusId: targetStatus
+                    statusId: targetStatus,
+                    return: returnInfo
                 };
 
                 let route = '/Project/ChangeStatus';
@@ -1082,6 +1099,7 @@
                         return;
                     }
 
+                    ProjectReturns.reloadNotice();
                     // انتقال معمولی - رفرش فقط ستون مبدا و مقصد
                     const targetList = targetColumnElement.querySelector(".project-list");
                     targetList.appendChild(cardElement);
@@ -1145,6 +1163,7 @@
                         key: item.id.toString(),
                         label: item.title,
                         color: item.color,
+                        sort: item.priority,
                         isFailed: item.failed
                     });
                 }

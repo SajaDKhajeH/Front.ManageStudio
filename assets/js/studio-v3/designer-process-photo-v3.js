@@ -15,6 +15,7 @@
         else if (order === 'newest') data.sort((a,b) => String(b.creationDate || b.date || '').localeCompare(String(a.creationDate || a.date || '')));
         else if (order === 'nearDeadline') data.sort((a,b) => (a.deliveryDate || '9999').localeCompare(b.deliveryDate || '9999'));
         else if (order === 'code') data.sort((a,b) => String(a.code || '').localeCompare(String(b.code || ''), 'fa', {numeric:true}));
+        ProjectReturns.first(data);
         const max = limit === -1 ? data.length : Math.max(1,limit || 50);
         list.replaceChildren();
         if (!data.length) {
