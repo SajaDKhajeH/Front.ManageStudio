@@ -20,20 +20,22 @@ function board(kind) {
           : { title: ['تیزر کوتاه', 'فیلم کامل'][w], clipType: ['تیزر کوتاه', 'فیلم کامل'][w], videoDuration: 90, videoLength: w ? 35 : 2 }) });
     const n = i % 3 + 1;
     return { x, i, other: i % 5 === 4 ? 1 : 0, times: Array.from({ length: n }, (_, t) => ({ id: x.id * 10 + t, date: shift(x.date, t * 7), time: ['10:30', '16:00', '12:15'][t], duration: 90, location: 'شعبه مرکزی', hall: ['سالن خانواده', 'سالن کودک', 'فضای باز'][t],
-      works: Array.from({ length: kind === 'video' && t === 0 ? 2 : 1 }, (_, w) => work(t, w)) })) };
+      works: Array.from({ length: kind === 'video' ? [2, 1, 0][t] : 1 }, (_, w) => work(t, w)) })) };
   });
 }
+/* The times as the card draws them, in the list and in Get*Times. */
+const detail = r => ({ otherTimes: r.other, times: r.times.map(t => ({ ...t, works: t.works.map(w => ({ ...w, overdue: late(w) })) })) });
 const late = w => !w.done && !!w.deliveryDate && w.deliveryDate < D.TODAY;
 
 module.exports = (a, q, b) => {
   const kind = KIND(a), rows = board(kind), [first, count] = STEP[kind];
   if (/^GetAllProjects/.test(a)) {
-    let list = rows.map(({ x, i, times }) => {
+    let list = rows.map(({ x, i, times, other }) => {
       const open = times.flatMap(t => t.works).filter(w => !w.done && w.deliveryDate).map(w => w.deliveryDate).sort(), statusId = first + (i % count);
       return { id: x.id, title: x.title, family: x.family, code: x.code, familyId: x.familyId, urgent: x.urgent, debtAmount: Math.max(x.balance, 0), debt: x.balance > 0, creator: x.creator, creationDate: x.creationDate, creationTime: '10:20', statusId, date: x.date,
-        timeCount: times.length, doneTimeCount: times.filter(t => t.works.every(w => w.done)).length, deliveryDate: open[0] || null, overdue: !!open[0] && open[0] < D.TODAY && statusId !== first + count - 1,
-        albums: kind === 'album' ? times.flatMap(t => t.works.map(w => ({ id: w.id, timeId: t.id, date: t.date, type: w.albumType, size: w.albumSize, pageCount: w.pageCount, extraPageCount: w.extraPageCount, designer: w.workerName, description: w.description }))) : null,
-        selectedPhotoCount: kind === 'photo' ? times.reduce((s, t) => s + t.works[0].selectCount, 0) : null,
+        timeCount: times.length, doneTimeCount: times.filter(t => t.works.length && t.works.every(w => w.done)).length, deliveryDate: open[0] || null, overdue: !!open[0] && open[0] < D.TODAY && statusId !== first + count - 1,
+        types: x.types, ...detail({ other, times }),
+        selectedPhotoCount: kind === 'photo' ? times.reduce((s, t) => s + (t.works[0]?.selectCount || 0), 0) : null,
         returns: returns.mark(x.id, returns.WORK[kind]) };
     });
     if (q.get('onlyOverdue') === 'true') list = list.filter(x => x.overdue);
@@ -46,5 +48,5 @@ module.exports = (a, q, b) => {
     return { success: true, isFailure: false, message: null };
   }
   const r = rows.find(x => x.x.id === +q.get('ProjectId'));
-  return ok({ otherTimes: r.other, times: r.times.map(t => ({ ...t, works: t.works.map(w => ({ ...w, overdue: late(w) })) })) });
+  return ok(detail(r));
 };

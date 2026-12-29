@@ -284,3 +284,15 @@ Backend part: `../backend/CRITICAL_FIXES_TRACKER.md`, same title; deploy the bac
 - The boards send `return` with `ProjectWorker/Change*Step` when the move goes back; `null` from `askIfBack` = the person cancelled.
 - The header button is hidden while nothing waits. On phones the bug button gives its place to it (it is in the user menu there).
 - Checked in a browser against a local API with real data: the three boards as secretary, admin, designer and editor, two of them also at 390px; the project list moves back without a question. Not checked: stage.
+
+## Cards of the preparation boards by time (2026-12-29)
+Asked by the owner: the customer's name once at the top, below it only the times that have the work of that board, each with its own details, nothing crowded.
+- The card of the three boards is now one piece of code: `ProcessTimes.card` in `studio-v3/process-times-v1.js` with `process-times-v1.css`. The `dp3-card-*`, `ev3-card-*`, `*-kv` and `al-*` rules are gone.
+- A time is closed at first and shows only its place, date and hour (owner's decision); its button opens the details. What was opened stays open while the page is open.
+- Order: code and tags (late, urgent), customer, project types, the return/correction mark, the times, then the registration line and «یادداشت و لاگ» (the page's `logsModal`).
+- Photo codes, notes and the less used numbers (`جزئیات بیشتر`) open in place with a button; what a person opened stays open when the card is drawn again.
+- The designer's or editor's name is written for Admin and Secretary only; for the others only «تعیین نشده» is written.
+- Removed from the photo card: the read-only dialog «توضیحات طراح» (`photoV3NotesModal`); the same notes are in «یادداشت و لاگ». «توضیحات طراح» on the card is now the note of that time.
+- Reads the new `times`, `otherTimes` and `types` of the board lists: **deploy the backend first**. With an older backend the times part stays hidden.
+- Tutorials changed: `designerprocessphoto`, `designerprocessalbum`, `editorprocessvideo`; import them in `HelpAdmin.aspx` after deploy.
+- Checked in headless Chromium with a stubbed API at 1440px and 390px, light and dark, as office and as designer/editor: mark, undo, a refused mark, notes, corrections. Not checked: stage.

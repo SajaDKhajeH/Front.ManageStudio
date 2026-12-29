@@ -122,8 +122,8 @@
     /* The name and code on a card of the boards. */
     function cardName(card) {
         const text = selector => card?.querySelector(selector)?.textContent?.trim() || '';
-        const code = text('.dp3-project-code,.ev3-project-code');
-        return [text('.dp3-card-title,.ev3-card-title'), code && codeText(code)].filter(Boolean).join('، ');
+        const code = text('.pt-project-code');
+        return [text('.pt-customer'), code && codeText(code)].filter(Boolean).join('، ');
     }
 
     // ---- the card ----
@@ -155,7 +155,7 @@
         card.querySelector('.pr-mark')?.remove();
         card.classList.toggle('is-correction', isOpenCorrection(item));
         if (!item.returns?.returnCount) return card;
-        const box = markBox(item.returns), top = card.querySelector('.dp3-card-title,.ev3-card-title');
+        const box = markBox(item.returns), top = card.querySelector('.pt-types') || card.querySelector('.pt-customer');
         if (top) top.after(box); else card.prepend(box);
         return card;
     }

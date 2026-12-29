@@ -107,7 +107,7 @@
   function openMove(card){
     if(busy||dialog.open||!card)return;
     const source=card.closest('.kanban-column');const id=card.dataset.id;if(!source||!validId(id))return;
-    pending={id,source:source.dataset.status,target:null,card, name:card.querySelector('.pmv2-card-name,.dp3-card-title,.ev3-card-title')?.textContent?.trim()||'پروژه',code:card.querySelector('.pmv2-project-code,.dp3-project-code,.ev3-project-code')?.textContent?.trim()||id};
+    pending={id,source:source.dataset.status,target:null,card, name:card.querySelector('.pmv2-card-name,.pt-customer')?.textContent?.trim()||'پروژه',code:card.querySelector('.pmv2-project-code,.pt-project-code')?.textContent?.trim()||id};
     summary.replaceChildren(el('strong','',pending.name+' · '+pending.code),el('span','','مرحله فعلی: '+label(source)));
     setPhase('destination');choices.append(el('p','mkb-help','مرحله مقصد را انتخاب کنید. پروژه تا تأیید و ثبت موفق در مرحله فعلی می‌ماند.'));
     for(const col of allColumns()){

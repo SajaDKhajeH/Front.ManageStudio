@@ -191,15 +191,6 @@
         </div>
     </div>
     <%-- شناسه filter_Family در نسخه قبلی فقط در کد غیرفعال وجود داشت: <select id="filter_Family"></select> --%>
-    <div class="modal fade" id="photoV3NotesModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
-            <div class="modal-content" dir="rtl">
-                <div class="modal-header"><h5 class="modal-title">توضیحات طراح / روتوش‌کار</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button></div>
-                <div class="modal-body" id="photoV3NotesBody" aria-live="polite"></div>
-                <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">بستن</button></div>
-            </div>
-        </div>
-    </div>
     <div class="modal fade" id="smsModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
