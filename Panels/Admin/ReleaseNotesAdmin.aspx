@@ -11,7 +11,7 @@
 <body class="crm-body">
 <main class="crm-shell">
  <header class="crm-top"><div class="crm-topline"><div><div class="crm-eyebrow">پنل مدیریت سامانه · اطلاع‌رسانی</div><h1>مدیریت به‌روزرسانی‌ها</h1><p>به‌روزرسانی‌ها را بنویسید و منتشر کنید؛ موارد منتشرشده برای همه مجموعه‌ها دیده می‌شود</p></div><div class="crm-top-actions"><a href="#" data-logout onclick="return false" class="crm-button crm-button--logout" title="خروج از پنل مدیریت"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>خروج</a></div></div></header>
- <nav class="crm-nav" aria-label="بخش‌های پنل"><a href="ManageTenants.aspx">مشتریان</a><a href="NewTenant.aspx">افزودن مشتری</a><a class="is-active" href="ReleaseNotesAdmin.aspx">به‌روزرسانی‌های سامانه</a><a href="HelpAdmin.aspx">مدیریت آموزش‌ها</a><a href="SupportTickets.aspx">گزارش‌های خطا</a><a href="FaqAdmin.aspx">سوالات متداول</a></nav>
+ <nav class="crm-nav" aria-label="بخش‌های پنل"><a href="ManageTenants.aspx">مشتریان</a><a href="NewTenant.aspx">افزودن مشتری</a><a href="Roles.aspx">نقش‌ها</a><a class="is-active" href="ReleaseNotesAdmin.aspx">به‌روزرسانی‌های سامانه</a><a href="HelpAdmin.aspx">مدیریت آموزش‌ها</a><a href="SupportTickets.aspx">گزارش‌های خطا</a><a href="FaqAdmin.aspx">سوالات متداول</a></nav>
  <div id="releaseNotesAdminApp" class="rn-page" dir="rtl">
             <section class="rn-panel rn-replica-note" id="rnaReplica" role="status" hidden>
                 <div>

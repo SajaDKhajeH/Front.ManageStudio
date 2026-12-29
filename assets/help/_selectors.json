@@ -388,6 +388,11 @@
   "rna-new",
   "rna-statuses"
  ],
+ "roles": [
+  "...",
+  "ra-built",
+  "ra-new"
+ ],
  "sendsms": [
   "head-create",
   "sms-bed",
