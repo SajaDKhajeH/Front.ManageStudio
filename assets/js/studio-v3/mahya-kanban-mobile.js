@@ -127,8 +127,8 @@
   });}
   function failText(e){return String(e?.responseJSON?.message||e?.message||'ارتباط با سرور برقرار نشد. وضعیت پروژه را قبل از تلاش دوباره بررسی کنید.');}
   function ensureSuccess(res){if(!res||res.success!==true)throw new Error(res?.message||'انتقال توسط سرور تأیید نشد.');return res;}
-  // A step back needs its reason first; undefined = not a step back, null = the person changed their mind.
-  function askBack(tx){return window.ProjectReturns.askIfBack(stages(),tx.source,tx.target,{project:window.ProjectReturns.cardName(tx.card),projectId:tx.id,askWorks:manage});}
+  // On the preparation boards a step back needs its reason first; undefined = not a step back, null = the person changed their mind.
+  function askBack(tx){return window.ProjectReturns.askIfBack(stages(),tx.source,tx.target,{project:window.ProjectReturns.cardName(tx.card)});}
   async function reason(){
     const data=await request('GET','/BasicData/FailedProjectReasons',null);
     if(!Array.isArray(data))throw new Error('فهرست علت‌های عدم موفقیت قابل دریافت نیست.');
@@ -145,7 +145,7 @@
   choices.addEventListener('change',updateConfirm);
   async function refreshAfterCommit(tx){
     // Refresh from server; do not copy, clone or mutate the project in browser storage.
-    activeKey=tx.target;window.ProjectReturns.reloadNotice();
+    activeKey=tx.target;if(!manage)window.ProjectReturns.reloadNotice();
     try{
       if(manage){for(const key of [tx.source,tx.target]){const col=byKey(key);if(!col)continue;await reloadSingleColumn(key,col,parseInt(col.querySelector('.project-count')?.value||'50',10),col.querySelector('.sort-select')?.value||'des');}}
       else {await loadPageAsync(true);}
@@ -164,10 +164,7 @@
       if(step==='destination'&&manage&&truth(target.dataset.failed)){await reason();return;}
       if(step==='reason')ensureSuccess(await request('PATCH','/Project/Failed',{id:tx.id,isFailed:true,desc,failedReasonId:reasonId}));
       else if(step==='checklist')ensureSuccess(await request('PUT',config.checklist,{items:checks,projectId:tx.id,currentStep:tx.source,targetStep:tx.target}));
-      else if(manage){
-        const why=await askBack(tx);if(why===null)return;
-        ensureSuccess(await request('PATCH',config.change,{id:tx.id,statusId:tx.target,return:why}));
-      }
+      else if(manage)ensureSuccess(await request('PATCH',config.change,{id:tx.id,statusId:tx.target}));
       else {
         const why=await askBack(tx);if(why===null)return;
         const res=ensureSuccess(await request('PATCH',config.change,{id:tx.id,targetStepId:tx.target,return:why}));

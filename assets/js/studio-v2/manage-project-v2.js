@@ -118,7 +118,7 @@
         link.addEventListener('click',e=>e.stopPropagation());
         card.querySelector('.pmv2-card-name').replaceChildren(link);
       }
-      return ProjectReturns.paint(card,p);
+      return card;
     };
   }
   // Finance V3: the card shows THIS project's balance (projectBalance: >0 remaining, <0 prepayment, 0 settled)
@@ -161,7 +161,7 @@
           return `<tr><td data-label="پروژه"><strong style="color:var(--st-primary)">#${val(p,['code','id'])}</strong><br><small>${val(p,['creationDate','date'])}</small></td>
           <td data-label="مشتری"><strong>${window.MahyaCustomerProfileLink && p.family ? window.MahyaCustomerProfileLink.html(p.familyId,p.family,p.canViewCustomerProfile===true) : val(p,['family'])}</strong><br><small>آقا: ${val(p,['fatherMobile','fatherPhone'])} · خانم: ${val(p,['motherMobile','motherPhone'])}</small></td>
           <td data-label="خدمات">${esc(types)}<br><small>${lastPhoto?('آخرین عکاسی: '+esc(lastPhoto)):(esc(lookupFrom(p,['locationTitle','location','placeTitle'])||'—')+' / '+esc(lookupFrom(p,['hallTitle','hall','salonTitle'])||'—')+' · '+val(p,['date']))}</small></td>
-          <td data-label="وضعیت">${val(p,['statusTitle'])}${ProjectReturns.badge(p)}<br><small>روتوش: ${val(p,['designer'])} · تدوین: ${val(p,['editor'])} · آلبوم: ${val(p,['albumDesigner'])}</small></td>
+          <td data-label="وضعیت">${val(p,['statusTitle'])}<br><small>روتوش: ${val(p,['designer'])} · تدوین: ${val(p,['editor'])} · آلبوم: ${val(p,['albumDesigner'])}</small></td>
           <td data-label="مالی"><strong style="color:${debt>0?'var(--st-danger)':'var(--st-success)'}">${debt>0?debt.toLocaleString('fa-IR',{maximumFractionDigits:0})+' بدهی':'بدون بدهی ثبت‌شده'}</strong></td><td>${actions(p)}</td></tr>`;
         }).join(''):'<tr><td colspan="6" class="text-center">هیچ پروژه‌ای یافت نشد.</td></tr>'}</tbody></table></div>
         <div class="pmv2-pagination"><small>نمایش ${total?start+1:0} تا ${Math.min(start+pageSize,total)} از ${total}</small>

@@ -37,8 +37,6 @@ html[data-theme] dialog.pr-dialog.is-wide{width:min(620px,calc(100vw - 24px))}
 .pr-work{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin-top:4px;padding-top:6px;border-top:1px solid var(--st-border)}
 .pr-done{color:var(--st-success);font-weight:600}
 html[data-theme] .pr-dialog .st-quick-btn.is-small{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;font-size:12px;text-decoration:none}
-.pr-badge{border:0;cursor:pointer}
-.pr-open{margin:0 0 14px}
 html[data-theme] #kt_header .pr-header{border-color:var(--st-danger-line);background:var(--st-danger-soft);color:var(--st-danger)}
 html[data-theme] #kt_header .pr-header{width:auto;gap:5px;padding:0 10px;font-size:12px;font-weight:700}
 html[data-theme] #kt_post .pr-mark .st-chip.is-danger{background:var(--st-danger-fill);color:var(--st-on-primary)}

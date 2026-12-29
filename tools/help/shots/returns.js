@@ -20,23 +20,22 @@ const openWorks = x => x.works.filter(w => !w.doneOn).map(w => w.work);
 const dto = x => ({ id: x.id, kind: x.kind, from: x.from, to: x.to, reason: x.reason, isCorrection: x.isCorrection, on: x.on, by: x.by, works: x.works });
 
 function mark(projectId, work) {
-  const own = rows.filter(x => x.project.id === projectId && (!work || x.kind === KIND[work] || x.works.some(w => w.work === work)));
+  const own = rows.filter(x => x.project.id === projectId && x.kind === KIND[work]);
   if (!own.length) return null;
-  const waits = x => openWorks(x).filter(w => !work || w === work).length > 0;
-  const open = own.filter(x => waits(x) || (x.open && (!work || x.kind !== 1))).sort((a, b) => waits(b) - waits(a) || b.id - a.id)[0];
-  return { returnCount: own.length, correctionCount: own.filter(x => x.isCorrection).length, open: open ? dto(open) : null, openWorks: [...new Set(own.flatMap(openWorks))].filter(w => !work || w === work) };
+  const waits = x => openWorks(x).length > 0;
+  const open = own.filter(x => waits(x) || x.open).sort((a, b) => waits(b) - waits(a) || b.id - a.id)[0];
+  return { returnCount: own.length, correctionCount: own.filter(x => x.isCorrection).length, open: open ? dto(open) : null, correctionOpen: own.some(waits) };
 }
 
 module.exports = {
   mark, WORK,
-  back(projectId, work, input) { const p = D.projects.find(x => x.id === +projectId); add(p, work || 1, input.isCorrection, input.reason, work ? {} : { kind: 1, from: 'طراحی آلبوم', to: 'در حال انجام', works: (input.works || []).map(w => ({ work: w, doneOn: null, doneBy: null })) }); },
+  back(projectId, work, input) { const p = D.projects.find(x => x.id === +projectId); add(p, work, !!input.isCorrection, input.reason); },
   route(a, q, b) {
     const projectId = +(q.get('projectId') || b.projectId);
     switch (a) {
       case 'OpenCorrections': return ok(rows.flatMap(x => openWorks(x).map(work => ({ projectId: x.project.id, code: x.project.code, family: x.project.family, work, from: x.from, to: x.to, reason: x.reason, on: x.on, by: x.by, workers: PEOPLE[work] }))));
       case 'History': return ok(rows.filter(x => x.project.id === projectId).reverse().map(dto));
-      case 'Mark': return ok(mark(projectId, +q.get('work') || 0));
-      case 'Works': return ok([1, 2, 3].map(work => ({ work, workers: work === 3 ? '' : PEOPLE[work] })));
+      case 'Mark': return ok(mark(projectId, +q.get('work')));
       case 'Corrected': rows.filter(x => x.project.id === projectId).forEach(x => x.works.forEach(w => { if (w.work === b.work && !w.doneOn) { w.doneOn = D.TODAY + '، ۱۴:۰۵'; w.doneBy = PEOPLE[w.work]; x.open = false; } })); return { success: true, isFailure: false, message: null };
     }
   }
