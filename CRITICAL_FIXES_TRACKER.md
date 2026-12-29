@@ -247,3 +247,12 @@ with the flag on and off. At 390px the page is 9px wider than the screen because
 - Needs the backend change of the same date: **deploy the backend first**. An older backend answers without `timeCount`, so the summary stays hidden and the button shows an error with «تلاش دوباره».
 - Tutorials changed: `designerprocessphoto`, `designerprocessalbum`, `editorprocessvideo`, `staffpayrates`; import them in `HelpAdmin.aspx` after deploy.
 - Checked in headless Chromium with a stubbed API (`tools/help/shots/boards.js`) at 1440px and 390px, light and dark. Not checked: a real API, stage.
+
+## Customer panel, stage one: appointments, projects, finance (2026-12-29)
+- `Panels/Customer/CustomerPanel.aspx` was rebuilt on `GET /CustomerPanel/Overview`: balance and online payment, upcoming and earlier appointments, projects, invoices and
+  payments. The photo section shows only when a project has photos. `?demo=1` shows sample data without the API.
+- New short address `/panel` (`panel.aspx`), used by the SMS keyword «لینک پنل مشتری» of `BasicData.aspx`; links to the panel in `r.aspx` and `PayResult.aspx`.
+- Studio name and logo on the sign-in page and the panel (`customer-brand.js`). Logout revokes the sign-in on the server.
+- Needs the backend change of the same date: **deploy the backend first**.
+- Tutorial changed: `customerpanel`; import it in `HelpAdmin.aspx` after deploy.
+- Checked in headless Chromium at 1440px and 390px, and against a real API and SQL Server. Not checked: stage, a real gateway.

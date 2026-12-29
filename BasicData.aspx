@@ -2186,7 +2186,8 @@
                 '{{Time}}': '{{ساعت نوبت}}',
                 '{{AppointmentSubject}}': '{{موضوع نوبت}}',
                 '{{PaymentLink}}': '{{لینک}}',
-                '{{Amount}}': '{{مبلغ}}'
+                '{{Amount}}': '{{مبلغ}}',
+                '{{CustomerPanelLink}}': '{{لینک پنل مشتری}}'
             };
             const replaceAll = (text, map) => Object.entries(map)
                 .reduce((acc, [from, to]) => acc.split(from).join(to), text || '');
@@ -2276,6 +2277,8 @@
             // 'Description' is not offered: no backend sender replaces it (see SmsTemplatesAdapter TOKEN_MAP).
             const BASE_KEYS = ['CustomerTitle', 'Date', 'Time', 'AppointmentSubject'];
             const PAYMENT_KEYS = [...BASE_KEYS, 'PaymentLink', 'Amount'];
+            // Only the messages the backend sends by itself; the deposit texts are filled in the payment popup.
+            const APPOINTMENT_KEYS = [...BASE_KEYS, 'CustomerPanelLink'];
 
             const KEYWORDS = {
                 CustomerTitle: { label: 'عنوان مشتری', sample: 'خانواده احمدی' },
@@ -2284,17 +2287,18 @@
                 AppointmentSubject: { label: 'موضوع نوبت', sample: 'عکاسی بارداری' },
                 Description: { label: 'توضیحات', sample: 'لطفاً ۱۵ دقیقه زودتر تشریف بیاورید.' },
                 PaymentLink: { label: 'لینک', sample: 'https://example.com/pay/123' },
-                Amount: { label: 'مبلغ', sample: '۱٬۵۰۰٬۰۰۰ تومان' }
+                Amount: { label: 'مبلغ', sample: '۱٬۵۰۰٬۰۰۰ تومان' },
+                CustomerPanelLink: { label: 'لینک پنل مشتری', sample: window.location.origin + '/panel' }
             };
 
             const TYPES = [
-                { key: 'appointmentReminder', title: 'یادآوری نوبت', hint: 'پیش از زمان نوبت (برای نوبت گذشته ارسال نمی‌شود)', icon: 'bell', keywords: BASE_KEYS, hasHours: true },
-                { key: 'afterBooking', title: 'پس از رزرو نوبت', hint: 'پس از ثبت نوبت؛ فقط برای نوبت آینده‌ای که پرداخت بیعانه برایش الزامی است ارسال می‌شود', icon: 'calendar', keywords: BASE_KEYS },
+                { key: 'appointmentReminder', title: 'یادآوری نوبت', hint: 'پیش از زمان نوبت (برای نوبت گذشته ارسال نمی‌شود)', icon: 'bell', keywords: APPOINTMENT_KEYS, hasHours: true },
+                { key: 'afterBooking', title: 'پس از رزرو نوبت', hint: 'پس از ثبت نوبت؛ فقط برای نوبت آینده‌ای که پرداخت بیعانه برایش الزامی است ارسال می‌شود', icon: 'calendar', keywords: APPOINTMENT_KEYS },
                 // textOnly: no on/off switch and no recipients; the text is the default of the deposit payment popup.
                 { key: 'depositReminder', title: 'یادآور پرداخت بیعانه', hint: 'متن پیش‌فرض پیامک لینک پرداخت در پنجره پرداخت بیعانه', icon: 'credit', keywords: PAYMENT_KEYS, textOnly: true },
                 { key: 'depositExpiredCancellation', title: 'لغو نوبت و منقضی شدن لینک پرداخت بیعانه', hint: 'متن پیش‌فرض پیامک لغو در پنجره پرداخت بیعانه', icon: 'clock', keywords: BASE_KEYS, textOnly: true },
-                { key: 'appointmentConfirmed', title: 'قطعی شدن نوبت', hint: 'پس از پرداخت اولین بیعانه (حضوری یا آنلاین)', icon: 'check', keywords: BASE_KEYS },
-                { key: 'appointmentRescheduled', title: 'تغییر زمان نوبت', hint: 'پس از تغییر تاریخ یا ساعت نوبت', icon: 'repeat', keywords: BASE_KEYS }
+                { key: 'appointmentConfirmed', title: 'قطعی شدن نوبت', hint: 'پس از پرداخت اولین بیعانه (حضوری یا آنلاین)', icon: 'check', keywords: APPOINTMENT_KEYS },
+                { key: 'appointmentRescheduled', title: 'تغییر زمان نوبت', hint: 'پس از تغییر تاریخ یا ساعت نوبت', icon: 'repeat', keywords: APPOINTMENT_KEYS }
             ];
 
             const SVG_PATHS = {

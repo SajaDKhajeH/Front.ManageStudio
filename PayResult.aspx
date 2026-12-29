@@ -34,6 +34,7 @@
         <div id="divMain">
 
         </div>
+        <a class="cp-panel-link" href="/panel">ورود به پنل مشتری</a>
     </div>
 
 </body>
