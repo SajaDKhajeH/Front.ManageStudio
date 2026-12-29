@@ -33,6 +33,7 @@ using a tenant origin that exists in the `base.Tenant` table (the API resolves t
 | `Panels/Admin/*` | SystemAdmin tenant provisioning (`ManageTenants`, `NewTenant`). |
 | `assets/js/studio-v2/*`, `assets/js/studio-v3/*` | Newer refactors. v2 = overlays that wrap/monkey-patch legacy globals; v3 = page rewrites (IIFE modules, `textContent`, delegated `data-action` handlers, request serials). **New code goes here (or a new module), not inline.** |
 | `assets/js/components/*` | Shared widgets (family-selector, tag-selector, tracking-modals, studio-invoice-v2). |
+| `assets/js/components/studio-faq.js`, `studio-help.js`, `Help.aspx` | The «سوالی دارید؟» button (F1): FAQ (`/Faq/*`), search, «ask support», then the page's tutorial. A link in an answer may end with `?show=<data-help-target>`: the page opens and that element pulses. Questions and answers are edited in `Panels/Admin/FaqAdmin.aspx` (`Panels/Admin/TenantCRM/faq-admin.js`), never in code; renaming a `data-help-target` can break an answer's link. |
 | `assets/js/main.js` | Shared helpers (`convertPersianToEnglishNumbers`, `CurrencyFormatted`, …). |
 | `assets/js/custom/**`, `assets/new/*` | Mostly unused Metronic demo / old copies (see FE-LOW-02). |
 | `App_Code/` | Server helpers compiled at runtime (C# 6): `Constants`, `MyHttpClient` (static HttpClient), `SpecialStudio` (studio name / Enamad / per-host files), `AdakStiReport` (Stimulsoft, dead), models. |

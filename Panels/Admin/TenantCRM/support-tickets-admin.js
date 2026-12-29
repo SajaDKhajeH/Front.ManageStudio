@@ -43,7 +43,7 @@
 
     function load() {
         var seq = ++state.seq;
-        var query = new URLSearchParams({ pageIndex: state.pageIndex, pageSize: PAGE_SIZE });
+        var query = new URLSearchParams({ kind: 1, pageIndex: state.pageIndex, pageSize: PAGE_SIZE }); // questions of users are on FaqAdmin.aspx
         if (byId('stFilterStatus').value) query.set('status', byId('stFilterStatus').value);
         if (byId('stFilterSeverity').value) query.set('severity', byId('stFilterSeverity').value);
         if (state.tenant) query.set('tenantId', state.tenant.id);
