@@ -1,0 +1,50 @@
+/* «عکس‌های پروژه» on AddEditProject.aspx (assets/js/studio-v3/project-photos-v1.js). Buttons, chips and progress come from studio-ui.css. */
+#pr-photos[hidden], #pr-photos [hidden] { display: none !important; }
+#pr-photos .pp1-usage { margin-inline-start: auto; font-size: 12px; font-weight: 400; color: var(--st-muted); }
+#pr-photos .pp1-alert { margin: 0 0 12px; padding: 10px 14px; border: 1px solid var(--st-warning-line); border-radius: var(--st-radius-sm, 9px); background: var(--st-warning-soft); color: var(--st-ink); font-size: 13px; }
+#pr-photos .pp1-alert p { margin: 4px 0 0; overflow-wrap: anywhere; }
+#pr-photos .pp1-alert[data-kind=success] { border-color: var(--st-success-line); background: var(--st-success-soft); }
+#pr-photos .pp1-drop { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 14px; margin: 0 0 14px; padding: 18px; border: 1px dashed var(--st-border-strong); border-radius: 12px; background: var(--st-surface-soft); text-align: center; }
+#pr-photos .pp1-drop.is-over { border-color: var(--st-primary); background: var(--st-primary-soft); }
+#pr-photos .pp1-drop small { flex: 1 1 100%; font-size: 12px; color: var(--st-muted); }
+#pr-photos .pp1-drop label { position: relative; margin: 0; cursor: pointer; }
+#pr-photos .pp1-drop input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+#pr-photos .pp1-drop label:focus-within { outline: 3px solid var(--st-primary-line); outline-offset: 2px; }
+#pr-photos .pp1-progress { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px 14px; margin-bottom: 14px; padding: 14px; border: 1px solid var(--st-border); border-radius: 12px; font-size: 13px; }
+#pr-photos .pp1-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+#pr-photos .pp1-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+#pr-photos .pp1-filters button { min-height: 38px; padding: 0 12px; border: 1px solid var(--st-border); border-radius: 9px; background: var(--st-surface); color: var(--st-ink-2); font-size: 12px; }
+#pr-photos .pp1-filters button[aria-pressed=true] { border-color: var(--st-primary); background: var(--st-primary-soft); color: var(--st-primary); font-weight: 700; }
+#pr-photos .pp1-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-inline-start: auto; }
+#pr-photos .pp1-all { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; min-height: 38px; margin: 0; font-size: 12px; cursor: pointer; }
+#pr-photos .pp1-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+#pr-photos .pp1-card { min-width: 0; overflow: hidden; border: 1px solid var(--st-border); border-radius: 12px; background: var(--st-surface); }
+#pr-photos .pp1-image { position: relative; overflow: hidden; display: grid; place-items: center; width: 100%; aspect-ratio: 4 / 3; padding: 0; border: 0; background: var(--st-surface-2); color: var(--st-muted); font-size: 12px; cursor: zoom-in; }
+#pr-photos .pp1-image img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+#pr-photos .pp1-image:focus-visible { outline: 3px solid var(--st-primary); outline-offset: -3px; }
+#pr-photos [data-state=missing]::after { content: "عکس روی هاست پیدا نشد"; }
+#pr-photos .pp1-body { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; padding: 8px 10px; }
+#pr-photos .pp1-pick { max-width: 100%; display: inline-flex; align-items: center; gap: 7px; min-width: 0; min-height: 32px; margin: 0; font-size: 12px; font-weight: 700; cursor: pointer; }
+#pr-photos :is(.pp1-pick, .pp1-all) input { flex: 0 0 auto; width: 16px; height: 16px; margin: 0; }
+#pr-photos .pp1-pick bdi { direction: ltr; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#pr-photos .pp1-note { margin: 0; padding: 0 10px 10px; font-size: 12px; color: var(--st-ink-2); overflow-wrap: anywhere; }
+
+#pp1Viewer { width: min(1200px, calc(100vw - 24px)); height: calc(100vh - 24px); height: calc(100dvh - 24px); max-width: none; max-height: none; padding: 0; border: 1px solid var(--st-border); border-radius: 15px; background: var(--st-surface); color: var(--st-ink); }
+#pp1Viewer[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+#pp1Viewer::backdrop { background: rgb(0 0 0 / .6); }
+#pp1Viewer .pp1-viewer-head { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--st-border); }
+#pp1Viewer .pp1-viewer-head div { min-width: 0; margin-inline-end: auto; }
+#pp1Viewer .pp1-viewer-head b { display: block; direction: ltr; text-align: right; overflow-wrap: anywhere; }
+#pp1Viewer .pp1-viewer-head small { font-size: 12px; color: var(--st-muted); }
+#pp1Stage { min-height: 0; background: var(--st-surface-2); }
+#pp1Stage .pp1-stage-box { display: grid; place-items: center; height: 100%; }
+#pp1Stage img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+#pp1Viewer .pp1-viewer-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; border-top: 1px solid var(--st-border); }
+#pp1Viewer .pp1-viewer-foot p { margin: 0; font-size: 13px; overflow-wrap: anywhere; }
+
+@media (max-width: 600px) {
+    #pr-photos .pp1-usage { flex: 1 1 100%; margin: 0; }
+    #pr-photos .section-title { flex-wrap: wrap; }
+    #pr-photos .pp1-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    #pr-photos .pp1-actions { margin: 0; }
+}
