@@ -1,5 +1,6 @@
 ﻿{
  "addeditproject": [
+  "head-create",
   "project-code",
   "project-customer",
   "project-finance",
@@ -14,10 +15,12 @@
   "project-urgent"
  ],
  "alertcenter": [
-  "alert-app"
+  "alert-app",
+  "head-create"
  ],
  "alertsettings": [
-  "alert-app"
+  "alert-app",
+  "head-create"
  ],
  "basicdata": [
   "bd-add",
@@ -25,7 +28,8 @@
   "bd-page-size",
   "bd-search",
   "bd-taggroup",
-  "bd-type-filter"
+  "bd-type-filter",
+  "head-create"
  ],
  "contracttemplateeditor": [
   "ct-accept",
@@ -34,7 +38,8 @@
   "ct-preview-project",
   "ct-save",
   "ct-start",
-  "ct-title"
+  "ct-title",
+  "head-create"
  ],
  "cost": [
   "cost-add",
@@ -44,7 +49,8 @@
   "cost-paidfrom",
   "cost-price",
   "cost-search",
-  "cost-type"
+  "cost-type",
+  "head-create"
  ],
  "customerbalances": [
   "cb-father",
@@ -53,7 +59,8 @@
   "cb-select",
   "cb-sms",
   "cb-sms-button",
-  "cb-sort"
+  "cb-sort",
+  "head-create"
  ],
  "customerpanel": [
   "...",
@@ -61,7 +68,8 @@
   "cu-projects"
  ],
  "customerprofile": [
-  "cp-root"
+  "cp-root",
+  "head-create"
  ],
  "dashboard": [
   "dash-all",
@@ -72,14 +80,16 @@
   "dash-free",
   "dash-goto",
   "dash-new",
-  "dash-workhours"
+  "dash-workhours",
+  "head-create"
  ],
  "designerprocessalbum": [
   "da-apply",
   "da-days",
   "da-designer",
   "da-overdue",
-  "da-search"
+  "da-search",
+  "head-create"
  ],
  "designerprocessphoto": [
   "dp-apply",
@@ -88,16 +98,19 @@
   "dp-designer",
   "dp-force",
   "dp-overdue",
-  "dp-search"
+  "dp-search",
+  "head-create"
  ],
  "editorprocessvideo": [
   "ev-apply",
   "ev-days",
   "ev-editor",
   "ev-overdue",
-  "ev-search"
+  "ev-search",
+  "head-create"
  ],
  "factorpaids": [
+  "head-create",
   "paid-delete",
   "paid-details",
   "paids-apply",
@@ -112,24 +125,41 @@
   "fam-chips",
   "fam-export",
   "fam-more",
-  "fam-search"
+  "fam-search",
+  "head-create"
+ ],
+ "faqadmin": [
+  "...",
+  "fq-asked-filter",
+  "fq-asked-table",
+  "fq-category",
+  "fq-category-new",
+  "fq-new",
+  "fq-search",
+  "fq-tab-asked",
+  "fq-tab-categories",
+  "fq-tab-items"
  ],
  "follow": [
   "fol-from",
   "fol-last",
   "fol-reason",
   "fol-search",
-  "fol-type"
+  "fol-type",
+  "head-create"
  ],
  "gettingstarted": [
   "gs-essential",
   "gs-optional",
   "gs-progress",
-  "gs-skip"
+  "gs-skip",
+  "head-create"
  ],
  "help": [
+  "hc-faq",
   "hc-grid",
-  "hc-search"
+  "hc-search",
+  "head-create"
  ],
  "helpadmin": [
   "...",
@@ -140,6 +170,7 @@
   "ha-new"
  ],
  "invoicetemplateeditor": [
+  "head-create",
   "it-maxrows",
   "it-orientation",
   "it-paper",
@@ -151,6 +182,7 @@
   "it-test-pdf"
  ],
  "loginauditlogs": [
+  "head-create",
   "lal-from",
   "lal-ip",
   "lal-page",
@@ -158,6 +190,7 @@
   "lal-search"
  ],
  "loyaltycampaigns": [
+  "head-create",
   "loy-expiry",
   "loy-filter",
   "loy-nav",
@@ -170,6 +203,7 @@
   "loy-sms-award"
  ],
  "loyaltydashboard": [
+  "head-create",
   "loy-expiry",
   "loy-filter",
   "loy-nav",
@@ -182,9 +216,11 @@
   "loy-sms-award"
  ],
  "loyaltyguide": [
+  "head-create",
   "loy-guide"
  ],
  "loyaltymembers": [
+  "head-create",
   "loy-expiry",
   "loy-filter",
   "loy-nav",
@@ -196,8 +232,11 @@
   "loy-search",
   "loy-sms-award"
  ],
- "loyaltyreferrals": [],
+ "loyaltyreferrals": [
+  "head-create"
+ ],
  "loyaltysettings": [
+  "head-create",
   "loy-expiry",
   "loy-filter",
   "loy-nav",
@@ -210,6 +249,7 @@
   "loy-sms-award"
  ],
  "loyaltytransactions": [
+  "head-create",
   "loy-expiry",
   "loy-filter",
   "loy-nav",
@@ -227,9 +267,11 @@
   "chq-export",
   "chq-search",
   "chq-status",
-  "chq-table"
+  "chq-table",
+  "head-create"
  ],
  "manageinvoice": [
+  "head-create",
   "inv-apply",
   "inv-chips",
   "inv-customer",
@@ -239,12 +281,14 @@
   "inv-search"
  ],
  "managementreports": [
+  "head-create",
   "mr2-export",
   "mr2-month",
   "mr2-print",
   "mr2-year"
  ],
  "manageproject": [
+  "head-create",
   "pm-apply",
   "pm-dates",
   "pm-kanban",
@@ -261,6 +305,7 @@
   "mt-search"
  ],
  "managetracking": [
+  "head-create",
   "mt-customer",
   "mt-failure",
   "mt-next",
@@ -269,6 +314,7 @@
   "mt-type"
  ],
  "myreports": [
+  "head-create",
   "mr-app",
   "mr-text"
  ],
@@ -282,6 +328,7 @@
   "nt-referrer"
  ],
  "personnel": [
+  "head-create",
   "per-add",
   "per-apply",
   "per-first",
@@ -292,12 +339,15 @@
   "per-username"
  ],
  "personnelperformance": [
-  "er-workspace"
+  "er-workspace",
+  "head-create"
  ],
  "personnelprofile": [
+  "head-create",
   "pp-profile"
  ],
  "process_of_preparing_photos": [
+  "head-create",
   "pp-apply",
   "pp-days",
   "pp-designer",
@@ -305,6 +355,7 @@
   "pp-search"
  ],
  "products": [
+  "head-create",
   "prd-add",
   "prd-bulk",
   "prd-buy",
@@ -319,12 +370,14 @@
   "pr-rules"
  ],
  "queuesms": [
+  "head-create",
   "q-from",
   "q-search",
   "q-select-all",
   "q-type"
  ],
  "releasenotes": [
+  "head-create",
   "rn-area",
   "rn-pref",
   "rn-search"
@@ -336,6 +389,7 @@
   "rna-statuses"
  ],
  "sendsms": [
+  "head-create",
   "sms-bed",
   "sms-father",
   "sms-from",
@@ -345,12 +399,14 @@
   "sms-text"
  ],
  "sentsms": [
+  "head-create",
   "ss-customer",
   "ss-only-queued",
   "ss-search",
   "ss-select"
  ],
  "settings": [
+  "head-create",
   "set-booking",
   "set-contracts",
   "set-finance",
@@ -361,6 +417,7 @@
   "set-tax"
  ],
  "siterequests": [
+  "head-create",
   "sr-approve",
   "sr-guide",
   "sr-list",
@@ -370,6 +427,7 @@
   "sr-views"
  ],
  "sitesettings": [
+  "head-create",
   "ss-",
   "ss-banks",
   "ss-nav",
@@ -382,6 +440,7 @@
   "ss-status"
  ],
  "staffpay": [
+  "head-create",
   "sp-amount",
   "sp-export",
   "sp-issues",
@@ -392,6 +451,7 @@
   "sp-trial"
  ],
  "staffpayrates": [
+  "head-create",
   "spr-dialog",
   "spr-exception",
   "spr-month",
@@ -410,6 +470,7 @@
   "st-status"
  ],
  "surveydashboard": [
+  "head-create",
   "sv-",
   "sv-app",
   "sv-apply-report-filters",
@@ -424,6 +485,7 @@
   "sv-sms-initial"
  ],
  "surveyguide": [
+  "head-create",
   "sv-",
   "sv-app",
   "sv-apply-report-filters",
@@ -438,6 +500,7 @@
   "sv-sms-initial"
  ],
  "surveyreports": [
+  "head-create",
   "sv-",
   "sv-app",
   "sv-apply-report-filters",
@@ -452,6 +515,7 @@
   "sv-sms-initial"
  ],
  "surveyresponses": [
+  "head-create",
   "sv-",
   "sv-app",
   "sv-apply-report-filters",
@@ -466,6 +530,7 @@
   "sv-sms-initial"
  ],
  "surveyrules": [
+  "head-create",
   "sv-",
   "sv-apply-report-filters",
   "sv-enabled",
@@ -479,6 +544,7 @@
   "sv-sms-initial"
  ],
  "surveysettings": [
+  "head-create",
   "sv-",
   "sv-apply-report-filters",
   "sv-enabled",
@@ -492,6 +558,7 @@
   "sv-sms-initial"
  ],
  "surveytemplates": [
+  "head-create",
   "sv-",
   "sv-apply-report-filters",
   "sv-enabled",
