@@ -117,8 +117,9 @@
             margin-top: 0.2rem;
         }
     </style>
-    <link rel="stylesheet" href="assets/css/studio-v3/designer-process-photo-v3.css?v=4" />
-        <link rel="stylesheet" href="assets/css/studio-v3/mahya-kanban-mobile.css?v=1.0" />
+    <link rel="stylesheet" href="assets/css/studio-v3/designer-process-photo-v3.css?v=<%=Constants.Version%>" />
+        <link rel="stylesheet" href="assets/css/studio-v3/process-times-v1.css?v=<%=Constants.Version%>" />
+    <link rel="stylesheet" href="assets/css/studio-v3/mahya-kanban-mobile.css?v=<%=Constants.Version%>" />
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="Server">
     <div class="dp3-page" id="dp3-page" dir="rtl" data-mahya-kanban="photo">
@@ -179,7 +180,6 @@
                 </div>
                 <p class="dp3-hint">مرتب‌سازی و تعداد نمایش هر مرحله مستقل است. جابه‌جایی کارت‌ها تابع دسترسی‌های فعلی کاربر خواهد بود.</p>
             </section>
-            <div id="dp3-api-warning" class="dp3-warning" role="status" hidden></div>
             <div class="dp3-no-steps" id="dp3-no-steps" hidden>
                 <strong>هنوز مرحله‌ای برای آماده‌سازی عکس تعریف نشده است</strong>
                 <p>از منوی «اطلاعات پایه ← مراحل آماده‌سازی عکس» مراحل موردنیازتان را تعریف کنید، سپس به این صفحه بازگردید.</p>
@@ -1145,6 +1145,8 @@
                 $('#filter_Causer').val(creatorId);
             }
 
+            document.getElementById('dp3-only-overdue').checked = params.get('onlyOverdue') === 'true';
+
             let onlyForce = params.get("onlyForce");
             if (onlyForce) {
                 $('#filter_ProjectForce').attr('checked', 'checked');
@@ -1188,6 +1190,10 @@
             let lastStepChangeDaysGone = $('#filter_DayPastFromLastStep').val();
             if (lastStepChangeDaysGone) {
                 query += `&lastStepChangeDaysGone=${lastStepChangeDaysGone}`;
+            }
+
+            if (document.getElementById('dp3-only-overdue').checked) {
+                query += '&onlyOverdue=true';
             }
 
             return query;
@@ -1487,9 +1493,10 @@
         }
 
     </script>
-    <script src="assets/js/studio-v3/process-family-filter-v4.js?v=4"></script>
-    <script src="assets/js/studio-v3/process-board-paging.js?v=1"></script>
-    <script src="assets/js/studio-v3/designer-process-photo-v3.js?v=4.2"></script>
+    <script src="assets/js/studio-v3/process-family-filter-v4.js?v=<%=Constants.Version%>"></script>
+    <script src="assets/js/studio-v3/process-board-paging.js?v=<%=Constants.Version%>"></script>
+    <script src="assets/js/studio-v3/process-times-v1.js?v=<%=Constants.Version%>"></script>
+    <script src="assets/js/studio-v3/designer-process-photo-v3.js?v=<%=Constants.Version%>"></script>
     <script src="assets/js/studio-v3/mahya-kanban-mobile.js?v=<%=Constants.Version%>" charset="utf-8"></script>
 </asp:Content>
 

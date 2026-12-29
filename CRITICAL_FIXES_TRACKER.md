@@ -238,3 +238,12 @@ with the flag on and off. At 390px the page is 9px wider than the screen because
 - `Panels/Admin/FaqAdmin.aspx`: users' questions (answer, or polish and add to the FAQ), questions, categories. Link in all platform admin pages.
 - Tutorials changed: `help`, `myreports`, `supporttickets`, `loyaltyguide`, new `faqadmin`; import `assets/help/_seed-import.json` in `HelpAdmin.aspx` after deploy.
 - Not done: the automatic suggestion for a user who wanders between pages (stage two). Found: `openHolidaysModal()` of the dashboard has no button that calls it.
+
+## Times of a project on the preparation boards (2026-12-29)
+- `DesignerProcessPhoto`, `DesignerProcessAlbum`, `EditorProcessVideo`: the card shows how many times the project has and how many are done; one
+  button opens a block per time with its own details and «انجام شد» / «برگرداندن». Shared module `studio-v3/process-times-v1.js` (`ProcessTimes.use(kind)`)
+  and `process-times-v1.css`. The old per-page readers of `Project/GetPhotos|GetVideos|GetAlbums` on these cards are gone.
+- The delivery date and «تحویل گذشته» come from the API now (`deliveryDate`, `onlyOverdue`, `sortBy=nearDeadline`); the "not in the API" notes are removed.
+- Needs the backend change of the same date: **deploy the backend first**. An older backend answers without `timeCount`, so the summary stays hidden and the button shows an error with «تلاش دوباره».
+- Tutorials changed: `designerprocessphoto`, `designerprocessalbum`, `editorprocessvideo`, `staffpayrates`; import them in `HelpAdmin.aspx` after deploy.
+- Checked in headless Chromium with a stubbed API (`tools/help/shots/boards.js`) at 1440px and 390px, light and dark. Not checked: a real API, stage.

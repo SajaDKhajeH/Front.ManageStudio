@@ -54,7 +54,7 @@
          * Returns true while a request is on its way; render() runs when its rows have arrived. */
         sync: function (key, sort, limit, render, failed) {
             key = String(key);
-            var order = sort === 'oldest' || sort === 'code' ? sort : 'newest';
+            var order = ['oldest', 'code', 'nearDeadline'].includes(sort) ? sort : 'newest';
             var have = rows(key).length;
             var all = total(key);
             if (have >= all) return false;
