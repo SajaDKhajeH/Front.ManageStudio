@@ -268,3 +268,9 @@ with the flag on and off. At 390px the page is 9px wider than the screen because
 - Needs the backend change of the same date: **deploy the backend first**.
 - Tutorials changed: `customerpanel`, `addeditproject`, `managetenants`; import them in `HelpAdmin.aspx` after deploy.
 - Checked in headless Chromium at 1440px and 390px (staff also dark) against a real API, SQL Server and a local FTPS server. Not checked: stage, a real phone.
+
+## Album details on the album board cards (2026-12-29)
+- `DesignerProcessAlbum.aspx`: each card shows the album of every time (type, size, sheets, extra sheets, designer, note) without opening «تایم‌ها و آلبوم‌ها» (`designer-process-album-v3.js` `albumDetails`, classes `al-*`).
+- Reads the new `albums` of `ProjectWorker/GetAllProjectsWithDetailForAlbumDesigner`; without it (older API) the block stays hidden. Deploy the backend first.
+- Tutorial changed: `designerprocessalbum`; import it in `HelpAdmin.aspx` after deploy.
+- Checked in headless Chromium with a stubbed API at 1440px and 390px, light and dark. Not checked: stage.
