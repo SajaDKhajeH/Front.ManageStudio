@@ -4,7 +4,7 @@
     <%--<link href="assets/css/cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/all.min.css" rel="stylesheet" />--%>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link href="assets/css/studio-v2/dashboard-base-scoped.css?v=3" rel="stylesheet" />
-    <link href="assets/css/studio-v2/dashboard-studio-v2.css?v=11" rel="stylesheet" />
+    <link href="assets/css/studio-v2/dashboard-studio-v2.css?v=<%=Constants.Version%>" rel="stylesheet" />
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="Server">
     <div class="st2-root" id="st2Root" dir="rtl">
@@ -208,6 +208,7 @@
                         <div>
                             <h2 id="headerDayName"></h2>
                             <p id="headerDayFull"></p>
+                            <div id="headerOfficialHoliday"></div>
                         </div>
                     </div>
                     <div class="schedule-stats" id="scheduleStats"></div>
@@ -358,6 +359,7 @@
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="End" runat="Server">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="assets/js/studio-v3/official-holidays-v1.js?v=<%=Constants.Version%>"></script>
     <script>
         // ===== STATE =====
         const state = {
@@ -530,6 +532,10 @@
             </div>
         `;
 
+                // تعطیل رسمی کشور؛ فقط نمایشی است و روز را نمی‌بندد.
+                const officialHoliday = StudioOfficialHolidays.labelFor(dateStr);
+                if (officialHoliday) item.querySelector('.day-info').appendChild(officialHoliday);
+
                 item.addEventListener('click', () => {
                     selectDay(i);
                 });
@@ -570,6 +576,7 @@
             document.getElementById('headerDayName').textContent = dayNames[dayIdx];
             document.getElementById('headerDayFull').textContent =
                 `${toPersianNum(day)} ${monthName} ${toPersianNum(year)}`;
+            document.getElementById('headerOfficialHoliday').replaceChildren(...[StudioOfficialHolidays.labelFor(selectedDateStr)].filter(Boolean));
 
             // ── محاسبه بازه‌های اشغال ──
             const blockedMinutes = new Set();
@@ -2689,7 +2696,7 @@
         async function initDashboard() {
             showProgress();
             await loadWorkingHours();
-            await loadHolidays();
+            await Promise.all([loadHolidays(), StudioOfficialHolidays.load()]);
             await loadLocations();
             renderLocationTabs();
 
