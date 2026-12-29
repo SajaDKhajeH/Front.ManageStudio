@@ -394,7 +394,7 @@
             ],
             projects: [
                 { id: 91001, code: '1405-118', title: 'نوزاد', status: 'در حال طراحی آلبوم', state: 'active', deliveryDate: '1405/11/20', balance: 3250000, photoCount: 4, times: [{ date: '1405/06/20', time: '10:00', branch: 'شعبه مرکزی', hall: 'سالن آبی' }, { date: '1405/07/04', time: '12:00', branch: 'شعبه مرکزی', hall: 'سالن چوبی' }] },
-                { id: 91002, code: '1404-093', title: 'خانوادگی', status: 'تحویل شده', state: 'done', balance: 0, photoCount: 0, times: [{ date: '1404/09/12', time: '18:00', branch: 'شعبه مرکزی', hall: 'سالن چوبی' }] }
+                { id: 91002, code: '1404-093', title: 'خانوادگی', status: 'تحویل شده', state: 'done', deliveryDate: '1404/11/05', balance: 0, photoCount: 0, times: [{ date: '1404/09/12', time: '18:00', branch: 'شعبه مرکزی', hall: 'سالن چوبی' }] }
             ],
             invoices: [
                 { guid: '', number: '1208', date: '1405/06/22', project: 'نوزاد', payable: 8250000, paid: 5000000, balance: 3250000 },
