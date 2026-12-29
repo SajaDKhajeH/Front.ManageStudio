@@ -1,7 +1,7 @@
 /* Sample answers of the preparation boards (photo / album / video) for the mock API: projects with several times, each with its
    own work and its own «done» mark, which SetWorkDone changes while the server runs. */
 'use strict';
-const D = require('./dataset');
+const D = require('./dataset'), returns = require('./returns');
 const ok = data => ({ data, success: true, isFailure: false, message: null });
 const KIND = a => /Album/.test(a) ? 'album' : /Editor/.test(a) ? 'video' : 'photo';
 const STEP = { photo: [1, 3], video: [4, 3], album: [7, 4] };
@@ -33,7 +33,8 @@ module.exports = (a, q, b) => {
       return { id: x.id, title: x.title, family: x.family, code: x.code, familyId: x.familyId, urgent: x.urgent, debtAmount: Math.max(x.balance, 0), debt: x.balance > 0, creator: x.creator, creationDate: x.creationDate, creationTime: '10:20', statusId, date: x.date,
         timeCount: times.length, doneTimeCount: times.filter(t => t.works.every(w => w.done)).length, deliveryDate: open[0] || null, overdue: !!open[0] && open[0] < D.TODAY && statusId !== first + count - 1,
         albums: kind === 'album' ? times.flatMap(t => t.works.map(w => ({ id: w.id, timeId: t.id, date: t.date, type: w.albumType, size: w.albumSize, pageCount: w.pageCount, extraPageCount: w.extraPageCount, designer: w.workerName, description: w.description }))) : null,
-        selectedPhotoCount: kind === 'photo' ? times.reduce((s, t) => s + t.works[0].selectCount, 0) : null };
+        selectedPhotoCount: kind === 'photo' ? times.reduce((s, t) => s + t.works[0].selectCount, 0) : null,
+        returns: returns.mark(x.id, returns.WORK[kind]) };
     });
     if (q.get('onlyOverdue') === 'true') list = list.filter(x => x.overdue);
     if (q.get('stepId')) list = list.filter(x => x.statusId === +q.get('stepId'));

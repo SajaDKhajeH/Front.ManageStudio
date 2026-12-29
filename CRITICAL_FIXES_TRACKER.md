@@ -274,3 +274,13 @@ with the flag on and off. At 390px the page is 9px wider than the screen because
 - Reads the new `albums` of `ProjectWorker/GetAllProjectsWithDetailForAlbumDesigner`; without it (older API) the block stays hidden. Deploy the backend first.
 - Tutorial changed: `designerprocessalbum`; import it in `HelpAdmin.aspx` after deploy.
 - Checked in headless Chromium with a stubbed API at 1440px and 390px, light and dark. Not checked: stage.
+
+## Preparation work that goes back to an earlier step (2026-12-29)
+Asked by the owner, for the three preparation boards (photo, album, film) only: the project list and the project form move a project back without a question.
+Backend part: `../backend/CRITICAL_FIXES_TRACKER.md`, same title; deploy the backend first.
+- `studio-v3/project-returns-v1.js` (`window.ProjectReturns`, loaded by the master) is the only place for this: the question before a move back (`askIfBack`), the mark on
+  the cards (`paint`), the history and the header button `#projectReturnsBtn`.
+- Admin and Secretary write the reason and say whether it is a correction; a designer or editor writes only the reason. The API applies the same rule.
+- The boards send `return` with `ProjectWorker/Change*Step` when the move goes back; `null` from `askIfBack` = the person cancelled.
+- The header button is hidden while nothing waits. On phones the bug button gives its place to it (it is in the user menu there).
+- Checked in a browser against a local API with real data: the three boards as secretary, admin, designer and editor, two of them also at 390px; the project list moves back without a question. Not checked: stage.

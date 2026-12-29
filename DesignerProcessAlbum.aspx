@@ -1255,7 +1255,7 @@
                         draggedCard = evt.item;
                         fromColumn = evt.from;
                     },
-                    onAdd: evt => {
+                    onAdd: async evt => {
                         draggedCard = evt.item;
                         toColumn = evt.to;
                         fromColumn = evt.from;
@@ -1305,6 +1305,14 @@
                             id: projectId,
                             targetStepId: targetId
                         };
+
+                        // برگشت به مرحله قبل: علت و اصلاحیه بودن پرسیده می‌شود
+                        const returnInfo = await ProjectReturns.askIfBack(statuses, sourceId, targetId, { project: ProjectReturns.cardName(draggedCard) });
+                        if (returnInfo === null) {
+                            $(checklistCancel).trigger('click');
+                            return;
+                        }
+                        changeDesignerStepCommand.return = returnInfo;
 
                         showProgress();
                         let route = '/ProjectWorker/ChangeAlbumStep';
