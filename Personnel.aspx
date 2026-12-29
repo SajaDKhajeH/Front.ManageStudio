@@ -682,7 +682,7 @@
                     `
                         <div class='form-check custom-checkbox'>
                            <input class='form-check-input access-checkbox' name='PersonRoleChk' type='checkbox' id='${role.id}' data-role-name='${personnelV2Escape(role.name)}' ${(role.hasRole ? "checked" : "")}>
-                           <label class='form-check-label' for='${role.id}'>${personnelV2Escape(role.title)}${role.available === false ? ' (برای مجموعه فعال نیست؛ پس از حذف قابل انتخاب نخواهد بود)' : ''}</label>
+                           <label class='form-check-label' for='${role.id}'>${personnelV2Escape(role.title)}${role.available === false ? ' (برای مجموعه فعال نیست؛ پس از حذف قابل انتخاب نخواهد بود)' : ''}${role.isCustom ? ' (بدون ورود به پنل)' : ''}</label>
                         </div>
                     `
                 ).join('');
