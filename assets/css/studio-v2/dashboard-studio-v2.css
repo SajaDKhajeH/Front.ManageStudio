@@ -155,6 +155,7 @@ body.studio-v2-active #m_SetPaidPrice .btn-check:checked+.btn{background:var(--s
  .st2-root .day-item-right{flex-direction:column;gap:6px}
  .st2-root .day-item .day-info p{margin:2px 0 0}
  .st2-root .day-appt-count{display:none}
+ .st2-root .day-item .st-official-holiday{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;padding:1px 4px;font-size:10px;line-height:1.6}
  .st2-root .day-item.selected::before{top:auto;bottom:0;right:0;width:100%;height:3px;border-radius:3px}
  .st2-root .timeslots-container{max-height:560px;min-height:240px}
  .st2-root .week-nav{flex-direction:column;align-items:stretch}

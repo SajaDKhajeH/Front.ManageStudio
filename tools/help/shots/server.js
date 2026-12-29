@@ -77,6 +77,7 @@ function route(method, pathname, q, body) {
     case 'Role/GetAllRoles': return D.roles.map(r => ({ ...r, hasRole: true, available: true, isTeamColumn: !['Admin', 'Designer', 'Editor'].includes(r.name) }));
     case 'User/GetByRole': { const r = D.roles.find(x => x.name === q.get('role')); return list(D.staff.filter(s => r && (s.roleId === r.id || (s.roleId === 4 && r.id > 8)))); }
     case 'Tag/GetAll': case 'Tag/GetAllForFamily': case 'Tag/GetAllForProject': return D.tags;
+    case 'Holiday/Official': return [{ date: '1405/09/30', title: 'مناسبت نمونه' }, { date: '1405/10/02', title: 'ولادت امام علی (ع)' }, { date: '1405/10/16', title: 'مبعث پیامبر (ص)' }];
     case 'Holiday/GetAll': return [{ id: 1, date: '1405/10/11', description: 'تعطیلی رسمی' }];
     // ------------- settings / session -------------
     case 'Setting/IsToman': return true;

@@ -256,6 +256,9 @@ html[data-theme] #kt_post .mahya-filter-header { display: flex; align-items: cen
 /* ============ 10. states ============ */
 html[data-theme] #kt_post :is(.st-empty, .f2-empty, .qsms-empty, .lal-empty, .mp3-empty, .ss-empty, .cb-empty, .pp-empty) { padding: 36px 16px; text-align: center; color: var(--st-muted); }
 
+/* occasion of an official holiday on a calendar day (official-holidays-v1.js); not "closed" */
+html[data-theme] .st-official-holiday { display: inline-block; max-width: 100%; padding: 1px 8px; border-radius: var(--st-radius-xs); background: var(--st-danger-soft); color: var(--st-danger); font-size: 11px; font-weight: 700; line-height: 1.8; overflow-wrap: anywhere; }
+
 /* checklist: <progress class="st-progress"> and <ol class="st-steps"><li class="st-step is-done"><span class="st-tile"/><div class="st-step-body"><div class="st-step-title"><h3/><span class="st-chip"/></div><p/></div><div class="st-step-actions"/></li></ol> */
 html[data-theme] #kt_post .st-progress { display: block; width: 100%; height: 10px; border: 0; border-radius: var(--st-radius-xs); overflow: hidden; appearance: none; background: var(--st-surface-2); }
 html[data-theme] #kt_post .st-progress::-webkit-progress-bar { background: var(--st-surface-2); }

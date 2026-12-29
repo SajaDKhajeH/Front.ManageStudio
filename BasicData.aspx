@@ -1051,6 +1051,7 @@
 <asp:Content ID="Content7" ContentPlaceHolderID="End" runat="Server">
     <script src="assets/js/components/booking-patterns-config.js?v=1.1"></script>
     <script src="assets/js/components/booking-patterns.js?v=1.1"></script>
+    <script src="assets/js/studio-v3/official-holidays-v1.js?v=<%=Constants.Version%>"></script>
     <script src="assets/js/components/hall-calendar.js?v=<%Response.Write(Constants.Version); %>&amp;hc=2"></script>
 
     <script type="text/javascript">
