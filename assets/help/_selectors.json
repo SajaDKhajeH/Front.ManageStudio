@@ -64,7 +64,11 @@
  ],
  "customerpanel": [
   "...",
+  "cu-account",
+  "cu-appointments",
+  "cu-finance",
   "cu-logout",
+  "cu-pay",
   "cu-projects"
  ],
  "customerprofile": [

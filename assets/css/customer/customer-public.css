@@ -96,6 +96,12 @@ body {
 .cp-button:disabled { opacity: .5; cursor: not-allowed; }
 .cp-button.is-wide { width: 100%; }
 
+/* way into the customer panel (invoice, payment result) */
+.cp-panel-link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; margin-top: 12px; padding: 0 14px; border-radius: 10px; color: var(--cp-teal); font-size: 13px; font-weight: 700; text-decoration: none; }
+.cp-panel-link:hover { color: var(--cp-blue); text-decoration: underline; }
+.cp-panel-link:focus-visible { outline: 3px solid rgba(54, 115, 122, .35); outline-offset: 2px; }
+.invoice-actions .cp-panel-link { margin-top: 0; }
+
 /* printable invoice */
 .invoice-head { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; padding-bottom: 16px; margin-bottom: 16px; border-bottom: 1px solid var(--cp-border); }
 .invoice-head img { width: 64px; height: auto; }

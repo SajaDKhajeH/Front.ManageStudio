@@ -46,7 +46,7 @@
     function displayForm(showOtp) {
         mobileForm.classList.toggle('is-hidden', showOtp); otpForm.classList.toggle('is-hidden', !showOtp);
         $('formTitle').textContent = showOtp ? 'کد ورود را وارد کنید' : 'ورود به پنل مشتری';
-        $('formHint').textContent = showOtp ? 'کد پیامک‌شده را وارد کنید تا وارد فضای اختصاصی خود شوید.' : 'شماره موبایلی که هنگام ثبت پروژه اعلام کردید وارد کنید.';
+        $('formHint').textContent = showOtp ? 'کد پیامک‌شده را وارد کنید تا وارد فضای اختصاصی خود شوید.' : 'شماره موبایلی را که به آتلیه داده‌اید وارد کنید.';
     }
     function stopTimer() { if (timer) window.clearInterval(timer); timer = null; }
     function tick() { var m = Math.floor(seconds / 60), s = seconds % 60; $('countdown').textContent = (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s; }
@@ -74,7 +74,7 @@
         send('/Authentication/VerifyOTP', { mobileNumber: mobile, code: Number(code) }, function (res) {
             if (!res || !res.success || !res.data || !res.data.token) { busy(button, false); showNotice(res && res.message, 'error'); $('otpCode').select(); return; }
             var session = JSON.stringify({ token: res.data.token, customerName: res.data.fullName || '' });
-            window.saveLocalStorage('login-customer', session, 1800);
+            window.saveLocalStorage('login-customer', session, Number(res.data.expiresInSeconds) || 1800); // the server ends the session at the same time
             stopTimer(); showNotice('ورود با موفقیت انجام شد. در حال انتقال…', 'success');
             window.setTimeout(function () { window.location.assign('/Panels/Customer/CustomerPanel.aspx'); }, 350);
         }, function (message) { busy(button, false); showNotice(message, 'error'); });

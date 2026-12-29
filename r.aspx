@@ -92,6 +92,7 @@
             </div>
             <div class="invoice-actions">
                 <button type="button" class="cp-button" id="invPrint">چاپ فاکتور</button>
+                <a class="cp-panel-link" href="/panel">ورود به پنل مشتری</a>
             </div>
         </div>
     </section>
