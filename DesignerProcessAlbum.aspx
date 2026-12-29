@@ -117,8 +117,9 @@
             margin-top: 0.2rem;
         }
     </style>
-    <link rel="stylesheet" href="assets/css/studio-v3/designer-process-album-v3.css?v=4" />
-    <link rel="stylesheet" href="assets/css/studio-v3/mahya-kanban-mobile.css?v=1.0" />
+    <link rel="stylesheet" href="assets/css/studio-v3/designer-process-album-v3.css?v=<%=Constants.Version%>" />
+    <link rel="stylesheet" href="assets/css/studio-v3/process-times-v1.css?v=<%=Constants.Version%>" />
+    <link rel="stylesheet" href="assets/css/studio-v3/mahya-kanban-mobile.css?v=<%=Constants.Version%>" />
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="Server">
     <div class="ev3-page" id="ev3-page" dir="rtl" data-mahya-kanban="album">
@@ -179,7 +180,6 @@
                 </div>
                 <p class="ev3-hint">مرتب‌سازی و تعداد نمایش هر مرحله مستقل است. سرستون هر مرحله ثابت است؛ جابه‌جایی پروژه‌ها تابع دسترسی‌های فعلی کاربر است.</p>
             </section>
-            <div id="ev3-api-warning" class="ev3-warning" role="status" hidden></div>
             <div class="ev3-no-steps" id="ev3-no-steps" hidden>
                 <strong>هنوز مرحله‌ای برای آماده‌سازی آلبوم تعریف نشده است</strong>
                 <p>از منوی «اطلاعات پایه ← مراحل آماده‌سازی آلبوم» مراحل موردنیازتان را تعریف کنید، سپس به این صفحه بازگردید.</p>
@@ -1125,6 +1125,8 @@
                 $('#filter_Causer').val(creatorId);
             }
 
+            document.getElementById('ev3-only-overdue').checked = params.get('onlyOverdue') === 'true';
+
             let onlyForce = params.get("onlyForce");
             if (onlyForce) {
                 $('#filter_ProjectForce').attr('checked', 'checked');
@@ -1168,6 +1170,10 @@
             let lastStepChangeDaysGone = $('#filter_DayPastFromLastStep').val();
             if (lastStepChangeDaysGone) {
                 query += `&lastStepChangeDaysGone=${lastStepChangeDaysGone}`;
+            }
+
+            if (document.getElementById('ev3-only-overdue').checked) {
+                query += '&onlyOverdue=true';
             }
 
             return query;
@@ -1467,9 +1473,10 @@
         }
 
     </script>
-    <script src="assets/js/studio-v3/process-family-filter-v4.js?v=4"></script>
-    <script src="assets/js/studio-v3/process-board-paging.js?v=1"></script>
-    <script src="assets/js/studio-v3/designer-process-album-v3.js?v=4.2"></script>
+    <script src="assets/js/studio-v3/process-family-filter-v4.js?v=<%=Constants.Version%>"></script>
+    <script src="assets/js/studio-v3/process-board-paging.js?v=<%=Constants.Version%>"></script>
+    <script src="assets/js/studio-v3/process-times-v1.js?v=<%=Constants.Version%>"></script>
+    <script src="assets/js/studio-v3/designer-process-album-v3.js?v=<%=Constants.Version%>"></script>
     <script src="assets/js/studio-v3/mahya-kanban-mobile.js?v=<%=Constants.Version%>" charset="utf-8"></script>
 </asp:Content>
 

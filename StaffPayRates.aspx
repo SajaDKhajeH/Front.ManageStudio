@@ -24,7 +24,7 @@
   <section class="st-card" id="sprSettings" aria-labelledby="sprSettingsTitle" data-help-target="spr-settings" hidden>
     <div class="st-card-head">
       <span class="st-tile" aria-hidden="true"><span class="st-i st-i-calendar"></span></span>
-      <div><h2 id="sprSettingsTitle">۱. شروع محاسبه و مرحلهٔ پایان کار</h2><p>کارهای قبل از تاریخ شروع حساب نمی‌شوند. کار طراح و تدوینگر وقتی حساب می‌شود که پروژه به مرحلهٔ پایان برسد.</p></div>
+      <div><h2 id="sprSettingsTitle">۱. شروع محاسبه و مرحلهٔ پایان کار</h2><p>کارهای قبل از تاریخ شروع حساب نمی‌شوند. کار طراح و تدوینگر وقتی حساب می‌شود که تایم «انجام شد» بخورد یا پروژه به مرحلهٔ پایان برسد.</p></div>
       <span class="st-chip" id="sprSettingsChip"></span>
       <button type="button" class="st-link" data-pay-help="start" aria-label="راهنمای شروع محاسبه">راهنما</button>
     </div>

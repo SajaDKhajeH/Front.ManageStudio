@@ -82,7 +82,7 @@
         if (when === EARN.STATUS) return 'وقتی پروژه به «' + (statusTitle || 'وضعیت انتخابی') + '» برسد';
         if (when === EARN.PAID) return 'وقتی فاکتورهای پروژه کامل تسویه شود';
         if (when === EARN.DEPOSIT) return 'وقتی بیعانهٔ نوبت پرداخت شود (نوبت بدون بیعانه: همان روز ثبت)';
-        return work === WORK.TIME ? 'فردای روز اجرا' : work === WORK.APPOINTMENT ? 'فردای روز نوبت' : 'وقتی کار به مرحلهٔ پایان برسد';
+        return work === WORK.TIME ? 'فردای روز اجرا' : work === WORK.APPOINTMENT ? 'فردای روز نوبت' : 'وقتی کار «انجام شد» بخورد یا به مرحلهٔ پایان برسد';
     }
     /* names: { currency, status(id), clip(id) } → { main, details[] } */
     function describe(rule, work, names) {
