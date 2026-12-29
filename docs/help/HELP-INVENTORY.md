@@ -1892,7 +1892,7 @@ Modal blocks found in `MasPage.Master` (by `class="modal"` + id). These host the
 - **Routes:** BasicData/PayTypes (GET; fallback policy: any signed-in staff); BasicData/FundAndBanks (GET; fallback policy: any signed-in staff)
 
 #### assets/js/studio-v3/studio-finance-v3.js (37KB)
-- **Routes:** Finance/PaymentContext (GET; Roles = CoreStaffs); Finance/ApplyCredit (POST; Roles = CoreStaffs); Finance/RefundCredit (POST; Roles = CoreStaffs); Finance/ProjectSummary (GET; Roles = CoreStaffs); Finance/InvoiceStatus (GET; Roles = CoreStaffs); Finance/AvailableCredit (GET; Roles = CoreStaffs); Finance/CustomerStatement (GET; Roles = CoreStaffs); Pay/Void (POST; Roles = CoreStaffs)
+- **Routes:** Finance/PaymentContext (GET; Roles = CoreStaffs); Finance/ApplyCredit (POST; Roles = CoreStaffs); Finance/RefundCredit (POST; Roles = CoreStaffs); Finance/ProjectSummary (GET; Roles = CoreStaffs); Finance/InvoiceStatus (GET; Roles = CoreStaffs); Finance/AvailableCredit (GET; Roles = CoreStaffs); Finance/CustomerStatement (GET; Roles = CoreStaffs)
 - **Messages:**
   - لطفاً منتظر بمانید ...
   - به هیچ پروژه‌ای وصل نیست
@@ -1906,11 +1906,6 @@ Modal blocks found in `MasPage.Master` (by `class="modal"` + id). These host the
   - مبلغ برگشتی نمی‌تواند از اعتبار آزاد (
   - ) بیشتر باشد.
   - دلیل برگشت وجه الزامی است.
-  - ابطال پرداخت
-  - دلیل ابطال (الزامی)
-  - مثلاً ثبت تکراری
-  - دلیل ابطال را بنویسید.
-  - ابطال انجام نشد.
 
 #### assets/js/studio-v3/support-ticket-v3.js (13KB)
 - **Routes:** SupportTicket/UnreadCount (GET; fallback policy: any signed-in staff); SupportTicket/Config (GET; fallback policy: any signed-in staff); SupportTicket/Create (POST; fallback policy: any signed-in staff)
@@ -2187,7 +2182,7 @@ Extracted from ackend/Studio.Application/Features/** (WithMessage(...) and Resu
 
 #### Finance (34)
   - [FinanceSession] پرداخت متعلق به این مشتری نیست
-  - [FinanceSession] بخشی از این پرداخت به مشتری برگشت داده شده است؛ ابتدا برگشت وجه مربوط را باطل کنید
+  - [FinanceSession] بخشی از این پرداخت به مشتری برگشت داده شده است؛ ابتدا سند عودت وجه مربوط را حذف کنید
   - [FinanceCommands] مبلغ باید بزرگ‌تر از صفر باشد
   - [FinanceCommands] مبلغ باید عدد صحیح باشد
   - [FinanceCommands] پروژه یا فاکتور مقصد مشخص نیست
@@ -2202,14 +2197,9 @@ Extracted from ackend/Studio.Application/Features/** (WithMessage(...) and Resu
   - [FinanceCommands] تاریخ وارد شده معتبر نمی باشد
   - [FinanceCommands] مشتری یافت نشد
   - [FinanceCommands] صندوق / بانک انتخاب‌شده معتبر نیست
-  - [FinanceCommands] دلیل ابطال الزامی است
-  - [FinanceCommands] ابطال پرداخت فقط توسط مدیر سیستم امکان‌پذیر است
   - [FinanceCommands] پرداخت یافت نشد
   - [FinanceCommands] این پرداخت مربوط به یک چک است؛ برگشت یا حذف آن را از صفحه مدیریت چک‌ها انجام دهید
-  - [FinanceCommands] این پرداخت قبلاً باطل شده است
   - [FinanceCommands] این ردیف مربوط به فاکتور است و فقط از طریق ویرایش یا حذف فاکتور تغییر می‌کند
-  - [FinanceCommands] پرداخت آنلاین تأییدشده توسط درگاه قابل ابطال نیست؛ برای پس دادن مبلغ از «برگشت اعتبار به مشتری» استفاده کنید
-  - [FinanceCommands] این ردیف قابل ابطال نیست
   - [FinanceCommands] فاکتور یافت نشد
   - [FinanceCommands] فاکتور متعلق به این مشتری/پروژه نیست
   - [FinanceCommands] پروژه یافت نشد
