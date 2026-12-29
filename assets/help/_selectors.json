@@ -96,9 +96,12 @@
   "da-overdue",
   "da-search",
   "da-times",
+  "dp-times",
+  "ev-times",
   "head-create"
  ],
  "designerprocessphoto": [
+  "da-times",
   "dp-apply",
   "dp-customer",
   "dp-days",
@@ -107,9 +110,12 @@
   "dp-overdue",
   "dp-search",
   "dp-times",
+  "ev-times",
   "head-create"
  ],
  "editorprocessvideo": [
+  "da-times",
+  "dp-times",
   "ev-apply",
   "ev-days",
   "ev-editor",

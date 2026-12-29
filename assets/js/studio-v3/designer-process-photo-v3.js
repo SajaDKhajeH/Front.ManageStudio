@@ -36,32 +36,7 @@
             () => { if (hint) hint.textContent = 'دریافت پروژه‌ها ناموفق بود.'; });
         if (loading && hint) hint.textContent = 'در حال دریافت پروژه‌ها…';
     }
-    window.createCard = function (item) {
-        const card = document.createElement('article');
-        card.className = 'project-card' + (item.debt ? ' debtor' : '');
-        card.draggable = true;
-        card.setAttribute('data-id', String(item.id ?? ''));
-        card.setAttribute('status-id', String(item.statusId ?? ''));
-        const regDate = [item.creationDate || '',item.creationTime || ''].filter(Boolean).join(' · ') || 'نامشخص';
-        card.innerHTML = `
-          <div class="dp3-card-top"><b class="dp3-project-code">${E(item.code || '—')}</b><span class="dp3-card-tag" data-pt="tag" data-label="پروژه"></span></div>
-          <div class="dp3-card-title">${E(item.title || item.family || 'بدون عنوان')}</div>
-          <div class="dp3-keyvals">
-            <div class="dp3-kv"><span>تاریخ تحویل عکس</span><b data-pt="due"></b></div>
-            <div class="dp3-kv"><span>عکس‌های انتخابی</span><b>${item.selectedPhotoCount == null ? 'ثبت نشده' : E(convertEnglishToPersianNumbers(item.selectedPhotoCount)) + ' عکس'}</b></div>
-            <div class="dp3-kv"><span>عنوان مشتری</span><b>${E(item.family || '—')}</b></div>
-            <div class="dp3-kv"><span>ثبت‌کننده پروژه</span><b>${E(item.creator || '—')}</b></div>
-          </div>
-          <div class="pt-summary"></div>
-          <div class="dp3-card-foot">تاریخ و ساعت ثبت: ${E(convertEnglishToPersianNumbers(regDate))}</div>
-          <div class="dp3-card-actions">
-            <button type="button" data-pt-action="toggle" data-help-target="dp-times" aria-expanded="false">تایم‌ها و کدها</button>
-            <button type="button" onclick="PhotoV3.notes(event,this.closest('.project-card').dataset.id)" aria-label="مشاهده توضیحات طراح">توضیحات طراح</button>
-            <button type="button" onclick="PhotoV3.newLog(event,this.closest('.project-card').dataset.id)" aria-label="ثبت لاگ پروژه">ثبت لاگ</button>
-          </div>
-          <div class="pt-panel" hidden aria-live="polite"></div>`;
-        return ProcessTimes.paint(card, item);
-    };
+    window.createCard = ProcessTimes.card;
     window.createColumn = function (statusKey, label, items) {
         const col = document.createElement('section');
         col.className='kanban-column';
@@ -117,30 +92,6 @@
         };
     }
     window.PhotoV3 = {
-        notes(event, projectId) {
-            event?.stopPropagation();
-            const root = D('photoV3NotesModal'); const content=D('photoV3NotesBody');
-            if (!root || !content) return;
-            content.textContent='در حال دریافت توضیحات طراح…';
-            bootstrap.Modal.getOrCreateInstance(root).show();
-            ajaxGet('/ProjectWorker/GetAllWorkerDesc?ProjectId=' + encodeURIComponent(projectId), res => {
-                content.replaceChildren();
-                if (!res || !res.success) {content.textContent=res?.message || 'خطا در دریافت توضیحات';return;}
-                const logs = Array.isArray(res.data) ? res.data : [];
-                if (!logs.length) {content.textContent='توضیحی برای این پروژه ثبت نشده است.';return;}
-                logs.forEach(log => {
-                    const article=document.createElement('article');article.className='dp3-note-item';
-                    const meta=document.createElement('div');meta.className='meta';meta.textContent=`${log.creator || 'ثبت‌کننده نامشخص'} · ${log.createTime || ''}`;
-                    const p=document.createElement('p');p.textContent=log.desc || '—';
-                    article.append(meta,p);content.appendChild(article);
-                });
-            }, () => {content.textContent='خطا در ارتباط با سرویس توضیحات.';});
-        },
-        newLog(event, projectId) {
-            event?.stopPropagation();
-            window.openLogsModal(projectId); // Existing logs UI and /ProjectWorker/CreateWorkerDesc API.
-            setTimeout(() => D('newLogText')?.focus(),200);
-        },
         toggleAdvanced() {
             const root=D('dp3-page');if (!root)return;
             const state=root.classList.toggle('dp3-filters-expanded');

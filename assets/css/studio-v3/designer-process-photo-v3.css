@@ -55,32 +55,13 @@
 .dp3-page .project-card:active{cursor:grabbing}
 .dp3-page .project-card:hover{border-color:var(--st-primary-line);box-shadow:0 5px 12px #24345613}
 .dp3-page .project-card.debtor::before{display:none}
-.dp3-page .dp3-card-top{display:flex;align-items:center;justify-content:space-between;gap:7px}
-.dp3-page .dp3-project-code{font-size:22px;line-height:1.3;font-weight:850;color:var(--st-primary);font-variant-numeric:tabular-nums}
-.dp3-page .dp3-card-tag{background:var(--st-primary-soft);color:var(--st-muted);border-radius:5px;padding:4px 7px;font-size:10px;font-weight:750;white-space:nowrap}
-.dp3-page .dp3-card-tag.overdue{background:var(--st-warning-soft);color:var(--st-danger)}
-.dp3-page .dp3-card-tag.urgent{background:var(--st-warning-soft);color:var(--st-warning)}
-.dp3-page .dp3-card-title{font-size:13px;font-weight:800;color:var(--st-ink);line-height:1.65;margin:7px 0 8px;overflow-wrap:anywhere}
-.dp3-page .dp3-keyvals{display:grid;grid-template-columns:1fr 1fr;gap:7px 6px;margin:0 0 9px}
-.dp3-page .dp3-kv{border:1px solid var(--st-border-soft);border-radius:7px;padding:7px 8px;min-width:0;background:var(--st-surface-soft)}
-.dp3-page .dp3-kv span{font-size:9.5px;display:block;color:var(--st-muted);margin-bottom:3px}
-.dp3-page .dp3-kv b{display:block;color:var(--st-ink-2);font-size:11px;line-height:1.45;overflow-wrap:anywhere}
-.dp3-page .dp3-card-foot{font-size:10px;color:var(--st-muted);border-top:1px solid var(--st-border);padding-top:9px;margin-top:8px;line-height:1.7}
-.dp3-page .dp3-card-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:10px}
-.dp3-page .dp3-card-actions button{display:flex;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:34px;border:0;border-radius:7px;padding:5px 3px;white-space:nowrap;background:var(--st-info-soft);color:var(--st-primary);font-size:10px;font-weight:750}
-.dp3-page .dp3-card-actions button:nth-child(2){background:var(--st-violet-soft);color:var(--st-violet)}
-.dp3-page .dp3-card-actions button:nth-child(3){background:var(--st-success-soft);color:var(--st-success)}
-.dp3-page .dp3-card-actions button:hover{filter:brightness(.96)}
 .dp3-page .dp3-smaller{font-size:10px;color:var(--st-muted);margin:7px 0 0}
 .dp3-page .dp3-skeleton{padding:20px 10px;text-align:center;color:var(--st-muted);font-size:12px}
 .dp3-page .dp3-board-caption{font-size:11px;color:var(--st-muted);margin-top:4px}
-#photoV3NotesModal .dp3-note-item{padding:12px;border:1px solid var(--st-border);border-radius:10px;margin-bottom:8px;background:var(--st-surface-soft)}
-#photoV3NotesModal .dp3-note-item .meta{font-size:11px;color:var(--st-muted);margin-bottom:6px}
-#photoV3NotesModal .dp3-note-item p{white-space:pre-wrap;word-break:break-word;margin:0;font-size:13px;color:var(--st-ink-2)}
 @media(max-width:1020px){.dp3-page .dp3-filter-layout{grid-template-columns:repeat(3,minmax(0,1fr))}.dp3-page .dp3-search-field{grid-column:span 2}}
 @media(max-width:700px){.dp3-page{padding:12px 10px 18px}.dp3-page .dp3-titlebar{align-items:flex-start}.dp3-page h1{font-size:17px}.dp3-page .dp3-chip{display:none}.dp3-page .dp3-filters{padding:13px}.dp3-page .dp3-filter-layout{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.dp3-page .dp3-search-field{grid-column:span 2}.dp3-page .dp3-family-field{grid-column:span 2}.dp3-page .dp3-search-actions{grid-column:span 2}.dp3-page .dp3-filter-optional{display:none}.dp3-page.dp3-filters-expanded .dp3-filter-optional{display:flex}.dp3-page .kanban-column{min-width:270px;width:min(80vw,304px);flex-basis:min(80vw,304px);max-width:304px;height:clamp(390px,calc(100dvh - 235px),650px)}.dp3-page .dp3-heading{margin-bottom:10px}.dp3-page .dp3-mobile-toggle{display:inline-flex!important}}
 @media(min-width:701px){.dp3-page .dp3-mobile-toggle{display:none!important}}
-@media(max-width:360px){.dp3-page .dp3-filter-layout{grid-template-columns:1fr}.dp3-page .dp3-search-field,.dp3-page .dp3-search-actions,.dp3-page .dp3-family-field{grid-column:span 1}.dp3-page .kanban-column{min-width:255px;width:82vw;flex-basis:82vw}.dp3-page .dp3-card-actions button{font-size:9px}}
+@media(max-width:360px){.dp3-page .dp3-filter-layout{grid-template-columns:1fr}.dp3-page .dp3-search-field,.dp3-page .dp3-search-actions,.dp3-page .dp3-family-field{grid-column:span 1}.dp3-page .kanban-column{min-width:255px;width:82vw;flex-basis:82vw}}
 
 
 /* V4 — single-row, read-only customer FILTER (no quick registration). */

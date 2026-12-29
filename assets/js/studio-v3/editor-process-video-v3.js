@@ -30,21 +30,7 @@
     const loading=ProcessBoard.sync(key,pref.sort,pref.limit,()=>updateColumn(col,key),()=>{if(hint)hint.textContent='دریافت پروژه‌ها ناموفق بود.';});
     if(loading&&hint)hint.textContent='در حال دریافت پروژه‌ها…';
   }
-  window.createCard=function (item) {
-    const card=document.createElement('article');card.className='project-card'+(item.debt?' debtor':'');card.draggable=true;
-    card.setAttribute('data-id',String(item.id??''));card.setAttribute('status-id',String(item.statusId??''));
-    const reg=[item.creationDate,item.creationTime].filter(Boolean).join(' · ')||'نامشخص';
-    card.innerHTML=`<div class="ev3-card-top"><b class="ev3-project-code">${escapeHtml(item.code||'—')}</b><span class="ev3-card-tag" data-pt="tag" data-label="پروژه فیلم"></span></div>
-      <div class="ev3-card-title">${escapeHtml(item.family||item.title||'عنوان مشتری نامشخص')}</div>
-      <div class="ev3-keyvals">
-       <div class="ev3-kv"><span>تاریخ تحویل فیلم</span><b data-pt="due"></b></div>
-       <div class="ev3-kv"><span>ثبت‌کننده پروژه</span><b>${escapeHtml(item.creator||'—')}</b></div>
-      </div><div class="pt-summary"></div><div class="ev3-card-foot">ثبت پروژه: ${escapeHtml(convertEnglishToPersianNumbers(reg))}</div>
-      <div class="ev3-card-actions"><button type="button" data-pt-action="toggle" data-help-target="ev-times" aria-expanded="false">تایم‌ها و فیلم‌ها</button>
-      <button type="button" onclick="VideoV3.log(event,this.closest('.project-card').dataset.id)">ثبت لاگ</button></div>
-      <div class="pt-panel" hidden aria-live="polite"></div>`;
-    return ProcessTimes.paint(card,item);
-  };
+  window.createCard=ProcessTimes.card;
   window.createColumn=function (statusKey,label,items) {
     const key=String(statusKey);const col=document.createElement('section');col.className='kanban-column';col.dataset.status=key;
     const status=(typeof statuses !== 'undefined'?statuses:[]).find(s=>String(s.key)===key)||{};
@@ -84,7 +70,6 @@
   const baseChecklist=window.setupChecklistModal;let checklistBound=false;
   if(typeof baseChecklist==='function')window.setupChecklistModal=function(){if(checklistBound)return;checklistBound=true;return baseChecklist();};
   window.VideoV3={
-    log(event,projectId){event?.stopPropagation();window.openLogsModal(projectId);},
     toggleMore(){const root=byId('ev3-page');if(!root)return;const expanded=root.classList.toggle('ev3-filters-expanded');const btn=byId('ev3-mobile-more');if(btn){btn.textContent=expanded?'بستن فیلترهای بیشتر':'فیلترهای بیشتر';btn.setAttribute('aria-expanded',String(expanded));}}
   };
   document.addEventListener('DOMContentLoaded',()=>{
