@@ -18,8 +18,7 @@
     projectSummary: '/Finance/ProjectSummary',
     invoiceStatus: '/Finance/InvoiceStatus',
     availableCredit: '/Finance/AvailableCredit',
-    customer: '/Finance/CustomerStatement',
-    voidPay: '/Pay/Void'
+    customer: '/Finance/CustomerStatement'
   };
 
   // ── helpers ────────────────────────────────────────────────────────────
@@ -595,22 +594,6 @@
     }).catch(function () { setBusy(btn, false); });
   }
 
-  // ── void instead of delete ─────────────────────────────────────────────
-  function voidPayment(paymentId, onDone) {
-    if (!id(paymentId) || !w.Swal) return;
-    w.Swal.fire({
-      title: 'ابطال پرداخت', input: 'text', inputLabel: 'دلیل ابطال (الزامی)', inputPlaceholder: 'مثلاً ثبت تکراری',
-      showCancelButton: true, confirmButtonText: 'ابطال پرداخت', cancelButtonText: 'انصراف',
-      inputValidator: function (v) { return (v || '').trim() ? undefined : 'دلیل ابطال را بنویسید.'; }
-    }).then(function (r) {
-      if (!r.isConfirmed) return;
-      post(API.voidPay, { id: id(paymentId), reason: String(r.value).trim() }).then(function (res) {
-        if (res.success) { toast('success', res.message || 'پرداخت باطل شد.'); changed({ paymentId: id(paymentId) }); if (typeof onDone === 'function') onDone(); }
-        else if (typeof w.ShowError === 'function') w.ShowError(res.message || 'ابطال انجام نشد.');
-      });
-    });
-  }
-
   // ── wiring ─────────────────────────────────────────────────────────────
   function init() {
     var payModal = byId('m_SetPaidPrice');
@@ -649,7 +632,6 @@
     getInvoiceCredits: getInvoiceCredits,
     loadProjectSummary: loadProjectSummary,
     openCustomer: openCustomer,
-    voidPayment: voidPayment,
     format: { money: money, number: fmt }
   });
 })(window, window.jQuery);

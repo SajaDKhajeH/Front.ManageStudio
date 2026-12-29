@@ -196,7 +196,6 @@
 ## Pay  [Authorize(Roles = CoreStaffs)]
   POST Pay/Create 
   DELETE Pay/Delete 
-  POST Pay/Void 
   GET Pay/GetPayments 
   GET Pay/GetPaymentBreakdown 
   GET Pay/PaymentsOfProject 
