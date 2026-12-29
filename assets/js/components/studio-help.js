@@ -44,14 +44,17 @@
     }
 
     /* ---------- API (fetch with the audience's own token) ---------- */
-    function request(route, asBlob) {
+    /* With a body the request is a JSON POST. */
+    function request(route, asBlob, body) {
         var t = token();
         if (!t) return Promise.reject({ kind: 'auth', message: 'نشست شما معتبر نیست؛ دوباره وارد شوید.' });
-        return fetch(API + route, { headers: { Authorization: 'Bearer ' + t, Accept: asBlob ? 'image/*' : 'application/json' } }).then(function (r) {
+        var options = { headers: { Authorization: 'Bearer ' + t, Accept: asBlob ? 'image/*' : 'application/json' } };
+        if (body !== undefined) { options.method = 'POST'; options.headers['Content-Type'] = 'application/json'; options.body = JSON.stringify(body); }
+        return fetch(API + route, options).then(function (r) {
             if (asBlob) return r.ok ? r.blob() : Promise.reject({ kind: 'http', message: 'تصویر دریافت نشد.' });
             return r.json().catch(function () { return null; }).then(function (j) {
                 if (j && typeof j.success === 'boolean') return j;
-                return Promise.reject({ kind: 'http', status: r.status, message: r.status === 401 ? 'نشست شما معتبر نیست؛ دوباره وارد شوید.' : r.status === 403 ? 'اجازهٔ دیدن این آموزش را ندارید.' : 'پاسخ سرور نامعتبر است.' });
+                return Promise.reject({ kind: 'http', status: r.status, message: r.status === 401 ? 'نشست شما معتبر نیست؛ دوباره وارد شوید.' : r.status === 403 ? 'اجازهٔ دیدن این آموزش را ندارید.' : r.status === 429 ? 'تعداد درخواست‌ها زیاد است؛ چند دقیقهٔ دیگر دوباره تلاش کنید.' : 'پاسخ سرور نامعتبر است.' });
             });
         }, function () { return Promise.reject({ kind: 'net', message: 'ارتباط با سرور برقرار نشد؛ اینترنت را بررسی کنید.' }); });
     }
@@ -288,10 +291,20 @@
         var head = h('div', 'sh-head'); var title = h('h2', null, 'راهنمای این صفحه'); title.id = 'shTitle';
         var x = h('button', 'sh-x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'بستن راهنما'); x.onclick = function () { closeDrawer(); };
         head.appendChild(title); head.appendChild(x);
-        var search = h('form', 'sh-search'); var inp = h('input'); inp.type = 'search'; inp.placeholder = 'جستجو در همهٔ آموزش‌ها…'; inp.setAttribute('aria-label', 'جستجو در آموزش‌ها'); inp.maxLength = 100;
+        var search = h('form', 'sh-search'); var inp = h('input'); inp.type = 'search'; inp.placeholder = window.StudioFaq ? 'سوالتان را بنویسید، مثلاً: چطور فاکتور ثبت کنم' : 'جستجو در همهٔ آموزش‌ها…'; inp.setAttribute('aria-label', window.StudioFaq ? 'سوالتان را بنویسید' : 'جستجو در آموزش‌ها'); inp.maxLength = 100;
         var go = h('button', 'sh-btn', 'جستجو'); go.type = 'submit'; search.appendChild(inp); search.appendChild(go);
-        search.addEventListener('submit', function (e) { e.preventDefault(); doSearch(inp.value.trim()); });
+        search.addEventListener('submit', function (e) { e.preventDefault(); clearTimeout(typing); doSearch(inp.value.trim(), true); });
+        /* Staff see answers while they type. */
+        var typing = 0;
+        if (window.StudioFaq) inp.addEventListener('input', function () {
+            clearTimeout(typing);
+            var q = inp.value.trim();
+            if (!q) { searchSeq++; showHome(); } else if (q.length > 2) typing = setTimeout(function () { doSearch(q); }, window.StudioFaq.SEARCH_DELAY);
+        });
         var body = h('div', 'sh-body'); body.setAttribute('aria-live', 'polite');
+        /* Three places: the questions (staff only), the tutorial of this page, and what replaces both (search results, the support form). */
+        var faq = h('div', 'sh-faq-home'), main = h('div'), over = h('div'); over.hidden = true; body.appendChild(faq); body.appendChild(main); body.appendChild(over);
+        els.faq = faq; els.main = main; els.over = over;
         var foot = h('div', 'sh-foot'); var center = h('a', 'sh-btn', 'مرکز راهنما'); center.href = SITE_ROOT + (AUDIENCE === 'Staff' ? 'Help.aspx' : '#'); if (AUDIENCE !== 'Staff') center.hidden = true;
         foot.appendChild(center); foot.appendChild(h('span', null, 'کلید F1 یا ? برای باز و بسته کردن'));
         dr.appendChild(head); dr.appendChild(search); dr.appendChild(body); dr.appendChild(foot);
@@ -308,7 +321,7 @@
         var t = h('div', 'sh-hint sh-root', msg); t.setAttribute('role', 'status'); document.body.appendChild(t); setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 3500);
     }
     function status(text, err, retry) {
-        els.body.textContent = ''; var s = h('div', 'sh-state' + (err ? ' err' : ''), text); els.body.appendChild(s);
+        els.main.textContent = ''; var s = h('div', 'sh-state' + (err ? ' err' : ''), text); els.main.appendChild(s);
         if (retry) { var b = h('button', 'sh-btn', 'تلاش دوباره'); b.type = 'button'; b.style.marginTop = '12px'; b.onclick = function () { load(true).then(show); }; s.appendChild(document.createElement('br')); s.appendChild(b); }
     }
     function load(force) {
@@ -324,19 +337,27 @@
     }
     function show() {
         if (!els.drawer) return;
+        var name = (state.env && state.env.data.title) || 'راهنمای این صفحه', withFaq = !els.faq.hidden;
+        els.title.textContent = withFaq ? 'سوالی دارید؟' : name;
         if (state.env) {
-            els.title.textContent = state.env.data.title || 'راهنمای این صفحه';
-            renderContent(els.body, state.env.data.content);
-            var meta = h('p', 'sh-meta', 'نسخهٔ ' + fa(state.env.data.versionNo)); els.body.appendChild(meta);
-        } else if (state.error) {
-            els.title.textContent = 'راهنمای این صفحه';
-            status(state.error.message, !state.error.missing, !state.error.missing);
-        }
+            renderContent(els.main, state.env.data.content);
+            var meta = h('p', 'sh-meta', 'نسخهٔ ' + fa(state.env.data.versionNo)); els.main.appendChild(meta);
+        } else if (state.error) status(state.error.message, !state.error.missing, !state.error.missing);
+        if (withFaq) els.main.insertBefore(h('h3', 'sh-faq-title sh-page-help', 'آموزش این صفحه' + (state.env ? ': ' + name : '')), els.main.firstChild);
     }
+    /* Back from the search results or the support form. */
+    function showHome() { els.over.hidden = true; els.over.textContent = ''; els.faq.hidden = !window.StudioFaq || !!state.section; els.main.hidden = false; }
+    function showOver() { els.faq.hidden = true; els.main.hidden = true; els.over.hidden = false; els.body.scrollTop = 0; }
+    function backButton() { var b = h('button', 'sh-link', 'بازگشت'); b.type = 'button'; b.onclick = function () { searchSeq++; els.input.value = ''; showHome(); els.input.focus(); }; return b; }
+    function ask(text, faqItemId) { searchSeq++; showOver(); window.StudioFaq.askForm(els.over, text, faqItemId, function () { els.input.value = ''; showHome(); els.input.focus(); }); }
     function openDrawer(section, opener) {
         ensureDrawer(); endTour(false);
         state.open = true; state.opener = opener || document.activeElement;
         els.back.hidden = false; els.drawer.hidden = false; document.documentElement.style.overflow = 'hidden';
+        /* A link to one section of the tutorial opens the tutorial alone; otherwise the questions come first. */
+        state.section = section || ''; els.input.value = ''; showHome();
+        if (!els.faq.hidden) window.StudioFaq.renderHome(els.faq, { ask: ask });
+        els.title.textContent = els.faq.hidden ? 'راهنمای این صفحه' : 'سوالی دارید؟';
         status('در حال دریافت آموزش…');
         els.drawer.focus();
         load(false).then(function () {
@@ -345,7 +366,8 @@
                 var t = section === 'tour' ? null : els.body.querySelector('[data-sh-section="' + String(section).replace(/"/g, '') + '"]');
                 if (section === 'tour') startTour(null, state.opener); else if (t) { t.classList.add('is-target'); t.scrollIntoView({ block: 'start' }); }
             }
-            els.input.focus({ preventScroll: true });
+            /* Not on touch: the keyboard would cover the questions. */
+            if (els.over.hidden && !matchMedia('(pointer: coarse)').matches) els.input.focus({ preventScroll: true });
         });
     }
     function closeDrawer(silent) {
@@ -353,21 +375,36 @@
         els.back.hidden = true; els.drawer.hidden = true; state.open = false; document.documentElement.style.overflow = '';
         if (!silent && state.opener && state.opener.focus) try { state.opener.focus(); } catch (e) { /* element gone */ }
     }
-    function doSearch(q) {
-        if (!q) { show(); return; }
-        status('در حال جستجو…');
-        request('/Help/Search?q=' + encodeURIComponent(q)).then(function (env) {
-            if (!env.success) { status(env.message || 'جستجو انجام نشد.', true); return; }
-            els.body.textContent = '';
-            var back = h('button', 'sh-btn', '← بازگشت به آموزش این صفحه'); back.type = 'button'; back.onclick = function () { els.input.value = ''; show(); }; els.body.appendChild(back);
-            if (!env.data.length) { els.body.appendChild(h('div', 'sh-state', 'نتیجه‌ای برای «' + q + '» پیدا نشد.')); return; }
-            var ul = h('ul', 'sh-hits'); ul.style.marginTop = '12px';
-            env.data.forEach(function (x) {
-                var li = h('li'); var a = h('a', null, x.title); a.href = pageUrl(x.pageKey, ''); li.appendChild(a);
+    var searchSeq = 0;
+    function over(text, err) { els.over.textContent = ''; els.over.appendChild(h('div', 'sh-state' + (err ? ' err' : ''), text)); showOver(); }
+    /* Staff: the questions first, tutorials only when asked for (Enter) or when no question fits. */
+    function doSearch(q, submitted) {
+        var seq = ++searchSeq;
+        if (!q) { showHome(); return; }
+        if (!window.StudioFaq) { over('در حال جستجو…'); searchHelp(q, els.over, seq, true).then(function () { if (seq === searchSeq) els.over.insertBefore(backButton(), els.over.firstChild); }); return; }
+        if (els.over.hidden || submitted) over('در حال جستجو…');
+        var questions = h('div');
+        window.StudioFaq.renderSearch(questions, q, { ask: ask, stale: function () { return seq !== searchSeq; } }).then(function (count) {
+            if (seq !== searchSeq) return;
+            var pages = h('div'); els.over.textContent = ''; els.over.appendChild(backButton()); els.over.appendChild(questions); els.over.appendChild(pages);
+            window.StudioFaq.askBox(els.over, q, ask); showOver();
+            if (submitted || !count) searchHelp(q, pages, seq, !count);
+        }, function (err) { if (seq === searchSeq) over(err && err.message || 'جستجو انجام نشد.', true); });
+    }
+    function searchHelp(q, host, seq, alone) {
+        return request('/Help/Search?q=' + encodeURIComponent(q.slice(0, 100))).then(function (env) {
+            if (seq !== searchSeq) return;
+            host.textContent = '';
+            if (!env.success) { if (alone) host.appendChild(h('div', 'sh-state err', env.message || 'جستجو انجام نشد.')); return; }
+            if (!env.data.length) { if (alone) host.appendChild(h('div', 'sh-state', 'نتیجه‌ای برای «' + q + '» پیدا نشد.')); return; }
+            if (window.StudioFaq) host.appendChild(h('h3', 'sh-faq-title', alone ? 'سوالی پیدا نشد؛ این آموزش‌ها شاید کمک کند' : 'آموزش‌های مرتبط'));
+            var ul = h('ul', 'sh-hits');
+            env.data.slice(0, window.StudioFaq ? 5 : 30).forEach(function (x) {
+                var li = h('li'); var a = h('a', null, x.title); a.href = pageUrl(x.pageKey, window.StudioFaq ? 'page' : ''); li.appendChild(a);
                 li.appendChild(h('small', null, x.category)); li.appendChild(h('span', null, x.snippet)); ul.appendChild(li);
             });
-            els.body.appendChild(ul);
-        }, function (err) { status(err.message || 'جستجو انجام نشد.', true); });
+            host.appendChild(ul);
+        }, function (err) { if (seq === searchSeq && alone) { host.textContent = ''; host.appendChild(h('div', 'sh-state err', err.message || 'جستجو انجام نشد.')); } });
     }
 
     /* ---------- boot ---------- */
@@ -390,6 +427,19 @@
             row.appendChild(go); row.appendChild(no); box.appendChild(row); document.body.appendChild(box); setTimeout(function () { if (box.parentNode) box.remove(); }, 12000);
         });
     }
+    /* ?show=<target>: a FAQ answer sent the user here; point at the button it talks about once the page has drawn it. */
+    function showOnLanding() {
+        var name = new URLSearchParams(location.search).get('show');
+        if (!name || !token()) return;
+        dropParam('show');
+        var until = Date.now() + 10000;
+        (function look() {
+            var loader = document.getElementById('loader');
+            var busy = loader && loader.offsetParent !== null;
+            if ((busy || !showMe(name)) && Date.now() < until) setTimeout(look, 300);
+        })();
+    }
+    function dropParam(name) { try { var u = new URL(location.href); u.searchParams.delete(name); history.replaceState(null, '', u.pathname + u.search + u.hash); } catch (e) { /* ignore */ } }
     function init() {
         if (!PAGE_KEY || /^(login|logout|r|payresult)$/.test(PAGE_KEY)) return;
         document.addEventListener('keydown', onKey);
@@ -398,15 +448,16 @@
         else if (token() && !document.body.hasAttribute('data-help-nobutton')) {
             var fab = h('button', 'sh-fab sh-root', '؟ راهنما'); fab.type = 'button'; fab.setAttribute('aria-label', 'راهنمای این صفحه'); fab.onclick = function () { openDrawer(null, fab); }; document.body.appendChild(fab); els.btn = fab;
         }
+        showOnLanding();
         var q = new URLSearchParams(location.search).get('help');
-        if (q && token()) { openDrawer(q, null); try { var u = new URL(location.href); u.searchParams.delete('help'); history.replaceState(null, '', u.pathname + u.search + u.hash); } catch (e) { /* ignore */ } }
+        if (q && token()) { openDrawer(q, null); dropParam('help'); }
         else if (token() && !document.body.hasAttribute('data-help-nohint')) setTimeout(hint, 1500);
     }
 
     window.StudioHelp = {
         pageKey: PAGE_KEY, audience: AUDIENCE,
         open: function (section, opener) { openDrawer(section, opener); return true; },
-        close: closeDrawer, startTour: startTour, showMe: showMe,
+        close: closeDrawer, startTour: startTour, showMe: showMe, toast: toast, root: SITE_ROOT,
         renderContent: renderContent, sanitizeToFragment: sanitizeToFragment, loadImage: loadImage, screenshot: screenshot, pageUrl: pageUrl, request: request,
         cacheClear: function () { try { Object.keys(sessionStorage).filter(function (k) { return k.indexOf('sh:v1:') === 0; }).forEach(function (k) { sessionStorage.removeItem(k); }); } catch (e) { /* ignore */ } }
     };

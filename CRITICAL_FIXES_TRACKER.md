@@ -231,3 +231,10 @@ with the flag on and off. At 390px the page is 9px wider than the screen because
 - `MasPage.Master` now loads `main.js` with `?v=`; before, browsers could keep an old copy after a release.
 - Checked in headless Chromium with a stubbed API at 1440px and 390px. Not checked: a real API, stage.
 - `studio-theme.css`: in dark mode a selected tag in the customer and project forms was white on white; fixed.
+
+## FAQ in the panel and questions to support (2026-12-29)
+- Header button «سوالی دارید؟» (also on phones) opens the drawer with the questions of this page, everyday-language search, the tutorial, and «از پشتیبانی بپرسید». Needs the backend change of the same date (`FaqController`, migration `Faq`): deploy the backend first. Until then the drawer shows a retry message above the tutorial.
+- The ask button is shown only where `GET /SupportTicket/...` says support is enabled. A question is a support ticket of kind Question (`Q-n`) and its answer arrives in `MyReports.aspx`.
+- `Panels/Admin/FaqAdmin.aspx`: users' questions (answer, or polish and add to the FAQ), questions, categories. Link in all platform admin pages.
+- Tutorials changed: `help`, `myreports`, `supporttickets`, `loyaltyguide`, new `faqadmin`; import `assets/help/_seed-import.json` in `HelpAdmin.aspx` after deploy.
+- Not done: the automatic suggestion for a user who wanders between pages (stage two). Found: `openHolidaysModal()` of the dashboard has no button that calls it.

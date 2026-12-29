@@ -16,6 +16,7 @@
 .st-message.ok { color: var(--st-success); }
 .st-alert { background: var(--st-danger-soft); border-radius: 10px; padding: 10px 14px; font-size: 12px; }
 .st-badge { display: inline-block; border-radius: 20px; padding: 2px 10px; background: var(--st-danger-fill); color: #fff; font-size: 11px; }
+.st-badge[hidden] { display: none; }
 .st-table-wrap { overflow-x: auto; border: 1px solid var(--st-border); border-radius: 11px; margin-top: 10px; }
 .st-table-wrap table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 12px; }
 .st-table-wrap th { background: var(--st-surface-2); font-size: 11px; text-align: right; }
