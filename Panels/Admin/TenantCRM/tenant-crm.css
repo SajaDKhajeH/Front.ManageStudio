@@ -18,8 +18,10 @@
 .crm-menu button:hover,.crm-menu button:focus-visible{background:var(--st-primary-soft);color:var(--st-primary);outline:0}
 .crm-modal--wide{width:min(100%,820px)}
 .crm-form-card{background:var(--st-surface-soft);border:1px solid var(--st-border);border-radius:14px;padding:14px;margin-bottom:14px}
+.crm-form-card .crm-field--full{grid-column:1/-1}
 .crm-form-card .crm-cell-strong{margin:0 0 10px}
 .crm-check{display:flex;gap:9px;align-items:flex-start;margin-top:12px;font-size:12px;cursor:pointer}
+.crm-check[hidden]{display:none}
 .crm-check input{margin-top:5px}
 .crm-check small{display:block;color:var(--st-muted);font-size:11px}
 .crm-check--warn{background:var(--st-warning-soft);border:1px solid var(--st-warning-line);border-radius:10px;padding:9px 12px}
