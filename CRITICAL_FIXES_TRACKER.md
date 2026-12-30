@@ -310,3 +310,10 @@ Asked by the owner: the customer's name once at the top, below it only the times
 - `Personnel.aspx`, access window: the columns «جابجایی به ستون جلوتر / عقب‌تر» are gone; «مشاهده» of a step is the only tick (owner's decision). The tab «وضعیت پروژه» is gone too, because the API never read its ticks.
 - The three boards and `mahya-kanban-mobile.js` no longer check a move right of their own: every column a person sees can be moved from; the API decides.
 - **Deploy the backend first** (rule: `StepAccess`). Tutorial changed: `personnel`; import it in `HelpAdmin.aspx` after deploy.
+
+## Alert Center for every studio (2026-12-30)
+- `alert-config.js` is `live` by default; no `web.config` edit is needed (`AlertCenterMode` = `disabled`/`demo` still overrides). The center itself is off until the studio's manager presses «روشن کردن».
+- Off: the page says so and shows the ready-made rules; the header icon stays for the manager only, the dashboard panel is hidden and nothing is polled.
+- Two rules wait for a choice (project type, "ready" step) and open their form instead of switching on. Designers and editors see «هشدارهای فعال» and «تاریخچه» of their own work.
+- **Deploy the backend first.** Tutorials changed: `alertcenter`, `alertsettings` (import them in `HelpAdmin.aspx` after deploy) and `Guide/AlertGuide.html`.
+- Checked in headless Chromium against the real API and worker as admin, secretary, designer and editor, 1440px and 390px, light and dark. Not checked: stage.
