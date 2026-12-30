@@ -113,6 +113,7 @@
             field(list, 'برگ اضافی', work.extraPageCount);
         }
         field(list, 'تاریخ تحویل', work.deliveryDate).classList.toggle('is-late', !!work.overdue && !options.last);
+        if (kind === 'photo' && !filled(work.description)) field(list, KINDS.photo.note, null); // always there, like the codes
         box.append(list);
 
         longParts(work, codes).forEach(([key, label, text, content]) => {
