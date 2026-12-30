@@ -1066,9 +1066,7 @@
                         key: item.id.toString(),
                         label: item.title,
                         color: item.color,
-                        sort: item.priority,
-                        canGoNext: item.canGoNext,
-                        canGoPre: item.canGoPre
+                        sort: item.priority
                     });
                 }
             });
@@ -1281,19 +1279,6 @@
                         //اگر ستون چک لیست داشت نمایش بده در غیر اینصوررت جابجا بشه
 
                         let isGoingNext = targetInfo.sort > sourceInfo.sort;
-                        let isGoingPre = !isGoingNext;
-
-                        if (isGoingNext && !sourceInfo.canGoNext) {
-                            toastr.warning('شما مجوز این تغییر را ندارید!');
-                            $(checklistCancel).trigger('click');
-                            return;
-                        }
-
-                        if (isGoingPre && !sourceInfo.canGoPre) {
-                            toastr.warning('شما مجوز این تغییر را ندارید!');
-                            $(checklistCancel).trigger('click');
-                            return;
-                        }
 
                         let failedAction = function () {
                             $(checklistCancel).trigger('click');

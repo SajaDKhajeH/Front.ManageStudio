@@ -45,8 +45,7 @@
     if(!source || !target || source===target || !source.querySelector('.project-list') || !target.querySelector('.project-list')) return false;
     if(manage) return true; // ManageProject uses server authorization for status changes.
     const a=info(source.dataset.status), b=info(target.dataset.status);
-    if(!a || !b || !Number.isFinite(Number(a.sort)) || !Number.isFinite(Number(b.sort))) return false;
-    return Number(b.sort)>Number(a.sort)?truth(a.canGoNext):truth(a.canGoPre);
+    return !!a && !!b && Number.isFinite(Number(a.sort)) && Number.isFinite(Number(b.sort)); // a step the person sees is a step they move cards from
   }
   function announce(message, bad=false){notice.textContent=message;notice.classList.toggle('mkb-bad',bad);notice.hidden=!message;}
   function setError(message){error.textContent=message||'';error.hidden=!message;}
