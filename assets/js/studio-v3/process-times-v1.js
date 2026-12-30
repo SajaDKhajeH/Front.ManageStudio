@@ -1,5 +1,5 @@
 /* The project cards of the preparation boards (photo / album / video): the customer on top, below it the times (تایم) of the project that have
- * this kind of work. A time is closed at first and shows only its place, date and hour; it opens to its details and its own «انجام شد». The board pages call ProcessTimes.use(kind) once and ProcessTimes.card(item).
+ * this kind of work. A time is closed at first and shows its place, date, hour and whose work it is; it opens to its details and its own «انجام شد». The board pages call ProcessTimes.use(kind) once and ProcessTimes.card(item).
  * The API returns only what the user may see: the office gets every time, a designer or editor their own and the unassigned. */
 (function (window, document) {
     'use strict';
@@ -142,6 +142,17 @@
     }
 
     // ---- one time ----
+    /* Whose work the time is. The office reads the names; for everybody «nobody yet» stands out. */
+    function workerLine(works) {
+        const names = [...new Set(works.map(x => x.workerName).filter(filled))], missing = !works.length || works.some(x => !filled(x.workerName));
+        const shown = isOffice() ? names : [];
+        if (!shown.length && !missing) return null;
+        const row = line('user', KINDS[kind].worker, shown.join('، ')), text = row.lastChild;
+        row.classList.add('pt-worker');
+        if (missing) text.append(shown.length ? '، ' : '', el('span', 'pt-nobody', 'بدون ' + KINDS[kind].worker));
+        return row;
+    }
+
     function line(icon, label, text) {
         const row = el('span', 'pt-line'), mark = el('span', 'st-i st-i-' + icon);
         mark.setAttribute('aria-hidden', 'true');
@@ -157,6 +168,8 @@
         lines.append(el('span', 'visually-hidden', title + (done ? '، انجام شد' : late ? '، تحویل گذشته' : '')));
         if (filled(time.location)) lines.append(line('pin', 'لوکیشن', time.location));
         lines.append(line('calendar', 'تاریخ و ساعت', fa([filled(time.date) ? time.date : 'بدون تاریخ', filled(time.time) ? 'ساعت ' + time.time : ''].filter(Boolean).join('، '))));
+        const worker = workerLine(time.works);
+        if (worker) lines.append(worker);
         head.append(lines);
         if (done || late) {
             const mark = el('span', 'pt-state st-i st-i-' + (done ? 'check' : 'alert')); // the colour alone is not enough for everyone
@@ -167,11 +180,10 @@
         opens(head, box, id);
         section.append(head, box);
 
-        // The hall and whose work it is belong to the whole time; films with different editors each name their own.
+        // Whose work it is stands in the header; only films with different editors each name their own.
         const sameWorker = time.works.length > 0 && time.works.every(x => x.workerName === time.works[0].workerName);
         const list = el('dl', 'pt-fields');
         if (filled(time.hall)) field(list, 'سالن', time.hall);
-        if (sameWorker) workerField(list, time.works[0].workerName);
         if (list.childElementCount) box.append(list);
         if (!time.works.length) { box.append(el('p', 'pt-hint', KINDS[kind].blank)); return section; }
         time.works.forEach((work, i) => box.append(workBlock(work, { last, sameWorker, title: filled(work.title) ? work.title : many ? KINDS[kind].item + ' ' + fa(i + 1) : '' })));
