@@ -412,7 +412,7 @@ The page was a finished UI that ran on **no data** (`window.StudioReportsAPI` di
 - [x] **[FE-RPT-02]** Engine `studio-reports-v1.js` (v2.1.0), minimal and asserted patches: per-report availability drives the badge («متصل به داده‌های سامانه» / «هنوز متصل نشده» / «بدون دسترسی»), the empty-state text, lookups and export (the 9 unconnected reports now say why instead of showing a fake "connected" state; a Secretary opening a restricted report makes no request); **currency comes from `getCurrency()`** (AppConfig / `IsToman`) instead of the hard-coded «تومان» (also in the chart legend); `buildXlsx` split from the download and exposed as `window.StudioReportsEngine`; the export filter sheet shows option **labels**, not ids.
 - [x] **[FE-RPT-03]** `ManagementReports.aspx` loads the adapter between config and engine; `MasPage.Master`: the menu entry moved from `newAdminPages` (Admin) to `coreStaffPages` (**Admin + Secretary**).
 - [x] Verification: a jsdom harness (outside the repo) ran the **real** page markup + config + adapter + patched engine against mocked, backend-shaped responses — 30 checks: unconnected report makes no call and explains why; request URLs (year, month, paging, every filter mapping, reset); server `total`/KPIs/trend/breakdown rendered; HTML in row strings stays text; currency from `getCurrency`; lookup selects (id values, label text); next page; **export fetches 3 × 500 pages for 1 200 rows** and the workbook contains them with option labels in the filter sheet; HTTP error and `success:false` states; Secretary forbidden state (no request, export blocked); export > 20 000 refused with an explanation. `node --check` on every changed script. **Not done:** a run in a real browser against a live `Studio.Api` (visual check, real Secretary menu, real data volumes) — please smoke-test once; `aspnet_compiler -p . -v /` exits 0 after the change.
-- [ ] **[FE-RPT-04] Follow-ups:** the 9 unconnected reports (blocked on RPT-04 definitions); the engine still contains the demo-data generator for standalone preview (`data-mode="demo"`), unused in production.
+- [x] **[FE-RPT-04] Superseded 2026-12-30 (page rewritten, see the end of this file). Was:** the 9 unconnected reports (blocked on RPT-04 definitions); the engine still contains the demo-data generator for standalone preview (`data-mode="demo"`), unused in production.
 
 ## [BUGFIX] Personnel.aspx — role save button stuck after an API failure (2026-11-22)
 
@@ -524,3 +524,11 @@ Plan and open questions: `docs/help/HELP-INVENTORY.md`. Nothing below is started
 - [x] حذف `CommissionRules/Calculation/Settlements.aspx` و آموزش‌هایشان. فایل‌ها روی سرور می‌مانند و باید دستی پاک شوند (FE-HIGH-04).
 - بررسی: Playwright با دادهٔ نمونه (1440 و 390، روشن و تاریک، تور و پنجره‌ها). **انجام نشده:** API واقعی در مرورگر؛ `aspnet_compiler` را CI اجرا می‌کند.
 - [ ] شاخه‌های پورسانت در `execution-workspace-v2.js` دیگر استفاده نمی‌شوند؛ با بازنویسی `PersonnelPerformance` حذف شوند.
+
+## گزارش‌های مدیریتی، بازنویسی – 2026-12-30 (منتظر stage)
+- [x] `ManagementReports.aspx` از نو: `management-reports-v1.js/css`. فایل‌های `studio-reports-{config,api,}-v1.js`، `studio-reports-v1.css` و `ManagementReports.aspx.cs` حذف شدند؛ روی سرور می‌مانند و باید دستی پاک شوند (FE-HIGH-04).
+- [x] میان‌بر صفحه از `coreStaffPages` در `MasPage.Master` برداشته شد؛ منو از `/Permission/GetMenus` می‌آید، پس منشی بدون تیک آن را نمی‌بیند.
+- [x] `Cost.aspx`: «پروژهٔ مربوط» در فرم، فهرست، کارت موبایل و اکسل. اصلاح کنار آن: واحد پول در بار اول «ریال» نشان داده می‌شد و روی رقم مبلغ می‌افتاد.
+- [x] آموزش `managementreports` (کامل) و `cost`، با تصویر. باید در HelpAdmin وارد و منتشر شوند.
+- گزارش پیگیری‌ها در این صفحه نیست؛ در `ManageTracking.aspx` است.
+- بررسی: Playwright با API واقعی و دادهٔ نمونهٔ یک‌ساله (1440 و 390، روشن و تاریک، فهرست‌ها، بازهٔ دلخواه، اکسل، 403، دادن دسترسی به منشی، ثبت و ویرایش هزینه). `aspnet_compiler` را CI اجرا می‌کند.

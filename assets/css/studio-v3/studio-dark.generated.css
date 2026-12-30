@@ -192,17 +192,6 @@ html[data-theme="dark"] .studio-admin .f2-export-menu{box-shadow:0 12px 24px rgb
 }
 html[data-theme="dark"] .studio-admin .sa-staff-card{box-shadow:0 2px 9px rgba(0,0,0,0.18)}
 
-/* assets/css/studio-v3/studio-reports-v1.css */
-html[data-theme="dark"] #srApp .sr-side{box-shadow:0 9px 30px rgba(0,0,0,0.18)}
-html[data-theme="dark"] #srApp .sr-panel{box-shadow:0 7px 20px rgba(0,0,0,0.18)}
-html[data-theme="dark"] #srApp .sr-kpi{box-shadow:0 9px 20px rgba(0,0,0,0.18)}
-html[data-theme="dark"] #srApp .sr-kpi:before{background:var(--kpi-color,#0e1132)}
-html[data-theme="dark"] #srApp .sr-kpi-icon{color:var(--kpi-strong,#898eed);background:var(--kpi-color,#0e1132)}
-html[data-theme="dark"] #srApp .sr-segment button.active{box-shadow:0 2px 7px rgba(0,0,0,0.326)}
-@media print{
-  html[data-theme="dark"] #srApp{color:#ededed}
-}
-
 /* assets/css/studio-v3/studio-responsive-tables.css */
 html[data-theme="dark"] #sendSmsApp .smsv3-table-scroll::-webkit-scrollbar-thumb{background:#0b0d0f}
 html[data-theme="dark"] .studio-paids-v3 .pay-tablewrap::-webkit-scrollbar-thumb{background:#0b0d0f}

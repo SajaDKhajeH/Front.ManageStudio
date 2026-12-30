@@ -49,6 +49,7 @@
   "cost-method",
   "cost-paidfrom",
   "cost-price",
+  "cost-project",
   "cost-search",
   "cost-type",
   "head-create"
@@ -297,10 +298,21 @@
  ],
  "managementreports": [
   "head-create",
-  "mr2-export",
-  "mr2-month",
-  "mr2-print",
-  "mr2-year"
+  "mr-attention",
+  "mr-compare",
+  "mr-debtors",
+  "mr-detail",
+  "mr-export",
+  "mr-halls",
+  "mr-location",
+  "mr-net",
+  "mr-overdue",
+  "mr-period",
+  "mr-projects",
+  "mr-returns",
+  "mr-staff",
+  "mr-tabs",
+  "mr-types"
  ],
  "manageproject": [
   "head-create",

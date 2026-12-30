@@ -1,0 +1,797 @@
+{
+ "Options": {
+  "today": "1405/10/09",
+  "firstYear": 1404,
+  "currency": "تومان",
+  "locations": [
+   {
+    "id": 3283,
+    "title": "شعبهٔ ونک"
+   },
+   {
+    "id": 3284,
+    "title": "شعبهٔ کرج"
+   }
+  ]
+ },
+ "Summary": {
+  "header": {
+   "from": "1405/08/01",
+   "to": "1405/08/30",
+   "compareFrom": "1405/07/01",
+   "compareTo": "1405/07/30",
+   "today": "1405/10/09",
+   "currency": "تومان"
+  },
+  "money": {
+   "sales": {
+    "value": 135000000,
+    "previous": 201000000
+   },
+   "salesCount": 8,
+   "tax": 0,
+   "received": {
+    "value": 99000000,
+    "previous": 192000000
+   },
+   "refunds": {
+    "value": 0,
+    "previous": 2000000
+   },
+   "refundCount": 0,
+   "expenses": {
+    "value": 61400000,
+    "previous": 69400000
+   },
+   "net": {
+    "value": 37600000,
+    "previous": 120600000
+   }
+  },
+  "months": [
+   {
+    "month": "1405/03",
+    "sales": 187000000,
+    "received": 187000000
+   },
+   {
+    "month": "1405/04",
+    "sales": 129000000,
+    "received": 96600000
+   },
+   {
+    "month": "1405/05",
+    "sales": 106000000,
+    "received": 89200000
+   },
+   {
+    "month": "1405/06",
+    "sales": 120000000,
+    "received": 113400000
+   },
+   {
+    "month": "1405/07",
+    "sales": 201000000,
+    "received": 192000000
+   },
+   {
+    "month": "1405/08",
+    "sales": 135000000,
+    "received": 99000000
+   }
+  ],
+  "overdueWorks": [
+   {
+    "key": "1",
+    "label": "عکس",
+    "value": 6,
+    "count": 6
+   },
+   {
+    "key": "3",
+    "label": "آلبوم",
+    "value": 2,
+    "count": 2
+   },
+   {
+    "key": "2",
+    "label": "فیلم",
+    "value": 1,
+    "count": 1
+   }
+  ],
+  "debtorCount": 38,
+  "debtSum": 296000000,
+  "overdueChequeCount": 4,
+  "overdueChequeSum": 20000000,
+  "profit": {
+   "value": 103400000,
+   "previous": 157900000
+  },
+  "incompleteProjects": 1,
+  "newProjects": {
+   "value": 8,
+   "previous": 13
+  },
+  "finishedProjects": 9,
+  "appointments": {
+   "value": 8,
+   "previous": 13
+  },
+  "canceled": 2,
+  "returns": 0,
+  "corrections": 0
+ },
+ "Finance": {
+  "header": {
+   "from": "1405/08/01",
+   "to": "1405/08/30",
+   "compareFrom": "1405/07/01",
+   "compareTo": "1405/07/30",
+   "today": "1405/10/09",
+   "currency": "تومان"
+  },
+  "money": {
+   "sales": {
+    "value": 135000000,
+    "previous": 201000000
+   },
+   "salesCount": 8,
+   "tax": 0,
+   "received": {
+    "value": 99000000,
+    "previous": 192000000
+   },
+   "refunds": {
+    "value": 0,
+    "previous": 2000000
+   },
+   "refundCount": 0,
+   "expenses": {
+    "value": 61400000,
+    "previous": 69400000
+   },
+   "net": {
+    "value": 37600000,
+    "previous": 120600000
+   }
+  },
+  "methods": [
+   {
+    "key": "3273",
+    "label": "کارتخوان",
+    "value": 44000000,
+    "count": 2
+   },
+   {
+    "key": "3274",
+    "label": "کارت به کارت",
+    "value": 37800000,
+    "count": 4
+   },
+   {
+    "key": "3275",
+    "label": "نقدی",
+    "value": 17200000,
+    "count": 2
+   }
+  ],
+  "expenseTypes": [
+   {
+    "key": "3276",
+    "label": "اجاره",
+    "value": 45000000,
+    "count": 1
+   },
+   {
+    "key": "3277",
+    "label": "چاپ آلبوم",
+    "value": 8600000,
+    "count": 3
+   },
+   {
+    "key": "3278",
+    "label": "تبلیغات",
+    "value": 6000000,
+    "count": 1
+   },
+   {
+    "key": "3279",
+    "label": "پذیرایی",
+    "value": 1800000,
+    "count": 1
+   }
+  ],
+  "debtors": [
+   {
+    "id": 54,
+    "name": "فلاح - نوری",
+    "detail": "",
+    "date": "1404/07/24",
+    "person": null,
+    "amount": 17800000,
+    "projectId": null,
+    "flag": false
+   },
+   {
+    "id": 148,
+    "name": "ملکی - احمدی",
+    "detail": "",
+    "date": "1405/05/15",
+    "person": null,
+    "amount": 17800000,
+    "projectId": null,
+    "flag": false
+   },
+   {
+    "id": 140,
+    "name": "رحیمی - کریمی",
+    "detail": "",
+    "date": "1405/04/03",
+    "person": null,
+    "amount": 16800000,
+    "projectId": null,
+    "flag": false
+   },
+   {
+    "id": 182,
+    "name": "رحیمی - بهرامی",
+    "detail": "",
+    "date": "1405/08/09",
+    "person": null,
+    "amount": 16800000,
+    "projectId": null,
+    "flag": false
+   },
+   {
+    "id": 186,
+    "name": "بهرامی - قاسمی",
+    "detail": "",
+    "date": "1405/09/21",
+    "person": null,
+    "amount": 16800000,
+    "projectId": null,
+    "flag": false
+   }
+  ],
+  "debtorCount": 38,
+  "debtSum": 296000000,
+  "cheques": [
+   {
+    "key": "waiting",
+    "label": "در انتظار وصول",
+    "count": 0,
+    "sum": 0
+   },
+   {
+    "key": "late",
+    "label": "سررسیدگذشته",
+    "count": 4,
+    "sum": 20000000
+   },
+   {
+    "key": "cleared",
+    "label": "پاس‌شده در این بازه",
+    "count": 0,
+    "sum": 0
+   },
+   {
+    "key": "bounced",
+    "label": "برگشت‌خورده",
+    "count": 0,
+    "sum": 0
+   }
+  ]
+ },
+ "Projects": {
+  "header": {
+   "from": "1405/08/01",
+   "to": "1405/08/30",
+   "compareFrom": "1405/07/01",
+   "compareTo": "1405/07/30",
+   "today": "1405/10/09",
+   "currency": "تومان"
+  },
+  "new": {
+   "value": 8,
+   "previous": 13
+  },
+  "finished": {
+   "value": 9,
+   "previous": 8
+  },
+  "active": 9,
+  "failed": {
+   "value": 0,
+   "previous": 1
+  },
+  "profit": {
+   "value": 103400000,
+   "previous": 157900000
+  },
+  "incompleteProjects": 1,
+  "wagesFrom": null,
+  "withoutProject": 0,
+  "types": [
+   {
+    "title": "فرمالیته",
+    "count": 2,
+    "invoiced": 56000000,
+    "wages": 5000000,
+    "equipment": 6000000,
+    "expenses": 0,
+    "profit": 45000000
+   },
+   {
+    "title": "خانواده",
+    "count": 3,
+    "invoiced": 37000000,
+    "wages": 6500000,
+    "equipment": 0,
+    "expenses": 3000000,
+    "profit": 27500000
+   },
+   {
+    "title": "نوزاد",
+    "count": 2,
+    "invoiced": 26000000,
+    "wages": 2500000,
+    "equipment": 0,
+    "expenses": 2600000,
+    "profit": 20900000
+   },
+   {
+    "title": "بارداری",
+    "count": 1,
+    "invoiced": 16000000,
+    "wages": 3000000,
+    "equipment": 0,
+    "expenses": 3000000,
+    "profit": 10000000
+   }
+  ],
+  "total": {
+   "title": "جمع",
+   "count": 8,
+   "invoiced": 135000000,
+   "wages": 17000000,
+   "equipment": 6000000,
+   "expenses": 8600000,
+   "profit": 103400000
+  },
+  "projects": [
+   {
+    "id": 156,
+    "customer": "جعفری - احمدی",
+    "code": "1106",
+    "type": "فرمالیته",
+    "date": "1405/08/27",
+    "invoiced": 28000000,
+    "costs": 5000000,
+    "profit": 23000000,
+    "complete": true
+   },
+   {
+    "id": 157,
+    "customer": "موسوی - بهرامی",
+    "code": "1107",
+    "type": "بارداری",
+    "date": "1405/08/24",
+    "invoiced": 16000000,
+    "costs": 6000000,
+    "profit": 10000000,
+    "complete": true
+   },
+   {
+    "id": 159,
+    "customer": "شریفی - شریفی",
+    "code": "1109",
+    "type": "خانواده",
+    "date": "1405/08/19",
+    "invoiced": 15000000,
+    "costs": 5000000,
+    "profit": 10000000,
+    "complete": true
+   },
+   {
+    "id": 154,
+    "customer": "قاسمی - قاسمی",
+    "code": "1104",
+    "type": "خانواده",
+    "date": "1405/08/17",
+    "invoiced": 8000000,
+    "costs": 2500000,
+    "profit": 5500000,
+    "complete": true
+   },
+   {
+    "id": 160,
+    "customer": "رحیمی - بهرامی",
+    "code": "1110",
+    "type": "فرمالیته",
+    "date": "1405/08/09",
+    "invoiced": 28000000,
+    "costs": 6000000,
+    "profit": 22000000,
+    "complete": false
+   },
+   {
+    "id": 158,
+    "customer": "حسینی - قاسمی",
+    "code": "1108",
+    "type": "نوزاد",
+    "date": "1405/08/09",
+    "invoiced": 17000000,
+    "costs": 5100000,
+    "profit": 11900000,
+    "complete": true
+   },
+   {
+    "id": 155,
+    "customer": "کریمی - فلاح",
+    "code": "1105",
+    "type": "خانواده",
+    "date": "1405/08/06",
+    "invoiced": 14000000,
+    "costs": 2000000,
+    "profit": 12000000,
+    "complete": true
+   },
+   {
+    "id": 153,
+    "customer": "صادقی - کریمی",
+    "code": "1103",
+    "type": "نوزاد",
+    "date": "1405/08/05",
+    "invoiced": 9000000,
+    "costs": 0,
+    "profit": 9000000,
+    "complete": true
+   }
+  ],
+  "returns": [
+   {
+    "key": "1",
+    "label": "عکس",
+    "returns": 0,
+    "corrections": 0
+   },
+   {
+    "key": "3",
+    "label": "آلبوم",
+    "returns": 0,
+    "corrections": 0
+   },
+   {
+    "key": "2",
+    "label": "فیلم",
+    "returns": 0,
+    "corrections": 0
+   }
+  ],
+  "recentReturns": [],
+  "returnsSince": "1405/10/08",
+  "overdue": [
+   {
+    "id": 134,
+    "name": "عظیمی - یزدانی",
+    "detail": "عکس، کد 1114",
+    "date": "1405/09/15",
+    "person": "نگار رضایی",
+    "amount": null,
+    "projectId": 164,
+    "flag": false
+   },
+   {
+    "id": 135,
+    "name": "بهرامی - جعفری",
+    "detail": "عکس، کد 1115",
+    "date": "1405/09/16",
+    "person": "نگار رضایی",
+    "amount": null,
+    "projectId": 165,
+    "flag": false
+   },
+   {
+    "id": 136,
+    "name": "کریمی - یزدانی",
+    "detail": "عکس، کد 1116",
+    "date": "1405/09/16",
+    "person": "نگار رضایی",
+    "amount": null,
+    "projectId": 166,
+    "flag": false
+   },
+   {
+    "id": 132,
+    "name": "یزدانی - یزدانی",
+    "detail": "عکس، کد 1112",
+    "date": "1405/09/23",
+    "person": "نگار رضایی",
+    "amount": null,
+    "projectId": 162,
+    "flag": false
+   },
+   {
+    "id": 47,
+    "name": "کریمی - یزدانی",
+    "detail": "فیلم، کد 1116",
+    "date": "1405/09/26",
+    "person": "پویا عباسی",
+    "amount": null,
+    "projectId": 166,
+    "flag": false
+   }
+  ],
+  "overdueCount": 9,
+  "failReasons": []
+ },
+ "Appointments": {
+  "header": {
+   "from": "1405/08/01",
+   "to": "1405/08/30",
+   "compareFrom": "1405/07/01",
+   "compareTo": "1405/07/30",
+   "today": "1405/10/09",
+   "currency": "تومان"
+  },
+  "done": {
+   "value": 8,
+   "previous": 13
+  },
+  "remaining": 0,
+  "busyMinutes": {
+   "value": 720,
+   "previous": 1170
+  },
+  "workMinutes": 38880,
+  "canceled": {
+   "value": 2,
+   "previous": 0
+  },
+  "all": 10,
+  "newCustomers": {
+   "value": 10,
+   "previous": 13
+  },
+  "halls": [
+   {
+    "key": "3281",
+    "title": "سالن بزرگ",
+    "count": 5,
+    "busyMinutes": 450,
+    "workMinutes": 12960
+   },
+   {
+    "key": "3280",
+    "title": "سالن نوزاد",
+    "count": 3,
+    "busyMinutes": 270,
+    "workMinutes": 12960
+   },
+   {
+    "key": "3282",
+    "title": "سالن کودک",
+    "count": 0,
+    "busyMinutes": 0,
+    "workMinutes": 12960
+   }
+  ],
+  "cancelCauses": [
+   {
+    "key": "none",
+    "label": "ثبت‌نشده",
+    "value": 2,
+    "count": 2
+   }
+  ],
+  "methods": [
+   {
+    "key": "none",
+    "label": "ثبت‌نشده",
+    "value": 8,
+    "count": 8
+   }
+  ],
+  "discovery": [
+   {
+    "key": "none",
+    "label": "ثبت‌نشده",
+    "value": 10,
+    "count": 10
+   }
+  ]
+ },
+ "Staff": {
+  "header": {
+   "from": "1405/08/01",
+   "to": "1405/08/30",
+   "compareFrom": "1405/07/01",
+   "compareTo": "1405/07/30",
+   "today": "1405/10/09",
+   "currency": "تومان"
+  },
+  "people": [
+   {
+    "userId": 136,
+    "name": "نگار رضایی",
+    "roles": [
+     "طراح"
+    ],
+    "times": 0,
+    "photos": 7,
+    "selectedPhotos": 0,
+    "albums": 6,
+    "films": 0,
+    "appointments": 0,
+    "overdue": 8,
+    "returns": 0,
+    "corrections": 0
+   },
+   {
+    "userId": 134,
+    "name": "سارا محمدی",
+    "roles": [
+     "عکاس"
+    ],
+    "times": 5,
+    "photos": 0,
+    "selectedPhotos": 0,
+    "albums": 0,
+    "films": 0,
+    "appointments": 0,
+    "overdue": 0,
+    "returns": 0,
+    "corrections": 0
+   },
+   {
+    "userId": 135,
+    "name": "امید کاظمی",
+    "roles": [
+     "عکاس"
+    ],
+    "times": 2,
+    "photos": 0,
+    "selectedPhotos": 0,
+    "albums": 0,
+    "films": 0,
+    "appointments": 0,
+    "overdue": 0,
+    "returns": 0,
+    "corrections": 0
+   },
+   {
+    "userId": 137,
+    "name": "پویا عباسی",
+    "roles": [
+     "تدوینگر"
+    ],
+    "times": 0,
+    "photos": 0,
+    "selectedPhotos": 0,
+    "albums": 0,
+    "films": 2,
+    "appointments": 0,
+    "overdue": 1,
+    "returns": 0,
+    "corrections": 0
+   }
+  ],
+  "unassigned": 0,
+  "returnsSince": "1405/10/08"
+ },
+ "ProjectProfit": {
+  "id": 156,
+  "customer": "جعفری - احمدی",
+  "code": "1106",
+  "type": "فرمالیته",
+  "date": "1405/08/27",
+  "invoiced": 28000000,
+  "lines": [
+   {
+    "kind": "wage",
+    "title": "عکاس",
+    "detail": "سارا محمدی، نوشته‌شده در پروژه",
+    "amount": 2000000,
+    "expected": false
+   },
+   {
+    "kind": "equipment",
+    "title": "تجهیزات",
+    "detail": "هلی‌شات",
+    "amount": 3000000,
+    "expected": false
+   }
+  ],
+  "costs": 5000000,
+  "profit": 23000000,
+  "missing": [],
+  "currency": "تومان"
+ },
+ "Rows": {
+  "items": [
+   {
+    "id": 133,
+    "name": "جعفری - احمدی",
+    "detail": "فاکتور 1106، فرمالیته",
+    "date": "1405/08/27",
+    "person": null,
+    "amount": 28000000,
+    "projectId": 156,
+    "flag": false
+   },
+   {
+    "id": 134,
+    "name": "موسوی - بهرامی",
+    "detail": "فاکتور 1107، بارداری",
+    "date": "1405/08/24",
+    "person": null,
+    "amount": 16000000,
+    "projectId": 157,
+    "flag": false
+   },
+   {
+    "id": 136,
+    "name": "شریفی - شریفی",
+    "detail": "فاکتور 1109، خانواده",
+    "date": "1405/08/19",
+    "person": null,
+    "amount": 15000000,
+    "projectId": 159,
+    "flag": false
+   },
+   {
+    "id": 131,
+    "name": "قاسمی - قاسمی",
+    "detail": "فاکتور 1104، خانواده",
+    "date": "1405/08/17",
+    "person": null,
+    "amount": 8000000,
+    "projectId": 154,
+    "flag": false
+   },
+   {
+    "id": 137,
+    "name": "رحیمی - بهرامی",
+    "detail": "فاکتور 1110، فرمالیته",
+    "date": "1405/08/09",
+    "person": null,
+    "amount": 28000000,
+    "projectId": 160,
+    "flag": false
+   },
+   {
+    "id": 135,
+    "name": "حسینی - قاسمی",
+    "detail": "فاکتور 1108، نوزاد",
+    "date": "1405/08/09",
+    "person": null,
+    "amount": 17000000,
+    "projectId": 158,
+    "flag": false
+   },
+   {
+    "id": 132,
+    "name": "کریمی - فلاح",
+    "detail": "فاکتور 1105، خانواده",
+    "date": "1405/08/06",
+    "person": null,
+    "amount": 14000000,
+    "projectId": 155,
+    "flag": false
+   },
+   {
+    "id": 130,
+    "name": "صادقی - کریمی",
+    "detail": "فاکتور 1103، نوزاد",
+    "date": "1405/08/05",
+    "person": null,
+    "amount": 9000000,
+    "projectId": 153,
+    "flag": false
+   }
+  ],
+  "total": 8,
+  "sum": 135000000
+ }
+}
