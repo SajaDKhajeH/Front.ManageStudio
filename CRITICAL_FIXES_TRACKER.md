@@ -296,3 +296,10 @@ Asked by the owner: the customer's name once at the top, below it only the times
 - Reads the new `times`, `otherTimes` and `types` of the board lists: **deploy the backend first**. With an older backend the times part stays hidden.
 - Tutorials changed: `designerprocessphoto`, `designerprocessalbum`, `editorprocessvideo`; import them in `HelpAdmin.aspx` after deploy.
 - Checked in headless Chromium with a stubbed API at 1440px and 390px, light and dark, as office and as designer/editor: mark, undo, a refused mark, notes, corrections. Not checked: stage.
+
+## Customer SMS of a preparation step (2026-12-30)
+- `BasicData.aspx`, lists of the photo, film and album steps: the envelope button opens the window of `studio-v3/step-sms-v1.js` (`step-sms-v1.css`): when the SMS goes, on/off, text with a preview, recipients,
+  repeat. The first step (`row.isFirstStep`) has no button. The old `#kt_modal_message` stays for the other types.
+- Needs `NotificationTemplate/GetStepSms|SaveStepSms`: **deploy the backend first** (it switches every step SMS off once).
+- Tutorial changed: `basicdata`; import it in `HelpAdmin.aspx` after deploy.
+- Checked in headless Chromium against the real API at 1440px and 390px, light and dark. Not checked: stage.
