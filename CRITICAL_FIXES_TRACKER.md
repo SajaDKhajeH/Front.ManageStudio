@@ -304,3 +304,8 @@ Asked by the owner: the customer's name once at the top, below it only the times
 - Needs `NotificationTemplate/GetStepSms|SaveStepSms`: **deploy the backend first** (it switches every step SMS off once).
 - Tutorial changed: `basicdata`; import it in `HelpAdmin.aspx` after deploy.
 - Checked in headless Chromium against the real API at 1440px and 390px, light and dark. Not checked: stage.
+
+## One tick per step on the preparation boards (2026-12-30)
+- `Personnel.aspx`, access window: the columns «جابجایی به ستون جلوتر / عقب‌تر» are gone; «مشاهده» of a step is the only tick (owner's decision). The tab «وضعیت پروژه» is gone too, because the API never read its ticks.
+- The three boards and `mahya-kanban-mobile.js` no longer check a move right of their own: every column a person sees can be moved from; the API decides.
+- **Deploy the backend first** (rule: `StepAccess`). Tutorial changed: `personnel`; import it in `HelpAdmin.aspx` after deploy.
