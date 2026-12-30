@@ -90,7 +90,6 @@
                     <!-- تب‌ها -->
                     <ul class="nav nav-tabs mb-3" id="accessTabs" role="tablist">
                         <li class="nav-item" route="" id="tab-menus"><a class="nav-link" data-bs-toggle="tab" href="#tab-menus-content">منوها</a></li>
-                        <li class="nav-item" route="GetProjectStatuses" id="tab-project-status"><a class="nav-link" data-bs-toggle="tab" href="#tab-project-status-content">وضعیت پروژه</a></li>
                         <li class="nav-item" route="GetDesignerSteps" id="tab-photo-steps"><a class="nav-link" data-bs-toggle="tab" href="#tab-photo-steps-content">مراحل آماده‌سازی عکس</a></li>
                         <li class="nav-item" route="GetAlbumSteps" id="tab-album-steps"><a class="nav-link" data-bs-toggle="tab" href="#tab-album-steps-content">مراحل آماده‌سازی آلبوم</a></li>
                         <li class="nav-item" route="GetEditorSteps" id="tab-video-steps"><a class="nav-link" data-bs-toggle="tab" href="#tab-video-steps-content">مراحل آماده‌سازی فیلم</a></li>
@@ -119,37 +118,16 @@
                             </div><div id="mahyaPermissionPending" class="mt-3" hidden></div>
                         </div>
 
-                        <!-- تب وضعیت پروژه -->
-                        <div class="tab-pane fade" id="tab-project-status-content">
-                            <h6 class="mb-3 warning-text">مجوز مشاهده و جابه‌جایی وضعیت پروژه‌ها برای این نقش</h6>
-                            <div class="table-responsive">
-                                <table class="table table-bordered align-middle text-center">
-                                    <thead class="table-light">
-                                        <tr>
-                                            <th>مرحله</th>
-                                            <th>مشاهده 
-                                                <input type="checkbox" onclick="ChangeAllCheckBox(this,'table-tab-project-status','can-view')" class="select-allCheckbox_OnMenuTab" /></th>
-                                            <th>جابجایی به ستون جلوتر <input type="checkbox" onclick="ChangeAllCheckBox(this,'table-tab-project-status','go-next')" class="select-allCheckbox_OnMenuTab" /></th>
-                                            <th>جابجایی به ستون عقب تر <input type="checkbox" onclick="ChangeAllCheckBox(this,'table-tab-project-status','go-pre')" class="select-allCheckbox_OnMenuTab" /></th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="table-tab-project-status">
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-
                         <!-- تب مراحل آماده‌سازی عکس -->
                         <div class="tab-pane fade" id="tab-photo-steps-content">
                             <h6 class="mb-3">مراحل آماده‌سازی عکس</h6>
+                            <div class="alert alert-light-primary py-3 mb-3">هر مرحله‌ای را که تیک بزنید، این شخص آن را می‌بیند و می‌تواند کارت پروژه را از آن جلو یا عقب ببرد. مرحلهٔ بدون تیک برای او نمایش داده نمی‌شود.</div>
                             <div class="table-responsive">
                                 <table class="table table-bordered align-middle text-center">
                                     <thead class="table-light">
                                         <tr>
                                             <th>مرحله</th>
                                             <th>مشاهده <input type="checkbox" onclick="ChangeAllCheckBox(this,'table-tab-photo-steps','can-view')" class="select-allCheckbox_OnMenuTab" /></th>
-                                            <th>جابجایی به ستون جلوتر <input type="checkbox" onclick="ChangeAllCheckBox(this,'table-tab-photo-steps','go-next')" class="select-allCheckbox_OnMenuTab" /></th>
-                                            <th>جابجایی به ستون عقب تر <input type="checkbox" onclick="ChangeAllCheckBox(this,'table-tab-photo-steps','go-pre')" class="select-allCheckbox_OnMenuTab" /></th>
                                         </tr>
                                     </thead>
                                     <tbody id="table-tab-photo-steps">
@@ -161,14 +139,13 @@
                         <!-- تب مراحل آماده‌سازی آلبوم -->
                         <div class="tab-pane fade" id="tab-album-steps-content">
                             <h6 class="mb-3">مراحل آماده‌سازی آلبوم</h6>
+                            <div class="alert alert-light-primary py-3 mb-3">هر مرحله‌ای را که تیک بزنید، این شخص آن را می‌بیند و می‌تواند کارت پروژه را از آن جلو یا عقب ببرد. مرحلهٔ بدون تیک برای او نمایش داده نمی‌شود.</div>
                             <div class="table-responsive">
                                 <table class="table table-bordered align-middle text-center">
                                     <thead class="table-light">
                                         <tr>
                                             <th>مرحله</th>
                                             <th>مشاهده <input type="checkbox" onclick="ChangeAllCheckBox(this,'table-tab-album-steps','can-view')" class="select-allCheckbox_OnMenuTab" /></th>
-                                            <th>جابجایی به ستون جلوتر <input type="checkbox" onclick="ChangeAllCheckBox(this,'table-tab-album-steps','go-next')" class="select-allCheckbox_OnMenuTab" /></th>
-                                            <th>جابجایی به ستون عقب تر <input type="checkbox" onclick="ChangeAllCheckBox(this,'table-tab-album-steps','go-pre')" class="select-allCheckbox_OnMenuTab" /></th>
                                         </tr>
                                     </thead>
                                     <tbody id="table-tab-album-steps">
@@ -180,14 +157,13 @@
                         <!-- تب مراحل آماده‌سازی فیلم -->
                         <div class="tab-pane fade" id="tab-video-steps-content">
                             <h6 class="mb-3">مراحل آماده‌سازی فیلم</h6>
+                            <div class="alert alert-light-primary py-3 mb-3">هر مرحله‌ای را که تیک بزنید، این شخص آن را می‌بیند و می‌تواند کارت پروژه را از آن جلو یا عقب ببرد. مرحلهٔ بدون تیک برای او نمایش داده نمی‌شود.</div>
                             <div class="table-responsive">
                                 <table class="table table-bordered align-middle text-center">
                                     <thead class="table-light">
                                         <tr>
                                             <th>مرحله</th>
                                             <th>مشاهده <input type="checkbox" onclick="ChangeAllCheckBox(this,'table-tab-video-steps','can-view')" class="select-allCheckbox_OnMenuTab" /></th>
-                                            <th>جابجایی به ستون جلوتر <input type="checkbox" onclick="ChangeAllCheckBox(this,'table-tab-video-steps','go-next')" class="select-allCheckbox_OnMenuTab" /></th>
-                                            <th>جابجایی به ستون عقب تر <input type="checkbox" onclick="ChangeAllCheckBox(this,'table-tab-video-steps','go-pre')" class="select-allCheckbox_OnMenuTab" /></th>
                                         </tr>
                                     </thead>
                                     <tbody id="table-tab-video-steps">
@@ -741,7 +717,6 @@
             $('#table-tab-photo-steps').empty();
             $('#table-tab-album-steps').empty();
             $('#table-tab-video-steps').empty();
-            $('#table-tab-project-status').empty();
             $('#table-tab-menus').empty();
             menuPermissionsReady=false; menuPermissionsLoading=false; menuPermissionsSeq++; $('#mahyaPermissionSearch').val(''); $('#mahyaPermissionPending').attr('hidden','hidden').empty(); $('#mahyaPermissionStatus').text(''); $('.select-allCheckbox_OnMenuTab').prop('checked',false).prop('indeterminate',false);
 
@@ -751,7 +726,6 @@
             $('#tab-video-steps').attr('hidden', 'hidden');
             $('#tab-photo-steps').attr('hidden', 'hidden');
             $('#tab-album-steps').attr('hidden', 'hidden');
-            $('#tab-project-status').attr('hidden', 'hidden');
             $('#discountPercentCol').attr('hidden', 'hidden');
 
             setTimeout(function () {
@@ -760,7 +734,6 @@
                     $('#tab-photo-steps').removeAttr('hidden');
                     $('#tab-album-steps').removeAttr('hidden');
                     $('#tab-menus').removeAttr('hidden');
-                    $('#tab-project-status').removeAttr('hidden');
                     $('#discountPercentCol').removeAttr('hidden');
                     const tab = document.querySelector('#tab-menus a');
                     if (tab) {
@@ -840,8 +813,6 @@
                               <tr id='${(item.id ? item.id : '')}' row-id='${item.rowId}'>
                                  <td>${personnelV2Escape(item.title)}</td>
                                  <td><input type="checkbox" ${item.canView ? 'checked' : ''} class="can-view" /></td>
-                                 <td><input type="checkbox" ${item.canGoNext ? 'checked' : ''} class="go-next" /></td>
-                                 <td><input type="checkbox" ${item.canGoPre ? 'checked' : ''} class="go-pre" /></td>
                              </tr>
                         `;
                     }
@@ -954,14 +925,12 @@
             let albumSteps = getTableData('table-tab-album-steps');
             let videoSteps = getTableData('table-tab-video-steps');
             let projectTypes = getTableData('table-tab-project-types');
-            let projectStatuses = getTableData('table-tab-project-status');
             let menus = getTableData('table-tab-menus');
 
             let photoSuccess = true;
             let albumSuccess = true;
             let videoSuccess = true;
             let projectTypesSuccess = true;
-            let projectStatusesSuccess = true;
             let menusSuccess = true;
 
 
@@ -985,8 +954,6 @@
                     videoSuccess = await saveUserPermissions('/AssignEditorSteps', videoSteps);
                 if (projectTypes.length > 0)
                     projectTypesSuccess = await saveUserPermissions('/AssignProjectTypes', projectTypes);
-                if (projectStatuses.length > 0)
-                    projectStatusesSuccess = await saveUserPermissions('/AssignProjectStatus', projectStatuses);
                 if (menuPermissionsReady && menus.length > 0)
                     menusSuccess = await saveMenuPermissions(menus);
 
@@ -994,7 +961,6 @@
                     albumSuccess &&
                     videoSuccess &&
                     projectTypesSuccess &&
-                    projectStatusesSuccess &&
                     menusSuccess) {
                     toastr.success("ثبت دسترسی ها با موفقیت انجام شد");
                     $('#personnelAccessModal').modal('hide');
@@ -1050,8 +1016,6 @@
 
             rows.forEach((row, index) => {
                 let chkView = row.querySelector('input[type="checkbox"].can-view');
-                let chkNext = row.querySelector('input[type="checkbox"].go-next');
-                let chkPre = row.querySelector('input[type="checkbox"].go-pre');
                 const txtDiscount = row.querySelector('.discount-input');
 
                 let discountPercent = null;
@@ -1065,8 +1029,6 @@
                     id: $(row).attr('id') || null,
                     rowId: $(row).attr('row-id'),
                     canView: chkView.checked,
-                    canGoNext: chkNext === undefined || chkNext == null ? false : chkNext.checked,
-                    canGoPre: chkPre === undefined || chkPre == null ? false : chkPre.checked,
                     discountPercent: discountPercent
                 };
                 data.push(entry);
