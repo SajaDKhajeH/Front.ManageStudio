@@ -285,6 +285,7 @@
 
 </style>
     <link href="assets/css/studio-v3/basicdata-v3.css?v=<%Response.Write(Constants.Version); %>" rel="stylesheet" />
+    <link href="assets/css/studio-v3/step-sms-v1.css?v=<%=Constants.Version%>" rel="stylesheet" />
     <link rel="stylesheet" href="<%= ResolveUrl("~/assets/css/studio-v3/studio-responsive-tables.css") %>?v=1.0" />
 </asp:Content>
 <asp:Content ID="Content1" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
@@ -1053,6 +1054,7 @@
     <script src="assets/js/components/booking-patterns.js?v=1.1"></script>
     <script src="assets/js/studio-v3/official-holidays-v1.js?v=<%=Constants.Version%>"></script>
     <script src="assets/js/components/hall-calendar.js?v=<%Response.Write(Constants.Version); %>&amp;hc=2"></script>
+    <script src="assets/js/studio-v3/step-sms-v1.js?v=<%=Constants.Version%>"></script>
 
     <script type="text/javascript">
 
@@ -1741,7 +1743,9 @@
                     if (window.MahyaBookingPatterns && (filter_typeId === Hall || filter_typeId === ProjectType)) {
                         otherActions += window.MahyaBookingPatterns.rowButton(row.id, filter_typeId === Hall ? "hall" : "subject", row.title);
                     }
-                    if (row.notificationTemplateId && filter_typeId !== ProjectType) {
+                    if (StudioStepSms.isStepType(filter_typeId)) {
+                        otherActions += StudioStepSms.rowButton(row);
+                    } else if (row.notificationTemplateId && filter_typeId !== ProjectType) {
                         otherActions += `<button class='btnDataTable btnDataTable-${(row.notificationActive ? 'success' : '-')}' data-bs-toggle='modal' data-bs-target='#kt_modal_message' onclick='showMessageModal("${row.notificationTemplateId}")' title='ارسال پیامک به مشتری'>✉️</button>`;
                         //if (row.preStepNotificationTemplateId) {
                         //    otherActions += `<button class='btnDataTable btnDataTable-message' data-bs-toggle='modal' data-bs-target='#kt_modal_message' onclick='showMessageModal("${row.notificationTemplateId}")' title='ارسال پیام'>✉️</button>`;
