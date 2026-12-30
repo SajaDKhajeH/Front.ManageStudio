@@ -293,7 +293,7 @@ Asked by the owner: the customer's name once at the top, below it only the times
 - Photo codes, notes and the less used numbers (`جزئیات بیشتر`) open in place with a button; what a person opened stays open when the card is drawn again.
 - The designer's or editor's name is written for Admin and Secretary only; for the others only «تعیین نشده» is written.
 - Removed from the photo card: the read-only dialog «توضیحات طراح» (`photoV3NotesModal`); the same notes are in «یادداشت و لاگ». «توضیحات طراح» on the card is now the note of that time.
-- 2026-12-30, asked by the owner: «توضیحات طراح» is on the photo card again, always visible below the times (`drawNotes`): the notes of the project form per time, then the notes of the boards (`GetAllWorkerDesc`), opened in place. Its count comes from `noteCount`; «ثبت لاگ» writes a new one. The other two boards keep «یادداشت و لاگ».
+- 2026-12-30, asked by the owner: «توضیحات طراح» belongs to each time (the note of the project form). It is always a line inside the time on the photo board, opened with a button like the photo codes, «ثبت نشده» when empty.
 - Reads the new `times`, `otherTimes` and `types` of the board lists: **deploy the backend first**. With an older backend the times part stays hidden.
 - Tutorials changed: `designerprocessphoto`, `designerprocessalbum`, `editorprocessvideo`; import them in `HelpAdmin.aspx` after deploy.
 - Checked in headless Chromium with a stubbed API at 1440px and 390px, light and dark, as office and as designer/editor: mark, undo, a refused mark, notes, corrections. Not checked: stage.

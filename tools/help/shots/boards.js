@@ -27,19 +27,14 @@ function board(kind) {
 const detail = r => ({ otherTimes: r.other, times: r.times.map(t => ({ ...t, works: t.works.map(w => ({ ...w, overdue: late(w) })) })) });
 const late = w => !w.done && !!w.deliveryDate && w.deliveryDate < D.TODAY;
 
-/* The notes written on the boards, newest first. */
-const NOTES = [{ desc: 'مشتری خواست پوست طبیعی بماند و روتوش سنگین نشود.', creator: 'نیلوفر اکبری', createTime: D.TODAY + ' 10:15' }, { desc: 'پس‌زمینه یک‌دست شود.', creator: 'علیرضا مهتابی', createTime: D.TODAY + ' 09:20' }];
-const notesOf = id => NOTES.slice(0, id % 3);
-
 module.exports = (a, q, b) => {
-  if (a === 'GetAllWorkerDesc') return ok(notesOf(+q.get('ProjectId')));
   const kind = KIND(a), rows = board(kind), [first, count] = STEP[kind];
   if (/^GetAllProjects/.test(a)) {
     let list = rows.map(({ x, i, times, other }) => {
       const open = times.flatMap(t => t.works).filter(w => !w.done && w.deliveryDate).map(w => w.deliveryDate).sort(), statusId = first + (i % count);
       return { id: x.id, title: x.title, family: x.family, code: x.code, familyId: x.familyId, urgent: x.urgent, debtAmount: Math.max(x.balance, 0), debt: x.balance > 0, creator: x.creator, creationDate: x.creationDate, creationTime: '10:20', statusId, date: x.date,
         timeCount: times.length, doneTimeCount: times.filter(t => t.works.length && t.works.every(w => w.done)).length, deliveryDate: open[0] || null, overdue: !!open[0] && open[0] < D.TODAY && statusId !== first + count - 1,
-        types: x.types, noteCount: notesOf(x.id).length, ...detail({ other, times }),
+        types: x.types, ...detail({ other, times }),
         selectedPhotoCount: kind === 'photo' ? times.reduce((s, t) => s + (t.works[0]?.selectCount || 0), 0) : null,
         returns: returns.mark(x.id, returns.WORK[kind]) };
     });

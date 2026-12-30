@@ -1,5 +1,5 @@
 /* The project cards of the preparation boards (photo / album / video): the customer on top, below it the times (تایم) of the project that have
- * this kind of work, and on the photo board the designer's notes of the whole project. A time is closed at first and shows only its place, date and hour; it opens to its details and its own «انجام شد». The board pages call ProcessTimes.use(kind) once and ProcessTimes.card(item).
+ * this kind of work. A time is closed at first and shows only its place, date and hour; it opens to its details and its own «انجام شد». The board pages call ProcessTimes.use(kind) once and ProcessTimes.card(item).
  * The API returns only what the user may see: the office gets every time, a designer or editor their own and the unassigned. */
 (function (window, document) {
     'use strict';
@@ -113,6 +113,7 @@
             field(list, 'برگ اضافی', work.extraPageCount);
         }
         field(list, 'تاریخ تحویل', work.deliveryDate).classList.toggle('is-late', !!work.overdue && !options.last);
+        if (kind === 'photo' && !filled(work.description)) field(list, KINDS.photo.note, null); // always there, like the codes
         box.append(list);
 
         longParts(work, codes).forEach(([key, label, text, content]) => {
@@ -192,53 +193,6 @@
         else if (!item.times.length) box.append(el('p', 'pt-hint', KINDS[kind].none));
     }
 
-    // ---- «توضیحات طراح» of the whole card (photo board): what the project form says for each time, then the notes written on the boards ----
-    function noteEntry(from, text) {
-        const box = el('div', 'pt-entry');
-        if (from) box.append(el('span', 'pt-from', from));
-        box.append(el('p', 'pt-note', text));
-        return box;
-    }
-
-    function drawNotes(box, item) {
-        box.replaceChildren();
-        const written = (item.times || []).flatMap(time => time.works.filter(x => filled(x.description))
-            .map(x => [item.times.length > 1 ? 'تایم ' + fa(filled(time.date) ? time.date : 'بدون تاریخ') : '', x.description.trim()]));
-        const saved = item.notes ? item.notes.length : item.noteCount; // undefined: an API older than 2026-12-30 does not count them
-        const none = !written.length && saved === 0;
-        const id = kind + ':notes:' + item.id, body = el('div', 'pt-part-body'), opener = button('st-expander pt-part', '', 'part', { part: id });
-        opener.append(el('span', '', 'توضیحات طراح'), el('b', '', none ? NOT_SET : 'مشاهده' + (written.length + (saved || 0) > 1 ? ' (' + fa(written.length + (saved || 0)) + ')' : '')));
-        opener.classList.toggle('is-empty', none);
-        opener.disabled = none;
-        opens(opener, body, id);
-        body.hidden = body.hidden || none;
-        opener.setAttribute('aria-expanded', String(!body.hidden));
-        written.forEach(x => body.append(noteEntry(...x)));
-        if (item.notes) item.notes.forEach(x => body.append(noteEntry([x.creator, filled(x.createTime) ? fa(x.createTime) : ''].filter(filled).join('، '), x.desc || '')));
-        else if (item.notesError) body.append(el('p', 'pt-error', item.notesError), button('st-btn is-soft is-small', 'تلاش دوباره', 'reload-notes'));
-        else if (saved !== 0) body.append(el('p', 'pt-hint', 'در حال دریافت…'));
-        if (item.notes && !body.childElementCount) body.append(el('p', 'pt-hint', 'توضیحی ثبت نشده است.'));
-        box.append(opener, body);
-        if (!body.hidden && !item.notes && !item.notesError && saved !== 0) readNotes(item.id);
-    }
-
-    const noteReads = new Map();
-    function readNotes(projectId) {
-        const mine = (noteReads.get(String(projectId)) || 0) + 1;
-        noteReads.set(String(projectId), mine);
-        const finish = change => {
-            const item = itemOf(projectId), box = cardOf(projectId)?.querySelector('.pt-notes');
-            if (noteReads.get(String(projectId)) !== mine || !item) return;
-            change(item);
-            if (box) drawNotes(box, item);
-        };
-        const failed = message => finish(item => { item.notes = null; item.notesError = message || 'دریافت توضیحات ناموفق بود.'; });
-        ajaxGet('/ProjectWorker/GetAllWorkerDesc?ProjectId=' + encodeURIComponent(projectId), res => {
-            if (!res || !res.success) failed(res && res.message);
-            else finish(item => { item.notesError = null; item.notes = Array.isArray(res.data) ? res.data : []; });
-        }, () => failed())?.catch?.(() => { /* reported by ajaxAuthCall and failed() */ });
-    }
-
     /* Fills the parts of a card that change after it was drawn: late or urgent, the return, the times. */
     function paint(card, item) {
         const tags = card.querySelector('.pt-tags');
@@ -246,8 +200,6 @@
         if (isOverdue(item)) tags.append(el('span', 'st-chip is-danger', 'تحویل گذشته'));
         if (item.urgent) tags.append(el('span', 'st-chip is-warning', 'فوری'));
         drawTimes(card.querySelector('.pt-times'), item);
-        const notes = card.querySelector('.pt-notes');
-        if (notes) drawNotes(notes, item);
         return ProjectReturns.paint(card, item);
     }
 
@@ -265,12 +217,10 @@
         times.setAttribute('aria-live', 'polite');
         const foot = el('div', 'pt-card-foot');
         foot.append(el('span', 'pt-registered', ['ثبت: ' + (filled(item.creationDate) ? fa(item.creationDate) : 'نامشخص'), item.creator].filter(filled).join('، ')),
-            button('st-link', kind === 'photo' ? 'ثبت لاگ' : 'یادداشت و لاگ', 'notes'));
+            button('st-link', 'یادداشت و لاگ', 'notes'));
         card.append(top, el('div', 'pt-customer', filled(item.family) ? item.family : item.title || 'عنوان مشتری نامشخص'));
         if (types) card.append(el('div', 'pt-types', types));
-        card.append(times);
-        if (kind === 'photo') card.append(el('div', 'pt-notes'));
-        card.append(foot);
+        card.append(times, foot);
         return paint(card, item);
     }
 
@@ -333,15 +283,7 @@
         body.hidden = !body.hidden;
         opener.setAttribute('aria-expanded', String(!body.hidden));
         if (body.hidden) opened.delete(opener.dataset.part); else opened.add(opener.dataset.part);
-        const card = opener.closest('.project-card'), item = itemOf(card.dataset.id);
-        if (!body.hidden && opener.closest('.pt-notes') && item && !item.notes) { item.notesError = null; readNotes(item.id); }
     }
-
-    // A note may have been written in the page's own dialog.
-    document.addEventListener('hidden.bs.modal', event => {
-        const id = event.target.id === 'logsModal' && event.target.getAttribute('projectid');
-        if (id && kind === 'photo') readNotes(id);
-    });
 
     document.addEventListener('click', event => {
         const source = event.target.closest?.('[data-pt-action]');
@@ -353,7 +295,6 @@
             case 'part': togglePart(source); break;
             case 'retry': source.disabled = true; read(id, false); break;
             case 'done': save(source, id, true); break;
-            case 'reload-notes': source.disabled = true; readNotes(id); break;
             case 'undo': undo(source, id); break;
             case 'notes': window.openLogsModal(id); break; // the page's own dialog: notes of the project, and a new one
         }
