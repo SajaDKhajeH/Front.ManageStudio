@@ -117,6 +117,9 @@ function route(method, pathname, q, body) {
     case 'InvoiceTemplate/Get': return ok({ exists: false, template: null });
     case 'Pay/GetPayments': { const t = q.get('searchText'); const fid = q.get('familyId'); const arr = D.payments.filter(x => like(x.family + x.trackingCode, t) && (!fid || x.familyId === +fid)); const sum = arr.reduce((s, x) => s + x.price, 0); return { totalReceived: sum, totalRefunded: 0, totalNet: sum, ...page(arr, q) }; }
     case 'Pay/GetCheques': return ok(page(D.cheques.filter(c => like(c.familyTitle + c.checkNumber + c.ownerName, q.get('search') || q.get('searchText'))), q, true));
+    case 'Cost/Projects': return ok(D.projects.filter(p => like(p.family + p.code, q.get('search'))).slice(0, 20).map(p => ({ id: p.id, title: p.family + '، کد ' + p.code, types: p.types.map(t => t.title).join('، '), createdOn: p.creationDate })));
+    // answers of the real API for a made-up studio, recorded for 1405/08
+    case 'Report/Options': case 'Report/Summary': case 'Report/Finance': case 'Report/Projects': case 'Report/Appointments': case 'Report/Staff': case 'Report/ProjectProfit': case 'Report/Rows': return ok(require('./reports-sample.json')[a]);
     case 'Cost/GetCosts': return page(D.costs.filter(c => like(c.payTo + c.desc, q.get('searchText'))), q);
     case 'Cost/GetCost': { const c = D.costs.find(x => x.id === +q.get('id')) || D.costs[0]; return ok({ expenseTitle: c.expenseType, payFrom: c.payFrom, payFromId: 2, price: c.price, expenseTypeId: D.expenseTypes.find(e => e.title === c.expenseType).id, payTypeId: D.payTypes.find(p => p.title === c.payType).id, date: c.date, trackingCode: c.trackingCode, payToId: null, desc: c.desc }); }
     case 'Product/GetProducts': return page(D.products.filter(x => like(x.title, q.get('searchText')) && (!+q.get('groupId') || D.productGroups.find(g => g.id === +q.get('groupId')).title === x.groupTitle)), q);

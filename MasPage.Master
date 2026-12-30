@@ -6841,7 +6841,6 @@
             const coreStaffPages = [
                 { name: '<%= ResolveUrl("~/AlertCenter.aspx") %>', title: 'مرکز هشدارها', icon: '<span class="menu-icon"><i class="fas fa-exclamation-circle"></i></span>' },
                 { name: '<%= ResolveUrl("~/AlertSettings.aspx") %>', title: 'تنظیمات و قوانین هشدار', icon: '<span class="menu-icon"><i class="fas fa-sliders-h"></i></span>' },
-                { name: 'ManagementReports.aspx', title: 'گزارش‌های مدیریتی', icon: '<span class="menu-icon"><i class="fas fa-chart-bar"></i></span>' },
                 { name: 'LoginAuditLogs.aspx', title: 'گزارش ورود کاربران', icon: '<span class="menu-icon"><i class="fas fa-user-shield"></i></span>' }
             ];
             function pageKey(href) {
