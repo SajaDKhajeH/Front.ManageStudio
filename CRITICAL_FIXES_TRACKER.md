@@ -288,6 +288,7 @@ Backend part: `../backend/CRITICAL_FIXES_TRACKER.md`, same title; deploy the bac
 ## Cards of the preparation boards by time (2026-12-29)
 Asked by the owner: the customer's name once at the top, below it only the times that have the work of that board, each with its own details, nothing crowded.
 - The card of the three boards is now one piece of code: `ProcessTimes.card` in `studio-v3/process-times-v1.js` with `process-times-v1.css`. The `dp3-card-*`, `ev3-card-*`, `*-kv` and `al-*` rules are gone.
+- 2026-12-30, asked by the owner: the designer's or editor's name stands in the header of each time, under the date, for Admin and Secretary; «بدون طراح» / «بدون تدوینگر» in the warning colour for everybody. Inside, only films of one time with different editors still name their own.
 - A time is closed at first and shows only its place, date and hour (owner's decision); its button opens the details. What was opened stays open while the page is open.
 - Order: code and tags (late, urgent), customer, project types, the return/correction mark, the times, then the registration line and «یادداشت و لاگ» (the page's `logsModal`).
 - Photo codes, notes and the less used numbers (`جزئیات بیشتر`) open in place with a button; what a person opened stays open when the card is drawn again.
