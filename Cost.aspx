@@ -1,8 +1,8 @@
 ﻿<%@ Page Title="" Language="C#" MasterPageFile="~/MasPage.Master" AutoEventWireup="true" ResponseEncoding="utf-8" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="Head" runat="Server">
-    <link rel="stylesheet" href="/assets/css/studio-v3/studio-admin.css?v=3" />
-    <link rel="stylesheet" href="/assets/css/studio-v3/cost-v3.css?v=2" />
-    <link rel="stylesheet" href="<%= ResolveUrl("~/assets/css/studio-v3/studio-responsive-tables.css") %>?v=1.0" />
+    <link rel="stylesheet" href="/assets/css/studio-v3/studio-admin.css?v=<%=Constants.Version%>" />
+    <link rel="stylesheet" href="/assets/css/studio-v3/cost-v3.css?v=<%=Constants.Version%>" />
+    <link rel="stylesheet" href="<%= ResolveUrl("~/assets/css/studio-v3/studio-responsive-tables.css") %>?v=<%= Constants.Version %>" />
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="Server">
     <div class="post d-flex flex-column-fluid" id="kt_post">
@@ -57,7 +57,7 @@
               <div id="costV3Error" class="f2-error" role="alert" hidden></div>
               <div id="costV3Empty" class="f2-empty" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 4h16v16H4zM8 9h8M8 13h8"/></svg><h3>هزینه‌ای پیدا نشد</h3><p>فیلترها را تغییر بده یا هزینه جدیدی ثبت کن.</p></div>
               <div class="f2-tablewrap" tabindex="0" role="region" aria-label="جدول قابل پیمایش" ><table class="f2-table cost-v3-table" aria-label="هزینه‌های آتلیه"><thead><tr>
-                <th>پرداخت‌کننده</th><th>تاریخ پرداخت</th><th>بابت</th><th id="lblPrice">مبلغ</th><th>روش پرداخت</th><th>دریافت‌کننده</th><th>توضیحات</th><th>ثبت‌کننده</th><th>زمان ثبت</th><th>عملیات</th>
+                <th>پرداخت‌کننده</th><th>تاریخ پرداخت</th><th>بابت</th><th id="lblPrice">مبلغ (<span data-currency></span>)</th><th>روش پرداخت</th><th>دریافت‌کننده</th><th>توضیحات</th><th>ثبت‌کننده</th><th>زمان ثبت</th><th>عملیات</th>
               </tr></thead><tbody id="dt_Costs"></tbody></table></div>
               <div id="costV3MobileCards" class="f2-mobile-cards" aria-label="کارت‌های هزینه"></div>
               <div class="cost-v3-summary"><div><span>جمع مبالغ همین صفحه</span><strong id="sumPriceCost">۰</strong></div><small>جمع کل نتایج فیلترشده نیست</small></div>
@@ -85,7 +85,7 @@
               <div class="cost-v3-section-head"><span class="cost-v3-step">۱</span><div><h3>اطلاعات پرداخت</h3><p>فیلدهای ستاره‌دار الزامی هستند</p></div></div>
               <div class="cost-v3-form-grid">
                 <div class="cost-v3-field"><label for="co_PaidFrom">شخص پرداخت‌کننده <b aria-hidden="true">*</b></label><select id="co_PaidFrom" class="form-select" required data-help-target="cost-paidfrom"><option value="">انتخاب پرداخت‌کننده</option></select><small id="costV3PaidFromError" class="cost-v3-invalid" hidden>پرداخت‌کننده را مشخص کنید</small></div>
-                <div class="cost-v3-field"><label for="co_PaidPrice">مبلغ <b aria-hidden="true">*</b> <span id="costV3CurrencyLabel" class="cost-v3-help">تومان</span></label><div class="cost-v3-price-wrap"><input type="text" inputmode="numeric" id="co_PaidPrice" class="form-control" placeholder="مثلاً ۱٬۵۰۰٬۰۰۰" autocomplete="off" required  data-help-target="cost-price"/><span id="costV3PriceUnit">تومان</span></div><small id="costV3PaidPriceError" class="cost-v3-invalid" hidden>مبلغ باید عدد معتبر بزرگ‌تر از صفر باشد</small></div>
+                <div class="cost-v3-field"><label for="co_PaidPrice">مبلغ <b aria-hidden="true">*</b> <span id="costV3CurrencyLabel" data-currency class="cost-v3-help">تومان</span></label><div class="cost-v3-price-wrap"><input type="text" inputmode="numeric" id="co_PaidPrice" class="form-control" placeholder="مثلاً ۱٬۵۰۰٬۰۰۰" autocomplete="off" required  data-help-target="cost-price"/><span id="costV3PriceUnit" data-currency>تومان</span></div><small id="costV3PaidPriceError" class="cost-v3-invalid" hidden>مبلغ باید عدد معتبر بزرگ‌تر از صفر باشد</small></div>
                 <div class="cost-v3-field"><label for="co_PaidType">روش پرداخت <b aria-hidden="true">*</b></label><select id="co_PaidType" data-quick-add="payType" class="form-select" required data-help-target="cost-method"><option value="">انتخاب روش پرداخت</option></select><small id="costV3PaidTypeError" class="cost-v3-invalid" hidden>روش پرداخت را انتخاب کنید</small></div>
                 <div class="cost-v3-field"><label for="co_PaidDate">تاریخ پرداخت <b aria-hidden="true">*</b></label><input type="text" id="co_PaidDate" class="form-control datepicker" placeholder="۱۴۰۵/۰۸/۲۲" autocomplete="off" required  data-help-target="cost-date"/><small id="costV3PaidDateError" class="cost-v3-invalid" hidden>تاریخ پرداخت را مشخص کنید</small></div>
               </div>
@@ -93,6 +93,7 @@
               <div class="cost-v3-form-grid">
                 <div class="cost-v3-field"><label for="co_CostType">نوع هزینه</label><select id="co_CostType" data-quick-add="expenseType" class="form-select"><option value="">انتخاب نوع هزینه</option></select></div>
                 <div class="cost-v3-field"><label for="co_PaidTo">دریافت‌کننده</label><select id="co_PaidTo" class="form-select"><option value="">انتخاب دریافت‌کننده</option></select></div>
+                <div class="cost-v3-field cost-v3-span" data-help-target="cost-project"><label for="co_Project">پروژهٔ مربوط</label><select id="co_Project" class="form-select" aria-describedby="co_ProjectHint"><option value="">بدون پروژه</option></select><small id="co_ProjectHint" class="cost-v3-help">اگر این هزینه مال یک پروژه است، مثل چاپ آلبوم یک مشتری، آن را انتخاب کنید تا در سود همان پروژه حساب شود.</small></div>
                 <div class="cost-v3-field cost-v3-span"><label for="co_RefNumber">شماره پیگیری</label><input type="text" id="co_RefNumber" class="form-control" placeholder="در صورت وجود" autocomplete="off" /></div>
                 <div class="cost-v3-field cost-v3-span"><label for="co_desc">توضیحات</label><textarea id="co_desc" class="form-control" rows="3" placeholder="توضیحی درباره این هزینه…"></textarea></div>
               </div>
@@ -108,6 +109,6 @@
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="End" runat="Server">
     <script src="/assets/js/users/forcmb.js"></script>
-    <script src="/assets/js/studio-v3/costs-excel-v3.js?v=1"></script>
-    <script src="/assets/js/studio-v3/cost-v3.js?v=2"></script>
+    <script src="/assets/js/studio-v3/costs-excel-v3.js?v=<%=Constants.Version%>"></script>
+    <script src="/assets/js/studio-v3/cost-v3.js?v=<%=Constants.Version%>"></script>
 </asp:Content>

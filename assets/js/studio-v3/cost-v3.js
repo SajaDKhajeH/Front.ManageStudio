@@ -50,25 +50,37 @@
   function setBusy(isBusy) { saving=isBusy;const b=el('btn_submitdata');if(b){b.disabled=isBusy;b.querySelector('.indicator-label').textContent=isBusy?'در حال ثبت…':'ثبت اطلاعات';} }
   function saveCost() {
     if(saving||!validate())return;
-    const cmd={id:costId,payFromId:value('co_PaidFrom'),price:String(getMoney(value('co_PaidPrice'))),expenseTypeId:value('co_CostType') || null,date:value('co_PaidDate'),payTypeId:value('co_PaidType'),trackingCode:enDigits(value('co_RefNumber')),payToId:value('co_PaidTo') || null,desc:value('co_desc')};
+    const cmd={id:costId,payFromId:value('co_PaidFrom'),price:String(getMoney(value('co_PaidPrice'))),expenseTypeId:value('co_CostType') || null,date:value('co_PaidDate'),payTypeId:value('co_PaidType'),trackingCode:enDigits(value('co_RefNumber')),payToId:value('co_PaidTo') || null,projectId:value('co_Project') || null,desc:value('co_desc')};
     const method=costId?'PUT':'POST',route=costId?'/Cost/Update':'/Cost/Create';
     setBusy(true);
     w.ajaxAuthCall(method,route,cmd,function(res){setBusy(false);if(res && res.success){success('هزینه ذخیره شد');closeModal();loadTableDataCost();}else if(typeof w.ShowError==='function')w.ShowError(res?.message || 'ثبت انجام نشد');else error(res?.message || 'ثبت انجام نشد');},function(err){setBusy(false);if(typeof w.ajaxCallErrorLog==='function')w.ajaxCallErrorLog(err);error('خطا در ارتباط با سرور');});
   }
   function closeModal(){ $id('model_AddEditCost').modal('hide');costId=''; }
-  function resetFields(){ costId='';setText('header_AddEidtCost','ثبت هزینه');['co_PaidFrom','co_PaidType','co_CostType','co_RefNumber','co_desc','co_PaidTo'].forEach(id=>$id(id).val(''));$id('co_PaidPrice').val('');
+  function resetFields(){ costId='';setText('header_AddEidtCost','ثبت هزینه');['co_PaidFrom','co_PaidType','co_CostType','co_RefNumber','co_desc','co_PaidTo'].forEach(id=>$id(id).val(''));$id('co_PaidPrice').val('');setProject(null);
     // Prefer the project's installed Jalali date library, never fabricate a Gregorian date.
     try{$id('co_PaidDate').val(typeof w.persianDate==='function'?new w.persianDate().format('YYYY/MM/DD'):'');}catch(_){$id('co_PaidDate').val('');}
     ['co_PaidFrom','co_PaidPrice','co_PaidType','co_PaidDate'].forEach(k=>updateFieldValidity(k,true));setBusy(false);
   }
   function editCost(id){costId=id;setText('header_AddEidtCost','در حال دریافت اطلاعات…');
     w.ajaxGet('/Cost/GetCost?id='+encodeURIComponent(id),function(res){if(res && res.success && res.data){const d=res.data;setText('header_AddEidtCost','ویرایش هزینه'+(d.expenseTitle?' · '+d.expenseTitle:''));
-      $id('co_PaidFrom').val(d.payFromId ?? '');$id('co_PaidPrice').val(fmt(Number(d.price)));$id('co_CostType').val(d.expenseTypeId ?? '');$id('co_PaidType').val(d.payTypeId ?? '');$id('co_PaidDate').val(d.date ?? '');$id('co_RefNumber').val(d.trackingCode ?? '');$id('co_PaidTo').val(d.payToId ?? '');$id('co_desc').val(costDescription(d));
+      $id('co_PaidFrom').val(d.payFromId ?? '');$id('co_PaidPrice').val(fmt(Number(d.price)));$id('co_CostType').val(d.expenseTypeId ?? '');$id('co_PaidType').val(d.payTypeId ?? '');$id('co_PaidDate').val(d.date ?? '');$id('co_RefNumber').val(d.trackingCode ?? '');$id('co_PaidTo').val(d.payToId ?? '');$id('co_desc').val(costDescription(d));setProject(d.projectId,d.project);
       ['co_PaidFrom','co_PaidPrice','co_PaidType','co_PaidDate'].forEach(k=>updateFieldValidity(k,true));
     }else{error(res?.message || 'اطلاعات هزینه دریافت نشد');}},function(){error('خطا در دریافت هزینه');});
   }
   function deleteCost(id){ if(!w.confirm('این هزینه حذف شود؟'))return;w.ajaxDelete('/Cost/Delete?id='+encodeURIComponent(id),function(res){if(res?.success){success('هزینه حذف شد');loadTableDataCost();}else error(res?.message || 'حذف هزینه انجام نشد');},function(){error('خطا در حذف هزینه');}); }
   function option(elId,placeholder,items){const sel=el(elId);if(!sel)return;const selected=sel.value;sel.textContent='';sel.add(new Option(placeholder,''));if(Array.isArray(items))items.forEach(it=>sel.add(new Option(it.title ?? '',it.id ?? '')));if(selected)sel.value=selected;}
+  // The optional project of an expense. There can be thousands, so the server searches; only the chosen one is an <option>.
+  function setProject(id,title){const s=el('co_Project');if(!s)return;s.replaceChildren(new Option('بدون پروژه',''));if(id)s.add(new Option(title||'پروژهٔ '+faNumber(id),id,true,true));$(s).trigger('change.select2');}
+  function projectPicker(){
+    if(!$.fn.select2)return;
+    $id('co_Project').select2({dir:'rtl',width:'100%',dropdownParent:$id('model_AddEditCost'),placeholder:'بدون پروژه',allowClear:true,
+      language:{searching:()=>'در حال جستجو…',noResults:()=>'پروژه‌ای پیدا نشد',errorLoading:()=>'پروژه‌ها دریافت نشد؛ دوباره جستجو کنید'},
+      ajax:{delay:300,data:p=>({search:(p.term||'').slice(0,100)}),
+        transport:function(p,ok,fail){let live=true;w.ajaxGet('/Cost/Projects?'+new URLSearchParams(p.data),res=>{if(!live)return;if(res && res.success)ok(res.data);else fail();},()=>{if(live)fail();});return {abort:()=>{live=false;}};},
+        processResults:rows=>({results:rows.map(x=>({id:x.id,text:x.title,note:[x.types,faNumber(x.createdOn)].filter(Boolean).join('، ')}))})},
+      templateResult:function(x){if(!x.note)return x.text;const box=document.createElement('span'),note=document.createElement('small');note.className='cost-v3-project';note.textContent=x.note;box.append(faNumber(x.text),note);return $(box);},
+      templateSelection:x=>faNumber(x.text)});
+  }
   function fillAllUsers(){w.ajaxGet('/User/GetAllUsers',function(items){option('co_PaidTo','انتخاب دریافت‌کننده',items);option('filter_PaidFrom','همه پرداخت‌کنندگان',items);option('filter_PaidTo','همه دریافت‌کنندگان',items);option('co_PaidFrom','انتخاب پرداخت‌کننده',items);});}
   function fillExpenseTypes(){w.ajaxGet('/BasicData/ExpenseTypes',items=>{option('filter_CostType','همه انواع هزینه',items);option('co_CostType','انتخاب نوع هزینه',items);});}
   function fillPayTypes(){w.ajaxGet('/BasicData/PayTypes',items=>{option('filter_PaidType','همه روش‌های پرداخت',items);option('co_PaidType','انتخاب روش پرداخت',items);});}
@@ -127,10 +139,10 @@
   }
   function renderRows(rows,total,response){const tbody=el('dt_Costs'),cards=el('costV3MobileCards');tbody.innerHTML='';cards.innerHTML='';let sum=0;const descriptionQueue=[],version=++descriptionRenderVersion;
     rows.forEach(row=>{const price=getMoney(row.price);if(Number.isFinite(price))sum+=price;
-      const r={person:escapeHtml(row.payFrom || '—'),date:escapeHtml(timestamp(row.date)),expense:escapeHtml(row.expenseType||'—'),price:fmt(price),method:escapeHtml(row.payType||'—'),to:escapeHtml(row.payTo||'—'),creator:escapeHtml(row.createdBy||'—'),created:escapeHtml(timestamp(row.creationTime)),tracking:escapeHtml(row.trackingCode||'')};
+      const r={person:escapeHtml(row.payFrom || '—'),date:escapeHtml(timestamp(row.date)),expense:escapeHtml(row.expenseType||'—'),price:fmt(price),method:escapeHtml(row.payType||'—'),to:escapeHtml(row.payTo||'—'),creator:escapeHtml(row.createdBy||'—'),created:escapeHtml(timestamp(row.creationTime)),tracking:escapeHtml(row.trackingCode||''),project:row.project?'<small class="cost-v3-project">پروژه: '+escapeHtml(faNumber(row.project))+'</small>':''};
       const actions='<div class="f2-actions"><button type="button" class="f2-action f2-edit" data-action="edit" title="ویرایش هزینه" aria-label="ویرایش هزینه" data-id="'+escapeHtml(row.id)+'" data-bs-toggle="modal" data-bs-target="#model_AddEditCost">'+icons.edit+'</button><button type="button" class="f2-action f2-delete" data-action="delete" title="حذف هزینه" aria-label="حذف هزینه" data-id="'+escapeHtml(row.id)+'">'+icons.del+'</button></div>';
-      tbody.insertAdjacentHTML('beforeend','<tr><td>'+r.person+'</td><td><span class="cost-v3-date">'+r.date+'</span></td><td>'+r.expense+'</td><td><span class="cost-v3-money">'+r.price+'</span></td><td>'+r.method+'</td><td>'+r.to+'</td><td class="cost-v3-desc-cell"><div class="cost-v3-description"></div></td><td>'+r.creator+'</td><td><span class="cost-v3-date">'+r.created+'</span></td><td>'+actions+'</td></tr>');
-      cards.insertAdjacentHTML('beforeend','<article class="cost-v3-card"><div class="cost-v3-card-top"><div><h3>'+r.person+'</h3><small>'+r.expense+'</small></div><strong class="cost-v3-amount">'+r.price+'</strong></div><div class="cost-v3-card-grid"><div><small>تاریخ پرداخت</small><span>'+r.date+'</span></div><div><small>روش پرداخت</small><span>'+r.method+'</span></div><div><small>دریافت‌کننده</small><span>'+r.to+'</span></div><div><small>ثبت‌کننده</small><span>'+r.creator+'</span></div><div><small>تاریخ ثبت</small><span>'+r.created+'</span></div><div class="cost-v3-card-description"><small>توضیحات</small><div class="cost-v3-description"></div></div></div><div class="cost-v3-card-foot"><small>'+ (r.tracking && r.tracking!=='—'?'پیگیری: '+r.tracking:'هزینه ثبت‌شده') +'</small>'+actions+'</div></article>');
+      tbody.insertAdjacentHTML('beforeend','<tr><td>'+r.person+'</td><td><span class="cost-v3-date">'+r.date+'</span></td><td>'+r.expense+r.project+'</td><td><span class="cost-v3-money">'+r.price+'</span></td><td>'+r.method+'</td><td>'+r.to+'</td><td class="cost-v3-desc-cell"><div class="cost-v3-description"></div></td><td>'+r.creator+'</td><td><span class="cost-v3-date">'+r.created+'</span></td><td>'+actions+'</td></tr>');
+      cards.insertAdjacentHTML('beforeend','<article class="cost-v3-card"><div class="cost-v3-card-top"><div><h3>'+r.person+'</h3><small>'+r.expense+'</small>'+r.project+'</div><strong class="cost-v3-amount">'+r.price+'</strong></div><div class="cost-v3-card-grid"><div><small>تاریخ پرداخت</small><span>'+r.date+'</span></div><div><small>روش پرداخت</small><span>'+r.method+'</span></div><div><small>دریافت‌کننده</small><span>'+r.to+'</span></div><div><small>ثبت‌کننده</small><span>'+r.creator+'</span></div><div><small>تاریخ ثبت</small><span>'+r.created+'</span></div><div class="cost-v3-card-description"><small>توضیحات</small><div class="cost-v3-description"></div></div></div><div class="cost-v3-card-foot"><small>'+ (r.tracking && r.tracking!=='—'?'پیگیری: '+r.tracking:'هزینه ثبت‌شده') +'</small>'+actions+'</div></article>');
       const hosts=[tbody.lastElementChild.querySelector('.cost-v3-description'),cards.lastElementChild.querySelector('.cost-v3-description')];
       const text=costDescription(row),needsDetail=!text && row.id!=null && String(row.id).trim()!=='';
       hosts.forEach(host=>renderCostDescription(host,text,needsDetail?'در حال دریافت توضیحات…':''));
@@ -187,8 +199,8 @@
     });
   }
   function isAdmin(){try{const raw=typeof w.getLocalStorage==='function'?w.getLocalStorage('login'):localStorage.getItem('login');return JSON.parse(raw||'null')?.role==='Admin';}catch(_){return false;}}
-  function saveExcel(rows){const headings=['پرداخت‌کننده','تاریخ پرداخت','نوع هزینه','مبلغ ('+currency()+')','روش پرداخت','شماره پیگیری','دریافت‌کننده','توضیحات','ثبت‌کننده','زمان ثبت'];
-    w.StudioCostsExcelV3.save([headings,...rows.map(r=>[r.payFrom||'',r.date||'',r.expenseType||'',r.price??'',r.payType||'',r.trackingCode||'',r.payTo||'',costDescription(r),r.createdBy||'',r.creationTime||''])],'Studio-Costs-'+new Date().toISOString().slice(0,10)+'.xlsx');
+  function saveExcel(rows){const headings=['پرداخت‌کننده','تاریخ پرداخت','نوع هزینه','پروژه','مبلغ ('+currency()+')','روش پرداخت','شماره پیگیری','دریافت‌کننده','توضیحات','ثبت‌کننده','زمان ثبت'];
+    w.StudioCostsExcelV3.save([headings,...rows.map(r=>[r.payFrom||'',r.date||'',r.expenseType||'',r.project||'',r.price??'',r.payType||'',r.trackingCode||'',r.payTo||'',costDescription(r),r.createdBy||'',r.creationTime||''])],'Studio-Costs-'+new Date().toISOString().slice(0,10)+'.xlsx');
   }
   function ajaxPromise(path){return new Promise((resolve,reject)=>w.ajaxGet(path,resolve,reject));}
   async function exportExcel(mode){if(!isAdmin()||exporting)return;show('costV3ExportMenu',false);el('costV3ExportBtn').setAttribute('aria-expanded','false');
@@ -219,5 +231,5 @@
   function dates(id,initial){if($.fn.persianDatepicker)$id(id).persianDatepicker({format:'YYYY/MM/DD',initialValue:initial,autoClose:true,calendar:{persian:{locale:'fa'}}});}
   w.ResetFeilds=resetFields;w.EditCost=editCost;w.DeleteCost=deleteCost;w.closeModal=closeModal;w.loadTableDataCost=loadTableDataCost;
   w.fillAllUsers=fillAllUsers;w.fillExpenseTypes=fillExpenseTypes;w.fillPayTypes=fillPayTypes;w.fillInfo=fillInfo;
-  $(function(){setText('lblPrice','مبلغ ('+currency()+')');setText('costV3CurrencyLabel',currency());setText('costV3PriceUnit',currency());$id('s_pageSize').val('5');applied=readFilters();chips();bind();dates('co_PaidDate',true);dates('filter_From_Date',false);dates('filter_To_Date',false);fillInfo();show('costV3ExportWrap',isAdmin());loadTableDataCost();});
+  $(function(){$id('s_pageSize').val('5');applied=readFilters();chips();bind();dates('co_PaidDate',true);dates('filter_From_Date',false);dates('filter_To_Date',false);projectPicker();fillInfo();show('costV3ExportWrap',isAdmin());loadTableDataCost();});
 })(window,window.jQuery);

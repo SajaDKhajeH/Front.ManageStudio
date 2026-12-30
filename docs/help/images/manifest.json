@@ -84,6 +84,14 @@
      2,
      3
     ]
+   },
+   {
+    "file": "cost-2.jpg",
+    "kind": "extra",
+    "id": "project",
+    "caption": "انتخاب پروژهٔ هزینه در فرم ثبت هزینه",
+    "section": "project",
+    "step": null
    }
   ]
  },
@@ -420,8 +428,27 @@
      0,
      1,
      2,
-     3
+     3,
+     4,
+     5,
+     6
     ]
+   },
+   {
+    "file": "managementreports-2.jpg",
+    "kind": "extra",
+    "id": "profit",
+    "caption": "سود هر پروژه و حساب آن",
+    "section": "profit",
+    "step": null
+   },
+   {
+    "file": "managementreports-3.jpg",
+    "kind": "extra",
+    "id": "staff",
+    "caption": "کار هر نفر در این بازه",
+    "section": "staff",
+    "step": null
    }
   ]
  },

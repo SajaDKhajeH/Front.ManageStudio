@@ -113,3 +113,10 @@
 .studio-cost-v3 .cost-v3-desc-expand:focus-visible{outline:2px solid var(--st-primary);outline-offset:2px;border-radius:4px;}
 .studio-cost-v3 .cost-v3-card-grid>.cost-v3-card-description{grid-column:1/-1;border-top:1px dashed var(--st-border);padding-top:10px;}
 @media(max-width:767px){.studio-cost-v3 .cost-v3-desc-expand{min-height:44px;padding:8px 0;}.studio-cost-v3 .cost-v3-desc-text{font-size:12px;}}
+/* the project an expense belongs to: under its type in the list, and the second line of a search result */
+.cost-v3-project{display:block;margin-top:2px;font-size:11px;color:var(--st-muted)}
+#model_AddEditCost #co_ProjectHint{display:block;margin-top:5px;font-size:11px;line-height:1.9}
+/* the RTL bundle mirrors select2's own "left: 0", which throws the list of a dialog out to the left of its field */
+#model_AddEditCost > .select2-container--open .select2-dropdown{left:0;right:auto}
+html[data-theme] #model_AddEditCost .cost-v3-price-wrap input.form-control{padding-left:65px}
+#model_AddEditCost .select2-selection__rendered{color:var(--st-ink)}
