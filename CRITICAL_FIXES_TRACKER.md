@@ -310,3 +310,17 @@ Asked by the owner: the customer's name once at the top, below it only the times
 - `Personnel.aspx`, access window: the columns «جابجایی به ستون جلوتر / عقب‌تر» are gone; «مشاهده» of a step is the only tick (owner's decision). The tab «وضعیت پروژه» is gone too, because the API never read its ticks.
 - The three boards and `mahya-kanban-mobile.js` no longer check a move right of their own: every column a person sees can be moved from; the API decides.
 - **Deploy the backend first** (rule: `StepAccess`). Tutorial changed: `personnel`; import it in `HelpAdmin.aspx` after deploy.
+
+## Alert Center for every studio (2026-12-30)
+- `alert-config.js` is `live` by default; no `web.config` edit is needed (`AlertCenterMode` = `disabled`/`demo` still overrides). The center itself is off until the studio's manager presses «روشن کردن».
+- Off: the page says so and shows the ready-made rules; the header icon stays for the manager only, the dashboard panel is hidden and nothing is polled.
+- Two rules wait for a choice (project type, "ready" step) and open their form instead of switching on. Designers and editors see «هشدارهای فعال» and «تاریخچه» of their own work.
+- **Deploy the backend first.** Tutorials changed: `alertcenter`, `alertsettings` (import them in `HelpAdmin.aspx` after deploy) and `Guide/AlertGuide.html`.
+- Checked in headless Chromium against the real API and worker as admin, secretary, designer and editor, 1440px and 390px, light and dark. Not checked: stage.
+
+## Money unit of a studio in the customer management (2026-12-31)
+- `Panels/Admin/NewTenant.aspx`, new and edit: «واحد پول سامانه» (toman or rial). Saving a changed unit asks for confirmation and changes no number. Owner's decision: no such setting in the studio's own panel.
+- «تبدیل مبلغ‌های ثبت‌شده» (`TenantCRM/tenant-money.js`, edit only): lists what was recorded in the old unit with counts, then converts all of it at once; the rules are the API's.
+- Browser: the API signs the staff out on both actions. `Login.aspx` drops `localStorage.setting`; `AppConfig` reads `/Setting/MoneyUnit` and keeps `unitVersion`; a project draft of another version is discarded; a tab left open asks to be reloaded (`account-ui-v3.js`).
+- **Deploy the backend first**: without `/Setting/MoneyUnit` the staff pages do not get their settings. Tutorial changed: `newtenant`; import it in `HelpAdmin.aspx` after deploy.
+- Checked in headless Chromium with a stubbed API: the window at 1440px and 390px (list, refusal, done), and on the real master page + `AddEditProject.aspx` the kept, then discarded draft, the reload notice of an open tab and the cleared setting at sign-in. Not checked: stage.

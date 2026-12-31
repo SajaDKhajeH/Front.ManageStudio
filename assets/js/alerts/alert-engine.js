@@ -8,18 +8,25 @@ add('finance','finance_debt_last_project','مشتری بدهکار پس از آ�
 add('finance','finance_debt_amount','بدهی مشتری بیش از حد تعیین‌شده',null,{money:true});
 add('finance','finance_delivered_debt','پروژه تحویل‌شده و تسویه‌نشده','مدت گذشته از تحویل نهایی',{money:true,project:true,defaultHours:72});
 add('finance','finance_installment_overdue','قسط عقب‌افتاده','مهلت پس از سررسید قسط',{money:true,defaultHours:24});
+add('finance','finance_cheque_due','نزدیک سررسید چک','چند روز قبل از سررسید',{positive:true,day:true,defaultHours:72});
+add('finance','finance_cheque_overdue','چک سررسیدگذشته','چند روز بعد از سررسید',{day:true,zero:'از فردای سررسید',defaultHours:0});
+add('finance','finance_cheque_bounced','چک برگشتی',null);
 add('project','project_overdue','تأخیر تحویل پروژه','مهلت پس از موعد تحویل',{project:true,defaultHours:0});
 add('project','project_due','نزدیک موعد تحویل','مدت مانده به موعد تحویل',{project:true,positive:true,defaultHours:48});
 add('project','project_stalled','ماندن طولانی در وضعیت پروژه','مدت ماندن در وضعیت',{project:true,statusRequired:true,defaultHours:240});
 add('project','project_inactive','پروژه بدون فعالیت','مدت گذشته از آخرین فعالیت مؤثر',{project:true,defaultHours:72});
 add('project','project_no_owner','پروژه بدون مسئول',null,{project:true});
-add('project','project_no_due','پروژه بدون موعد تحویل',null,{project:true});
-add('project','project_ready','پروژه آماده تحویل','مدت انتظار در وضعیت آماده تحویل',{project:true,statusRequired:true,defaultHours:48});
-add('project','project_correction','پروژه برگشته برای اصلاح','مدت گذشته از برگشت پروژه',{project:true,defaultHours:0});
+add('project','project_no_due','تاریخ تحویل عکس، فیلم یا آلبوم ثبت نشده','مدت گذشته از ثبت پروژه',{project:true,defaultHours:24});
+add('project','project_no_team','تیم اجرایی مشخص نشده','چند روز قبل از تایم پروژه',{project:true,positive:true,day:true,typeRequired:true,defaultHours:72});
+add('project','project_ready_step','آمادهٔ تحویل ولی تحویل نشده','مدت گذشته از رسیدن به مرحلهٔ «آمادهٔ تحویل»',{project:true,stage:true,stageRequired:true,defaultHours:336});
+add('project','project_ready','پروژه در وضعیت آماده تحویل','مدت انتظار در وضعیت آماده تحویل',{project:true,statusRequired:true,defaultHours:48});
+add('project','project_correction','پروژه برگشته برای اصلاح','مدت گذشته از برگشت پروژه',{project:true,zero:'همان موقع',defaultHours:0});
 add('project','project_task_overdue','تأخیر مرحله تولید (قانون قدیمی)','مهلت پس از موعد مرحله',{project:true,legacy:true,defaultHours:0});
 for(const c of ['photo','video','album']){
  add(c,c+'_stalled','ماندن طولانی در مرحله','حداکثر مدت ماندن در مرحله',{project:true,stage:true,defaultHours:240});
- add(c,c+'_overdue','تأخیر نسبت به موعد مرحله','مهلت پس از موعد مرحله',{project:true,stage:true,defaultHours:0});
+ const work={photo:'عکس',video:'فیلم',album:'آلبوم'}[c];
+ add(c,c+'_due','نزدیک تحویل '+work,'چند روز قبل از تاریخ تحویل',{project:true,stage:true,positive:true,day:true,defaultHours:48});
+ add(c,c+'_overdue','گذشته از تحویل '+work,'چند روز بعد از تاریخ تحویل',{project:true,stage:true,day:true,zero:'از فردای تاریخ تحویل',defaultHours:0});
  add(c,c+'_inactive','مرحله بدون پیشرفت','مدت گذشته از آخرین فعالیت مؤثر مرحله',{project:true,stage:true,defaultHours:72});
  add(c,c+'_no_owner','مرحله بدون مسئول',null,{project:true,stage:true});
 }
@@ -31,7 +38,7 @@ add('track','track_no_next','پرونده بدون اقدام بعدی',null,{tr
 add('track','track_complaint','نارضایتی رسیدگی‌نشده','مدت گذشته از آخرین اقدام مؤثر یا ثبت نارضایتی',{track:true,defaultHours:24});
 add('schedule','schedule_due','نوبت نزدیک','مدت مانده به شروع نوبت',{positive:true,defaultHours:24});
 add('schedule','schedule_no_project','نوبت انجام‌شده بدون پروژه','مدت گذشته از پایان واقعی جلسه',{defaultHours:24});
-add('schedule','schedule_no_deposit','بیعانه الزامی پرداخت‌نشده','مدت گذشته از مهلت پرداخت بیعانه',{defaultHours:0});
+add('schedule','schedule_no_deposit','بیعانه الزامی پرداخت‌نشده','مدت گذشته از ثبت نوبت',{defaultHours:24});
 add('schedule','site_request_unreviewed','درخواست وب‌سایت بررسی‌نشده','مدت گذشته از ثبت درخواست',{defaultHours:2});
 add('personnel','personnel_required_assignment_missing','مسئولیت الزامی بدون مسئول','مدت گذشته از موعد تعیین مسئول',{project:true,defaultHours:0});
 add('personnel','personnel_completed_unconfirmed','فعالیت انجام‌شده بدون تأیید مسئول','مدت گذشته از ثبت انجام فعالیت',{project:true,defaultHours:0});

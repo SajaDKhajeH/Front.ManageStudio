@@ -90,11 +90,15 @@
 
     // This page was built for someone else: saving its form now would save it under the new name or role.
     function showOtherAccount() {
+        askReload('با حساب یا نقش دیگری وارد شدید');
+    }
+
+    function askReload(heading) {
         if (!dialog) dialog = createDialog();
         if (dialog.dataset.other) return;
         dialog.dataset.other = '1';
         if (banner) banner.hidden = true;
-        var title = el('h2', 'acu-title', 'با حساب یا نقش دیگری وارد شدید');
+        var title = el('h2', 'acu-title', heading);
         title.id = 'acu-reauth-title';
         var reload = el('button', 'acu-btn acu-primary', 'بارگذاری دوبارهٔ صفحه');
         reload.type = 'button';
@@ -173,6 +177,20 @@
         }
         closeSignIn();
         if (w.toastr) w.toastr.success('دوباره وارد شدید؛ می‌توانید ادامه دهید.');
+        w.ajaxGet('/Setting/MoneyUnit', function (unit) { checkUnit(unit && unit.version); }, function () { /* the cache ends in minutes */ });
+    }
+
+    // The studio's money unit changed while this page was open: the amounts and the unit on it are of before.
+    function checkUnit(version) {
+        if (version && typeof AppConfig !== 'undefined' && AppConfig.unitVersion && version !== AppConfig.unitVersion) {
+            w.removeLocalStorage('setting');
+            askReload('واحد پول آتلیه تغییر کرده است');
+        }
+    }
+
+    // Another tab signed in again and read the settings (AppConfig in the master).
+    function watchUnit(value) {
+        try { checkUnit(JSON.parse(JSON.parse(value).data).unitVersion); } catch (e) { /* removed, or not readable */ }
     }
 
     /** The master calls this instead of leaving the page on a 401. True when it is handled here. */
@@ -284,7 +302,7 @@
         addRoleSwitch();
         setInterval(tick, 30000);
         setInterval(checkSignedIn, 1000);
-        w.addEventListener('storage', function (e) { if (e.key === 'login') watchAccount(); });
+        w.addEventListener('storage', function (e) { if (e.key === 'login') watchAccount(); else if (e.key === 'setting') watchUnit(e.newValue); });
         d.addEventListener('visibilitychange', function () {
             if (d.hidden) return;
             watchAccount();

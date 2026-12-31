@@ -9,11 +9,11 @@ public class Constants
             return ConfigurationSettings.AppSettings["ApiBaseUrl"];
         }
     }
-    public static string Version = "2026.12.30.5";
+    public static string Version = "2026.12.31.2";
 
     /// <summary>
     /// Alert Center deployment switch (web.config appSettings "AlertCenterMode"): "live", "demo" or "disabled".
-    /// Unset or unknown = empty, so assets/js/alerts/alert-config.js keeps its safe default (demo on loopback, otherwise disabled).
+    /// Unset or unknown = empty, so assets/js/alerts/alert-config.js makes it live; whether a studio uses it is the studio's own switch.
     /// </summary>
     public static string AlertCenterMode
     {
