@@ -21,7 +21,7 @@ function fill(plan){
   const from=name(plan.fromToman),to=name(plan.toToman),items=plan.items||[];
   $('moneyRows').replaceChildren(...items.map(x=>row(x,plan)));
   $('moneyList').hidden=!items.length;
-  C.text('moneyIntro',`این موارد قبلاً به ${from} ثبت شده‌اند و با تبدیل، ${to} می‌شوند؛ یعنی هر مبلغ ${plan.toToman?'بر ۱۰ تقسیم':'در ۱۰ ضرب'} می‌شود (${plan.toToman?'۱۰٬۰۰۰ ریال ← ۱٬۰۰۰ تومان':'۱٬۰۰۰ تومان ← ۱۰٬۰۰۰ ریال'}).`);
+  C.text('moneyIntro',plan.refusal?`این موارد به ${from} یا بعد از تغییر واحد ثبت شده‌اند و دست نمی‌خورند:`:`این موارد قبلاً به ${from} ثبت شده‌اند و با تبدیل، ${to} می‌شوند؛ یعنی هر مبلغ ${plan.toToman?'بر ۱۰ تقسیم':'در ۱۰ ضرب'} می‌شود (${plan.toToman?'۱۰٬۰۰۰ ریال ← ۱٬۰۰۰ تومان':'۱٬۰۰۰ تومان ← ۱۰٬۰۰۰ ریال'}).`);
   const runnable=!plan.refusal&&(items.length>0||plan.unitChangesToo);
   $('moneyNotes').hidden=!runnable;$('moneyRun').hidden=!runnable;$('moneyRun').disabled=false;
   C.text('moneyUnitNote',plan.unitChangesToo?`واحد پول آتلیه هم همین حالا از ${from} به ${to} تغییر می‌کند.`:`واحد پول آتلیه از قبل ${to} است و عوض نمی‌شود.`);
