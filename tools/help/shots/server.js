@@ -79,6 +79,7 @@ function route(method, pathname, q, body) {
     case 'Holiday/GetAll': return [{ id: 1, date: '1405/10/11', description: 'تعطیلی رسمی' }];
     // ------------- settings / session -------------
     case 'Setting/IsToman': return true;
+    case 'Setting/MoneyUnit': return { isToman: true, version: '0' };
     case 'Setting/Features': return [];
     case 'Setting/LoyaltyClubEnabled': return true;
     case 'Setting/SurveyEnabled': return true;

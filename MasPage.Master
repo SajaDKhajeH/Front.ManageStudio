@@ -6532,6 +6532,10 @@
         const AppConfig = {
             isToman: false,
             currency: 'ریال',
+            // Changes whenever the platform admin changes the money unit or converts the amounts: whatever this browser
+            // kept with amounts under another version (project drafts, an open page) is out of date.
+            // Null until the settings are read.
+            unitVersion: null,
             studioName: '',
             familyPriority: [],
 
@@ -6549,13 +6553,14 @@
 
                 if (!settingJson) {
                     // تبدیل Callback های قدیمی ajaxGet به Promise برای Clean Code بودن (Async/Await)
-                    const [isTomanRes, priorityRes] = await Promise.all([
-                        this._fetchAsync('/Setting/IsToman'),
+                    const [unitRes, priorityRes] = await Promise.all([
+                        this._fetchAsync('/Setting/MoneyUnit'),
                         this._fetchAsync('/Setting/CustomerFastRegisterPriority')
                     ]);
 
                     const configToSave = {
-                        isToman: isTomanRes ?? false,
+                        isToman: unitRes?.isToman ?? false,
+                        unitVersion: unitRes?.version || '0',
                         customerFastRegisterPriority: priorityRes || '[]'
                     };
 
@@ -6566,6 +6571,7 @@
                 // Parse و ست کردن State ها
                 const parsed = JSON.parse(settingJson);
                 this.isToman = parsed.isToman;
+                this.unitVersion = parsed.unitVersion || '0';
                 this.currency = this.isToman ? 'تومان' : 'ریال';
 
                 try {
