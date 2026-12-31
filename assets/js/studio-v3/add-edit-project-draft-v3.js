@@ -28,13 +28,16 @@
         } catch (e) { return null; }
     }
 
+    // The draft holds typed amounts: it is of no use once the studio's money unit changed.
+    function unitVersion() { return typeof AppConfig === 'undefined' ? null : AppConfig.unitVersion; }
+
     function remove() {
         try { localStorage.removeItem(key); } catch (e) { /* storage unavailable */ }
     }
     function read() {
         try {
             var draft = JSON.parse(localStorage.getItem(key));
-            if (draft && draft.data && Date.now() - draft.savedAt < MAX_AGE_MS) return draft;
+            if (draft && draft.data && Date.now() - draft.savedAt < MAX_AGE_MS && (!unitVersion() || (draft.unitVersion || '0') === unitVersion())) return draft;
         } catch (e) { /* unreadable draft */ }
         remove();
         return null;
@@ -46,7 +49,7 @@
         var now = snapshot();
         if (now === null) return false;
         if (!restored && now === baseline) { remove(); return false; }
-        try { localStorage.setItem(key, JSON.stringify({ savedAt: Date.now(), data: JSON.parse(now) })); }
+        try { localStorage.setItem(key, JSON.stringify({ savedAt: Date.now(), unitVersion: unitVersion(), data: JSON.parse(now) })); }
         catch (e) { /* storage full or unavailable: the leave warning still applies */ }
         return true;
     }
@@ -78,7 +81,10 @@
     document.addEventListener('project-form:ready', function () {
         key = draftKey();
         // Short pause: a new time card fills its location and hall just after rendering.
-        setTimeout(function () {
+        var tries = 0;
+        setTimeout(function start() {
+            // The settings of the page may still be on their way (a few seconds at most).
+            if (!unitVersion() && ++tries < 20) { setTimeout(start, 250); return; }
             var draft = offered ? null : read();
             offered = true;
             leaving = false;

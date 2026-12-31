@@ -598,6 +598,8 @@
         }
 
         if (saveJwt) {
+            // Settings of before this sign-in (the money unit among them) are read again.
+            removeLocalStorage('setting');
             if (role === 'SystemAdmin') {
                 saveLocalStorage('login-admin', JSON.stringify({
                     token: jwtToken,
@@ -722,6 +724,7 @@
                     return;
                 }
                 const s = res.data;
+                removeLocalStorage('setting');
                 StudioAuth.save({
                     token: s.token,
                     role: s.role,
