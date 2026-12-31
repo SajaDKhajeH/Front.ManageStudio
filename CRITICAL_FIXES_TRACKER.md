@@ -317,3 +317,9 @@ Asked by the owner: the customer's name once at the top, below it only the times
 - Two rules wait for a choice (project type, "ready" step) and open their form instead of switching on. Designers and editors see «هشدارهای فعال» and «تاریخچه» of their own work.
 - **Deploy the backend first.** Tutorials changed: `alertcenter`, `alertsettings` (import them in `HelpAdmin.aspx` after deploy) and `Guide/AlertGuide.html`.
 - Checked in headless Chromium against the real API and worker as admin, secretary, designer and editor, 1440px and 390px, light and dark. Not checked: stage.
+
+## Money unit of a studio in the customer management (2026-12-31)
+- `Panels/Admin/NewTenant.aspx`, new and edit: «واحد پول سامانه» (toman or rial). A changed unit asks for confirmation, because stored amounts are not converted. Owner's decision: no such setting in the studio's own panel.
+- Staff pages keep the unit up to 5 minutes (`AppConfig`, `localStorage.setting`), so a change shows after that.
+- **Deploy the backend first** (`isToman` of `Tenant/GetById|Update|Create`). Tutorial changed: `newtenant`; import it in `HelpAdmin.aspx` after deploy.
+- Checked in headless Chromium with a stubbed API at 1440px and 390px: load, unchanged save, refused and accepted change, new studio. Not checked: stage.
