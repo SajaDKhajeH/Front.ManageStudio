@@ -156,6 +156,17 @@
   "fq-tab-categories",
   "fq-tab-items"
  ],
+ "flows": [
+  "fl-history",
+  "fl-if",
+  "fl-list",
+  "fl-new",
+  "fl-samples",
+  "fl-save",
+  "fl-then",
+  "fl-when",
+  "head-create"
+ ],
  "follow": [
   "fol-from",
   "fol-last",
