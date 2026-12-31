@@ -31,7 +31,7 @@
     <h2 id="raEditorTitle"></h2>
     <div id="raCustomFields">
      <div class="st-grid"><label class="st-wide"><span>عنوان نقش (همهٔ مشتری‌هایی که این نقش را دارند همین عنوان را می‌بینند)</span><input type="text" id="raTitle" maxlength="59" placeholder="مثلاً: چهره‌پرداز" autocomplete="off"/></label></div>
-     <label class="st-check ra-line"><input type="checkbox" id="raColumn"/> در تیم پروژه ستون داشته باشد (برای نرخ حقوق هم لازم است)</label>
+     <label class="st-check ra-line"><input type="checkbox" id="raColumn"/> در تیم پروژه ستون داشته باشد (برای نرخ حقوق هم لازم است؛ برای هر مشتری در «مشتریان» جدا قابل تغییر است)</label>
      <fieldset class="ra-box"><legend>چه مشتری‌هایی این نقش را داشته باشند؟</legend>
       <label class="st-check ra-line"><input type="radio" name="raScope" id="raScopeSome" value="some"/> مشتری‌های انتخابی</label>
       <label class="st-check ra-line"><input type="radio" name="raScope" id="raScopeAll" value="all"/> همهٔ مشتری‌ها، حتی مشتری‌های بعدی</label>

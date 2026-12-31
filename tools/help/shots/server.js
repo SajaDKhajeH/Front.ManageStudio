@@ -72,7 +72,7 @@ function route(method, pathname, q, body) {
     case 'User/GetAllVideographers': return list(byRole('تصویربردار'));
     case 'User/GetAllSecretaries': return list(byRole('منشی'));
     case 'User/GetUsers': return page(D.staff.filter(s => like(s.title, q.get('searchText'))).map(s => ({ id: s.id, roles: [{ id: s.roleId, roleId: s.roleId, userId: s.id, title: s.role }], firstName: s.first, lastName: s.last, fullName: s.title, mobile: s.mobile, userName: s.user, active: s.id !== 9, personnelId: 'P-' + s.id, canViewPersonnelProfile: true })), q);
-    case 'Role/GetAllRoles': return D.roles.map(r => ({ ...r, hasRole: true, available: true, isTeamColumn: !['Admin', 'Designer', 'Editor'].includes(r.name) }));
+    case 'Role/GetAllRoles': return D.roles.map(r => ({ ...r, hasRole: true, available: true, isTeamColumn: true }));
     case 'User/GetByRole': { const r = D.roles.find(x => x.name === q.get('role')); return list(D.staff.filter(s => r && (s.roleId === r.id || (s.roleId === 4 && r.id > 8)))); }
     case 'Tag/GetAll': case 'Tag/GetAllForFamily': case 'Tag/GetAllForProject': return D.tags;
     case 'Holiday/Official': return [{ date: '1405/09/30', title: 'مناسبت نمونه' }, { date: '1405/10/02', title: 'ولادت امام علی (ع)' }, { date: '1405/10/16', title: 'مبعث پیامبر (ص)' }];

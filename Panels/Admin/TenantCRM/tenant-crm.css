@@ -50,3 +50,5 @@ body.crm-body :is(.crm-input,.crm-select,.crm-textarea){font-size:13px}
 .crm-switch-row input:focus-visible{outline:2px solid var(--st-primary);outline-offset:2px}
 .crm-switch-row input:disabled{opacity:.5}
 .crm-switch-note{font-size:12px;line-height:1.9;margin:12px 0 0}
+.crm-switch-title{font-size:14px;margin:18px 0 10px}
+.crm-switch-title+.crm-switch-note{margin:-4px 0 10px}

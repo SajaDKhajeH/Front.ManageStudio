@@ -324,7 +324,7 @@ function renderProjectTime(timeData, expanded = true) {
                                         ${escapeHtml(getRoleTitle(role))}
                                     </div>
                                     <div class="team-members-container team-members-${cid}" id="team${role}_${cid}"></div>
-                                    ${KeptRoleInfo.some(x => x.key === role) ? '<small class="badge-inactive">این نقش فعال نیست؛ افزودن فرد جدید ممکن نیست.</small>' : `<select class="form-select form-select-sm team-member-select" 
+                                    ${KeptRoleInfo.some(x => x.key === role) ? '<small class="badge-inactive">این نقش در تیم اجرایی مجموعه شما نیست؛ افزودن فرد جدید ممکن نیست.</small>' : `<select class="form-select form-select-sm team-member-select" 
                                             data-role="${role}" 
                                             data-time-id="${cid}"
                                             disabled>
@@ -1813,7 +1813,9 @@ function addTeamMember(id, cid, role, memberId, fee = 0, storedTitle = '', noPay
     badge.setAttribute('data-member-id', memberId);
     badge.setAttribute('data-id', id);
     badge.setAttribute('data-role', role);
-    if (!selectable) badge.classList.add('is-inactive');
+    // In a column that is only kept for its rows, the column itself says so.
+    const inactive = !selectable && !KeptRoleInfo.some(x => x.key === role);
+    if (inactive) badge.classList.add('is-inactive');
     badge.innerHTML = `
         <div class="badge-top">
             <span class="badge-name" title="${escapeAttr(member.title)}">${escapeHtml(member.title)}</span>
@@ -1823,7 +1825,7 @@ function addTeamMember(id, cid, role, memberId, fee = 0, storedTitle = '', noPay
                 <i class="fas fa-times"></i>
             </button>
         </div>
-        ${selectable ? '' : '<small class="badge-inactive">غیرفعال در این نقش</small>'}
+        ${inactive ? '<small class="badge-inactive">غیرفعال در این نقش</small>' : ''}
         ${canSeeFees() ? `<div class="badge-fee">
             <input type="number"
                    class="fee-input"
@@ -2280,9 +2282,9 @@ async function loadInitialDataAsync() {
     await ajaxGet('/BasicData/ProjectEquipments', function (equipments) { cacheEquipments = equipments || []; });
     await ajaxGet('/BasicData/ClipTypes', function (clipTypes) { cacheClipTypes = clipTypes || []; });
 
-    // The team columns are the roles the API marks as such: the public ones and those activated for this studio.
+    // The team columns are the roles the API marks as such: those the studio has, less the ones the platform admin hid for it.
     await ajaxGet('/Role/GetAllRoles', function (roles) {
-        TeamRoleInfo = (roles || []).filter(role => role.isTeamColumn).map(role => ({
+        TeamRoleInfo = teamRolesInDefaultOrder(roles).map(role => ({
             roleId: role.id,
             key: role.name,
             title: role.title,
@@ -2309,7 +2311,7 @@ async function loadInitialDataAsync() {
             cacheUsersByRole[col.key] = users || [];
         });
     }
-    // Editors and designers are not team columns, but their people still fill the video, photo and album selects.
+    // Editors and designers also fill the video, photo and album selects, whether or not they are team columns here.
     for (const [role, endpoint] of [['Editor', '/User/GetAllEditors'], ['Designer', '/User/GetAllDesigners']]) {
         await ajaxGet(endpoint, function (users) {
             cacheUsersByRole[role] = users || [];
@@ -2327,7 +2329,7 @@ async function loadInitialDataAsync() {
     }
 }
 let TeamRoleInfo = [];
-// Roles that are switched off for the studio but still have rows on a loaded time: shown there, without a picker.
+// Roles that are not in the team of the studio any more but still have rows on a loaded time: shown there, without a picker.
 const KeptRoleInfo = [];
 
 function findTeamRole(key) {
