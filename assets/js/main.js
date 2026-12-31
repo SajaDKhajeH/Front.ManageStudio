@@ -163,3 +163,11 @@ function tagWithGroup(title, groupTitle) {
     title = String(title == null ? '' : title);
     return groupTitle ? groupTitle + ': ' + title : title;
 }
+
+/* The columns of the project team out of /Role/GetAllRoles, in the order used until the studio chooses its own (Settings.aspx):
+   the people who shoot first, then the designer, the editor and the manager. */
+function teamRolesInDefaultOrder(roles) {
+    const last = ['Designer', 'Editor', 'PhotographerInHospital', 'Admin'];
+    return (roles || []).filter(role => role.isTeamColumn === true)
+        .sort((a, b) => last.indexOf(a.name) - last.indexOf(b.name) || a.id - b.id);
+}

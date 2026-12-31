@@ -299,7 +299,7 @@
         try {
             var items = await ajaxGet('/Role/GetAllRoles');
             if (!validLookupList(items)) throw new Error('Invalid role list');
-            teamRoles = items.filter(function (item) { return item.isTeamColumn === true; }); roleLookupReady = true;
+            teamRoles = teamRolesInDefaultOrder(items); roleLookupReady = true;
         } catch (_) { roleLookupError = true; }
         // Do not refill other controls while asynchronous lookups are running.
         roleEditable = loaded && supportsRoles(savedState) && roleLookupReady && teamRoles.length > 0;
