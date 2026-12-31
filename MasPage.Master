@@ -6865,6 +6865,7 @@
                 if (['personnel','personnelperformance','staffpay','staffpayrates'].includes(page)) return 'personnel';
                 if (page === 'personnelprofile' || page === 'help' || page === 'gettingstarted') return 'overview';
                 if (page === 'customerbalances') return 'finance';
+                if (page === 'flows') return 'administration';
                 if (page.indexOf('survey') === 0) return 'survey';
                 if (page.indexOf('loyalty') === 0) return 'loyalty';
                 if (hasAny(page, ['managementreports', 'reports', 'report', 'analytics', 'insight', 'statistics']) || hasAny(title, ['گزارش', 'تحلیل', 'آمار'])) return 'reports';

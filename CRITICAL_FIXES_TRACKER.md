@@ -324,3 +324,10 @@ Asked by the owner: the customer's name once at the top, below it only the times
 - Browser: the API signs the staff out on both actions. `Login.aspx` drops `localStorage.setting`; `AppConfig` reads `/Setting/MoneyUnit` and keeps `unitVersion`; a project draft of another version is discarded; a tab left open asks to be reloaded (`account-ui-v3.js`).
 - **Deploy the backend first**: without `/Setting/MoneyUnit` the staff pages do not get their settings. Tutorial changed: `newtenant`; import it in `HelpAdmin.aspx` after deploy.
 - Checked in headless Chromium with a stubbed API: the window at 1440px and 390px (list, refusal, done), and on the real master page + `AddEditProject.aspx` the kept, then discarded draft, the reload notice of an open tab and the cleared setting at sign-in. Not checked: stage.
+
+## Flows: what happens by itself (2026-12-31)
+- New page `Flows.aspx` («روندها», `studio-v3/flows-v1.js`, `flows-v1.css`), menu group «مدیریت سامانه»; the entry comes from `/Permission/GetMenus` (page 50). Tabs: the studio's flows with ready samples, and the history of every run with the reason of what could not be done.
+- The step SMS moved there: `step-sms-v1.js/css` are deleted and the envelope button of a step in `BasicData.aspx` opens `Flows.aspx?step=<id>` (its flow, or a new one filled in). CI leaves the two old files on the server; they are not loaded any more.
+- **Deploy the backend first, this right after it**: the old window calls endpoints that are gone.
+- Tutorials: new `flows` with pictures; changed `basicdata`, `alertcenter`, `queuesms`, `manageproject`. Import `assets/help/_seed-import.json` in `HelpAdmin.aspx` after deploy.
+- Checked in headless Chromium against the real API and worker, 1440px and 390px, light and dark. `aspnet_compiler` runs in CI only. Not checked: stage, a real SMS.

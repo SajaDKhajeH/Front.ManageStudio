@@ -1,0 +1,78 @@
+/* Flows.aspx: only what studio-ui.css does not have. Colours and sizes come from the --st-* tokens. */
+html[data-theme] #kt_post .st-flow-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: var(--st-gap); }
+html[data-theme] #kt_post #flowsApp [hidden] { display: none; }
+
+/* one flow in one sentence: وقتی … / اگر … / آن‌وقت … */
+html[data-theme] #kt_post .st-flow-sentence { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 10px; margin: 4px 0 0; font-size: 13px; line-height: 2; }
+html[data-theme] #kt_post .st-flow-sentence dt { margin: 0; color: var(--st-primary); font-weight: 700; }
+html[data-theme] #kt_post .st-flow-sentence dd { margin: 0; color: var(--st-ink-2); overflow-wrap: anywhere; }
+html[data-theme] #kt_post .st-flow-row { align-items: flex-start; }
+html[data-theme] #kt_post .st-flow-row.is-off :is(.st-tile, .st-flow-sentence) { opacity: .65; }
+html[data-theme] #kt_post .st-flow-row .st-step-actions { flex-wrap: wrap; max-width: 340px; }
+html[data-theme] #kt_post .st-flow-row .st-switch-field { min-height: 34px; }
+
+.st-flow-note { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; margin: 10px 0; padding: 10px 12px; border-radius: var(--st-radius-sm); background: var(--st-info-soft); color: var(--st-info); font-size: 12px; line-height: 1.9; }
+.st-flow-note > .st-i { flex: none; width: 16px; height: 16px; margin-top: 3px; }
+.st-flow-note > span:not(.st-i) { flex: 1 1 200px; min-width: 0; }
+.st-flow-note.is-warning { background: var(--st-warning-soft); color: var(--st-warning); }
+.st-flow-note.is-danger { background: var(--st-danger-soft); color: var(--st-danger); }
+
+/* the editor */
+.st-flow-stack { display: grid; gap: 12px; }
+html[data-theme] #kt_post .st-flow-number { font-weight: 800; }
+.st-flow-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 10px; }
+html[data-theme] #kt_post .st-flow-option { display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 13px; border: 1px solid var(--st-border); border-radius: var(--st-radius-md); background: var(--st-surface-soft); cursor: pointer; }
+html[data-theme] #kt_post .st-flow-option:has(:checked) { border-color: var(--st-primary); background: var(--st-primary-soft); }
+html[data-theme] #kt_post :is(.st-flow-option, .st-flow-check):focus-within { box-shadow: 0 0 0 3px var(--st-ring); }
+html[data-theme] #kt_post :is(.st-flow-option, .st-flow-check) > input { flex: none; width: 18px; height: 18px; margin: 4px 0 0; accent-color: var(--st-primary-fill); }
+html[data-theme] #kt_post :is(.st-flow-option, .st-flow-check) > .st-i { flex: none; width: 18px; height: 18px; margin-top: 4px; color: var(--st-primary); }
+html[data-theme] #kt_post :is(.st-flow-option, .st-flow-check) b { display: block; color: var(--st-ink); font-size: 14px; font-weight: 700; line-height: 1.8; }
+html[data-theme] #kt_post :is(.st-flow-option, .st-flow-check) small, html[data-theme] #kt_post .st-flow-hint { display: block; color: var(--st-muted); font-size: 12px; font-weight: 400; line-height: 1.9; }
+.st-flow-options + .st-filter-grid { margin-top: 14px; }
+
+html[data-theme] #kt_post .st-flow-choices { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+html[data-theme] #kt_post .st-flow-choices legend { float: none; width: 100%; margin: 0 0 6px; color: var(--st-ink-2); font-size: 12px; font-weight: 600; }
+html[data-theme] #kt_post .st-flow-chip { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; margin: 0; padding: 4px 12px; border: 1px solid var(--st-border); border-radius: var(--st-radius-sm); background: var(--st-surface); color: var(--st-ink-2); font-size: 13px; cursor: pointer; }
+html[data-theme] #kt_post .st-flow-chip:has(:checked) { border-color: var(--st-primary); background: var(--st-primary-soft); color: var(--st-primary); }
+html[data-theme] #kt_post .st-flow-chip:focus-within { box-shadow: 0 0 0 3px var(--st-ring); }
+html[data-theme] #kt_post .st-flow-chip input { width: 16px; height: 16px; margin: 0; accent-color: var(--st-primary-fill); }
+
+.st-flow-action { border: 1px solid var(--st-border); border-radius: var(--st-radius-md); background: var(--st-surface-soft); }
+.st-flow-action.is-on { border-color: var(--st-primary); }
+html[data-theme] #kt_post .st-flow-check { display: flex; align-items: flex-start; gap: 10px; margin: 0; cursor: pointer; border-radius: var(--st-radius-md); }
+html[data-theme] #kt_post .st-flow-action > .st-flow-check { padding: 13px; }
+html[data-theme] #kt_post .st-flow-action-body .st-flow-check b { font-size: 13px; font-weight: 600; }
+.st-flow-action-body { display: grid; gap: 14px; margin: 0 13px; padding: 14px 0; border-top: 1px solid var(--st-border-soft); }
+.st-flow-action-body .st-flow-note { margin: 0; }
+html[data-theme] #kt_post .st-flow-text textarea { height: auto; min-height: 88px; resize: vertical; }
+.st-flow-keys { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; color: var(--st-muted); font-size: 12px; }
+.st-flow-preview { margin-top: 10px; padding: 10px 12px; border: 1px dashed var(--st-border-strong); border-radius: var(--st-radius-sm); background: var(--st-surface); }
+.st-flow-preview small { color: var(--st-muted); font-size: 12px; }
+html[data-theme] #kt_post .st-flow-preview p { margin: 2px 0 0; color: var(--st-ink); font-size: 13px; line-height: 2; white-space: pre-line; overflow-wrap: anywhere; }
+html[data-theme] #kt_post .st-flow-more summary { min-height: 32px; color: var(--st-primary); font-size: 13px; font-weight: 600; cursor: pointer; }
+html[data-theme] #kt_post .st-flow-more .st-flow-choices { max-height: 260px; margin-top: 8px; overflow: auto; }
+
+html[data-theme] #kt_post .st-flow-end > h2 { margin: 0; color: var(--st-ink); font-size: 16px; font-weight: 750; }
+html[data-theme] #kt_post .st-flow-end .st-quick-error { margin-top: 12px; }
+.st-flow-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
+html[data-theme] #kt_post .st-flow-ask { margin: 0; color: var(--st-ink-2); font-size: 13px; line-height: 2; }
+
+/* history */
+.st-flow-runs { display: grid; gap: 10px; margin-top: 14px; }
+.st-flow-run { padding: 13px 14px; border: 1px solid var(--st-border); border-radius: var(--st-radius-md); background: var(--st-surface-soft); }
+.st-flow-run-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
+html[data-theme] #kt_post .st-flow-run h3 { margin: 0; color: var(--st-ink); font-size: 14px; font-weight: 750; }
+html[data-theme] #kt_post :is(.st-flow-about .st-link, .st-flow-runs-link) { padding-inline: 0; }
+html[data-theme] #kt_post .st-flow-run p { margin: 2px 0 0; color: var(--st-ink-2); font-size: 12px; line-height: 1.9; }
+.st-flow-run ul { display: grid; gap: 4px; margin: 8px 0; padding: 0; list-style: none; }
+.st-flow-run li { display: flex; align-items: flex-start; gap: 7px; color: var(--st-ink); font-size: 13px; line-height: 1.8; }
+.st-flow-run li > .st-i { flex: none; width: 15px; height: 15px; margin-top: 4px; color: var(--st-success); }
+.st-flow-run li.is-failed > .st-i { color: var(--st-danger); }
+.st-flow-run small { color: var(--st-muted); font-size: 12px; }
+
+@media (max-width: 767.98px) {
+  html[data-theme] #kt_post .st-flow-tabs > .st-btn { flex: 1 1 0; }
+  html[data-theme] #kt_post .st-flow-row .st-step-actions { max-width: none; }
+  html[data-theme] #kt_post .st-flow-row .st-switch-field { flex: 1 1 100%; }
+  .st-flow-foot > * { flex: 1 1 100%; }
+}

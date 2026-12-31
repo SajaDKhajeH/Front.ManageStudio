@@ -826,5 +826,35 @@
     ]
    }
   ]
+ },
+ "flows": {
+  "images": [
+   {
+    "file": "flows-1.jpg",
+    "kind": "overview",
+    "steps": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   {
+    "file": "flows-2.jpg",
+    "kind": "extra",
+    "id": "edit",
+    "caption": "ساخت روند: وقتی، اگر، آن‌وقت",
+    "section": "start",
+    "step": null
+   },
+   {
+    "file": "flows-3.jpg",
+    "kind": "extra",
+    "id": "history",
+    "caption": "نتیجهٔ هر اجرا در تاریخچه",
+    "section": "history",
+    "step": null
+   }
+  ]
  }
 }
