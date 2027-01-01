@@ -1412,6 +1412,15 @@
 
 
 
+.st2-root .st2-wh-scope {
+    font-size: 13px;
+    line-height: 1.9;
+    color: var(--gray-700);
+    margin: 0 0 16px;
+}
+
+
+
 .st2-root .time-inputs-row {
     display: grid;
     grid-template-columns: 1fr 1fr;
