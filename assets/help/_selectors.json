@@ -97,6 +97,7 @@
   "da-overdue",
   "da-search",
   "da-times",
+  "da-type",
   "dp-times",
   "ev-times",
   "head-create"
@@ -111,6 +112,7 @@
   "dp-overdue",
   "dp-search",
   "dp-times",
+  "dp-type",
   "ev-times",
   "head-create"
  ],
@@ -123,6 +125,7 @@
   "ev-overdue",
   "ev-search",
   "ev-times",
+  "ev-type",
   "head-create"
  ],
  "factorpaids": [

@@ -160,6 +160,9 @@
                         <button type="button" id="filterBtn" onclick="reloadPageAsync();" class="ev3-apply" data-help-target="ev-apply">✓ اعمال فیلتر</button>
                     </div>
                     <div class="ev3-field ev3-filter-optional">
+                        <label for="filter_ProjectType">نوع پروژه</label><select id="filter_ProjectType" class="form-select" data-help-target="ev-type"><option value="">همه انواع پروژه</option></select>
+                    </div>
+                    <div class="ev3-field ev3-filter-optional">
                         <label for="filter_Causer">ثبت‌کننده</label><select id="filter_Causer" class="form-select"><option value="">همه ثبت‌کنندگان</option></select>
                     </div>
                     <div class="ev3-field ev3-filter-optional ev3-editor-wrapper">
@@ -958,6 +961,7 @@
         async function fillAllFiltersAsync() {
             await Promise.allSettled([
                 fillInvoiceCreatorsCMBAsync('filter_Causer', false),
+                ProcessBoard.fillTypes(),
                 fillEditorsAsync()
             ]);
         }
@@ -1040,6 +1044,8 @@
             if (creatorId) {
                 query += `&creatorId=${creatorId}`;
             }
+
+            query += ProcessBoard.typeQuery();
 
             let onlyForce = $('#filter_ProjectForce').is(':checked');
             if (onlyForce) {

@@ -33,7 +33,7 @@ module.exports = {
   route(a, q, b) {
     const projectId = +(q.get('projectId') || b.projectId);
     switch (a) {
-      case 'OpenCorrections': return ok(rows.flatMap(x => openWorks(x).map(work => ({ projectId: x.project.id, code: x.project.code, family: x.project.family, work, from: x.from, to: x.to, reason: x.reason, on: x.on, by: x.by, workers: PEOPLE[work] }))));
+      case 'OpenCorrections': return ok(rows.flatMap(x => openWorks(x).map(work => ({ projectId: x.project.id, code: x.project.code, family: x.project.family, familyId: x.project.familyId, work, from: x.from, to: x.to, reason: x.reason, on: x.on, by: x.by, workers: PEOPLE[work] }))));
       case 'History': return ok(rows.filter(x => x.project.id === projectId).reverse().map(dto));
       case 'Mark': return ok(mark(projectId, +q.get('work')));
       case 'Corrected': rows.filter(x => x.project.id === projectId).forEach(x => x.works.forEach(w => { if (w.work === b.work && !w.doneOn) { w.doneOn = D.TODAY + '، ۱۴:۰۵'; w.doneBy = PEOPLE[w.work]; x.open = false; } })); return { success: true, isFailure: false, message: null };

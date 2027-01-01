@@ -140,6 +140,8 @@
     const unit = function () { return state.options.currency; };
     const box = function (cls) { return add.apply(null, [el('div', cls)].concat([].slice.call(arguments, 1))); };
     const grid = function (cls, items) { return box.apply(null, ['st-rep-grid ' + cls].concat(items)); };
+    /* a customer's name; a link to their file for the manager and the secretary */
+    function customer(id, name) { return window.MahyaCustomerProfileLink.node(id, name); }
     function card(o, body) {
         const node = el('section', 'st-card' + (o.cls ? ' ' + o.cls : '')), head = el('div', 'st-card-head'), text = el('div');
         if (o.icon) {
@@ -148,7 +150,7 @@
             tile.append(P.icon(o.icon));
             head.append(tile);
         }
-        add(text, el('h2', '', o.title), o.note ? el('p', '', o.note) : null);
+        add(text, add(el('h2'), o.title), o.note ? el('p', '', o.note) : null);
         add(head, text, o.side);
         if (o.help) node.dataset.helpTarget = o.help;
         node.append(head);
@@ -215,7 +217,7 @@
     }
     function listLink(text, list, key, title) { return P.button('st-link st-rep-inline', text, 'list', { list: list, key: key || '', title: title }); }
     function tabLink(text, tab) { return P.button('st-link', text, 'go', { tab: tab }); }
-    const two = function (main, sub) { return add(el('span', 'st-rep-two'), el('b', '', main || '—'), sub ? el('small', '', sub) : null); };
+    const two = function (main, sub) { return add(el('span', 'st-rep-two'), add(el('b'), main || '—'), sub ? el('small', '', sub) : null); };
     const signed = function (v) { return add(el('b', 'st-rep-money ' + (v < 0 ? 'is-danger' : 'is-success')), (v < 0 ? 'زیان ' : '') + number(Math.abs(v))); };
     const locationNote = function (text) { return byId('rpLocation').value ? el('p', 'st-rep-hint', text) : null; };
 
@@ -266,7 +268,7 @@
                 ]),
                 grid('is-halves', [
                     card({ title: 'بدهکاران', note: 'بدهی امروز مشتری‌ها، نه فقط این بازه', icon: 'users', help: 'mr-debtors', side: d.debtorCount > d.debtors.length ? listLink('همهٔ ' + number(d.debtorCount) + ' نفر', LIST.DEBTORS, '', 'بدهکاران') : null },
-                        [d.debtors.length ? table([['مشتری'], ['آخرین فاکتور'], ['بدهی (' + u + ')']], d.debtors.map(function (x) { return [two(x.name), dayText(x.date) || '—', number(x.amount)]; }),
+                        [d.debtors.length ? table([['مشتری'], ['آخرین فاکتور'], ['بدهی (' + u + ')']], d.debtors.map(function (x) { return [two(customer(x.familyId, x.name)), dayText(x.date) || '—', number(x.amount)]; }),
                             { foot: ['جمع همه', '', number(d.debtSum)] }) : el('p', 'st-empty', 'هیچ مشتری بدهکار نیست.')]),
                     card({ title: 'چک‌ها', note: 'روی هر ردیف بزنید تا فهرستش باز شود', icon: 'card' },
                         [table([['وضعیت چک'], ['تعداد'], ['مبلغ (' + u + ')']], d.cheques.map(function (x) {
@@ -440,7 +442,7 @@
             d.lines.forEach(function (x) { list.append(line(x)); });
             const missing = d.missing.length ? add(el('div', 'st-rep-missing'), el('b', '', 'این سود کامل نیست.'), (function () { const ul = el('ul'); d.missing.forEach(function (t) { ul.append(el('li', '', t)); }); return ul; })()) : null;
             const total = add(el('p', 'st-rep-total ' + (d.profit < 0 ? 'is-danger' : 'is-success')), el('b', '', d.profit < 0 ? 'زیان پروژه' : 'سود پروژه'), el('b', '', number(Math.abs(d.profit)) + ' ' + d.currency));
-            host.replaceChildren(card({ title: d.customer, note: 'سود چطور حساب شد', help: 'mr-detail' }, [list, missing, total, P.link('st-btn is-small', 'باز کردن پروژه', 'AddEditProject.aspx?id=' + encodeURIComponent(d.id))]));
+            host.replaceChildren(card({ title: customer(d.familyId, d.customer), note: 'سود چطور حساب شد', help: 'mr-detail' }, [list, missing, total, P.link('st-btn is-small', 'باز کردن پروژه', 'AddEditProject.aspx?id=' + encodeURIComponent(d.id))]));
             reveal();
         }, function (text) {
             if (seq === state.detailSeq && host.isConnected) host.replaceChildren(card({ title: p.customer }, [box('st-empty', el('p', '', text), P.button('st-btn', 'تلاش دوباره', 'project', { id: p.id }))]));
@@ -451,7 +453,7 @@
     function returnsCard(d) {
         const sum = function (key) { return d.returns.reduce(function (s, x) { return s + x[key]; }, 0); };
         const recent = el('ul', 'st-rep-lines');
-        d.recentReturns.forEach(function (x) { recent.append(add(el('li'), add(el('span', 'st-rep-two'), add(el('b'), x.name + ' ', chip(x.flag ? 'اصلاحیه' : 'برگشت', x.flag ? 'warning' : 'neutral')), el('small', '', join([fa(x.detail), x.person, dayText(x.date)]))))); });
+        d.recentReturns.forEach(function (x) { recent.append(add(el('li'), add(el('span', 'st-rep-two'), add(el('b'), customer(x.familyId, x.name), ' ', chip(x.flag ? 'اصلاحیه' : 'برگشت', x.flag ? 'warning' : 'neutral')), el('small', '', join([fa(x.detail), x.person, dayText(x.date)]))))); });
         const total = sum('returns');
         return card({ title: 'برگشت‌ها و اصلاحیه‌ها', note: 'از ' + dayText(d.returnsSince) + ' ثبت می‌شود', icon: 'refresh', help: 'mr-returns', side: total > d.recentReturns.length ? listLink('همهٔ ' + number(total) + ' مورد', LIST.RETURNS, '', 'برگشت‌ها و اصلاحیه‌ها') : null }, [
             table([['کار'], ['برگشت'], ['از آن‌ها اصلاحیه']], d.returns.map(function (x) { return [x.returns ? listLink(x.label, LIST.RETURNS, x.key, 'برگشت‌های ' + x.label) : x.label, number(x.returns), number(x.corrections)]; }), { foot: ['جمع', number(total), number(sum('corrections'))] }),
@@ -462,7 +464,7 @@
         return card({ title: 'کارهای عقب‌افتاده', note: d.overdueCount ? number(d.overdueCount) + ' کار تا امروز از تاریخ تحویل گذشته' : '', icon: 'clock', help: 'mr-overdue', side: d.overdueCount > d.overdue.length ? listLink('دیدن همه', LIST.OVERDUE, '', 'کارهای عقب‌افتاده') : null }, [
             d.overdue.length ? table([['کار'], ['مسئول'], ['تأخیر']], d.overdue.map(function (x) {
                 const late = today - serial(x.date);
-                return [two(x.name, fa(x.detail)), x.person || '—', chip(number(late) + ' روز', late > 7 ? 'danger' : 'warning')];
+                return [two(customer(x.familyId, x.name), fa(x.detail)), x.person || '—', chip(number(late) + ' روز', late > 7 ? 'danger' : 'warning')];
             })) : el('p', 'st-empty', 'کار عقب‌افتاده‌ای نیست.')]);
     }
 
@@ -505,7 +507,7 @@
                 if (x.projectId) right.lastChild.setAttribute('aria-label', 'باز کردن پروژهٔ ' + (x.name || ''));
                 const flag = x.flag && (list.id === LIST.RETURNS || list.id === LIST.PERSON_RETURNS) ? chip('اصلاحیه', 'warning') : null;
                 const day = x.date ? (DAY[list.id] ? DAY[list.id] + ' ' : '') + fa(x.date) : '', who = x.person ? (BY[list.id] ? BY[list.id] + ': ' : '') + x.person : '';
-                rows.append(add(el('li'), add(el('span', 'st-rep-two'), add(el('b'), x.name || '—', flag ? ' ' : '', flag || ''), el('small', '', fa(x.detail || '')), el('small', '', join([day, who]))), right));
+                rows.append(add(el('li'), add(el('span', 'st-rep-two'), add(el('b'), x.familyId ? customer(x.familyId, x.name || '—') : x.name || '—', flag ? ' ' : '', flag || ''), el('small', '', fa(x.detail || '')), el('small', '', join([day, who]))), right));
             });
             const pages = Math.max(1, Math.ceil(d.total / LIST_SIZE));
             list.body.replaceChildren(d.items.length ? rows : el('p', 'st-empty', list.search ? 'چیزی با این جستجو پیدا نشد.' : 'در این بازه موردی نیست.'));
