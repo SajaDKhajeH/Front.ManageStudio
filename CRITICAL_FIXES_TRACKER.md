@@ -337,3 +337,8 @@ Asked by the owner: the customer's name once at the top, below it only the times
 - `hall-calendar.js`: a late answer of the previous hall or month no longer lands in the open calendar (it could be saved there); saving is off until the month has been read, so a failed read cannot be overwritten by the default plan; the staff picker of the monthly pattern is bound once, not at every opening (every second opening it did nothing).
 - `Dashboard.aspx`, «تنظیم ساعات کاری»: says that these hours are for every hall without a shift on that day, with a link to the calendar of a hall.
 - **Verified:** the real modal markup with a fake API in Chromium, before and after; the dashboard window at 1440px light and 390px dark. Not verified: `aspnet_compiler` (Linux), stage.
+
+## «کار پرسنل» in the manager's desk (2027-01-01)
+- `PersonnelProfile.aspx`: new tab for the Admin over `GET /StaffDay/Get` (see the backend tracker); day, role and «only edits» filters, before/after values, who did not sign in.
+- `account-center-v3.js`: the tabs are a list now (`#team`, `#security`), and work when the account screens are off or in the demo. Left/right arrow keys follow the right-to-left order.
+- **Verified:** Chromium with sample data at 1440px and 390px, light and dark, as Admin and Secretary, account screens on and off. Not verified: `aspnet_compiler` (Linux), stage.
