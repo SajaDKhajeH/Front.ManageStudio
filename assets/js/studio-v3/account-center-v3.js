@@ -221,26 +221,44 @@
     });
 
     // ---------- tabs ----------
+    // «پرونده من», «کار پرسنل» (the Admin only; staff-day-v1.js) and «امنیت حساب» (only while the account screens are on).
 
+    var team = d.getElementById('staffDayPanel');
     var buttons = Array.prototype.slice.call(tabs.querySelectorAll('[role="tab"]'));
+    var securityTab = d.getElementById('tab-security');
+    var teamTab = d.getElementById('tab-team');
+    var accountOn = false;
+    var current = buttons[0];
+    // «#security» has to wait until the account screens are known to be on.
+    var wanted = location.hash;
+
+    function shown() { return buttons.filter(function (b) { return !b.hidden; }); }
+    function byHash() {
+        return location.hash === '#security' && !securityTab.hidden ? securityTab
+            : location.hash === '#team' && !teamTab.hidden ? teamTab : buttons[0];
+    }
 
     function select(button, focus) {
-        var security = button.id === 'tab-security';
+        var name = button.id.slice(4);
+        current = button;
         buttons.forEach(function (other) {
             var on = other === button;
             other.setAttribute('aria-selected', String(on));
             other.tabIndex = on ? 0 : -1;
         });
-        profile.hidden = security;
-        panel.hidden = !security;
-        history.replaceState(null, '', location.pathname + location.search + (security ? '#security' : ''));
+        profile.hidden = name !== 'profile';
+        team.hidden = name !== 'team';
+        // With the account screens off this panel is only the two-factor card under the profile.
+        panel.hidden = accountOn ? name !== 'security' : name !== 'profile';
+        history.replaceState(null, '', location.pathname + location.search + (name === 'profile' ? '' : '#' + name));
         if (focus) button.focus();
-        if (security && !loaded) {
+        if (name === 'security' && !loaded) {
             loaded = true;
             buildPassword();
             loadDevices();
             loadSignIns();
         }
+        d.dispatchEvent(new CustomEvent('studio:profile-tab', { detail: name }));
     }
 
     tabs.addEventListener('click', function (e) {
@@ -248,23 +266,36 @@
         if (button) select(button, false);
     });
     tabs.addEventListener('keydown', function (e) {
-        var at = buttons.indexOf(e.target);
+        var list = shown(), at = list.indexOf(e.target);
         if (at < 0 || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
         e.preventDefault();
-        select(buttons[(at + 1) % buttons.length], true);
+        // Right to left: the next tab is on the left.
+        select(list[(at + (e.key === 'ArrowLeft' ? 1 : list.length - 1)) % list.length], true);
     });
 
     // The account menu links to #security; on this page that changes only the hash.
     w.addEventListener('hashchange', function () {
-        if (!tabs.hidden && location.hash === '#security') select(buttons[1], false);
+        if (!tabs.hidden && /^#(security|team)$/.test(location.hash)) select(byHash(), false);
     });
 
     // account-2fa-coach-v3.js waits for data-account before it scrolls to the two-factor card.
     w.addEventListener('studio:show-two-factor', function () {
-        if (tabs.hidden) return;
-        select(buttons[1], false);
+        if (!accountOn) return;
+        select(securityTab, false);
         show('accountSecurity');
     });
+
+    // Cosmetic: the API answers this tab to nobody else (owner's decision: not a secretary either).
+    function isAdmin() {
+        try { return (JSON.parse(w.getLocalStorage('login') || '{}') || {}).role === 'Admin'; } catch (e) { return false; }
+    }
+    if (team && isAdmin()) {
+        profile.setAttribute('role', 'tabpanel');
+        teamTab.hidden = false;
+        securityTab.hidden = true;
+        tabs.hidden = false;
+        select(byHash(), false);
+    }
 
     $.getJSON(baseUrl + '/Session/Options').done(function (options) {
         if (!options || !options.accountUi || options.demo) {
@@ -277,13 +308,14 @@
         passwordCard.hidden = false;
         signInsCard.hidden = false;
         devicesCard.hidden = !sessionsOn;
-        tabs.hidden = false;
+        tabs.hidden = securityTab.hidden = false;
+        accountOn = true;
         panel.classList.add('is-split');
         panel.querySelector('[data-acs-head]').hidden = false;
         menu.hidden = false;
         syncMenu();
         show('accountPassword');
-        select(buttons[location.hash === '#security' ? 1 : 0], false);
+        select(wanted === '#security' && current === buttons[0] ? securityTab : current, false);
         panel.dataset.account = 'on';
     }).fail(function () { panel.dataset.account = 'off'; });
 })(window, document, jQuery);

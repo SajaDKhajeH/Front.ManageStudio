@@ -1,0 +1,61 @@
+/* «کار پرسنل» in PersonnelProfile.aspx: only what studio-ui.css does not have. Colours and sizes come from the --st-* tokens. */
+html[data-theme] #kt_post #staffDayPanel [hidden] { display: none !important; }
+#staffDayPanel { max-width: 1550px; margin: 0 auto; padding: 0 8px; }
+#staffDayPanel[aria-busy=true] #sdBody { opacity: .6; transition: opacity .15s .2s; }
+.st-day-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
+html[data-theme] #kt_post .st-day-filters .form-control { width: 130px; text-align: center; }
+html[data-theme] #kt_post .st-day-filters select.form-control { width: 160px; text-align: start; }
+
+.st-day-totals { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin: 0 0 var(--st-gap); padding: 0; list-style: none; }
+html[data-theme] #kt_post .st-day-totals > .st-card:nth-child(n) { display: grid; gap: 2px; margin: 0; padding: 14px 16px; }
+.st-day-totals .st-i { color: var(--st-primary); }
+.st-day-totals strong { color: var(--st-ink); font-size: 22px; font-weight: 800; line-height: 1.6; }
+.st-day-totals .st-card > span:last-child { color: var(--st-muted); font-size: 12px; }
+
+.st-day-people { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: var(--st-gap); }
+html[data-theme] #kt_post .st-day-card.st-card:nth-child(n) { margin: 0; min-width: 0; }
+.st-day-head { display: flex; align-items: center; gap: 12px; }
+.st-day-avatar { display: grid; flex: none; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--st-primary-soft); color: var(--st-primary); font-weight: 700; }
+.st-day-name { flex: 1; min-width: 0; }
+html[data-theme] #kt_post .st-day-name h2 { margin: 0; font-size: 16px; overflow-wrap: anywhere; }
+.st-day-name h2 a { color: inherit; }
+.st-day-name p { margin: 0; color: var(--st-muted); font-size: 12px; }
+.st-day-at { display: grid; flex: none; color: var(--st-muted); font-size: 12px; line-height: 1.9; text-align: end; }
+.st-day-at b { color: var(--st-ink); font-size: 13px; }
+.st-day-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; }
+html[data-theme] #kt_post .st-day-chips .st-chip { gap: 5px; }
+.st-day-chips .st-i { width: 15px; height: 15px; }
+.st-day-none { margin: 14px 0 0; color: var(--st-muted); font-size: 13px; }
+
+.st-day-list { margin: 14px 0 0; padding: 0; list-style: none; }
+.st-day-list > li { display: flex; gap: 14px; padding: 9px 0; border-top: 1px solid var(--st-border-soft); color: var(--st-ink); font-size: 13px; line-height: 1.9; }
+.st-day-list > li > time { flex: none; width: 40px; color: var(--st-muted); }
+.st-day-list > li > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.st-day-list b { font-weight: 700; }
+.st-day-list p { margin: 0; color: var(--st-muted); font-size: 12px; white-space: pre-line; }
+.st-day-list p a { color: var(--st-ink-2); text-decoration: underline; text-decoration-color: var(--st-border-strong); text-underline-offset: 4px; }
+.st-day-list p a:hover { color: var(--st-primary); }
+.st-day-list > .is-edit b { color: var(--st-warning); }
+.st-day-list > :is(.is-delete, .is-cancel) b { color: var(--st-danger); }
+.st-day-list > .is-done b { color: var(--st-success); }
+.st-day-changes { display: grid; justify-items: start; gap: 4px; margin: 4px 0 2px; padding: 0; list-style: none; }
+.st-day-changes li { padding: 3px 9px; border-radius: var(--st-radius-sm); background: var(--st-warning-soft); font-size: 12px; white-space: pre-line; }
+.st-day-changes s, .st-day-note { color: var(--st-muted); }
+html[data-theme] #kt_post .st-day-card > .st-btn { margin-top: 8px; }
+
+html[data-theme] #kt_post .st-day-absent { margin-top: var(--st-gap); color: var(--st-ink); font-size: 13px; line-height: 2; }
+.st-day-absent ul { margin: 0; padding: 0; list-style: none; }
+.st-day-absent a { color: inherit; font-weight: 700; }
+.st-day-absent span { color: var(--st-muted); }
+.st-day-hint { margin: 0 4px var(--st-gap); color: var(--st-muted); font-size: 12px; }
+
+@media (max-width: 1100px) { .st-day-totals { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 900px) { .st-day-people { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 700px) {
+  #staffDayPanel { padding: 0; }
+  .st-day-totals { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  html[data-theme] #kt_post .st-header .st-day-filters { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); width: 100%; }
+  html[data-theme] #kt_post .st-header .st-day-filters > :nth-child(n) { grid-column: span 2; width: 100%; min-width: 0; padding-inline: 8px; }
+  html[data-theme] #kt_post .st-header .st-day-filters > .form-control { grid-column: span 3; }
+  html[data-theme] #kt_post .st-header .st-day-filters > .is-wide { grid-column: span 6; }
+}

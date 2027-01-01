@@ -383,7 +383,12 @@
  ],
  "personnelprofile": [
   "head-create",
-  "pp-profile"
+  "pp-profile",
+  "sd-absent",
+  "sd-filters",
+  "sd-person",
+  "sd-tab",
+  "sd-totals"
  ],
  "process_of_preparing_photos": [
   "head-create",
