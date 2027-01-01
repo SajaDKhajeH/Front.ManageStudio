@@ -3,7 +3,7 @@
 <asp:Content ID="Content1" ContentPlaceHolderID="Head" runat="Server">
     <%--<link href="assets/css/cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/all.min.css" rel="stylesheet" />--%>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <link href="assets/css/studio-v2/dashboard-base-scoped.css?v=3" rel="stylesheet" />
+    <link href="assets/css/studio-v2/dashboard-base-scoped.css?v=<%=Constants.Version%>" rel="stylesheet" />
     <link href="assets/css/studio-v2/dashboard-studio-v2.css?v=<%=Constants.Version%>" rel="stylesheet" />
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="Server">
@@ -241,6 +241,8 @@
                     <i class="fas fa-times"></i>
                 </button>
             </div>
+
+            <p class="st2-wh-scope">این ساعت برای همهٔ سالن‌هایی است که در آن روز شیفت ندارند. برای تغییر ساعت یا تعطیلی یک سالن، <a href="BasicData.aspx?type=65">تقویم همان سالن</a> را ویرایش کنید.</p>
 
             <div class="form-group">
                 <label class="form-label">بازه ساعات کاری</label>

@@ -48,6 +48,10 @@ const StudioScheduleManager = (function () {
     let currentMonth = 0;
     let scheduleState = [];
     let allFridaysAreHoliday = true;
+    let changedData = false;
+    let eventsBound = false;
+    // شمارهٔ آخرین بارگذاری؛ پاسخ دیررسِ سالن یا ماه قبلی نباید روی تقویم فعلی بنشیند.
+    let loadSerial = 0;
 
     // ==========================================
     // ۲. محاسبات تقویم جلالی (خورشیدی)
@@ -130,6 +134,24 @@ const StudioScheduleManager = (function () {
         optionsRow.insertBefore(wrapper, applyToHolidays.closest('.form-check.form-switch'));
     }
 
+    function setSaveEnabled(enabled) {
+        const btn = document.getElementById("btnSaveSchedule");
+        if (btn) btn.disabled = !enabled;
+    }
+
+    // تا رسیدن برنامهٔ سالن جدید، روزهای سالن قبلی دیده نشود و چیزی ذخیره نشود.
+    function beginLoad() {
+        scheduleState = [];
+        document.getElementById("daysScheduleContainer")?.replaceChildren();
+        updateActiveDaysSummary();
+        setSaveEnabled(false);
+        return ++loadSerial;
+    }
+
+    function isCurrentLoad(serial) {
+        return serial === loadSerial;
+    }
+
     // ==========================================
     // ۳. راه‌اندازی ماژول و اتصال رویدادها
     // ==========================================
@@ -137,10 +159,17 @@ const StudioScheduleManager = (function () {
         currentHallId = hallId;
         currentYear = year;
         currentMonth = month;
+        changedData = false;
         renderInlineStaffMenus(availableStaff);
+        updateInlineStaffBadgeCount(1);
+        updateInlineStaffBadgeCount(2);
         renderInlineMonthlySlotDuration();
-        bindEvents();
-        bindInlineStaffEvents();
+        // مودال بین همهٔ سالن‌ها مشترک است؛ رویدادها فقط یک بار وصل شوند، نه با هر بار باز شدن.
+        if (!eventsBound) {
+            eventsBound = true;
+            bindEvents();
+            bindInlineStaffEvents();
+        }
 
         const yearSelect = document.getElementById("scheduleYearSelect");
         const monthSelect = document.getElementById("scheduleMonthSelect");
@@ -636,7 +665,6 @@ const StudioScheduleManager = (function () {
         refreshDayCard(dayNumber);
         changedData = true;
     }
-    let changedData = false;
     function updateTime(day, shiftNumber, field, value) {
         const item = scheduleState.find(x => x.day === day);
         if (item) {
@@ -765,9 +793,18 @@ const StudioScheduleManager = (function () {
     }
 
     async function fetchMonthSchedule() {
+        const serial = ++loadSerial;
+        // ماهی که خوانده نشده ذخیره نشود؛ وگرنه برنامهٔ پیش‌فرض جای برنامهٔ ثبت‌شده می‌نشیند.
+        setSaveEnabled(false);
         const route = `/ShiftSchedule/GetMonthSchedule?year=${currentYear}&month=${currentMonth}&hallId=${currentHallId}`;
         await ajaxGet(route, function (res) {
-            if (res.success && res.data && res.data.length > 0) {
+            if (serial !== loadSerial) return;
+            if (!res || !res.success) {
+                toastr.error((res && res.message) || 'برنامهٔ این ماه خوانده نشد.');
+                return;
+            }
+            setSaveEnabled(true);
+            if (res.data && res.data.length > 0) {
                 // اعمال داده‌های ذخیره‌شده سرور روی scheduleState
                 res.data.forEach(serverDay => {
                     const localDay = scheduleState.find(d => d.day === serverDay.day);
@@ -780,7 +817,9 @@ const StudioScheduleManager = (function () {
                 });
                 renderAllCards();
             }
-        });
+        }, function () {
+            if (serial === loadSerial) toastr.error('برنامهٔ این ماه خوانده نشد. پنجره را ببندید و دوباره باز کنید.');
+        }).catch(() => { /* پیام در بالا نشان داده شد */ });
     }
 
     async function saveScheduleData() {
@@ -801,6 +840,7 @@ const StudioScheduleManager = (function () {
 
             //const result = await response.json();
             if (result.success) {
+                changedData = false;
                 toastr.success('برنامه شیفت‌های کاری با موفقیت ذخیره شد.');
                 const modalEl = document.getElementById('studioShiftScheduleModal');
                 if (modalEl && window.bootstrap) {
@@ -821,6 +861,8 @@ const StudioScheduleManager = (function () {
     // ==========================================
     return {
         init: init,
+        beginLoad: beginLoad,
+        isCurrentLoad: isCurrentLoad,
         scheduleState: scheduleState,
         updateTime: updateTime,
         updateSlotDuration: updateSlotDuration,
@@ -837,9 +879,11 @@ const StudioScheduleManager = (function () {
 })();
 function loadHallCalendarData(hallId, year, month) {
     showProgress();
+    const serial = StudioScheduleManager.beginLoad();
     const officialHolidays = StudioOfficialHolidays.load();
     StudioScheduleManager.loadAvailableStaff(async function (staffList) {
         await officialHolidays;
+        if (!StudioScheduleManager.isCurrentLoad(serial)) return;
         StudioScheduleManager.init(hallId, year, month);
         await StudioScheduleManager.fetchMonthSchedule();
         hideProgress();
