@@ -761,7 +761,7 @@
 
                     <!-- ۱. هدر کارت: نام مشتری و تگ نوع پروژه -->
                     <div class="appt-card-top" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                        <span class="appt-name" style="color: var(--st-ink); font-weight: 700; font-size: 14px;">${appt.client}</span>
+                        <span class="appt-name" style="color: var(--st-ink); font-weight: 700; font-size: 14px;">${MahyaCustomerProfileLink.markup(appt.familyId, appt.client)}</span>
                         <span class="appt-type-tag" style="background: var(--st-surface-2); color: var(--st-ink-2); font-size: 11px; padding: 2px 8px; border-radius: 4px; font-weight: 500;">
                             ${appt.typeLabel || ''}
                         </span>
@@ -3016,7 +3016,7 @@
                 const rows = onlyMissing ? g.missing : g.rows;
                 const count = g.mode === 'separate' ? m : (m ? 1 : 0);
                 return '<section class="st2-dp-group" role="listitem">' +
-                    '<div class="st2-dp-group-head"><div><strong>' + st2Escape(g.client) + '</strong><small>' + toPersianNum(g.rows.length) + ' نوبت · ' + toPersianNum(m) + ' فاقد پروژه</small></div>' +
+                    '<div class="st2-dp-group-head"><div><strong>' + MahyaCustomerProfileLink.markup(g.familyId, g.client) + '</strong><small>' + toPersianNum(g.rows.length) + ' نوبت · ' + toPersianNum(m) + ' فاقد پروژه</small></div>' +
                     (m ? '<span class="st2-dp-status st2-dp-status-no">' + toPersianNum(m) + ' نوبت برای ثبت</span>' : '<span class="st2-dp-status st2-dp-status-has">دارای پروژه</span>') + '</div>' +
                     rows.map(r => '<div class="st2-dp-booking"><div class="st2-dp-booking-time"><i class="far fa-clock"></i> <bdi>' + st2Escape(r.time) + '</bdi></div>' +
                         '<div class="st2-dp-person"><strong>' + st2Escape(r.location + ' / ' + r.hall) + '</strong><small>' + st2Escape(r.type) + ' · ' + toPersianNum(r.duration) + ' دقیقه</small></div>' +

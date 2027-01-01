@@ -230,7 +230,9 @@
         const foot = el('div', 'pt-card-foot');
         foot.append(el('span', 'pt-registered', ['ثبت: ' + (filled(item.creationDate) ? fa(item.creationDate) : 'نامشخص'), item.creator].filter(filled).join('، ')),
             button('st-link', 'یادداشت و لاگ', 'notes'));
-        card.append(top, el('div', 'pt-customer', filled(item.family) ? item.family : item.title || 'عنوان مشتری نامشخص'));
+        const customer = el('div', 'pt-customer');
+        customer.append(window.MahyaCustomerProfileLink.anchor(item.familyId, filled(item.family) ? item.family : item.title || 'عنوان مشتری نامشخص', item.canViewCustomerProfile)); // a link for the manager and the secretary only
+        card.append(top, customer);
         if (types) card.append(el('div', 'pt-types', types));
         card.append(times, foot);
         return paint(card, item);

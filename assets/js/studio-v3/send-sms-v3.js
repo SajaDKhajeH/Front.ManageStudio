@@ -144,7 +144,7 @@
             checkbox.type = 'checkbox'; checkbox.id = 'ch_' + id; checkbox.className = 'customer-checkbox'; checkbox.dataset.id = id; checkbox.checked = isChecked;
             checkbox.setAttribute('aria-label', 'انتخاب ' + (row.title || 'مشتری'));
             tdCheckbox.appendChild(checkbox);
-            var tdName = document.createElement('td'); tdName.textContent = safeText(row.title || 'بدون عنوان');
+            var tdName = document.createElement('td'); tdName.appendChild(window.MahyaCustomerProfileLink.anchor(id, safeText(row.title || 'بدون عنوان'), row.canViewCustomerProfile));
             tr.appendChild(tdCheckbox); tr.appendChild(tdName); fragment.appendChild(tr);
         });
         tbody.replaceChildren(fragment);

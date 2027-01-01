@@ -33,6 +33,21 @@
     window.ProcessBoard = {
         total: total,
 
+        /* The project type filter of the three boards. The API lists only the types the user may see. */
+        fillTypes: function () {
+            return ajaxGet('/BasicData/ProjectTypes', function (types) {
+                var select = document.getElementById('filter_ProjectType');
+                types.forEach(function (x) { select.add(new Option(x.title, x.id)); });
+                select.value = new URLSearchParams(location.search).get('projectTypeId') || '';
+                if (select.selectedIndex < 0) select.value = '';
+            });
+        },
+
+        typeQuery: function () {
+            var type = document.getElementById('filter_ProjectType').value;
+            return type ? '&projectTypeId=' + encodeURIComponent(type) : '';
+        },
+
         sum: function () {
             return Object.keys(kanbanData).reduce(function (sum, key) { return sum + total(key); }, 0);
         },

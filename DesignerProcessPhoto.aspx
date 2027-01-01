@@ -160,6 +160,9 @@
                         <button type="button" id="filterBtn" onclick="reloadPageAsync();" class="dp3-apply" data-help-target="dp-apply">✓ اعمال فیلتر</button>
                     </div>
                     <div class="dp3-field dp3-filter-optional">
+                        <label for="filter_ProjectType">نوع پروژه</label><select id="filter_ProjectType" class="form-select" data-help-target="dp-type"><option value="">همه انواع پروژه</option></select>
+                    </div>
+                    <div class="dp3-field dp3-filter-optional">
                         <label for="filter_Causer">ثبت‌کننده</label><select id="filter_Causer" class="form-select"><option value="">همه ثبت‌کنندگان</option></select>
                     </div>
                     <div class="dp3-field dp3-filter-optional dp3-designer-wrapper">
@@ -1086,6 +1089,7 @@
 
             await Promise.allSettled([
                 fillInvoiceCreatorsCMBAsync('filter_Causer', false),
+                ProcessBoard.fillTypes(),
                 fillDesignersAsync()
             ]);
         }
@@ -1170,6 +1174,8 @@
             if (creatorId) {
                 query += `&creatorId=${creatorId}`;
             }
+
+            query += ProcessBoard.typeQuery();
 
             let onlyForce = $('#filter_ProjectForce').is(':checked');
             if (onlyForce) {

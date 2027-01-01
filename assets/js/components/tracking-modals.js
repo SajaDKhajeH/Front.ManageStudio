@@ -626,7 +626,7 @@ function loadFamilyData(familyId) {
         var result = trackingResult(msg) || {};
         var profile = result.Profile || result.CustomerInfo || result.FamilyInfo || result.Data || result.data || result;
 
-        trackingSetText("#tr_familyTitle", trackingGetFirstValue(profile, ["title", "Title", "FamilyTitle"]));
+        $("#tr_familyTitle").empty().append(window.MahyaCustomerProfileLink.node(familyId, trackingText(trackingGetFirstValue(profile, ["title", "Title", "FamilyTitle"]))));
         trackingSetText("#tr_fatherPhone", trackingGetFirstValue(profile, ["fatherPhone", "FatherPhone"]));
         trackingSetText("#tr_FatherFullName", trackingGetFirstValue(profile, ["FatherFullName", "fatherFullName"]));
         trackingSetText("#tr_MotherFullName", trackingGetFirstValue(profile, ["MotherFullName", "motherFullName"]));
@@ -1183,7 +1183,7 @@ function renderMyFollowups(items) {
         var $card = $("<article>", { "class": "tracking-myfu-card" });
         var $head = $("<div>", { "class": "tracking-myfu-card-head" });
         var $identity = $("<div>", { "class": "tracking-myfu-identity" });
-        $identity.append($("<strong>", { "class": "tracking-myfu-family" }).text(trackingText(familyTitle, "مشتری بدون عنوان")));
+        $identity.append($("<strong>", { "class": "tracking-myfu-family" }).append(window.MahyaCustomerProfileLink.node(familyId, trackingText(familyTitle, "مشتری بدون عنوان"))));
         $identity.append($("<span>", { "class": "tracking-myfu-case" }).text(trackingText(typeTitle, "پرونده پیگیری") + " · پرونده " + trackingText(trackIdValue, "—")));
         var badgeText = bucket === "overdue" ? "عقب‌افتاده" : (bucket === "today" ? "موعد امروز" : "در انتظار اقدام");
         var $badge = $("<span>", { "class": "tracking-myfu-status " + (bucket === "overdue" ? "is-overdue" : (bucket === "today" ? "is-today" : "is-other")) }).text(badgeText);

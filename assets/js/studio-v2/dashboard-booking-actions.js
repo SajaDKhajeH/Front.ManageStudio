@@ -82,7 +82,7 @@
   function canceledRecord(x,ctx){
     const hallId=x.hall?.id??x.hallId;
     if(!eq(hallId,ctx.hallId)||x.id==null||!x.time)return null;
-    return {id:x.id,client:x.family?.title??x.client??'مشتری',type:x.projectType?.title??x.typeLabel??'',time:x.time,duration:Number(x.duration),reason:x.cancelReason?.title??x.cancelReasonTitle??'',description:x.cancelDescription??x.cancelDesc??'',hallId};
+    return {id:x.id,familyId:x.family?.id,client:x.family?.title??x.client??'مشتری',type:x.projectType?.title??x.typeLabel??'',time:x.time,duration:Number(x.duration),reason:x.cancelReason?.title??x.cancelReasonTitle??'',description:x.cancelDescription??x.cancelDesc??'',hallId};
   }
   function canceledData(data,ctx){
     if(!data||!Array.isArray(data.days))throw new Error('اطلاعات نوبت‌های روز دریافت نشد.');
@@ -101,7 +101,7 @@
     for(const a of canceledRows){
       const card=document.createElement('article');card.className='st2-canceled-card';
       const details=document.createElement('div');details.className='st2-canceled-details';
-      const title=document.createElement('strong');title.textContent=a.client;
+      const title=document.createElement('strong');title.append(window.MahyaCustomerProfileLink.node(a.familyId,a.client));
       const meta=document.createElement('span');meta.textContent=[fmt(a.time),Number.isFinite(a.duration)?fmt(a.duration)+' دقیقه':'',a.type].filter(Boolean).join(' · ');
       const badge=document.createElement('span');badge.className='st2-canceled-tag';badge.textContent='کنسل‌شده';
       details.append(title,meta,badge);

@@ -63,6 +63,7 @@ function route(method, pathname, q, body) {
     case 'ProjectWorker/GetAlbumDesignerStepsWithDetail': return ok(['طراحی', 'تأیید مشتری', 'چاپ', 'تحویل'].map((t, i) => ({ id: 7 + i, title: t, priority: i + 1, color: ['#4f8df5', '#f5a524', '#9b6bd9', '#34b38a'][i] })));
     case 'ProjectWorker/GetAllProjectsWithDetailForDesigner': case 'ProjectWorker/GetAllProjectsWithDetailForEditor': case 'ProjectWorker/GetAllProjectsWithDetailForAlbumDesigner': case 'ProjectWorker/GetDesignerTimes': case 'ProjectWorker/GetAlbumTimes': case 'ProjectWorker/GetEditorTimes': case 'ProjectWorker/SetDesignerWorkDone': case 'ProjectWorker/SetAlbumWorkDone': case 'ProjectWorker/SetEditorWorkDone': return require('./boards')(a, q, b);
     case 'ProjectReturn/OpenCorrections': case 'ProjectReturn/History': case 'ProjectReturn/Mark': case 'ProjectReturn/Corrected': return require('./returns').route(a, q, b);
+    case 'CustomerProfile/Access': return ok(true);
     case 'User/GetAllUsers': return D.staff.map(s => ({ id: s.id, title: s.title }));
     case 'User/GetInvoiceCreators': return list([D.staff[0], D.staff[1], D.staff[2], D.staff[3]]);
     case 'User/GetAllUsersForFamilyFilter': return list([D.staff[0], D.staff[1], D.staff[2], D.staff[3]]);

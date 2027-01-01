@@ -282,7 +282,10 @@
 
     function waitingRow(row) {
         const item = el('li', 'pr-row is-correction'), head = el('div', 'pr-head');
-        head.append(el('span', 'st-chip is-danger', 'اصلاحیه ' + WORKS[row.work]), el('b', '', [row.family, filled(row.code) ? codeText(row.code) : ''].filter(filled).join('، ')));
+        const about = el('b');
+        if (filled(row.family)) about.append(window.MahyaCustomerProfileLink.node(row.familyId, row.family), filled(row.code) ? '، ' : '');
+        if (filled(row.code)) about.append(codeText(row.code));
+        head.append(el('span', 'st-chip is-danger', 'اصلاحیه ' + WORKS[row.work]), about);
         item.append(head, el('p', 'pr-text', row.reason),
             el('div', 'pr-meta', ['از «' + row.from + '» به «' + row.to + '»', row.by, when(row.on)].filter(filled).join('، ')));
         if (isOffice()) item.append(el('div', 'pr-meta', 'مسئول کار: ' + (filled(row.workers) ? row.workers : 'تعیین نشده')));

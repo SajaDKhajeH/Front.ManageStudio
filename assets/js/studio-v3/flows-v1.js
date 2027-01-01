@@ -545,7 +545,8 @@
     }
     function runCard(r) {
         const box = el('article', 'st-flow-run'), s = STATE[r.state], about = el('p', 'st-flow-about');
-        const who = [r.family, r.projectCode ? 'کد ' + fa(r.projectCode) : '', r.scheduleDate ? 'نوبت ' + fa(r.scheduleDate) : ''].filter(Boolean).join('، ');
+        const who = [r.projectCode ? 'کد ' + fa(r.projectCode) : '', r.scheduleDate ? 'نوبت ' + fa(r.scheduleDate) : ''].filter(Boolean).join('، ');
+        if (r.family) about.append(window.MahyaCustomerProfileLink.node(r.familyId, r.family), who || r.projectId ? '، ' : '');
         about.append(r.projectId ? P.link('st-link', who || 'پروژه', 'AddEditProject.aspx?id=' + encodeURIComponent(r.projectId)) : el('span', '', who));
         const results = el('ul');
         r.results.forEach(function (x) { results.append(add(el('li', x.done ? 'is-done' : 'is-failed'), icon(x.done ? 'check' : 'alert'), el('span', '', fa(x.text)))); });

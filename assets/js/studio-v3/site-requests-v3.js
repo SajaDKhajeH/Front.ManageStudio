@@ -677,7 +677,7 @@
         ]));
         const who = card('مشتری', 'user');
         who.appendChild(dl([
-            ['خانواده در سامانه', i.familyTitle, 'sr-free'], ['موبایل مشتری', i.mobile ? phoneTools(i.mobile) : '']
+            ['خانواده در سامانه', i.familyTitle && window.MahyaCustomerProfileLink.node(i.familyId, i.familyTitle), 'sr-free'], ['موبایل مشتری', i.mobile ? phoneTools(i.mobile) : '']
         ].concat(personRows('کودک', d.child), personRows('ثبت‌کننده', d.parent))));
         two.append(when, who);
         body.appendChild(two);

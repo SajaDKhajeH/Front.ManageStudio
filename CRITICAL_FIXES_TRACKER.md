@@ -337,3 +337,12 @@ Asked by the owner: the customer's name once at the top, below it only the times
 - `hall-calendar.js`: a late answer of the previous hall or month no longer lands in the open calendar (it could be saved there); saving is off until the month has been read, so a failed read cannot be overwritten by the default plan; the staff picker of the monthly pattern is bound once, not at every opening (every second opening it did nothing).
 - `Dashboard.aspx`, «تنظیم ساعات کاری»: says that these hours are for every hall without a shift on that day, with a link to the calendar of a hall.
 - **Verified:** the real modal markup with a fake API in Chromium, before and after; the dashboard window at 1440px light and 390px dark. Not verified: `aspnet_compiler` (Linux), stage.
+
+## Project type filter of the preparation boards and customer name links (2027-01-01)
+
+- `DesignerProcessPhoto`, `DesignerProcessAlbum`, `EditorProcessVideo`: «نوع پروژه» in the filters (`ProcessBoard.fillTypes/typeQuery` in `process-board-paging.js`).
+- `customer-profile-link.js`: `anchor(id, name, canView)` for rows that carry the API's answer, `node/markup(id, name)` elsewhere (asks `GET /CustomerProfile/Access` once per page). Never a link unless the signed-in role is Admin or Secretary. A click on the name does not trigger the card or row around it, and the name cannot start a drag.
+- Linked now: dashboard (calendar, canceled, day projects), the three boards, open corrections, payments and details, cheques, customer balances, follow-ups, website request, flow history, alerts, loyalty, surveys, bulk SMS list, management reports.
+- Left as text on purpose: print views, names inside a longer text (SMS queue and sent SMS, staff pay titles, personnel pages), rows that are themselves a button (website request list, project list of the report: the link is in the detail), form inputs.
+- **Deploy the backend first.** Tutorials changed: `designerprocessphoto`, `designerprocessalbum`, `editorprocessvideo`, `customerprofile`. Import `assets/help/_seed-import.json` in `HelpAdmin.aspx` after deploy.
+- Checked in headless Chromium with sample data, 1440px and 390px: the filter; the links as Admin, Secretary, Secretary without the page, Designer, Editor and Photographer. `aspnet_compiler` runs in CI only. Not checked: stage.

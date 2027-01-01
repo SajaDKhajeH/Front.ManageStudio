@@ -32,13 +32,14 @@ module.exports = (a, q, b) => {
   if (/^GetAllProjects/.test(a)) {
     let list = rows.map(({ x, i, times, other }) => {
       const open = times.flatMap(t => t.works).filter(w => !w.done && w.deliveryDate).map(w => w.deliveryDate).sort(), statusId = first + (i % count);
-      return { id: x.id, title: x.title, family: x.family, code: x.code, familyId: x.familyId, urgent: x.urgent, debtAmount: Math.max(x.balance, 0), debt: x.balance > 0, creator: x.creator, creationDate: x.creationDate, creationTime: '10:20', statusId, date: x.date,
+      return { id: x.id, title: x.title, family: x.family, code: x.code, familyId: x.familyId, canViewCustomerProfile: true, urgent: x.urgent, debtAmount: Math.max(x.balance, 0), debt: x.balance > 0, creator: x.creator, creationDate: x.creationDate, creationTime: '10:20', statusId, date: x.date,
         timeCount: times.length, doneTimeCount: times.filter(t => t.works.length && t.works.every(w => w.done)).length, deliveryDate: open[0] || null, overdue: !!open[0] && open[0] < D.TODAY && statusId !== first + count - 1,
         types: x.types, ...detail({ other, times }),
         selectedPhotoCount: kind === 'photo' ? times.reduce((s, t) => s + (t.works[0]?.selectCount || 0), 0) : null,
         returns: returns.mark(x.id, returns.WORK[kind]) };
     });
     if (q.get('onlyOverdue') === 'true') list = list.filter(x => x.overdue);
+    if (q.get('projectTypeId')) list = list.filter(x => x.types.some(t => t.id === +q.get('projectTypeId')));
     if (q.get('stepId')) list = list.filter(x => x.statusId === +q.get('stepId'));
     return ok(list.map(x => ({ ...x, stepTotal: list.filter(y => y.statusId === x.statusId).length })));
   }
