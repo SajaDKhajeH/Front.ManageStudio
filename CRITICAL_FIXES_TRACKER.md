@@ -331,3 +331,9 @@ Asked by the owner: the customer's name once at the top, below it only the times
 - **Deploy the backend first, this right after it**: the old window calls endpoints that are gone.
 - Tutorials: new `flows` with pictures; changed `basicdata`, `alertcenter`, `queuesms`, `manageproject`. Import `assets/help/_seed-import.json` in `HelpAdmin.aspx` after deploy.
 - Checked in headless Chromium against the real API and worker, 1440px and 390px, light and dark. `aspnet_compiler` runs in CI only. Not checked: stage, a real SMS.
+
+## Calendar window of a hall (2027-01-01)
+- Backend fix: `Dashboard/DayCounts` marks a day closed only for the hall it was asked about (see the backend tracker).
+- `hall-calendar.js`: a late answer of the previous hall or month no longer lands in the open calendar (it could be saved there); saving is off until the month has been read, so a failed read cannot be overwritten by the default plan; the staff picker of the monthly pattern is bound once, not at every opening (every second opening it did nothing).
+- `Dashboard.aspx`, «تنظیم ساعات کاری»: says that these hours are for every hall without a shift on that day, with a link to the calendar of a hall.
+- **Verified:** the real modal markup with a fake API in Chromium, before and after; the dashboard window at 1440px light and 390px dark. Not verified: `aspnet_compiler` (Linux), stage.
